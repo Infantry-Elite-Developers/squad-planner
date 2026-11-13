@@ -1,32 +1,49 @@
-# React + TypeScript + Vite
+# Squad Planner
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Планировщик тактик для Squad от клана **ПЕХ ЭЛИТА [PE]**.
 
-Currently, two official plugins are available:
+В РАЗРАБОТКЕ....
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Возможности
 
-## React Compiler
+- [x] Карта с зумом и перемещением
+- [x] Сетка 300 м
+- [x] Выбор карты
+- [ ] Слои и точки захвата
+- [ ] Маркеры: FOB, HAB, Rally...
+- [ ] Стрелки и маршруты
+- [ ] Сохранение
+...
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Стек
 
-## Expanding the Oxlint configuration
+React + TypeScript / JS, сборка Vite, Leaflet maps.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Как запустить
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+Нужен [Node.js](https://nodejs.org) LTS.
+
+```bash
+git clone https://github.com/Infantry-Elite-Developers/squad-planner.git
+cd squad-planner
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Карты не хранятся в git. Скачать `maps.zip` из
+[Releases](https://github.com/Infantry-Elite-Developers/squad-planner/releases)
+и распаковать в `public/maps/`.
+
+Запуск:
+
+```bash
+npm run dev
+```
+
+Открыть адрес из терминала (http://localhost:5173).
+
+## Коммиты
+
+[Conventional Commits](https://www.conventionalcommits.org):
+`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `build:`.
+
+## .....
