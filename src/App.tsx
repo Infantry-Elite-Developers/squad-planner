@@ -1,14 +1,28 @@
 import GameMap from "./components/GameMap";
+import { useState } from "react";
+import { MAPS } from "./map/maps";
 
-function App() {
+export default function App() {
+  const [mapId, setMapId] = useState(MAPS[0].id);
+  const map = MAPS.find((m) => m.id == mapId)!;
   return (
     <div className="app">
-      <div className="topbar">Squad Planner</div>
+      <div className="topbar">Squad Planner </div>
+      <select value={mapId} onChange={(e) => setMapId(e.target.value)}>
+        {MAPS.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.name}
+          </option>
+        ))}
+      </select>
       <div className="stage">
-        <GameMap image_url="/maps/gorodok.webp" width={4064} height={4064} />
+        <GameMap
+          key={map.id}
+          image_url={map.image}
+          width={map.width}
+          height={map.height}
+        />
       </div>
     </div>
   );
 }
-
-export default App;
