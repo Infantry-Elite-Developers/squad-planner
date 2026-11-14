@@ -56,9 +56,19 @@ body {
 .stage .leaflet-bar {
   border-color: #2c303a;
 }
+.stage .leaflet-tooltip {
+  background: #1d2027;
+  color: #e8e8e8;
+  border-color: #2c303a;
+  box-shadow: none;
+}
+.stage .leaflet-tooltip-top::before {
+  border-top-color: #2c303a;
+}
 
 select,
-button {
+button,
+input {
   font: inherit;
   font-size: 13px;
   color: inherit;
@@ -76,23 +86,47 @@ select:disabled {
   cursor: default;
 }
 
-.toolbar {
+.panel {
+  width: 240px;
+  flex-shrink: 0;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 6px;
+  gap: 18px;
+  overflow-y: auto;
   background: #1d2027;
+  font-size: 13px;
+}
+.leftbar {
   border-right: 1px solid #2c303a;
 }
-.tool-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #2c303a;
+.sidebar {
+  border-left: 1px solid #2c303a;
 }
-.tool-group:last-child {
-  border-bottom: none;
+.panel h3 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b909c;
+}
+.panel h4 {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.panel p {
+  margin: 0;
+}
+.sidebar select {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.tools {
+  display: flex;
+  gap: 4px;
 }
 .tool {
   width: 36px;
@@ -107,7 +141,9 @@ select:disabled {
 .tool:hover {
   background: #262a33;
 }
-.tool.active {
+.tool.active,
+.side.active,
+.obj.active {
   background: #2f3542;
   border-color: #d4a73a;
   color: #fff;
@@ -117,57 +153,77 @@ select:disabled {
   height: 20px;
 }
 
-.badge {
-  font: 700 9px system-ui, sans-serif;
-  padding: 2px 3px;
-  border-radius: 3px;
-  color: #fff;
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
 }
-.badge.fob {
-  background: #2f6fd6;
+.side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
 }
-.badge.hab {
-  background: #2e9e57;
+.side i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
-.badge.rally {
-  background: #d9a520;
-  color: #111;
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
 }
-.badge.enemy {
-  width: 11px;
-  height: 11px;
-  padding: 0;
-  background: #d23c3c;
-  border-radius: 2px;
-  transform: rotate(45deg);
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.obj {
+  aspect-ratio: 1;
+  padding: 5px;
+  display: grid;
+  place-items: center;
+  border-color: transparent;
+}
+.obj:hover {
+  border-color: #4a5060;
+}
+.obj img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.sidebar {
-  width: 240px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  overflow-y: auto;
-  background: #1d2027;
-  border-left: 1px solid #2c303a;
-  font-size: 13px;
+.placed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.sidebar h3 {
-  margin: 0 0 8px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.placed li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.placed img {
+  width: 20px;
+  height: 20px;
+}
+.placed button {
+  padding: 0 6px;
+  background: none;
+  border-color: transparent;
   color: #8b909c;
 }
-.sidebar p {
-  margin: 0;
+.placed button:hover {
+  color: #e3343b;
 }
-.sidebar select {
-  width: 100%;
-  margin-top: 6px;
+.grow {
+  flex: 1;
 }
+
 .row {
   display: flex;
   justify-content: space-between;

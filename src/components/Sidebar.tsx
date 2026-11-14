@@ -1,16 +1,26 @@
 import type { MapInfo } from "../map/maps";
+import { gridRef } from "../map/grid";
+import { iconUrl, objectInfo, type Placed } from "../objects";
 
 type Props = {
   map: MapInfo;
+  objects: Placed[];
   showGrid: boolean;
   onShowGrid: (show: boolean) => void;
+  onRemove: (id: string) => void;
 };
 
 const km = (m: number) => (m / 1000).toFixed(1);
 
-export default function Sidebar({ map, showGrid, onShowGrid }: Props) {
+export default function Sidebar({
+  map,
+  objects,
+  showGrid,
+  onShowGrid,
+  onRemove,
+}: Props) {
   return (
-    <aside className="sidebar">
+    <aside className="panel sidebar">
       <section>
         <h3>Карта</h3>
         <div className="row">
@@ -39,8 +49,23 @@ export default function Sidebar({ map, showGrid, onShowGrid }: Props) {
         </select>
       </section>
       <section>
-        <h3>Объекты</h3>
-        <p className="muted">Пока ничего нет</p>
+        <h3>Объекты ({objects.length})</h3>
+        {objects.length === 0 ? (
+          <p className="muted">Пока ничего нет</p>
+        ) : (
+          <ul className="placed">
+            {objects.map((o) => (
+              <li key={o.id}>
+                <img src={iconUrl(o.type, o.side)} alt="" />
+                <span className="grow">{objectInfo(o.type).name}</span>
+                <span className="muted">{gridRef(o.x, o.y)}</span>
+                <button title="Удалить" onClick={() => onRemove(o.id)}>
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </aside>
   );
