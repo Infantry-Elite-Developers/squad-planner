@@ -4,6 +4,7 @@ import { CRS } from "leaflet";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
 import type { Drawing } from "../drawings";
 import type { Placed, Side } from "../objects";
+import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
 import Drawings from "./Drawings";
 import Grid from "./Grid";
@@ -17,6 +18,7 @@ type Props = {
   objects: Placed[];
   drawings: Drawing[];
   side: Side;
+  mv: MoveClass;
   tool: ToolId;
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
@@ -56,6 +58,7 @@ function GameMap({
   objects,
   drawings,
   side,
+  mv,
   tool,
   onCursor,
   onClick,
@@ -89,6 +92,7 @@ function GameMap({
         drawings={drawings}
         tool={tool}
         side={side}
+        mv={mv}
         onDraw={onDraw}
         onRemove={onRemoveDrawing}
       />

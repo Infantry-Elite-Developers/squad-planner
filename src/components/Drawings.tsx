@@ -5,6 +5,7 @@ import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
 import type { ToolId } from "../tools";
 import { fmtLen, pathLen, type DrawKind, type Drawing } from "../drawings";
+import { eta, fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 
 const ll = (pts: Point[]) => pts.map((p) => toLatLng(p.x, p.y));
 
@@ -17,8 +18,10 @@ const headIcon = (a: Point, b: Point, color: string) => {
   });
 };
 
-const lenIcon = (text: string) =>
-  divIcon({ className: "draw-len", html: `<span>${text}</span>`, iconSize: [0, 0] });
+const textIcon = (cls: string, text: string) =>
+  divIcon({ className: cls, html: `<span>${text}</span>`, iconSize: [0, 0] });
+
+const etaText = (len: number, mv: MoveClass) => `${moveInfo(mv).short} ${fmtTime(eta(len, mv))}`;
 
 type LineProps = { d: Drawing; tool: ToolId; onRemove: (id: string) => void };
 
@@ -26,6 +29,8 @@ function Line({ d, tool, onRemove }: LineProps) {
   const color = sideInfo(d.side).color;
   const pos = ll(d.pts);
   const n = d.pts.length;
+  const len = pathLen(d.pts);
+  const mv = d.mv ?? "logi";
   return (
     <>
       <Polyline
@@ -54,22 +59,39 @@ function Line({ d, tool, onRemove }: LineProps) {
           contextmenu: () => onRemove(d.id),
         }}
       >
-        <Tooltip sticky>{fmtLen(pathLen(d.pts))}</Tooltip>
+        <Tooltip sticky>
+          <div className="eta-tip">
+            <b>{fmtLen(len)}</b>
+            {MOVES.map((m) => (
+              <div key={m.id} className={m.id === mv ? "on" : ""}>
+                <span>{m.short}</span>
+                <span>{fmtTime(eta(len, m.id))}</span>
+              </div>
+            ))}
+          </div>
+        </Tooltip>
       </Polyline>
       {n > 1 && (
-        <Marker
-          position={pos[n - 1]}
-          icon={headIcon(d.pts[n - 2], d.pts[n - 1], color)}
-          interactive={false}
-        />
+        <>
+          <Marker
+            position={pos[n - 1]}
+            icon={headIcon(d.pts[n - 2], d.pts[n - 1], color)}
+            interactive={false}
+          />
+          <Marker
+            position={pos[n - 1]}
+            icon={textIcon("draw-eta", etaText(len, mv))}
+            interactive={false}
+          />
+        </>
       )}
     </>
   );
 }
 
-type DrawerProps = { tool: ToolId; side: Side; onDraw: (d: Drawing) => void };
+type DrawerProps = { tool: ToolId; side: Side; mv: MoveClass; onDraw: (d: Drawing) => void };
 
-function Drawer({ tool, side, onDraw }: DrawerProps) {
+function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
   const map = useMap();
   const [pts, setPts] = useState<Point[]>([]);
   const [cur, setCur] = useState<Point | null>(null);
@@ -87,7 +109,7 @@ function Drawer({ tool, side, onDraw }: DrawerProps) {
       (p, i) => i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
     );
     if (clean.length >= 2)
-      onDraw({ id: crypto.randomUUID(), kind: tool as DrawKind, side, pts: clean });
+      onDraw({ id: crypto.randomUUID(), kind: tool as DrawKind, side, mv, pts: clean });
     setPts([]);
   };
 
@@ -124,6 +146,7 @@ function Drawer({ tool, side, onDraw }: DrawerProps) {
 
   if (!on || !pts.length) return null;
   const all = cur ? [...pts, cur] : pts;
+  const len = pathLen(all);
   return (
     <>
       <Polyline
@@ -134,7 +157,7 @@ function Drawer({ tool, side, onDraw }: DrawerProps) {
       {cur && (
         <Marker
           position={toLatLng(cur.x, cur.y)}
-          icon={lenIcon(fmtLen(pathLen(all)))}
+          icon={textIcon("draw-len", `${fmtLen(len)} · ${etaText(len, mv)}`)}
           interactive={false}
         />
       )}
@@ -146,17 +169,18 @@ type Props = {
   drawings: Drawing[];
   tool: ToolId;
   side: Side;
+  mv: MoveClass;
   onDraw: (d: Drawing) => void;
   onRemove: (id: string) => void;
 };
 
-function Drawings({ drawings, tool, side, onDraw, onRemove }: Props) {
+function Drawings({ drawings, tool, side, mv, onDraw, onRemove }: Props) {
   return (
     <>
       {drawings.map((d) => (
         <Line key={d.id} d={d} tool={tool} onRemove={onRemove} />
       ))}
-      <Drawer tool={tool} side={side} onDraw={onDraw} />
+      <Drawer tool={tool} side={side} mv={mv} onDraw={onDraw} />
     </>
   );
 }

@@ -552,3 +552,42 @@ button:focus-visible {
   font: 600 11px system-ui, sans-serif;
   pointer-events: none;
 }
+
+.draw-eta span {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #1d2027e6;
+  color: #ffd24a;
+  font: 700 11px system-ui, sans-serif;
+  pointer-events: none;
+}
+.eta-tip {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.eta-tip div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8b909c;
+}
+.eta-tip div.on {
+  color: #ffd24a;
+  font-weight: 700;
+}
+.mv-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mv {
+  padding: 3px 8px;
+}
+.mv.active {
+  border-color: #d4a73a;
+  color: #ffd24a;
+}

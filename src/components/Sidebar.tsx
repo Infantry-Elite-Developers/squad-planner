@@ -1,5 +1,6 @@
 import type { Layer } from "../data/types";
 import type { MapInfo } from "../map/maps";
+import { MOVES, type MoveClass } from "../speeds";
 import { gridRef } from "../map/grid";
 import { iconUrl, objectInfo, type Placed } from "../objects";
 import Dropdown from "./Dropdown";
@@ -18,6 +19,8 @@ type Props = {
   onShowPts: (show: boolean) => void;
   canReset: boolean;
   onResetPts: () => void;
+  mv: MoveClass;
+  onMv: (mv: MoveClass) => void;
   onRemove: (id: string) => void;
 };
 
@@ -37,6 +40,8 @@ export default function Sidebar({
   onShowPts,
   canReset,
   onResetPts,
+  mv,
+  onMv,
   onRemove,
 }: Props) {
   const hint = !layer
@@ -85,6 +90,21 @@ export default function Sidebar({
         {showPts && canReset && (
           <button style={{ marginTop: 6 }} onClick={onResetPts}>Сбросить точки</button>
         )}
+      </section>
+      <section>
+        <h3>Техника для линий</h3>
+        <div className="mv-list">
+          {MOVES.map((m) => (
+            <button
+              key={m.id}
+              className={m.id === mv ? "mv active" : "mv"}
+              title={m.name}
+              onClick={() => onMv(m.id)}
+            >
+              {m.short}
+            </button>
+          ))}
+        </div>
       </section>
       <section>
         <h3>Объекты ({objects.length})</h3>

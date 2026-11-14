@@ -1,8 +1,9 @@
 import type { Point } from "./map/coords";
 import type { Side } from "./objects";
+import type { MoveClass } from "./speeds";
 
 export type DrawKind = "arrow" | "route";
-export type Drawing = { id: string; kind: DrawKind; side: Side; pts: Point[] };
+export type Drawing = { id: string; kind: DrawKind; side: Side; mv: MoveClass; pts: Point[] };
 
 export const pathLen = (pts: Point[]) => {
   let len = 0;

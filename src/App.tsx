@@ -9,6 +9,7 @@ import {
 import ConfirmDialog from "./components/ConfirmDialog";
 import Dropdown from "./components/Dropdown";
 import type { Drawing } from "./drawings";
+import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
@@ -37,6 +38,7 @@ export default function App() {
   const [mapId, setMapId] = useState(MAPS[0].id);
   const [tool, setTool] = useState<ToolId>("pan");
   const [side, setSide] = useState<Side>("blue");
+  const [mv, setMv] = useState<MoveClass>("logi");
   const [selected, setSelected] = useState<string | null>(null);
   const [plans, setPlans] = useState<Record<string, Placed[]>>({});
   const [lines, setLines] = useState<Record<string, Drawing[]>>({});
@@ -231,6 +233,7 @@ export default function App() {
             objects={objects}
             drawings={draws}
             side={side}
+            mv={mv}
             tool={tool}
             onCursor={setCursor}
             onClick={place}
@@ -258,6 +261,8 @@ export default function App() {
           onShowPts={setShowPts}
           canReset={picked.length > 0}
           onResetPts={resetPts}
+          mv={mv}
+          onMv={setMv}
           onRemove={remove}
         />
       </div>
