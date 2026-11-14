@@ -22,6 +22,7 @@ import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
 import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 import { TOUCH } from "./touch";
+import { NO_TEAMS, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
 const NO_LINES: Drawing[] = [];
@@ -68,6 +69,7 @@ export default function App() {
   );
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
+  const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
   const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
@@ -86,8 +88,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    saveLocal({ mapId, layerId, us, picked, plans, lines });
-  }, [mapId, layerId, us, picked, plans, lines]);
+    saveLocal({ mapId, layerId, us, picked, plans, lines, teams });
+  }, [mapId, layerId, us, picked, plans, lines, teams]);
 
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
@@ -104,6 +106,7 @@ export default function App() {
       setPicked(s.p);
       setPlans((p) => ({ ...p, [s.m]: s.o }));
       setLines((p) => ({ ...p, [s.m]: s.d }));
+      if (s.t) setTeams(s.t);
       flash("План загружен из ссылки");
     });
   }, [flash]);
@@ -117,6 +120,7 @@ export default function App() {
       p: picked,
       o: objects,
       d: draws,
+      t: teams,
     });
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
@@ -351,6 +355,8 @@ export default function App() {
           onResetPts={resetPts}
           mv={mv}
           onMv={setMv}
+          teams={teams}
+          onTeams={setTeams}
           onRemove={remove}
           open={drawer === "r"}
         />

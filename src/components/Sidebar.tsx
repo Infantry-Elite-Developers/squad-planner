@@ -3,7 +3,9 @@ import type { MapInfo } from "../map/maps";
 import { MOVES, type MoveClass } from "../speeds";
 import { gridRef } from "../map/grid";
 import { iconUrl, objectInfo, type Placed } from "../objects";
+import type { Teams as TeamsState } from "../units";
 import Dropdown from "./Dropdown";
+import Teams from "./Teams";
 
 type Props = {
   map: MapInfo;
@@ -21,6 +23,8 @@ type Props = {
   onResetPts: () => void;
   mv: MoveClass;
   onMv: (mv: MoveClass) => void;
+  teams: TeamsState;
+  onTeams: (teams: TeamsState) => void;
   onRemove: (id: string) => void;
   open?: boolean;
 };
@@ -43,6 +47,8 @@ export default function Sidebar({
   onResetPts,
   mv,
   onMv,
+  teams,
+  onTeams,
   onRemove,
   open,
 }: Props) {
@@ -93,6 +99,7 @@ export default function Sidebar({
           <button style={{ marginTop: 6 }} onClick={onResetPts}>Сбросить точки</button>
         )}
       </section>
+      <Teams teams={teams} onChange={onTeams} />
       <section>
         <h3>Техника для линий</h3>
         <div className="mv-list">
