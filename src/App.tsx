@@ -8,6 +8,7 @@ import {
 } from "react";
 import ConfirmDialog from "./components/ConfirmDialog";
 import Dropdown from "./components/Dropdown";
+import type { Drawing } from "./drawings";
 import GameMap from "./components/GameMap";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
@@ -20,6 +21,14 @@ import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 
 const EMPTY: Placed[] = [];
+const NO_LINES: Drawing[] = [];
+const HINTS: Record<ToolId, string> = {
+  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть",
+  place: "ЛКМ: поставить, Esc: выйти",
+  arrow: "Клик: начало, клик: конец. ПКМ: отмена",
+  route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
+  eraser: "Клик по объекту или линии: удалить",
+};
 const ROTATE_STEP = 15;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
@@ -30,6 +39,7 @@ export default function App() {
   const [side, setSide] = useState<Side>("blue");
   const [selected, setSelected] = useState<string | null>(null);
   const [plans, setPlans] = useState<Record<string, Placed[]>>({});
+  const [lines, setLines] = useState<Record<string, Drawing[]>>({});
   const [showGrid, setShowGrid] = useState(true);
   const [cursor, setCursor] = useState<Point | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -40,6 +50,7 @@ export default function App() {
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
+  const draws = lines[mapId] ?? NO_LINES;
   const data = mapsInfo[mapId];
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
@@ -125,12 +136,26 @@ export default function App() {
     (id: string) => edit((list) => list.filter((o) => o.id !== id)),
     [edit],
   );
+  const addLine = useCallback(
+    (d: Drawing) =>
+      setLines((p) => ({ ...p, [mapId]: [...(p[mapId] ?? []), d] })),
+    [mapId],
+  );
+  const removeLine = useCallback(
+    (id: string) =>
+      setLines((p) => ({
+        ...p,
+        [mapId]: (p[mapId] ?? []).filter((d) => d.id !== id),
+      })),
+    [mapId],
+  );
   const hover = useCallback((id: string | null) => {
     hovered.current = id;
   }, []);
   const closeConfirm = useCallback(() => setConfirming(false), []);
   const clear = () => {
     edit(() => EMPTY);
+    setLines((p) => ({ ...p, [mapId]: [] }));
     setConfirming(false);
   };
 
@@ -175,7 +200,10 @@ export default function App() {
         </span>
         <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
         <div className="spacer" />
-        <button disabled={!objects.length} onClick={() => setConfirming(true)}>
+        <button
+          disabled={!objects.length && !draws.length}
+          onClick={() => setConfirming(true)}
+        >
           Очистить карту
         </button>
         <button disabled>Сохранить</button>
@@ -201,6 +229,8 @@ export default function App() {
             height={map.height}
             showGrid={showGrid}
             objects={objects}
+            drawings={draws}
+            side={side}
             tool={tool}
             onCursor={setCursor}
             onClick={place}
@@ -208,6 +238,8 @@ export default function App() {
             onRotate={setAngle}
             onRemove={remove}
             onHover={hover}
+            onDraw={addLine}
+            onRemoveDrawing={removeLine}
           >
             {ptsLayer}
           </GameMap>
@@ -235,14 +267,12 @@ export default function App() {
         </span>
         <span className="muted">{status}</span>
         <span className="spacer" />
-        <span className="muted">
-          ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть
-        </span>
+        <span className="muted">{HINTS[tool]}</span>
       </footer>
       {confirming && (
         <ConfirmDialog
           title="Очистить карту?"
-          text={`С карты ${map.name} будут удалены все объекты: ${objects.length}. Отменить это нельзя.`}
+          text={`С карты ${map.name} будут удалены все объекты: ${objects.length}, линии: ${draws.length}. Отменить это нельзя.`}
           confirm="Очистить"
           onConfirm={clear}
           onCancel={closeConfirm}
