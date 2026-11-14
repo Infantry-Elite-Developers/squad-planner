@@ -17,7 +17,9 @@ type Props = {
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
   onMove: (id: string, p: Point) => void;
+  onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
+  onHover: (id: string | null) => void;
 };
 
 type EventsProps = Pick<Props, "width" | "height" | "onCursor" | "onClick">;
@@ -49,7 +51,9 @@ function GameMap({
   onCursor,
   onClick,
   onMove,
+  onRotate,
   onRemove,
+  onHover,
 }: Props) {
   return (
     <MapContainer
@@ -61,6 +65,7 @@ function GameMap({
       maxZoom={2}
       zoomSnap={0.25}
       zoomDelta={0.5}
+      boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
     >
@@ -70,7 +75,9 @@ function GameMap({
         objects={objects}
         tool={tool}
         onMove={onMove}
+        onRotate={onRotate}
         onRemove={onRemove}
+        onHover={onHover}
       />
       <MapEvents
         width={width}

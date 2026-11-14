@@ -7,6 +7,7 @@ export type Placed = {
   side: Side;
   x: number;
   y: number;
+  angle: number;
 };
 
 export const SIDES: { id: Side; name: string; color: string }[] = [

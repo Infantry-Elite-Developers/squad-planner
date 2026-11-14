@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type WheelEvent,
+} from "react";
 import GameMap from "./components/GameMap";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
@@ -10,6 +16,7 @@ import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 
 const EMPTY: Placed[] = [];
+const ROTATE_STEP = 15;
 
 export default function App() {
   const [mapId, setMapId] = useState(MAPS[0].id);
@@ -19,6 +26,7 @@ export default function App() {
   const [plans, setPlans] = useState<Record<string, Placed[]>>({});
   const [showGrid, setShowGrid] = useState(true);
   const [cursor, setCursor] = useState<Point | null>(null);
+  const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
 
@@ -27,23 +35,48 @@ export default function App() {
       setPlans((p) => ({ ...p, [mapId]: fn(p[mapId] ?? EMPTY) })),
     [mapId],
   );
+  const add = useCallback(
+    (type: string, p: Point) => {
+      const id = crypto.randomUUID();
+      edit((list) => [...list, { id, type, side, angle: 0, ...p }]);
+    },
+    [side, edit],
+  );
   const place = useCallback(
     (p: Point) => {
-      if (tool !== "place" || !selected) return;
-      const id = crypto.randomUUID();
-      edit((list) => [...list, { id, type: selected, side, ...p }]);
+      if (tool === "place" && selected) add(selected, p);
     },
-    [tool, selected, side, edit],
+    [tool, selected, add],
+  );
+  const update = useCallback(
+    (id: string, fn: (o: Placed) => Partial<Placed>) =>
+      edit((list) => list.map((o) => (o.id === id ? { ...o, ...fn(o) } : o))),
+    [edit],
   );
   const move = useCallback(
     (id: string, p: Point) =>
-      edit((list) => list.map((o) => (o.id === id ? { ...o, ...p } : o))),
-    [edit],
+      update(id, () => ({
+        x: Math.min(Math.max(p.x, 0), map.width - 1),
+        y: Math.min(Math.max(p.y, 0), map.height - 1),
+      })),
+    [update, map.width, map.height],
+  );
+  const rotate = useCallback(
+    (id: string, deg: number) =>
+      update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
+    [update],
+  );
+  const setAngle = useCallback(
+    (id: string, angle: number) => update(id, () => ({ angle })),
+    [update],
   );
   const remove = useCallback(
     (id: string) => edit((list) => list.filter((o) => o.id !== id)),
     [edit],
   );
+  const hover = useCallback((id: string | null) => {
+    hovered.current = id;
+  }, []);
   const clear = () => {
     if (confirm("Удалить все объекты с этой карты?")) edit(() => EMPTY);
   };
@@ -52,6 +85,13 @@ export default function App() {
     const same = tool === "place" && type === selected;
     setSelected(same ? null : type);
     setTool(same ? "pan" : "place");
+  };
+
+  const onWheel = (e: WheelEvent) => {
+    const onMarker = (e.target as Element).closest(".obj-marker");
+    if (!e.shiftKey || !onMarker || !hovered.current) return;
+    e.stopPropagation();
+    rotate(hovered.current, Math.sign(e.deltaY || e.deltaX) * ROTATE_STEP);
   };
 
   useEffect(() => {
@@ -96,7 +136,10 @@ export default function App() {
             onSelect={pick}
           />
         </aside>
-        <div className={tool === "pan" ? "stage" : "stage drawing"}>
+        <div
+          className={tool === "pan" ? "stage" : "stage drawing"}
+          onWheelCapture={onWheel}
+        >
           <GameMap
             key={map.id}
             image_url={map.image}
@@ -108,7 +151,9 @@ export default function App() {
             onCursor={setCursor}
             onClick={place}
             onMove={move}
+            onRotate={setAngle}
             onRemove={remove}
+            onHover={hover}
           />
         </div>
         <Sidebar
@@ -124,6 +169,10 @@ export default function App() {
           {cursor ? gridRef(cursor.x, cursor.y) : "-"}
         </span>
         <span className="muted">{status}</span>
+        <span className="spacer" />
+        <span className="muted">
+          ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть
+        </span>
       </footer>
     </div>
   );
