@@ -1,16 +1,23 @@
+import type { ReactNode } from "react";
 import { MapContainer, ImageOverlay } from "react-leaflet";
 import { CRS } from "leaflet";
 import { mapBounds } from "../map/coords";
 import Grid from "./Grid";
 
-type Props = { image_url: string; width: number; height: number };
+type Props = {
+  imageUrl: string;
+  width: number;
+  height: number;
+  children?: ReactNode;
+};
 
-export default function GameMap({ image_url, width, height }: Props) {
+export default function GameMap({ imageUrl, width, height, children }: Props) {
+  const bnd = mapBounds(width, height);
   return (
     <MapContainer
       crs={CRS.Simple}
-      bounds={mapBounds(width, height)}
-      maxBounds={mapBounds(width, height)}
+      bounds={bnd}
+      maxBounds={bnd}
       maxBoundsViscosity={0.8}
       minZoom={-4}
       maxZoom={2}
@@ -19,8 +26,9 @@ export default function GameMap({ image_url, width, height }: Props) {
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
     >
-      <ImageOverlay url={image_url} bounds={mapBounds(width, height)} />
+      <ImageOverlay url={imageUrl} bounds={bnd} />
       <Grid width={width} height={height} />
+      {children}
     </MapContainer>
   );
 }
