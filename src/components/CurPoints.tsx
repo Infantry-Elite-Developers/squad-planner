@@ -1,0 +1,111 @@
+import { Fragment } from "react";
+import { Circle, Marker, Polyline } from "react-leaflet";
+import { divIcon, type LatLngExpression } from "leaflet";
+import type { CapturePoint, Layer } from "../data/types";
+import { toLatLng } from "../map/coords";
+import { activePts, allPts, posNums, possibleLanes } from "../map/lanes";
+
+type Props = {
+  points: CapturePoint[];
+  layer: Layer;
+  picked: number[];
+  us: 0 | 1 | null;
+  onToggle: (i: number) => void;
+  onUs: (us: 0 | 1) => void;
+};
+
+const flagIcon = (num: string, name: string, cls: string) =>
+  divIcon({
+    className: "flag-icon",
+    html: `<div class="flag ${cls}"><span class="num">${num}</span><span class="nm">${name}</span></div>`,
+    iconSize: [26, 26],
+  });
+
+const mainIcon = (cls: string, text: string) =>
+  divIcon({
+    className: "flag-icon",
+    html: `<div class="mainpt ${cls}"><span class="sq">M</span><span class="nm">${text}</span></div>`,
+    iconSize: [30, 30],
+  });
+
+export default function CurPoints({
+  points,
+  layer,
+  picked,
+  us,
+  onToggle,
+  onUs,
+}: Props) {
+  const lanes = possibleLanes(layer, picked);
+  const act = activePts(lanes, picked);
+  const nums = us === null ? null : posNums(lanes, act, us);
+  const [m1, m2] = layer.mains;
+  const pos = (i: number) => toLatLng(points[i].x, points[i].y);
+  const canPick = layer.mode !== "AAS";
+  const lns: LatLngExpression[][] = [];
+  for (const ln of lanes) {
+    const ch = ln.clusters.map((cl) => cl.filter((i) => act.has(i)));
+    for (const b of ch[0] ?? []) lns.push([toLatLng(...m1), pos(b)]);
+    for (let k = 0; k < ch.length - 1; ++k)
+      for (const a of ch[k])
+        for (const b of ch[k + 1]) lns.push([pos(a), pos(b)]);
+    for (const a of ch[ch.length - 1] ?? [])
+      lns.push([pos(a), toLatLng(...m2)]);
+  }
+
+  const mCls = (i: 0 | 1) => (us === null ? "none" : us === i ? "us" : "them");
+
+  return (
+    <>
+      <Polyline
+        positions={lns}
+        interactive={false}
+        pathOptions={{
+          color: "#e8e8e8",
+          weight: 2,
+          opacity: 0.45,
+          lineCap: "round",
+        }}
+      />
+      {allPts(layer).map((idx) => {
+        const p = points[idx];
+        const pk = picked.includes(idx);
+        const on = act.has(idx);
+        const set = nums?.get(idx);
+        const num = set ? [...set].sort((a, b) => a - b).join("/") : "";
+        const cls = pk ? "pk" : on ? (canPick ? "" : "fixed") : "off";
+        return (
+          <Fragment key={idx}>
+            <Circle
+              center={pos(idx)}
+              radius={p.r}
+              interactive={false}
+              pathOptions={{
+                color: pk ? "#ffd24a" : "#ffffff",
+                weight: pk ? 2.5 : 1.5,
+                opacity: on ? 0.7 : 0.15,
+                fillColor: pk ? "#ffd24a" : "#ffffff",
+                fillOpacity: pk ? 0.18 : on ? 0.06 : 0.02,
+              }}
+            />
+            <Marker
+              position={pos(idx)}
+              icon={flagIcon(num, p.name, cls)}
+              eventHandlers={{ click: () => canPick && on && onToggle(idx) }}
+            />
+          </Fragment>
+        );
+      })}
+      <Marker
+        position={toLatLng(...m1)}
+        icon={mainIcon(mCls(0), "Main Base")}
+        eventHandlers={{ click: () => onUs(0) }}
+      />
+      <Marker
+        position={toLatLng(...m2)}
+        icon={mainIcon(mCls(1), "Main Base")}
+        eventHandlers={{ click: () => onUs(1) }}
+      />
+    </>
+  );
+}

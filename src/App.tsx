@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type WheelEvent,
@@ -13,13 +14,15 @@ import Sidebar from "./components/Sidebar";
 import Toolbar from "./components/Toolbar";
 import type { Point } from "./map/coords";
 import { gridRef } from "./map/grid";
-import { MAPS } from "./map/maps";
+import CurPoints from "./components/CurPoints";
+import { MAPS, mapsInfo } from "./map/maps";
 import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 
 const EMPTY: Placed[] = [];
 const ROTATE_STEP = 15;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
+const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
 
 export default function App() {
   const [mapId, setMapId] = useState(MAPS[0].id);
@@ -30,9 +33,53 @@ export default function App() {
   const [showGrid, setShowGrid] = useState(true);
   const [cursor, setCursor] = useState<Point | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [layerId, setLayerId] = useState(firstLayer(MAPS[0].id));
+  const [picked, setPicked] = useState<number[]>([]);
+  const [us, setUs] = useState<0 | 1>(0);
+  const [showPts, setShowPts] = useState(true);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
+  const data = mapsInfo[mapId];
+  const layers = data?.layers ?? [];
+  const layer = layers.find((l) => l.id === layerId);
+  const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
+
+  const chMap = (id: string) => {
+    setMapId(id);
+    setLayerId(firstLayer(id));
+    setPicked([]);
+    setUs(0);
+  };
+  const chLayer = (id: string) => {
+    setLayerId(id);
+    setPicked([]);
+  };
+  const resetPts = () => {
+    setPicked([]);
+    setUs(0);
+  };
+  const toggle = useCallback(
+    (i: number) =>
+      setPicked((prev) =>
+        prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i],
+      ),
+    [],
+  );
+  const ptsLayer = useMemo(
+    () =>
+      showPts && data && layer ? (
+        <CurPoints
+          points={data.points}
+          layer={layer}
+          picked={picked}
+          us={us}
+          onToggle={toggle}
+          onUs={setUs}
+        />
+      ) : null,
+    [showPts, data, layer, picked, us, toggle],
+  );
 
   const edit = useCallback(
     (fn: (list: Placed[]) => Placed[]) =>
@@ -126,7 +173,7 @@ export default function App() {
         <span className="logo">
           Squad Planner <b>[PE]</b>
         </span>
-        <Dropdown value={mapId} options={MAP_OPTIONS} onChange={setMapId} />
+        <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
         <div className="spacer" />
         <button disabled={!objects.length} onClick={() => setConfirming(true)}>
           Очистить карту
@@ -149,7 +196,7 @@ export default function App() {
         >
           <GameMap
             key={map.id}
-            image_url={map.image}
+            imageUrl={map.image}
             width={map.width}
             height={map.height}
             showGrid={showGrid}
@@ -161,13 +208,24 @@ export default function App() {
             onRotate={setAngle}
             onRemove={remove}
             onHover={hover}
-          />
+          >
+            {ptsLayer}
+          </GameMap>
         </div>
         <Sidebar
           map={map}
           objects={objects}
           showGrid={showGrid}
           onShowGrid={setShowGrid}
+          layerOpts={layerOpts}
+          layerId={layerId}
+          onLayer={chLayer}
+          layer={layer}
+          us={us}
+          showPts={showPts}
+          onShowPts={setShowPts}
+          canReset={picked.length > 0}
+          onResetPts={resetPts}
           onRemove={remove}
         />
       </div>

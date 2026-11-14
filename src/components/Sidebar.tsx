@@ -1,3 +1,4 @@
+import type { Layer } from "../data/types";
 import type { MapInfo } from "../map/maps";
 import { gridRef } from "../map/grid";
 import { iconUrl, objectInfo, type Placed } from "../objects";
@@ -8,6 +9,15 @@ type Props = {
   objects: Placed[];
   showGrid: boolean;
   onShowGrid: (show: boolean) => void;
+  layerOpts: { value: string; label: string }[];
+  layerId: string;
+  onLayer: (id: string) => void;
+  layer?: Layer;
+  us: 0 | 1 | null;
+  showPts: boolean;
+  onShowPts: (show: boolean) => void;
+  canReset: boolean;
+  onResetPts: () => void;
   onRemove: (id: string) => void;
 };
 
@@ -18,8 +28,22 @@ export default function Sidebar({
   objects,
   showGrid,
   onShowGrid,
+  layerOpts,
+  layerId,
+  onLayer,
+  layer,
+  us,
+  showPts,
+  onShowPts,
+  canReset,
+  onResetPts,
   onRemove,
 }: Props) {
+  const hint = !layer
+    ? null
+    : layer.mode === "AAS"
+      ? "Клик по мейну: считать номера от него"
+      : "Кликай выпавшие точки. Клик по мейну: считать от него";
   return (
     <aside className="panel sidebar">
       <section>
@@ -41,11 +65,26 @@ export default function Sidebar({
           />
           Сетка 300 м
         </label>
-        <label className="check disabled">
-          <input type="checkbox" disabled />
+        <label className={layerOpts.length ? "check" : "check disabled"}>
+          <input
+            type="checkbox"
+            disabled={!layerOpts.length}
+            checked={showPts && layerOpts.length > 0}
+            onChange={(e) => onShowPts(e.target.checked)}
+          />
           Точки захвата
         </label>
-        <Dropdown disabled options={[]} placeholder="Слой игры (скоро)" />
+        <Dropdown
+          value={layerId}
+          options={layerOpts}
+          disabled={!layerOpts.length}
+          placeholder="Нет данных слоёв"
+          onChange={onLayer}
+        />
+        {showPts && hint && <p className="muted" style={{ marginTop: 6 }}>{hint}</p>}
+        {showPts && canReset && (
+          <button style={{ marginTop: 6 }} onClick={onResetPts}>Сбросить точки</button>
+        )}
       </section>
       <section>
         <h3>Объекты ({objects.length})</h3>

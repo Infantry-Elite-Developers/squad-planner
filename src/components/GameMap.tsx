@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
 import { CRS } from "leaflet";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
@@ -8,7 +8,7 @@ import Grid from "./Grid";
 import Objects from "./Objects";
 
 type Props = {
-  image_url: string;
+  imageUrl: string;
   width: number;
   height: number;
   showGrid: boolean;
@@ -20,6 +20,7 @@ type Props = {
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
   onHover: (id: string | null) => void;
+  children?: ReactNode;
 };
 
 type EventsProps = Pick<Props, "width" | "height" | "onCursor" | "onClick">;
@@ -42,7 +43,7 @@ function MapEvents({ width, height, onCursor, onClick }: EventsProps) {
 }
 
 function GameMap({
-  image_url,
+  imageUrl,
   width,
   height,
   showGrid,
@@ -54,12 +55,14 @@ function GameMap({
   onRotate,
   onRemove,
   onHover,
+  children,
 }: Props) {
+  const bnd = mapBounds(width, height);
   return (
     <MapContainer
       crs={CRS.Simple}
-      bounds={mapBounds(width, height)}
-      maxBounds={mapBounds(width, height)}
+      bounds={bnd}
+      maxBounds={bnd}
       maxBoundsViscosity={0.8}
       minZoom={-4}
       maxZoom={2}
@@ -69,8 +72,9 @@ function GameMap({
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
     >
-      <ImageOverlay url={image_url} bounds={mapBounds(width, height)} />
+      <ImageOverlay url={imageUrl} bounds={bnd} />
       {showGrid && <Grid width={width} height={height} />}
+      {children}
       <Objects
         objects={objects}
         tool={tool}
