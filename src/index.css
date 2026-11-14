@@ -591,3 +591,8 @@ button:focus-visible {
   border-color: #d4a73a;
   color: #ffd24a;
 }
+
+.flash {
+  color: #ffd24a;
+  font-weight: 600;
+}

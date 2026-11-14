@@ -18,6 +18,7 @@ import type { Point } from "./map/coords";
 import { gridRef } from "./map/grid";
 import CurPoints from "./components/CurPoints";
 import { MAPS, mapsInfo } from "./map/maps";
+import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
 import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 
@@ -34,20 +35,32 @@ const ROTATE_STEP = 15;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
 
+const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
+
 export default function App() {
-  const [mapId, setMapId] = useState(MAPS[0].id);
+  const [init] = useState(loadLocal);
+  const [mapId, setMapId] = useState(
+    hasMap(init?.mapId) ? init!.mapId : MAPS[0].id,
+  );
   const [tool, setTool] = useState<ToolId>("pan");
   const [side, setSide] = useState<Side>("blue");
   const [mv, setMv] = useState<MoveClass>("logi");
   const [selected, setSelected] = useState<string | null>(null);
-  const [plans, setPlans] = useState<Record<string, Placed[]>>({});
-  const [lines, setLines] = useState<Record<string, Drawing[]>>({});
+  const [plans, setPlans] = useState<Record<string, Placed[]>>(
+    init?.plans ?? {},
+  );
+  const [lines, setLines] = useState<Record<string, Drawing[]>>(
+    init?.lines ?? {},
+  );
   const [showGrid, setShowGrid] = useState(true);
   const [cursor, setCursor] = useState<Point | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [layerId, setLayerId] = useState(firstLayer(MAPS[0].id));
-  const [picked, setPicked] = useState<number[]>([]);
-  const [us, setUs] = useState<0 | 1>(0);
+  const [layerId, setLayerId] = useState(
+    init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
+  );
+  const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
+  const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
+  const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
@@ -57,6 +70,53 @@ export default function App() {
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
+
+  const flash = useCallback((text: string) => {
+    setMsg(text);
+    window.setTimeout(() => setMsg(null), 3000);
+  }, []);
+
+  useEffect(() => {
+    saveLocal({ mapId, layerId, us, picked, plans, lines });
+  }, [mapId, layerId, us, picked, plans, lines]);
+
+  useEffect(() => {
+    const m = window.location.hash.match(/^#p=(.+)$/);
+    if (!m) return;
+    decodeShare(m[1]).then((s) => {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (!s || !hasMap(s.m)) {
+        flash("Ссылка повреждена");
+        return;
+      }
+      setMapId(s.m);
+      setLayerId(s.l);
+      setUs(s.u);
+      setPicked(s.p);
+      setPlans((p) => ({ ...p, [s.m]: s.o }));
+      setLines((p) => ({ ...p, [s.m]: s.d }));
+      flash("План загружен из ссылки");
+    });
+  }, [flash]);
+
+  const share = async () => {
+    const code = await encodeShare({
+      v: 1,
+      m: mapId,
+      l: layerId,
+      u: us,
+      p: picked,
+      o: objects,
+      d: draws,
+    });
+    const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      flash("Ссылка скопирована");
+    } catch {
+      window.prompt("Скопируй ссылку:", url);
+    }
+  };
 
   const chMap = (id: string) => {
     setMapId(id);
@@ -208,7 +268,7 @@ export default function App() {
         >
           Очистить карту
         </button>
-        <button disabled>Сохранить</button>
+        <button onClick={share}>Поделиться</button>
       </header>
       <div className="main">
         <aside className="panel leftbar">
@@ -270,7 +330,11 @@ export default function App() {
         <span className="coord">
           {cursor ? gridRef(cursor.x, cursor.y) : "-"}
         </span>
-        <span className="muted">{status}</span>
+        {msg ? (
+          <span className="flash">{msg}</span>
+        ) : (
+          <span className="muted">{status}</span>
+        )}
         <span className="spacer" />
         <span className="muted">{HINTS[tool]}</span>
       </footer>
