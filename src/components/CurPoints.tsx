@@ -1,30 +1,46 @@
-import { Circle, Polyline, Tooltip } from "react-leaflet";
-import type { LatLngExpression } from "leaflet";
+import { Circle, Marker, Polyline } from "react-leaflet";
+import { divIcon, type LatLngExpression } from "leaflet";
 import type { CapturePoint, Layer } from "../data/types";
 import { toLatLng } from "../map/coords";
-import { activePts, possibleLanes } from "../map/lanes";
-
-const MAIN_R = 150;
+import { activePts, allPts, posNums, possibleLanes } from "../map/lanes";
 
 type Props = {
   points: CapturePoint[];
   layer: Layer;
   picked: number[];
+  us: 0 | 1 | null;
   onToggle: (i: number) => void;
+  onUs: (us: 0 | 1) => void;
 };
 
-export default function CurPoints({ points, layer, picked, onToggle }: Props) {
+const flagIcon = (num: string, name: string, cls: string) =>
+  divIcon({
+    className: "flag-icon",
+    html: `<div class="flag ${cls}"><span class="num">${num}</span><span class="nm">${name}</span></div>`,
+    iconSize: [26, 26],
+  });
+
+const mainIcon = (cls: string, text: string) =>
+  divIcon({
+    className: "flag-icon",
+    html: `<div class="main ${cls}"><span class="sq">M</span><span class="nm">${text}</span></div>`,
+    iconSize: [30, 30],
+  });
+
+export default function CurPoints({
+  points,
+  layer,
+  picked,
+  us,
+  onToggle,
+  onUs,
+}: Props) {
   const lanes = possibleLanes(layer, picked);
   const act = activePts(lanes, picked);
+  const nums = us === null ? null : posNums(lanes, act, us);
   const [m1, m2] = layer.mains;
   const pos = (i: number) => toLatLng(points[i].x, points[i].y);
-
-  const cNums = new Map<number, number>();
-  for (const ln of layer.lanes)
-    ln.clusters.forEach((cl, ci) => {
-      for (const idx of cl) if (!cNums.has(idx)) cNums.set(idx, ci + 1);
-    });
-
+  const canPick = layer.mode === "RAAS";
   const lns: LatLngExpression[][] = [];
   for (const ln of lanes) {
     const ch = ln.clusters.map((cl) => cl.filter((i) => act.has(i)));
@@ -36,60 +52,59 @@ export default function CurPoints({ points, layer, picked, onToggle }: Props) {
       lns.push([pos(a), toLatLng(...m2)]);
   }
 
+  const mCls = (i: 0 | 1) => (us === null ? "none" : us === i ? "us" : "them");
+
   return (
     <>
       <Polyline
         positions={lns}
+        interactive={false}
         pathOptions={{
-          color: "#ffd24a",
-          weight: 1.5,
-          opacity: 0.7,
-          dashArray: "6 6",
+          color: "#e8e8e8",
+          weight: 2,
+          opacity: 0.45,
+          lineCap: "round",
         }}
       />
-      {[...cNums].map(([idx, num]) => {
+      {allPts(layer).map((idx) => {
         const p = points[idx];
         const pk = picked.includes(idx);
         const on = act.has(idx);
+        const set = nums?.get(idx);
+        const num = set ? [...set].sort((a, b) => a - b).join("/") : "";
+        const cls = pk ? "pk" : on ? (canPick ? "" : "fixed") : "off";
         return (
-          <Circle
-            key={idx}
-            center={pos(idx)}
-            radius={p.r}
-            pathOptions={{
-              color: pk ? "#ffd24a" : "#fff",
-              weight: pk ? 3 : 1.5,
-              opacity: on ? 1 : 0.25,
-              fillOpacity: pk ? 0.35 : on ? 0.15 : 0.05,
-            }}
-            eventHandlers={{ click: () => on && onToggle(idx) }}
-          >
-            {on && (
-              <Tooltip permanent direction="top">
-                {`${num} · ${p.name}`}
-              </Tooltip>
-            )}
-          </Circle>
+          <span key={idx}>
+            <Circle
+              center={pos(idx)}
+              radius={p.r}
+              interactive={false}
+              pathOptions={{
+                color: pk ? "#ffd24a" : "#ffffff",
+                weight: pk ? 2.5 : 1.5,
+                opacity: on ? 0.7 : 0.15,
+                fillColor: pk ? "#ffd24a" : "#ffffff",
+                fillOpacity: pk ? 0.18 : on ? 0.06 : 0.02,
+              }}
+            />
+            <Marker
+              position={pos(idx)}
+              icon={flagIcon(num, p.name, cls)}
+              eventHandlers={{ click: () => canPick && on && onToggle(idx) }}
+            />
+          </span>
         );
       })}
-      <Circle
-        center={toLatLng(...m1)}
-        radius={MAIN_R}
-        pathOptions={{ color: "#1e9ce6", fillOpacity: 0.3 }}
-      >
-        <Tooltip permanent direction="top">
-          Main 1
-        </Tooltip>
-      </Circle>
-      <Circle
-        center={toLatLng(...m2)}
-        radius={MAIN_R}
-        pathOptions={{ color: "#e3343b", fillOpacity: 0.3 }}
-      >
-        <Tooltip permanent direction="top">
-          Main 2
-        </Tooltip>
-      </Circle>
+      <Marker
+        position={toLatLng(...m1)}
+        icon={mainIcon(mCls(0), "Main Base")}
+        eventHandlers={{ click: () => onUs(0) }}
+      />
+      <Marker
+        position={toLatLng(...m2)}
+        icon={mainIcon(mCls(1), "Main Base")}
+        eventHandlers={{ click: () => onUs(1) }}
+      />
     </>
   );
 }

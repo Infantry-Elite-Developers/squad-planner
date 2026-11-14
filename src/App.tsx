@@ -9,6 +9,7 @@ export default function App() {
   const [mapId, setMapId] = useState(MAPS[0].id);
   const [layerId, setLayerId] = useState(firstLayer(MAPS[0].id));
   const [picked, setPicked] = useState<number[]>([]);
+  const [us, setUs] = useState<0 | 1 | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const data = mapsInfo[mapId];
   const layers = data?.layers ?? [];
@@ -17,6 +18,7 @@ export default function App() {
     setMapId(id);
     setLayerId(firstLayer(id));
     setPicked([]);
+    setUs(null);
   };
   const chLayer = (id: string) => {
     setLayerId(id);
@@ -50,8 +52,15 @@ export default function App() {
             </option>
           ))}
         </select>{" "}
-        {picked.length > 0 && (
-          <button onClick={() => setPicked([])}>Reset</button>
+        {(picked.length > 0 || us !== null) && (
+          <button
+            onClick={() => {
+              setPicked([]);
+              setUs(null);
+            }}
+          >
+            Reset
+          </button>
         )}
       </div>
       <div className="stage">
@@ -66,7 +75,9 @@ export default function App() {
               points={data.points}
               layer={layer}
               picked={picked}
+              us={us}
               onToggle={toggle}
+              onUs={setUs}
             />
           )}
         </GameMap>
