@@ -2,8 +2,7 @@ import { Polyline, Marker } from "react-leaflet";
 import { divIcon } from "leaflet";
 import type { LatLngExpression } from "leaflet";
 import { toLatLng } from "../map/coords";
-const STEP = 300;
-const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+import { GRID_STEP as STEP, colLabel } from "../map/grid";
 type Props = { width: number; height: number };
 export default function Grid({ width, height }: Props) {
   const cols = Math.ceil(width / STEP);
@@ -30,7 +29,7 @@ export default function Grid({ width, height }: Props) {
         <Marker
           key={`c${i}`}
           position={toLatLng(i * STEP + STEP / 2, 0)}
-          icon={label(ABC[i])}
+          icon={label(colLabel(i))}
           interactive={false}
         />
       ))}
