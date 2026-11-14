@@ -1,0 +1,92 @@
+export type Side = "blue" | "green" | "red" | "orange";
+export type Group = "deployables" | "infantry" | "vehicles";
+export type ObjectInfo = { id: string; name: string; group: Group };
+export type Placed = {
+  id: string;
+  type: string;
+  side: Side;
+  x: number;
+  y: number;
+  angle: number;
+};
+
+export const SIDES: { id: Side; name: string; color: string }[] = [
+  { id: "blue", name: "Свои", color: "#1e9ce6" },
+  { id: "green", name: "Отряд", color: "#3db04a" },
+  { id: "red", name: "Противник", color: "#e3343b" },
+  { id: "orange", name: "Другие", color: "#f5a20a" },
+];
+
+export const GROUPS: { id: Group; name: string }[] = [
+  { id: "deployables", name: "Постройки" },
+  { id: "infantry", name: "Пехота" },
+  { id: "vehicles", name: "Техника" },
+];
+
+const list = (group: Group, items: Record<string, string>) =>
+  Object.entries(items).map(([id, name]) => ({ id, name, group }));
+
+export const OBJECTS: ObjectInfo[] = [
+  ...list("deployables", {
+    deployable_fob: "FOB (радио)",
+    deployable_hab: "HAB",
+    deployable_hab_activated: "HAB активный",
+    rallypoint: "Rally",
+    deployable_ammocrate: "Ящик с БК",
+    deployable_repairstation: "Ремонтная станция",
+    deployable_HMG: "Пулемёт",
+    deployable_GMG: "АГС",
+    deployable_anti_tank: "ПТУР",
+    deployable_anti_tank_gun: "ПТ-пушка",
+    deployable_mortars: "Миномёт",
+    deployable_AntiAirGun: "ЗУ",
+    deployable_hellcannon: "Hell Cannon",
+    deployable_ub32rockets: "UB-32",
+    deployable_helipad: "Вертолётная площадка",
+    map_mine: "Мина",
+  }),
+  ...list("infantry", {
+    map_genericinfantry: "Пехота",
+    map_infmg: "Пулемётчик",
+    map_lat: "LAT (лёгкий ПТ)",
+    map_hat: "HAT (тяжёлый ПТ)",
+    map_marksmansniper: "Снайпер",
+    map_infantiair: "ПЗРК",
+  }),
+  ...list("vehicles", {
+    map_motorcycle: "Мотоцикл",
+    map_jeep: "Джип",
+    map_jeep_transport: "Джип транспорт",
+    map_jeep_logistics: "Джип логистика",
+    map_jeep_antitank: "Джип ПТ",
+    map_jeep_artillery: "Джип артиллерия",
+    map_truck_transport: "Грузовик транспорт",
+    map_truck_transport_armed: "Грузовик вооружённый",
+    map_truck_logistics: "Грузовик логистика",
+    map_truck_antiair: "Грузовик ПВО",
+    map_apc: "БТР",
+    map_ifv: "БМП колёсная",
+    map_trackedapc: "БТР гусеничный",
+    map_trackedifv: "БМП",
+    map_trackedheavyifv: "Тяжёлая БМП",
+    map_tank: "Танк",
+    map_antiair: "ПВО",
+    T_map_trackedapc_artillery: "Гусеничная артиллерия",
+    T_map_trackedapc_logistics: "Гусеничная логистика",
+    T_map_trackedapc_msv: "Гусеничный MSV",
+    map_transporthelo: "Транспортный вертолёт",
+    map_attackhelo: "Ударный вертолёт",
+    T_map_helicopter_lightcas: "Лёгкий ударный вертолёт",
+    map_jet_a10: "Штурмовик",
+    map_handhelddrone: "Дрон",
+    T_map_boat_logistics: "Лодка логистика",
+    T_map_boat_openturret: "Лодка с пулемётом",
+  }),
+];
+
+const BY_ID = new Map(OBJECTS.map((o) => [o.id, o]));
+
+export const objectInfo = (id: string) => BY_ID.get(id)!;
+export const sideInfo = (id: Side) => SIDES.find((s) => s.id === id)!;
+export const iconUrl = (type: string, side: Side) =>
+  `/markers/${side}/${objectInfo(type).group}/${type}.svg`;

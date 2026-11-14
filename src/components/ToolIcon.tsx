@@ -1,12 +1,5 @@
 import type { ToolId } from "../tools";
 
-const BADGES: Partial<Record<ToolId, string>> = {
-  fob: "FOB",
-  hab: "HAB",
-  rally: "RP",
-  enemy: "",
-};
-
 const PATHS: Partial<Record<ToolId, string>> = {
   pan: "M10 2v16M2 10h16M10 2 7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5",
   arrow: "M4 16 15 5M8 5h7v7",
@@ -15,7 +8,6 @@ const PATHS: Partial<Record<ToolId, string>> = {
 };
 
 export default function ToolIcon({ id }: { id: ToolId }) {
-  if (id in BADGES) return <span className={`badge ${id}`}>{BADGES[id]}</span>;
   return (
     <svg
       viewBox="0 0 20 20"
