@@ -1,0 +1,72 @@
+import type { Drawing } from "./drawings";
+import type { Placed } from "./objects";
+
+export type Saved = {
+  mapId: string;
+  layerId: string;
+  us: 0 | 1;
+  picked: number[];
+  plans: Record<string, Placed[]>;
+  lines: Record<string, Drawing[]>;
+};
+
+const KEY = "sqp:v1";
+
+export function loadLocal(): Saved | null {
+  try {
+    const s = localStorage.getItem(KEY);
+    return s ? (JSON.parse(s) as Saved) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocal(s: Saved) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // хранилище переполнено или запрещено: просто не сохраняем
+  }
+}
+
+export type Shared = {
+  v: 1;
+  m: string;
+  l: string;
+  u: 0 | 1;
+  p: number[];
+  o: Placed[];
+  d: Drawing[];
+};
+
+const toB64 = (b: Uint8Array) => {
+  let s = "";
+  for (const x of b) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+
+const fromB64 = (s: string) => {
+  const t = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(t, (c) => c.charCodeAt(0));
+};
+
+async function pipe(part: BlobPart, ts: CompressionStream | DecompressionStream) {
+  const out = new Blob([part])
+    .stream()
+    .pipeThrough(ts as unknown as TransformStream<Uint8Array, Uint8Array>);
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+
+export async function encodeShare(s: Shared) {
+  return toB64(await pipe(JSON.stringify(s), new CompressionStream("deflate")));
+}
+
+export async function decodeShare(code: string): Promise<Shared | null> {
+  try {
+    const raw = await pipe(fromB64(code), new DecompressionStream("deflate"));
+    const s = JSON.parse(new TextDecoder().decode(raw));
+    return s?.v === 1 ? (s as Shared) : null;
+  } catch {
+    return null;
+  }
+}
