@@ -2,8 +2,11 @@ import { memo, type ReactNode } from "react";
 import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
 import { CRS } from "leaflet";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
-import type { Placed } from "../objects";
+import type { Drawing } from "../drawings";
+import type { Placed, Side } from "../objects";
+import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
+import Drawings from "./Drawings";
 import Grid from "./Grid";
 import Objects from "./Objects";
 
@@ -13,6 +16,9 @@ type Props = {
   height: number;
   showGrid: boolean;
   objects: Placed[];
+  drawings: Drawing[];
+  side: Side;
+  mv: MoveClass;
   tool: ToolId;
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
@@ -20,6 +26,8 @@ type Props = {
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
   onHover: (id: string | null) => void;
+  onDraw: (d: Drawing) => void;
+  onRemoveDrawing: (id: string) => void;
   children?: ReactNode;
 };
 
@@ -48,6 +56,9 @@ function GameMap({
   height,
   showGrid,
   objects,
+  drawings,
+  side,
+  mv,
   tool,
   onCursor,
   onClick,
@@ -55,6 +66,8 @@ function GameMap({
   onRotate,
   onRemove,
   onHover,
+  onDraw,
+  onRemoveDrawing,
   children,
 }: Props) {
   const bnd = mapBounds(width, height);
@@ -75,6 +88,14 @@ function GameMap({
       <ImageOverlay url={imageUrl} bounds={bnd} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
+      <Drawings
+        drawings={drawings}
+        tool={tool}
+        side={side}
+        mv={mv}
+        onDraw={onDraw}
+        onRemove={onRemoveDrawing}
+      />
       <Objects
         objects={objects}
         tool={tool}
