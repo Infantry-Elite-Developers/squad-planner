@@ -33,6 +33,8 @@ npm install
 [Releases](https://github.com/Infantry-Elite-Developers/squad-planner/releases)
 и распаковать в `public/maps/`.
 
+Значки так же: `markers.zip` из Releases распаковать в `public/markers/`.
+
 Запуск:
 
 ```bash
@@ -49,6 +51,6 @@ npm run dev
 ## Иконки
 
 Значки карты из Squad SDK, © [Offworld Industries](https://www.offworldindustries.com).
-Взяты из [SquadCalc](https://github.com/sh4rkman/SquadCalc), лежат в `public/markers/`.
+Взяты из [SquadCalc](https://github.com/sh4rkman/SquadCalc).
 
 ## .....
