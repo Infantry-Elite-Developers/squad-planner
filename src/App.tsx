@@ -5,6 +5,8 @@ import {
   useState,
   type WheelEvent,
 } from "react";
+import ConfirmDialog from "./components/ConfirmDialog";
+import Dropdown from "./components/Dropdown";
 import GameMap from "./components/GameMap";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
@@ -17,6 +19,7 @@ import { TOOLS, type ToolId } from "./tools";
 
 const EMPTY: Placed[] = [];
 const ROTATE_STEP = 15;
+const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 
 export default function App() {
   const [mapId, setMapId] = useState(MAPS[0].id);
@@ -26,6 +29,7 @@ export default function App() {
   const [plans, setPlans] = useState<Record<string, Placed[]>>({});
   const [showGrid, setShowGrid] = useState(true);
   const [cursor, setCursor] = useState<Point | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
@@ -77,8 +81,10 @@ export default function App() {
   const hover = useCallback((id: string | null) => {
     hovered.current = id;
   }, []);
+  const closeConfirm = useCallback(() => setConfirming(false), []);
   const clear = () => {
-    if (confirm("Удалить все объекты с этой карты?")) edit(() => EMPTY);
+    edit(() => EMPTY);
+    setConfirming(false);
   };
 
   const pick = (type: string) => {
@@ -98,8 +104,15 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setTool("pan");
     };
+    const onContextMenu = (e: MouseEvent) => {
+      if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("contextmenu", onContextMenu);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("contextmenu", onContextMenu);
+    };
   }, []);
 
   const status =
@@ -113,16 +126,10 @@ export default function App() {
         <span className="logo">
           Squad Planner <b>[PE]</b>
         </span>
-        <select value={mapId} onChange={(e) => setMapId(e.target.value)}>
-          {MAPS.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
+        <Dropdown value={mapId} options={MAP_OPTIONS} onChange={setMapId} />
         <div className="spacer" />
-        <button disabled={!objects.length} onClick={clear}>
-          Очистить
+        <button disabled={!objects.length} onClick={() => setConfirming(true)}>
+          Очистить карту
         </button>
         <button disabled>Сохранить</button>
       </header>
@@ -174,6 +181,15 @@ export default function App() {
           ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть
         </span>
       </footer>
+      {confirming && (
+        <ConfirmDialog
+          title="Очистить карту?"
+          text={`С карты ${map.name} будут удалены все объекты: ${objects.length}. Отменить это нельзя.`}
+          confirm="Очистить"
+          onConfirm={clear}
+          onCancel={closeConfirm}
+        />
+      )}
     </div>
   );
 }

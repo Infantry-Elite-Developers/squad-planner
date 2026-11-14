@@ -1,6 +1,7 @@
 import type { MapInfo } from "../map/maps";
 import { gridRef } from "../map/grid";
 import { iconUrl, objectInfo, type Placed } from "../objects";
+import Dropdown from "./Dropdown";
 
 type Props = {
   map: MapInfo;
@@ -44,9 +45,7 @@ export default function Sidebar({
           <input type="checkbox" disabled />
           Точки захвата
         </label>
-        <select disabled>
-          <option>Слой игры (скоро)</option>
-        </select>
+        <Dropdown disabled options={[]} placeholder="Слой игры (скоро)" />
       </section>
       <section>
         <h3>Объекты ({objects.length})</h3>
