@@ -25,7 +25,7 @@ export default function BoxSelect({ tool, objects, onSelect }: Props) {
         return;
       e.stopPropagation();
       e.preventDefault();
-      const add = e.ctrlKey;
+      const add = tool === "select" && e.ctrlKey;
       const a = fromLatLng(map.mouseEventToLatLng(e));
       let b = a;
       const move = (ev: MouseEvent) => {

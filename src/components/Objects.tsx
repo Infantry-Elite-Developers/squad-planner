@@ -9,6 +9,7 @@ import {
   type Marker as LeafletMarker,
 } from "leaflet";
 import { suppressNextClick } from "../dom";
+import { shiftFrames, type Frame } from "../frames";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { iconUrl, objectInfo, sideInfo, type Placed } from "../objects";
 import type { ToolId } from "../tools";
@@ -18,13 +19,13 @@ const ICON_SIZE = 32;
 const ROTATE_SNAP = 5;
 
 const icons = new Map<string, DivIcon>();
-const getIcon = (url: string, angle: number, selected: boolean) => {
-  const key = `${url}@${angle}${selected ? "@sel" : ""}`;
+const getIcon = (url: string, angle: number) => {
+  const key = `${url}@${angle}`;
   if (!icons.has(key)) {
     icons.set(
       key,
       divIcon({
-        className: selected ? "obj-marker selected" : "obj-marker",
+        className: "obj-marker",
         html: `<img src="${url}" style="transform: rotate(${angle}deg)" alt="">`,
         iconSize: [ICON_SIZE, ICON_SIZE],
       }),
@@ -74,14 +75,15 @@ type Handlers = {
 type Layers = {
   markers: RefObject<Map<string, LeafletMarker>>;
   zones: RefObject<Map<string, LeafletCircle>>;
+  frames: RefObject<Map<string, Frame>>;
 };
 
 function ObjectMarker({
   o,
-  selected,
   group,
   markers,
   zones,
+  frames,
   tool,
   onMove,
   onMoveGroup,
@@ -89,19 +91,18 @@ function ObjectMarker({
   onRemove,
   onSelect,
   onHover,
-}: Handlers & Layers & { o: Placed; selected: boolean; group: Placed[] | null }) {
+}: Handlers & Layers & { o: Placed; group: Placed[] | null }) {
   const pos = toLatLng(o.x, o.y);
   const drag = (e: LeafletEvent) => {
-    const ll = e.target.getLatLng();
-    zones.current.get(o.id)?.setLatLng(ll);
-    if (!group) return;
-    const p = fromLatLng(ll);
-    for (const g of group) {
-      if (g.id === o.id) continue;
-      const gl = toLatLng(g.x + p.x - o.x, g.y + p.y - o.y);
-      markers.current.get(g.id)?.setLatLng(gl);
+    const p = fromLatLng(e.target.getLatLng());
+    const [dx, dy] = [p.x - o.x, p.y - o.y];
+    const moving = group ?? [o];
+    for (const g of moving) {
+      const gl = toLatLng(g.x + dx, g.y + dy);
+      if (g.id !== o.id) markers.current.get(g.id)?.setLatLng(gl);
       zones.current.get(g.id)?.setLatLng(gl);
     }
+    shiftFrames(frames.current, new Set(moving.map((g) => g.id)), dx, dy);
   };
   return (
     <>
@@ -127,7 +128,8 @@ function ObjectMarker({
           else markers.current.delete(o.id);
         }}
         position={pos}
-        icon={getIcon(iconUrl(o.type, o.side), o.angle, selected)}
+        icon={getIcon(iconUrl(o.type, o.side), o.angle)}
+        keyboard={false}
         draggable={tool !== "eraser"}
         eventHandlers={{
           drag,
@@ -143,7 +145,8 @@ function ObjectMarker({
           },
           click: (e) => {
             if (tool === "eraser") onRemove(o.id);
-            else onSelect([o.id], e.originalEvent.ctrlKey);
+            else if (tool === "pan" || tool === "select")
+              onSelect([o.id], e.originalEvent.ctrlKey);
           },
           contextmenu: () => onRemove(o.id),
           mouseover: () => onHover(o.id),
@@ -161,19 +164,30 @@ function ObjectMarker({
 export default function Objects({
   objects,
   selected,
+  frames,
   ...handlers
-}: Handlers & { objects: Placed[]; selected: Set<string> }) {
+}: Handlers & {
+  objects: Placed[];
+  selected: Set<string>;
+  frames: RefObject<Map<string, Frame>>;
+}) {
   const markers = useRef(new Map<string, LeafletMarker>());
   const zones = useRef(new Map<string, LeafletCircle>());
-  const group = objects.filter((o) => selected.has(o.id));
+  const sel = objects.filter((o) => selected.has(o.id));
+  const groupOf = (o: Placed) =>
+    selected.has(o.id) && sel.length > 1
+      ? sel
+      : o.g
+        ? objects.filter((x) => x.g === o.g)
+        : null;
   return objects.map((o) => (
     <ObjectMarker
       key={o.id}
       o={o}
-      selected={selected.has(o.id)}
-      group={selected.has(o.id) && group.length > 1 ? group : null}
+      group={groupOf(o)}
       markers={markers}
       zones={zones}
+      frames={frames}
       {...handlers}
     />
   ));

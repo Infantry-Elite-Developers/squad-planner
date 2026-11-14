@@ -1,13 +1,15 @@
-import { memo, type ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
 import { CRS } from "leaflet";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
 import type { Drawing } from "../drawings";
+import type { Frame } from "../frames";
 import type { Placed, Side } from "../objects";
 import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
 import BoxSelect from "./BoxSelect";
 import Drawings from "./Drawings";
+import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
 
@@ -78,6 +80,7 @@ function GameMap({
   children,
 }: Props) {
   const bnd = mapBounds(width, height);
+  const frames = useRef(new Map<string, Frame>());
   return (
     <MapContainer
       crs={CRS.Simple}
@@ -103,9 +106,11 @@ function GameMap({
         onDraw={onDraw}
         onRemove={onRemoveDrawing}
       />
+      <Frames objects={objects} selected={selected} frames={frames} />
       <Objects
         objects={objects}
         selected={selected}
+        frames={frames}
         tool={tool}
         onMove={onMove}
         onMoveGroup={onMoveGroup}

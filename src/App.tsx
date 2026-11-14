@@ -19,7 +19,13 @@ import { gridRef } from "./map/grid";
 import CurPoints from "./components/CurPoints";
 import { MAPS, mapsInfo } from "./map/maps";
 import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
-import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
+import {
+  objectInfo,
+  sideInfo,
+  tidyGroups,
+  type Placed,
+  type Side,
+} from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 import { TOUCH } from "./touch";
 import { NO_TEAMS, type Teams } from "./units";
@@ -27,8 +33,8 @@ import { NO_TEAMS, type Teams } from "./units";
 const EMPTY: Placed[] = [];
 const NO_LINES: Drawing[] = [];
 const HINTS: Record<ToolId, string> = {
-  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+рамка: выделить",
-  select: "Рамка: выделить, Ctrl: добавить. Тяни выделенное: двигать. Del: удалить",
+  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+рамка: выделить, G: группа",
+  select: "Рамка: выделить, Ctrl: добавить. G: группа. Del: удалить",
   place: "ЛКМ: поставить, Esc: выйти",
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
   route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
@@ -178,7 +184,7 @@ export default function App() {
 
   const edit = useCallback(
     (fn: (list: Placed[]) => Placed[]) =>
-      setPlans((p) => ({ ...p, [mapId]: fn(p[mapId] ?? EMPTY) })),
+      setPlans((p) => ({ ...p, [mapId]: tidyGroups(fn(p[mapId] ?? EMPTY)) })),
     [mapId],
   );
   const add = useCallback(
@@ -224,15 +230,47 @@ export default function App() {
     [edit, map.width, map.height],
   );
   const select = useCallback(
-    (ids: string[], add: boolean) =>
+    (ids: string[], add: boolean) => {
+      const gs = new Set(objects.filter((o) => ids.includes(o.id)).map((o) => o.g));
+      const full = objects
+        .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
+        .map((o) => o.id);
       setSel((prev) => {
-        if (!add) return ids;
-        if (ids.length === 1 && prev.includes(ids[0]))
-          return prev.filter((id) => id !== ids[0]);
-        return [...new Set([...prev, ...ids])];
-      }),
-    [],
+        if (!add) return full;
+        if (ids.length === 1 && full.every((id) => prev.includes(id)))
+          return prev.filter((id) => !full.includes(id));
+        return [...new Set([...prev, ...full])];
+      });
+    },
+    [objects],
   );
+  const selGroup = useMemo(() => {
+    const g = objects.find((o) => selIds.has(o.id))?.g;
+    const members = objects.filter((o) => g && o.g === g);
+    return g && members.length === selIds.size ? g : null;
+  }, [objects, selIds]);
+  const toggleGroup = useCallback(() => {
+    if (selGroup) {
+      edit((list) => list.map((o) => (o.g === selGroup ? { ...o, g: undefined } : o)));
+      setSel([]);
+      return;
+    }
+    if (selIds.size < 2) return;
+    edit((list) => {
+      const left = new Map<number, number>();
+      for (const o of list)
+        if (o.g && !selIds.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
+      let n = 1;
+      while ((left.get(n) ?? 0) >= 2) n++;
+      return list.map((o) =>
+        selIds.has(o.id)
+          ? { ...o, g: n }
+          : o.g && (left.get(o.g) ?? 0) < 2
+            ? { ...o, g: undefined }
+            : o,
+      );
+    });
+  }, [selGroup, selIds, edit]);
   const rotate = useCallback(
     (id: string, deg: number) =>
       update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
@@ -325,13 +363,13 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Delete" || !selIds.size) return;
-      if (e.target instanceof HTMLInputElement) return;
-      askRemove([...selIds]);
+      if (!selIds.size || e.target instanceof HTMLInputElement) return;
+      if (e.key === "Delete") askRemove([...selIds]);
+      if (e.code === "KeyG" && !e.ctrlKey && !e.altKey) toggleGroup();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selIds, askRemove]);
+  }, [selIds, askRemove, toggleGroup]);
 
   const status =
     tool === "place" && selected
@@ -440,6 +478,11 @@ export default function App() {
         )}
         {selIds.size > 0 && (
           <span className="flash">Выделено: {selIds.size}</span>
+        )}
+        {(selGroup || selIds.size > 1) && (
+          <button className="mini" onClick={toggleGroup}>
+            {selGroup ? `Разъединить группу ${selGroup} (G)` : "Объединить (G)"}
+          </button>
         )}
         <span className="spacer" />
         <span className="muted hint">{(TOUCH ? TAP_HINTS : HINTS)[tool]}</span>
