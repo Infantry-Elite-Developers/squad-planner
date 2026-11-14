@@ -112,6 +112,10 @@ body {
 .stage.drawing .leaflet-container {
   cursor: crosshair;
 }
+.stage[data-tool="arrow"] .leaflet-interactive,
+.stage[data-tool="route"] .leaflet-interactive {
+  pointer-events: none;
+}
 .stage .leaflet-bar a {
   background: #1d2027;
   color: #e8e8e8;

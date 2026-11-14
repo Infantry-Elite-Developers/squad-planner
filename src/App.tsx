@@ -282,6 +282,7 @@ export default function App() {
         </aside>
         <div
           className={tool === "pan" ? "stage" : "stage drawing"}
+          data-tool={tool}
           onWheelCapture={onWheel}
         >
           <GameMap
