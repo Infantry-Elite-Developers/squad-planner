@@ -1,11 +1,14 @@
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import { Circle, Marker, Tooltip } from "react-leaflet";
 import {
   divIcon,
   type Circle as LeafletCircle,
   type DivIcon,
+  type LeafletEvent,
   type LeafletMouseEvent,
+  type Marker as LeafletMarker,
 } from "leaflet";
+import { suppressNextClick } from "../dom";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { iconUrl, objectInfo, sideInfo, type Placed } from "../objects";
 import type { ToolId } from "../tools";
@@ -15,25 +18,19 @@ const ICON_SIZE = 32;
 const ROTATE_SNAP = 5;
 
 const icons = new Map<string, DivIcon>();
-const getIcon = (url: string, angle: number) => {
-  const key = `${url}@${angle}`;
+const getIcon = (url: string, angle: number, selected: boolean) => {
+  const key = `${url}@${angle}${selected ? "@sel" : ""}`;
   if (!icons.has(key)) {
     icons.set(
       key,
       divIcon({
-        className: "obj-marker",
+        className: selected ? "obj-marker selected" : "obj-marker",
         html: `<img src="${url}" style="transform: rotate(${angle}deg)" alt="">`,
         iconSize: [ICON_SIZE, ICON_SIZE],
       }),
     );
   }
   return icons.get(key)!;
-};
-
-const stopClick = (e: MouseEvent) => e.stopPropagation();
-const suppressNextClick = () => {
-  window.addEventListener("click", stopClick, { capture: true, once: true });
-  setTimeout(() => window.removeEventListener("click", stopClick, true));
 };
 
 function rotateByDrag(
@@ -67,26 +64,53 @@ function rotateByDrag(
 type Handlers = {
   tool: ToolId;
   onMove: (id: string, p: Point) => void;
+  onMoveGroup: (ids: string[], dx: number, dy: number) => void;
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
+  onSelect: (ids: string[], add: boolean) => void;
   onHover: (id: string | null) => void;
+};
+
+type Layers = {
+  markers: RefObject<Map<string, LeafletMarker>>;
+  zones: RefObject<Map<string, LeafletCircle>>;
 };
 
 function ObjectMarker({
   o,
+  selected,
+  group,
+  markers,
+  zones,
   tool,
   onMove,
+  onMoveGroup,
   onRotate,
   onRemove,
+  onSelect,
   onHover,
-}: Handlers & { o: Placed }) {
-  const zone = useRef<LeafletCircle>(null);
+}: Handlers & Layers & { o: Placed; selected: boolean; group: Placed[] | null }) {
   const pos = toLatLng(o.x, o.y);
+  const drag = (e: LeafletEvent) => {
+    const ll = e.target.getLatLng();
+    zones.current.get(o.id)?.setLatLng(ll);
+    if (!group) return;
+    const p = fromLatLng(ll);
+    for (const g of group) {
+      if (g.id === o.id) continue;
+      const gl = toLatLng(g.x + p.x - o.x, g.y + p.y - o.y);
+      markers.current.get(g.id)?.setLatLng(gl);
+      zones.current.get(g.id)?.setLatLng(gl);
+    }
+  };
   return (
     <>
       {o.type === "deployable_fob" && (
         <Circle
-          ref={zone}
+          ref={(c) => {
+            if (c) zones.current.set(o.id, c);
+            else zones.current.delete(o.id);
+          }}
           center={pos}
           radius={FOB_RADIUS}
           interactive={false}
@@ -98,19 +122,28 @@ function ObjectMarker({
         />
       )}
       <Marker
+        ref={(m) => {
+          if (m) markers.current.set(o.id, m);
+          else markers.current.delete(o.id);
+        }}
         position={pos}
-        icon={getIcon(iconUrl(o.type, o.side), o.angle)}
+        icon={getIcon(iconUrl(o.type, o.side), o.angle, selected)}
         draggable={tool !== "eraser"}
         eventHandlers={{
-          drag: (e) => zone.current?.setLatLng(e.target.getLatLng()),
-          dragend: (e) => onMove(o.id, fromLatLng(e.target.getLatLng())),
+          drag,
+          dragend: (e) => {
+            const p = fromLatLng(e.target.getLatLng());
+            if (group) onMoveGroup(group.map((g) => g.id), p.x - o.x, p.y - o.y);
+            else onMove(o.id, p);
+          },
           mousedown: (e) => {
             if (e.originalEvent.shiftKey) {
               rotateByDrag(e, o.angle, (a) => onRotate(o.id, a));
             }
           },
-          click: () => {
+          click: (e) => {
             if (tool === "eraser") onRemove(o.id);
+            else onSelect([o.id], e.originalEvent.ctrlKey);
           },
           contextmenu: () => onRemove(o.id),
           mouseover: () => onHover(o.id),
@@ -127,7 +160,21 @@ function ObjectMarker({
 
 export default function Objects({
   objects,
+  selected,
   ...handlers
-}: Handlers & { objects: Placed[] }) {
-  return objects.map((o) => <ObjectMarker key={o.id} o={o} {...handlers} />);
+}: Handlers & { objects: Placed[]; selected: Set<string> }) {
+  const markers = useRef(new Map<string, LeafletMarker>());
+  const zones = useRef(new Map<string, LeafletCircle>());
+  const group = objects.filter((o) => selected.has(o.id));
+  return objects.map((o) => (
+    <ObjectMarker
+      key={o.id}
+      o={o}
+      selected={selected.has(o.id)}
+      group={selected.has(o.id) && group.length > 1 ? group : null}
+      markers={markers}
+      zones={zones}
+      {...handlers}
+    />
+  ));
 }

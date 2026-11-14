@@ -253,6 +253,11 @@ button:focus-visible {
   height: 100%;
   pointer-events: none;
 }
+.obj-marker.selected {
+  outline: 2px solid #d4a73a;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
 .panel {
   width: 240px;

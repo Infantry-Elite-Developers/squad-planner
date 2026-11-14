@@ -6,6 +6,7 @@ import type { Drawing } from "../drawings";
 import type { Placed, Side } from "../objects";
 import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
+import BoxSelect from "./BoxSelect";
 import Drawings from "./Drawings";
 import Grid from "./Grid";
 import Objects from "./Objects";
@@ -16,6 +17,7 @@ type Props = {
   height: number;
   showGrid: boolean;
   objects: Placed[];
+  selected: Set<string>;
   drawings: Drawing[];
   side: Side;
   mv: MoveClass;
@@ -23,8 +25,10 @@ type Props = {
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
   onMove: (id: string, p: Point) => void;
+  onMoveGroup: (ids: string[], dx: number, dy: number) => void;
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
+  onSelect: (ids: string[], add: boolean) => void;
   onHover: (id: string | null) => void;
   onDraw: (d: Drawing) => void;
   onRemoveDrawing: (id: string) => void;
@@ -56,6 +60,7 @@ function GameMap({
   height,
   showGrid,
   objects,
+  selected,
   drawings,
   side,
   mv,
@@ -63,8 +68,10 @@ function GameMap({
   onCursor,
   onClick,
   onMove,
+  onMoveGroup,
   onRotate,
   onRemove,
+  onSelect,
   onHover,
   onDraw,
   onRemoveDrawing,
@@ -98,12 +105,16 @@ function GameMap({
       />
       <Objects
         objects={objects}
+        selected={selected}
         tool={tool}
         onMove={onMove}
+        onMoveGroup={onMoveGroup}
         onRotate={onRotate}
         onRemove={onRemove}
+        onSelect={onSelect}
         onHover={onHover}
       />
+      <BoxSelect tool={tool} objects={objects} onSelect={onSelect} />
       <MapEvents
         width={width}
         height={height}

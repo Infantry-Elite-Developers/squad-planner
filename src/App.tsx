@@ -27,7 +27,8 @@ import { NO_TEAMS, type Teams } from "./units";
 const EMPTY: Placed[] = [];
 const NO_LINES: Drawing[] = [];
 const HINTS: Record<ToolId, string> = {
-  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть",
+  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+рамка: выделить",
+  select: "Рамка: выделить, Ctrl: добавить. Тяни выделенное: двигать. Del: удалить",
   place: "ЛКМ: поставить, Esc: выйти",
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
   route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
@@ -35,6 +36,7 @@ const HINTS: Record<ToolId, string> = {
 };
 const TAP_HINTS: Record<ToolId, string> = {
   pan: "Тап по линии: время. Долгое нажатие: удалить",
+  select: "Тап по значку: выделить. Тап мимо: снять",
   place: "Тап: поставить",
   arrow: "Тап: начало, тап: конец",
   route: "Тапы: точки, потом «Готово»",
@@ -64,6 +66,8 @@ export default function App() {
   const [showGrid, setShowGrid] = useState(true);
   const [cursor, setCursor] = useState<Point | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [sel, setSel] = useState<string[]>([]);
+  const [toDelete, setToDelete] = useState<string[] | null>(null);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -77,6 +81,10 @@ export default function App() {
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
   const draws = lines[mapId] ?? NO_LINES;
+  const selIds = useMemo(
+    () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
+    [sel, objects],
+  );
   const data = mapsInfo[mapId];
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
@@ -136,6 +144,7 @@ export default function App() {
     setLayerId(firstLayer(id));
     setPicked([]);
     setUs(0);
+    setSel([]);
   };
   const chLayer = (id: string) => {
     setLayerId(id);
@@ -182,6 +191,7 @@ export default function App() {
   const place = useCallback(
     (p: Point) => {
       if (tool === "place" && selected) add(selected, p);
+      else if (tool === "pan") setSel([]);
     },
     [tool, selected, add],
   );
@@ -198,6 +208,31 @@ export default function App() {
       })),
     [update, map.width, map.height],
   );
+  const moveGroup = useCallback(
+    (ids: string[], dx: number, dy: number) =>
+      edit((list) =>
+        list.map((o) =>
+          ids.includes(o.id)
+            ? {
+                ...o,
+                x: Math.min(Math.max(o.x + dx, 0), map.width - 1),
+                y: Math.min(Math.max(o.y + dy, 0), map.height - 1),
+              }
+            : o,
+        ),
+      ),
+    [edit, map.width, map.height],
+  );
+  const select = useCallback(
+    (ids: string[], add: boolean) =>
+      setSel((prev) => {
+        if (!add) return ids;
+        if (ids.length === 1 && prev.includes(ids[0]))
+          return prev.filter((id) => id !== ids[0]);
+        return [...new Set([...prev, ...ids])];
+      }),
+    [],
+  );
   const rotate = useCallback(
     (id: string, deg: number) =>
       update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
@@ -210,6 +245,22 @@ export default function App() {
   const remove = useCallback(
     (id: string) => edit((list) => list.filter((o) => o.id !== id)),
     [edit],
+  );
+  const removeMany = useCallback(
+    (ids: string[]) => {
+      edit((list) => list.filter((o) => !ids.includes(o.id)));
+      setSel([]);
+    },
+    [edit],
+  );
+  const askRemove = useCallback(
+    (ids: string[]) => (ids.length > 3 ? setToDelete(ids) : removeMany(ids)),
+    [removeMany],
+  );
+  const removeObj = useCallback(
+    (id: string) =>
+      selIds.has(id) && selIds.size > 1 ? askRemove([...selIds]) : remove(id),
+    [selIds, askRemove, remove],
   );
   const addLine = useCallback(
     (d: Drawing) =>
@@ -228,6 +279,7 @@ export default function App() {
     hovered.current = id;
   }, []);
   const closeConfirm = useCallback(() => setConfirming(false), []);
+  const closeDelete = useCallback(() => setToDelete(null), []);
   const clear = () => {
     edit(() => EMPTY);
     setLines((p) => ({ ...p, [mapId]: [] }));
@@ -255,7 +307,10 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setTool("pan");
+      if (e.key === "Escape") {
+        setTool("pan");
+        setSel([]);
+      }
     };
     const onContextMenu = (e: MouseEvent) => {
       if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
@@ -267,6 +322,16 @@ export default function App() {
       document.removeEventListener("contextmenu", onContextMenu);
     };
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Delete" || !selIds.size) return;
+      if (e.target instanceof HTMLInputElement) return;
+      askRemove([...selIds]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selIds, askRemove]);
 
   const status =
     tool === "place" && selected
@@ -323,6 +388,7 @@ export default function App() {
             height={map.height}
             showGrid={showGrid}
             objects={objects}
+            selected={selIds}
             drawings={draws}
             side={side}
             mv={mv}
@@ -330,8 +396,10 @@ export default function App() {
             onCursor={setCursor}
             onClick={place}
             onMove={move}
+            onMoveGroup={moveGroup}
             onRotate={setAngle}
-            onRemove={remove}
+            onRemove={removeObj}
+            onSelect={select}
             onHover={hover}
             onDraw={addLine}
             onRemoveDrawing={removeLine}
@@ -370,6 +438,9 @@ export default function App() {
         ) : (
           <span className="muted">{status}</span>
         )}
+        {selIds.size > 0 && (
+          <span className="flash">Выделено: {selIds.size}</span>
+        )}
         <span className="spacer" />
         <span className="muted hint">{(TOUCH ? TAP_HINTS : HINTS)[tool]}</span>
       </footer>
@@ -380,6 +451,18 @@ export default function App() {
           confirm="Очистить"
           onConfirm={clear}
           onCancel={closeConfirm}
+        />
+      )}
+      {toDelete && (
+        <ConfirmDialog
+          title="Удалить выделенное?"
+          text={`Будут удалены объекты: ${toDelete.length}.`}
+          confirm="Удалить"
+          onConfirm={() => {
+            removeMany(toDelete);
+            setToDelete(null);
+          }}
+          onCancel={closeDelete}
         />
       )}
     </div>

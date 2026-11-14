@@ -2,6 +2,7 @@ import type { ToolId } from "../tools";
 
 const PATHS: Partial<Record<ToolId, string>> = {
   pan: "M10 2v16M2 10h16M10 2 7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5",
+  select: "M4 4h12v12H4z",
   arrow: "M4 16 15 5M8 5h7v7",
   route: "M3 16l4-6 5 3 5-8",
   eraser: "M8 17 3 12l8-8 6 6-7 7zM6.5 8.5l5 5M10 17h7",
@@ -19,7 +20,7 @@ export default function ToolIcon({ id }: { id: ToolId }) {
     >
       <path
         d={PATHS[id]}
-        strokeDasharray={id === "route" ? "2.5 2.5" : undefined}
+        strokeDasharray={id === "route" || id === "select" ? "2.5 2.5" : undefined}
       />
     </svg>
   );
