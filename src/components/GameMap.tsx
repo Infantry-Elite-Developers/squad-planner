@@ -1,17 +1,62 @@
-import type { ReactNode } from "react";
-import { MapContainer, ImageOverlay } from "react-leaflet";
+import { memo, type ReactNode } from "react";
+import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
 import { CRS } from "leaflet";
-import { mapBounds } from "../map/coords";
+import { fromLatLng, mapBounds, type Point } from "../map/coords";
+import type { Placed } from "../objects";
+import type { ToolId } from "../tools";
 import Grid from "./Grid";
+import Objects from "./Objects";
 
 type Props = {
   imageUrl: string;
   width: number;
   height: number;
+  showGrid: boolean;
+  objects: Placed[];
+  tool: ToolId;
+  onCursor: (p: Point | null) => void;
+  onClick: (p: Point) => void;
+  onMove: (id: string, p: Point) => void;
+  onRotate: (id: string, angle: number) => void;
+  onRemove: (id: string) => void;
+  onHover: (id: string | null) => void;
   children?: ReactNode;
 };
 
-export default function GameMap({ imageUrl, width, height, children }: Props) {
+type EventsProps = Pick<Props, "width" | "height" | "onCursor" | "onClick">;
+
+function MapEvents({ width, height, onCursor, onClick }: EventsProps) {
+  const inside = (p: Point) =>
+    p.x >= 0 && p.y >= 0 && p.x < width && p.y < height;
+  useMapEvents({
+    mousemove(e) {
+      const p = fromLatLng(e.latlng);
+      onCursor(inside(p) ? p : null);
+    },
+    mouseout: () => onCursor(null),
+    click(e) {
+      const p = fromLatLng(e.latlng);
+      if (inside(p)) onClick(p);
+    },
+  });
+  return null;
+}
+
+function GameMap({
+  imageUrl,
+  width,
+  height,
+  showGrid,
+  objects,
+  tool,
+  onCursor,
+  onClick,
+  onMove,
+  onRotate,
+  onRemove,
+  onHover,
+  children,
+}: Props) {
   const bnd = mapBounds(width, height);
   return (
     <MapContainer
@@ -23,12 +68,29 @@ export default function GameMap({ imageUrl, width, height, children }: Props) {
       maxZoom={2}
       zoomSnap={0.25}
       zoomDelta={0.5}
+      boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
     >
       <ImageOverlay url={imageUrl} bounds={bnd} />
-      <Grid width={width} height={height} />
+      {showGrid && <Grid width={width} height={height} />}
       {children}
+      <Objects
+        objects={objects}
+        tool={tool}
+        onMove={onMove}
+        onRotate={onRotate}
+        onRemove={onRemove}
+        onHover={onHover}
+      />
+      <MapEvents
+        width={width}
+        height={height}
+        onCursor={onCursor}
+        onClick={onClick}
+      />
     </MapContainer>
   );
 }
+
+export default memo(GameMap);

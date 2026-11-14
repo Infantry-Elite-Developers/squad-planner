@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Circle, Marker, Polyline } from "react-leaflet";
 import { divIcon, type LatLngExpression } from "leaflet";
 import type { CapturePoint, Layer } from "../data/types";
@@ -23,7 +24,7 @@ const flagIcon = (num: string, name: string, cls: string) =>
 const mainIcon = (cls: string, text: string) =>
   divIcon({
     className: "flag-icon",
-    html: `<div class="main ${cls}"><span class="sq">M</span><span class="nm">${text}</span></div>`,
+    html: `<div class="mainpt ${cls}"><span class="sq">M</span><span class="nm">${text}</span></div>`,
     iconSize: [30, 30],
   });
 
@@ -40,7 +41,7 @@ export default function CurPoints({
   const nums = us === null ? null : posNums(lanes, act, us);
   const [m1, m2] = layer.mains;
   const pos = (i: number) => toLatLng(points[i].x, points[i].y);
-  const canPick = layer.mode === "RAAS";
+  const canPick = layer.mode !== "AAS";
   const lns: LatLngExpression[][] = [];
   for (const ln of lanes) {
     const ch = ln.clusters.map((cl) => cl.filter((i) => act.has(i)));
@@ -74,7 +75,7 @@ export default function CurPoints({
         const num = set ? [...set].sort((a, b) => a - b).join("/") : "";
         const cls = pk ? "pk" : on ? (canPick ? "" : "fixed") : "off";
         return (
-          <span key={idx}>
+          <Fragment key={idx}>
             <Circle
               center={pos(idx)}
               radius={p.r}
@@ -92,7 +93,7 @@ export default function CurPoints({
               icon={flagIcon(num, p.name, cls)}
               eventHandlers={{ click: () => canPick && on && onToggle(idx) }}
             />
-          </span>
+          </Fragment>
         );
       })}
       <Marker

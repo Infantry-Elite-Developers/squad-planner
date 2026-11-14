@@ -10,7 +10,7 @@ export type Lane = {
 };
 export interface Layer {
   id: string;
-  mode: "AAS" | "RAAS";
+  mode: "AAS" | "RAAS" | "Invasion";
   mains: [number, number][];
   lanes: Lane[];
 }

@@ -10,7 +10,7 @@
 - [x] Сетка 300 м
 - [x] Выбор карты
 - [ ] Слои и точки захвата
-- [ ] Маркеры: FOB, HAB, Rally...
+- [x] Маркеры: FOB, HAB, Rally...
 - [ ] Стрелки и маршруты
 - [ ] Сохранение
 ...
@@ -33,6 +33,8 @@ npm install
 [Releases](https://github.com/Infantry-Elite-Developers/squad-planner/releases)
 и распаковать в `public/maps/`.
 
+Значки так же: `markers.zip` из Releases распаковать в `public/markers/`.
+
 Запуск:
 
 ```bash
@@ -45,5 +47,10 @@ npm run dev
 
 [Conventional Commits](https://www.conventionalcommits.org):
 `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `build:`.
+
+## Иконки
+
+Значки карты из Squad SDK, © [Offworld Industries](https://www.offworldindustries.com).
+Взяты из [SquadCalc](https://github.com/sh4rkman/SquadCalc).
 
 ## .....
