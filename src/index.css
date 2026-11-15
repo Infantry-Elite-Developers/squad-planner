@@ -270,6 +270,60 @@ button:focus-visible {
   padding: 0 8px;
   font-size: 12px;
 }
+.group-num em {
+  position: absolute;
+  left: 22px;
+  top: 1px;
+  font: 600 11px system-ui, sans-serif;
+  font-style: normal;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
+.group-edit {
+  padding: 10px;
+  background: #22262e;
+  border: 1px solid;
+  border-radius: 8px;
+}
+.ge-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ge-num {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+.ge-name {
+  flex: 1;
+  min-width: 0;
+}
+.ge-nums {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+}
+.ge-nums .mv {
+  padding: 3px 0;
+}
+.ge-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ge-actions button {
+  flex: 1;
+}
+.ge-actions .danger {
+  color: #ff6b6b;
+}
 
 .panel {
   width: 240px;
