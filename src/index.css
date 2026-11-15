@@ -308,6 +308,28 @@ button:focus-visible {
   width: 100%;
   margin-top: 6px;
 }
+.tabs {
+  display: flex;
+  margin-top: -4px;
+  border-bottom: 1px solid #2c303a;
+}
+.tab {
+  flex: 1;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: #8b909c;
+  font-size: 12px;
+}
+.tab:hover {
+  color: #e8e8e8;
+}
+.tab.active {
+  color: #fff;
+  border-bottom-color: #d4a73a;
+}
 
 .tools {
   display: flex;
