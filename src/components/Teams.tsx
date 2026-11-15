@@ -18,9 +18,18 @@ type Props = {
   onPlace: (type: string, side: Side, name: string) => void;
 };
 
-type RowProps = { n: number; name: string; type: string; side: Side; used: number; extra?: string; onPlace: Props["onPlace"] };
+type RowProps = {
+  n: number;
+  name: string;
+  label?: string;
+  type: string;
+  side: Side;
+  used: number;
+  extra?: string;
+  onPlace: Props["onPlace"];
+};
 
-function Row({ n, name, type, side, used, extra, onPlace }: RowProps) {
+function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
   return (
     <li
       className={used >= n ? "pick full" : "pick"}
@@ -29,7 +38,7 @@ function Row({ n, name, type, side, used, extra, onPlace }: RowProps) {
     >
       <img src={iconUrl(type, side)} alt="" />
       <span className="unit-n">{used ? `${used}/${n}` : n}</span>
-      <span className="grow">{name}</span>
+      <span className="grow">{label ?? name}</span>
       {extra && <span className="muted">{extra}</span>}
     </li>
   );
@@ -117,10 +126,11 @@ export default function Teams({ teams, objects, onChange, onPlace }: Props) {
               <Row
                 key={i}
                 n={v.n}
-                name={v.name}
+                name={v.delay ? `${v.name} (${v.delay} мин)` : v.name}
+                label={v.name}
                 type={vehIcon(v.name)}
                 side={tab}
-                used={used(v.name)}
+                used={used(v.delay ? `${v.name} (${v.delay} мин)` : v.name)}
                 extra={v.delay ? `${v.delay} мин` : undefined}
                 onPlace={onPlace}
               />

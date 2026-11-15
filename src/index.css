@@ -1037,3 +1037,43 @@ button:focus-visible {
   height: 18px;
   flex-shrink: 0;
 }
+.squads {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sqd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  text-align: left;
+  font-size: 12px;
+}
+.sqd.active {
+  border-color: #d4a73a;
+  background: #2f3542;
+}
+.sqd.add {
+  justify-content: center;
+  color: #8b909c;
+}
+.sqd-n {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+}
+.sqd-edit {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sqd-edit input {
+  flex: 1;
+  min-width: 0;
+}
