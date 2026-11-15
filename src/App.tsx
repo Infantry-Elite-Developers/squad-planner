@@ -32,6 +32,7 @@ import {
 import { TOOLS, type ToolId } from "./tools";
 import { TOUCH } from "./touch";
 import { stop } from "./sim";
+import { savePng } from "./png";
 import { NO_TEAMS, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
@@ -136,6 +137,17 @@ export default function App() {
       flash("План загружен из ссылки");
     });
   }, [flash]);
+
+  const stage = useRef<HTMLDivElement>(null);
+  const png = async () => {
+    if (!stage.current) return;
+    try {
+      await savePng(stage.current, `${map.name} ${layerId}`.trim());
+      flash("Картинка сохранена");
+    } catch {
+      flash("Не удалось сохранить картинку");
+    }
+  };
 
   const share = async () => {
     const code = await encodeShare({
@@ -446,6 +458,10 @@ export default function App() {
           <span className="ic">🔗</span>
           <span className="txt">Поделиться</span>
         </button>
+        <button title="Сохранить картинкой (PNG)" onClick={png}>
+          <span className="ic">🖼</span>
+          <span className="txt">PNG</span>
+        </button>
         <button className="mob" title="Слой и настройки" onClick={() => flip("r")}>
           ⚙
         </button>
@@ -465,6 +481,7 @@ export default function App() {
           />
         </aside>
         <div
+          ref={stage}
           className={tool === "pan" ? "stage" : "stage drawing"}
           data-tool={tool}
           onWheelCapture={onWheel}
