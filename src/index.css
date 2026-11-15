@@ -112,7 +112,6 @@ body {
 .stage.drawing .leaflet-container {
   cursor: crosshair;
 }
-.stage[data-tool="place"] .leaflet-interactive:not(.obj-marker),
 .stage[data-tool="arrow"] .leaflet-interactive,
 .stage[data-tool="route"] .leaflet-interactive {
   pointer-events: none;
@@ -260,69 +259,13 @@ button:focus-visible {
   width: 18px;
   height: 18px;
   border-radius: 4px;
+  background: #d4a73a;
+  color: #15171c;
   font: 700 11px system-ui, sans-serif;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
-}
-.group-num.on span {
-  box-shadow: 0 0 0 2px #d4a73a;
 }
 .statusbar .mini {
   padding: 0 8px;
   font-size: 12px;
-}
-.group-num em {
-  position: absolute;
-  left: 22px;
-  top: 1px;
-  font: 600 11px system-ui, sans-serif;
-  font-style: normal;
-  color: #fff;
-  white-space: nowrap;
-  text-shadow:
-    0 0 3px #000,
-    0 0 3px #000;
-}
-.group-edit {
-  padding: 10px;
-  background: #22262e;
-  border: 1px solid;
-  border-radius: 8px;
-}
-.ge-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ge-num {
-  display: grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  font-weight: 700;
-}
-.ge-name {
-  flex: 1;
-  min-width: 0;
-}
-.ge-nums {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 3px;
-}
-.ge-nums .mv {
-  padding: 3px 0;
-}
-.ge-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
-.ge-actions button {
-  flex: 1;
-}
-.ge-actions .danger {
-  color: #ff6b6b;
 }
 
 .panel {
@@ -361,28 +304,6 @@ button:focus-visible {
 .sidebar .dropdown {
   width: 100%;
   margin-top: 6px;
-}
-.tabs {
-  display: flex;
-  margin-top: -4px;
-  border-bottom: 1px solid #2c303a;
-}
-.tab {
-  flex: 1;
-  padding: 6px 2px;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  color: #8b909c;
-  font-size: 12px;
-}
-.tab:hover {
-  color: #e8e8e8;
-}
-.tab.active {
-  color: #fff;
-  border-bottom-color: #d4a73a;
 }
 
 .tools {

@@ -7,12 +7,10 @@ import {
   type WheelEvent,
 } from "react";
 import ConfirmDialog from "./components/ConfirmDialog";
-import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import type { Drawing } from "./drawings";
 import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
-import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
 import Toolbar from "./components/Toolbar";
@@ -33,7 +31,6 @@ import { TOUCH } from "./touch";
 import { NO_TEAMS, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
-const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const HINTS: Record<ToolId, string> = {
   pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+рамка: выделить, G: группа",
@@ -83,9 +80,6 @@ export default function App() {
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
-  const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
-    init?.gnames ?? {},
-  );
   const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
@@ -93,7 +87,6 @@ export default function App() {
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
   const draws = lines[mapId] ?? NO_LINES;
-  const names = gnames[mapId] ?? NO_NAMES;
   const selIds = useMemo(
     () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
     [sel, objects],
@@ -109,8 +102,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames });
-  }, [mapId, layerId, us, picked, plans, lines, teams, gnames]);
+    saveLocal({ mapId, layerId, us, picked, plans, lines, teams });
+  }, [mapId, layerId, us, picked, plans, lines, teams]);
 
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
@@ -128,7 +121,6 @@ export default function App() {
       setPlans((p) => ({ ...p, [s.m]: s.o }));
       setLines((p) => ({ ...p, [s.m]: s.d }));
       if (s.t) setTeams(s.t);
-      setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
       flash("План загружен из ссылки");
     });
   }, [flash]);
@@ -143,7 +135,6 @@ export default function App() {
       o: objects,
       d: draws,
       t: teams,
-      gn: names,
     });
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
@@ -258,53 +249,28 @@ export default function App() {
     const members = objects.filter((o) => g && o.g === g);
     return g && members.length === selIds.size ? g : null;
   }, [objects, selIds]);
-  const editNames = useCallback(
-    (fn: (m: Record<number, string>) => void) =>
-      setGnames((p) => {
-        const m = { ...(p[mapId] ?? {}) };
-        fn(m);
-        return { ...p, [mapId]: m };
-      }),
-    [mapId],
-  );
   const toggleGroup = useCallback(() => {
     if (selGroup) {
       edit((list) => list.map((o) => (o.g === selGroup ? { ...o, g: undefined } : o)));
-      editNames((m) => delete m[selGroup]);
       setSel([]);
       return;
     }
     if (selIds.size < 2) return;
-    const left = new Map<number, number>();
-    for (const o of objects)
-      if (o.g && !selIds.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
-    let n = 1;
-    while ((left.get(n) ?? 0) >= 2) n++;
-    edit((list) =>
-      list.map((o) =>
+    edit((list) => {
+      const left = new Map<number, number>();
+      for (const o of list)
+        if (o.g && !selIds.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
+      let n = 1;
+      while ((left.get(n) ?? 0) >= 2) n++;
+      return list.map((o) =>
         selIds.has(o.id)
           ? { ...o, g: n }
           : o.g && (left.get(o.g) ?? 0) < 2
             ? { ...o, g: undefined }
             : o,
-      ),
-    );
-    editNames((m) => delete m[n]);
-  }, [selGroup, selIds, objects, edit, editNames]);
-  const renumber = (to: number) => {
-    if (!selGroup || to === selGroup) return;
-    const from = selGroup;
-    edit((list) => list.map((o) => (o.g === from ? { ...o, g: to } : o)));
-    editNames((m) => {
-      if (m[from]) m[to] = m[from];
-      else delete m[to];
-      delete m[from];
+      );
     });
-  };
-  const dropMember = (id: string) => {
-    edit((list) => list.map((o) => (o.id === id ? { ...o, g: undefined } : o)));
-    setSel((p) => p.filter((x) => x !== id));
-  };
+  }, [selGroup, selIds, edit]);
   const rotate = useCallback(
     (id: string, deg: number) =>
       update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
@@ -441,9 +407,6 @@ export default function App() {
         {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
         <aside className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}>
           <Toolbar tool={tool} onChange={chTool} />
-          {(tool === "arrow" || tool === "route") && (
-            <LineSpeed mv={mv} onChange={setMv} />
-          )}
           <Palette
             side={side}
             selected={tool === "place" ? selected : null}
@@ -464,7 +427,6 @@ export default function App() {
             showGrid={showGrid}
             objects={objects}
             selected={selIds}
-            groupNames={names}
             drawings={draws}
             side={side}
             mv={mv}
@@ -497,27 +459,12 @@ export default function App() {
           onShowPts={setShowPts}
           canReset={picked.length > 0}
           onResetPts={resetPts}
+          mv={mv}
+          onMv={setMv}
           teams={teams}
           onTeams={setTeams}
           onRemove={remove}
           open={drawer === "r"}
-          editor={
-            selGroup ? (
-              <GroupEditor
-                num={selGroup}
-                name={names[selGroup] ?? ""}
-                members={objects.filter((o) => o.g === selGroup)}
-                used={[...new Set(objects.map((o) => o.g ?? 0))].filter(
-                  (g) => g && g !== selGroup,
-                )}
-                onName={(v) => editNames((m) => (m[selGroup] = v))}
-                onNum={renumber}
-                onDrop={dropMember}
-                onUngroup={toggleGroup}
-                onDelete={() => askRemove([...selIds])}
-              />
-            ) : null
-          }
         />
       </div>
       <footer className="statusbar">
