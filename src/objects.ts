@@ -8,6 +8,7 @@ export type Placed = {
   x: number;
   y: number;
   angle: number;
+  g?: number;
 };
 
 export const SIDES: { id: Side; name: string; color: string }[] = [
@@ -90,3 +91,16 @@ export const objectInfo = (id: string) => BY_ID.get(id)!;
 export const sideInfo = (id: Side) => SIDES.find((s) => s.id === id)!;
 export const iconUrl = (type: string, side: Side) =>
   `/markers/${side}/${objectInfo(type).group}/${type}.svg`;
+
+export const MIXED_COLOR = "#e8e8e8";
+export const groupColor = (members: Placed[]) =>
+  members.every((m) => m.side === members[0].side)
+    ? sideInfo(members[0].side).color
+    : MIXED_COLOR;
+
+export function tidyGroups(list: Placed[]) {
+  const n = new Map<number, number>();
+  for (const o of list) if (o.g) n.set(o.g, (n.get(o.g) ?? 0) + 1);
+  const lone = (o: Placed) => !!o.g && n.get(o.g)! < 2;
+  return list.some(lone) ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o)) : list;
+}

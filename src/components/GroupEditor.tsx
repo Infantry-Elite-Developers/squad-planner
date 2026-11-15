@@ -1,0 +1,87 @@
+import { gridRef } from "../map/grid";
+import {
+  MIXED_COLOR,
+  groupColor,
+  iconUrl,
+  objectInfo,
+  type Placed,
+} from "../objects";
+
+type Props = {
+  num: number;
+  name: string;
+  members: Placed[];
+  used: number[];
+  onName: (name: string) => void;
+  onNum: (n: number) => void;
+  onDrop: (id: string) => void;
+  onUngroup: () => void;
+  onDelete: () => void;
+};
+
+const NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+export default function GroupEditor({
+  num,
+  name,
+  members,
+  used,
+  onName,
+  onNum,
+  onDrop,
+  onUngroup,
+  onDelete,
+}: Props) {
+  const color = groupColor(members);
+  return (
+    <section className="group-edit" style={{ borderColor: color }}>
+      <div className="ge-head">
+        <span
+          className="ge-num"
+          style={{ background: color, color: color === MIXED_COLOR ? "#15171c" : "#fff" }}
+        >
+          {num}
+        </span>
+        <input
+          className="ge-name"
+          value={name}
+          maxLength={24}
+          placeholder={`Группа ${num}`}
+          onChange={(e) => onName(e.target.value)}
+        />
+      </div>
+      <h4>Номер</h4>
+      <div className="ge-nums">
+        {NUMS.map((n) => (
+          <button
+            key={n}
+            className={n === num ? "mv active" : "mv"}
+            disabled={used.includes(n)}
+            onClick={() => onNum(n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <h4>Состав ({members.length})</h4>
+      <ul className="placed">
+        {members.map((o) => (
+          <li key={o.id}>
+            <img src={iconUrl(o.type, o.side)} alt="" />
+            <span className="grow">{objectInfo(o.type).name}</span>
+            <span className="muted">{gridRef(o.x, o.y)}</span>
+            <button title="Убрать из группы" onClick={() => onDrop(o.id)}>
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="ge-actions">
+        <button onClick={onUngroup}>Разъединить</button>
+        <button className="danger" onClick={onDelete}>
+          Удалить
+        </button>
+      </div>
+    </section>
+  );
+}

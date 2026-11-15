@@ -1,12 +1,15 @@
-import { memo, type ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
 import { CRS } from "leaflet";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
 import type { Drawing } from "../drawings";
+import type { Frame } from "../frames";
 import type { Placed, Side } from "../objects";
 import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
+import BoxSelect from "./BoxSelect";
 import Drawings from "./Drawings";
+import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
 import Units from "./Units";
@@ -17,6 +20,8 @@ type Props = {
   height: number;
   showGrid: boolean;
   objects: Placed[];
+  selected: Set<string>;
+  groupNames: Record<number, string>;
   drawings: Drawing[];
   side: Side;
   mv: MoveClass;
@@ -24,8 +29,10 @@ type Props = {
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
   onMove: (id: string, p: Point) => void;
+  onMoveGroup: (ids: string[], dx: number, dy: number) => void;
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
+  onSelect: (ids: string[], add: boolean) => void;
   onHover: (id: string | null) => void;
   onDraw: (d: Drawing) => void;
   onRemoveDrawing: (id: string) => void;
@@ -58,6 +65,8 @@ function GameMap({
   height,
   showGrid,
   objects,
+  selected,
+  groupNames,
   drawings,
   side,
   mv,
@@ -65,8 +74,10 @@ function GameMap({
   onCursor,
   onClick,
   onMove,
+  onMoveGroup,
   onRotate,
   onRemove,
+  onSelect,
   onHover,
   onDraw,
   onRemoveDrawing,
@@ -74,6 +85,7 @@ function GameMap({
   children,
 }: Props) {
   const bnd = mapBounds(width, height);
+  const frames = useRef(new Map<string, Frame>());
   return (
     <MapContainer
       crs={CRS.Simple}
@@ -101,14 +113,25 @@ function GameMap({
         onEdit={onEditDrawing}
       />
       <Units drawings={drawings} />
+      <Frames
+        objects={objects}
+        selected={selected}
+        names={groupNames}
+        frames={frames}
+      />
       <Objects
         objects={objects}
+        selected={selected}
+        frames={frames}
         tool={tool}
         onMove={onMove}
+        onMoveGroup={onMoveGroup}
         onRotate={onRotate}
         onRemove={onRemove}
+        onSelect={onSelect}
         onHover={onHover}
       />
+      <BoxSelect tool={tool} objects={objects} onSelect={onSelect} />
       <MapEvents
         width={width}
         height={height}

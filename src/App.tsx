@@ -7,10 +7,12 @@ import {
   type WheelEvent,
 } from "react";
 import ConfirmDialog from "./components/ConfirmDialog";
+import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import type { Drawing } from "./drawings";
 import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
+import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
@@ -20,15 +22,24 @@ import { gridRef } from "./map/grid";
 import CurPoints from "./components/CurPoints";
 import { MAPS, mapsInfo } from "./map/maps";
 import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
-import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
+import {
+  objectInfo,
+  sideInfo,
+  tidyGroups,
+  type Placed,
+  type Side,
+} from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 import { TOUCH } from "./touch";
 import { stop } from "./sim";
+import { NO_TEAMS, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
+const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const HINTS: Record<ToolId, string> = {
-  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть",
+  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+рамка: выделить, G: группа",
+  select: "Рамка: выделить, Ctrl: добавить. G: группа. Del: удалить",
   place: "ЛКМ: поставить, Esc: выйти",
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
   route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
@@ -36,6 +47,7 @@ const HINTS: Record<ToolId, string> = {
 };
 const TAP_HINTS: Record<ToolId, string> = {
   pan: "Тап по линии: время. Долгое нажатие: удалить",
+  select: "Тап по значку: выделить. Тап мимо: снять",
   place: "Тап: поставить",
   arrow: "Тап: начало, тап: конец",
   route: "Тапы: точки, потом «Готово»",
@@ -65,11 +77,17 @@ export default function App() {
   const [showGrid, setShowGrid] = useState(true);
   const [cursor, setCursor] = useState<Point | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [sel, setSel] = useState<string[]>([]);
+  const [toDelete, setToDelete] = useState<string[] | null>(null);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
+  const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
+  const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
+    init?.gnames ?? {},
+  );
   const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
@@ -77,6 +95,11 @@ export default function App() {
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
   const draws = lines[mapId] ?? NO_LINES;
+  const names = gnames[mapId] ?? NO_NAMES;
+  const selIds = useMemo(
+    () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
+    [sel, objects],
+  );
   const data = mapsInfo[mapId];
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
@@ -90,8 +113,8 @@ export default function App() {
   useEffect(() => stop(), [mapId]);
 
   useEffect(() => {
-    saveLocal({ mapId, layerId, us, picked, plans, lines });
-  }, [mapId, layerId, us, picked, plans, lines]);
+    saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames });
+  }, [mapId, layerId, us, picked, plans, lines, teams, gnames]);
 
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
@@ -108,6 +131,8 @@ export default function App() {
       setPicked(s.p);
       setPlans((p) => ({ ...p, [s.m]: s.o }));
       setLines((p) => ({ ...p, [s.m]: s.d }));
+      if (s.t) setTeams(s.t);
+      setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
       flash("План загружен из ссылки");
     });
   }, [flash]);
@@ -121,6 +146,8 @@ export default function App() {
       p: picked,
       o: objects,
       d: draws,
+      t: teams,
+      gn: names,
     });
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
@@ -136,6 +163,7 @@ export default function App() {
     setLayerId(firstLayer(id));
     setPicked([]);
     setUs(0);
+    setSel([]);
   };
   const chLayer = (id: string) => {
     setLayerId(id);
@@ -169,7 +197,7 @@ export default function App() {
 
   const edit = useCallback(
     (fn: (list: Placed[]) => Placed[]) =>
-      setPlans((p) => ({ ...p, [mapId]: fn(p[mapId] ?? EMPTY) })),
+      setPlans((p) => ({ ...p, [mapId]: tidyGroups(fn(p[mapId] ?? EMPTY)) })),
     [mapId],
   );
   const add = useCallback(
@@ -182,6 +210,7 @@ export default function App() {
   const place = useCallback(
     (p: Point) => {
       if (tool === "place" && selected) add(selected, p);
+      else if (tool === "pan") setSel([]);
     },
     [tool, selected, add],
   );
@@ -198,6 +227,88 @@ export default function App() {
       })),
     [update, map.width, map.height],
   );
+  const moveGroup = useCallback(
+    (ids: string[], dx: number, dy: number) =>
+      edit((list) =>
+        list.map((o) =>
+          ids.includes(o.id)
+            ? {
+                ...o,
+                x: Math.min(Math.max(o.x + dx, 0), map.width - 1),
+                y: Math.min(Math.max(o.y + dy, 0), map.height - 1),
+              }
+            : o,
+        ),
+      ),
+    [edit, map.width, map.height],
+  );
+  const select = useCallback(
+    (ids: string[], add: boolean) => {
+      const gs = new Set(objects.filter((o) => ids.includes(o.id)).map((o) => o.g));
+      const full = objects
+        .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
+        .map((o) => o.id);
+      setSel((prev) => {
+        if (!add) return full;
+        if (ids.length === 1 && full.every((id) => prev.includes(id)))
+          return prev.filter((id) => !full.includes(id));
+        return [...new Set([...prev, ...full])];
+      });
+    },
+    [objects],
+  );
+  const selGroup = useMemo(() => {
+    const g = objects.find((o) => selIds.has(o.id))?.g;
+    const members = objects.filter((o) => g && o.g === g);
+    return g && members.length === selIds.size ? g : null;
+  }, [objects, selIds]);
+  const editNames = useCallback(
+    (fn: (m: Record<number, string>) => void) =>
+      setGnames((p) => {
+        const m = { ...(p[mapId] ?? {}) };
+        fn(m);
+        return { ...p, [mapId]: m };
+      }),
+    [mapId],
+  );
+  const toggleGroup = useCallback(() => {
+    if (selGroup) {
+      edit((list) => list.map((o) => (o.g === selGroup ? { ...o, g: undefined } : o)));
+      editNames((m) => delete m[selGroup]);
+      setSel([]);
+      return;
+    }
+    if (selIds.size < 2) return;
+    const left = new Map<number, number>();
+    for (const o of objects)
+      if (o.g && !selIds.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
+    let n = 1;
+    while ((left.get(n) ?? 0) >= 2) n++;
+    edit((list) =>
+      list.map((o) =>
+        selIds.has(o.id)
+          ? { ...o, g: n }
+          : o.g && (left.get(o.g) ?? 0) < 2
+            ? { ...o, g: undefined }
+            : o,
+      ),
+    );
+    editNames((m) => delete m[n]);
+  }, [selGroup, selIds, objects, edit, editNames]);
+  const renumber = (to: number) => {
+    if (!selGroup || to === selGroup) return;
+    const from = selGroup;
+    edit((list) => list.map((o) => (o.g === from ? { ...o, g: to } : o)));
+    editNames((m) => {
+      if (m[from]) m[to] = m[from];
+      else delete m[to];
+      delete m[from];
+    });
+  };
+  const dropMember = (id: string) => {
+    edit((list) => list.map((o) => (o.id === id ? { ...o, g: undefined } : o)));
+    setSel((p) => p.filter((x) => x !== id));
+  };
   const rotate = useCallback(
     (id: string, deg: number) =>
       update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
@@ -210,6 +321,22 @@ export default function App() {
   const remove = useCallback(
     (id: string) => edit((list) => list.filter((o) => o.id !== id)),
     [edit],
+  );
+  const removeMany = useCallback(
+    (ids: string[]) => {
+      edit((list) => list.filter((o) => !ids.includes(o.id)));
+      setSel([]);
+    },
+    [edit],
+  );
+  const askRemove = useCallback(
+    (ids: string[]) => (ids.length > 3 ? setToDelete(ids) : removeMany(ids)),
+    [removeMany],
+  );
+  const removeObj = useCallback(
+    (id: string) =>
+      selIds.has(id) && selIds.size > 1 ? askRemove([...selIds]) : remove(id),
+    [selIds, askRemove, remove],
   );
   const addLine = useCallback(
     (d: Drawing) =>
@@ -236,6 +363,7 @@ export default function App() {
     hovered.current = id;
   }, []);
   const closeConfirm = useCallback(() => setConfirming(false), []);
+  const closeDelete = useCallback(() => setToDelete(null), []);
   const clear = () => {
     edit(() => EMPTY);
     setLines((p) => ({ ...p, [mapId]: [] }));
@@ -264,7 +392,10 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setTool("pan");
+      if (e.key === "Escape") {
+        setTool("pan");
+        setSel([]);
+      }
     };
     const onContextMenu = (e: MouseEvent) => {
       if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
@@ -276,6 +407,16 @@ export default function App() {
       document.removeEventListener("contextmenu", onContextMenu);
     };
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!selIds.size || e.target instanceof HTMLInputElement) return;
+      if (e.key === "Delete") askRemove([...selIds]);
+      if (e.code === "KeyG" && !e.ctrlKey && !e.altKey) toggleGroup();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selIds, askRemove, toggleGroup]);
 
   const status =
     tool === "place" && selected
@@ -313,6 +454,9 @@ export default function App() {
         {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
         <aside className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}>
           <Toolbar tool={tool} onChange={chTool} />
+          {(tool === "arrow" || tool === "route") && (
+            <LineSpeed mv={mv} onChange={setMv} />
+          )}
           <Palette
             side={side}
             selected={tool === "place" ? selected : null}
@@ -332,6 +476,8 @@ export default function App() {
             height={map.height}
             showGrid={showGrid}
             objects={objects}
+            selected={selIds}
+            groupNames={names}
             drawings={draws}
             side={side}
             mv={mv}
@@ -339,8 +485,10 @@ export default function App() {
             onCursor={setCursor}
             onClick={place}
             onMove={move}
+            onMoveGroup={moveGroup}
             onRotate={setAngle}
-            onRemove={remove}
+            onRemove={removeObj}
+            onSelect={select}
             onHover={hover}
             onDraw={addLine}
             onRemoveDrawing={removeLine}
@@ -364,10 +512,27 @@ export default function App() {
           onShowPts={setShowPts}
           canReset={picked.length > 0}
           onResetPts={resetPts}
-          mv={mv}
-          onMv={setMv}
+          teams={teams}
+          onTeams={setTeams}
           onRemove={remove}
           open={drawer === "r"}
+          editor={
+            selGroup ? (
+              <GroupEditor
+                num={selGroup}
+                name={names[selGroup] ?? ""}
+                members={objects.filter((o) => o.g === selGroup)}
+                used={[...new Set(objects.map((o) => o.g ?? 0))].filter(
+                  (g) => g && g !== selGroup,
+                )}
+                onName={(v) => editNames((m) => (m[selGroup] = v))}
+                onNum={renumber}
+                onDrop={dropMember}
+                onUngroup={toggleGroup}
+                onDelete={() => askRemove([...selIds])}
+              />
+            ) : null
+          }
         />
       </div>
       <footer className="statusbar">
@@ -379,6 +544,14 @@ export default function App() {
         ) : (
           <span className="muted">{status}</span>
         )}
+        {selIds.size > 0 && (
+          <span className="flash">Выделено: {selIds.size}</span>
+        )}
+        {(selGroup || selIds.size > 1) && (
+          <button className="mini" onClick={toggleGroup}>
+            {selGroup ? `Разъединить группу ${selGroup} (G)` : "Объединить (G)"}
+          </button>
+        )}
         <span className="spacer" />
         <span className="muted hint">{(TOUCH ? TAP_HINTS : HINTS)[tool]}</span>
       </footer>
@@ -389,6 +562,18 @@ export default function App() {
           confirm="Очистить"
           onConfirm={clear}
           onCancel={closeConfirm}
+        />
+      )}
+      {toDelete && (
+        <ConfirmDialog
+          title="Удалить выделенное?"
+          text={`Будут удалены объекты: ${toDelete.length}.`}
+          confirm="Удалить"
+          onConfirm={() => {
+            removeMany(toDelete);
+            setToDelete(null);
+          }}
+          onCancel={closeDelete}
         />
       )}
     </div>
