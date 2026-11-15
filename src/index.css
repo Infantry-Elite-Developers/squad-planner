@@ -260,9 +260,11 @@ button:focus-visible {
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  background: #d4a73a;
-  color: #15171c;
   font: 700 11px system-ui, sans-serif;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
+}
+.group-num.on span {
+  box-shadow: 0 0 0 2px #d4a73a;
 }
 .statusbar .mini {
   padding: 0 8px;
