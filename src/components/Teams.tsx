@@ -1,25 +1,51 @@
 import { useState } from "react";
-import { sideInfo } from "../objects";
+import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import {
   FACTIONS,
   UNIT_TYPES,
+  buildIcon,
   findUnit,
+  vehIcon,
   type Team,
   type Teams as TeamsState,
 } from "../units";
 import Dropdown from "./Dropdown";
 
-type Props = { teams: TeamsState; onChange: (teams: TeamsState) => void };
+type Props = {
+  teams: TeamsState;
+  objects: Placed[];
+  onChange: (teams: TeamsState) => void;
+  onPlace: (type: string, side: Side, name: string) => void;
+};
+
+type RowProps = { n: number; name: string; type: string; side: Side; used: number; extra?: string; onPlace: Props["onPlace"] };
+
+function Row({ n, name, type, side, used, extra, onPlace }: RowProps) {
+  return (
+    <li
+      className={used >= n ? "pick full" : "pick"}
+      title="Поставить на карту"
+      onClick={() => onPlace(type, side, name)}
+    >
+      <img src={iconUrl(type, side)} alt="" />
+      <span className="unit-n">{used ? `${used}/${n}` : n}</span>
+      <span className="grow">{name}</span>
+      {extra && <span className="muted">{extra}</span>}
+    </li>
+  );
+}
 
 const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: f }));
 
-export default function Teams({ teams, onChange }: Props) {
+export default function Teams({ teams, objects, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type);
   const def = !!team.def && !!unit?.def;
   const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
+  const used = (name: string) =>
+    objects.filter((o) => o.side === tab && o.name === name).length;
 
   return (
     <section>
@@ -84,14 +110,20 @@ export default function Teams({ teams, onChange }: Props) {
               Оборона
             </button>
           </div>
+          <p className="muted">Клик по строке: поставить на карту</p>
           <h4>Техника</h4>
           <ul>
             {deck.vehicles.map((v, i) => (
-              <li key={i}>
-                <span className="unit-n">{v.n}</span>
-                <span className="grow">{v.name}</span>
-                {v.delay ? <span className="muted">{v.delay} мин</span> : null}
-              </li>
+              <Row
+                key={i}
+                n={v.n}
+                name={v.name}
+                type={vehIcon(v.name)}
+                side={tab}
+                used={used(v.name)}
+                extra={v.delay ? `${v.delay} мин` : undefined}
+                onPlace={onPlace}
+              />
             ))}
           </ul>
           {deck.fob.length > 0 && (
@@ -99,10 +131,15 @@ export default function Teams({ teams, onChange }: Props) {
               <h4>Постройки FOB</h4>
               <ul>
                 {deck.fob.map((v, i) => (
-                  <li key={i}>
-                    <span className="unit-n">{v.n}</span>
-                    <span className="grow">{v.name}</span>
-                  </li>
+                  <Row
+                    key={i}
+                    n={v.n}
+                    name={v.name}
+                    type={buildIcon(v.name)}
+                    side={tab}
+                    used={used(v.name)}
+                    onPlace={onPlace}
+                  />
                 ))}
               </ul>
             </>

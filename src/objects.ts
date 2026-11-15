@@ -9,6 +9,7 @@ export type Placed = {
   y: number;
   angle: number;
   g?: number;
+  name?: string;
 };
 
 export const SIDES: { id: Side; name: string; color: string }[] = [
@@ -88,6 +89,7 @@ export const OBJECTS: ObjectInfo[] = [
 const BY_ID = new Map(OBJECTS.map((o) => [o.id, o]));
 
 export const objectInfo = (id: string) => BY_ID.get(id)!;
+export const objName = (o: Placed) => o.name ?? objectInfo(o.type).name;
 export const sideInfo = (id: Side) => SIDES.find((s) => s.id === id)!;
 export const iconUrl = (type: string, side: Side) =>
   `/markers/${side}/${objectInfo(type).group}/${type}.svg`;

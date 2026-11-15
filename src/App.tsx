@@ -70,6 +70,7 @@ export default function App() {
   const [side, setSide] = useState<Side>("blue");
   const [mv, setMv] = useState<MoveClass>("logi");
   const [selected, setSelected] = useState<string | null>(null);
+  const [placeName, setPlaceName] = useState<string | undefined>();
   const [plans, setPlans] = useState<Record<string, Placed[]>>(
     init?.plans ?? {},
   );
@@ -257,9 +258,11 @@ export default function App() {
   const add = useCallback(
     (type: string, p: Point) => {
       const id = crypto.randomUUID();
-      edit((list) => [...list, { id, type, side, angle: 0, ...p }]);
+      const o: Placed = { id, type, side, angle: 0, ...p };
+      if (placeName) o.name = placeName;
+      edit((list) => [...list, o]);
     },
-    [side, edit],
+    [side, placeName, edit],
   );
   const place = useCallback(
     (p: Point) => {
@@ -450,7 +453,15 @@ export default function App() {
   const pick = (type: string) => {
     const same = tool === "place" && type === selected;
     setSelected(same ? null : type);
+    setPlaceName(undefined);
     setTool(same ? "pan" : "place");
+    setDrawer(null);
+  };
+  const placeUnit = (type: string, s: Side, name: string) => {
+    setSide(s);
+    setSelected(type);
+    setPlaceName(name);
+    setTool("place");
     setDrawer(null);
   };
   const chTool = (t: ToolId) => {
@@ -514,7 +525,7 @@ export default function App() {
 
   const status =
     tool === "place" && selected
-      ? `Вставка: ${objectInfo(selected).name} (${sideInfo(side).name})`
+      ? `Вставка: ${placeName ?? objectInfo(selected).name} (${sideInfo(side).name})`
       : TOOLS.find((t) => t.id === tool)?.name;
 
   return (
@@ -620,6 +631,7 @@ export default function App() {
           onResetPts={resetPts}
           teams={teams}
           onTeams={setTeams}
+          onPlace={placeUnit}
           onRemove={remove}
           open={drawer === "r"}
           editor={

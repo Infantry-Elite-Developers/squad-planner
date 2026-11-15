@@ -4,7 +4,7 @@ import {
   MIXED_COLOR,
   groupColor,
   iconUrl,
-  objectInfo,
+  objName,
   type Placed,
 } from "../objects";
 
@@ -71,7 +71,7 @@ export default function GroupEditor({
         {members.map((o) => (
           <li key={o.id}>
             <img src={iconUrl(o.type, o.side)} alt="" />
-            <span className="grow">{objectInfo(o.type).name}</span>
+            <span className="grow">{objName(o)}</span>
             <span className="muted">{gridRef(o.x, o.y)}</span>
             <button title="Убрать из группы" onClick={() => onDrop(o.id)}>
               ×

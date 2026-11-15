@@ -1019,3 +1019,21 @@ button:focus-visible {
 .stage[data-tool="pan"] path.leaflet-interactive {
   cursor: move;
 }
+.unit li.pick {
+  align-items: center;
+  margin: 0 -4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.unit li.pick:hover {
+  background: #262a33;
+}
+.unit li.pick.full {
+  opacity: 0.45;
+}
+.unit li.pick img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}

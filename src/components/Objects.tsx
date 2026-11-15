@@ -11,7 +11,7 @@ import {
 import { suppressNextClick } from "../dom";
 import { shiftFrames, type Frame } from "../frames";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
-import { iconUrl, objectInfo, sideInfo, type Placed } from "../objects";
+import { iconUrl, objName, sideInfo, type Placed } from "../objects";
 import type { ToolId } from "../tools";
 
 const FOB_RADIUS = 150;
@@ -154,7 +154,7 @@ function ObjectMarker({
         }}
       >
         <Tooltip direction="top" offset={[0, -ICON_SIZE / 2]}>
-          {objectInfo(o.type).name}
+          {objName(o)}
         </Tooltip>
       </Marker>
     </>
