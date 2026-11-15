@@ -112,6 +112,7 @@ body {
 .stage.drawing .leaflet-container {
   cursor: crosshair;
 }
+.stage[data-tool="place"] .leaflet-interactive:not(.obj-marker),
 .stage[data-tool="arrow"] .leaflet-interactive,
 .stage[data-tool="route"] .leaflet-interactive {
   pointer-events: none;
