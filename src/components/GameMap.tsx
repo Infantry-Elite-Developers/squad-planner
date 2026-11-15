@@ -12,6 +12,7 @@ import Drawings from "./Drawings";
 import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
+import Units from "./Units";
 
 type Props = {
   imageUrl: string;
@@ -35,6 +36,7 @@ type Props = {
   onHover: (id: string | null) => void;
   onDraw: (d: Drawing) => void;
   onRemoveDrawing: (id: string) => void;
+  onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
   children?: ReactNode;
 };
 
@@ -79,6 +81,7 @@ function GameMap({
   onHover,
   onDraw,
   onRemoveDrawing,
+  onEditDrawing,
   children,
 }: Props) {
   const bnd = mapBounds(width, height);
@@ -107,7 +110,9 @@ function GameMap({
         mv={mv}
         onDraw={onDraw}
         onRemove={onRemoveDrawing}
+        onEdit={onEditDrawing}
       />
+      <Units drawings={drawings} />
       <Frames
         objects={objects}
         selected={selected}

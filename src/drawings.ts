@@ -1,9 +1,16 @@
 import type { Point } from "./map/coords";
 import type { Side } from "./objects";
-import type { MoveClass } from "./speeds";
+import { moveInfo, type MoveClass } from "./speeds";
 
 export type DrawKind = "arrow" | "route";
-export type Drawing = { id: string; kind: DrawKind; side: Side; mv: MoveClass; pts: Point[] };
+export type Drawing = {
+  id: string;
+  kind: DrawKind;
+  side: Side;
+  mv: MoveClass;
+  pts: Point[];
+  wait?: number;
+};
 
 export const pathLen = (pts: Point[]) => {
   let len = 0;
@@ -14,3 +21,24 @@ export const pathLen = (pts: Point[]) => {
 
 export const fmtLen = (m: number) =>
   m >= 1000 ? `${(m / 1000).toFixed(2)} км` : `${Math.round(m)} м`;
+
+export const pointAt = (pts: Point[], dist: number) => {
+  for (let i = 1; i < pts.length; ++i) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    if (dist <= l || i === pts.length - 1) {
+      const k = l ? Math.min(dist / l, 1) : 0;
+      const deg = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90;
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, deg };
+    }
+    dist -= l;
+  }
+  return { ...pts[0], deg: 0 };
+};
+
+export const startAt = (d: Drawing, mount: boolean) =>
+  (d.wait ?? 0) + (mount ? moveInfo(d.mv ?? "logi").start : 0);
+
+export const endAt = (d: Drawing, mount: boolean) =>
+  startAt(d, mount) + pathLen(d.pts) / (moveInfo(d.mv ?? "logi").kmh / 3.6);

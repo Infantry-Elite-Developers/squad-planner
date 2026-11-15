@@ -1,0 +1,56 @@
+import { useMemo } from "react";
+import { endAt, type Drawing } from "../drawings";
+import { fmtTime } from "../speeds";
+import { pause, play, seek, setMount, setRate, stop, useSim } from "../sim";
+
+const RATES = [1, 5, 10];
+
+export default function SimBar({ drawings }: { drawings: Drawing[] }) {
+  const { t, playing, rate, mount } = useSim();
+  const max = useMemo(
+    () => drawings.reduce((m, d) => Math.max(m, endAt(d, mount)), 0),
+    [drawings, mount],
+  );
+  if (!drawings.length) return null;
+  const cur = Math.min(t ?? 0, max);
+  return (
+    <div className="sim-bar">
+      <button
+        className="sim-play"
+        title={playing ? "Пауза" : "Старт"}
+        onClick={() => (playing ? pause() : play(max))}
+      >
+        {playing ? "⏸" : "▶"}
+      </button>
+      <button title="Сброс" disabled={t === null} onClick={stop}>
+        ⏹
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={Math.ceil(max)}
+        step={1}
+        value={cur}
+        onChange={(e) => {
+          pause();
+          seek(+e.target.value, max);
+        }}
+      />
+      <span className="sim-time">
+        {fmtTime(cur)} / {fmtTime(max)}
+      </span>
+      {RATES.map((r) => (
+        <button key={r} className={r === rate ? "on" : ""} onClick={() => setRate(r)}>
+          ×{r}
+        </button>
+      ))}
+      <button
+        className={mount ? "on" : ""}
+        title="Учитывать время посадки и завода техники"
+        onClick={() => setMount(!mount)}
+      >
+        Посадка
+      </button>
+    </div>
+  );
+}

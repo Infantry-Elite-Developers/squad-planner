@@ -15,6 +15,7 @@ import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
+import SimBar from "./components/SimBar";
 import Toolbar from "./components/Toolbar";
 import type { Point } from "./map/coords";
 import { gridRef } from "./map/grid";
@@ -30,6 +31,7 @@ import {
 } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
 import { TOUCH } from "./touch";
+import { stop } from "./sim";
 import { NO_TEAMS, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
@@ -107,6 +109,8 @@ export default function App() {
     setMsg(text);
     window.setTimeout(() => setMsg(null), 3000);
   }, []);
+
+  useEffect(() => stop(), [mapId]);
 
   useEffect(() => {
     saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames });
@@ -347,6 +351,14 @@ export default function App() {
       })),
     [mapId],
   );
+  const editLine = useCallback(
+    (id: string, patch: Partial<Drawing>) =>
+      setLines((p) => ({
+        ...p,
+        [mapId]: (p[mapId] ?? []).map((d) => (d.id === id ? { ...d, ...patch } : d)),
+      })),
+    [mapId],
+  );
   const hover = useCallback((id: string | null) => {
     hovered.current = id;
   }, []);
@@ -356,6 +368,7 @@ export default function App() {
     edit(() => EMPTY);
     setLines((p) => ({ ...p, [mapId]: [] }));
     setConfirming(false);
+    stop();
   };
 
   const pick = (type: string) => {
@@ -479,9 +492,11 @@ export default function App() {
             onHover={hover}
             onDraw={addLine}
             onRemoveDrawing={removeLine}
+            onEditDrawing={editLine}
           >
             {ptsLayer}
           </GameMap>
+          <SimBar drawings={draws} />
         </div>
         <Sidebar
           map={map}
