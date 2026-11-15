@@ -21,6 +21,7 @@ import { MAPS, mapsInfo } from "./map/maps";
 import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
 import { objectInfo, sideInfo, type Placed, type Side } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
+import { TOUCH } from "./touch";
 
 const EMPTY: Placed[] = [];
 const NO_LINES: Drawing[] = [];
@@ -30,6 +31,13 @@ const HINTS: Record<ToolId, string> = {
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
   route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
   eraser: "Клик по объекту или линии: удалить",
+};
+const TAP_HINTS: Record<ToolId, string> = {
+  pan: "Тап по линии: время. Долгое нажатие: удалить",
+  place: "Тап: поставить",
+  arrow: "Тап: начало, тап: конец",
+  route: "Тапы: точки, потом «Готово»",
+  eraser: "Тап по объекту или линии: удалить",
 };
 const ROTATE_STEP = 15;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
@@ -62,6 +70,7 @@ export default function App() {
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
   const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
+  const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
@@ -225,7 +234,13 @@ export default function App() {
     const same = tool === "place" && type === selected;
     setSelected(same ? null : type);
     setTool(same ? "pan" : "place");
+    setDrawer(null);
   };
+  const chTool = (t: ToolId) => {
+    setTool(t);
+    setDrawer(null);
+  };
+  const flip = (d: "l" | "r") => setDrawer((p) => (p === d ? null : d));
 
   const onWheel = (e: WheelEvent) => {
     const onMarker = (e.target as Element).closest(".obj-marker");
@@ -257,6 +272,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
+        <button className="mob" title="Инструменты" onClick={() => flip("l")}>
+          ☰
+        </button>
         <span className="logo">
           Squad Planner <b>[PE]</b>
         </span>
@@ -264,15 +282,24 @@ export default function App() {
         <div className="spacer" />
         <button
           disabled={!objects.length && !draws.length}
+          title="Очистить карту"
           onClick={() => setConfirming(true)}
         >
-          Очистить карту
+          <span className="ic">🗑</span>
+          <span className="txt">Очистить карту</span>
         </button>
-        <button onClick={share}>Поделиться</button>
+        <button title="Поделиться" onClick={share}>
+          <span className="ic">🔗</span>
+          <span className="txt">Поделиться</span>
+        </button>
+        <button className="mob" title="Слой и настройки" onClick={() => flip("r")}>
+          ⚙
+        </button>
       </header>
       <div className="main">
-        <aside className="panel leftbar">
-          <Toolbar tool={tool} onChange={setTool} />
+        {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
+        <aside className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}>
+          <Toolbar tool={tool} onChange={chTool} />
           <Palette
             side={side}
             selected={tool === "place" ? selected : null}
@@ -325,6 +352,7 @@ export default function App() {
           mv={mv}
           onMv={setMv}
           onRemove={remove}
+          open={drawer === "r"}
         />
       </div>
       <footer className="statusbar">
@@ -337,7 +365,7 @@ export default function App() {
           <span className="muted">{status}</span>
         )}
         <span className="spacer" />
-        <span className="muted">{HINTS[tool]}</span>
+        <span className="muted hint">{(TOUCH ? TAP_HINTS : HINTS)[tool]}</span>
       </footer>
       {confirming && (
         <ConfirmDialog

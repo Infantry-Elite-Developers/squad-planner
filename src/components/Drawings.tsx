@@ -1,11 +1,12 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Marker, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import { divIcon } from "leaflet";
+import { divIcon, DomEvent } from "leaflet";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
 import type { ToolId } from "../tools";
 import { fmtLen, pathLen, type DrawKind, type Drawing } from "../drawings";
 import { eta, fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
+import { TOUCH } from "../touch";
 
 const ll = (pts: Point[]) => pts.map((p) => toLatLng(p.x, p.y));
 
@@ -53,7 +54,7 @@ function Line({ d, tool, onRemove }: LineProps) {
       <Polyline
         positions={pos}
         bubblingMouseEvents={false}
-        pathOptions={{ color: "#000", weight: 16, opacity: 0 }}
+        pathOptions={{ color: "#000", weight: TOUCH ? 28 : 16, opacity: 0 }}
         eventHandlers={{
           click: () => tool === "eraser" && onRemove(d.id),
           contextmenu: () => onRemove(d.id),
@@ -95,6 +96,7 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
   const map = useMap();
   const [pts, setPts] = useState<Point[]>([]);
   const [cur, setCur] = useState<Point | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const on = tool === "arrow" || tool === "route";
 
   useEffect(() => {
@@ -111,6 +113,12 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
     if (clean.length >= 2)
       onDraw({ id: crypto.randomUUID(), kind: tool as DrawKind, side, mv, pts: clean });
     setPts([]);
+    setCur(null);
+  };
+  const undo = () => setPts((prev) => prev.slice(0, -1));
+  const cancel = () => {
+    setPts([]);
+    setCur(null);
   };
 
   useMapEvents({
@@ -138,15 +146,23 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" && tool === "route") finish(pts);
-      if (e.key === "Backspace") setPts((prev) => prev.slice(0, -1));
+      if (e.key === "Backspace") undo();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const shown = on && pts.length > 0;
+  useEffect(() => {
+    if (!shown || !bar.current) return;
+    DomEvent.disableClickPropagation(bar.current);
+    DomEvent.disableScrollPropagation(bar.current);
+  }, [shown]);
+
   if (!on || !pts.length) return null;
   const all = cur ? [...pts, cur] : pts;
   const len = pathLen(all);
+  const tip = cur ?? (pts.length > 1 ? pts[pts.length - 1] : null);
   return (
     <>
       <Polyline
@@ -154,13 +170,22 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
         interactive={false}
         pathOptions={{ color: sideInfo(side).color, weight: 3, opacity: 0.7, dashArray: "4 6" }}
       />
-      {cur && (
+      {tip && (
         <Marker
-          position={toLatLng(cur.x, cur.y)}
+          position={toLatLng(tip.x, tip.y)}
           icon={textIcon("draw-len", `${fmtLen(len)} · ${etaText(len, mv)}`)}
           interactive={false}
         />
       )}
+      <div ref={bar} className="draw-bar">
+        <button onClick={undo}>↶ Точка</button>
+        {tool === "route" && (
+          <button className="ok" disabled={pts.length < 2} onClick={() => finish(pts)}>
+            ✓ Готово
+          </button>
+        )}
+        <button onClick={cancel}>✕ Отмена</button>
+      </div>
     </>
   );
 }
