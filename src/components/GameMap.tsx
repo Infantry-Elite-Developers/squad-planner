@@ -20,6 +20,7 @@ type Props = {
   showGrid: boolean;
   objects: Placed[];
   selected: Set<string>;
+  groupNames: Record<number, string>;
   drawings: Drawing[];
   side: Side;
   mv: MoveClass;
@@ -63,6 +64,7 @@ function GameMap({
   showGrid,
   objects,
   selected,
+  groupNames,
   drawings,
   side,
   mv,
@@ -106,7 +108,12 @@ function GameMap({
         onDraw={onDraw}
         onRemove={onRemoveDrawing}
       />
-      <Frames objects={objects} selected={selected} frames={frames} />
+      <Frames
+        objects={objects}
+        selected={selected}
+        names={groupNames}
+        frames={frames}
+      />
       <Objects
         objects={objects}
         selected={selected}

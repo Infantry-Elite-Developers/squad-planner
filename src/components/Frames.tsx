@@ -8,16 +8,16 @@ import {
 } from "leaflet";
 import { frameBounds, type Frame } from "../frames";
 import { toLatLng } from "../map/coords";
-import { sideInfo, type Placed } from "../objects";
+import { MIXED_COLOR, groupColor, type Placed } from "../objects";
 
 const PAD = 22;
 const GOLD = "#d4a73a";
-const MIXED = "#e8e8e8";
 
 type Box = {
   key: string;
   ids: string[];
   num?: number;
+  name?: string;
   active: boolean;
   color: string;
   x0: number;
@@ -28,27 +28,26 @@ type Box = {
 
 type FramesRef = RefObject<Map<string, Frame>>;
 
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 const icons = new Map<string, DivIcon>();
-const numIcon = (n: number, color: string, active: boolean) => {
-  const key = `${n}${color}${active}`;
+const numIcon = (n: number, color: string, active: boolean, name = "") => {
+  const key = `${n}${color}${active}${name}`;
   if (!icons.has(key)) {
-    const text = color === MIXED ? "#15171c" : "#fff";
+    const text = color === MIXED_COLOR ? "#15171c" : "#fff";
+    const label = name ? `<em>${esc(name)}</em>` : "";
     icons.set(
       key,
       divIcon({
         className: active ? "group-num on" : "group-num",
-        html: `<span style="background:${color};color:${text}">${n}</span>`,
+        html: `<span style="background:${color};color:${text}">${n}</span>${label}`,
         iconSize: [18, 18],
       }),
     );
   }
   return icons.get(key)!;
 };
-
-const groupColor = (members: Placed[]) =>
-  members.every((m) => m.side === members[0].side)
-    ? sideInfo(members[0].side).color
-    : MIXED;
 
 function FrameBox({ box, frames }: { box: Box; frames: FramesRef }) {
   const rect = useRef<LeafletRectangle>(null);
@@ -82,7 +81,7 @@ function FrameBox({ box, frames }: { box: Box; frames: FramesRef }) {
         <Marker
           ref={label}
           position={toLatLng(x0, y0)}
-          icon={numIcon(box.num, box.color, box.active)}
+          icon={numIcon(box.num, box.color, box.active, box.name)}
           interactive={false}
         />
       )}
@@ -90,9 +89,14 @@ function FrameBox({ box, frames }: { box: Box; frames: FramesRef }) {
   );
 }
 
-type Props = { objects: Placed[]; selected: Set<string>; frames: FramesRef };
+type Props = {
+  objects: Placed[];
+  selected: Set<string>;
+  names: Record<number, string>;
+  frames: FramesRef;
+};
 
-export default function Frames({ objects, selected, frames }: Props) {
+export default function Frames({ objects, selected, names, frames }: Props) {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
@@ -124,7 +128,10 @@ export default function Frames({ objects, selected, frames }: Props) {
   for (const [g, members] of groups) {
     const active = members.every((m) => selected.has(m.id));
     if (active) covered += members.length;
-    boxes.push(box(`g${g}`, members, active, groupColor(members), g));
+    boxes.push({
+      ...box(`g${g}`, members, active, groupColor(members), g),
+      name: names[g],
+    });
   }
   const sel = objects.filter((o) => selected.has(o.id));
   if (sel.length && covered !== sel.length) boxes.push(box("sel", sel, true, GOLD));
