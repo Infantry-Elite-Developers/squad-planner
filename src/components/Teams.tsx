@@ -17,6 +17,8 @@ export default function Teams({ teams, onChange }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type);
+  const def = !!team.def && !!unit?.def;
+  const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
 
   return (
@@ -39,6 +41,7 @@ export default function Teams({ teams, onChange }: Props) {
         placeholder="Фракция"
         onChange={(f) =>
           set({
+            ...team,
             faction: f,
             type: findUnit(f, team.type) ? team.type : UNIT_TYPES[0],
           })
@@ -62,11 +65,28 @@ export default function Teams({ teams, onChange }: Props) {
           Выбери фракцию, чтобы увидеть состав колоды
         </p>
       )}
-      {unit && (
+      {unit && deck && (
         <div className="unit">
           <b>{unit.name}</b>
+          <div className="roles">
+            <button
+              className={def ? "mv" : "mv active"}
+              onClick={() => set({ ...team, def: false })}
+            >
+              Атака
+            </button>
+            <button
+              className={def ? "mv active" : "mv"}
+              disabled={!unit.def}
+              title={unit.def ? "Оборона в Invasion" : "В обороне не бывает"}
+              onClick={() => set({ ...team, def: true })}
+            >
+              Оборона
+            </button>
+          </div>
+          <h4>Техника</h4>
           <ul>
-            {unit.vehicles.map((v, i) => (
+            {deck.vehicles.map((v, i) => (
               <li key={i}>
                 <span className="unit-n">{v.n}</span>
                 <span className="grow">{v.name}</span>
@@ -74,8 +94,21 @@ export default function Teams({ teams, onChange }: Props) {
               </li>
             ))}
           </ul>
-          {unit.perks.length > 0 && (
-            <p className="muted">{unit.perks.join(", ")}</p>
+          {deck.fob.length > 0 && (
+            <>
+              <h4>Постройки FOB</h4>
+              <ul>
+                {deck.fob.map((v, i) => (
+                  <li key={i}>
+                    <span className="unit-n">{v.n}</span>
+                    <span className="grow">{v.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {deck.perks.length > 0 && (
+            <p className="muted">{deck.perks.join(", ")}</p>
           )}
         </div>
       )}

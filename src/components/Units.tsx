@@ -28,7 +28,7 @@ const unitIcon = (url: string, deg: number, done: boolean, cd: number) => {
     icons.set(
       key,
       divIcon({
-        className: done ? "unit done" : cd ? "unit wait" : "unit",
+        className: done ? "sim-unit done" : cd ? "sim-unit wait" : "sim-unit",
         html:
           `<img src="${url}" style="transform: rotate(${a}deg)" alt="">` +
           (cd ? `<span class="cd">${fmtTime(cd)}</span>` : ""),
