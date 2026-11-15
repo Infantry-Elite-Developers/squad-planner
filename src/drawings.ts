@@ -10,6 +10,7 @@ export type Drawing = {
   mv: MoveClass;
   pts: Point[];
   wait?: number;
+  g?: number;
 };
 
 export const pathLen = (pts: Point[]) => {
@@ -42,3 +43,5 @@ export const startAt = (d: Drawing, mount: boolean) =>
 
 export const endAt = (d: Drawing, mount: boolean) =>
   startAt(d, mount) + pathLen(d.pts) / (moveInfo(d.mv ?? "logi").kmh / 3.6);
+
+export const linePts = (list: Drawing[]) => list.flatMap((d) => d.pts);

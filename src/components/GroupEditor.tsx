@@ -1,3 +1,4 @@
+import { fmtLen, pathLen, type Drawing } from "../drawings";
 import { gridRef } from "../map/grid";
 import {
   MIXED_COLOR,
@@ -11,6 +12,7 @@ type Props = {
   num: number;
   name: string;
   members: Placed[];
+  lines: Drawing[];
   used: number[];
   onName: (name: string) => void;
   onNum: (n: number) => void;
@@ -25,6 +27,7 @@ export default function GroupEditor({
   num,
   name,
   members,
+  lines,
   used,
   onName,
   onNum,
@@ -32,7 +35,7 @@ export default function GroupEditor({
   onUngroup,
   onDelete,
 }: Props) {
-  const color = groupColor(members);
+  const color = members.length ? groupColor(members) : MIXED_COLOR;
   return (
     <section className="group-edit" style={{ borderColor: color }}>
       <div className="ge-head">
@@ -63,7 +66,7 @@ export default function GroupEditor({
           </button>
         ))}
       </div>
-      <h4>Состав ({members.length})</h4>
+      <h4>Состав ({members.length + lines.length})</h4>
       <ul className="placed">
         {members.map((o) => (
           <li key={o.id}>
@@ -71,6 +74,16 @@ export default function GroupEditor({
             <span className="grow">{objectInfo(o.type).name}</span>
             <span className="muted">{gridRef(o.x, o.y)}</span>
             <button title="Убрать из группы" onClick={() => onDrop(o.id)}>
+              ×
+            </button>
+          </li>
+        ))}
+        {lines.map((d) => (
+          <li key={d.id}>
+            <span className="ge-line">{d.kind === "arrow" ? "➝" : "⤳"}</span>
+            <span className="grow">{d.kind === "arrow" ? "Стрелка" : "Маршрут"}</span>
+            <span className="muted">{fmtLen(pathLen(d.pts))}</span>
+            <button title="Убрать из группы" onClick={() => onDrop(d.id)}>
               ×
             </button>
           </li>

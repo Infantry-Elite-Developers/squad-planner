@@ -23,7 +23,7 @@ export function shiftFrames(
   dy: number,
 ) {
   for (const f of frames.values()) {
-    if (!f.ids.every((id) => ids.has(id))) continue;
+    if (!f.ids.length || !f.ids.every((id) => ids.has(id))) continue;
     f.rect.setBounds(frameBounds(f, dx, dy));
     f.label?.setLatLng(toLatLng(f.x0 + dx, f.y0 + dy));
   }

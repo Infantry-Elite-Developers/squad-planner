@@ -33,14 +33,15 @@ import { TOOLS, type ToolId } from "./tools";
 import { TOUCH } from "./touch";
 import { stop } from "./sim";
 import { savePng } from "./png";
+import { useHistory } from "./history";
 import { NO_TEAMS, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const HINTS: Record<ToolId, string> = {
-  pan: "ЛКМ: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+рамка: выделить, G: группа",
-  select: "Рамка: выделить, Ctrl: добавить. G: группа. Del: удалить",
+  pan: "ЛКМ: двигать (и линии), ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y: отмена/повтор",
+  select: "Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить",
   place: "ЛКМ: поставить, Esc: выйти",
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
   route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
@@ -101,6 +102,17 @@ export default function App() {
     () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
     [sel, objects],
   );
+  const selLn = useMemo(
+    () => new Set(sel.filter((id) => draws.some((d) => d.id === id))),
+    [sel, draws],
+  );
+  const selAll = useMemo(() => new Set([...selIds, ...selLn]), [selIds, selLn]);
+  const objsRef = useRef(objects);
+  const drawsRef = useRef(draws);
+  const selRef = useRef(selAll);
+  objsRef.current = objects;
+  drawsRef.current = draws;
+  selRef.current = selAll;
   const data = mapsInfo[mapId];
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
@@ -112,6 +124,18 @@ export default function App() {
   }, []);
 
   useEffect(() => stop(), [mapId]);
+
+  const hist = useHistory({ plans, lines, gnames }, (s) => {
+    setPlans(s.plans);
+    setLines(s.lines);
+    setGnames(s.gnames);
+  });
+  const undo = useCallback(() => {
+    if (!hist.undo()) flash("Нечего отменять");
+  }, [hist, flash]);
+  const redo = useCallback(() => {
+    if (!hist.redo()) flash("Нечего повторять");
+  }, [hist, flash]);
 
   useEffect(() => {
     saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames });
@@ -209,7 +233,25 @@ export default function App() {
 
   const edit = useCallback(
     (fn: (list: Placed[]) => Placed[]) =>
-      setPlans((p) => ({ ...p, [mapId]: tidyGroups(fn(p[mapId] ?? EMPTY)) })),
+      setPlans((p) => ({
+        ...p,
+        [mapId]: tidyGroups(fn(p[mapId] ?? EMPTY), drawsRef.current),
+      })),
+    [mapId],
+  );
+  const editLines = useCallback(
+    (fn: (list: Drawing[]) => Drawing[]) =>
+      setLines((p) => ({
+        ...p,
+        [mapId]: tidyGroups(fn(p[mapId] ?? NO_LINES), objsRef.current),
+      })),
+    [mapId],
+  );
+  const setBoth = useCallback(
+    (objs: Placed[], lns: Drawing[]) => {
+      setPlans((p) => ({ ...p, [mapId]: tidyGroups(objs, lns) }));
+      setLines((p) => ({ ...p, [mapId]: tidyGroups(lns, objs) }));
+    },
     [mapId],
   );
   const add = useCallback(
@@ -239,25 +281,54 @@ export default function App() {
       })),
     [update, map.width, map.height],
   );
-  const moveGroup = useCallback(
-    (ids: string[], dx: number, dy: number) =>
+  const shift = useCallback(
+    (ids: Set<string>, dx: number, dy: number) => {
+      const cx = (x: number) => Math.min(Math.max(x, 0), map.width - 1);
+      const cy = (y: number) => Math.min(Math.max(y, 0), map.height - 1);
       edit((list) =>
-        list.map((o) =>
-          ids.includes(o.id)
-            ? {
-                ...o,
-                x: Math.min(Math.max(o.x + dx, 0), map.width - 1),
-                y: Math.min(Math.max(o.y + dy, 0), map.height - 1),
-              }
-            : o,
+        list.map((o) => (ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o)),
+      );
+      editLines((list) =>
+        list.map((d) =>
+          ids.has(d.id)
+            ? { ...d, pts: d.pts.map((p) => ({ x: cx(p.x + dx), y: cy(p.y + dy) })) }
+            : d,
         ),
-      ),
-    [edit, map.width, map.height],
+      );
+    },
+    [edit, editLines, map.width, map.height],
+  );
+  const moveGroup = useCallback(
+    (ids: string[], dx: number, dy: number) => {
+      const gs = new Set(objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g));
+      const all = ids.every((id) => selRef.current.has(id));
+      const lns = drawsRef.current
+        .filter((d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)))
+        .map((d) => d.id);
+      shift(new Set([...ids, ...lns]), dx, dy);
+    },
+    [shift],
+  );
+  const moveLine = useCallback(
+    (id: string, dx: number, dy: number) => {
+      const sel = selRef.current;
+      const g = drawsRef.current.find((d) => d.id === id)?.g;
+      const items = [...objsRef.current, ...drawsRef.current];
+      const ids =
+        sel.has(id) && sel.size > 1
+          ? sel
+          : g
+            ? new Set(items.filter((o) => o.g === g).map((o) => o.id))
+            : new Set([id]);
+      shift(ids, dx, dy);
+    },
+    [shift],
   );
   const select = useCallback(
     (ids: string[], add: boolean) => {
-      const gs = new Set(objects.filter((o) => ids.includes(o.id)).map((o) => o.g));
-      const full = objects
+      const items = [...objsRef.current, ...drawsRef.current];
+      const gs = new Set(items.filter((o) => ids.includes(o.id)).map((o) => o.g));
+      const full = items
         .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
         .map((o) => o.id);
       setSel((prev) => {
@@ -267,13 +338,14 @@ export default function App() {
         return [...new Set([...prev, ...full])];
       });
     },
-    [objects],
+    [],
   );
   const selGroup = useMemo(() => {
-    const g = objects.find((o) => selIds.has(o.id))?.g;
-    const members = objects.filter((o) => g && o.g === g);
-    return g && members.length === selIds.size ? g : null;
-  }, [objects, selIds]);
+    const g = [...objects, ...draws].find((o) => selAll.has(o.id))?.g;
+    if (!g) return null;
+    const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
+    return n === selAll.size ? g : null;
+  }, [objects, draws, selAll]);
   const editNames = useCallback(
     (fn: (m: Record<number, string>) => void) =>
       setGnames((p) => {
@@ -284,33 +356,30 @@ export default function App() {
     [mapId],
   );
   const toggleGroup = useCallback(() => {
+    const ungroup = <T extends { g?: number }>(o: T) =>
+      o.g === selGroup ? { ...o, g: undefined } : o;
     if (selGroup) {
-      edit((list) => list.map((o) => (o.g === selGroup ? { ...o, g: undefined } : o)));
+      setBoth(objects.map(ungroup), draws.map(ungroup));
       editNames((m) => delete m[selGroup]);
       setSel([]);
       return;
     }
-    if (selIds.size < 2) return;
+    if (selAll.size < 2) return;
     const left = new Map<number, number>();
-    for (const o of objects)
-      if (o.g && !selIds.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
+    for (const o of [...objects, ...draws])
+      if (o.g && !selAll.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
     let n = 1;
     while ((left.get(n) ?? 0) >= 2) n++;
-    edit((list) =>
-      list.map((o) =>
-        selIds.has(o.id)
-          ? { ...o, g: n }
-          : o.g && (left.get(o.g) ?? 0) < 2
-            ? { ...o, g: undefined }
-            : o,
-      ),
-    );
+    const regroup = <T extends { id: string; g?: number }>(o: T) =>
+      selAll.has(o.id) ? { ...o, g: n } : o;
+    setBoth(objects.map(regroup), draws.map(regroup));
     editNames((m) => delete m[n]);
-  }, [selGroup, selIds, objects, edit, editNames]);
+  }, [selGroup, selAll, objects, draws, setBoth, editNames]);
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
-    edit((list) => list.map((o) => (o.g === from ? { ...o, g: to } : o)));
+    const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
+    setBoth(objects.map(re), draws.map(re));
     editNames((m) => {
       if (m[from]) m[to] = m[from];
       else delete m[to];
@@ -318,7 +387,9 @@ export default function App() {
     });
   };
   const dropMember = (id: string) => {
-    edit((list) => list.map((o) => (o.id === id ? { ...o, g: undefined } : o)));
+    const out = <T extends { id: string; g?: number }>(o: T) =>
+      o.id === id ? { ...o, g: undefined } : o;
+    setBoth(objects.map(out), draws.map(out));
     setSel((p) => p.filter((x) => x !== id));
   };
   const rotate = useCallback(
@@ -330,16 +401,21 @@ export default function App() {
     (id: string, angle: number) => update(id, () => ({ angle })),
     [update],
   );
-  const remove = useCallback(
-    (id: string) => edit((list) => list.filter((o) => o.id !== id)),
-    [edit],
+  const drop = useCallback(
+    (ids: string[]) =>
+      setBoth(
+        objsRef.current.filter((o) => !ids.includes(o.id)),
+        drawsRef.current.filter((d) => !ids.includes(d.id)),
+      ),
+    [setBoth],
   );
+  const remove = useCallback((id: string) => drop([id]), [drop]);
   const removeMany = useCallback(
     (ids: string[]) => {
-      edit((list) => list.filter((o) => !ids.includes(o.id)));
+      drop(ids);
       setSel([]);
     },
-    [edit],
+    [drop],
   );
   const askRemove = useCallback(
     (ids: string[]) => (ids.length > 3 ? setToDelete(ids) : removeMany(ids)),
@@ -347,29 +423,17 @@ export default function App() {
   );
   const removeObj = useCallback(
     (id: string) =>
-      selIds.has(id) && selIds.size > 1 ? askRemove([...selIds]) : remove(id),
-    [selIds, askRemove, remove],
+      selAll.has(id) && selAll.size > 1 ? askRemove([...selAll]) : remove(id),
+    [selAll, askRemove, remove],
   );
   const addLine = useCallback(
-    (d: Drawing) =>
-      setLines((p) => ({ ...p, [mapId]: [...(p[mapId] ?? []), d] })),
-    [mapId],
-  );
-  const removeLine = useCallback(
-    (id: string) =>
-      setLines((p) => ({
-        ...p,
-        [mapId]: (p[mapId] ?? []).filter((d) => d.id !== id),
-      })),
-    [mapId],
+    (d: Drawing) => editLines((list) => [...list, d]),
+    [editLines],
   );
   const editLine = useCallback(
     (id: string, patch: Partial<Drawing>) =>
-      setLines((p) => ({
-        ...p,
-        [mapId]: (p[mapId] ?? []).map((d) => (d.id === id ? { ...d, ...patch } : d)),
-      })),
-    [mapId],
+      editLines((list) => list.map((d) => (d.id === id ? { ...d, ...patch } : d))),
+    [editLines],
   );
   const hover = useCallback((id: string | null) => {
     hovered.current = id;
@@ -377,8 +441,8 @@ export default function App() {
   const closeConfirm = useCallback(() => setConfirming(false), []);
   const closeDelete = useCallback(() => setToDelete(null), []);
   const clear = () => {
-    edit(() => EMPTY);
-    setLines((p) => ({ ...p, [mapId]: [] }));
+    setBoth(EMPTY, NO_LINES);
+    setSel([]);
     setConfirming(false);
     stop();
   };
@@ -422,13 +486,31 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!selIds.size || e.target instanceof HTMLInputElement) return;
-      if (e.key === "Delete") askRemove([...selIds]);
-      if (e.code === "KeyG" && !e.ctrlKey && !e.altKey) toggleGroup();
+      if (e.target instanceof HTMLInputElement) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.code === "KeyZ") {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (mod && e.code === "KeyY") {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      if (mod && e.code === "KeyA") {
+        e.preventDefault();
+        setSel([...objsRef.current, ...drawsRef.current].map((o) => o.id));
+        return;
+      }
+      if (!selAll.size) return;
+      if (e.key === "Delete") askRemove([...selAll]);
+      if (e.code === "KeyG" && !mod && !e.altKey) toggleGroup();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selIds, askRemove, toggleGroup]);
+  }, [selAll, askRemove, toggleGroup, undo, redo]);
 
   const status =
     tool === "place" && selected
@@ -446,6 +528,12 @@ export default function App() {
         </span>
         <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
         <div className="spacer" />
+        <button title="Отменить (Ctrl+Z)" onClick={undo}>
+          ↶
+        </button>
+        <button title="Повторить (Ctrl+Y)" onClick={redo}>
+          ↷
+        </button>
         <button
           disabled={!objects.length && !draws.length}
           title="Очистить карту"
@@ -493,7 +581,7 @@ export default function App() {
             height={map.height}
             showGrid={showGrid}
             objects={objects}
-            selected={selIds}
+            selected={selAll}
             groupNames={names}
             drawings={draws}
             side={side}
@@ -508,8 +596,9 @@ export default function App() {
             onSelect={select}
             onHover={hover}
             onDraw={addLine}
-            onRemoveDrawing={removeLine}
+            onRemoveDrawing={remove}
             onEditDrawing={editLine}
+            onMoveDrawing={moveLine}
           >
             {ptsLayer}
           </GameMap>
@@ -539,14 +628,15 @@ export default function App() {
                 num={selGroup}
                 name={names[selGroup] ?? ""}
                 members={objects.filter((o) => o.g === selGroup)}
-                used={[...new Set(objects.map((o) => o.g ?? 0))].filter(
+                lines={draws.filter((d) => d.g === selGroup)}
+                used={[...new Set([...objects, ...draws].map((o) => o.g ?? 0))].filter(
                   (g) => g && g !== selGroup,
                 )}
                 onName={(v) => editNames((m) => (m[selGroup] = v))}
                 onNum={renumber}
                 onDrop={dropMember}
                 onUngroup={toggleGroup}
-                onDelete={() => askRemove([...selIds])}
+                onDelete={() => askRemove([...selAll])}
               />
             ) : null
           }
@@ -561,10 +651,10 @@ export default function App() {
         ) : (
           <span className="muted">{status}</span>
         )}
-        {selIds.size > 0 && (
-          <span className="flash">Выделено: {selIds.size}</span>
+        {selAll.size > 0 && (
+          <span className="flash">Выделено: {selAll.size}</span>
         )}
-        {(selGroup || selIds.size > 1) && (
+        {(selGroup || selAll.size > 1) && (
           <button className="mini" onClick={toggleGroup}>
             {selGroup ? `Разъединить группу ${selGroup} (G)` : "Объединить (G)"}
           </button>
@@ -575,7 +665,7 @@ export default function App() {
       {confirming && (
         <ConfirmDialog
           title="Очистить карту?"
-          text={`С карты ${map.name} будут удалены все объекты: ${objects.length}, линии: ${draws.length}. Отменить это нельзя.`}
+          text={`С карты ${map.name} будут удалены все объекты: ${objects.length}, линии: ${draws.length}. Отменить можно через Ctrl+Z.`}
           confirm="Очистить"
           onConfirm={clear}
           onCancel={closeConfirm}
@@ -584,7 +674,7 @@ export default function App() {
       {toDelete && (
         <ConfirmDialog
           title="Удалить выделенное?"
-          text={`Будут удалены объекты: ${toDelete.length}.`}
+          text={`Будут удалены элементы: ${toDelete.length}. Отменить можно через Ctrl+Z.`}
           confirm="Удалить"
           onConfirm={() => {
             removeMany(toDelete);
