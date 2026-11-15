@@ -22,6 +22,7 @@ type Props = {
   mv: MoveClass;
   onMv: (mv: MoveClass) => void;
   onRemove: (id: string) => void;
+  open?: boolean;
 };
 
 const km = (m: number) => (m / 1000).toFixed(1);
@@ -43,6 +44,7 @@ export default function Sidebar({
   mv,
   onMv,
   onRemove,
+  open,
 }: Props) {
   const hint = !layer
     ? null
@@ -50,7 +52,7 @@ export default function Sidebar({
       ? "Клик по мейну: считать номера от него"
       : "Кликай выпавшие точки. Клик по мейну: считать от него";
   return (
-    <aside className="panel sidebar">
+    <aside className={open ? "panel sidebar open" : "panel sidebar"}>
       <section>
         <h3>Карта</h3>
         <div className="row">

@@ -596,3 +596,115 @@ button:focus-visible {
   color: #ffd24a;
   font-weight: 600;
 }
+
+.mob,
+.shade,
+.ic {
+  display: none;
+}
+.draw-bar {
+  position: absolute;
+  z-index: 1000;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: #1d2027;
+  border: 1px solid #353a46;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.draw-bar button {
+  white-space: nowrap;
+}
+.draw-bar .ok {
+  background: #d4a73a;
+  border-color: #d4a73a;
+  color: #15171c;
+}
+
+@media (max-width: 800px) {
+  body {
+    overscroll-behavior: none;
+  }
+  .app {
+    height: 100dvh;
+  }
+  .logo,
+  .txt,
+  .coord {
+    display: none;
+  }
+  .ic {
+    display: inline;
+  }
+  .mob {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 32px;
+    padding: 0;
+    font-size: 16px;
+  }
+  .topbar {
+    gap: 6px;
+    padding: 6px;
+  }
+  .topbar .dropdown {
+    flex: 1;
+    min-width: 0;
+  }
+  .topbar .spacer {
+    display: none;
+  }
+  .main {
+    position: relative;
+  }
+  .panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1100;
+    width: min(280px, 85vw);
+    box-sizing: border-box;
+    transition: transform 0.2s ease;
+  }
+  .leftbar {
+    left: 0;
+    transform: translateX(-100%);
+  }
+  .sidebar {
+    right: 0;
+    transform: translateX(100%);
+  }
+  .panel.open {
+    transform: none;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
+  }
+  .shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  .statusbar {
+    gap: 10px;
+  }
+  .hint {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dialog {
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+  }
+  .draw-bar button {
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+}
