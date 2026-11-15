@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Layer } from "../data/types";
 import type { MapInfo } from "../map/maps";
 import { gridRef } from "../map/grid";
@@ -25,6 +25,7 @@ type Props = {
   onTeams: (teams: TeamsState) => void;
   onRemove: (id: string) => void;
   open?: boolean;
+  editor?: ReactNode;
 };
 
 type Tab = "map" | "teams" | "objects";
@@ -55,6 +56,7 @@ export default function Sidebar({
   onTeams,
   onRemove,
   open,
+  editor,
 }: Props) {
   const [tab, setTab] = useState<Tab>("map");
   const hint = !layer
@@ -64,6 +66,7 @@ export default function Sidebar({
       : "Кликай выпавшие точки. Клик по мейну: считать от него";
   return (
     <aside className={open ? "panel sidebar open" : "panel sidebar"}>
+      {editor}
       <div className="tabs">
         {TABS.map((t) => (
           <button
