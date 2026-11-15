@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { Marker, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { Marker, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, DomEvent } from "leaflet";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
@@ -24,14 +24,23 @@ const textIcon = (cls: string, text: string) =>
 
 const etaText = (len: number, mv: MoveClass) => `${moveInfo(mv).short} ${fmtTime(eta(len, mv))}`;
 
-type LineProps = { d: Drawing; tool: ToolId; onRemove: (id: string) => void };
+const WAITS = [0, 10, 20, 30, 60];
 
-function Line({ d, tool, onRemove }: LineProps) {
+type LineProps = {
+  d: Drawing;
+  tool: ToolId;
+  onRemove: (id: string) => void;
+  onEdit: (id: string, patch: Partial<Drawing>) => void;
+};
+
+function Line({ d, tool, onRemove, onEdit }: LineProps) {
   const color = sideInfo(d.side).color;
   const pos = ll(d.pts);
   const n = d.pts.length;
   const len = pathLen(d.pts);
   const mv = d.mv ?? "logi";
+  const wait = d.wait ?? 0;
+  const setWait = (w: number) => onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
   return (
     <>
       <Polyline
@@ -71,6 +80,30 @@ function Line({ d, tool, onRemove }: LineProps) {
             ))}
           </div>
         </Tooltip>
+        {tool === "pan" && (
+          <Popup>
+            <div className="line-pop">
+              <b>Задержка старта</b>
+              <div className="waits">
+                {WAITS.map((w) => (
+                  <button key={w} className={w === wait ? "on" : ""} onClick={() => setWait(w)}>
+                    {w ? `${w} с` : "нет"}
+                  </button>
+                ))}
+              </div>
+              <label>
+                Своя, с
+                <input
+                  type="number"
+                  min={0}
+                  step={5}
+                  value={wait}
+                  onChange={(e) => setWait(+e.target.value)}
+                />
+              </label>
+            </div>
+          </Popup>
+        )}
       </Polyline>
       {n > 1 && (
         <>
@@ -81,7 +114,7 @@ function Line({ d, tool, onRemove }: LineProps) {
           />
           <Marker
             position={pos[n - 1]}
-            icon={textIcon("draw-eta", etaText(len, mv))}
+            icon={textIcon("draw-eta", etaText(len, mv) + (wait ? ` · старт +${fmtTime(wait)}` : ""))}
             interactive={false}
           />
         </>
@@ -197,13 +230,14 @@ type Props = {
   mv: MoveClass;
   onDraw: (d: Drawing) => void;
   onRemove: (id: string) => void;
+  onEdit: (id: string, patch: Partial<Drawing>) => void;
 };
 
-function Drawings({ drawings, tool, side, mv, onDraw, onRemove }: Props) {
+function Drawings({ drawings, tool, side, mv, onDraw, onRemove, onEdit }: Props) {
   return (
     <>
       {drawings.map((d) => (
-        <Line key={d.id} d={d} tool={tool} onRemove={onRemove} />
+        <Line key={d.id} d={d} tool={tool} onRemove={onRemove} onEdit={onEdit} />
       ))}
       <Drawer tool={tool} side={side} mv={mv} onDraw={onDraw} />
     </>
