@@ -253,6 +253,20 @@ button:focus-visible {
   height: 100%;
   pointer-events: none;
 }
+.group-num span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #d4a73a;
+  color: #15171c;
+  font: 700 11px system-ui, sans-serif;
+}
+.statusbar .mini {
+  padding: 0 8px;
+  font-size: 12px;
+}
 
 .panel {
   width: 240px;

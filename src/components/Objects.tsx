@@ -1,11 +1,15 @@
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import { Circle, Marker, Tooltip } from "react-leaflet";
 import {
   divIcon,
   type Circle as LeafletCircle,
   type DivIcon,
+  type LeafletEvent,
   type LeafletMouseEvent,
+  type Marker as LeafletMarker,
 } from "leaflet";
+import { suppressNextClick } from "../dom";
+import { shiftFrames, type Frame } from "../frames";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { iconUrl, objectInfo, sideInfo, type Placed } from "../objects";
 import type { ToolId } from "../tools";
@@ -28,12 +32,6 @@ const getIcon = (url: string, angle: number) => {
     );
   }
   return icons.get(key)!;
-};
-
-const stopClick = (e: MouseEvent) => e.stopPropagation();
-const suppressNextClick = () => {
-  window.addEventListener("click", stopClick, { capture: true, once: true });
-  setTimeout(() => window.removeEventListener("click", stopClick, true));
 };
 
 function rotateByDrag(
@@ -67,26 +65,53 @@ function rotateByDrag(
 type Handlers = {
   tool: ToolId;
   onMove: (id: string, p: Point) => void;
+  onMoveGroup: (ids: string[], dx: number, dy: number) => void;
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
+  onSelect: (ids: string[], add: boolean) => void;
   onHover: (id: string | null) => void;
+};
+
+type Layers = {
+  markers: RefObject<Map<string, LeafletMarker>>;
+  zones: RefObject<Map<string, LeafletCircle>>;
+  frames: RefObject<Map<string, Frame>>;
 };
 
 function ObjectMarker({
   o,
+  group,
+  markers,
+  zones,
+  frames,
   tool,
   onMove,
+  onMoveGroup,
   onRotate,
   onRemove,
+  onSelect,
   onHover,
-}: Handlers & { o: Placed }) {
-  const zone = useRef<LeafletCircle>(null);
+}: Handlers & Layers & { o: Placed; group: Placed[] | null }) {
   const pos = toLatLng(o.x, o.y);
+  const drag = (e: LeafletEvent) => {
+    const p = fromLatLng(e.target.getLatLng());
+    const [dx, dy] = [p.x - o.x, p.y - o.y];
+    const moving = group ?? [o];
+    for (const g of moving) {
+      const gl = toLatLng(g.x + dx, g.y + dy);
+      if (g.id !== o.id) markers.current.get(g.id)?.setLatLng(gl);
+      zones.current.get(g.id)?.setLatLng(gl);
+    }
+    shiftFrames(frames.current, new Set(moving.map((g) => g.id)), dx, dy);
+  };
   return (
     <>
       {o.type === "deployable_fob" && (
         <Circle
-          ref={zone}
+          ref={(c) => {
+            if (c) zones.current.set(o.id, c);
+            else zones.current.delete(o.id);
+          }}
           center={pos}
           radius={FOB_RADIUS}
           interactive={false}
@@ -98,19 +123,30 @@ function ObjectMarker({
         />
       )}
       <Marker
+        ref={(m) => {
+          if (m) markers.current.set(o.id, m);
+          else markers.current.delete(o.id);
+        }}
         position={pos}
         icon={getIcon(iconUrl(o.type, o.side), o.angle)}
+        keyboard={false}
         draggable={tool !== "eraser"}
         eventHandlers={{
-          drag: (e) => zone.current?.setLatLng(e.target.getLatLng()),
-          dragend: (e) => onMove(o.id, fromLatLng(e.target.getLatLng())),
+          drag,
+          dragend: (e) => {
+            const p = fromLatLng(e.target.getLatLng());
+            if (group) onMoveGroup(group.map((g) => g.id), p.x - o.x, p.y - o.y);
+            else onMove(o.id, p);
+          },
           mousedown: (e) => {
             if (e.originalEvent.shiftKey) {
               rotateByDrag(e, o.angle, (a) => onRotate(o.id, a));
             }
           },
-          click: () => {
+          click: (e) => {
             if (tool === "eraser") onRemove(o.id);
+            else if (tool === "pan" || tool === "select")
+              onSelect([o.id], e.originalEvent.ctrlKey);
           },
           contextmenu: () => onRemove(o.id),
           mouseover: () => onHover(o.id),
@@ -127,7 +163,32 @@ function ObjectMarker({
 
 export default function Objects({
   objects,
+  selected,
+  frames,
   ...handlers
-}: Handlers & { objects: Placed[] }) {
-  return objects.map((o) => <ObjectMarker key={o.id} o={o} {...handlers} />);
+}: Handlers & {
+  objects: Placed[];
+  selected: Set<string>;
+  frames: RefObject<Map<string, Frame>>;
+}) {
+  const markers = useRef(new Map<string, LeafletMarker>());
+  const zones = useRef(new Map<string, LeafletCircle>());
+  const sel = objects.filter((o) => selected.has(o.id));
+  const groupOf = (o: Placed) =>
+    selected.has(o.id) && sel.length > 1
+      ? sel
+      : o.g
+        ? objects.filter((x) => x.g === o.g)
+        : null;
+  return objects.map((o) => (
+    <ObjectMarker
+      key={o.id}
+      o={o}
+      group={groupOf(o)}
+      markers={markers}
+      zones={zones}
+      frames={frames}
+      {...handlers}
+    />
+  ));
 }
