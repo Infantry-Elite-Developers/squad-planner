@@ -21,6 +21,7 @@ export default function Teams({ teams, onChange }: Props) {
 
   return (
     <section>
+      <h3>Фракции</h3>
       <div className="sides">
         {(["blue", "red"] as const).map((s) => (
           <button
