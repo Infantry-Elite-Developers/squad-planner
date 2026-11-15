@@ -595,6 +595,43 @@ button:focus-visible {
   border-color: #d4a73a;
   color: #ffd24a;
 }
+.unit-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 6px;
+}
+.unit-types .mv {
+  font-size: 12px;
+}
+.unit {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.unit b {
+  display: block;
+  margin-bottom: 6px;
+}
+.unit ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.unit li {
+  display: flex;
+  gap: 8px;
+  padding: 1px 0;
+}
+.unit-n {
+  min-width: 14px;
+  text-align: right;
+  color: #ffd24a;
+  font-variant-numeric: tabular-nums;
+}
+.unit p {
+  margin-top: 6px;
+  line-height: 1.4;
+}
 
 .flash {
   color: #ffd24a;

@@ -1,0 +1,1844 @@
+[
+  {
+    "faction": "ADF",
+    "type": "Combined Arms",
+    "name": "3rd Brigade Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 2, "name": "HX60 Logi"},
+      {"n": 2, "name": "PMV"},
+      {"n": 1, "name": "PMV RWS"},
+      {"n": 2, "name": "ASLAV"},
+      {"n": 1, "name": "M1A1", "delay": 15},
+      {"n": 1, "name": "MRH90", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "ADF",
+    "type": "Mechanized",
+    "name": "1st Battalion, Royal Australian Regiment",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 2, "name": "HX60 Logi"},
+      {"n": 2, "name": "PMV"},
+      {"n": 3, "name": "ASLAV"},
+      {"n": 1, "name": "M1A1", "delay": 20},
+      {"n": 1, "name": "MRH90", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "ADF",
+    "type": "Air Assault",
+    "name": "3rd Battalion, Royal Australian Regiment",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 2, "name": "HX60 Logi"},
+      {"n": 4, "name": "PMV"},
+      {"n": 1, "name": "PMV RWS"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 1, "name": "M1A1", "delay": 30},
+      {"n": 2, "name": "MRH90"},
+      {"n": 1, "name": "UH60"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles", "AGL Emplacements"]
+  },
+  {
+    "faction": "AFU",
+    "type": "Combined Arms",
+    "name": "11th Army Corps",
+    "vehicles": [
+      {"n": 1, "name": "KrAZ-6322 Transport", "delay": 6},
+      {"n": 2, "name": "KrAZ-6322 Transport"},
+      {"n": 2, "name": "KrAZ-6322 Logi"},
+      {"n": 2, "name": "Kozak-2M1 NSV"},
+      {"n": 1, "name": "BRDM-2L1"},
+      {"n": 1, "name": "BMP-1TS"},
+      {"n": 1, "name": "BTR-4"},
+      {"n": 1, "name": "KrAZ BM-21", "delay": 10},
+      {"n": 1, "name": "T-64BM2 Bulat", "delay": 15},
+      {"n": 1, "name": "Mi8", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "AFU",
+    "type": "Armored",
+    "name": "1st Tank Brigade",
+    "vehicles": [
+      {"n": 1, "name": "KrAZ-6322 Transport", "delay": 6},
+      {"n": 2, "name": "KrAZ-6322 Transport"},
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 2, "name": "MTLB"},
+      {"n": 2, "name": "BMP-1"},
+      {"n": 1, "name": "KrAZ BM-21", "delay": 10},
+      {"n": 1, "name": "T-64BM2 Bulat"},
+      {"n": 1, "name": "T-64BM2 Bulat", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "AFU",
+    "type": "Mechanized",
+    "name": "28th Mechanized Brigade",
+    "vehicles": [
+      {"n": 1, "name": "KrAZ-6322 Transport", "delay": 6},
+      {"n": 2, "name": "KrAZ-6322 Transport"},
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 2, "name": "BMP-2"},
+      {"n": 2, "name": "BMP-1TS"},
+      {"n": 1, "name": "KrAZ BM-21", "delay": 10},
+      {"n": 1, "name": "T-64BM2 Bulat", "delay": 20},
+      {"n": 1, "name": "Mi8", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "AFU",
+    "type": "Motorized",
+    "name": "58th Motorized Brigade",
+    "vehicles": [
+      {"n": 1, "name": "KrAZ-6322 Transport", "delay": 6},
+      {"n": 2, "name": "KrAZ-6322 Transport"},
+      {"n": 2, "name": "KrAZ-6322 Logi"},
+      {"n": 2, "name": "Kozak-2M1 NSV"},
+      {"n": 3, "name": "BTR-4"},
+      {"n": 1, "name": "KrAZ BM-21 Grad", "delay": 10},
+      {"n": 1, "name": "T-64BM2 Bulat", "delay": 20},
+      {"n": 1, "name": "Mi8", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "AFU",
+    "type": "Light Infantry",
+    "name": "10th Mountain Assault Brigade",
+    "vehicles": [
+      {"n": 5, "name": "Quadbike"},
+      {"n": 1, "name": "KrAZ-6322 Transport", "delay": 6},
+      {"n": 2, "name": "KrAZ-6322 Transport"},
+      {"n": 2, "name": "KrAZ-6322 Logi"},
+      {"n": 3, "name": "Kozak-2M1 NSV"},
+      {"n": 2, "name": "Kozak-2M1 AGS-17"},
+      {"n": 2, "name": "BRDM-2L1"},
+      {"n": 2, "name": "Technical Kornet"},
+      {"n": 1, "name": "KrAZ BM-21"},
+      {"n": 1, "name": "T-64BM2 Bulat", "delay": 20},
+      {"n": 1, "name": "Mi8"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra Mortar", "AGL Emplacements", "Extra HAT roles"]
+  },
+  {
+    "faction": "AFU",
+    "type": "Air Assault",
+    "name": "95th Air Assault Brigade",
+    "vehicles": [
+      {"n": 1, "name": "KrAZ-6322 Transport", "delay": 6},
+      {"n": 2, "name": "KrAZ-6322 Transport"},
+      {"n": 2, "name": "KrAZ-6322 Logi"},
+      {"n": 2, "name": "Kozak-2M1 NSV"},
+      {"n": 2, "name": "Kozak-2M1 AGS-17"},
+      {"n": 1, "name": "BRDM-2L1"},
+      {"n": 2, "name": "Technical Kornet"},
+      {"n": 1, "name": "KrAZ BM-21", "delay": 10},
+      {"n": 1, "name": "T-64BM2 Bulat", "delay": 30},
+      {"n": 3, "name": "Mi-8"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles", "AGL Emplacements"]
+  },
+  {
+    "faction": "AFU",
+    "type": "Amphibious",
+    "name": "35th Marine Brigade",
+    "vehicles": [
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 1, "name": "MTLB ZU23"},
+      {"n": 2, "name": "BMP-1TS"},
+      {"n": 2, "name": "BTR-4"},
+      {"n": 2, "name": "Mi8"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB AGS-17"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Mortar"]
+  },
+  {
+    "faction": "AFU",
+    "type": "Support",
+    "name": "148th Artillery Brigade",
+    "vehicles": [
+      {"n": 1, "name": "KrAZ-6322 Transport", "delay": 6},
+      {"n": 2, "name": "KrAZ-6322 Transport"},
+      {"n": 3, "name": "KrAZ-6322 Logi"},
+      {"n": 2, "name": "Kozak-2M1 NSV"},
+      {"n": 2, "name": "MTLB ZU23"},
+      {"n": 2, "name": "BMP-1"},
+      {"n": 2, "name": "KrAZ BM-21 Grad"},
+      {"n": 2, "name": "Mi8", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "BAF",
+    "type": "Combined Arms",
+    "name": "3rd Division Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 2, "name": "HX60 Logi"},
+      {"n": 1, "name": "LPPV"},
+      {"n": 1, "name": "LPPV RWS"},
+      {"n": 1, "name": "FV510"},
+      {"n": 1, "name": "FV510 UA"},
+      {"n": 1, "name": "FV4034", "delay": 15},
+      {"n": 1, "name": "SA330", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "BAF",
+    "type": "Armored",
+    "name": "Queen's Royal Hussars Regiment",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 2, "name": "HX60 Logi"},
+      {"n": 2, "name": "FV432 L11A1"},
+      {"n": 2, "name": "FV432 L11A1 RWS"},
+      {"n": 2, "name": "FV107"},
+      {"n": 1, "name": "FV4034"},
+      {"n": 1, "name": "FV4034", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "BAF",
+    "type": "Mechanized",
+    "name": "1 Yorks Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 2, "name": "HX60 Logi"},
+      {"n": 1, "name": "FV432 L37A2 RWS"},
+      {"n": 1, "name": "FV432 L11A1 RWS"},
+      {"n": 2, "name": "FV107"},
+      {"n": 3, "name": "FV510 UA"},
+      {"n": 1, "name": "FV4034", "delay": 20},
+      {"n": 1, "name": "SA330", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "BAF",
+    "type": "Air Assault",
+    "name": "2nd Battalion, Parachute Regiment",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 2, "name": "HX60 Logi"},
+      {"n": 4, "name": "LPPV"},
+      {"n": 1, "name": "LPPV RWS"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 2, "name": "FV107"},
+      {"n": 1, "name": "FV4034", "delay": 30},
+      {"n": 3, "name": "SA330"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles", "AGL Emplacements", "Access to Pathfinder role"]
+  },
+  {
+    "faction": "BAF",
+    "type": "Support",
+    "name": "Royal Logistic Corps Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "HX60 Transport", "delay": 6},
+      {"n": 2, "name": "HX60 Transport"},
+      {"n": 3, "name": "HX60 Logi"},
+      {"n": 2, "name": "LPPV"},
+      {"n": 2, "name": "FV432 L11A1"},
+      {"n": 1, "name": "FV432 L37A2 RWS"},
+      {"n": 2, "name": "FV107"},
+      {"n": 2, "name": "SA330", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "CAF",
+    "type": "Combined Arms",
+    "name": "1 Canadian Mechanized Brigade Group",
+    "vehicles": [
+      {"n": 1, "name": "MSVS Transport", "delay": 6},
+      {"n": 2, "name": "MSVS Transport"},
+      {"n": 2, "name": "MSVS Logi"},
+      {"n": 2, "name": "LUVW C6"},
+      {"n": 1, "name": "TAPV"},
+      {"n": 2, "name": "LAV6"},
+      {"n": 1, "name": "Leopard 2A6M", "delay": 15},
+      {"n": 1, "name": "CH146", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "CAF",
+    "type": "Armored",
+    "name": "Lord Strathcona's Horse Regiment",
+    "vehicles": [
+      {"n": 1, "name": "MSVS Transport", "delay": 6},
+      {"n": 2, "name": "MSVS Transport"},
+      {"n": 3, "name": "M113A3 Logi"},
+      {"n": 2, "name": "TLAV"},
+      {"n": 1, "name": "Coyote"},
+      {"n": 1, "name": "Leopard 2A6M CAN"},
+      {"n": 1, "name": "Leopard 2A6M CAN", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "CAF",
+    "type": "Mechanized",
+    "name": "1st Battalion, Royal 22e Régiment",
+    "vehicles": [
+      {"n": 1, "name": "MSVS Transport", "delay": 6},
+      {"n": 2, "name": "MSVS Transport"},
+      {"n": 2, "name": "MSVS Logi"},
+      {"n": 2, "name": "TAPV"},
+      {"n": 3, "name": "LAV 6"},
+      {"n": 1, "name": "Leopard 2A6M", "delay": 20},
+      {"n": 1, "name": "CH146", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "CAF",
+    "type": "Motorized",
+    "name": "12th Armored Regiment of Canada",
+    "vehicles": [
+      {"n": 1, "name": "MSVS Transport", "delay": 6},
+      {"n": 2, "name": "MSVS Transport"},
+      {"n": 1, "name": "MSVS Logi"},
+      {"n": 2, "name": "LUVW Logi"},
+      {"n": 2, "name": "LUVW C6"},
+      {"n": 1, "name": "TAPV"},
+      {"n": 1, "name": "LAV III RWS"},
+      {"n": 3, "name": "Coyote"},
+      {"n": 1, "name": "Leopard 2A6M", "delay": 20},
+      {"n": 1, "name": "CH146", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "CAF",
+    "type": "Air Assault",
+    "name": "3rd Battalion, Royal Canadian Regiment",
+    "vehicles": [
+      {"n": 2, "name": "LUVW Transport", "delay": 6},
+      {"n": 2, "name": "MSVS Transport"},
+      {"n": 3, "name": "LUVW Logi"},
+      {"n": 4, "name": "LUVW C6"},
+      {"n": 1, "name": "TAPV"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 1, "name": "Leopard 2A6M", "delay": 30},
+      {"n": 2, "name": "CH146"},
+      {"n": 1, "name": "CH146 CAS"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles", "AGL Emplacements", "Access to Pathfinder role"]
+  },
+  {
+    "faction": "CAF",
+    "type": "Support",
+    "name": "6 Canadian Combat Support Brigade",
+    "vehicles": [
+      {"n": 1, "name": "MSVS Transport", "delay": 6},
+      {"n": 2, "name": "MSVS Transport"},
+      {"n": 3, "name": "MSVS Logi"},
+      {"n": 2, "name": "LUVW C6"},
+      {"n": 1, "name": "TAPV"},
+      {"n": 1, "name": "LAV III C6"},
+      {"n": 1, "name": "TLAV"},
+      {"n": 1, "name": "Coyote"},
+      {"n": 2, "name": "CH146", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "CRF",
+    "type": "Combined Arms",
+    "name": "51st Wolverine Battalion",
+    "vehicles": [
+      {"n": 5, "name": "Quad Bike"},
+      {"n": 2, "name": "Light Transport", "delay": 6},
+      {"n": 4, "name": "Light Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 3, "name": "Technical Logi"},
+      {"n": 2, "name": "Light FSV"},
+      {"n": 2, "name": "M113 M2"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 2, "name": "Coyote"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB"]
+  },
+  {
+    "faction": "GFI",
+    "type": "Combined Arms",
+    "name": "21st Division",
+    "vehicles": [
+      {"n": 1, "name": "Ural4320 Transport", "delay": 6},
+      {"n": 2, "name": "Ural4320 Transport"},
+      {"n": 2, "name": "Ural4320 Logi"},
+      {"n": 2, "name": "Safir Logi"},
+      {"n": 3, "name": "Safir KORD"},
+      {"n": 1, "name": "BRDM-2"},
+      {"n": 1, "name": "BMP1"},
+      {"n": 1, "name": "BMP2"},
+      {"n": 1, "name": "T72S", "delay": 15},
+      {"n": 1, "name": "UH-1H", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "GFI",
+    "type": "Armored",
+    "name": "16th Armored Division",
+    "vehicles": [
+      {"n": 1, "name": "Ural4320 Transport", "delay": 6},
+      {"n": 2, "name": "Ural4320 Transport"},
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 2, "name": "MTLB 6MA"},
+      {"n": 2, "name": "BMP1"},
+      {"n": 1, "name": "T72S"},
+      {"n": 2, "name": "T62", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "GFI",
+    "type": "Mechanized",
+    "name": "77th Infantry Division",
+    "vehicles": [
+      {"n": 1, "name": "Ural4320 Transport", "delay": 6},
+      {"n": 2, "name": "Ural4320 Transport"},
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 2, "name": "MTLB 6MA"},
+      {"n": 2, "name": "BMP-1"},
+      {"n": 2, "name": "BMP-2"},
+      {"n": 1, "name": "T72S", "delay": 20},
+      {"n": 1, "name": "UH-1H", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "GFI",
+    "type": "Light Infantry",
+    "name": "64th Infantry Division",
+    "vehicles": [
+      {"n": 1, "name": "Ural4320 Transport", "delay": 6},
+      {"n": 2, "name": "Ural4320 Transport"},
+      {"n": 4, "name": "Safir Logi"},
+      {"n": 4, "name": "M1151 M2"},
+      {"n": 2, "name": "BRDM-2"},
+      {"n": 1, "name": "M1151 TOW"},
+      {"n": 2, "name": "Safir Kornet"},
+      {"n": 1, "name": "T-72S", "delay": 20},
+      {"n": 1, "name": "UH-1H"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra HAT roles"]
+  },
+  {
+    "faction": "GFI",
+    "type": "Air Assault",
+    "name": "55th Airborne Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Ural4320 Transport", "delay": 6},
+      {"n": 2, "name": "Ural4320 Transport"},
+      {"n": 3, "name": "Safir Logi"},
+      {"n": 1, "name": "Safir MG3"},
+      {"n": 2, "name": "Safir AGS-17"},
+      {"n": 3, "name": "Safir Kord"},
+      {"n": 1, "name": "BRDM-2"},
+      {"n": 2, "name": "Safir Kornet"},
+      {"n": 1, "name": "T62", "delay": 20},
+      {"n": 3, "name": "UH-1H"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles", "AGL Emplacements"]
+  },
+  {
+    "faction": "GFI",
+    "type": "Support",
+    "name": "75th Logistics Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Ural4320 Transport", "delay": 6},
+      {"n": 2, "name": "Ural4320 Transport"},
+      {"n": 3, "name": "Ural4320 Logi"},
+      {"n": 1, "name": "Safir Logi"},
+      {"n": 2, "name": "Safir Kord"},
+      {"n": 2, "name": "MTLB 6MA"},
+      {"n": 2, "name": "BMP1"},
+      {"n": 2, "name": "UH-1H", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "IMF",
+    "type": "Combined Arms",
+    "name": "1st Separate Guards Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Minsk"},
+      {"n": 2, "name": "Ural375 Logi"},
+      {"n": 3, "name": "Technical Logi"},
+      {"n": 2, "name": "Tigr KORD"},
+      {"n": 1, "name": "Technical Kornet"},
+      {"n": 1, "name": "BMP1"},
+      {"n": 1, "name": "BMP2"},
+      {"n": 2, "name": "Ural ZU23"},
+      {"n": 1, "name": "Ural BM-21 Grad"},
+      {"n": 1, "name": "T72A", "delay": 20},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "IMF",
+    "type": "Armored",
+    "name": "1st Separate Tank Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 2, "name": "Ural375 Logi"},
+      {"n": 2, "name": "MTLB Logi"},
+      {"n": 1, "name": "BMP1"},
+      {"n": 1, "name": "BMP2"},
+      {"n": 2, "name": "MTLB ZU23"},
+      {"n": 1, "name": "Ural BM-21 Grad"},
+      {"n": 1, "name": "T72A"},
+      {"n": 2, "name": "T62", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "IMF",
+    "type": "Mechanized",
+    "name": "1st Separate Cossack Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 2, "name": "Ural375 Logi"},
+      {"n": 2, "name": "MTLB Logi"},
+      {"n": 2, "name": "BMP1"},
+      {"n": 3, "name": "BMP2"},
+      {"n": 2, "name": "MTLB ZU23"},
+      {"n": 1, "name": "Ural BM-21 Grad"},
+      {"n": 1, "name": "T72A", "delay": 20},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "IMF",
+    "type": "Motorized",
+    "name": "3rd Separate Guards Motorized Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Minsk"},
+      {"n": 2, "name": "Ural375 Logi"},
+      {"n": 3, "name": "Technical Logi"},
+      {"n": 2, "name": "BRDM-2"},
+      {"n": 2, "name": "Technical Kornet"},
+      {"n": 3, "name": "BTR80"},
+      {"n": 2, "name": "URAL ZU23"},
+      {"n": 1, "name": "Ural BM-21 Grad"},
+      {"n": 1, "name": "T72A", "delay": 20},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "IMF",
+    "type": "Light Infantry",
+    "name": "Hoplite Battalion",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 5, "name": "Minsk"},
+      {"n": 2, "name": "Ural375 Logi"},
+      {"n": 3, "name": "Technical Logi"},
+      {"n": 1, "name": "Technical HMG"},
+      {"n": 1, "name": "Technical AGS-17"},
+      {"n": 2, "name": "Tigr KORD"},
+      {"n": 2, "name": "Technical SPG9"},
+      {"n": 3, "name": "Technical Kornet"},
+      {"n": 1, "name": "BM21 Grad"},
+      {"n": 2, "name": "Ural ZU23"},
+      {"n": 1, "name": "T62", "delay": 20},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Vehicle Commander", "AGL Emplacements"]
+  },
+  {
+    "faction": "IMF",
+    "type": "Support",
+    "name": "14th Separate Guardes Artillery Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Minsk"},
+      {"n": 3, "name": "Ural375 Logi"},
+      {"n": 2, "name": "Technical Logi"},
+      {"n": 2, "name": "TIGR KORD"},
+      {"n": 2, "name": "Technical Kornet"},
+      {"n": 2, "name": "MTLB 6MB"},
+      {"n": 2, "name": "MTLB ZU23"},
+      {"n": 2, "name": "Ural BM-21 Grad"},
+      {"n": 1, "name": "T62", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Ural BM-21 Grad", "Extra HAB", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "MEI",
+    "type": "Combined Arms",
+    "name": "Irregular Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Minsk"},
+      {"n": 3, "name": "Ural375 Logi"},
+      {"n": 2, "name": "Technical Logi"},
+      {"n": 1, "name": "Technical HMG"},
+      {"n": 1, "name": "M1151 Technical DSHK"},
+      {"n": 1, "name": "BRDM-2"},
+      {"n": 1, "name": "MTLB PKT"},
+      {"n": 2, "name": "BMP1"},
+      {"n": 1, "name": "Technical UB32"},
+      {"n": 2, "name": "Ural ZU23"},
+      {"n": 1, "name": "T62", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "MEI",
+    "type": "Armored",
+    "name": "Irregular Armored Squadron",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Ural375 Logi"},
+      {"n": 2, "name": "Technical Logi"},
+      {"n": 2, "name": "MTLB PKT"},
+      {"n": 2, "name": "BMP1"},
+      {"n": 2, "name": "MTLB ZU23"},
+      {"n": 1, "name": "Technical UB32"},
+      {"n": 2, "name": "T62"},
+      {"n": 1, "name": "T62", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB"]
+  },
+  {
+    "faction": "MEI",
+    "type": "Mechanized",
+    "name": "Irregular Mechanized Platoon",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Ural375 Logi"},
+      {"n": 2, "name": "MTLB Logi"},
+      {"n": 1, "name": "MTLB PKT"},
+      {"n": 5, "name": "BMP"},
+      {"n": 2, "name": "MTLB ZU23"},
+      {"n": 1, "name": "T62", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB"]
+  },
+  {
+    "faction": "MEI",
+    "type": "Motorized",
+    "name": "Irregular Motorized Platoon",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Minsk"},
+      {"n": 3, "name": "Ural375 Logi"},
+      {"n": 2, "name": "Technical Logi"},
+      {"n": 1, "name": "Technical SPG9"},
+      {"n": 2, "name": "M1151 Technical DSHK"},
+      {"n": 1, "name": "Technical UB32"},
+      {"n": 1, "name": "Technical Kornet"},
+      {"n": 2, "name": "BRDM-2"},
+      {"n": 2, "name": "BMP Technical"},
+      {"n": 2, "name": "Technical ZU23"},
+      {"n": 1, "name": "T62", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB"]
+  },
+  {
+    "faction": "MEI",
+    "type": "Light Infantry",
+    "name": "Irregular Light Infantry",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 5, "name": "Minsk"},
+      {"n": 3, "name": "Ural375 Logi"},
+      {"n": 2, "name": "Technical Logi"},
+      {"n": 1, "name": "Technical HMG"},
+      {"n": 1, "name": "Technical AGS-17"},
+      {"n": 2, "name": "M1151 DSHK"},
+      {"n": 2, "name": "BRDM-2"},
+      {"n": 2, "name": "Technical SPG9"},
+      {"n": 3, "name": "Technical Kornet"},
+      {"n": 1, "name": "Technical UB32"},
+      {"n": 2, "name": "Ural Zu23"},
+      {"n": 1, "name": "T62", "delay": 20},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Buddy Rally", "Vehicle Commander", "Extra HAB", "AGL Emplacements"]
+  },
+  {
+    "faction": "MEI",
+    "type": "Support",
+    "name": "Irregular Fire Support Group",
+    "vehicles": [
+      {"n": 1, "name": "Ural375 Transport", "delay": 6},
+      {"n": 2, "name": "Ural375 Transport"},
+      {"n": 3, "name": "Minsk"},
+      {"n": 3, "name": "Ural375 Logi"},
+      {"n": 3, "name": "Technical Logi"},
+      {"n": 2, "name": "Technical HMG"},
+      {"n": 2, "name": "Technical SPG9"},
+      {"n": 2, "name": "Ural ZU23"},
+      {"n": 2, "name": "BMP1"},
+      {"n": 2, "name": "Technical UB32"},
+      {"n": 1, "name": "T62", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Logi", "Enemy Intel", "Extra HAB"]
+  },
+  {
+    "faction": "PLA",
+    "type": "Combined Arms",
+    "name": "118th Combined Arms Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "CSK QJZ-89"},
+      {"n": 1, "name": "CSK RWS"},
+      {"n": 1, "name": "ZBL08"},
+      {"n": 1, "name": "ZBD04A"},
+      {"n": 1, "name": "ZTZ-99A", "delay": 15},
+      {"n": 1, "name": "Z-8G", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLA",
+    "type": "Armored",
+    "name": "195th Heavy Combined Arms Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 3, "name": "ZSL10"},
+      {"n": 1, "name": "ZTZ-99A"},
+      {"n": 1, "name": "ZTZ-99A", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLA",
+    "type": "Motorized",
+    "name": "112th Combined Arms Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "ZSL10"},
+      {"n": 3, "name": "ZBL08"},
+      {"n": 1, "name": "ZTZ-99A", "delay": 20},
+      {"n": 1, "name": "Z-8G", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLA",
+    "type": "Light Infantry",
+    "name": "149th Combined Arms Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM131 QJZ89", "delay": 6},
+      {"n": 2, "name": "CTM131 QJZ89"},
+      {"n": 2, "name": "CTM131 Logi"},
+      {"n": 2, "name": "CSK QJY88"},
+      {"n": 2, "name": "CSK QJZ89"},
+      {"n": 2, "name": "CSK RWS"},
+      {"n": 2, "name": "CSK HJ8"},
+      {"n": 1, "name": "ZTZ-99A", "delay": 20},
+      {"n": 1, "name": "Z-8G"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra HAT roles"]
+  },
+  {
+    "faction": "PLA",
+    "type": "Air Assault",
+    "name": "161st Air Assault Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "CSK QJY-88"},
+      {"n": 2, "name": "CSK QJZ-89"},
+      {"n": 1, "name": "CSK RWS"},
+      {"n": 2, "name": "CSK HJ8"},
+      {"n": 1, "name": "ZTZ-99A", "delay": 30},
+      {"n": 3, "name": "Z-8G"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles"]
+  },
+  {
+    "faction": "PLA",
+    "type": "Support",
+    "name": "80th Combined Arms Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 3, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "CSK QJY-88"},
+      {"n": 2, "name": "CSK QJZ-89"},
+      {"n": 2, "name": "ZSL10"},
+      {"n": 1, "name": "ZBL08"},
+      {"n": 2, "name": "Z-8G", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "PLAAGF",
+    "type": "Combined Arms",
+    "name": "14th Amphibious Combined Arms Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 1, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "ZSD Logi"},
+      {"n": 2, "name": "ZSD APC"},
+      {"n": 1, "name": "ZBD05 IFV"},
+      {"n": 1, "name": "ZTD05 MGS"},
+      {"n": 1, "name": "ZTZ-99A", "delay": 15},
+      {"n": 1, "name": "Z-8G", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLAAGF",
+    "type": "Armored",
+    "name": "4th Heavy Battalion",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 3, "name": "ZSD05 Logi"},
+      {"n": 2, "name": "ZSD05 QJZ-89"},
+      {"n": 1, "name": "ZTZ-99A"},
+      {"n": 2, "name": "ZTD05", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLAAGF",
+    "type": "Mechanized",
+    "name": "4th Medium Combined Arms Battalion",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 3, "name": "ZSD05 Logi"},
+      {"n": 2, "name": "ZSD05 QJZ-89"},
+      {"n": 2, "name": "ZBD05"},
+      {"n": 1, "name": "ZTD05"},
+      {"n": 1, "name": "ZTZ-99A", "delay": 20},
+      {"n": 1, "name": "Z-8G", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLAAGF",
+    "type": "Amphibious",
+    "name": "14th Amphibious Combined Arms Brigade",
+    "vehicles": [
+      {"n": 3, "name": "ZSD05 Logi"},
+      {"n": 2, "name": "ZSD05 QJZ-89"},
+      {"n": 3, "name": "ZBD05"},
+      {"n": 3, "name": "ZTD05"},
+      {"n": 2, "name": "Z-8G"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Mortar"]
+  },
+  {
+    "faction": "PLANMC",
+    "type": "Combined Arms",
+    "name": "5th Marine Combined Arms Brigade",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 1, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "ZSD Logi"},
+      {"n": 1, "name": "ZSD APC"},
+      {"n": 1, "name": "ZBD05 IFV"},
+      {"n": 3, "name": "ZTD05 MGS"},
+      {"n": 1, "name": "Z-8J", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLANMC",
+    "type": "Armored",
+    "name": "3rd Heavy Battalion",
+    "vehicles": [
+      {"n": 1, "name": "ZSD05 QJZ-89", "delay": 6},
+      {"n": 3, "name": "ZSD05 Logi"},
+      {"n": 2, "name": "ZSD05 QJZ-89"},
+      {"n": 2, "name": "ZBD05"},
+      {"n": 2, "name": "CSK HJ8"},
+      {"n": 2, "name": "ZTD05"},
+      {"n": 2, "name": "ZTD05", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLANMC",
+    "type": "Motorized",
+    "name": "7th Marine Medium Battalion",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "ZSL10"},
+      {"n": 3, "name": "ZBL08"},
+      {"n": 2, "name": "ZTD05", "delay": 15},
+      {"n": 1, "name": "Z-8J", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "PLANMC",
+    "type": "Light Infantry",
+    "name": "4th Marine Special Combat Battalion",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "CSK QJY88"},
+      {"n": 2, "name": "CSK QJZ89"},
+      {"n": 2, "name": "CSK RWS QJZ89"},
+      {"n": 2, "name": "CSK HJ8"},
+      {"n": 2, "name": "ZTD05", "delay": 20},
+      {"n": 1, "name": "Z-8J"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra HAT roles"]
+  },
+  {
+    "faction": "PLANMC",
+    "type": "Air Assault",
+    "name": "4th Special Combat Battalion",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "CSK QJY-88"},
+      {"n": 2, "name": "CSK QJZ-89"},
+      {"n": 1, "name": "CSK RWS"},
+      {"n": 2, "name": "CSK HJ8"},
+      {"n": 2, "name": "ZTD05", "delay": 20},
+      {"n": 3, "name": "Z-8J"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles"]
+  },
+  {
+    "faction": "PLANMC",
+    "type": "Amphibious",
+    "name": "5th Marine Brigade",
+    "vehicles": [
+      {"n": 3, "name": "ZSD05 Logi"},
+      {"n": 2, "name": "ZSD05 QJZ-89"},
+      {"n": 3, "name": "ZBD05"},
+      {"n": 3, "name": "ZTD05"},
+      {"n": 2, "name": "Z-8J"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Mortar"]
+  },
+  {
+    "faction": "PLANMC",
+    "type": "Support",
+    "name": "17th Marine Support Battalion",
+    "vehicles": [
+      {"n": 1, "name": "CTM-131 QJZ-89", "delay": 6},
+      {"n": 2, "name": "CTM-131 QJZ-89"},
+      {"n": 2, "name": "CTM-131 Logi"},
+      {"n": 2, "name": "ZSD05 Logi"},
+      {"n": 2, "name": "ZSD05 QJZ-89"},
+      {"n": 2, "name": "ZSL10"},
+      {"n": 1, "name": "ZBD05"},
+      {"n": 2, "name": "Z-8J", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "RGF",
+    "type": "Combined Arms",
+    "name": "49th Combined Arms Army",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 2, "name": "Kamaz Logi"},
+      {"n": 2, "name": "Tigr"},
+      {"n": 1, "name": "Tigr RWS"},
+      {"n": 1, "name": "BTR82A"},
+      {"n": 1, "name": "BMP2"},
+      {"n": 1, "name": "T90A", "delay": 15},
+      {"n": 1, "name": "Mi8", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "RGF",
+    "type": "Armored",
+    "name": "6th Separate Czestochowa Tank Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 2, "name": "MTLB PKT"},
+      {"n": 1, "name": "MTLB VMK"},
+      {"n": 2, "name": "BMP-1AM"},
+      {"n": 1, "name": "T90A"},
+      {"n": 1, "name": "T90A", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "RGF",
+    "type": "Mechanized",
+    "name": "205th Separate Motor Rifle Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 1, "name": "MTLB VMK"},
+      {"n": 1, "name": "BMP-2M"},
+      {"n": 2, "name": "BMP-3M"},
+      {"n": 1, "name": "T72B3", "delay": 20},
+      {"n": 1, "name": "Mi8", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "RGF",
+    "type": "Motorized",
+    "name": "3rd Motor Rifle Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 2, "name": "Kamaz Logi"},
+      {"n": 2, "name": "BTR80"},
+      {"n": 3, "name": "BTR82A"},
+      {"n": 1, "name": "Ural BM-21 Grad"},
+      {"n": 1, "name": "T90A", "delay": 20},
+      {"n": 1, "name": "Mi8", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "RGF",
+    "type": "Light Infantry",
+    "name": "1398th Separate Reconnaissance Battalion",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 2, "name": "Kamaz Logi"},
+      {"n": 1, "name": "Tigr Kord"},
+      {"n": 1, "name": "Tigr AGS-17"},
+      {"n": 2, "name": "Tigr RWS"},
+      {"n": 1, "name": "BRDM-2"},
+      {"n": 1, "name": "BRDM-2 Spandrel"},
+      {"n": 1, "name": "T90A", "delay": 20},
+      {"n": 1, "name": "Mi8"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra HAT roles"]
+  },
+  {
+    "faction": "RGF",
+    "type": "Amphibious",
+    "name": "336th Guards Naval Infantry Brigade",
+    "vehicles": [
+      {"n": 3, "name": "MTLB Logi"},
+      {"n": 2, "name": "BRDM-2"},
+      {"n": 2, "name": "BTR80"},
+      {"n": 2, "name": "BTR82A"},
+      {"n": 2, "name": "BMP-3M"},
+      {"n": 2, "name": "Mi8"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB AGS-17"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Mortar"]
+  },
+  {
+    "faction": "RGF",
+    "type": "Support",
+    "name": "2nd Guards Artillery Brigade",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "Kamaz Logi"},
+      {"n": 2, "name": "Tigr KORD"},
+      {"n": 2, "name": "MTLB 6MB"},
+      {"n": 2, "name": "Ural BM-21 Grad"},
+      {"n": 2, "name": "Mi8", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "TLF",
+    "type": "Combined Arms",
+    "name": "1st Army Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "BMC Transport", "delay": 6},
+      {"n": 2, "name": "BMC Transport"},
+      {"n": 2, "name": "BMC Logi"},
+      {"n": 1, "name": "Cobra II M2"},
+      {"n": 1, "name": "Cobra II M2 RWS"},
+      {"n": 2, "name": "ACV-15 IFV"},
+      {"n": 1, "name": "PARS III IFV"},
+      {"n": 1, "name": "M60T", "delay": 15},
+      {"n": 1, "name": "UH1H", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "TLF",
+    "type": "Armored",
+    "name": "4th Armored Brigade",
+    "vehicles": [
+      {"n": 1, "name": "BMC Transport", "delay": 6},
+      {"n": 2, "name": "BMC Transport"},
+      {"n": 3, "name": "M113A2T Logi"},
+      {"n": 2, "name": "ACV-15 MG3"},
+      {"n": 2, "name": "ACV-15 M2"},
+      {"n": 2, "name": "ACV-15 IFV"},
+      {"n": 2, "name": "M60T"},
+      {"n": 1, "name": "M60T", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "TLF",
+    "type": "Mechanized",
+    "name": "66th Mechanized Infantry Brigade",
+    "vehicles": [
+      {"n": 1, "name": "BMC Transport", "delay": 6},
+      {"n": 2, "name": "BMC Transport"},
+      {"n": 3, "name": "M113A2T Logi"},
+      {"n": 1, "name": "ACV-15 MG3"},
+      {"n": 1, "name": "ACV-15 M2"},
+      {"n": 2, "name": "M113A2T M120"},
+      {"n": 4, "name": "ACV-15 IFV"},
+      {"n": 1, "name": "M60T", "delay": 15},
+      {"n": 1, "name": "UH1H", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["No FOB Mortars"]
+  },
+  {
+    "faction": "TLF",
+    "type": "Motorized",
+    "name": "51st Motorized Infantry Brigade Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "BMC Transport", "delay": 6},
+      {"n": 2, "name": "BMC Transport"},
+      {"n": 2, "name": "BMC Logi"},
+      {"n": 1, "name": "PARS III Mk19"},
+      {"n": 1, "name": "PARS III MG3"},
+      {"n": 2, "name": "PARS III M2"},
+      {"n": 2, "name": "PARS III IFV"},
+      {"n": 1, "name": "M60T", "delay": 15},
+      {"n": 1, "name": "UH1H", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "TLF",
+    "type": "Air Assault",
+    "name": "1st Commando Brigade",
+    "vehicles": [
+      {"n": 1, "name": "BMC Transport", "delay": 6},
+      {"n": 2, "name": "BMC Transport"},
+      {"n": 2, "name": "BMC Logi"},
+      {"n": 2, "name": "Cobra II MG3"},
+      {"n": 2, "name": "Cobra II M2"},
+      {"n": 1, "name": "Cobra II M2 RWS"},
+      {"n": 2, "name": "M60T", "delay": 20},
+      {"n": 3, "name": "UH60"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles", "AGL Emplacements"]
+  },
+  {
+    "faction": "TLF",
+    "type": "Support",
+    "name": "Land Forces Logistics Command Battle Group",
+    "vehicles": [
+      {"n": 1, "name": "BMC Transport", "delay": 6},
+      {"n": 2, "name": "BMC Transport"},
+      {"n": 3, "name": "BMC Logi"},
+      {"n": 2, "name": "Cobra II MG3"},
+      {"n": 2, "name": "ACV-15 M2"},
+      {"n": 1, "name": "ACV-15 IFV"},
+      {"n": 2, "name": "M113A2T M120"},
+      {"n": 1, "name": "UH1H", "delay": 10},
+      {"n": 1, "name": "UH60", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "USA",
+    "type": "Combined Arms",
+    "name": "3rd Brigade Combat Team, 1st Infantry Division",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 2, "name": "MATV M2"},
+      {"n": 1, "name": "MATV CROWS M2"},
+      {"n": 1, "name": "M1126"},
+      {"n": 1, "name": "M2A3"},
+      {"n": 1, "name": "M1A2", "delay": 15},
+      {"n": 1, "name": "UH60", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "USA",
+    "type": "Armored",
+    "name": "37th Armored Regiment",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 3, "name": "M113A3 Logi"},
+      {"n": 2, "name": "M113A3 M2"},
+      {"n": 1, "name": "M7A3"},
+      {"n": 1, "name": "M1A2"},
+      {"n": 1, "name": "M1A2", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "USA",
+    "type": "Mechanized",
+    "name": "1st Cavalry Regiment",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 3, "name": "M113A3 Logi"},
+      {"n": 2, "name": "M113A3 M2"},
+      {"n": 2, "name": "M113A3 Mk19"},
+      {"n": 2, "name": "M1064A3"},
+      {"n": 3, "name": "M2A3"},
+      {"n": 1, "name": "M1A2", "delay": 20},
+      {"n": 1, "name": "UH60", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["No FOB Mortars"]
+  },
+  {
+    "faction": "USA",
+    "type": "Motorized",
+    "name": "2nd Cavalry Stryker Brigade Combat Team",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 2, "name": "M1126 CROWS M240"},
+      {"n": 2, "name": "M1126 CROWS M2"},
+      {"n": 2, "name": "M1128 MGS"},
+      {"n": 1, "name": "M1A2", "delay": 20},
+      {"n": 1, "name": "UH60", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "USA",
+    "type": "Light Infantry",
+    "name": "1st Brigade Combat Team, 10th Mountain Division",
+    "vehicles": [
+      {"n": 5, "name": "Quadbike"},
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 2, "name": "MATV M240"},
+      {"n": 2, "name": "MATV M2"},
+      {"n": 2, "name": "MATV Mk19"},
+      {"n": 2, "name": "MATV CROWS M2"},
+      {"n": 2, "name": "MATV TOW"},
+      {"n": 1, "name": "M1A2", "delay": 20},
+      {"n": 1, "name": "UH60"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra HAT roles", "AGL Emplacements", "Suppressed M110 Marksman", "Access to Pathfinder role"]
+  },
+  {
+    "faction": "USA",
+    "type": "Air Assault",
+    "name": "504th Parachute Infantry Regiment",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 1, "name": "M1151 M240"},
+      {"n": 2, "name": "M1151 M2"},
+      {"n": 1, "name": "M1151 Mk19"},
+      {"n": 1, "name": "M1151 M2 CROWS"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 1, "name": "M1A2", "delay": 30},
+      {"n": 3, "name": "UH60"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra Mortar", "Extra HAT roles", "AGL Emplacements", "Access to Pathfinder role", "Suppressed Marksman"]
+  },
+  {
+    "faction": "USA",
+    "type": "Support",
+    "name": "497th Combat Sustainment Support Battalion",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 3, "name": "M939 Logi"},
+      {"n": 2, "name": "M1151 M240"},
+      {"n": 2, "name": "M1151 M2"},
+      {"n": 2, "name": "M113A3 Mk19"},
+      {"n": 2, "name": "M1064A3"},
+      {"n": 2, "name": "UH60", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "USMC",
+    "type": "Combined Arms",
+    "name": "31st Marine Expeditionary Unit",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 1, "name": "M939 Logi"},
+      {"n": 2, "name": "AAVC Logi"},
+      {"n": 2, "name": "M1151 M2"},
+      {"n": 2, "name": "AAVP"},
+      {"n": 2, "name": "LAV-25"},
+      {"n": 1, "name": "M1A1", "delay": 15},
+      {"n": 1, "name": "UH1Y", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "USMC",
+    "type": "Armored",
+    "name": "1st Tank Battalion",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 3, "name": "AAVC Logi"},
+      {"n": 4, "name": "AAVP"},
+      {"n": 1, "name": "M1A1"},
+      {"n": 1, "name": "M1A1", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "USMC",
+    "type": "Motorized",
+    "name": "3rd Light Armored Recon Battalion",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 4, "name": "M1151 M2"},
+      {"n": 3, "name": "LAV25"},
+      {"n": 1, "name": "M1A1", "delay": 20},
+      {"n": 1, "name": "UH1Y", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "USMC",
+    "type": "Light Infantry",
+    "name": "1st Marines Regimental Combat Team",
+    "vehicles": [
+      {"n": 5, "name": "Quadbike"},
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 4, "name": "MATV M2"},
+      {"n": 2, "name": "MATV Mk19"},
+      {"n": 2, "name": "MATV CROWS M2"},
+      {"n": 3, "name": "MATV TOW"},
+      {"n": 1, "name": "UH1Y"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra HAT roles", "AGL Emplacements", "Access to Heavy Grenadier role", "all roles have access to M27 rifle variants"]
+  },
+  {
+    "faction": "USMC",
+    "type": "Amphibious",
+    "name": "4th Marines Amphibious Ready Group",
+    "vehicles": [
+      {"n": 3, "name": "AAVC Logi"},
+      {"n": 3, "name": "AAVP"},
+      {"n": 4, "name": "LAV25"},
+      {"n": 2, "name": "UH1Y"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Mk19"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Mortar"]
+  },
+  {
+    "faction": "USMC",
+    "type": "Support",
+    "name": "2nd Marine Logistics Group",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "M939 Transport"},
+      {"n": 3, "name": "M939 Logi"},
+      {"n": 2, "name": "M1151 M240"},
+      {"n": 2, "name": "M1151 M2"},
+      {"n": 2, "name": "AAVP"},
+      {"n": 1, "name": "LAV25"},
+      {"n": 2, "name": "UH1Y", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "VDV",
+    "type": "Combined Arms",
+    "name": "7th Guards Mountain Air Assault Division",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "BTR-DG Logi"},
+      {"n": 1, "name": "BTR-D KORD"},
+      {"n": 1, "name": "BTR-ZD"},
+      {"n": 1, "name": "BTR-MDM"},
+      {"n": 1, "name": "BMD-4M"},
+      {"n": 1, "name": "Sprut-SDM1"},
+      {"n": 1, "name": "T72B3", "delay": 15},
+      {"n": 1, "name": "Mi8", "delay": 6},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "VDV",
+    "type": "Armored",
+    "name": "104th Tank Battalion",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "BTR-DG Logi"},
+      {"n": 2, "name": "BTR-D KORD"},
+      {"n": 1, "name": "BTR-MDM"},
+      {"n": 1, "name": "T72B3"},
+      {"n": 2, "name": "Sprut-SDM1", "delay": 10},
+      {"n": 1, "name": "Mi8", "delay": 30},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "VDV",
+    "type": "Mechanized",
+    "name": "108th Guards Air Assault Regiment",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "BTR-DG Logi"},
+      {"n": 1, "name": "BTR-D KORD"},
+      {"n": 1, "name": "BTR-D AGS-17"},
+      {"n": 1, "name": "BTR-ZD"},
+      {"n": 1, "name": "BTR-MDM"},
+      {"n": 3, "name": "BMD-4M"},
+      {"n": 1, "name": "T72B3", "delay": 20},
+      {"n": 1, "name": "Mi8", "delay": 15},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": []
+  },
+  {
+    "faction": "VDV",
+    "type": "Air Assault",
+    "name": "217th Guards Airborne Regiment",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "BTR-DG Logi"},
+      {"n": 3, "name": "Tigr KORD"},
+      {"n": 1, "name": "Tigr AGS-17"},
+      {"n": 1, "name": "BRDM-2"},
+      {"n": 2, "name": "BMD-1"},
+      {"n": 2, "name": "Sprut", "delay": 20},
+      {"n": 3, "name": "Mi8"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 2, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra HAT roles", "AS VAL Marksman"]
+  },
+  {
+    "faction": "VDV",
+    "type": "Amphibious",
+    "name": "7th Guards Mountain Air Assault Division",
+    "vehicles": [
+      {"n": 3, "name": "BTR-DG Logi"},
+      {"n": 1, "name": "BTR-D KORD"},
+      {"n": 1, "name": "BTR-D AGS-17"},
+      {"n": 1, "name": "BTR-ZD"},
+      {"n": 1, "name": "BTR-MDM"},
+      {"n": 3, "name": "BMD-4M"},
+      {"n": 2, "name": "Sprut-SDM1"},
+      {"n": 2, "name": "Mi8"},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB AGS-17"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra Mortar"]
+  },
+  {
+    "faction": "VDV",
+    "type": "Support",
+    "name": "150th Support Battalion",
+    "vehicles": [
+      {"n": 1, "name": "Kamaz Transport", "delay": 6},
+      {"n": 2, "name": "Kamaz Transport"},
+      {"n": 3, "name": "Kamaz Logi"},
+      {"n": 2, "name": "BTR-D KORD"},
+      {"n": 2, "name": "BTR-ZD"},
+      {"n": 1, "name": "BTR-MDM"},
+      {"n": 2, "name": "BMD-1M"},
+      {"n": 2, "name": "Mi8", "delay": 10},
+      {"n": 1, "name": "RHIB 7.62"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 2, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra HAB", "Extra ATGM", "Extra Logi", "Enemy Intel"]
+  },
+  {
+    "faction": "WPMC",
+    "type": "Combined Arms",
+    "name": "Manticore Security Task Force",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "CPV Transport"},
+      {"n": 1, "name": "M939 Logi"},
+      {"n": 2, "name": "Technical Logi"},
+      {"n": 2, "name": "M113A3 M2"},
+      {"n": 1, "name": "M113A3 MSV"},
+      {"n": 2, "name": "CPV M134"},
+      {"n": 2, "name": "M1117"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 2, "name": "Technical Mortar"},
+      {"n": 1, "name": "Raven", "delay": 6},
+      {"n": 1, "name": "Loach CAS", "delay": 6},
+      {"n": 1, "name": "RHIB M134"},
+      {"n": 1, "name": "RHIB Mk19"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["No FOB Mortars"]
+  },
+  {
+    "faction": "WPMC",
+    "type": "Light Infantry",
+    "name": "Overwatch",
+    "vehicles": [
+      {"n": 5, "name": "Quadbike"},
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "CPV Transport"},
+      {"n": 1, "name": "M939 Logi"},
+      {"n": 2, "name": "Technical Logi"},
+      {"n": 1, "name": "M113A3 MSV"},
+      {"n": 2, "name": "CPV M134"},
+      {"n": 2, "name": "M1151 M2"},
+      {"n": 2, "name": "M1117"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 2, "name": "Technical Mortar"},
+      {"n": 1, "name": "Raven"},
+      {"n": 1, "name": "Loach CAS", "delay": 6},
+      {"n": 1, "name": "RHIB M134"},
+      {"n": 1, "name": "RHIB Mk19"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Extra ATGM Emplacement", "Extra HAT roles", "AGL Emplacements", "No FOB Mortar"]
+  },
+  {
+    "faction": "WPMC",
+    "type": "Air Assault",
+    "name": "Murk Water Air Wing",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6},
+      {"n": 2, "name": "CPV Transport"},
+      {"n": 2, "name": "M939 Logi"},
+      {"n": 2, "name": "CPV M134"},
+      {"n": 2, "name": "M1151 M2"},
+      {"n": 1, "name": "M1117"},
+      {"n": 1, "name": "M113A3 MSV"},
+      {"n": 2, "name": "M1151 TOW"},
+      {"n": 2, "name": "Technical Mortar"},
+      {"n": 2, "name": "Raven"},
+      {"n": 1, "name": "Loach CAS", "delay": 6},
+      {"n": 1, "name": "Loach Scout"},
+      {"n": 1, "name": "RHIB M134"},
+      {"n": 1, "name": "RHIB Mk19"},
+      {"n": 1, "name": "RHIB .50 cal"},
+      {"n": 1, "name": "RHIB Logi"}
+    ],
+    "perks": ["Fast Helicopter Respawn", "Extra ATGM", "Extra HAT roles", "AGL Emplacements", "No FOB Mortars"]
+  }
+]

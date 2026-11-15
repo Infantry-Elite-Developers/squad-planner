@@ -1,5 +1,6 @@
 import type { Drawing } from "./drawings";
 import type { Placed } from "./objects";
+import type { Teams } from "./units";
 
 export type Saved = {
   mapId: string;
@@ -8,6 +9,7 @@ export type Saved = {
   picked: number[];
   plans: Record<string, Placed[]>;
   lines: Record<string, Drawing[]>;
+  teams?: Teams;
 };
 
 const KEY = "sqp:v1";
@@ -37,6 +39,7 @@ export type Shared = {
   p: number[];
   o: Placed[];
   d: Drawing[];
+  t?: Teams;
 };
 
 const toB64 = (b: Uint8Array) => {
