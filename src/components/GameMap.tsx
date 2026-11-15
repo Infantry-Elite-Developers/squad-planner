@@ -1,6 +1,6 @@
-import { memo, useRef, type ReactNode } from "react";
+import { memo, useMemo, useRef, type ReactNode } from "react";
 import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
-import { CRS } from "leaflet";
+import { CRS, svg } from "leaflet";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
 import type { Drawing } from "../drawings";
 import type { Frame } from "../frames";
@@ -87,10 +87,12 @@ function GameMap({
   children,
 }: Props) {
   const bnd = mapBounds(width, height);
+  const renderer = useMemo(() => svg({ padding: 1 }), []);
   const frames = useRef(new Map<string, Frame>());
   return (
     <MapContainer
       crs={CRS.Simple}
+      renderer={renderer}
       bounds={bnd}
       maxBounds={bnd}
       maxBoundsViscosity={0.8}
