@@ -1007,3 +1007,15 @@ button:focus-visible {
     font-size: 12px;
   }
 }
+.line-pop .flip {
+  width: 100%;
+  padding: 5px 0;
+}
+.ge-line {
+  width: 18px;
+  text-align: center;
+  color: #d4a73a;
+}
+.stage[data-tool="pan"] path.leaflet-interactive {
+  cursor: move;
+}

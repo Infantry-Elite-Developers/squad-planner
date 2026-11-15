@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { Marker, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import { divIcon, DomEvent } from "leaflet";
+import { divIcon, DomEvent, type LeafletMouseEvent } from "leaflet";
+import { suppressNextClick } from "../dom";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
 import type { ToolId } from "../tools";
@@ -26,18 +27,75 @@ const etaText = (len: number, mv: MoveClass) => `${moveInfo(mv).short} ${fmtTime
 
 const WAITS = [0, 10, 20, 30, 60];
 
+type Tf = { dx: number; dy: number; a: number };
+
+const mid = (pts: Point[]) => {
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+};
+
+const xform = (pts: Point[], { dx, dy, a }: Tf) => {
+  const c = mid(pts);
+  const r = (a * Math.PI) / 180;
+  const [cs, sn] = [Math.cos(r), Math.sin(r)];
+  return pts.map((p) => ({
+    x: c.x + (p.x - c.x) * cs - (p.y - c.y) * sn + dx,
+    y: c.y + (p.x - c.x) * sn + (p.y - c.y) * cs + dy,
+  }));
+};
+
 type LineProps = {
   d: Drawing;
   tool: ToolId;
+  on: boolean;
   onRemove: (id: string) => void;
   onEdit: (id: string, patch: Partial<Drawing>) => void;
+  onSelect: (ids: string[], add: boolean) => void;
+  onMove: (id: string, dx: number, dy: number) => void;
 };
 
-function Line({ d, tool, onRemove, onEdit }: LineProps) {
+function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove }: LineProps) {
+  const map = useMap();
+  const [tf, setTf] = useState<Tf | null>(null);
+  const pts = tf ? xform(d.pts, tf) : d.pts;
   const color = sideInfo(d.side).color;
-  const pos = ll(d.pts);
-  const n = d.pts.length;
-  const len = pathLen(d.pts);
+  const pos = ll(pts);
+  const n = pts.length;
+  const len = pathLen(pts);
+  const grab = (e: LeafletMouseEvent) => {
+    const ev0 = e.originalEvent;
+    if (tool !== "pan" || ev0.button !== 0 || ev0.ctrlKey || TOUCH) return;
+    ev0.stopPropagation();
+    map.dragging.disable();
+    const rot = ev0.shiftKey;
+    const s = fromLatLng(e.latlng);
+    const c = mid(d.pts);
+    const a0 = Math.atan2(s.y - c.y, s.x - c.x);
+    let cur: Tf = { dx: 0, dy: 0, a: 0 };
+    let moved = false;
+    const move = (ev: MouseEvent) => {
+      if (!moved && Math.hypot(ev.clientX - ev0.clientX, ev.clientY - ev0.clientY) < 4) return;
+      moved = true;
+      const p = fromLatLng(map.mouseEventToLatLng(ev));
+      cur = rot
+        ? { dx: 0, dy: 0, a: ((Math.atan2(p.y - c.y, p.x - c.x) - a0) * 180) / Math.PI }
+        : { dx: p.x - s.x, dy: p.y - s.y, a: 0 };
+      setTf(cur);
+    };
+    const up = () => {
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseup", up);
+      map.dragging.enable();
+      setTf(null);
+      if (!moved) return;
+      suppressNextClick();
+      if (rot) onEdit(d.id, { pts: xform(d.pts, cur) });
+      else onMove(d.id, cur.dx, cur.dy);
+    };
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+  };
   const mv = d.mv ?? "logi";
   const wait = d.wait ?? 0;
   const setWait = (w: number) => onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
@@ -46,7 +104,13 @@ function Line({ d, tool, onRemove, onEdit }: LineProps) {
       <Polyline
         positions={pos}
         interactive={false}
-        pathOptions={{ color: "#000", weight: 6, opacity: 0.35, lineCap: "round", lineJoin: "round" }}
+        pathOptions={{
+          color: on ? "#d4a73a" : "#000",
+          weight: on ? 9 : 6,
+          opacity: on ? 0.8 : 0.35,
+          lineCap: "round",
+          lineJoin: "round",
+        }}
       />
       <Polyline
         positions={pos}
@@ -65,7 +129,15 @@ function Line({ d, tool, onRemove, onEdit }: LineProps) {
         bubblingMouseEvents={false}
         pathOptions={{ color: "#000", weight: TOUCH ? 28 : 16, opacity: 0 }}
         eventHandlers={{
-          click: () => tool === "eraser" && onRemove(d.id),
+          mousedown: grab,
+          click: (e) => {
+            if (tool === "eraser") return onRemove(d.id);
+            const ctrl = e.originalEvent.ctrlKey;
+            if (tool === "select" || ctrl) {
+              e.target.closePopup();
+              onSelect([d.id], ctrl);
+            }
+          },
           contextmenu: () => onRemove(d.id),
         }}
       >
@@ -83,6 +155,9 @@ function Line({ d, tool, onRemove, onEdit }: LineProps) {
         {tool === "pan" && (
           <Popup>
             <div className="line-pop">
+              <button className="flip" onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}>
+                ⇄ Развернуть направление
+              </button>
               <b>Задержка старта</b>
               <div className="waits">
                 {WAITS.map((w) => (
@@ -109,7 +184,7 @@ function Line({ d, tool, onRemove, onEdit }: LineProps) {
         <>
           <Marker
             position={pos[n - 1]}
-            icon={headIcon(d.pts[n - 2], d.pts[n - 1], color)}
+            icon={headIcon(pts[n - 2], pts[n - 1], color)}
             interactive={false}
           />
           <Marker
@@ -228,16 +303,28 @@ type Props = {
   tool: ToolId;
   side: Side;
   mv: MoveClass;
+  selected: Set<string>;
   onDraw: (d: Drawing) => void;
   onRemove: (id: string) => void;
   onEdit: (id: string, patch: Partial<Drawing>) => void;
+  onSelect: (ids: string[], add: boolean) => void;
+  onMove: (id: string, dx: number, dy: number) => void;
 };
 
-function Drawings({ drawings, tool, side, mv, onDraw, onRemove, onEdit }: Props) {
+function Drawings({ drawings, tool, side, mv, selected, onDraw, onRemove, onEdit, onSelect, onMove }: Props) {
   return (
     <>
       {drawings.map((d) => (
-        <Line key={d.id} d={d} tool={tool} onRemove={onRemove} onEdit={onEdit} />
+        <Line
+          key={d.id}
+          d={d}
+          tool={tool}
+          on={selected.has(d.id)}
+          onRemove={onRemove}
+          onEdit={onEdit}
+          onSelect={onSelect}
+          onMove={onMove}
+        />
       ))}
       <Drawer tool={tool} side={side} mv={mv} onDraw={onDraw} />
     </>

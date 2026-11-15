@@ -98,9 +98,11 @@ export const groupColor = (members: Placed[]) =>
     ? sideInfo(members[0].side).color
     : MIXED_COLOR;
 
-export function tidyGroups(list: Placed[]) {
+type Grouped = { g?: number };
+
+export function tidyGroups<T extends Grouped>(list: T[], other: Grouped[] = []) {
   const n = new Map<number, number>();
-  for (const o of list) if (o.g) n.set(o.g, (n.get(o.g) ?? 0) + 1);
-  const lone = (o: Placed) => !!o.g && n.get(o.g)! < 2;
+  for (const o of [...list, ...other]) if (o.g) n.set(o.g, (n.get(o.g) ?? 0) + 1);
+  const lone = (o: T) => !!o.g && n.get(o.g)! < 2;
   return list.some(lone) ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o)) : list;
 }

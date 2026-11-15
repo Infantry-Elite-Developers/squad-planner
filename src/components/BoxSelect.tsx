@@ -3,16 +3,18 @@ import { Rectangle, useMap } from "react-leaflet";
 import { latLngBounds } from "leaflet";
 import { suppressNextClick } from "../dom";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
+import type { Drawing } from "../drawings";
 import type { Placed } from "../objects";
 import type { ToolId } from "../tools";
 
 type Props = {
   tool: ToolId;
   objects: Placed[];
+  lines: Drawing[];
   onSelect: (ids: string[], add: boolean) => void;
 };
 
-export default function BoxSelect({ tool, objects, onSelect }: Props) {
+export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
   const map = useMap();
   const [box, setBox] = useState<[Point, Point] | null>(null);
 
@@ -21,7 +23,7 @@ export default function BoxSelect({ tool, objects, onSelect }: Props) {
     const el = map.getContainer();
     const down = (e: MouseEvent) => {
       if (e.button !== 0 || (tool === "pan" && !e.ctrlKey)) return;
-      if ((e.target as Element).closest(".leaflet-marker-icon, .leaflet-control"))
+      if ((e.target as Element).closest(".leaflet-marker-icon, .leaflet-control, .leaflet-interactive"))
         return;
       e.stopPropagation();
       e.preventDefault();
@@ -39,9 +41,11 @@ export default function BoxSelect({ tool, objects, onSelect }: Props) {
         suppressNextClick();
         const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
         const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
-        const ids = objects
-          .filter((o) => o.x >= x0 && o.x <= x1 && o.y >= y0 && o.y <= y1)
-          .map((o) => o.id);
+        const inBox = (p: Point) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1;
+        const ids = [
+          ...objects.filter(inBox).map((o) => o.id),
+          ...lines.filter((d) => d.pts.every(inBox)).map((d) => d.id),
+        ];
         onSelect(ids, add);
       };
       window.addEventListener("mousemove", move);
@@ -49,7 +53,7 @@ export default function BoxSelect({ tool, objects, onSelect }: Props) {
     };
     el.addEventListener("mousedown", down, true);
     return () => el.removeEventListener("mousedown", down, true);
-  }, [map, tool, objects, onSelect]);
+  }, [map, tool, objects, lines, onSelect]);
 
   if (!box) return null;
   return (

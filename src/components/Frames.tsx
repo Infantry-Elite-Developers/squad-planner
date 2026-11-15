@@ -6,9 +6,10 @@ import {
   type Marker as LeafletMarker,
   type Rectangle as LeafletRectangle,
 } from "leaflet";
+import type { Drawing } from "../drawings";
 import { frameBounds, type Frame } from "../frames";
 import { toLatLng } from "../map/coords";
-import { MIXED_COLOR, groupColor, type Placed } from "../objects";
+import { MIXED_COLOR, groupColor, sideInfo, type Placed } from "../objects";
 
 const PAD = 22;
 const GOLD = "#d4a73a";
@@ -91,12 +92,13 @@ function FrameBox({ box, frames }: { box: Box; frames: FramesRef }) {
 
 type Props = {
   objects: Placed[];
+  lines: Drawing[];
   selected: Set<string>;
   names: Record<number, string>;
   frames: FramesRef;
 };
 
-export default function Frames({ objects, selected, names, frames }: Props) {
+export default function Frames({ objects, lines, selected, names, frames }: Props) {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
@@ -105,36 +107,49 @@ export default function Frames({ objects, selected, names, frames }: Props) {
   const box = (
     key: string,
     members: Placed[],
+    lns: Drawing[],
     active: boolean,
     color: string,
     num?: number,
-  ): Box => ({
-    key,
-    num,
-    active,
-    color,
-    ids: members.map((m) => m.id),
-    x0: Math.min(...members.map((m) => m.x)) - pad,
-    y0: Math.min(...members.map((m) => m.y)) - pad,
-    x1: Math.max(...members.map((m) => m.x)) + pad,
-    y1: Math.max(...members.map((m) => m.y)) + pad,
-  });
+  ): Box => {
+    const pts = [...members, ...lns.flatMap((d) => d.pts)];
+    return {
+      key,
+      num,
+      active,
+      color,
+      ids: members.map((m) => m.id),
+      x0: Math.min(...pts.map((m) => m.x)) - pad,
+      y0: Math.min(...pts.map((m) => m.y)) - pad,
+      x1: Math.max(...pts.map((m) => m.x)) + pad,
+      y1: Math.max(...pts.map((m) => m.y)) + pad,
+    };
+  };
 
   const groups = new Map<number, Placed[]>();
   for (const o of objects) if (o.g) groups.set(o.g, [...(groups.get(o.g) ?? []), o]);
+  const glines = new Map<number, Drawing[]>();
+  for (const d of lines) if (d.g) glines.set(d.g, [...(glines.get(d.g) ?? []), d]);
+  for (const g of glines.keys()) if (!groups.has(g)) groups.set(g, []);
 
   const boxes: Box[] = [];
   let covered = 0;
   for (const [g, members] of groups) {
-    const active = members.every((m) => selected.has(m.id));
-    if (active) covered += members.length;
-    boxes.push({
-      ...box(`g${g}`, members, active, groupColor(members), g),
-      name: names[g],
-    });
+    const lns = glines.get(g) ?? [];
+    const active =
+      members.every((m) => selected.has(m.id)) && lns.every((d) => selected.has(d.id));
+    if (active) covered += members.length + lns.length;
+    const color = members.length
+      ? groupColor(members)
+      : lns.every((d) => d.side === lns[0].side)
+        ? sideInfo(lns[0].side).color
+        : MIXED_COLOR;
+    boxes.push({ ...box(`g${g}`, members, lns, active, color, g), name: names[g] });
   }
   const sel = objects.filter((o) => selected.has(o.id));
-  if (sel.length && covered !== sel.length) boxes.push(box("sel", sel, true, GOLD));
+  const sln = lines.filter((d) => selected.has(d.id));
+  if (sel.length + sln.length && covered !== sel.length + sln.length)
+    boxes.push(box("sel", sel, sln, true, GOLD));
 
   return boxes.map((b) => <FrameBox key={b.key} box={b} frames={frames} />);
 }

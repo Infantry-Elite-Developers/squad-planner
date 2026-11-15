@@ -37,6 +37,7 @@ type Props = {
   onDraw: (d: Drawing) => void;
   onRemoveDrawing: (id: string) => void;
   onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
+  onMoveDrawing: (id: string, dx: number, dy: number) => void;
   children?: ReactNode;
 };
 
@@ -82,6 +83,7 @@ function GameMap({
   onDraw,
   onRemoveDrawing,
   onEditDrawing,
+  onMoveDrawing,
   children,
 }: Props) {
   const bnd = mapBounds(width, height);
@@ -109,12 +111,16 @@ function GameMap({
         side={side}
         mv={mv}
         onDraw={onDraw}
+        selected={selected}
         onRemove={onRemoveDrawing}
         onEdit={onEditDrawing}
+        onSelect={onSelect}
+        onMove={onMoveDrawing}
       />
       <Units drawings={drawings} />
       <Frames
         objects={objects}
+        lines={drawings}
         selected={selected}
         names={groupNames}
         frames={frames}
@@ -131,7 +137,7 @@ function GameMap({
         onSelect={onSelect}
         onHover={onHover}
       />
-      <BoxSelect tool={tool} objects={objects} onSelect={onSelect} />
+      <BoxSelect tool={tool} objects={objects} lines={drawings} onSelect={onSelect} />
       <MapEvents
         width={width}
         height={height}
