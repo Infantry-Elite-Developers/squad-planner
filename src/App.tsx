@@ -11,6 +11,7 @@ import Dropdown from "./components/Dropdown";
 import type { Drawing } from "./drawings";
 import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
+import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
 import Toolbar from "./components/Toolbar";
@@ -407,6 +408,9 @@ export default function App() {
         {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
         <aside className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}>
           <Toolbar tool={tool} onChange={chTool} />
+          {(tool === "arrow" || tool === "route") && (
+            <LineSpeed mv={mv} onChange={setMv} />
+          )}
           <Palette
             side={side}
             selected={tool === "place" ? selected : null}
@@ -459,8 +463,6 @@ export default function App() {
           onShowPts={setShowPts}
           canReset={picked.length > 0}
           onResetPts={resetPts}
-          mv={mv}
-          onMv={setMv}
           teams={teams}
           onTeams={setTeams}
           onRemove={remove}
