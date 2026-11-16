@@ -45,3 +45,16 @@ export const endAt = (d: Drawing, mount: boolean) =>
   startAt(d, mount) + pathLen(d.pts) / (moveInfo(d.mv ?? "logi").kmh / 3.6);
 
 export const linePts = (list: Drawing[]) => list.flatMap((d) => d.pts);
+
+export const turnPts = (pts: Point[], deg: number) => {
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const r = (deg * Math.PI) / 180;
+  const [cs, sn] = [Math.cos(r), Math.sin(r)];
+  return pts.map((p) => ({
+    x: cx + (p.x - cx) * cs - (p.y - cy) * sn,
+    y: cy + (p.x - cx) * sn + (p.y - cy) * cs,
+  }));
+};

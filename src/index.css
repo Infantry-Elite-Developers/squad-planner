@@ -1180,3 +1180,37 @@ button:focus-visible {
 .stage[data-tool="select"] .leaflet-container {
   touch-action: none;
 }
+
+/* метки: мигают и гаснут */
+.ping i {
+  position: absolute;
+  inset: 4px;
+  transform: rotate(45deg);
+  border: 2px solid var(--c);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c) 30%, transparent);
+  box-shadow: 0 0 10px 3px var(--c), inset 0 0 6px var(--c);
+  animation: ping-blink 0.5s ease-in-out infinite;
+}
+.ping {
+  pointer-events: none;
+  animation: ping-fade 8s linear forwards;
+}
+@keyframes ping-blink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+@keyframes ping-fade {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

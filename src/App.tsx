@@ -29,6 +29,7 @@ import Squads from "./components/Squads";
 import Toolbar from "./components/Toolbar";
 import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
+import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
 import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
 import {
@@ -57,6 +58,7 @@ const HINTS: Record<ToolId, string> = {
   place: "ЛКМ: поставить, Esc: выйти",
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
   route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
+  mark: "Клик: метка, мигает и гаснет через 8 с",
   eraser: "Клик по объекту или линии: удалить",
 };
 const TAP_HINTS: Record<ToolId, string> = {
@@ -65,6 +67,7 @@ const TAP_HINTS: Record<ToolId, string> = {
   place: "Тап: поставить",
   arrow: "Тап: начало, тап: конец",
   route: "Тапы: точки, потом «Готово»",
+  mark: "Тап: метка, мигает и гаснет через 8 с",
   eraser: "Тап по объекту или линии: удалить",
 };
 const ROTATE_STEP = 15;
@@ -79,6 +82,7 @@ export default function App() {
     hasMap(init?.mapId) ? init!.mapId : MAPS[0].id,
   );
   const [tool, setTool] = useState<ToolId>("pan");
+  const [pings, setPings] = useState<Ping[]>([]);
   const [side, setSide] = useState<Side>("blue");
   const [mv, setMv] = useState<MoveClass>("logi");
   const [selected, setSelected] = useState<string | null>(null);
@@ -297,12 +301,21 @@ export default function App() {
     },
     [side, placeName, squad, edit],
   );
+  const ping = useCallback(
+    (p: Point) => {
+      const id = crypto.randomUUID();
+      setPings((l) => [...l, { id, color: sideInfo(side).color, ...p }]);
+      setTimeout(() => setPings((l) => l.filter((x) => x.id !== id)), PING_LIFE);
+    },
+    [side],
+  );
   const place = useCallback(
     (p: Point) => {
       if (tool === "place" && selected) add(selected, p);
+      else if (tool === "mark") ping(p);
       else if (tool === "pan") setSel([]);
     },
-    [tool, selected, add],
+    [tool, selected, add, ping],
   );
   const update = useCallback(
     (id: string, fn: (o: Placed) => Partial<Placed>) =>
@@ -728,6 +741,7 @@ export default function App() {
             groupNames={names}
             groupColors={colors}
             drawings={draws}
+            pings={pings}
             side={side}
             mv={mv}
             tool={tool}
