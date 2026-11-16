@@ -1,10 +1,10 @@
 import { fmtLen, pathLen, type Drawing } from "../drawings";
 import { gridRef } from "../map/grid";
+import { Name } from "../labels";
 import {
   MIXED_COLOR,
   groupColor,
   iconUrl,
-  objName,
   type Placed,
 } from "../objects";
 
@@ -71,7 +71,7 @@ export default function GroupEditor({
         {members.map((o) => (
           <li key={o.id}>
             <img src={iconUrl(o.type, o.side)} alt="" />
-            <span className="grow">{objName(o)}</span>
+            <span className="grow"><Name o={o} /></span>
             <span className="muted">{gridRef(o.x, o.y)}</span>
             <button title="Убрать из группы" onClick={() => onDrop(o.id)}>
               ×

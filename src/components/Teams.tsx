@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
+import { iconUrl, sideInfo, type Side } from "../objects";
+import { useLabels } from "../labels";
 import {
   FACTIONS,
   UNIT_TYPES,
@@ -13,7 +14,6 @@ import Dropdown from "./Dropdown";
 
 type Props = {
   teams: TeamsState;
-  objects: Placed[];
   onChange: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
 };
@@ -46,15 +46,15 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
 
 const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: f }));
 
-export default function Teams({ teams, objects, onChange, onPlace }: Props) {
+export default function Teams({ teams, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type);
   const def = !!team.def && !!unit?.def;
   const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
-  const used = (name: string) =>
-    objects.filter((o) => o.side === tab && o.name === name).length;
+  const counts = useLabels().used;
+  const used = (key: string) => counts[`${tab}|${key}`] ?? 0;
 
   return (
     <section>

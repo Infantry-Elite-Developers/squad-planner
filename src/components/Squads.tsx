@@ -1,40 +1,35 @@
 import type { Drawing } from "../drawings";
-import { MIXED_COLOR, groupColor, sideInfo, type Placed } from "../objects";
+import { SQUAD_COLORS, type Placed } from "../objects";
 
 type Props = {
   nums: number[];
   names: Record<number, string>;
+  colors: Record<number, string>;
   objects: Placed[];
   lines: Drawing[];
   active: number | null;
   onActive: (n: number | null) => void;
   onAdd: () => void;
   onRename: (n: number, name: string) => void;
+  onColor: (n: number, color: string) => void;
   onRemove: (n: number) => void;
   onSelect: (n: number) => void;
 };
 
-const GREY = "#4a5060";
-
 export default function Squads({
   nums,
   names,
+  colors,
   objects,
   lines,
   active,
   onActive,
   onAdd,
   onRename,
+  onColor,
   onRemove,
   onSelect,
 }: Props) {
-  const color = (n: number) => {
-    const ms = objects.filter((o) => o.g === n);
-    if (ms.length) return groupColor(ms);
-    const ls = lines.filter((d) => d.g === n);
-    if (!ls.length) return GREY;
-    return ls.every((d) => d.side === ls[0].side) ? sideInfo(ls[0].side).color : MIXED_COLOR;
-  };
   const count = (n: number) =>
     objects.filter((o) => o.g === n).length + lines.filter((d) => d.g === n).length;
 
@@ -49,7 +44,7 @@ export default function Squads({
             title={n === active ? "Снять выбор отряда" : "Ставить за этот отряд"}
             onClick={() => onActive(n === active ? null : n)}
           >
-            <span className="sqd-n" style={{ background: color(n) }}>
+            <span className="sqd-n" style={{ background: colors[n] }}>
               {n}
             </span>
             <span className="grow">{names[n] || `Отряд ${n}`}</span>
@@ -61,6 +56,7 @@ export default function Squads({
         </button>
       </div>
       {active ? (
+        <>
         <div className="sqd-edit">
           <input
             value={names[active] ?? ""}
@@ -75,6 +71,24 @@ export default function Squads({
             ×
           </button>
         </div>
+        <div className="sqd-cols">
+          {SQUAD_COLORS.map((c) => (
+            <button
+              key={c}
+              className={c === colors[active] ? "sqd-col on" : "sqd-col"}
+              style={{ background: c }}
+              title="Цвет отряда"
+              onClick={() => onColor(active, c)}
+            />
+          ))}
+          <input
+            type="color"
+            title="Свой цвет"
+            value={colors[active]}
+            onChange={(e) => onColor(active, e.target.value)}
+          />
+        </div>
+        </>
       ) : null}
       <p className="muted" style={{ marginTop: 6 }}>
         {active

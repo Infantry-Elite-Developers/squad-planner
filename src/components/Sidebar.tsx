@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import type { Layer } from "../data/types";
 import type { MapInfo } from "../map/maps";
 import { gridRef } from "../map/grid";
-import { iconUrl, objName, type Placed, type Side } from "../objects";
+import { iconUrl, type Placed, type Side } from "../objects";
+import { Name } from "../labels";
 import type { Teams as TeamsState } from "../units";
 import Dropdown from "./Dropdown";
 import Teams from "./Teams";
@@ -125,7 +126,7 @@ export default function Sidebar({
         </>
       )}
       {tab === "teams" && (
-        <Teams teams={teams} objects={objects} onChange={onTeams} onPlace={onPlace} />
+        <Teams teams={teams} onChange={onTeams} onPlace={onPlace} />
       )}
       {tab === "objects" && (
         <section>
@@ -136,7 +137,9 @@ export default function Sidebar({
               {objects.map((o) => (
                 <li key={o.id}>
                   <img src={iconUrl(o.type, o.side)} alt="" />
-                  <span className="grow">{objName(o)}</span>
+                  <span className="grow">
+                    <Name o={o} />
+                  </span>
                   <span className="muted">{gridRef(o.x, o.y)}</span>
                   <button title="Удалить" onClick={() => onRemove(o.id)}>
                     ×

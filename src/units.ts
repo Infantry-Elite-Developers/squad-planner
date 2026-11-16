@@ -73,3 +73,51 @@ const find = (rules: [RegExp, string][], name: string, def: string) =>
 
 export const vehIcon = (name: string) => find(VEH, name, "map_jeep");
 export const buildIcon = (name: string) => find(BUILD, name, "deployable_fob");
+
+export type Row = { key: string; label: string; type: string; n: number };
+
+export const deckOf = (t: Team): Deck | null => {
+  const u = findUnit(t.faction, t.type);
+  if (!u) return null;
+  return t.def && u.def ? u.def : u;
+};
+
+export const rowsOf = (deck: Deck): Row[] => [
+  ...deck.vehicles.map((v) => ({
+    key: v.delay ? `${v.name} (${v.delay} мин)` : v.name,
+    label: v.name,
+    type: vehIcon(v.name),
+    n: v.n,
+  })),
+  ...deck.fob.map((b) => ({ key: b.name, label: b.name, type: buildIcon(b.name), n: b.n })),
+];
+
+type Item = { id: string; type: string; side: string; name?: string };
+
+export function resolveLabels(items: Item[], teams: Teams) {
+  const names: Record<string, string> = {};
+  const used: Record<string, number> = {};
+  for (const side of ["blue", "red"] as const) {
+    const deck = deckOf(teams[side]);
+    if (!deck) continue;
+    const rows = rowsOf(deck);
+    const k = (r: Row) => `${side}|${r.key}`;
+    const take = (r: Row, id: string) => {
+      used[k(r)] = (used[k(r)] ?? 0) + 1;
+      names[id] = r.label;
+    };
+    const rest: Item[] = [];
+    for (const o of items) {
+      if (o.side !== side) continue;
+      const r = o.name ? rows.find((x) => x.key === o.name) : undefined;
+      if (r) take(r, o.id);
+      else if (!o.name) rest.push(o);
+    }
+    for (const o of rest) {
+      const cand = rows.filter((x) => x.type === o.type);
+      if (!cand.length) continue;
+      take(cand.find((x) => (used[k(x)] ?? 0) < x.n) ?? cand[cand.length - 1], o.id);
+    }
+  }
+  return { names, used };
+}

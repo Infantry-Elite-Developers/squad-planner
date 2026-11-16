@@ -1016,7 +1016,7 @@ button:focus-visible {
   text-align: center;
   color: #d4a73a;
 }
-.stage[data-tool="pan"] path.leaflet-interactive {
+.stage[data-tool="pan"] canvas.leaflet-interactive {
   cursor: move;
 }
 .unit li.pick {
@@ -1076,4 +1076,50 @@ button:focus-visible {
 .sqd-edit input {
   flex: 1;
   min-width: 0;
+}
+.obj-marker .sq-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  opacity: 0.9;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.obj-marker img {
+  position: relative;
+}
+.sqd-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sqd-col {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.sqd-col.on {
+  border-color: #fff;
+}
+.sqd-cols input[type="color"] {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.vx {
+  background: #fff;
+  border: 2px solid #15171c;
+  border-radius: 50%;
+  opacity: 0.55;
+  cursor: grab;
+  box-sizing: border-box;
+}
+.vx:hover {
+  opacity: 1;
+  transform-origin: center;
+  outline: 2px solid #d4a73a;
 }

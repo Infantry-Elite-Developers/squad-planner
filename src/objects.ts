@@ -95,6 +95,19 @@ export const iconUrl = (type: string, side: Side) =>
   `/markers/${side}/${objectInfo(type).group}/${type}.svg`;
 
 export const MIXED_COLOR = "#e8e8e8";
+export const SQUAD_COLORS = [
+  "#ffd24a",
+  "#3db04a",
+  "#b06cf0",
+  "#ff8a3d",
+  "#2fd3c6",
+  "#ff5fa2",
+  "#a3e635",
+  "#f5f5f5",
+  "#8d6e63",
+];
+export const squadColor = (n: number, custom: Record<number, string>) =>
+  custom[n] ?? SQUAD_COLORS[(n - 1) % SQUAD_COLORS.length];
 export const groupColor = (members: Placed[]) =>
   members.every((m) => m.side === members[0].side)
     ? sideInfo(members[0].side).color
@@ -107,8 +120,10 @@ export function tidyGroups<T extends Grouped>(
   other: Grouped[] = [],
   keep: Set<number> = new Set(),
 ) {
+  const enemy = (o: Grouped) => (o as { side?: string }).side === "red";
   const n = new Map<number, number>();
-  for (const o of [...list, ...other]) if (o.g) n.set(o.g, (n.get(o.g) ?? 0) + 1);
-  const lone = (o: T) => !!o.g && !keep.has(o.g) && n.get(o.g)! < 2;
+  for (const o of [...list, ...other])
+    if (o.g && !enemy(o)) n.set(o.g, (n.get(o.g) ?? 0) + 1);
+  const lone = (o: T) => !!o.g && (enemy(o) || (!keep.has(o.g) && (n.get(o.g) ?? 0) < 2));
   return list.some(lone) ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o)) : list;
 }

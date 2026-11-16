@@ -11,6 +11,7 @@ export type Saved = {
   lines: Record<string, Drawing[]>;
   teams?: Teams;
   gnames?: Record<string, Record<number, string>>;
+  gcols?: Record<string, Record<number, string>>;
 };
 
 const KEY = "sqp:v1";
@@ -42,6 +43,7 @@ export type Shared = {
   d: Drawing[];
   t?: Teams;
   gn?: Record<number, string>;
+  gc?: Record<number, string>;
 };
 
 const toB64 = (b: Uint8Array) => {
