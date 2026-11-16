@@ -9,13 +9,22 @@ import {
 import ConfirmDialog from "./components/ConfirmDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
-import { pathLen, type Drawing } from "./drawings";
+import { pathLen, turnPts, type Drawing } from "./drawings";
 import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
+import {
+  ImageDownIcon,
+  LinkIcon,
+  MenuIcon,
+  RedoIcon,
+  SlidersIcon,
+  TrashIcon,
+  UndoIcon,
+} from "./components/Icons";
 import Squads from "./components/Squads";
 import Toolbar from "./components/Toolbar";
 import type { Point } from "./map/coords";
@@ -489,6 +498,16 @@ export default function App() {
     (id: string, angle: number) => update(id, () => ({ angle })),
     [update],
   );
+  const turnSel = (deg: number) => {
+    edit((list) =>
+      list.map((o) =>
+        selIds.has(o.id) ? { ...o, angle: (((o.angle + deg) % 360) + 360) % 360 } : o,
+      ),
+    );
+    editLines((list) =>
+      list.map((d) => (selLn.has(d.id) ? { ...d, pts: turnPts(d.pts, deg) } : d)),
+    );
+  };
   const drop = useCallback(
     (ids: string[]) =>
       setBoth(
@@ -622,7 +641,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <button className="mob" title="Инструменты" onClick={() => flip("l")}>
-          ☰
+          <MenuIcon />
         </button>
         <span className="logo">
           Squad Planner <b>[PE]</b>
@@ -630,29 +649,35 @@ export default function App() {
         <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
         <div className="spacer" />
         <button title="Отменить (Ctrl+Z)" onClick={undo}>
-          ↶
+          <UndoIcon />
         </button>
         <button title="Повторить (Ctrl+Y)" onClick={redo}>
-          ↷
+          <RedoIcon />
         </button>
         <button
           disabled={!objects.length && !draws.length}
           title="Очистить карту"
           onClick={() => setConfirming(true)}
         >
-          <span className="ic">🗑</span>
+          <span className="ic ic-red">
+            <TrashIcon />
+          </span>
           <span className="txt">Очистить карту</span>
         </button>
         <button title="Поделиться" onClick={share}>
-          <span className="ic">🔗</span>
+          <span className="ic">
+            <LinkIcon />
+          </span>
           <span className="txt">Поделиться</span>
         </button>
         <button title="Сохранить картинкой (PNG)" onClick={png}>
-          <span className="ic">🖼</span>
+          <span className="ic">
+            <ImageDownIcon />
+          </span>
           <span className="txt">PNG</span>
         </button>
         <button className="mob" title="Слой и настройки" onClick={() => flip("r")}>
-          ⚙
+          <SlidersIcon />
         </button>
       </header>
       <div className="main">
@@ -722,6 +747,25 @@ export default function App() {
             {ptsLayer}
           </GameMap>
           <SimBar drawings={draws} />
+          {tool === "pan" && selAll.size > 0 && (
+            <div className="sel-bar">
+              <button title="Повернуть влево на 15°" onClick={() => turnSel(-15)}>
+                ↺
+              </button>
+              <button title="Повернуть вправо на 15°" onClick={() => turnSel(15)}>
+                ↻
+              </button>
+              <button title="Повернуть на 90°" onClick={() => turnSel(90)}>
+                90°
+              </button>
+              <button className="ic-red" title="Удалить (Delete)" onClick={() => askRemove([...selAll])}>
+                <TrashIcon />
+              </button>
+              <button title="Снять выделение (Esc)" onClick={() => setSel([])}>
+                ✕
+              </button>
+            </div>
+          )}
         </div>
         <Sidebar
           map={map}
