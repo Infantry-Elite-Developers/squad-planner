@@ -790,7 +790,7 @@ button:focus-visible {
     display: none;
   }
   .ic {
-    display: inline;
+    display: inline-flex;
   }
   .mob {
     display: grid;
@@ -1122,4 +1122,61 @@ button:focus-visible {
   opacity: 1;
   transform-origin: center;
   outline: 2px solid #d4a73a;
+}
+.sel-bar {
+  position: absolute;
+  z-index: 1000;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: #1d2027;
+  border: 1px solid #353a46;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.sel-bar button {
+  min-width: 36px;
+  padding: 6px 10px;
+  font-size: 15px;
+}
+@media (max-width: 800px) {
+  .sel-bar button {
+    min-width: 44px;
+    padding: 9px 12px;
+  }
+}
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+.topbar > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ic-red {
+  color: #e5534b;
+}
+.sel-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 800px) {
+  .topbar {
+    gap: 4px;
+  }
+  .topbar > button {
+    flex-shrink: 0;
+    width: 36px;
+    height: 34px;
+    padding: 0;
+  }
+}
+.stage[data-tool="select"] .leaflet-container {
+  touch-action: none;
 }

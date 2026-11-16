@@ -140,7 +140,7 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
             const ctrl = e.originalEvent.ctrlKey;
             if (tool === "select" || ctrl) {
               e.target.closePopup();
-              onSelect([d.id], ctrl);
+              onSelect([d.id], ctrl || tool === "select");
             } else if (tool === "pan") onSelect([d.id], false);
           },
           contextmenu: () => onRemove(d.id),
