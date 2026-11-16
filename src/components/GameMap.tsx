@@ -1,5 +1,5 @@
-import { memo, useMemo, useRef, type ReactNode } from "react";
-import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
+import { memo, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { MapContainer, ImageOverlay, useMap, useMapEvents } from "react-leaflet";
 import { CRS, canvas } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
@@ -64,6 +64,35 @@ function MapEvents({ width, height, onCursor, onClick }: EventsProps) {
   return null;
 }
 
+// дрожание руки при двойном клике не должно начинать перетаскивание карты:
+// обычный порог 8 px, а для второго нажатия двойного клика намного больше
+const DRAG_TOLERANCE = 8;
+const DOUBLE_TOLERANCE = 40;
+const DOUBLE_MS = 400;
+
+function DragTolerance() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    let last = 0;
+    const down = () => {
+      const d = (map.dragging as unknown as { _draggable?: { options: { clickTolerance: number } } })
+        ._draggable;
+      if (d)
+        d.options.clickTolerance =
+          performance.now() - last < DOUBLE_MS ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
+    };
+    const up = () => (last = performance.now());
+    el.addEventListener("pointerdown", down, true);
+    el.addEventListener("pointerup", up, true);
+    return () => {
+      el.removeEventListener("pointerdown", down, true);
+      el.removeEventListener("pointerup", up, true);
+    };
+  }, [map]);
+  return null;
+}
+
 function GameMap({
   imageUrl,
   width,
@@ -110,6 +139,7 @@ function GameMap({
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
     >
+      <DragTolerance />
       <ImageOverlay url={imageUrl} bounds={bnd} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
