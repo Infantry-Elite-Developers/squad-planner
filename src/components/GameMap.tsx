@@ -13,6 +13,7 @@ import Drawings from "./Drawings";
 import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
+import Pings, { type Ping } from "./Pings";
 import Units from "./Units";
 
 type Props = {
@@ -25,6 +26,7 @@ type Props = {
   groupNames: Record<number, string>;
   groupColors: Record<number, string>;
   drawings: Drawing[];
+  pings: Ping[];
   side: Side;
   mv: MoveClass;
   tool: ToolId;
@@ -72,6 +74,7 @@ function GameMap({
   groupNames,
   groupColors,
   drawings,
+  pings,
   side,
   mv,
   tool,
@@ -145,6 +148,7 @@ function GameMap({
         onSelect={onSelect}
         onHover={onHover}
       />
+      <Pings pings={pings} />
       <BoxSelect tool={tool} objects={objects} lines={drawings} onSelect={onSelect} />
       <MapEvents
         width={width}
