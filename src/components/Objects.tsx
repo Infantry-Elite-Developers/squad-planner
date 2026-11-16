@@ -150,7 +150,7 @@ function ObjectMarker({
           click: (e) => {
             if (tool === "eraser") onRemove(o.id);
             else if (tool === "pan" || tool === "select")
-              onSelect([o.id], e.originalEvent.ctrlKey);
+              onSelect([o.id], e.originalEvent.ctrlKey || tool === "select");
           },
           contextmenu: () => onRemove(o.id),
           mouseover: () => onHover(o.id),

@@ -21,8 +21,9 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
   useEffect(() => {
     if (tool !== "pan" && tool !== "select") return;
     const el = map.getContainer();
-    const down = (e: MouseEvent) => {
-      if (e.button !== 0 || (tool === "pan" && !e.ctrlKey)) return;
+    if (tool === "select") map.dragging.disable();
+    const down = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0 || (tool === "pan" && !e.ctrlKey)) return;
       if ((e.target as Element).closest(".leaflet-marker-icon, .leaflet-control, .leaflet-interactive"))
         return;
       e.stopPropagation();
@@ -30,13 +31,14 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
       const add = tool === "select" && e.ctrlKey;
       const a = fromLatLng(map.mouseEventToLatLng(e));
       let b = a;
-      const move = (ev: MouseEvent) => {
+      const move = (ev: PointerEvent) => {
         b = fromLatLng(map.mouseEventToLatLng(ev));
         setBox([a, b]);
       };
       const up = () => {
-        window.removeEventListener("mousemove", move);
-        window.removeEventListener("mouseup", up);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
         setBox(null);
         suppressNextClick();
         const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
@@ -48,11 +50,15 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
         ];
         onSelect(ids, add);
       };
-      window.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", up);
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
     };
-    el.addEventListener("mousedown", down, true);
-    return () => el.removeEventListener("mousedown", down, true);
+    el.addEventListener("pointerdown", down, true);
+    return () => {
+      el.removeEventListener("pointerdown", down, true);
+      map.dragging.enable();
+    };
   }, [map, tool, objects, lines, onSelect]);
 
   if (!box) return null;
