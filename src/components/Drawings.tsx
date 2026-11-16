@@ -29,6 +29,8 @@ const WAITS = [0, 10, 20, 30, 60];
 
 type Tf = { dx: number; dy: number; a: number };
 
+const VX = divIcon({ className: "vx", iconSize: [12, 12] });
+
 const mid = (pts: Point[]) => {
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
@@ -53,13 +55,16 @@ type LineProps = {
   onEdit: (id: string, patch: Partial<Drawing>) => void;
   onSelect: (ids: string[], add: boolean) => void;
   onMove: (id: string, dx: number, dy: number) => void;
+  tint?: string;
 };
 
-function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove }: LineProps) {
+function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LineProps) {
   const map = useMap();
   const [tf, setTf] = useState<Tf | null>(null);
-  const pts = tf ? xform(d.pts, tf) : d.pts;
-  const color = sideInfo(d.side).color;
+  const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
+  const base = tf ? xform(d.pts, tf) : d.pts;
+  const pts = vx ? base.map((p, k) => (k === vx.i ? vx.p : p)) : base;
+  const color = tint ?? sideInfo(d.side).color;
   const pos = ll(pts);
   const n = pts.length;
   const len = pathLen(pts);
@@ -136,7 +141,7 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove }: LineProps) {
             if (tool === "select" || ctrl) {
               e.target.closePopup();
               onSelect([d.id], ctrl);
-            }
+            } else if (tool === "pan") onSelect([d.id], false);
           },
           contextmenu: () => onRemove(d.id),
         }}
@@ -194,6 +199,28 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove }: LineProps) {
           />
         </>
       )}
+      {tool === "pan" &&
+        on &&
+        !tf &&
+        pts.map((p, i) => (
+          <Marker
+            key={i}
+            position={toLatLng(p.x, p.y)}
+            icon={VX}
+            draggable
+            zIndexOffset={600}
+            bubblingMouseEvents={false}
+            title="Тянуть: растянуть или повернуть"
+            eventHandlers={{
+              drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
+              dragend: (e) => {
+                const q = fromLatLng(e.target.getLatLng());
+                setVx(null);
+                onEdit(d.id, { pts: d.pts.map((x, k) => (k === i ? q : x)) });
+              },
+            }}
+          />
+        ))}
     </>
   );
 }
@@ -218,7 +245,7 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
     const clean = list.filter(
       (p, i) => i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
     );
-    if (clean.length >= 2)
+    if (clean.length >= 2 && pathLen(clean) >= 10)
       onDraw({ id: crypto.randomUUID(), kind: tool as DrawKind, side, mv, pts: clean });
     setPts([]);
     setCur(null);
@@ -304,6 +331,7 @@ type Props = {
   side: Side;
   mv: MoveClass;
   selected: Set<string>;
+  colors: Record<number, string>;
   onDraw: (d: Drawing) => void;
   onRemove: (id: string) => void;
   onEdit: (id: string, patch: Partial<Drawing>) => void;
@@ -311,7 +339,7 @@ type Props = {
   onMove: (id: string, dx: number, dy: number) => void;
 };
 
-function Drawings({ drawings, tool, side, mv, selected, onDraw, onRemove, onEdit, onSelect, onMove }: Props) {
+function Drawings({ drawings, tool, side, mv, selected, colors, onDraw, onRemove, onEdit, onSelect, onMove }: Props) {
   return (
     <>
       {drawings.map((d) => (
@@ -320,6 +348,7 @@ function Drawings({ drawings, tool, side, mv, selected, onDraw, onRemove, onEdit
           d={d}
           tool={tool}
           on={selected.has(d.id)}
+          tint={d.g ? colors[d.g] : undefined}
           onRemove={onRemove}
           onEdit={onEdit}
           onSelect={onSelect}

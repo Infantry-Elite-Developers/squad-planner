@@ -95,10 +95,11 @@ type Props = {
   lines: Drawing[];
   selected: Set<string>;
   names: Record<number, string>;
+  colors: Record<number, string>;
   frames: FramesRef;
 };
 
-export default function Frames({ objects, lines, selected, names, frames }: Props) {
+export default function Frames({ objects, lines, selected, names, colors, frames }: Props) {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
@@ -112,7 +113,7 @@ export default function Frames({ objects, lines, selected, names, frames }: Prop
     color: string,
     num?: number,
   ): Box => {
-    const pts = [...members, ...lns.flatMap((d) => d.pts)];
+    const pts = members.length ? members : lns.flatMap((d) => d.pts);
     return {
       key,
       num,
@@ -139,7 +140,9 @@ export default function Frames({ objects, lines, selected, names, frames }: Prop
     const active =
       members.every((m) => selected.has(m.id)) && lns.every((d) => selected.has(d.id));
     if (active) covered += members.length + lns.length;
-    const color = members.length
+    const color = colors[g]
+      ? colors[g]
+      : members.length
       ? groupColor(members)
       : lns.every((d) => d.side === lns[0].side)
         ? sideInfo(lns[0].side).color

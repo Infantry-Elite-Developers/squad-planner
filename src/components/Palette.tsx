@@ -8,6 +8,8 @@ type Props = {
   onSelect: (type: string) => void;
 };
 
+const PICK = SIDES.filter((s) => s.id === "blue" || s.id === "red");
+
 export default function Palette({ side, selected, onSide, onSelect }: Props) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
@@ -20,7 +22,7 @@ export default function Palette({ side, selected, onSide, onSelect }: Props) {
     <section>
       <h3>Объекты</h3>
       <div className="sides">
-        {SIDES.map((s) => (
+        {PICK.map((s) => (
           <button
             key={s.id}
             className={s.id === side ? "side active" : "side"}

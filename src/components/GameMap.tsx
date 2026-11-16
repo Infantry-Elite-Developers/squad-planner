@@ -1,6 +1,7 @@
-import { memo, useRef, type ReactNode } from "react";
+import { memo, useMemo, useRef, type ReactNode } from "react";
 import { MapContainer, ImageOverlay, useMapEvents } from "react-leaflet";
-import { CRS } from "leaflet";
+import { CRS, canvas } from "leaflet";
+import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
 import type { Drawing } from "../drawings";
 import type { Frame } from "../frames";
@@ -22,6 +23,7 @@ type Props = {
   objects: Placed[];
   selected: Set<string>;
   groupNames: Record<number, string>;
+  groupColors: Record<number, string>;
   drawings: Drawing[];
   side: Side;
   mv: MoveClass;
@@ -68,6 +70,7 @@ function GameMap({
   objects,
   selected,
   groupNames,
+  groupColors,
   drawings,
   side,
   mv,
@@ -87,10 +90,12 @@ function GameMap({
   children,
 }: Props) {
   const bnd = mapBounds(width, height);
+  const renderer = useMemo(() => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }), []);
   const frames = useRef(new Map<string, Frame>());
   return (
     <MapContainer
       crs={CRS.Simple}
+      renderer={renderer}
       bounds={bnd}
       maxBounds={bnd}
       maxBoundsViscosity={0.8}
@@ -112,6 +117,7 @@ function GameMap({
         mv={mv}
         onDraw={onDraw}
         selected={selected}
+        colors={groupColors}
         onRemove={onRemoveDrawing}
         onEdit={onEditDrawing}
         onSelect={onSelect}
@@ -123,11 +129,13 @@ function GameMap({
         lines={drawings}
         selected={selected}
         names={groupNames}
+        colors={groupColors}
         frames={frames}
       />
       <Objects
         objects={objects}
         selected={selected}
+        colors={groupColors}
         frames={frames}
         tool={tool}
         onMove={onMove}

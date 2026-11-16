@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import type { Layer } from "../data/types";
 import type { MapInfo } from "../map/maps";
 import { gridRef } from "../map/grid";
-import { iconUrl, objectInfo, type Placed } from "../objects";
+import { iconUrl, type Placed, type Side } from "../objects";
+import { Name } from "../labels";
 import type { Teams as TeamsState } from "../units";
 import Dropdown from "./Dropdown";
 import Teams from "./Teams";
@@ -23,6 +24,7 @@ type Props = {
   onResetPts: () => void;
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
+  onPlace: (type: string, side: Side, name: string) => void;
   onRemove: (id: string) => void;
   open?: boolean;
   editor?: ReactNode;
@@ -54,6 +56,7 @@ export default function Sidebar({
   onResetPts,
   teams,
   onTeams,
+  onPlace,
   onRemove,
   open,
   editor,
@@ -122,7 +125,9 @@ export default function Sidebar({
           </section>
         </>
       )}
-      {tab === "teams" && <Teams teams={teams} onChange={onTeams} />}
+      {tab === "teams" && (
+        <Teams teams={teams} onChange={onTeams} onPlace={onPlace} />
+      )}
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (
@@ -132,7 +137,9 @@ export default function Sidebar({
               {objects.map((o) => (
                 <li key={o.id}>
                   <img src={iconUrl(o.type, o.side)} alt="" />
-                  <span className="grow">{objectInfo(o.type).name}</span>
+                  <span className="grow">
+                    <Name o={o} />
+                  </span>
                   <span className="muted">{gridRef(o.x, o.y)}</span>
                   <button title="Удалить" onClick={() => onRemove(o.id)}>
                     ×

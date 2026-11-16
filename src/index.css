@@ -1016,6 +1016,110 @@ button:focus-visible {
   text-align: center;
   color: #d4a73a;
 }
-.stage[data-tool="pan"] path.leaflet-interactive {
+.stage[data-tool="pan"] canvas.leaflet-interactive {
   cursor: move;
+}
+.unit li.pick {
+  align-items: center;
+  margin: 0 -4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.unit li.pick:hover {
+  background: #262a33;
+}
+.unit li.pick.full {
+  opacity: 0.45;
+}
+.unit li.pick img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.squads {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sqd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  text-align: left;
+  font-size: 12px;
+}
+.sqd.active {
+  border-color: #d4a73a;
+  background: #2f3542;
+}
+.sqd.add {
+  justify-content: center;
+  color: #8b909c;
+}
+.sqd-n {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+}
+.sqd-edit {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sqd-edit input {
+  flex: 1;
+  min-width: 0;
+}
+.obj-marker .sq-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  opacity: 0.9;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.obj-marker img {
+  position: relative;
+}
+.sqd-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sqd-col {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.sqd-col.on {
+  border-color: #fff;
+}
+.sqd-cols input[type="color"] {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.vx {
+  background: #fff;
+  border: 2px solid #15171c;
+  border-radius: 50%;
+  opacity: 0.55;
+  cursor: grab;
+  box-sizing: border-box;
+}
+.vx:hover {
+  opacity: 1;
+  transform-origin: center;
+  outline: 2px solid #d4a73a;
 }

@@ -9,9 +9,11 @@ import {
   type Marker as LeafletMarker,
 } from "leaflet";
 import { suppressNextClick } from "../dom";
+import { useTint } from "../tint";
 import { shiftFrames, type Frame } from "../frames";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
-import { iconUrl, objectInfo, sideInfo, type Placed } from "../objects";
+import { iconUrl, sideInfo, type Placed } from "../objects";
+import { Name } from "../labels";
 import type { ToolId } from "../tools";
 
 const FOB_RADIUS = 150;
@@ -91,8 +93,10 @@ function ObjectMarker({
   onRemove,
   onSelect,
   onHover,
-}: Handlers & Layers & { o: Placed; group: Placed[] | null }) {
+  ring,
+}: Handlers & Layers & { o: Placed; group: Placed[] | null; ring?: string }) {
   const pos = toLatLng(o.x, o.y);
+  const src = useTint(iconUrl(o.type, o.side), ring);
   const drag = (e: LeafletEvent) => {
     const p = fromLatLng(e.target.getLatLng());
     const [dx, dy] = [p.x - o.x, p.y - o.y];
@@ -128,7 +132,7 @@ function ObjectMarker({
           else markers.current.delete(o.id);
         }}
         position={pos}
-        icon={getIcon(iconUrl(o.type, o.side), o.angle)}
+        icon={getIcon(src, o.angle)}
         keyboard={false}
         draggable={tool !== "eraser"}
         eventHandlers={{
@@ -154,7 +158,7 @@ function ObjectMarker({
         }}
       >
         <Tooltip direction="top" offset={[0, -ICON_SIZE / 2]}>
-          {objectInfo(o.type).name}
+          <Name o={o} />
         </Tooltip>
       </Marker>
     </>
@@ -165,26 +169,24 @@ export default function Objects({
   objects,
   selected,
   frames,
+  colors,
   ...handlers
 }: Handlers & {
   objects: Placed[];
   selected: Set<string>;
+  colors: Record<number, string>;
   frames: RefObject<Map<string, Frame>>;
 }) {
   const markers = useRef(new Map<string, LeafletMarker>());
   const zones = useRef(new Map<string, LeafletCircle>());
   const sel = objects.filter((o) => selected.has(o.id));
-  const groupOf = (o: Placed) =>
-    selected.has(o.id) && sel.length > 1
-      ? sel
-      : o.g
-        ? objects.filter((x) => x.g === o.g)
-        : null;
+  const groupOf = (o: Placed) => (selected.has(o.id) && sel.length > 1 ? sel : null);
   return objects.map((o) => (
     <ObjectMarker
       key={o.id}
       o={o}
       group={groupOf(o)}
+      ring={o.g ? colors[o.g] : undefined}
       markers={markers}
       zones={zones}
       frames={frames}

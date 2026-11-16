@@ -6,20 +6,22 @@ const LIMIT = 100;
 export function useHistory<T extends object>(state: T, restore: (s: T) => void) {
   const rs = useRef(restore);
   rs.current = restore;
-  const h = useRef({ past: [] as T[], future: [] as T[], prev: null as T | null, last: 0, skip: false });
+  const h = useRef({ past: [] as T[], future: [] as T[], prev: null as T | null, last: 0, skip: false, soft: false, wasSoft: false });
   const snap = useMemo(() => state, Object.values(state));
 
   useEffect(() => {
     const s = h.current;
     if (s.prev && !s.skip) {
       const now = Date.now();
-      if (now - s.last > MERGE_MS) {
+      if (!(s.soft && s.wasSoft && now - s.last < MERGE_MS)) {
         s.past.push(s.prev);
         if (s.past.length > LIMIT) s.past.shift();
       }
       s.future = [];
       s.last = now;
+      s.wasSoft = s.soft;
     }
+    s.soft = false;
     s.skip = false;
     s.prev = snap;
   }, [snap]);
@@ -31,7 +33,7 @@ export function useHistory<T extends object>(state: T, restore: (s: T) => void) 
       if (!next || !s.prev) return false;
       to.push(s.prev);
       s.skip = true;
-      s.last = 0;
+      s.wasSoft = false;
       rs.current(next);
       return true;
     },
@@ -40,6 +42,9 @@ export function useHistory<T extends object>(state: T, restore: (s: T) => void) 
 
   return useMemo(
     () => ({
+      soft: () => {
+        h.current.soft = true;
+      },
       undo: () => go(h.current.past, h.current.future),
       redo: () => go(h.current.future, h.current.past),
     }),

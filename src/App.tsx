@@ -9,22 +9,23 @@ import {
 import ConfirmDialog from "./components/ConfirmDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
-import type { Drawing } from "./drawings";
+import { pathLen, type Drawing } from "./drawings";
 import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
+import Squads from "./components/Squads";
 import Toolbar from "./components/Toolbar";
 import type { Point } from "./map/coords";
-import { gridRef } from "./map/grid";
 import CurPoints from "./components/CurPoints";
 import { MAPS, mapsInfo } from "./map/maps";
 import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
 import {
   objectInfo,
   sideInfo,
+  squadColor,
   tidyGroups,
   type Placed,
   type Side,
@@ -33,14 +34,16 @@ import { TOOLS, type ToolId } from "./tools";
 import { TOUCH } from "./touch";
 import { stop } from "./sim";
 import { savePng } from "./png";
+import { Coord, setCursor } from "./cursor";
+import { LabelsCtx } from "./labels";
 import { useHistory } from "./history";
-import { NO_TEAMS, type Teams } from "./units";
+import { NO_TEAMS, resolveLabels, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const HINTS: Record<ToolId, string> = {
-  pan: "ЛКМ: двигать (и линии), ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y: отмена/повтор",
+  pan: "Клик: выделить отряд, ещё клик: только этот значок, тянуть выделенное: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y",
   select: "Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить",
   place: "ЛКМ: поставить, Esc: выйти",
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
@@ -70,14 +73,20 @@ export default function App() {
   const [side, setSide] = useState<Side>("blue");
   const [mv, setMv] = useState<MoveClass>("logi");
   const [selected, setSelected] = useState<string | null>(null);
+  const [placeName, setPlaceName] = useState<string | undefined>();
+  const [squad, setSquad] = useState<number | null>(null);
   const [plans, setPlans] = useState<Record<string, Placed[]>>(
     init?.plans ?? {},
   );
   const [lines, setLines] = useState<Record<string, Drawing[]>>(
-    init?.lines ?? {},
+    () => {
+      const out: Record<string, Drawing[]> = {};
+      for (const [k, v] of Object.entries(init?.lines ?? {}))
+        out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= 10);
+      return out;
+    },
   );
   const [showGrid, setShowGrid] = useState(true);
-  const [cursor, setCursor] = useState<Point | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
@@ -90,12 +99,16 @@ export default function App() {
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
     init?.gnames ?? {},
   );
+  const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
+    init?.gcols ?? {},
+  );
   const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const objects = plans[mapId] ?? EMPTY;
+  const labels = useMemo(() => resolveLabels(objects, teams), [objects, teams]);
   const draws = lines[mapId] ?? NO_LINES;
   const names = gnames[mapId] ?? NO_NAMES;
   const selIds = useMemo(
@@ -107,6 +120,9 @@ export default function App() {
     [sel, draws],
   );
   const selAll = useMemo(() => new Set([...selIds, ...selLn]), [selIds, selLn]);
+  const namesRef = useRef(names);
+  namesRef.current = names;
+  const keep = () => new Set(Object.keys(namesRef.current).map(Number));
   const objsRef = useRef(objects);
   const drawsRef = useRef(draws);
   const selRef = useRef(selAll);
@@ -123,9 +139,13 @@ export default function App() {
     window.setTimeout(() => setMsg(null), 3000);
   }, []);
 
-  useEffect(() => stop(), [mapId]);
+  useEffect(() => {
+    stop();
+    setSquad(null);
+  }, [mapId]);
 
-  const hist = useHistory({ plans, lines, gnames }, (s) => {
+  const hist = useHistory({ plans, lines, gnames, gcols }, (s) => {
+    setGcols(s.gcols);
     setPlans(s.plans);
     setLines(s.lines);
     setGnames(s.gnames);
@@ -138,8 +158,8 @@ export default function App() {
   }, [hist, flash]);
 
   useEffect(() => {
-    saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames });
-  }, [mapId, layerId, us, picked, plans, lines, teams, gnames]);
+    saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames, gcols });
+  }, [mapId, layerId, us, picked, plans, lines, teams, gnames, gcols]);
 
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
@@ -158,6 +178,7 @@ export default function App() {
       setLines((p) => ({ ...p, [s.m]: s.d }));
       if (s.t) setTeams(s.t);
       setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
+      setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
       flash("План загружен из ссылки");
     });
   }, [flash]);
@@ -184,6 +205,7 @@ export default function App() {
       d: draws,
       t: teams,
       gn: names,
+      gc: gcols[mapId],
     });
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
@@ -235,7 +257,7 @@ export default function App() {
     (fn: (list: Placed[]) => Placed[]) =>
       setPlans((p) => ({
         ...p,
-        [mapId]: tidyGroups(fn(p[mapId] ?? EMPTY), drawsRef.current),
+        [mapId]: tidyGroups(fn(p[mapId] ?? EMPTY), drawsRef.current, keep()),
       })),
     [mapId],
   );
@@ -243,23 +265,28 @@ export default function App() {
     (fn: (list: Drawing[]) => Drawing[]) =>
       setLines((p) => ({
         ...p,
-        [mapId]: tidyGroups(fn(p[mapId] ?? NO_LINES), objsRef.current),
+        [mapId]: tidyGroups(fn(p[mapId] ?? NO_LINES), objsRef.current, keep()),
       })),
     [mapId],
   );
   const setBoth = useCallback(
-    (objs: Placed[], lns: Drawing[]) => {
-      setPlans((p) => ({ ...p, [mapId]: tidyGroups(objs, lns) }));
-      setLines((p) => ({ ...p, [mapId]: tidyGroups(lns, objs) }));
+    (objs: Placed[], lns: Drawing[], also?: number) => {
+      const k = keep();
+      if (also) k.add(also);
+      setPlans((p) => ({ ...p, [mapId]: tidyGroups(objs, lns, k) }));
+      setLines((p) => ({ ...p, [mapId]: tidyGroups(lns, objs, k) }));
     },
     [mapId],
   );
   const add = useCallback(
     (type: string, p: Point) => {
       const id = crypto.randomUUID();
-      edit((list) => [...list, { id, type, side, angle: 0, ...p }]);
+      const o: Placed = { id, type, side, angle: 0, ...p };
+      if (placeName) o.name = placeName;
+      if (squad && side !== "red") o.g = squad;
+      edit((list) => [...list, o]);
     },
-    [side, edit],
+    [side, placeName, squad, edit],
   );
   const place = useCallback(
     (p: Point) => {
@@ -326,6 +353,11 @@ export default function App() {
   );
   const select = useCallback(
     (ids: string[], add: boolean) => {
+      const cur = selRef.current;
+      if (!add && ids.length === 1 && cur.has(ids[0]) && cur.size > 1) {
+        setSel([ids[0]]);
+        return;
+      }
       const items = [...objsRef.current, ...drawsRef.current];
       const gs = new Set(items.filter((o) => ids.includes(o.id)).map((o) => o.g));
       const full = items
@@ -358,23 +390,72 @@ export default function App() {
   const toggleGroup = useCallback(() => {
     const ungroup = <T extends { g?: number }>(o: T) =>
       o.g === selGroup ? { ...o, g: undefined } : o;
-    if (selGroup) {
+    if (selGroup && (!squad || selGroup === squad)) {
       setBoth(objects.map(ungroup), draws.map(ungroup));
       editNames((m) => delete m[selGroup]);
       setSel([]);
       return;
     }
-    if (selAll.size < 2) return;
-    const left = new Map<number, number>();
-    for (const o of [...objects, ...draws])
-      if (o.g && !selAll.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
+    const ok = (o: { id: string; side: Side }) => selAll.has(o.id) && o.side !== "red";
+    if (![...objects, ...draws].some(ok)) {
+      if (selAll.size) flash("Противника нельзя добавить в отряд");
+      return;
+    }
+    let n = squad ?? 0;
+    if (!n) {
+      const left = new Map<number, number>();
+      for (const o of [...objects, ...draws])
+        if (o.g && !selAll.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
+      n = 1;
+      while ((left.get(n) ?? 0) >= 2 || n in names) n++;
+      if (n > 9) return flash("Максимум 9 отрядов");
+    }
+    const regroup = <T extends { id: string; side: Side; g?: number }>(o: T) =>
+      ok(o) ? { ...o, g: n } : o;
+    setBoth(objects.map(regroup), draws.map(regroup), n);
+    editNames((m) => {
+      if (!(n in m)) m[n] = "";
+    });
+  }, [selGroup, selAll, objects, draws, names, squad, flash, setBoth, editNames]);
+  const squadNums = [
+    ...new Set([
+      ...Object.keys(names).map(Number),
+      ...[...objects, ...draws].map((o) => o.g ?? 0),
+    ]),
+  ]
+    .filter(Boolean)
+    .sort((a, b) => a - b);
+  const custom = gcols[mapId] ?? NO_NAMES;
+  const numsKey = squadNums.join(",");
+  const colors = useMemo(() => {
+    const out: Record<number, string> = {};
+    for (const n of numsKey.split(",").filter(Boolean).map(Number)) out[n] = squadColor(n, custom);
+    return out;
+  }, [numsKey, custom]);
+  const setColor = (n: number, c: string) => {
+    hist.soft();
+    setGcols((p) => ({ ...p, [mapId]: { ...(p[mapId] ?? {}), [n]: c } }));
+  };
+  const addSquad = () => {
     let n = 1;
-    while ((left.get(n) ?? 0) >= 2) n++;
-    const regroup = <T extends { id: string; g?: number }>(o: T) =>
-      selAll.has(o.id) ? { ...o, g: n } : o;
-    setBoth(objects.map(regroup), draws.map(regroup));
+    while (squadNums.includes(n)) n++;
+    if (n > 9) return;
+    editNames((m) => (m[n] = ""));
+    setSquad(n);
+  };
+  const removeSquad = (n: number) => {
+    const out = <T extends { g?: number }>(o: T) => (o.g === n ? { ...o, g: undefined } : o);
     editNames((m) => delete m[n]);
-  }, [selGroup, selAll, objects, draws, setBoth, editNames]);
+    setGcols((p) => {
+      const c = { ...(p[mapId] ?? {}) };
+      delete c[n];
+      return { ...p, [mapId]: c };
+    });
+    setBoth(objects.map(out), draws.map(out));
+    setSquad(null);
+  };
+  const selectSquad = (n: number) =>
+    setSel([...objects, ...draws].filter((o) => o.g === n).map((o) => o.id));
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
@@ -384,6 +465,13 @@ export default function App() {
       if (m[from]) m[to] = m[from];
       else delete m[to];
       delete m[from];
+    });
+    setGcols((p) => {
+      const c = { ...(p[mapId] ?? {}) };
+      if (c[from]) c[to] = c[from];
+      else delete c[to];
+      delete c[from];
+      return { ...p, [mapId]: c };
     });
   };
   const dropMember = (id: string) => {
@@ -427,8 +515,9 @@ export default function App() {
     [selAll, askRemove, remove],
   );
   const addLine = useCallback(
-    (d: Drawing) => editLines((list) => [...list, d]),
-    [editLines],
+    (d: Drawing) =>
+      editLines((list) => [...list, squad && d.side !== "red" ? { ...d, g: squad } : d]),
+    [editLines, squad],
   );
   const editLine = useCallback(
     (id: string, patch: Partial<Drawing>) =>
@@ -442,6 +531,9 @@ export default function App() {
   const closeDelete = useCallback(() => setToDelete(null), []);
   const clear = () => {
     setBoth(EMPTY, NO_LINES);
+    setGnames((p) => ({ ...p, [mapId]: {} }));
+    setGcols((p) => ({ ...p, [mapId]: {} }));
+    setSquad(null);
     setSel([]);
     setConfirming(false);
     stop();
@@ -450,7 +542,15 @@ export default function App() {
   const pick = (type: string) => {
     const same = tool === "place" && type === selected;
     setSelected(same ? null : type);
+    setPlaceName(undefined);
     setTool(same ? "pan" : "place");
+    setDrawer(null);
+  };
+  const placeUnit = (type: string, s: Side, name: string) => {
+    setSide(s);
+    setSelected(type);
+    setPlaceName(name);
+    setTool("place");
     setDrawer(null);
   };
   const chTool = (t: ToolId) => {
@@ -514,10 +614,11 @@ export default function App() {
 
   const status =
     tool === "place" && selected
-      ? `Вставка: ${objectInfo(selected).name} (${sideInfo(side).name})`
+      ? `Вставка: ${placeName ?? objectInfo(selected).name} (${sideInfo(side).name})`
       : TOOLS.find((t) => t.id === tool)?.name;
 
   return (
+    <LabelsCtx.Provider value={labels}>
     <div className="app">
       <header className="topbar">
         <button className="mob" title="Инструменты" onClick={() => flip("l")}>
@@ -558,6 +659,23 @@ export default function App() {
         {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
         <aside className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}>
           <Toolbar tool={tool} onChange={chTool} />
+          <Squads
+            nums={squadNums}
+            names={names}
+            objects={objects}
+            lines={draws}
+            active={squad}
+            onActive={setSquad}
+            onAdd={addSquad}
+            onRename={(n, v) => {
+              hist.soft();
+              editNames((m) => (m[n] = v));
+            }}
+            colors={colors}
+            onColor={setColor}
+            onRemove={removeSquad}
+            onSelect={selectSquad}
+          />
           {(tool === "arrow" || tool === "route") && (
             <LineSpeed mv={mv} onChange={setMv} />
           )}
@@ -583,6 +701,7 @@ export default function App() {
             objects={objects}
             selected={selAll}
             groupNames={names}
+            groupColors={colors}
             drawings={draws}
             side={side}
             mv={mv}
@@ -620,6 +739,7 @@ export default function App() {
           onResetPts={resetPts}
           teams={teams}
           onTeams={setTeams}
+          onPlace={placeUnit}
           onRemove={remove}
           open={drawer === "r"}
           editor={
@@ -629,10 +749,13 @@ export default function App() {
                 name={names[selGroup] ?? ""}
                 members={objects.filter((o) => o.g === selGroup)}
                 lines={draws.filter((d) => d.g === selGroup)}
-                used={[...new Set([...objects, ...draws].map((o) => o.g ?? 0))].filter(
+                used={squadNums.filter(
                   (g) => g && g !== selGroup,
                 )}
-                onName={(v) => editNames((m) => (m[selGroup] = v))}
+                onName={(v) => {
+                  hist.soft();
+                  editNames((m) => (m[selGroup] = v));
+                }}
                 onNum={renumber}
                 onDrop={dropMember}
                 onUngroup={toggleGroup}
@@ -644,19 +767,29 @@ export default function App() {
       </div>
       <footer className="statusbar">
         <span className="coord">
-          {cursor ? gridRef(cursor.x, cursor.y) : "-"}
+          <Coord />
         </span>
         {msg ? (
           <span className="flash">{msg}</span>
         ) : (
           <span className="muted">{status}</span>
         )}
+        {squad && (
+          <span className="flash">
+            Отряд {squad}
+            {names[squad] ? `: ${names[squad]}` : ""}
+          </span>
+        )}
         {selAll.size > 0 && (
           <span className="flash">Выделено: {selAll.size}</span>
         )}
-        {(selGroup || selAll.size > 1) && (
+        {selAll.size > 0 && (
           <button className="mini" onClick={toggleGroup}>
-            {selGroup ? `Разъединить группу ${selGroup} (G)` : "Объединить (G)"}
+            {selGroup && (!squad || selGroup === squad)
+              ? `Разъединить группу ${selGroup} (G)`
+              : squad
+                ? `В отряд ${squad} (G)`
+                : "В новый отряд (G)"}
           </button>
         )}
         <span className="spacer" />
@@ -684,5 +817,6 @@ export default function App() {
         />
       )}
     </div>
+    </LabelsCtx.Provider>
   );
 }
