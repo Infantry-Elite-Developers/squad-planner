@@ -64,11 +64,9 @@ function MapEvents({ width, height, onCursor, onClick }: EventsProps) {
   return null;
 }
 
-// дрожание руки при двойном клике не должно начинать перетаскивание карты:
-// обычный порог 8 px, а для второго нажатия двойного клика намного больше
-const DRAG_TOLERANCE = 8;
-const DOUBLE_TOLERANCE = 40;
-const DOUBLE_MS = 400;
+const DRAG_TOLERANCE = 6;
+const DOUBLE_TOLERANCE = 14;
+const DOUBLE_MS = 350;
 
 function DragTolerance() {
   const map = useMap();
@@ -76,11 +74,11 @@ function DragTolerance() {
     const el = map.getContainer();
     let last = 0;
     const down = () => {
+      const dbl = performance.now() - last < DOUBLE_MS;
       const d = (map.dragging as unknown as { _draggable?: { options: { clickTolerance: number } } })
         ._draggable;
-      if (d)
-        d.options.clickTolerance =
-          performance.now() - last < DOUBLE_MS ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
+      if (d) d.options.clickTolerance = dbl ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
+      map.options.inertia = !dbl;
     };
     const up = () => (last = performance.now());
     el.addEventListener("pointerdown", down, true);

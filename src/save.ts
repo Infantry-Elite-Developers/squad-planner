@@ -29,7 +29,7 @@ export function saveLocal(s: Saved) {
   try {
     localStorage.setItem(KEY, JSON.stringify(s));
   } catch {
-    // хранилище переполнено или запрещено: просто не сохраняем
+    return;
   }
 }
 
