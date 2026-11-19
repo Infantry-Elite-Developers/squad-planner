@@ -302,7 +302,7 @@ export default function App() {
       if (also) k.add(also);
       const now = new Set([...objs, ...lns].map((o) => o.g));
       const was = new Set([...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0));
-      forget([...was].filter((g) => g && !now.has(g) && g !== squad));
+      forget([...was].filter((g) => g > 0 && !now.has(g) && g !== squad));
       setPlans((p) => ({ ...p, [mapId]: tidyGroups(objs, lns, k) }));
       setLines((p) => ({ ...p, [mapId]: tidyGroups(lns, objs, k) }));
     },
@@ -426,21 +426,29 @@ export default function App() {
       }),
     [mapId],
   );
+  const redSel =
+    selAll.size > 0 &&
+    [...objects, ...draws].every((o) => !selAll.has(o.id) || o.side === "red");
   const toggleGroup = useCallback(() => {
     const ungroup = <T extends { g?: number }>(o: T) =>
       o.g === selGroup ? { ...o, g: undefined } : o;
-    if (selGroup && (!squad || selGroup === squad)) {
+    if (selGroup && (selGroup < 0 || !squad || selGroup === squad)) {
       setBoth(objects.map(ungroup), draws.map(ungroup));
       forget([selGroup]);
       if (squad === selGroup) setSquad(null);
       setSel([]);
       return;
     }
-    const ok = (o: { id: string; side: Side }) => selAll.has(o.id) && o.side !== "red";
-    if (![...objects, ...draws].some(ok)) {
-      if (selAll.size) flash("Противника нельзя добавить в отряд");
+    if (redSel) {
+      if (selAll.size < 2) return;
+      const e = Math.min(0, ...[...objects, ...draws].map((o) => o.g ?? 0)) - 1;
+      const into = <T extends { id: string; g?: number }>(o: T) =>
+        selAll.has(o.id) ? { ...o, g: e } : o;
+      setBoth(objects.map(into), draws.map(into));
       return;
     }
+    const ok = (o: { id: string; side: Side }) => selAll.has(o.id) && o.side !== "red";
+    if (![...objects, ...draws].some(ok)) return;
     let n = squad ?? 0;
     if (!n) {
       const left = new Map<number, number>();
@@ -456,14 +464,14 @@ export default function App() {
     editNames((m) => {
       if (!(n in m)) m[n] = "";
     });
-  }, [selGroup, selAll, objects, draws, names, squad, flash, setBoth, editNames, forget]);
+  }, [selGroup, selAll, redSel, objects, draws, names, squad, flash, setBoth, editNames, forget]);
   const squadNums = [
     ...new Set([
       ...Object.keys(names).map(Number),
       ...[...objects, ...draws].map((o) => o.g ?? 0),
     ]),
   ]
-    .filter(Boolean)
+    .filter((n) => n > 0)
     .sort((a, b) => a - b);
   const custom = gcols[mapId] ?? NO_NAMES;
   const numsKey = squadNums.join(",");
@@ -815,7 +823,7 @@ export default function App() {
           onRemove={remove}
           open={drawer === "r"}
           editor={
-            selGroup ? (
+            selGroup && selGroup > 0 ? (
               <GroupEditor
                 num={selGroup}
                 name={names[selGroup] ?? ""}
@@ -857,11 +865,15 @@ export default function App() {
         )}
         {selAll.size > 0 && (
           <button className="mini" onClick={toggleGroup}>
-            {selGroup && (!squad || selGroup === squad)
-              ? `Разъединить группу ${selGroup} (G)`
-              : squad
-                ? `В отряд ${squad} (G)`
-                : "В новый отряд (G)"}
+            {selGroup && selGroup < 0
+              ? "Разъединить группу (G)"
+              : redSel
+                ? "В группу противника (G)"
+                : selGroup && (!squad || selGroup === squad)
+                  ? `Разъединить группу ${selGroup} (G)`
+                  : squad
+                    ? `В отряд ${squad} (G)`
+                    : "В новый отряд (G)"}
           </button>
         )}
         <span className="spacer" />
