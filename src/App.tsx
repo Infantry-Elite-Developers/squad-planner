@@ -162,6 +162,7 @@ export default function App() {
     setPlans(s.plans);
     setLines(s.lines);
     setGnames(s.gnames);
+    setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
   });
   const undo = useCallback(() => {
     if (!hist.undo()) flash("Нечего отменять");
@@ -282,14 +283,30 @@ export default function App() {
       })),
     [mapId],
   );
+  const forget = useCallback(
+    (gs: number[]) => {
+      if (!gs.length) return;
+      const cut = (p: Record<string, Record<number, string>>) => {
+        const c = { ...(p[mapId] ?? {}) };
+        for (const g of gs) delete c[g];
+        return { ...p, [mapId]: c };
+      };
+      setGnames(cut);
+      setGcols(cut);
+    },
+    [mapId],
+  );
   const setBoth = useCallback(
     (objs: Placed[], lns: Drawing[], also?: number) => {
       const k = keep();
       if (also) k.add(also);
+      const now = new Set([...objs, ...lns].map((o) => o.g));
+      const was = new Set([...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0));
+      forget([...was].filter((g) => g && !now.has(g) && g !== squad));
       setPlans((p) => ({ ...p, [mapId]: tidyGroups(objs, lns, k) }));
       setLines((p) => ({ ...p, [mapId]: tidyGroups(lns, objs, k) }));
     },
-    [mapId],
+    [mapId, squad, forget],
   );
   const add = useCallback(
     (type: string, p: Point) => {
@@ -414,7 +431,8 @@ export default function App() {
       o.g === selGroup ? { ...o, g: undefined } : o;
     if (selGroup && (!squad || selGroup === squad)) {
       setBoth(objects.map(ungroup), draws.map(ungroup));
-      editNames((m) => delete m[selGroup]);
+      forget([selGroup]);
+      if (squad === selGroup) setSquad(null);
       setSel([]);
       return;
     }
@@ -438,7 +456,7 @@ export default function App() {
     editNames((m) => {
       if (!(n in m)) m[n] = "";
     });
-  }, [selGroup, selAll, objects, draws, names, squad, flash, setBoth, editNames]);
+  }, [selGroup, selAll, objects, draws, names, squad, flash, setBoth, editNames, forget]);
   const squadNums = [
     ...new Set([
       ...Object.keys(names).map(Number),
@@ -467,12 +485,7 @@ export default function App() {
   };
   const removeSquad = (n: number) => {
     const out = <T extends { g?: number }>(o: T) => (o.g === n ? { ...o, g: undefined } : o);
-    editNames((m) => delete m[n]);
-    setGcols((p) => {
-      const c = { ...(p[mapId] ?? {}) };
-      delete c[n];
-      return { ...p, [mapId]: c };
-    });
+    forget([n]);
     setBoth(objects.map(out), draws.map(out));
     setSquad(null);
   };
@@ -482,7 +495,6 @@ export default function App() {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
     const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
-    setBoth(objects.map(re), draws.map(re));
     editNames((m) => {
       if (m[from]) m[to] = m[from];
       else delete m[to];
@@ -495,6 +507,8 @@ export default function App() {
       delete c[from];
       return { ...p, [mapId]: c };
     });
+    setBoth(objects.map(re), draws.map(re));
+    if (squad === from) setSquad(to);
   };
   const dropMember = (id: string) => {
     const out = <T extends { id: string; g?: number }>(o: T) =>
