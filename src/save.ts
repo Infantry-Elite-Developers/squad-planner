@@ -1,3 +1,4 @@
+import type { Zone } from "./cmd";
 import type { Drawing } from "./drawings";
 import type { Placed } from "./objects";
 import type { Teams } from "./units";
@@ -12,6 +13,7 @@ export type Saved = {
   teams?: Teams;
   gnames?: Record<string, Record<number, string>>;
   gcols?: Record<string, Record<number, string>>;
+  zones?: Record<string, Zone[]>;
 };
 
 const KEY = "sqp:v1";
@@ -44,6 +46,7 @@ export type Shared = {
   t?: Teams;
   gn?: Record<number, string>;
   gc?: Record<number, string>;
+  z?: Zone[];
 };
 
 const toB64 = (b: Uint8Array) => {

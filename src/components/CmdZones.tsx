@@ -1,0 +1,192 @@
+import { useEffect, useState } from "react";
+import { Circle, Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
+import { divIcon, type DivIcon, type LeafletEventHandlerFnMap } from "leaflet";
+import {
+  BUFFER,
+  CARPET_WIDTH,
+  clampEnd,
+  abilityIcon,
+  abilityInfo,
+  isCircle,
+  stripCorners,
+  zoneLabel,
+  zoneAbility,
+  type Zone,
+} from "../cmd";
+import { fromLatLng, toLatLng, type Point } from "../map/coords";
+import type { ToolId } from "../tools";
+
+const RED = "#e3343b";
+const ll = (p: Point) => toLatLng(p.x, p.y);
+
+const labels = new Map<string, DivIcon>();
+const label = (z: Zone, pos: "top" | "below" | "") => {
+  const text = zoneLabel(z);
+  const ab = zoneAbility(z);
+  const key = `${ab.id}${text}${pos}`;
+  if (!labels.has(key)) {
+    labels.set(
+      key,
+      divIcon({
+        className: `cmd-label ${pos}`,
+        html: `<div><img src="${abilityIcon(ab.id)}" alt=""><span>${text}</span></div>`,
+        iconSize: [0, 0],
+      }),
+    );
+  }
+  return labels.get(key)!;
+};
+
+const head = (deg: number) =>
+  divIcon({
+    className: "arrow-head",
+    html: `<div style="transform: rotate(${deg}deg); border-left-color: ${RED}"></div>`,
+    iconSize: [20, 20],
+  });
+
+type ShapeProps = {
+  z: Zone;
+  preview?: boolean;
+  tool: ToolId;
+  onRemove?: (id: string) => void;
+};
+
+function Shape({ z, preview, tool, onRemove }: ShapeProps) {
+  const opts = {
+    color: RED,
+    weight: 2,
+    dashArray: "6 4",
+    fillColor: RED,
+    fillOpacity: preview ? 0.15 : 0.28,
+  };
+  const on: LeafletEventHandlerFnMap | undefined =
+    preview || !onRemove
+      ? undefined
+      : {
+          click: () => {
+            if (tool === "eraser") onRemove(z.id);
+          },
+          contextmenu: () => onRemove(z.id),
+        };
+  const r = Math.hypot(z.b.x - z.a.x, z.b.y - z.a.y);
+  const circle = isCircle(z.kind);
+  const halo = {
+    color: RED,
+    weight: 1.5,
+    opacity: 0.9,
+    dashArray: "2 4",
+    fillColor: RED,
+    fillOpacity: preview ? 0.1 : 0.2,
+  };
+  const at = circle
+    ? { x: z.a.x, y: z.a.y - r - (z.kind === "arty" ? BUFFER : 0) }
+    : { x: (z.a.x + z.b.x) / 2, y: (z.a.y + z.b.y) / 2 };
+  const deg = (Math.atan2(z.b.y - z.a.y, z.b.x - z.a.x) * 180) / Math.PI;
+
+  return (
+    <>
+      {z.kind === "arty" && (
+        <Circle center={ll(z.a)} radius={r + BUFFER} pathOptions={halo} interactive={false} />
+      )}
+      {z.kind === "carpet" && (
+        <Polygon
+          positions={stripCorners(z.a, z.b, CARPET_WIDTH + 2 * BUFFER, BUFFER).map(ll)}
+          pathOptions={halo}
+          interactive={false}
+        />
+      )}
+      {isCircle(z.kind) && (
+        <Circle
+          center={ll(z.a)}
+          radius={r}
+          pathOptions={opts}
+          interactive={!preview}
+          eventHandlers={on}
+        />
+      )}
+      {z.kind === "carpet" && (
+        <Polygon
+          positions={stripCorners(z.a, z.b, CARPET_WIDTH).map(ll)}
+          pathOptions={opts}
+          interactive={!preview}
+          eventHandlers={on}
+        />
+      )}
+      {z.kind === "plane" && (
+        <>
+          <Polyline
+            positions={[ll(z.a), ll(z.b)]}
+            pathOptions={{ color: RED, weight: 6, opacity: 0.9 }}
+            interactive={!preview}
+            eventHandlers={on}
+          />
+          <Marker position={ll(z.b)} icon={head(deg)} interactive={false} />
+        </>
+      )}
+      <Marker
+        position={ll(at)}
+        icon={label(z, circle ? "top" : z.kind === "plane" ? "below" : "")}
+        interactive={false}
+      />
+    </>
+  );
+}
+
+function Maker({ ability, onAdd }: { ability: string; onAdd: (z: Zone) => void }) {
+  const { kind } = abilityInfo(ability);
+  const map = useMap();
+  const [a, setA] = useState<Point | null>(null);
+  const [cur, setCur] = useState<Point | null>(null);
+
+  useEffect(() => {
+    map.doubleClickZoom.disable();
+    return () => {
+      map.doubleClickZoom.enable();
+    };
+  }, [map]);
+
+  useMapEvents({
+    click(e) {
+      const p = fromLatLng(e.latlng);
+      if (!a) {
+        setA(p);
+        setCur(p);
+        return;
+      }
+      onAdd({ id: crypto.randomUUID(), kind, v: ability, a, b: clampEnd(kind, a, p) });
+      setA(null);
+      setCur(null);
+    },
+    mousemove(e) {
+      if (a) setCur(fromLatLng(e.latlng));
+    },
+    contextmenu() {
+      setA(null);
+      setCur(null);
+    },
+  });
+
+  if (!a || !cur) return null;
+  return (
+    <Shape z={{ id: "new", kind, v: ability, a, b: clampEnd(kind, a, cur) }} preview tool="cmd" />
+  );
+}
+
+type Props = {
+  zones: Zone[];
+  tool: ToolId;
+  ability: string;
+  onAdd: (z: Zone) => void;
+  onRemove: (id: string) => void;
+};
+
+export default function CmdZones({ zones, tool, ability, onAdd, onRemove }: Props) {
+  return (
+    <>
+      {zones.map((z) => (
+        <Shape key={z.id} z={z} tool={tool} onRemove={onRemove} />
+      ))}
+      {tool === "cmd" && ability && <Maker key={ability} ability={ability} onAdd={onAdd} />}
+    </>
+  );
+}
