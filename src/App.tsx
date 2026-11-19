@@ -41,6 +41,8 @@ import {
   type Side,
 } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
+import { cmdChoices, type Zone } from "./cmd";
+import CmdPicker from "./components/CmdPicker";
 import { TOUCH } from "./touch";
 import { stop } from "./sim";
 import { savePng } from "./png";
@@ -52,6 +54,7 @@ import { NO_TEAMS, resolveLabels, type Teams } from "./units";
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
+const NO_ZONES: Zone[] = [];
 const HINTS: Record<ToolId, string> = {
   pan: "Клик: выделить отряд, ещё клик: только этот значок, тянуть выделенное: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y",
   select: "Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить",
@@ -59,6 +62,7 @@ const HINTS: Record<ToolId, string> = {
   arrow: "Клик: начало, клик: конец. ПКМ: отмена",
   route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
   mark: "Клик: метка, мигает и гаснет через 8 с",
+  cmd: "Клик: центр или начало, клик: размер и направление. ПКМ: отмена",
   eraser: "Клик по объекту или линии: удалить",
 };
 const TAP_HINTS: Record<ToolId, string> = {
@@ -68,6 +72,7 @@ const TAP_HINTS: Record<ToolId, string> = {
   arrow: "Тап: начало, тап: конец",
   route: "Тапы: точки, потом «Готово»",
   mark: "Тап: метка, мигает и гаснет через 8 с",
+  cmd: "Тап: центр или начало, тап: размер и направление",
   eraser: "Тап по объекту или линии: удалить",
 };
 const ROTATE_STEP = 15;
@@ -112,6 +117,8 @@ export default function App() {
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
     init?.gnames ?? {},
   );
+  const [cmdAbility, setCmdAbility] = useState("arty");
+  const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
   );
@@ -123,6 +130,10 @@ export default function App() {
   const objects = plans[mapId] ?? EMPTY;
   const labels = useMemo(() => resolveLabels(objects, teams), [objects, teams]);
   const draws = lines[mapId] ?? NO_LINES;
+  const zoneList = zones[mapId] ?? NO_ZONES;
+  const cmdKeys = cmdChoices(teams);
+  const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
+  const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
   const selIds = useMemo(
     () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
@@ -157,7 +168,8 @@ export default function App() {
     setSquad(null);
   }, [mapId]);
 
-  const hist = useHistory({ plans, lines, gnames, gcols }, (s) => {
+  const hist = useHistory({ plans, lines, gnames, gcols, zones }, (s) => {
+    setZones(s.zones);
     setGcols(s.gcols);
     setPlans(s.plans);
     setLines(s.lines);
@@ -172,8 +184,8 @@ export default function App() {
   }, [hist, flash]);
 
   useEffect(() => {
-    saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames, gcols });
-  }, [mapId, layerId, us, picked, plans, lines, teams, gnames, gcols]);
+    saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames, gcols, zones });
+  }, [mapId, layerId, us, picked, plans, lines, teams, gnames, gcols, zones]);
 
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
@@ -193,6 +205,7 @@ export default function App() {
       if (s.t) setTeams(s.t);
       setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
       setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
+      setZones((p) => ({ ...p, [s.m]: s.z ?? [] }));
       flash("План загружен из ссылки");
     });
   }, [flash]);
@@ -220,6 +233,7 @@ export default function App() {
       t: teams,
       gn: names,
       gc: gcols[mapId],
+      z: zoneList,
     });
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
@@ -568,6 +582,15 @@ export default function App() {
       selAll.has(id) && selAll.size > 1 ? askRemove([...selAll]) : remove(id),
     [selAll, askRemove, remove],
   );
+  const addZone = useCallback(
+    (z: Zone) => setZones((p) => ({ ...p, [mapId]: [...(p[mapId] ?? []), z] })),
+    [mapId],
+  );
+  const removeZone = useCallback(
+    (id: string) =>
+      setZones((p) => ({ ...p, [mapId]: (p[mapId] ?? []).filter((z) => z.id !== id) })),
+    [mapId],
+  );
   const addLine = useCallback(
     (d: Drawing) =>
       editLines((list) => [...list, squad && d.side !== "red" ? { ...d, g: squad } : d]),
@@ -587,6 +610,7 @@ export default function App() {
     setBoth(EMPTY, NO_LINES);
     setGnames((p) => ({ ...p, [mapId]: {} }));
     setGcols((p) => ({ ...p, [mapId]: {} }));
+    setZones((p) => ({ ...p, [mapId]: [] }));
     setSquad(null);
     setSel([]);
     setConfirming(false);
@@ -690,7 +714,7 @@ export default function App() {
           <RedoIcon />
         </button>
         <button
-          disabled={!objects.length && !draws.length}
+          disabled={!objects.length && !draws.length && !zoneList.length}
           title="Очистить карту"
           onClick={() => setConfirming(true)}
         >
@@ -739,6 +763,7 @@ export default function App() {
           {(tool === "arrow" || tool === "route") && (
             <LineSpeed mv={mv} onChange={setMv} />
           )}
+          {tool === "cmd" && <CmdPicker pick={cmdPick} teams={teams} onChange={setCmdAbility} />}
           <Palette
             side={side}
             selected={tool === "place" ? selected : null}
@@ -776,6 +801,10 @@ export default function App() {
             onSelect={select}
             onHover={hover}
             onDraw={addLine}
+            zones={zoneList}
+            cmdAbility={ability}
+            onAddZone={addZone}
+            onRemoveZone={removeZone}
             onRemoveDrawing={remove}
             onEditDrawing={editLine}
             onMoveDrawing={moveLine}

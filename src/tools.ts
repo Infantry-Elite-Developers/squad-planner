@@ -1,4 +1,4 @@
-export type ToolId = "pan" | "select" | "place" | "arrow" | "route" | "mark" | "eraser";
+export type ToolId = "pan" | "select" | "place" | "arrow" | "route" | "mark" | "cmd" | "eraser";
 
 export type ToolInfo = { id: ToolId; name: string };
 
@@ -8,5 +8,6 @@ export const TOOLS: ToolInfo[] = [
   { id: "arrow", name: "Стрелка" },
   { id: "route", name: "Маршрут" },
   { id: "mark", name: "Метка" },
+  { id: "cmd", name: "Абилки командира" },
   { id: "eraser", name: "Ластик" },
 ];
