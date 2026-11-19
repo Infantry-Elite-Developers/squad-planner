@@ -147,7 +147,7 @@ export default function Frames({ objects, lines, selected, names, colors, frames
       : lns.every((d) => d.side === lns[0].side)
         ? sideInfo(lns[0].side).color
         : MIXED_COLOR;
-    boxes.push({ ...box(`g${g}`, members, lns, active, color, g), name: names[g] });
+    boxes.push({ ...box(`g${g}`, members, lns, active, color, g > 0 ? g : undefined), name: names[g] });
   }
   const sel = objects.filter((o) => selected.has(o.id));
   const sln = lines.filter((d) => selected.has(d.id));

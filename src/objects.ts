@@ -123,7 +123,7 @@ export function tidyGroups<T extends Grouped>(
   const enemy = (o: Grouped) => (o as { side?: string }).side === "red";
   const n = new Map<number, number>();
   for (const o of [...list, ...other])
-    if (o.g && !enemy(o)) n.set(o.g, (n.get(o.g) ?? 0) + 1);
-  const lone = (o: T) => !!o.g && (enemy(o) || (!keep.has(o.g) && (n.get(o.g) ?? 0) < 2));
+    if (o.g && enemy(o) === o.g < 0) n.set(o.g, (n.get(o.g) ?? 0) + 1);
+  const lone = (o: T) => !!o.g && (enemy(o) !== o.g < 0 || (!keep.has(o.g) && (n.get(o.g) ?? 0) < 2));
   return list.some(lone) ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o)) : list;
 }
