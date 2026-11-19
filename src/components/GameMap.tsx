@@ -3,12 +3,14 @@ import { MapContainer, ImageOverlay, useMap, useMapEvents } from "react-leaflet"
 import { CRS, canvas } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, type Point } from "../map/coords";
+import type { Zone } from "../cmd";
 import type { Drawing } from "../drawings";
 import type { Frame } from "../frames";
 import type { Placed, Side } from "../objects";
 import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
 import BoxSelect from "./BoxSelect";
+import CmdZones from "./CmdZones";
 import Drawings from "./Drawings";
 import Frames from "./Frames";
 import Grid from "./Grid";
@@ -39,6 +41,10 @@ type Props = {
   onSelect: (ids: string[], add: boolean) => void;
   onHover: (id: string | null) => void;
   onDraw: (d: Drawing) => void;
+  zones: Zone[];
+  cmdAbility: string;
+  onAddZone: (z: Zone) => void;
+  onRemoveZone: (id: string) => void;
   onRemoveDrawing: (id: string) => void;
   onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
   onMoveDrawing: (id: string, dx: number, dy: number) => void;
@@ -114,6 +120,10 @@ function GameMap({
   onSelect,
   onHover,
   onDraw,
+  zones,
+  cmdAbility,
+  onAddZone,
+  onRemoveZone,
   onRemoveDrawing,
   onEditDrawing,
   onMoveDrawing,
@@ -141,6 +151,13 @@ function GameMap({
       <ImageOverlay url={imageUrl} bounds={bnd} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
+      <CmdZones
+        zones={zones}
+        tool={tool}
+        ability={cmdAbility}
+        onAdd={onAddZone}
+        onRemove={onRemoveZone}
+      />
       <Drawings
         drawings={drawings}
         tool={tool}

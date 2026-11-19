@@ -1,3 +1,4 @@
+import { abilityIcon } from "../cmd";
 import type { ToolId } from "../tools";
 
 const PATHS: Partial<Record<ToolId, string>> = {
@@ -10,6 +11,14 @@ const PATHS: Partial<Record<ToolId, string>> = {
 };
 
 export default function ToolIcon({ id }: { id: ToolId }) {
+  if (id === "cmd")
+    return (
+      <span className="cmd-tool">
+        {["arty", "a10", "mq9", "su25"].map((a) => (
+          <img key={a} src={abilityIcon(a)} alt="" />
+        ))}
+      </span>
+    );
   return (
     <svg
       viewBox="0 0 20 20"

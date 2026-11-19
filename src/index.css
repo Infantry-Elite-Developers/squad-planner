@@ -115,7 +115,8 @@ body {
 }
 .stage[data-tool="place"] .leaflet-interactive:not(.obj-marker),
 .stage[data-tool="arrow"] .leaflet-interactive,
-.stage[data-tool="route"] .leaflet-interactive {
+.stage[data-tool="route"] .leaflet-interactive,
+.stage[data-tool="cmd"] .leaflet-interactive {
   pointer-events: none;
 }
 .stage .leaflet-bar a {
@@ -413,6 +414,36 @@ button:focus-visible {
 .tool svg {
   width: 20px;
   height: 20px;
+}
+.cmd-tool {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 24px;
+  height: 24px;
+}
+.cmd-tool img {
+  width: 11px;
+  height: 11px;
+}
+.cmd-tool::before,
+.cmd-tool::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+.cmd-tool::before {
+  left: 11.5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.cmd-tool::after {
+  top: 11.5px;
+  left: 0;
+  right: 0;
+  height: 1px;
 }
 
 .sides {
@@ -1212,4 +1243,43 @@ button:focus-visible {
   100% {
     opacity: 0;
   }
+}
+.cmd-label div {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px 1px 2px;
+  border-radius: 4px;
+  background: rgba(227, 52, 59, 0.85);
+  color: #fff;
+  font: 700 11px system-ui, sans-serif;
+  white-space: nowrap;
+}
+.cmd-label img {
+  width: 16px;
+  height: 16px;
+}
+.cmd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cmd-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 12px;
+}
+.cmd-label.below div {
+  transform: translate(-50%, 12px);
+}
+.cmd-btn img {
+  width: 16px;
+  height: 16px;
+}
+.cmd-label.top div {
+  transform: translate(-50%, calc(-100% - 2px));
 }
