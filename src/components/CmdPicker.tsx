@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { ABILITIES, FACTION_CMD, abilityIcon, abilityInfo, cmdInfo, cmdSides } from "../cmd";
 import { sideInfo } from "../objects";
 import type { Teams } from "../units";
@@ -19,7 +20,7 @@ export default function CmdPicker({ pick, teams, onChange }: Props) {
   );
   return (
     <section>
-      <h3>Абилки командира</h3>
+      <h3>{tr("Абилки командира")}</h3>
       {sides.length ? (
         sides.map((s) => {
           const ids = FACTION_CMD[teams[s].faction] ?? [];
@@ -31,7 +32,7 @@ export default function CmdPicker({ pick, teams, onChange }: Props) {
               {ids.length ? (
                 <div className="cmd-list">{ids.map((id) => btn(id, `${s}:${id}`))}</div>
               ) : (
-                <p className="muted">Нет данных по абилкам этой фракции</p>
+                <p className="muted">{tr("Нет данных по абилкам этой фракции")}</p>
               )}
             </div>
           );
@@ -40,7 +41,7 @@ export default function CmdPicker({ pick, teams, onChange }: Props) {
         <>
           <div className="cmd-list">{ABILITIES.map((a) => btn(a.id))}</div>
           <p className="muted" style={{ marginTop: 6 }}>
-            Выбери фракции на вкладке Фракции, чтобы оставить только их абилки
+            {tr("Выбери фракции на вкладке Фракции, чтобы оставить только их абилки")}
           </p>
         </>
       )}

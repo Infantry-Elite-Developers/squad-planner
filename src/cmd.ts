@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { Point } from "./map/coords";
 import type { Teams } from "./units";
 
@@ -11,18 +12,18 @@ const STEP = 10;
 type CmdInfo = { id: CmdKind; min: number; max: number; hint: string };
 
 export const CMD: CmdInfo[] = [
-  { id: "arty", min: 100, max: 300, hint: "Круг, диаметр 100-300 м, +25 м риска вокруг" },
-  { id: "carpet", min: 175, max: 450, hint: "Полоса 175-450 м, ширина 150 м, +25 м риска вокруг" },
-  { id: "plane", min: 20, max: 60, hint: "Заход 20-60 м по направлению стрелки" },
-  { id: "uav", min: 200, max: 500, hint: "Круг, диаметр 200-500 м" },
-  { id: "mortar", min: 150, max: 150, hint: "Круг, диаметр 150 м" },
+  { id: "arty", min: 100, max: 300, hint: tr("Круг, диаметр 100-300 м, +25 м риска вокруг") },
+  { id: "carpet", min: 175, max: 450, hint: tr("Полоса 175-450 м, ширина 150 м, +25 м риска вокруг") },
+  { id: "plane", min: 20, max: 60, hint: tr("Заход 20-60 м по направлению стрелки") },
+  { id: "uav", min: 200, max: 500, hint: tr("Круг, диаметр 200-500 м") },
+  { id: "mortar", min: 150, max: 150, hint: tr("Круг, диаметр 150 м") },
 ];
 
 type Ability = { id: string; kind: CmdKind; name: string; short: string; icon: string };
 
 export const ABILITIES: Ability[] = [
-  { id: "arty", kind: "arty", name: "155mm Artillery, Static", short: "Арта", icon: "T_tactical_artillery" },
-  { id: "creep", kind: "carpet", name: "155mm Artillery, Creeping", short: "Ковёр", icon: "T_tactical_artillery" },
+  { id: "arty", kind: "arty", name: "155mm Artillery, Static", short: tr("Арта"), icon: "T_tactical_artillery" },
+  { id: "creep", kind: "carpet", name: "155mm Artillery, Creeping", short: tr("Ковёр"), icon: "T_tactical_artillery" },
   { id: "a10", kind: "plane", name: "A-10 Warthog Airstrike", short: "A-10", icon: "T_tactical_a10gunrun" },
   { id: "f18", kind: "plane", name: "F/A-18 Hornet Airstrike", short: "F/A-18", icon: "T_tactical_f18gunrun" },
   { id: "su25", kind: "plane", name: "Su-25 Grach Airstrike", short: "Su-25", icon: "T_tactical_su25gunrun" },
@@ -32,7 +33,7 @@ export const ABILITIES: Ability[] = [
   { id: "f16", kind: "plane", name: "F-16 Falcon Airstrike", short: "F-16", icon: "T_tactical_f18gunrun" },
   { id: "tb2", kind: "uav", name: "TB-2 UAV Recon", short: "TB-2", icon: "T_strategic_uav" },
   { id: "ch4a", kind: "uav", name: "CH-4A UAV Recon", short: "CH-4A", icon: "T_strategic_uav" },
-  { id: "mortar", kind: "mortar", name: "Heavy Mortar Barrage", short: "Миномёты", icon: "T_tactical_mortarbarrage" },
+  { id: "mortar", kind: "mortar", name: "Heavy Mortar Barrage", short: tr("Миномёты"), icon: "T_tactical_mortarbarrage" },
 ];
 
 const CONV = ["arty", "creep"];
@@ -106,5 +107,5 @@ export function stripCorners(a: Point, b: Point, width: number, pad = 0): Point[
 export const zoneLabel = (z: Pick<Zone, "kind" | "a" | "b" | "v">) => {
   const s = Math.round(zoneSize(z));
   const name = zoneAbility(z).short;
-  return z.kind === "carpet" ? `${name} ${s} x ${CARPET_WIDTH} м` : `${name} ${s} м`;
+  return z.kind === "carpet" ? `${name} ${s} x ${CARPET_WIDTH} ${tr("м")}` : `${name} ${s} ${tr("м")}`;
 };

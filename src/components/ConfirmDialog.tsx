@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
@@ -39,7 +40,7 @@ export default function ConfirmDialog({
         <p>{text}</p>
         <div className="dialog-actions">
           <button ref={cancel} onClick={onCancel}>
-            Отмена
+            {tr("Отмена")}
           </button>
           <button className="danger" onClick={onConfirm}>
             {confirm}

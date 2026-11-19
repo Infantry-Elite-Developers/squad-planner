@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { fmtLen, pathLen, type Drawing } from "../drawings";
 import { gridRef } from "../map/grid";
 import { Name } from "../labels";
@@ -49,11 +50,11 @@ export default function GroupEditor({
           className="ge-name"
           value={name}
           maxLength={24}
-          placeholder={`Группа ${num}`}
+          placeholder={tr("Группа {n}", { n: num })}
           onChange={(e) => onName(e.target.value)}
         />
       </div>
-      <h4>Номер</h4>
+      <h4>{tr("Номер")}</h4>
       <div className="ge-nums">
         {NUMS.map((n) => (
           <button
@@ -66,14 +67,14 @@ export default function GroupEditor({
           </button>
         ))}
       </div>
-      <h4>Состав ({members.length + lines.length})</h4>
+      <h4>{tr("Состав")} ({members.length + lines.length})</h4>
       <ul className="placed">
         {members.map((o) => (
           <li key={o.id}>
             <img src={iconUrl(o.type, o.side)} alt="" />
             <span className="grow"><Name o={o} /></span>
             <span className="muted">{gridRef(o.x, o.y)}</span>
-            <button title="Убрать из группы" onClick={() => onDrop(o.id)}>
+            <button title={tr("Убрать из группы")} onClick={() => onDrop(o.id)}>
               ×
             </button>
           </li>
@@ -81,18 +82,18 @@ export default function GroupEditor({
         {lines.map((d) => (
           <li key={d.id}>
             <span className="ge-line">{d.kind === "arrow" ? "➝" : "⤳"}</span>
-            <span className="grow">{d.kind === "arrow" ? "Стрелка" : "Маршрут"}</span>
+            <span className="grow">{d.kind === "arrow" ? tr("Стрелка") : tr("Маршрут")}</span>
             <span className="muted">{fmtLen(pathLen(d.pts))}</span>
-            <button title="Убрать из группы" onClick={() => onDrop(d.id)}>
+            <button title={tr("Убрать из группы")} onClick={() => onDrop(d.id)}>
               ×
             </button>
           </li>
         ))}
       </ul>
       <div className="ge-actions">
-        <button onClick={onUngroup}>Разъединить</button>
+        <button onClick={onUngroup}>{tr("Разъединить")}</button>
         <button className="danger" onClick={onDelete}>
-          Удалить
+          {tr("Удалить")}
         </button>
       </div>
     </section>

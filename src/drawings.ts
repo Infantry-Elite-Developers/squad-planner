@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { Point } from "./map/coords";
 import type { Side } from "./objects";
 import { moveInfo, type MoveClass } from "./speeds";
@@ -21,7 +22,7 @@ export const pathLen = (pts: Point[]) => {
 };
 
 export const fmtLen = (m: number) =>
-  m >= 1000 ? `${(m / 1000).toFixed(2)} км` : `${Math.round(m)} м`;
+  m >= 1000 ? `${(m / 1000).toFixed(2)} ${tr("км")}` : `${Math.round(m)} ${tr("м")}`;
 
 export const pointAt = (pts: Point[], dist: number) => {
   for (let i = 1; i < pts.length; ++i) {

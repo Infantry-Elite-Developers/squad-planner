@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { memo, useEffect, useRef, useState } from "react";
 import { Marker, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, DomEvent, type LeafletMouseEvent } from "leaflet";
@@ -161,18 +162,18 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
           <Popup>
             <div className="line-pop">
               <button className="flip" onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}>
-                ⇄ Развернуть направление
+                ⇄ {tr("Развернуть направление")}
               </button>
-              <b>Задержка старта</b>
+              <b>{tr("Задержка старта")}</b>
               <div className="waits">
                 {WAITS.map((w) => (
                   <button key={w} className={w === wait ? "on" : ""} onClick={() => setWait(w)}>
-                    {w ? `${w} с` : "нет"}
+                    {w ? `${w} ${tr("с")}` : tr("нет")}
                   </button>
                 ))}
               </div>
               <label>
-                Своя, с
+                {tr("Своя, с")}
                 <input
                   type="number"
                   min={0}
@@ -194,7 +195,7 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
           />
           <Marker
             position={pos[n - 1]}
-            icon={textIcon("draw-eta", etaText(len, mv) + (wait ? ` · старт +${fmtTime(wait)}` : ""))}
+            icon={textIcon("draw-eta", etaText(len, mv) + (wait ? ` · ${tr("старт")} +${fmtTime(wait)}` : ""))}
             interactive={false}
           />
         </>
@@ -210,7 +211,7 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
             draggable
             zIndexOffset={600}
             bubblingMouseEvents={false}
-            title="Тянуть: растянуть или повернуть"
+            title={tr("Тянуть: растянуть или повернуть")}
             eventHandlers={{
               drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
               dragend: (e) => {
@@ -313,13 +314,13 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
         />
       )}
       <div ref={bar} className="draw-bar">
-        <button onClick={undo}>↶ Точка</button>
+        <button onClick={undo}>↶ {tr("Точка")}</button>
         {tool === "route" && (
           <button className="ok" disabled={pts.length < 2} onClick={() => finish(pts)}>
-            ✓ Готово
+            ✓ {tr("Готово")}
           </button>
         )}
-        <button onClick={cancel}>✕ Отмена</button>
+        <button onClick={cancel}>✕ {tr("Отмена")}</button>
       </div>
     </>
   );

@@ -1,3 +1,4 @@
+import { lang, setLang, tr } from "./i18n";
 import {
   useCallback,
   useEffect,
@@ -56,24 +57,24 @@ const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const NO_ZONES: Zone[] = [];
 const HINTS: Record<ToolId, string> = {
-  pan: "Клик: выделить отряд, ещё клик: только этот значок, тянуть выделенное: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y",
-  select: "Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить",
-  place: "ЛКМ: поставить, Esc: выйти",
-  arrow: "Клик: начало, клик: конец. ПКМ: отмена",
-  route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
-  mark: "Клик: метка, мигает и гаснет через 8 с",
-  cmd: "Клик: центр или начало, клик: размер и направление. ПКМ: отмена",
-  eraser: "Клик по объекту или линии: удалить",
+  pan: tr("Клик: выделить отряд, ещё клик: только этот значок, тянуть выделенное: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y"),
+  select: tr("Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить"),
+  place: tr("ЛКМ: поставить, Esc: выйти"),
+  arrow: tr("Клик: начало, клик: конец. ПКМ: отмена"),
+  route: tr("Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку"),
+  mark: tr("Клик: метка, мигает и гаснет через 8 с"),
+  cmd: tr("Клик: центр или начало, клик: размер и направление. ПКМ: отмена"),
+  eraser: tr("Клик по объекту или линии: удалить"),
 };
 const TAP_HINTS: Record<ToolId, string> = {
-  pan: "Тап по линии: время. Долгое нажатие: удалить",
-  select: "Тап по значку: выделить. Тап мимо: снять",
-  place: "Тап: поставить",
-  arrow: "Тап: начало, тап: конец",
-  route: "Тапы: точки, потом «Готово»",
-  mark: "Тап: метка, мигает и гаснет через 8 с",
-  cmd: "Тап: центр или начало, тап: размер и направление",
-  eraser: "Тап по объекту или линии: удалить",
+  pan: tr("Тап по линии: время. Долгое нажатие: удалить"),
+  select: tr("Тап по значку: выделить. Тап мимо: снять"),
+  place: tr("Тап: поставить"),
+  arrow: tr("Тап: начало, тап: конец"),
+  route: tr("Тапы: точки, потом «Готово»"),
+  mark: tr("Тап: метка, мигает и гаснет через 8 с"),
+  cmd: tr("Тап: центр или начало, тап: размер и направление"),
+  eraser: tr("Тап по объекту или линии: удалить"),
 };
 const ROTATE_STEP = 15;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
@@ -177,10 +178,10 @@ export default function App() {
     setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
   });
   const undo = useCallback(() => {
-    if (!hist.undo()) flash("Нечего отменять");
+    if (!hist.undo()) flash(tr("Нечего отменять"));
   }, [hist, flash]);
   const redo = useCallback(() => {
-    if (!hist.redo()) flash("Нечего повторять");
+    if (!hist.redo()) flash(tr("Нечего повторять"));
   }, [hist, flash]);
 
   useEffect(() => {
@@ -193,7 +194,7 @@ export default function App() {
     decodeShare(m[1]).then((s) => {
       history.replaceState(null, "", window.location.pathname + window.location.search);
       if (!s || !hasMap(s.m)) {
-        flash("Ссылка повреждена");
+        flash(tr("Ссылка повреждена"));
         return;
       }
       setMapId(s.m);
@@ -206,7 +207,7 @@ export default function App() {
       setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
       setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
       setZones((p) => ({ ...p, [s.m]: s.z ?? [] }));
-      flash("План загружен из ссылки");
+      flash(tr("План загружен из ссылки"));
     });
   }, [flash]);
 
@@ -215,9 +216,9 @@ export default function App() {
     if (!stage.current) return;
     try {
       await savePng(stage.current, `${map.name} ${layerId}`.trim());
-      flash("Картинка сохранена");
+      flash(tr("Картинка сохранена"));
     } catch {
-      flash("Не удалось сохранить картинку");
+      flash(tr("Не удалось сохранить картинку"));
     }
   };
 
@@ -238,9 +239,9 @@ export default function App() {
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
       await navigator.clipboard.writeText(url);
-      flash("Ссылка скопирована");
+      flash(tr("Ссылка скопирована"));
     } catch {
-      window.prompt("Скопируй ссылку:", url);
+      window.prompt(tr("Скопируй ссылку:"), url);
     }
   };
 
@@ -470,7 +471,7 @@ export default function App() {
         if (o.g && !selAll.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
       n = 1;
       while ((left.get(n) ?? 0) >= 2 || n in names) n++;
-      if (n > 9) return flash("Максимум 9 отрядов");
+      if (n > 9) return flash(tr("Максимум 9 отрядов"));
     }
     const regroup = <T extends { id: string; side: Side; g?: number }>(o: T) =>
       ok(o) ? { ...o, g: n } : o;
@@ -692,14 +693,14 @@ export default function App() {
 
   const status =
     tool === "place" && selected
-      ? `Вставка: ${placeName ?? objectInfo(selected).name} (${sideInfo(side).name})`
+      ? tr("Вставка: {name} ({side})", { name: placeName ?? objectInfo(selected).name, side: sideInfo(side).name })
       : TOOLS.find((t) => t.id === tool)?.name;
 
   return (
     <LabelsCtx.Provider value={labels}>
     <div className="app">
       <header className="topbar">
-        <button className="mob" title="Инструменты" onClick={() => flip("l")}>
+        <button className="mob" title={tr("Инструменты")} onClick={() => flip("l")}>
           <MenuIcon />
         </button>
         <span className="logo">
@@ -707,35 +708,42 @@ export default function App() {
         </span>
         <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
         <div className="spacer" />
-        <button title="Отменить (Ctrl+Z)" onClick={undo}>
+        <button title={tr("Отменить (Ctrl+Z)")} onClick={undo}>
           <UndoIcon />
         </button>
-        <button title="Повторить (Ctrl+Y)" onClick={redo}>
+        <button title={tr("Повторить (Ctrl+Y)")} onClick={redo}>
           <RedoIcon />
         </button>
         <button
           disabled={!objects.length && !draws.length && !zoneList.length}
-          title="Очистить карту"
+          title={tr("Очистить карту")}
           onClick={() => setConfirming(true)}
         >
           <span className="ic ic-red">
             <TrashIcon />
           </span>
-          <span className="txt">Очистить карту</span>
+          <span className="txt">{tr("Очистить карту")}</span>
         </button>
-        <button title="Поделиться" onClick={share}>
+        <button title={tr("Поделиться")} onClick={share}>
           <span className="ic">
             <LinkIcon />
           </span>
-          <span className="txt">Поделиться</span>
+          <span className="txt">{tr("Поделиться")}</span>
         </button>
-        <button title="Сохранить картинкой (PNG)" onClick={png}>
+        <button title={tr("Сохранить картинкой (PNG)")} onClick={png}>
           <span className="ic">
             <ImageDownIcon />
           </span>
           <span className="txt">PNG</span>
         </button>
-        <button className="mob" title="Слой и настройки" onClick={() => flip("r")}>
+        <div className="lang">
+          {(["ru", "en"] as const).map((l) => (
+            <button key={l} className={l === lang ? "mv active" : "mv"} onClick={() => setLang(l)}>
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
+        <button className="mob" title={tr("Слой и настройки")} onClick={() => flip("r")}>
           <SlidersIcon />
         </button>
       </header>
@@ -814,19 +822,19 @@ export default function App() {
           <SimBar drawings={draws} />
           {tool === "pan" && selAll.size > 0 && (
             <div className="sel-bar">
-              <button title="Повернуть влево на 15°" onClick={() => turnSel(-15)}>
+              <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
                 ↺
               </button>
-              <button title="Повернуть вправо на 15°" onClick={() => turnSel(15)}>
+              <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
                 ↻
               </button>
-              <button title="Повернуть на 90°" onClick={() => turnSel(90)}>
+              <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
                 90°
               </button>
-              <button className="ic-red" title="Удалить (Delete)" onClick={() => askRemove([...selAll])}>
+              <button className="ic-red" title={tr("Удалить (Delete)")} onClick={() => askRemove([...selAll])}>
                 <TrashIcon />
               </button>
-              <button title="Снять выделение (Esc)" onClick={() => setSel([])}>
+              <button title={tr("Снять выделение (Esc)")} onClick={() => setSel([])}>
                 ✕
               </button>
             </div>
@@ -885,24 +893,24 @@ export default function App() {
         )}
         {squad && (
           <span className="flash">
-            Отряд {squad}
+            {tr("Отряд {n}", { n: squad })}
             {names[squad] ? `: ${names[squad]}` : ""}
           </span>
         )}
         {selAll.size > 0 && (
-          <span className="flash">Выделено: {selAll.size}</span>
+          <span className="flash">{tr("Выделено: {n}", { n: selAll.size })}</span>
         )}
         {selAll.size > 0 && (
           <button className="mini" onClick={toggleGroup}>
             {selGroup && selGroup < 0
-              ? "Разъединить группу (G)"
+              ? tr("Разъединить группу (G)")
               : redSel
-                ? "В группу противника (G)"
+                ? tr("В группу противника (G)")
                 : selGroup && (!squad || selGroup === squad)
-                  ? `Разъединить группу ${selGroup} (G)`
+                  ? tr("Разъединить группу {n} (G)", { n: selGroup })
                   : squad
-                    ? `В отряд ${squad} (G)`
-                    : "В новый отряд (G)"}
+                    ? tr("В отряд {n} (G)", { n: squad })
+                    : tr("В новый отряд (G)")}
           </button>
         )}
         <span className="spacer" />
@@ -910,18 +918,18 @@ export default function App() {
       </footer>
       {confirming && (
         <ConfirmDialog
-          title="Очистить карту?"
-          text={`С карты ${map.name} будут удалены все объекты: ${objects.length}, линии: ${draws.length}. Отменить можно через Ctrl+Z.`}
-          confirm="Очистить"
+          title={tr("Очистить карту?")}
+          text={tr("С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.", { map: map.name, o: objects.length, d: draws.length })}
+          confirm={tr("Очистить")}
           onConfirm={clear}
           onCancel={closeConfirm}
         />
       )}
       {toDelete && (
         <ConfirmDialog
-          title="Удалить выделенное?"
-          text={`Будут удалены элементы: ${toDelete.length}. Отменить можно через Ctrl+Z.`}
-          confirm="Удалить"
+          title={tr("Удалить выделенное?")}
+          text={tr("Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.", { n: toDelete.length })}
+          confirm={tr("Удалить")}
           onConfirm={() => {
             removeMany(toDelete);
             setToDelete(null);
