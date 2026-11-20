@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useState, type ReactNode } from "react";
 import type { Layer } from "../data/types";
 import type { MapInfo } from "../map/maps";
@@ -33,9 +34,9 @@ type Props = {
 type Tab = "map" | "teams" | "objects";
 
 const TABS: { id: Tab; name: string }[] = [
-  { id: "map", name: "Карта" },
-  { id: "teams", name: "Фракции" },
-  { id: "objects", name: "Объекты" },
+  { id: "map", name: tr("Карта") },
+  { id: "teams", name: tr("Фракции") },
+  { id: "objects", name: tr("Объекты") },
 ];
 
 const km = (m: number) => (m / 1000).toFixed(1);
@@ -65,8 +66,8 @@ export default function Sidebar({
   const hint = !layer
     ? null
     : layer.mode === "AAS"
-      ? "Клик по мейну: считать номера от него"
-      : "Кликай выпавшие точки. Клик по мейну: считать от него";
+      ? tr("Клик по мейну: считать номера от него")
+      : tr("Кликай выпавшие точки. Клик по мейну: считать от него");
   return (
     <aside className={open ? "panel sidebar open" : "panel sidebar"}>
       {editor}
@@ -84,23 +85,23 @@ export default function Sidebar({
       {tab === "map" && (
         <>
           <section>
-            <h3>Карта</h3>
+            <h3>{tr("Карта")}</h3>
             <div className="row">
               <span>{map.name}</span>
               <span className="muted">
-                {km(map.width)} x {km(map.height)} км
+                {km(map.width)} x {km(map.height)} {tr("км")}
               </span>
             </div>
           </section>
           <section>
-            <h3>Слои</h3>
+            <h3>{tr("Слои")}</h3>
             <label className="check">
               <input
                 type="checkbox"
                 checked={showGrid}
                 onChange={(e) => onShowGrid(e.target.checked)}
               />
-              Сетка 300 м
+              {tr("Сетка 300 м")}
             </label>
             <label className={layerOpts.length ? "check" : "check disabled"}>
               <input
@@ -109,18 +110,18 @@ export default function Sidebar({
                 checked={showPts && layerOpts.length > 0}
                 onChange={(e) => onShowPts(e.target.checked)}
               />
-              Точки захвата
+              {tr("Точки захвата")}
             </label>
             <Dropdown
               value={layerId}
               options={layerOpts}
               disabled={!layerOpts.length}
-              placeholder="Нет данных слоёв"
+              placeholder={tr("Нет данных слоёв")}
               onChange={onLayer}
             />
             {showPts && hint && <p className="muted" style={{ marginTop: 6 }}>{hint}</p>}
             {showPts && canReset && (
-              <button style={{ marginTop: 6 }} onClick={onResetPts}>Сбросить точки</button>
+              <button style={{ marginTop: 6 }} onClick={onResetPts}>{tr("Сбросить точки")}</button>
             )}
           </section>
         </>
@@ -131,7 +132,7 @@ export default function Sidebar({
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (
-            <p className="muted">Пока ничего нет</p>
+            <p className="muted">{tr("Пока ничего нет")}</p>
           ) : (
             <ul className="placed">
               {objects.map((o) => (
@@ -141,7 +142,7 @@ export default function Sidebar({
                     <Name o={o} />
                   </span>
                   <span className="muted">{gridRef(o.x, o.y)}</span>
-                  <button title="Удалить" onClick={() => onRemove(o.id)}>
+                  <button title={tr("Удалить")} onClick={() => onRemove(o.id)}>
                     ×
                   </button>
                 </li>

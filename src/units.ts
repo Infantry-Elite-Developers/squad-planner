@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import data from "./data/units.json";
 
 export type Vehicle = { n: number; name: string; delay?: number };
@@ -85,11 +86,11 @@ export const deckOf = (t: Team): Deck | null => {
 export const rowsOf = (deck: Deck): Row[] => [
   ...deck.vehicles.map((v) => ({
     key: v.delay ? `${v.name} (${v.delay} мин)` : v.name,
-    label: v.name,
+    label: tr(v.name),
     type: vehIcon(v.name),
     n: v.n,
   })),
-  ...deck.fob.map((b) => ({ key: b.name, label: b.name, type: buildIcon(b.name), n: b.n })),
+  ...deck.fob.map((b) => ({ key: b.name, label: tr(b.name), type: buildIcon(b.name), n: b.n })),
 ];
 
 type Item = { id: string; type: string; side: string; name?: string };

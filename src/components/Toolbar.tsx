@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { TOOLS, type ToolId } from "../tools";
 import ToolIcon from "./ToolIcon";
 
@@ -6,7 +7,7 @@ type Props = { tool: ToolId; onChange: (tool: ToolId) => void };
 export default function Toolbar({ tool, onChange }: Props) {
   return (
     <section>
-      <h3>Инструменты</h3>
+      <h3>{tr("Инструменты")}</h3>
       <div className="tools">
         {TOOLS.map((t) => (
           <button

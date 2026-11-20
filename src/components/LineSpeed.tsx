@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { MOVES, type MoveClass } from "../speeds";
 
 type Props = { mv: MoveClass; onChange: (mv: MoveClass) => void };
@@ -5,7 +6,7 @@ type Props = { mv: MoveClass; onChange: (mv: MoveClass) => void };
 export default function LineSpeed({ mv, onChange }: Props) {
   return (
     <section>
-      <h3>Время в пути для</h3>
+      <h3>{tr("Время в пути для")}</h3>
       <div className="mv-list">
         {MOVES.map((m) => (
           <button

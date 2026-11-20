@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useMemo } from "react";
 import { endAt, type Drawing } from "../drawings";
 import { fmtTime } from "../speeds";
@@ -17,12 +18,12 @@ export default function SimBar({ drawings }: { drawings: Drawing[] }) {
     <div className="sim-bar">
       <button
         className="sim-play"
-        title={playing ? "Пауза" : "Старт"}
+        title={playing ? tr("Пауза") : tr("Старт")}
         onClick={() => (playing ? pause() : play(max))}
       >
         {playing ? "⏸" : "▶"}
       </button>
-      <button title="Сброс" disabled={t === null} onClick={stop}>
+      <button title={tr("Сброс")} disabled={t === null} onClick={stop}>
         ⏹
       </button>
       <input
@@ -46,10 +47,10 @@ export default function SimBar({ drawings }: { drawings: Drawing[] }) {
       ))}
       <button
         className={mount ? "on" : ""}
-        title="Учитывать время посадки и завода техники"
+        title={tr("Учитывать время посадки и завода техники")}
         onClick={() => setMount(!mount)}
       >
-        Посадка
+        {tr("Посадка")}
       </button>
     </div>
   );

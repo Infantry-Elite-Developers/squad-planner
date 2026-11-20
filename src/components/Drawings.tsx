@@ -1,5 +1,13 @@
+import { tr } from "../i18n";
 import { memo, useEffect, useRef, useState } from "react";
-import { Marker, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import {
+  Marker,
+  Polyline,
+  Popup,
+  Tooltip,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import { divIcon, DomEvent, type LeafletMouseEvent } from "leaflet";
 import { suppressNextClick } from "../dom";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
@@ -23,7 +31,8 @@ const headIcon = (a: Point, b: Point, color: string) => {
 const textIcon = (cls: string, text: string) =>
   divIcon({ className: cls, html: `<span>${text}</span>`, iconSize: [0, 0] });
 
-const etaText = (len: number, mv: MoveClass) => `${moveInfo(mv).short} ${fmtTime(eta(len, mv))}`;
+const etaText = (len: number, mv: MoveClass) =>
+  `${moveInfo(mv).short} ${fmtTime(eta(len, mv))}`;
 
 const WAITS = [0, 10, 20, 30, 60];
 
@@ -34,7 +43,10 @@ const VX = divIcon({ className: "vx", iconSize: [12, 12] });
 const mid = (pts: Point[]) => {
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
-  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  return {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
 };
 
 const xform = (pts: Point[], { dx, dy, a }: Tf) => {
@@ -58,7 +70,16 @@ type LineProps = {
   tint?: string;
 };
 
-function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LineProps) {
+function Line({
+  d,
+  tool,
+  on,
+  onRemove,
+  onEdit,
+  onSelect,
+  onMove,
+  tint,
+}: LineProps) {
   const map = useMap();
   const [tf, setTf] = useState<Tf | null>(null);
   const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
@@ -80,11 +101,19 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
     let cur: Tf = { dx: 0, dy: 0, a: 0 };
     let moved = false;
     const move = (ev: MouseEvent) => {
-      if (!moved && Math.hypot(ev.clientX - ev0.clientX, ev.clientY - ev0.clientY) < 4) return;
+      if (
+        !moved &&
+        Math.hypot(ev.clientX - ev0.clientX, ev.clientY - ev0.clientY) < 4
+      )
+        return;
       moved = true;
       const p = fromLatLng(map.mouseEventToLatLng(ev));
       cur = rot
-        ? { dx: 0, dy: 0, a: ((Math.atan2(p.y - c.y, p.x - c.x) - a0) * 180) / Math.PI }
+        ? {
+            dx: 0,
+            dy: 0,
+            a: ((Math.atan2(p.y - c.y, p.x - c.x) - a0) * 180) / Math.PI,
+          }
         : { dx: p.x - s.x, dy: p.y - s.y, a: 0 };
       setTf(cur);
     };
@@ -103,7 +132,8 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
   };
   const mv = d.mv ?? "logi";
   const wait = d.wait ?? 0;
-  const setWait = (w: number) => onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
+  const setWait = (w: number) =>
+    onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
   return (
     <>
       <Polyline
@@ -160,19 +190,26 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
         {tool === "pan" && (
           <Popup>
             <div className="line-pop">
-              <button className="flip" onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}>
-                ⇄ Развернуть направление
+              <button
+                className="flip"
+                onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}
+              >
+                ⇄ {tr("Развернуть направление")}
               </button>
-              <b>Задержка старта</b>
+              <b>{tr("Задержка старта")}</b>
               <div className="waits">
                 {WAITS.map((w) => (
-                  <button key={w} className={w === wait ? "on" : ""} onClick={() => setWait(w)}>
-                    {w ? `${w} с` : "нет"}
+                  <button
+                    key={w}
+                    className={w === wait ? "on" : ""}
+                    onClick={() => setWait(w)}
+                  >
+                    {w ? `${w} ${tr("с")}` : tr("нет")}
                   </button>
                 ))}
               </div>
               <label>
-                Своя, с
+                {tr("Своя, с")}
                 <input
                   type="number"
                   min={0}
@@ -194,7 +231,11 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
           />
           <Marker
             position={pos[n - 1]}
-            icon={textIcon("draw-eta", etaText(len, mv) + (wait ? ` · старт +${fmtTime(wait)}` : ""))}
+            icon={textIcon(
+              "draw-eta",
+              etaText(len, mv) +
+                (wait ? ` · ${tr("старт")} +${fmtTime(wait)}` : ""),
+            )}
             interactive={false}
           />
         </>
@@ -210,7 +251,7 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
             draggable
             zIndexOffset={600}
             bubblingMouseEvents={false}
-            title="Тянуть: растянуть или повернуть"
+            title={tr("Тянуть: растянуть или повернуть")}
             eventHandlers={{
               drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
               dragend: (e) => {
@@ -225,7 +266,12 @@ function Line({ d, tool, on, onRemove, onEdit, onSelect, onMove, tint }: LinePro
   );
 }
 
-type DrawerProps = { tool: ToolId; side: Side; mv: MoveClass; onDraw: (d: Drawing) => void };
+type DrawerProps = {
+  tool: ToolId;
+  side: Side;
+  mv: MoveClass;
+  onDraw: (d: Drawing) => void;
+};
 
 function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
   const map = useMap();
@@ -243,10 +289,17 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
 
   const finish = (list: Point[]) => {
     const clean = list.filter(
-      (p, i) => i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
+      (p, i) =>
+        i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
     );
     if (clean.length >= 2 && pathLen(clean) >= 10)
-      onDraw({ id: crypto.randomUUID(), kind: tool as DrawKind, side, mv, pts: clean });
+      onDraw({
+        id: crypto.randomUUID(),
+        kind: tool as DrawKind,
+        side,
+        mv,
+        pts: clean,
+      });
     setPts([]);
     setCur(null);
   };
@@ -303,7 +356,12 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
       <Polyline
         positions={ll(all)}
         interactive={false}
-        pathOptions={{ color: sideInfo(side).color, weight: 3, opacity: 0.7, dashArray: "4 6" }}
+        pathOptions={{
+          color: sideInfo(side).color,
+          weight: 3,
+          opacity: 0.7,
+          dashArray: "4 6",
+        }}
       />
       {tip && (
         <Marker
@@ -313,13 +371,17 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
         />
       )}
       <div ref={bar} className="draw-bar">
-        <button onClick={undo}>↶ Точка</button>
+        <button onClick={undo}>↶ {tr("Точка")}</button>
         {tool === "route" && (
-          <button className="ok" disabled={pts.length < 2} onClick={() => finish(pts)}>
-            ✓ Готово
+          <button
+            className="ok"
+            disabled={pts.length < 2}
+            onClick={() => finish(pts)}
+          >
+            ✓ {tr("Готово")}
           </button>
         )}
-        <button onClick={cancel}>✕ Отмена</button>
+        <button onClick={cancel}>✕ {tr("Отмена")}</button>
       </div>
     </>
   );
@@ -339,7 +401,19 @@ type Props = {
   onMove: (id: string, dx: number, dy: number) => void;
 };
 
-function Drawings({ drawings, tool, side, mv, selected, colors, onDraw, onRemove, onEdit, onSelect, onMove }: Props) {
+function Drawings({
+  drawings,
+  tool,
+  side,
+  mv,
+  selected,
+  colors,
+  onDraw,
+  onRemove,
+  onEdit,
+  onSelect,
+  onMove,
+}: Props) {
   return (
     <>
       {drawings.map((d) => (

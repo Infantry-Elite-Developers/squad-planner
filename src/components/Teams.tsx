@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useState } from "react";
 import { iconUrl, sideInfo, type Side } from "../objects";
 import { useLabels } from "../labels";
@@ -33,7 +34,7 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
   return (
     <li
       className={used >= n ? "pick full" : "pick"}
-      title="Поставить на карту"
+      title={tr("Поставить на карту")}
       onClick={() => onPlace(type, side, name)}
     >
       <img src={iconUrl(type, side)} alt="" />
@@ -73,7 +74,7 @@ export default function Teams({ teams, onChange, onPlace }: Props) {
       <Dropdown
         value={team.faction}
         options={FACTION_OPTS}
-        placeholder="Фракция"
+        placeholder={tr("Фракция")}
         onChange={(f) =>
           set({
             ...team,
@@ -91,60 +92,61 @@ export default function Teams({ teams, onChange, onPlace }: Props) {
               disabled={!findUnit(team.faction, t)}
               onClick={() => set({ ...team, type: t })}
             >
-              {t}
+              {tr(t)}
             </button>
           ))}
         </div>
       ) : (
         <p className="muted" style={{ marginTop: 6 }}>
-          Выбери фракцию, чтобы увидеть состав колоды
+          {tr("Выбери фракцию, чтобы увидеть состав колоды")}
         </p>
       )}
       {unit && deck && (
         <div className="unit">
-          <b>{unit.name}</b>
+          <b>{tr(unit.name)}</b>
           <div className="roles">
             <button
               className={def ? "mv" : "mv active"}
               onClick={() => set({ ...team, def: false })}
             >
-              Атака
+              {tr("Атака")}
             </button>
             <button
               className={def ? "mv active" : "mv"}
               disabled={!unit.def}
-              title={unit.def ? "Оборона в Invasion" : "В обороне не бывает"}
+              title={unit.def ? tr("Оборона в Invasion") : tr("В обороне не бывает")}
               onClick={() => set({ ...team, def: true })}
             >
-              Оборона
+              {tr("Оборона")}
             </button>
           </div>
-          <p className="muted">Клик по строке: поставить на карту</p>
-          <h4>Техника</h4>
+          <p className="muted">{tr("Клик по строке: поставить на карту")}</p>
+          <h4>{tr("Техника")}</h4>
           <ul>
             {deck.vehicles.map((v, i) => (
               <Row
                 key={i}
                 n={v.n}
                 name={v.delay ? `${v.name} (${v.delay} мин)` : v.name}
-                label={v.name}
+                label={tr(v.name)}
                 type={vehIcon(v.name)}
                 side={tab}
                 used={used(v.delay ? `${v.name} (${v.delay} мин)` : v.name)}
-                extra={v.delay ? `${v.delay} мин` : undefined}
+                extra={v.delay ? `${v.delay} ${tr("мин")}` : undefined}
                 onPlace={onPlace}
               />
             ))}
           </ul>
           {deck.fob.length > 0 && (
             <>
-              <h4>Постройки FOB</h4>
+              <h4>{tr("Постройки FOB")}</h4>
               <ul>
                 {deck.fob.map((v, i) => (
                   <Row
                     key={i}
                     n={v.n}
                     name={v.name}
+                    label={tr(v.name)}
                     type={buildIcon(v.name)}
                     side={tab}
                     used={used(v.name)}
@@ -155,7 +157,7 @@ export default function Teams({ teams, onChange, onPlace }: Props) {
             </>
           )}
           {deck.perks.length > 0 && (
-            <p className="muted">{deck.perks.join(", ")}</p>
+            <p className="muted">{deck.perks.map((p) => tr(p)).join(", ")}</p>
           )}
         </div>
       )}

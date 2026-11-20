@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import type { Drawing } from "../drawings";
 import { SQUAD_COLORS, type Placed } from "../objects";
 
@@ -35,24 +36,24 @@ export default function Squads({
 
   return (
     <section>
-      <h3>Отряды</h3>
+      <h3>{tr("Отряды")}</h3>
       <div className="squads">
         {nums.map((n) => (
           <button
             key={n}
             className={n === active ? "sqd active" : "sqd"}
-            title={n === active ? "Снять выбор отряда" : "Ставить за этот отряд"}
+            title={n === active ? tr("Снять выбор отряда") : tr("Ставить за этот отряд")}
             onClick={() => onActive(n === active ? null : n)}
           >
             <span className="sqd-n" style={{ background: colors[n] }}>
               {n}
             </span>
-            <span className="grow">{names[n] || `Отряд ${n}`}</span>
+            <span className="grow">{names[n] || tr("Отряд {n}", { n })}</span>
             <span className="muted">{count(n)}</span>
           </button>
         ))}
         <button className="sqd add" disabled={nums.length >= 9} onClick={onAdd}>
-          + Отряд
+          {tr("+ Отряд")}
         </button>
       </div>
       {active ? (
@@ -61,13 +62,13 @@ export default function Squads({
           <input
             value={names[active] ?? ""}
             maxLength={24}
-            placeholder={`Отряд ${active}`}
+            placeholder={tr("Отряд {n}", { n: active })}
             onChange={(e) => onRename(active, e.target.value)}
           />
-          <button title="Выделить отряд на карте" onClick={() => onSelect(active)}>
+          <button title={tr("Выделить отряд на карте")} onClick={() => onSelect(active)}>
             ◎
           </button>
-          <button title="Удалить отряд (значки останутся)" onClick={() => onRemove(active)}>
+          <button title={tr("Удалить отряд (значки останутся)")} onClick={() => onRemove(active)}>
             ×
           </button>
         </div>
@@ -77,13 +78,13 @@ export default function Squads({
               key={c}
               className={c === colors[active] ? "sqd-col on" : "sqd-col"}
               style={{ background: c }}
-              title="Цвет отряда"
+              title={tr("Цвет отряда")}
               onClick={() => onColor(active, c)}
             />
           ))}
           <input
             type="color"
-            title="Свой цвет"
+            title={tr("Свой цвет")}
             value={colors[active]}
             onChange={(e) => onColor(active, e.target.value)}
           />
@@ -92,8 +93,8 @@ export default function Squads({
       ) : null}
       <p className="muted" style={{ marginTop: 6 }}>
         {active
-          ? `Значки и линии ставятся за отряд ${active}`
-          : "Выбери отряд, чтобы ставить за него технику и линии"}
+          ? tr("Значки и линии ставятся за отряд {n}", { n: active })
+          : tr("Выбери отряд, чтобы ставить за него технику и линии")}
       </p>
     </section>
   );

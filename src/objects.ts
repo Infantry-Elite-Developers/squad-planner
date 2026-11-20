@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 export type Side = "blue" | "green" | "red" | "orange";
 export type Group = "deployables" | "infantry" | "vehicles";
 export type ObjectInfo = { id: string; name: string; group: Group };
@@ -13,20 +14,20 @@ export type Placed = {
 };
 
 export const SIDES: { id: Side; name: string; color: string }[] = [
-  { id: "blue", name: "Свои", color: "#1e9ce6" },
-  { id: "green", name: "Отряд", color: "#3db04a" },
-  { id: "red", name: "Противник", color: "#e3343b" },
-  { id: "orange", name: "Другие", color: "#f5a20a" },
+  { id: "blue", name: tr("Свои"), color: "#1e9ce6" },
+  { id: "green", name: tr("Отряд"), color: "#3db04a" },
+  { id: "red", name: tr("Противник"), color: "#e3343b" },
+  { id: "orange", name: tr("Другие"), color: "#f5a20a" },
 ];
 
 export const GROUPS: { id: Group; name: string }[] = [
-  { id: "deployables", name: "Постройки" },
-  { id: "infantry", name: "Пехота" },
-  { id: "vehicles", name: "Техника" },
+  { id: "deployables", name: tr("Постройки") },
+  { id: "infantry", name: tr("Пехота") },
+  { id: "vehicles", name: tr("Техника") },
 ];
 
 const list = (group: Group, items: Record<string, string>) =>
-  Object.entries(items).map(([id, name]) => ({ id, name, group }));
+  Object.entries(items).map(([id, name]) => ({ id, name: tr(name), group }));
 
 export const OBJECTS: ObjectInfo[] = [
   ...list("deployables", {

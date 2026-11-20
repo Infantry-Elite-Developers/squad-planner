@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useState } from "react";
 import { GROUPS, OBJECTS, SIDES, iconUrl, type Side } from "../objects";
 
@@ -20,7 +21,7 @@ export default function Palette({ side, selected, onSide, onSelect }: Props) {
 
   return (
     <section>
-      <h3>Объекты</h3>
+      <h3>{tr("Объекты")}</h3>
       <div className="sides">
         {PICK.map((s) => (
           <button
@@ -35,7 +36,7 @@ export default function Palette({ side, selected, onSide, onSelect }: Props) {
       </div>
       <input
         className="search"
-        placeholder="Поиск"
+        placeholder={tr("Поиск")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />

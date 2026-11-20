@@ -1,3 +1,4 @@
+import { lang, setLang, tr } from "./i18n";
 import {
   useCallback,
   useEffect,
@@ -56,24 +57,30 @@ const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const NO_ZONES: Zone[] = [];
 const HINTS: Record<ToolId, string> = {
-  pan: "Клик: выделить отряд, ещё клик: только этот значок, тянуть выделенное: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y",
-  select: "Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить",
-  place: "ЛКМ: поставить, Esc: выйти",
-  arrow: "Клик: начало, клик: конец. ПКМ: отмена",
-  route: "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
-  mark: "Клик: метка, мигает и гаснет через 8 с",
-  cmd: "Клик: центр или начало, клик: размер и направление. ПКМ: отмена",
-  eraser: "Клик по объекту или линии: удалить",
+  pan: tr(
+    "Клик: выделить отряд, ещё клик: только этот значок, тянуть выделенное: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y",
+  ),
+  select: tr(
+    "Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить",
+  ),
+  place: tr("ЛКМ: поставить, Esc: выйти"),
+  arrow: tr("Клик: начало, клик: конец. ПКМ: отмена"),
+  route: tr(
+    "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
+  ),
+  mark: tr("Клик: метка, мигает и гаснет через 8 с"),
+  cmd: tr("Клик: центр или начало, клик: размер и направление. ПКМ: отмена"),
+  eraser: tr("Клик по объекту или линии: удалить"),
 };
 const TAP_HINTS: Record<ToolId, string> = {
-  pan: "Тап по линии: время. Долгое нажатие: удалить",
-  select: "Тап по значку: выделить. Тап мимо: снять",
-  place: "Тап: поставить",
-  arrow: "Тап: начало, тап: конец",
-  route: "Тапы: точки, потом «Готово»",
-  mark: "Тап: метка, мигает и гаснет через 8 с",
-  cmd: "Тап: центр или начало, тап: размер и направление",
-  eraser: "Тап по объекту или линии: удалить",
+  pan: tr("Тап по линии: время. Долгое нажатие: удалить"),
+  select: tr("Тап по значку: выделить. Тап мимо: снять"),
+  place: tr("Тап: поставить"),
+  arrow: tr("Тап: начало, тап: конец"),
+  route: tr("Тапы: точки, потом «Готово»"),
+  mark: tr("Тап: метка, мигает и гаснет через 8 с"),
+  cmd: tr("Тап: центр или начало, тап: размер и направление"),
+  eraser: tr("Тап по объекту или линии: удалить"),
 };
 const ROTATE_STEP = 15;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
@@ -96,14 +103,12 @@ export default function App() {
   const [plans, setPlans] = useState<Record<string, Placed[]>>(
     init?.plans ?? {},
   );
-  const [lines, setLines] = useState<Record<string, Drawing[]>>(
-    () => {
-      const out: Record<string, Drawing[]> = {};
-      for (const [k, v] of Object.entries(init?.lines ?? {}))
-        out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= 10);
-      return out;
-    },
-  );
+  const [lines, setLines] = useState<Record<string, Drawing[]>>(() => {
+    const out: Record<string, Drawing[]> = {};
+    for (const [k, v] of Object.entries(init?.lines ?? {}))
+      out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= 10);
+    return out;
+  });
   const [showGrid, setShowGrid] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
@@ -132,7 +137,9 @@ export default function App() {
   const draws = lines[mapId] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
   const cmdKeys = cmdChoices(teams);
-  const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
+  const cmdPick = cmdKeys.includes(cmdAbility)
+    ? cmdAbility
+    : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
   const selIds = useMemo(
@@ -177,23 +184,38 @@ export default function App() {
     setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
   });
   const undo = useCallback(() => {
-    if (!hist.undo()) flash("Нечего отменять");
+    if (!hist.undo()) flash(tr("Нечего отменять"));
   }, [hist, flash]);
   const redo = useCallback(() => {
-    if (!hist.redo()) flash("Нечего повторять");
+    if (!hist.redo()) flash(tr("Нечего повторять"));
   }, [hist, flash]);
 
   useEffect(() => {
-    saveLocal({ mapId, layerId, us, picked, plans, lines, teams, gnames, gcols, zones });
+    saveLocal({
+      mapId,
+      layerId,
+      us,
+      picked,
+      plans,
+      lines,
+      teams,
+      gnames,
+      gcols,
+      zones,
+    });
   }, [mapId, layerId, us, picked, plans, lines, teams, gnames, gcols, zones]);
 
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
     if (!m) return;
     decodeShare(m[1]).then((s) => {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
+      history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
       if (!s || !hasMap(s.m)) {
-        flash("Ссылка повреждена");
+        flash(tr("Ссылка повреждена"));
         return;
       }
       setMapId(s.m);
@@ -206,7 +228,7 @@ export default function App() {
       setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
       setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
       setZones((p) => ({ ...p, [s.m]: s.z ?? [] }));
-      flash("План загружен из ссылки");
+      flash(tr("План загружен из ссылки"));
     });
   }, [flash]);
 
@@ -215,9 +237,9 @@ export default function App() {
     if (!stage.current) return;
     try {
       await savePng(stage.current, `${map.name} ${layerId}`.trim());
-      flash("Картинка сохранена");
+      flash(tr("Картинка сохранена"));
     } catch {
-      flash("Не удалось сохранить картинку");
+      flash(tr("Не удалось сохранить картинку"));
     }
   };
 
@@ -238,9 +260,9 @@ export default function App() {
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
       await navigator.clipboard.writeText(url);
-      flash("Ссылка скопирована");
+      flash(tr("Ссылка скопирована"));
     } catch {
-      window.prompt("Скопируй ссылку:", url);
+      window.prompt(tr("Скопируй ссылку:"), url);
     }
   };
 
@@ -315,7 +337,9 @@ export default function App() {
       const k = keep();
       if (also) k.add(also);
       const now = new Set([...objs, ...lns].map((o) => o.g));
-      const was = new Set([...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0));
+      const was = new Set(
+        [...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0),
+      );
       forget([...was].filter((g) => g > 0 && !now.has(g) && g !== squad));
       setPlans((p) => ({ ...p, [mapId]: tidyGroups(objs, lns, k) }));
       setLines((p) => ({ ...p, [mapId]: tidyGroups(lns, objs, k) }));
@@ -336,7 +360,10 @@ export default function App() {
     (p: Point) => {
       const id = crypto.randomUUID();
       setPings((l) => [...l, { id, color: sideInfo(side).color, ...p }]);
-      setTimeout(() => setPings((l) => l.filter((x) => x.id !== id)), PING_LIFE);
+      setTimeout(
+        () => setPings((l) => l.filter((x) => x.id !== id)),
+        PING_LIFE,
+      );
     },
     [side],
   );
@@ -366,12 +393,17 @@ export default function App() {
       const cx = (x: number) => Math.min(Math.max(x, 0), map.width - 1);
       const cy = (y: number) => Math.min(Math.max(y, 0), map.height - 1);
       edit((list) =>
-        list.map((o) => (ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o)),
+        list.map((o) =>
+          ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o,
+        ),
       );
       editLines((list) =>
         list.map((d) =>
           ids.has(d.id)
-            ? { ...d, pts: d.pts.map((p) => ({ x: cx(p.x + dx), y: cy(p.y + dy) })) }
+            ? {
+                ...d,
+                pts: d.pts.map((p) => ({ x: cx(p.x + dx), y: cy(p.y + dy) })),
+              }
             : d,
         ),
       );
@@ -380,10 +412,14 @@ export default function App() {
   );
   const moveGroup = useCallback(
     (ids: string[], dx: number, dy: number) => {
-      const gs = new Set(objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g));
+      const gs = new Set(
+        objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g),
+      );
       const all = ids.every((id) => selRef.current.has(id));
       const lns = drawsRef.current
-        .filter((d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)))
+        .filter(
+          (d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)),
+        )
         .map((d) => d.id);
       shift(new Set([...ids, ...lns]), dx, dy);
     },
@@ -404,31 +440,30 @@ export default function App() {
     },
     [shift],
   );
-  const select = useCallback(
-    (ids: string[], add: boolean) => {
-      const cur = selRef.current;
-      if (!add && ids.length === 1 && cur.has(ids[0]) && cur.size > 1) {
-        setSel([ids[0]]);
-        return;
-      }
-      const items = [...objsRef.current, ...drawsRef.current];
-      const gs = new Set(items.filter((o) => ids.includes(o.id)).map((o) => o.g));
-      const full = items
-        .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
-        .map((o) => o.id);
-      setSel((prev) => {
-        if (!add) return full;
-        if (ids.length === 1 && full.every((id) => prev.includes(id)))
-          return prev.filter((id) => !full.includes(id));
-        return [...new Set([...prev, ...full])];
-      });
-    },
-    [],
-  );
+  const select = useCallback((ids: string[], add: boolean) => {
+    const cur = selRef.current;
+    if (!add && ids.length === 1 && cur.has(ids[0]) && cur.size > 1) {
+      setSel([ids[0]]);
+      return;
+    }
+    const items = [...objsRef.current, ...drawsRef.current];
+    const gs = new Set(items.filter((o) => ids.includes(o.id)).map((o) => o.g));
+    const full = items
+      .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
+      .map((o) => o.id);
+    setSel((prev) => {
+      if (!add) return full;
+      if (ids.length === 1 && full.every((id) => prev.includes(id)))
+        return prev.filter((id) => !full.includes(id));
+      return [...new Set([...prev, ...full])];
+    });
+  }, []);
   const selGroup = useMemo(() => {
     const g = [...objects, ...draws].find((o) => selAll.has(o.id))?.g;
     if (!g) return null;
-    const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
+    const n =
+      objects.filter((o) => o.g === g).length +
+      draws.filter((d) => d.g === g).length;
     return n === selAll.size ? g : null;
   }, [objects, draws, selAll]);
   const editNames = useCallback(
@@ -461,7 +496,8 @@ export default function App() {
       setBoth(objects.map(into), draws.map(into));
       return;
     }
-    const ok = (o: { id: string; side: Side }) => selAll.has(o.id) && o.side !== "red";
+    const ok = (o: { id: string; side: Side }) =>
+      selAll.has(o.id) && o.side !== "red";
     if (![...objects, ...draws].some(ok)) return;
     let n = squad ?? 0;
     if (!n) {
@@ -470,7 +506,7 @@ export default function App() {
         if (o.g && !selAll.has(o.id)) left.set(o.g, (left.get(o.g) ?? 0) + 1);
       n = 1;
       while ((left.get(n) ?? 0) >= 2 || n in names) n++;
-      if (n > 9) return flash("Максимум 9 отрядов");
+      if (n > 9) return flash(tr("Максимум 9 отрядов"));
     }
     const regroup = <T extends { id: string; side: Side; g?: number }>(o: T) =>
       ok(o) ? { ...o, g: n } : o;
@@ -478,7 +514,19 @@ export default function App() {
     editNames((m) => {
       if (!(n in m)) m[n] = "";
     });
-  }, [selGroup, selAll, redSel, objects, draws, names, squad, flash, setBoth, editNames, forget]);
+  }, [
+    selGroup,
+    selAll,
+    redSel,
+    objects,
+    draws,
+    names,
+    squad,
+    flash,
+    setBoth,
+    editNames,
+    forget,
+  ]);
   const squadNums = [
     ...new Set([
       ...Object.keys(names).map(Number),
@@ -491,7 +539,8 @@ export default function App() {
   const numsKey = squadNums.join(",");
   const colors = useMemo(() => {
     const out: Record<number, string> = {};
-    for (const n of numsKey.split(",").filter(Boolean).map(Number)) out[n] = squadColor(n, custom);
+    for (const n of numsKey.split(",").filter(Boolean).map(Number))
+      out[n] = squadColor(n, custom);
     return out;
   }, [numsKey, custom]);
   const setColor = (n: number, c: string) => {
@@ -506,7 +555,8 @@ export default function App() {
     setSquad(n);
   };
   const removeSquad = (n: number) => {
-    const out = <T extends { g?: number }>(o: T) => (o.g === n ? { ...o, g: undefined } : o);
+    const out = <T extends { g?: number }>(o: T) =>
+      o.g === n ? { ...o, g: undefined } : o;
     forget([n]);
     setBoth(objects.map(out), draws.map(out));
     setSquad(null);
@@ -516,7 +566,8 @@ export default function App() {
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
-    const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
+    const re = <T extends { g?: number }>(o: T) =>
+      o.g === from ? { ...o, g: to } : o;
     editNames((m) => {
       if (m[from]) m[to] = m[from];
       else delete m[to];
@@ -550,11 +601,15 @@ export default function App() {
   const turnSel = (deg: number) => {
     edit((list) =>
       list.map((o) =>
-        selIds.has(o.id) ? { ...o, angle: (((o.angle + deg) % 360) + 360) % 360 } : o,
+        selIds.has(o.id)
+          ? { ...o, angle: (((o.angle + deg) % 360) + 360) % 360 }
+          : o,
       ),
     );
     editLines((list) =>
-      list.map((d) => (selLn.has(d.id) ? { ...d, pts: turnPts(d.pts, deg) } : d)),
+      list.map((d) =>
+        selLn.has(d.id) ? { ...d, pts: turnPts(d.pts, deg) } : d,
+      ),
     );
   };
   const drop = useCallback(
@@ -588,17 +643,25 @@ export default function App() {
   );
   const removeZone = useCallback(
     (id: string) =>
-      setZones((p) => ({ ...p, [mapId]: (p[mapId] ?? []).filter((z) => z.id !== id) })),
+      setZones((p) => ({
+        ...p,
+        [mapId]: (p[mapId] ?? []).filter((z) => z.id !== id),
+      })),
     [mapId],
   );
   const addLine = useCallback(
     (d: Drawing) =>
-      editLines((list) => [...list, squad && d.side !== "red" ? { ...d, g: squad } : d]),
+      editLines((list) => [
+        ...list,
+        squad && d.side !== "red" ? { ...d, g: squad } : d,
+      ]),
     [editLines, squad],
   );
   const editLine = useCallback(
     (id: string, patch: Partial<Drawing>) =>
-      editLines((list) => list.map((d) => (d.id === id ? { ...d, ...patch } : d))),
+      editLines((list) =>
+        list.map((d) => (d.id === id ? { ...d, ...patch } : d)),
+      ),
     [editLines],
   );
   const hover = useCallback((id: string | null) => {
@@ -692,244 +755,298 @@ export default function App() {
 
   const status =
     tool === "place" && selected
-      ? `Вставка: ${placeName ?? objectInfo(selected).name} (${sideInfo(side).name})`
+      ? tr("Вставка: {name} ({side})", {
+          name: placeName ?? objectInfo(selected).name,
+          side: sideInfo(side).name,
+        })
       : TOOLS.find((t) => t.id === tool)?.name;
 
   return (
     <LabelsCtx.Provider value={labels}>
-    <div className="app">
-      <header className="topbar">
-        <button className="mob" title="Инструменты" onClick={() => flip("l")}>
-          <MenuIcon />
-        </button>
-        <span className="logo">
-          Squad Planner <b>[PE]</b>
-        </span>
-        <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
-        <div className="spacer" />
-        <button title="Отменить (Ctrl+Z)" onClick={undo}>
-          <UndoIcon />
-        </button>
-        <button title="Повторить (Ctrl+Y)" onClick={redo}>
-          <RedoIcon />
-        </button>
-        <button
-          disabled={!objects.length && !draws.length && !zoneList.length}
-          title="Очистить карту"
-          onClick={() => setConfirming(true)}
-        >
-          <span className="ic ic-red">
-            <TrashIcon />
-          </span>
-          <span className="txt">Очистить карту</span>
-        </button>
-        <button title="Поделиться" onClick={share}>
-          <span className="ic">
-            <LinkIcon />
-          </span>
-          <span className="txt">Поделиться</span>
-        </button>
-        <button title="Сохранить картинкой (PNG)" onClick={png}>
-          <span className="ic">
-            <ImageDownIcon />
-          </span>
-          <span className="txt">PNG</span>
-        </button>
-        <button className="mob" title="Слой и настройки" onClick={() => flip("r")}>
-          <SlidersIcon />
-        </button>
-      </header>
-      <div className="main">
-        {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
-        <aside className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}>
-          <Toolbar tool={tool} onChange={chTool} />
-          <Squads
-            nums={squadNums}
-            names={names}
-            objects={objects}
-            lines={draws}
-            active={squad}
-            onActive={setSquad}
-            onAdd={addSquad}
-            onRename={(n, v) => {
-              hist.soft();
-              editNames((m) => (m[n] = v));
-            }}
-            colors={colors}
-            onColor={setColor}
-            onRemove={removeSquad}
-            onSelect={selectSquad}
-          />
-          {(tool === "arrow" || tool === "route") && (
-            <LineSpeed mv={mv} onChange={setMv} />
-          )}
-          {tool === "cmd" && <CmdPicker pick={cmdPick} teams={teams} onChange={setCmdAbility} />}
-          <Palette
-            side={side}
-            selected={tool === "place" ? selected : null}
-            onSide={setSide}
-            onSelect={pick}
-          />
-        </aside>
-        <div
-          ref={stage}
-          className={tool === "pan" ? "stage" : "stage drawing"}
-          data-tool={tool}
-          onWheelCapture={onWheel}
-        >
-          <GameMap
-            key={map.id}
-            imageUrl={map.image}
-            width={map.width}
-            height={map.height}
-            showGrid={showGrid}
-            objects={objects}
-            selected={selAll}
-            groupNames={names}
-            groupColors={colors}
-            drawings={draws}
-            pings={pings}
-            side={side}
-            mv={mv}
-            tool={tool}
-            onCursor={setCursor}
-            onClick={place}
-            onMove={move}
-            onMoveGroup={moveGroup}
-            onRotate={setAngle}
-            onRemove={removeObj}
-            onSelect={select}
-            onHover={hover}
-            onDraw={addLine}
-            zones={zoneList}
-            cmdAbility={ability}
-            onAddZone={addZone}
-            onRemoveZone={removeZone}
-            onRemoveDrawing={remove}
-            onEditDrawing={editLine}
-            onMoveDrawing={moveLine}
+      <div className="app">
+        <header className="topbar">
+          <button
+            className="mob"
+            title={tr("Инструменты")}
+            onClick={() => flip("l")}
           >
-            {ptsLayer}
-          </GameMap>
-          <SimBar drawings={draws} />
-          {tool === "pan" && selAll.size > 0 && (
-            <div className="sel-bar">
-              <button title="Повернуть влево на 15°" onClick={() => turnSel(-15)}>
-                ↺
-              </button>
-              <button title="Повернуть вправо на 15°" onClick={() => turnSel(15)}>
-                ↻
-              </button>
-              <button title="Повернуть на 90°" onClick={() => turnSel(90)}>
-                90°
-              </button>
-              <button className="ic-red" title="Удалить (Delete)" onClick={() => askRemove([...selAll])}>
-                <TrashIcon />
-              </button>
-              <button title="Снять выделение (Esc)" onClick={() => setSel([])}>
-                ✕
-              </button>
-            </div>
-          )}
-        </div>
-        <Sidebar
-          map={map}
-          objects={objects}
-          showGrid={showGrid}
-          onShowGrid={setShowGrid}
-          layerOpts={layerOpts}
-          layerId={layerId}
-          onLayer={chLayer}
-          layer={layer}
-          us={us}
-          showPts={showPts}
-          onShowPts={setShowPts}
-          canReset={picked.length > 0}
-          onResetPts={resetPts}
-          teams={teams}
-          onTeams={setTeams}
-          onPlace={placeUnit}
-          onRemove={remove}
-          open={drawer === "r"}
-          editor={
-            selGroup && selGroup > 0 ? (
-              <GroupEditor
-                num={selGroup}
-                name={names[selGroup] ?? ""}
-                members={objects.filter((o) => o.g === selGroup)}
-                lines={draws.filter((d) => d.g === selGroup)}
-                used={squadNums.filter(
-                  (g) => g && g !== selGroup,
-                )}
-                onName={(v) => {
-                  hist.soft();
-                  editNames((m) => (m[selGroup] = v));
-                }}
-                onNum={renumber}
-                onDrop={dropMember}
-                onUngroup={toggleGroup}
-                onDelete={() => askRemove([...selAll])}
-              />
-            ) : null
-          }
-        />
-      </div>
-      <footer className="statusbar">
-        <span className="coord">
-          <Coord />
-        </span>
-        {msg ? (
-          <span className="flash">{msg}</span>
-        ) : (
-          <span className="muted">{status}</span>
-        )}
-        {squad && (
-          <span className="flash">
-            Отряд {squad}
-            {names[squad] ? `: ${names[squad]}` : ""}
-          </span>
-        )}
-        {selAll.size > 0 && (
-          <span className="flash">Выделено: {selAll.size}</span>
-        )}
-        {selAll.size > 0 && (
-          <button className="mini" onClick={toggleGroup}>
-            {selGroup && selGroup < 0
-              ? "Разъединить группу (G)"
-              : redSel
-                ? "В группу противника (G)"
-                : selGroup && (!squad || selGroup === squad)
-                  ? `Разъединить группу ${selGroup} (G)`
-                  : squad
-                    ? `В отряд ${squad} (G)`
-                    : "В новый отряд (G)"}
+            <MenuIcon />
           </button>
+          <span className="logo">
+            Squad Planner <b>[PE]</b>
+          </span>
+          <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
+          <div className="spacer" />
+          <button title={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+            <UndoIcon />
+          </button>
+          <button title={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+            <RedoIcon />
+          </button>
+          <button
+            disabled={!objects.length && !draws.length && !zoneList.length}
+            title={tr("Очистить карту")}
+            onClick={() => setConfirming(true)}
+          >
+            <span className="ic ic-red">
+              <TrashIcon />
+            </span>
+            <span className="txt">{tr("Очистить карту")}</span>
+          </button>
+          <button title={tr("Поделиться")} onClick={share}>
+            <span className="ic">
+              <LinkIcon />
+            </span>
+            <span className="txt">{tr("Поделиться")}</span>
+          </button>
+          <button title={tr("Сохранить картинкой (PNG)")} onClick={png}>
+            <span className="ic">
+              <ImageDownIcon />
+            </span>
+            <span className="txt">PNG</span>
+          </button>
+          <div className="lang">
+            {(["ru", "en"] as const).map((l) => (
+              <button
+                key={l}
+                className={l === lang ? "mv active" : "mv"}
+                onClick={() => setLang(l)}
+              >
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <button
+            className="mob"
+            title={tr("Слой и настройки")}
+            onClick={() => flip("r")}
+          >
+            <SlidersIcon />
+          </button>
+        </header>
+        <div className="main">
+          {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
+          <aside
+            className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}
+          >
+            <Toolbar tool={tool} onChange={chTool} />
+            <Squads
+              nums={squadNums}
+              names={names}
+              objects={objects}
+              lines={draws}
+              active={squad}
+              onActive={setSquad}
+              onAdd={addSquad}
+              onRename={(n, v) => {
+                hist.soft();
+                editNames((m) => (m[n] = v));
+              }}
+              colors={colors}
+              onColor={setColor}
+              onRemove={removeSquad}
+              onSelect={selectSquad}
+            />
+            {(tool === "arrow" || tool === "route") && (
+              <LineSpeed mv={mv} onChange={setMv} />
+            )}
+            {tool === "cmd" && (
+              <CmdPicker
+                pick={cmdPick}
+                teams={teams}
+                onChange={setCmdAbility}
+              />
+            )}
+            <Palette
+              side={side}
+              selected={tool === "place" ? selected : null}
+              onSide={setSide}
+              onSelect={pick}
+            />
+          </aside>
+          <div
+            ref={stage}
+            className={tool === "pan" ? "stage" : "stage drawing"}
+            data-tool={tool}
+            onWheelCapture={onWheel}
+          >
+            <GameMap
+              key={map.id}
+              imageUrl={map.image}
+              width={map.width}
+              height={map.height}
+              showGrid={showGrid}
+              objects={objects}
+              selected={selAll}
+              groupNames={names}
+              groupColors={colors}
+              drawings={draws}
+              pings={pings}
+              side={side}
+              mv={mv}
+              tool={tool}
+              onCursor={setCursor}
+              onClick={place}
+              onMove={move}
+              onMoveGroup={moveGroup}
+              onRotate={setAngle}
+              onRemove={removeObj}
+              onSelect={select}
+              onHover={hover}
+              onDraw={addLine}
+              zones={zoneList}
+              cmdAbility={ability}
+              onAddZone={addZone}
+              onRemoveZone={removeZone}
+              onRemoveDrawing={remove}
+              onEditDrawing={editLine}
+              onMoveDrawing={moveLine}
+            >
+              {ptsLayer}
+            </GameMap>
+            <SimBar drawings={draws} />
+            {tool === "pan" && selAll.size > 0 && (
+              <div className="sel-bar">
+                <button
+                  title={tr("Повернуть влево на 15°")}
+                  onClick={() => turnSel(-15)}
+                >
+                  ↺
+                </button>
+                <button
+                  title={tr("Повернуть вправо на 15°")}
+                  onClick={() => turnSel(15)}
+                >
+                  ↻
+                </button>
+                <button
+                  title={tr("Повернуть на 90°")}
+                  onClick={() => turnSel(90)}
+                >
+                  90°
+                </button>
+                <button
+                  className="ic-red"
+                  title={tr("Удалить (Delete)")}
+                  onClick={() => askRemove([...selAll])}
+                >
+                  <TrashIcon />
+                </button>
+                <button
+                  title={tr("Снять выделение (Esc)")}
+                  onClick={() => setSel([])}
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+          </div>
+          <Sidebar
+            map={map}
+            objects={objects}
+            showGrid={showGrid}
+            onShowGrid={setShowGrid}
+            layerOpts={layerOpts}
+            layerId={layerId}
+            onLayer={chLayer}
+            layer={layer}
+            us={us}
+            showPts={showPts}
+            onShowPts={setShowPts}
+            canReset={picked.length > 0}
+            onResetPts={resetPts}
+            teams={teams}
+            onTeams={setTeams}
+            onPlace={placeUnit}
+            onRemove={remove}
+            open={drawer === "r"}
+            editor={
+              selGroup && selGroup > 0 ? (
+                <GroupEditor
+                  num={selGroup}
+                  name={names[selGroup] ?? ""}
+                  members={objects.filter((o) => o.g === selGroup)}
+                  lines={draws.filter((d) => d.g === selGroup)}
+                  used={squadNums.filter((g) => g && g !== selGroup)}
+                  onName={(v) => {
+                    hist.soft();
+                    editNames((m) => (m[selGroup] = v));
+                  }}
+                  onNum={renumber}
+                  onDrop={dropMember}
+                  onUngroup={toggleGroup}
+                  onDelete={() => askRemove([...selAll])}
+                />
+              ) : null
+            }
+          />
+        </div>
+        <footer className="statusbar">
+          <span className="coord">
+            <Coord />
+          </span>
+          {msg ? (
+            <span className="flash">{msg}</span>
+          ) : (
+            <span className="muted">{status}</span>
+          )}
+          {squad && (
+            <span className="flash">
+              {tr("Отряд {n}", { n: squad })}
+              {names[squad] ? `: ${names[squad]}` : ""}
+            </span>
+          )}
+          {selAll.size > 0 && (
+            <span className="flash">
+              {tr("Выделено: {n}", { n: selAll.size })}
+            </span>
+          )}
+          {selAll.size > 0 && (
+            <button className="mini" onClick={toggleGroup}>
+              {selGroup && selGroup < 0
+                ? tr("Разъединить группу (G)")
+                : redSel
+                  ? tr("В группу противника (G)")
+                  : selGroup && (!squad || selGroup === squad)
+                    ? tr("Разъединить группу {n} (G)", { n: selGroup })
+                    : squad
+                      ? tr("В отряд {n} (G)", { n: squad })
+                      : tr("В новый отряд (G)")}
+            </button>
+          )}
+          <span className="spacer" />
+          <span className="muted hint">
+            {(TOUCH ? TAP_HINTS : HINTS)[tool]}
+          </span>
+        </footer>
+        {confirming && (
+          <ConfirmDialog
+            title={tr("Очистить карту?")}
+            text={tr(
+              "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
+              { map: map.name, o: objects.length, d: draws.length },
+            )}
+            confirm={tr("Очистить")}
+            onConfirm={clear}
+            onCancel={closeConfirm}
+          />
         )}
-        <span className="spacer" />
-        <span className="muted hint">{(TOUCH ? TAP_HINTS : HINTS)[tool]}</span>
-      </footer>
-      {confirming && (
-        <ConfirmDialog
-          title="Очистить карту?"
-          text={`С карты ${map.name} будут удалены все объекты: ${objects.length}, линии: ${draws.length}. Отменить можно через Ctrl+Z.`}
-          confirm="Очистить"
-          onConfirm={clear}
-          onCancel={closeConfirm}
-        />
-      )}
-      {toDelete && (
-        <ConfirmDialog
-          title="Удалить выделенное?"
-          text={`Будут удалены элементы: ${toDelete.length}. Отменить можно через Ctrl+Z.`}
-          confirm="Удалить"
-          onConfirm={() => {
-            removeMany(toDelete);
-            setToDelete(null);
-          }}
-          onCancel={closeDelete}
-        />
-      )}
-    </div>
+        {toDelete && (
+          <ConfirmDialog
+            title={tr("Удалить выделенное?")}
+            text={tr(
+              "Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.",
+              { n: toDelete.length },
+            )}
+            confirm={tr("Удалить")}
+            onConfirm={() => {
+              removeMany(toDelete);
+              setToDelete(null);
+            }}
+            onCancel={closeDelete}
+          />
+        )}
+      </div>
     </LabelsCtx.Provider>
   );
 }
