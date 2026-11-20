@@ -27,6 +27,7 @@ import {
   UndoIcon,
 } from "./components/Icons";
 import Squads from "./components/Squads";
+import Phases from "./components/Phases";
 import Toolbar from "./components/Toolbar";
 import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
@@ -50,6 +51,7 @@ import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
 import { useHistory } from "./history";
+import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
@@ -127,14 +129,21 @@ export default function App() {
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
   );
+  const [phases, setPhases] = useState<Record<string, Phase[]>>(
+    init?.phases ?? {},
+  );
+  const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
   const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
-  const objects = plans[mapId] ?? EMPTY;
+  const phs = phases[mapId] ?? FIRST;
+  const ph = phs.some((p) => p.id === curPh[mapId]) ? curPh[mapId] : phs[0].id;
+  const pk = planKey(mapId, ph);
+  const objects = plans[pk] ?? EMPTY;
   const labels = useMemo(() => resolveLabels(objects, teams), [objects, teams]);
-  const draws = lines[mapId] ?? NO_LINES;
+  const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
   const cmdKeys = cmdChoices(teams);
   const cmdPick = cmdKeys.includes(cmdAbility)
@@ -175,14 +184,23 @@ export default function App() {
     setSquad(null);
   }, [mapId]);
 
-  const hist = useHistory({ plans, lines, gnames, gcols, zones }, (s) => {
-    setZones(s.zones);
-    setGcols(s.gcols);
-    setPlans(s.plans);
-    setLines(s.lines);
-    setGnames(s.gnames);
-    setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
-  });
+  useEffect(() => {
+    stop();
+    setSel([]);
+  }, [pk]);
+
+  const hist = useHistory(
+    { plans, lines, gnames, gcols, zones, phases },
+    (s) => {
+      setZones(s.zones);
+      setPhases(s.phases);
+      setGcols(s.gcols);
+      setPlans(s.plans);
+      setLines(s.lines);
+      setGnames(s.gnames);
+      setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
+    },
+  );
   const undo = useCallback(() => {
     if (!hist.undo()) flash(tr("Нечего отменять"));
   }, [hist, flash]);
@@ -202,8 +220,23 @@ export default function App() {
       gnames,
       gcols,
       zones,
+      phases,
+      phase: curPh,
     });
-  }, [mapId, layerId, us, picked, plans, lines, teams, gnames, gcols, zones]);
+  }, [
+    mapId,
+    layerId,
+    us,
+    picked,
+    plans,
+    lines,
+    teams,
+    gnames,
+    gcols,
+    zones,
+    phases,
+    curPh,
+  ]);
 
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
@@ -222,8 +255,23 @@ export default function App() {
       setLayerId(s.l);
       setUs(s.u);
       setPicked(s.p);
-      setPlans((p) => ({ ...p, [s.m]: s.o }));
-      setLines((p) => ({ ...p, [s.m]: s.d }));
+      const fs = s.f ?? [{ n: "", o: s.o, d: s.d }];
+      const list = fs.map((f, i) => ({
+        id: i ? crypto.randomUUID().slice(0, 8) : "0",
+        name: f.n,
+      }));
+      setPlans((p) => {
+        const o = dropPhases(p, s.m);
+        fs.forEach((f, i) => (o[planKey(s.m, list[i].id)] = f.o));
+        return o;
+      });
+      setLines((p) => {
+        const o = dropPhases(p, s.m);
+        fs.forEach((f, i) => (o[planKey(s.m, list[i].id)] = f.d));
+        return o;
+      });
+      setPhases((p) => ({ ...p, [s.m]: list }));
+      setCurPh((p) => ({ ...p, [s.m]: "0" }));
       if (s.t) setTeams(s.t);
       setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
       setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
@@ -236,7 +284,8 @@ export default function App() {
   const png = async () => {
     if (!stage.current) return;
     try {
-      await savePng(stage.current, `${map.name} ${layerId}`.trim());
+      const n = phs.length > 1 ? ` ${phaseName(phs, ph)}` : "";
+      await savePng(stage.current, `${map.name} ${layerId}${n}`.trim());
       flash(tr("Картинка сохранена"));
     } catch {
       flash(tr("Не удалось сохранить картинку"));
@@ -250,8 +299,16 @@ export default function App() {
       l: layerId,
       u: us,
       p: picked,
-      o: objects,
-      d: draws,
+      o: plans[mapId] ?? EMPTY,
+      d: lines[mapId] ?? NO_LINES,
+      f:
+        phs.length > 1
+          ? phs.map((f) => ({
+              n: f.name,
+              o: plans[planKey(mapId, f.id)] ?? EMPTY,
+              d: lines[planKey(mapId, f.id)] ?? NO_LINES,
+            }))
+          : undefined,
       t: teams,
       gn: names,
       gc: gcols[mapId],
@@ -307,17 +364,17 @@ export default function App() {
     (fn: (list: Placed[]) => Placed[]) =>
       setPlans((p) => ({
         ...p,
-        [mapId]: tidyGroups(fn(p[mapId] ?? EMPTY), drawsRef.current, keep()),
+        [pk]: tidyGroups(fn(p[pk] ?? EMPTY), drawsRef.current, keep()),
       })),
-    [mapId],
+    [pk],
   );
   const editLines = useCallback(
     (fn: (list: Drawing[]) => Drawing[]) =>
       setLines((p) => ({
         ...p,
-        [mapId]: tidyGroups(fn(p[mapId] ?? NO_LINES), objsRef.current, keep()),
+        [pk]: tidyGroups(fn(p[pk] ?? NO_LINES), objsRef.current, keep()),
       })),
-    [mapId],
+    [pk],
   );
   const forget = useCallback(
     (gs: number[]) => {
@@ -341,10 +398,10 @@ export default function App() {
         [...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0),
       );
       forget([...was].filter((g) => g > 0 && !now.has(g) && g !== squad));
-      setPlans((p) => ({ ...p, [mapId]: tidyGroups(objs, lns, k) }));
-      setLines((p) => ({ ...p, [mapId]: tidyGroups(lns, objs, k) }));
+      setPlans((p) => ({ ...p, [pk]: tidyGroups(objs, lns, k) }));
+      setLines((p) => ({ ...p, [pk]: tidyGroups(lns, objs, k) }));
     },
-    [mapId, squad, forget],
+    [pk, squad, forget],
   );
   const add = useCallback(
     (type: string, p: Point) => {
@@ -670,7 +727,10 @@ export default function App() {
   const closeConfirm = useCallback(() => setConfirming(false), []);
   const closeDelete = useCallback(() => setToDelete(null), []);
   const clear = () => {
-    setBoth(EMPTY, NO_LINES);
+    setPlans((p) => ({ ...dropPhases(p, mapId), [mapId]: EMPTY }));
+    setLines((p) => ({ ...dropPhases(p, mapId), [mapId]: NO_LINES }));
+    setPhases((p) => ({ ...p, [mapId]: FIRST }));
+    setCurPh((p) => ({ ...p, [mapId]: "0" }));
     setGnames((p) => ({ ...p, [mapId]: {} }));
     setGcols((p) => ({ ...p, [mapId]: {} }));
     setZones((p) => ({ ...p, [mapId]: [] }));
@@ -678,6 +738,64 @@ export default function App() {
     setSel([]);
     setConfirming(false);
     stop();
+  };
+
+  const goPhase = (id: string) => setCurPh((p) => ({ ...p, [mapId]: id }));
+  const addPhase = () => {
+    const id = crypto.randomUUID().slice(0, 8);
+    const k = planKey(mapId, id);
+    const i = phs.findIndex((p) => p.id === ph);
+    setPlans((p) => ({ ...p, [k]: objects }));
+    setLines((p) => ({ ...p, [k]: draws }));
+    setPhases((p) => ({
+      ...p,
+      [mapId]: [...phs.slice(0, i + 1), { id, name: "" }, ...phs.slice(i + 1)],
+    }));
+    goPhase(id);
+  };
+  const renamePhase = (id: string, name: string) => {
+    hist.soft();
+    setPhases((p) => ({
+      ...p,
+      [mapId]: phs.map((f) => (f.id === id ? { ...f, name } : f)),
+    }));
+  };
+  const removePhase = (id: string) => {
+    if (phs.length < 2) return;
+    const i = phs.findIndex((p) => p.id === id);
+    const rest = phs.filter((p) => p.id !== id);
+    if (id === "0") {
+      const nk = planKey(mapId, rest[0].id);
+      setPlans((p) => {
+        const o = { ...p, [mapId]: p[nk] ?? EMPTY };
+        delete o[nk];
+        return o;
+      });
+      setLines((p) => {
+        const o = { ...p, [mapId]: p[nk] ?? NO_LINES };
+        delete o[nk];
+        return o;
+      });
+      setPhases((p) => ({
+        ...p,
+        [mapId]: [{ ...rest[0], id: "0" }, ...rest.slice(1)],
+      }));
+      goPhase("0");
+      return;
+    }
+    const k = planKey(mapId, id);
+    setPlans((p) => {
+      const o = { ...p };
+      delete o[k];
+      return o;
+    });
+    setLines((p) => {
+      const o = { ...p };
+      delete o[k];
+      return o;
+    });
+    setPhases((p) => ({ ...p, [mapId]: rest }));
+    if (id === ph) goPhase(rest[Math.max(0, i - 1)].id);
   };
 
   const pick = (type: string) => {
@@ -784,7 +902,7 @@ export default function App() {
             <RedoIcon />
           </button>
           <button
-            disabled={!objects.length && !draws.length && !zoneList.length}
+            disabled={!objects.length && !draws.length && phs.length < 2}
             title={tr("Очистить карту")}
             onClick={() => setConfirming(true)}
           >
@@ -904,7 +1022,17 @@ export default function App() {
             >
               {ptsLayer}
             </GameMap>
-            <SimBar drawings={draws} />
+            <div className="stage-top">
+              <Phases
+                phases={phs}
+                active={ph}
+                onActive={goPhase}
+                onAdd={addPhase}
+                onRename={renamePhase}
+                onRemove={removePhase}
+              />
+              <SimBar drawings={draws} />
+            </div>
             {tool === "pan" && selAll.size > 0 && (
               <div className="sel-bar">
                 <button
@@ -1022,10 +1150,17 @@ export default function App() {
         {confirming && (
           <ConfirmDialog
             title={tr("Очистить карту?")}
-            text={tr(
-              "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
-              { map: map.name, o: objects.length, d: draws.length },
-            )}
+            text={
+              phs.length > 1
+                ? tr(
+                    "С карты {map} будут удалены все фазы ({c}) со всеми объектами и линиями. Отменить можно через Ctrl+Z.",
+                    { map: map.name, c: phs.length },
+                  )
+                : tr(
+                    "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
+                    { map: map.name, o: objects.length, d: draws.length },
+                  )
+            }
             confirm={tr("Очистить")}
             onConfirm={clear}
             onCancel={closeConfirm}

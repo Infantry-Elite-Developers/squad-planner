@@ -262,7 +262,9 @@ button:focus-visible {
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  font: 700 11px system-ui, sans-serif;
+  font:
+    700 11px system-ui,
+    sans-serif;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
 }
 .group-num.on span {
@@ -276,7 +278,9 @@ button:focus-visible {
   position: absolute;
   left: 22px;
   top: 1px;
-  font: 600 11px system-ui, sans-serif;
+  font:
+    600 11px system-ui,
+    sans-serif;
   font-style: normal;
   color: #fff;
   white-space: nowrap;
@@ -678,7 +682,9 @@ button:focus-visible {
   border-radius: 4px;
   background: #1d2027e6;
   color: #fff;
-  font: 600 11px system-ui, sans-serif;
+  font:
+    600 11px system-ui,
+    sans-serif;
   pointer-events: none;
 }
 
@@ -691,7 +697,9 @@ button:focus-visible {
   border-radius: 4px;
   background: #1d2027e6;
   color: #ffd24a;
-  font: 700 11px system-ui, sans-serif;
+  font:
+    700 11px system-ui,
+    sans-serif;
   pointer-events: none;
 }
 .eta-tip {
@@ -952,7 +960,9 @@ button:focus-visible {
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.6);
   color: #fff;
-  font: 600 11px system-ui, sans-serif;
+  font:
+    600 11px system-ui,
+    sans-serif;
   white-space: nowrap;
 }
 .stage .leaflet-popup-content-wrapper,
@@ -979,7 +989,9 @@ button:focus-visible {
   flex-direction: column;
   gap: 10px;
   width: 210px;
-  font: 13px system-ui, sans-serif;
+  font:
+    13px system-ui,
+    sans-serif;
   color: #e8e8e8;
 }
 .line-pop b {
@@ -1223,7 +1235,9 @@ button:focus-visible {
   border: 2px solid var(--c);
   border-radius: 2px;
   background: color-mix(in srgb, var(--c) 30%, transparent);
-  box-shadow: 0 0 10px 3px var(--c), inset 0 0 6px var(--c);
+  box-shadow:
+    0 0 10px 3px var(--c),
+    inset 0 0 6px var(--c);
   animation: ping-blink 0.5s ease-in-out infinite;
 }
 .ping {
@@ -1258,7 +1272,9 @@ button:focus-visible {
   border-radius: 4px;
   background: rgba(227, 52, 59, 0.85);
   color: #fff;
-  font: 700 11px system-ui, sans-serif;
+  font:
+    700 11px system-ui,
+    sans-serif;
   white-space: nowrap;
 }
 .cmd-label img {
@@ -1286,4 +1302,87 @@ button:focus-visible {
 }
 .cmd-label.top div {
   transform: translate(-50%, calc(-100% - 2px));
+}
+
+.stage-top {
+  position: absolute;
+  z-index: 1000;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.stage-top > * {
+  pointer-events: auto;
+}
+.stage-top .sim-bar {
+  position: static;
+  transform: none;
+}
+.phases {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+  background: #1d2027;
+  border: 1px solid #353a46;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  scrollbar-width: none;
+}
+.ph {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+.ph-n {
+  white-space: nowrap;
+  background: transparent;
+  border-color: transparent;
+}
+.ph.on {
+  background: #2b2f39;
+  box-shadow: inset 0 0 0 1px #d4a73a;
+}
+.ph.on .ph-n {
+  color: #d4a73a;
+  font-weight: 600;
+}
+.ph-x {
+  padding: 4px 8px 4px 2px;
+  background: transparent;
+  border-color: transparent;
+  color: #8a8f9c;
+}
+.ph-x:hover {
+  color: #e5534b;
+}
+.ph-in {
+  width: 120px;
+  border-color: #d4a73a;
+}
+.ph-add {
+  flex-shrink: 0;
+  width: 30px;
+  padding: 4px 0;
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .stage-top {
+    top: 8px;
+    max-width: calc(100% - 64px);
+  }
+  .ph-n,
+  .ph-add,
+  .ph-x {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
 }
