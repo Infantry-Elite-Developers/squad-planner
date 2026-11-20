@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { MAX_PHASES, type Phase } from "../phases";
+
+type Props = {
+  phases: Phase[];
+  active: string;
+  onActive: (id: string) => void;
+  onAdd: () => void;
+  onRename: (id: string, name: string) => void;
+  onRemove: (id: string) => void;
+};
+
+export default function Phases({ phases, active, onActive, onAdd, onRename, onRemove }: Props) {
+  const [ed, setEd] = useState<string | null>(null);
+  return (
+    <div className="phases">
+      {phases.map((p, i) => {
+        const on = p.id === active;
+        const def = `Фаза ${i + 1}`;
+        return (
+          <div key={p.id} className={on ? "ph on" : "ph"}>
+            {ed === p.id ? (
+              <input
+                className="ph-in"
+                autoFocus
+                maxLength={24}
+                value={p.name}
+                placeholder={def}
+                onChange={(e) => onRename(p.id, e.target.value)}
+                onBlur={() => setEd(null)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === "Escape") setEd(null);
+                }}
+              />
+            ) : (
+              <button
+                className="ph-n"
+                title={on ? "Клик: переименовать" : "Перейти к фазе"}
+                onClick={() => (on ? setEd(p.id) : onActive(p.id))}
+              >
+                {p.name || def}
+              </button>
+            )}
+            {on && phases.length > 1 && ed !== p.id && (
+              <button className="ph-x" title="Удалить фазу" onClick={() => onRemove(p.id)}>
+                ×
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {phases.length < MAX_PHASES && (
+        <button className="ph-add" title="Новая фаза: копия текущей" onClick={onAdd}>
+          +
+        </button>
+      )}
+    </div>
+  );
+}

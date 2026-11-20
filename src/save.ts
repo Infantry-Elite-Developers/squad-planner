@@ -1,5 +1,6 @@
 import type { Drawing } from "./drawings";
 import type { Placed } from "./objects";
+import type { Phase } from "./phases";
 import type { Teams } from "./units";
 
 export type Saved = {
@@ -12,6 +13,8 @@ export type Saved = {
   teams?: Teams;
   gnames?: Record<string, Record<number, string>>;
   gcols?: Record<string, Record<number, string>>;
+  phases?: Record<string, Phase[]>;
+  phase?: Record<string, string>;
 };
 
 const KEY = "sqp:v1";
@@ -41,6 +44,7 @@ export type Shared = {
   p: number[];
   o: Placed[];
   d: Drawing[];
+  f?: { n: string; o: Placed[]; d: Drawing[] }[];
   t?: Teams;
   gn?: Record<number, string>;
   gc?: Record<number, string>;
