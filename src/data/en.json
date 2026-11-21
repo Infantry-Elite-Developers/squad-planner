@@ -201,5 +201,7 @@
   "Выделить всё": "Select all",
   "Снять выделение, выйти из инструмента": "Clear selection, leave the tool",
   "Список клавиш": "Keyboard shortcuts",
-  "Ещё": "More"
+  "Ещё": "More",
+  "Скрыть подсказки": "Hide tips",
+  "Показывать подсказки": "Show tips"
 }

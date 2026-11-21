@@ -143,6 +143,21 @@ export default function App() {
   const [shut, setShut] = useState({ l: false, r: false });
   const [rail, setRail] = useState(false);
   const [keys, setKeys] = useState(false);
+  const [hints, setHints] = useState(() => {
+    try {
+      return localStorage.getItem("sqp:hints") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const showHints = (v: boolean) => {
+    setHints(v);
+    try {
+      localStorage.setItem("sqp:hints", v ? "on" : "off");
+    } catch {
+      return;
+    }
+  };
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const phs = phases[mapId] ?? FIRST;
@@ -827,7 +842,7 @@ export default function App() {
   const chTool = (t: ToolId) => {
     setTool(t);
     setDrawer(null);
-    if (matchMedia("(max-width: 800px)").matches) flash((TOUCH ? TAP_HINTS : HINTS)[t]);
+    if (hints && matchMedia("(max-width: 800px)").matches) flash((TOUCH ? TAP_HINTS : HINTS)[t]);
   };
   const flip = (d: "l" | "r") =>
     matchMedia("(max-width: 800px)").matches
@@ -1090,6 +1105,9 @@ export default function App() {
                 <ImageDownIcon />
                 {tr("Сохранить картинкой (PNG)")}
               </button>
+              <button onClick={() => showHints(!hints)}>
+                {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
+              </button>
               {langs}
             </section>
           </aside>
@@ -1142,9 +1160,20 @@ export default function App() {
           </div>
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}
-            <div className="dock-hint" title={(TOUCH ? TAP_HINTS : HINTS)[tool]}>
-              <b>{status}</b> {(TOUCH ? TAP_HINTS : HINTS)[tool]}
-            </div>
+            {hints && (
+              <div className="dock-hint" title={(TOUCH ? TAP_HINTS : HINTS)[tool]}>
+                <span>
+                  <b>{status}</b> {(TOUCH ? TAP_HINTS : HINTS)[tool]}
+                </span>
+                <button
+                  title={tr("Скрыть подсказки")}
+                  aria-label={tr("Скрыть подсказки")}
+                  onClick={() => showHints(false)}
+                >
+                  ×
+                </button>
+              </div>
+            )}
             <div className="dock-bar">
               <Toolbar tool={tool} onChange={chTool} />
               <Phases
@@ -1232,7 +1261,14 @@ export default function App() {
             onCancel={closeDelete}
           />
         )}
-        {keys && <KeysDialog rows={keyRows} onClose={() => setKeys(false)} />}
+        {keys && (
+          <KeysDialog
+            rows={keyRows}
+            hints={hints}
+            onHints={showHints}
+            onClose={() => setKeys(false)}
+          />
+        )}
       </div>
     </LabelsCtx.Provider>
   );
