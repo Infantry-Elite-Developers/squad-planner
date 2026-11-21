@@ -256,5 +256,13 @@
   "Убрать": "Remove",
   "Пока менять может только автор": "Only the author can change it for now",
   "Добавить редактора": "Add an editor",
-  "В списке те, кто уже хоть раз входил на сайт.": "The list shows people who have logged in at least once."
+  "В списке те, кто уже хоть раз входил на сайт.": "The list shows people who have logged in at least once.",
+  "Нет доступа к онлайн-редактированию этой тактики": "You can't edit this tactic online",
+  "Онлайн": "Online",
+  "Нет связи, переподключаюсь...": "Connection lost, reconnecting...",
+  "Подключаюсь...": "Connecting...",
+  "Редактировать онлайн?": "Edit online?",
+  "Расстановка на этой карте заменится тактикой {name}, дальше все правки сразу видны остальным и сохраняются сами.": "The setup on this map will be replaced with {name}. From then on every change is shared live and saved automatically.",
+  "Открыть онлайн": "Open online",
+  "Редактировать онлайн": "Edit online"
 }

@@ -25,6 +25,8 @@ type Props = {
   snapshot: () => Shared;
   onLoad: (s: Shared) => void;
   flash: (text: string) => void;
+  live: string | null;
+  onLive: (t: Tactic) => void;
 };
 
 type Ask = { title: string; text: string; confirm: string; run: () => void };
@@ -42,7 +44,7 @@ const date = (t: number) =>
     month: "short",
   });
 
-export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Props) {
+export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live, onLive }: Props) {
   const [list, setList] = useState<Tactic[] | "err" | null>(null);
   const [tick, setTick] = useState(0);
   const [name, setName] = useState("");
@@ -162,6 +164,21 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
         run(() => editTactic(t.id, { plan: snapshot() }), tr("Тактика обновлена"), notYours),
     });
 
+  const online = (t: Tactic) => {
+    setMenu(null);
+    if (empty) onLive(t);
+    else
+      setAsk({
+        title: tr("Редактировать онлайн?"),
+        text: tr(
+          "Расстановка на этой карте заменится тактикой {name}, дальше все правки сразу видны остальным и сохраняются сами.",
+          { name: t.name },
+        ),
+        confirm: tr("Открыть онлайн"),
+        run: () => onLive(t),
+      });
+  };
+
   const del = (t: Tactic) =>
     setAsk({
       title: tr("Удалить тактику?"),
@@ -229,7 +246,10 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
             const own = me.admin || t.author === me.id;
             const editor = t.editors.some((e) => e.id === me.id);
             return (
-              <li key={t.id} className={t.id === cur ? "active" : undefined}>
+              <li
+                key={t.id}
+                className={t.id === live ? "active live" : t.id === cur ? "active" : undefined}
+              >
                 {edit?.id === t.id ? (
                   <input
                     autoFocus
@@ -268,16 +288,21 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
                   {menu === t.id && (
                     <div className="tac-menu">
                       <button onClick={() => copy(t)}>{tr("Сохранить копию себе")}</button>
+                      {(own || editor) && live !== t.id && (
+                        <button onClick={() => online(t)}>{tr("Редактировать онлайн")}</button>
+                      )}
                       {(own || editor) && (
                         <>
-                          <button
-                            onClick={() => {
-                              setMenu(null);
-                              over(t);
-                            }}
-                          >
-                            {tr("Записать сюда то, что сейчас на карте")}
-                          </button>
+                          {live !== t.id && (
+                            <button
+                              onClick={() => {
+                                setMenu(null);
+                                over(t);
+                              }}
+                            >
+                              {tr("Записать сюда то, что сейчас на карте")}
+                            </button>
+                          )}
                           <button
                             onClick={() => {
                               setMenu(null);

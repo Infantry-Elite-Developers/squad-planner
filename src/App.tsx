@@ -5,6 +5,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type Dispatch,
+  type SetStateAction,
   type WheelEvent,
 } from "react";
 import ConfirmDialog from "./components/ConfirmDialog";
@@ -40,6 +42,10 @@ import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./s
 import type { Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
+import LiveBar from "./components/LiveBar";
+import Cursors from "./components/Cursors";
+import { useLive, type Change, type Room } from "./live";
+import type { Snap } from "../shared/doc.ts";
 import {
   objectInfo,
   sideInfo,
@@ -63,6 +69,12 @@ import { NO_TEAMS, resolveLabels, type Teams } from "./units";
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
+const upsert = <T extends { id: string }>(list: T[] | undefined, id: string, v: T | undefined) => {
+  const l = list ?? [];
+  const i = l.findIndex((x) => x.id === id);
+  if (!v) return i < 0 ? l : l.filter((_, j) => j !== i);
+  return i < 0 ? [...l, v] : l.map((x, j) => (j === i ? v : x));
+};
 const NO_ZONES: Zone[] = [];
 const HINTS: Record<ToolId, string> = {
   pan: tr(
@@ -176,6 +188,124 @@ export default function App({ me }: { me: Me | null }) {
     : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
+
+  const [room, setRoom] = useState<Room | null>(null);
+  const local = useMemo(
+    () =>
+      room && room.map === mapId
+        ? {
+            room: room.id,
+            snap: {
+              l: layerId,
+              u: us,
+              p: picked,
+              t: teams,
+              phases: phs,
+              objs: Object.fromEntries(phs.map((f) => [f.id, plans[planKey(mapId, f.id)] ?? EMPTY])),
+              lines: Object.fromEntries(
+                phs.map((f) => [f.id, lines[planKey(mapId, f.id)] ?? NO_LINES]),
+              ),
+              gn: names as Record<string, string>,
+              gc: gcols[mapId] ?? {},
+              z: zoneList,
+            } as Snap,
+          }
+        : null,
+    [room, mapId, layerId, us, picked, teams, phs, plans, lines, names, gcols, zoneList],
+  );
+  const full = (s: Snap) => {
+    const m = room!.map;
+    setLayerId(s.l);
+    setUs(s.u);
+    setPicked(s.p);
+    setTeams((s.t as Teams) ?? NO_TEAMS);
+    setPhases((p) => ({ ...p, [m]: s.phases }));
+    setPlans((p) => {
+      const o = dropPhases(p, m);
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = (s.objs[f.id] ?? []) as Placed[]));
+      return o;
+    });
+    setLines((p) => {
+      const o = dropPhases(p, m);
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = (s.lines[f.id] ?? []) as Drawing[]));
+      return o;
+    });
+    setGnames((p) => ({ ...p, [m]: s.gn }));
+    setGcols((p) => ({ ...p, [m]: s.gc }));
+    setZones((p) => ({ ...p, [m]: s.z as Zone[] }));
+    setCurPh((p) => ({ ...p, [m]: s.phases.some((f) => f.id === p[m]) ? p[m] : s.phases[0].id }));
+  };
+  const patch = (cs: Change[]) => {
+    const m = room!.map;
+    const by = (n: string) => cs.filter((c) => c.name === n);
+    const items = <T extends { id: string }>(
+      n: string,
+      set: Dispatch<SetStateAction<Record<string, T[]>>>,
+    ) => {
+      const c = by(n);
+      if (!c.length) return;
+      set((p) => {
+        const o = { ...p };
+        for (const { key, v } of c) {
+          const i = key.indexOf(":");
+          const k = planKey(m, key.slice(0, i));
+          o[k] = upsert(o[k], key.slice(i + 1), v as T | undefined);
+        }
+        return o;
+      });
+    };
+    const rec = (n: string, set: Dispatch<SetStateAction<Record<string, Record<number, string>>>>) => {
+      const c = by(n);
+      if (!c.length) return;
+      set((p) => {
+        const g: Record<string, string> = { ...(p[m] ?? {}) };
+        for (const { key, v } of c) {
+          if (v === undefined) delete g[key];
+          else g[key] = v as string;
+        }
+        return { ...p, [m]: g };
+      });
+    };
+    items<Placed>("objs", setPlans);
+    items<Drawing>("lines", setLines);
+    rec("gn", setGnames);
+    rec("gc", setGcols);
+    for (const { key, v } of by("meta")) {
+      if (key === "l") setLayerId(v as string);
+      if (key === "u") setUs(v as 0 | 1);
+      if (key === "p") setPicked(v as number[]);
+      if (key === "t") setTeams((v as Teams) ?? NO_TEAMS);
+    }
+    const z = by("z");
+    if (z.length)
+      setZones((p) => ({
+        ...p,
+        [m]: z.reduce((l, { key, v }) => upsert(l, key, v as Zone | undefined), p[m] ?? []),
+      }));
+    const f = by("phases");
+    if (f.length)
+      setPhases((p) => {
+        let list = (p[m] ?? FIRST).map((x, i) => ({ ...x, o: i }));
+        for (const { key, v } of f) {
+          list = list.filter((x) => x.id !== key);
+          const e = v as { n: string; o: number } | undefined;
+          if (e) list.push({ id: key, name: e.n, o: e.o });
+        }
+        list.sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
+        return { ...p, [m]: list.length ? list.map(({ id, name }) => ({ id, name })) : FIRST };
+      });
+  };
+  const live = useLive({
+    me,
+    room,
+    local,
+    full,
+    patch,
+    fail: () => {
+      setRoom(null);
+      flash(tr("Нет доступа к онлайн-редактированию этой тактики"));
+    },
+  });
   const selIds = useMemo(
     () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
     [sel, objects],
@@ -226,12 +356,14 @@ export default function App({ me }: { me: Me | null }) {
       setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
     },
   );
+  const inRoom = !!room;
+  const { undo: liveUndo, redo: liveRedo } = live;
   const undo = useCallback(() => {
-    if (!hist.undo()) flash(tr("Нечего отменять"));
-  }, [hist, flash]);
+    if (!(inRoom ? liveUndo() : hist.undo())) flash(tr("Нечего отменять"));
+  }, [hist, flash, inRoom, liveUndo]);
   const redo = useCallback(() => {
-    if (!hist.redo()) flash(tr("Нечего повторять"));
-  }, [hist, flash]);
+    if (!(inRoom ? liveRedo() : hist.redo())) flash(tr("Нечего повторять"));
+  }, [hist, flash, inRoom, liveRedo]);
 
   useEffect(() => {
     saveLocal({
@@ -265,6 +397,7 @@ export default function App({ me }: { me: Me | null }) {
 
 
   const apply = useCallback((s: Shared) => {
+    setRoom(null);
     setMapId(s.m);
     setLayerId(s.l);
     setUs(s.u);
@@ -356,6 +489,7 @@ export default function App({ me }: { me: Me | null }) {
   };
 
   const chMap = (id: string) => {
+    setRoom(null);
     setMapId(id);
     setLayerId(firstLayer(id));
     setPicked([]);
@@ -1026,6 +1160,15 @@ export default function App({ me }: { me: Me | null }) {
               <RedoIcon />
             </button>
           </div>
+          {room && me && (
+            <LiveBar
+              room={room}
+              me={me}
+              peers={live.peers}
+              status={live.status}
+              onLeave={() => setRoom(null)}
+            />
+          )}
           <div className="isl">
             <button
               className="ic-red wide"
@@ -1165,6 +1308,7 @@ export default function App({ me }: { me: Me | null }) {
               onMoveDrawing={moveLine}
             >
               {ptsLayer}
+              {room && live.aw && <Cursors aw={live.aw} />}
             </GameMap>
           </div>
           {msg && <div className="toast">{msg}</div>}
@@ -1224,6 +1368,8 @@ export default function App({ me }: { me: Me | null }) {
                 snapshot={snapshot}
                 onLoad={apply}
                 flash={flash}
+                live={room?.id ?? null}
+                onLive={(t) => setRoom({ id: t.id, name: t.name, map: t.map })}
               />
             }
             teams={teams}
