@@ -185,5 +185,7 @@
   "Круг, диаметр 150 м": "Circle, 150 m diameter",
   "Миномёты": "Mortars",
   "Нет данных по абилкам этой фракции": "No ability data for this faction",
-  "Выбери фракции на вкладке Фракции, чтобы оставить только их абилки": "Pick factions on the Factions tab to show only their abilities"
+  "Выбери фракции на вкладке Фракции, чтобы оставить только их абилки": "Pick factions on the Factions tab to show only their abilities",
+  "Без отряда": "No squad",
+  "Недавние": "Recent"
 }

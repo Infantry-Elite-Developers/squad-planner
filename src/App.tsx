@@ -100,6 +100,7 @@ export default function App() {
   const [side, setSide] = useState<Side>("blue");
   const [mv, setMv] = useState<MoveClass>("logi");
   const [selected, setSelected] = useState<string | null>(null);
+  const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
   const [squad, setSquad] = useState<number | null>(null);
   const [plans, setPlans] = useState<Record<string, Placed[]>>(
@@ -427,8 +428,10 @@ export default function App() {
   );
   const place = useCallback(
     (p: Point) => {
-      if (tool === "place" && selected) add(selected, p);
-      else if (tool === "mark") ping(p);
+      if (tool === "place" && selected) {
+        add(selected, p);
+        setRecent((r) => [selected, ...r.filter((x) => x !== selected)].slice(0, 6));
+      } else if (tool === "mark") ping(p);
       else if (tool === "pan") setSel([]);
     },
     [tool, selected, add, ping],
@@ -990,6 +993,7 @@ export default function App() {
             <Palette
               side={side}
               selected={tool === "place" ? selected : null}
+              recent={recent}
               onSide={setSide}
               onSelect={pick}
             />
