@@ -37,6 +37,8 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
 import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
+import type { Me } from "./auth";
+import Account from "./components/Account";
 import {
   objectInfo,
   sideInfo,
@@ -93,7 +95,7 @@ const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
 
 const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
 
-export default function App() {
+export default function App({ me }: { me: Me | null }) {
   const [init] = useState(loadLocal);
   const [mapId, setMapId] = useState(
     hasMap(init?.mapId) ? init!.mapId : MAPS[0].id,
@@ -1041,6 +1043,7 @@ export default function App() {
               <span className="txt">{tr("Поделиться")}</span>
             </button>
             {langs}
+            {me && <Account me={me} />}
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
