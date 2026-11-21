@@ -90,18 +90,7 @@ npm run server
 
 База создаётся в `server/sqp.db`, в git не попадает.
 
-Вход через Discord. Ключи приложения кладутся в `.env` в корне:
-
-```
-DISCORD_ID=
-DISCORD_SECRET=
-DISCORD_GUILD=
-DISCORD_ADMIN=
-DISCORD_ROLE=
-DISCORD_ADMINS=
-```
-
-`DISCORD_GUILD` это сервер клана, войти могут только его участники. `DISCORD_ADMIN` роль, которой можно удалять чужие тактики. `DISCORD_ROLE` пускает только с этой ролью, можно несколько через запятую, пусто: весь сервер. `DISCORD_ADMINS` админы по имени пользователя Discord или ID, через запятую. На проде ещё `PUBLIC_URL=https://elite.myftp.org`.
+Вход через Discord, ключи в `.env`. Как сделать приложение в Discord, что писать в `.env` и как поднять сервер на VPS: [docs/SETUP.md](docs/SETUP.md).
 
 ## Деплой
 
@@ -111,7 +100,10 @@ DISCORD_ADMINS=
 git switch main
 git pull
 npm run deploy
+npm run deploy:server
 ```
+
+Вторая команда заливает сервер, первый раз VPS надо подготовить по [docs/SETUP.md](docs/SETUP.md).
 
 ## Коммиты
 
