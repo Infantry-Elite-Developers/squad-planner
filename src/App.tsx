@@ -15,6 +15,7 @@ import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
+import Layers from "./components/Layers";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
@@ -1101,19 +1102,8 @@ export default function App() {
             </div>
           </div>
           <Sidebar
-            map={map}
             objects={objects}
-            showGrid={showGrid}
-            onShowGrid={setShowGrid}
-            layerOpts={layerOpts}
-            layerId={layerId}
-            onLayer={chLayer}
-            layer={layer}
-            us={us}
-            showPts={showPts}
-            onShowPts={setShowPts}
-            canReset={picked.length > 0}
-            onResetPts={resetPts}
+            colors={colors}
             teams={teams}
             onTeams={setTeams}
             onPlace={placeUnit}
@@ -1139,6 +1129,18 @@ export default function App() {
                 />
               ) : null
             }
+          />
+          <Layers
+            showGrid={showGrid}
+            onShowGrid={setShowGrid}
+            layerOpts={layerOpts}
+            layerId={layerId}
+            onLayer={chLayer}
+            layer={layer}
+            showPts={showPts}
+            onShowPts={setShowPts}
+            canReset={picked.length > 0}
+            onResetPts={resetPts}
           />
         </div>
         <footer className="statusbar">

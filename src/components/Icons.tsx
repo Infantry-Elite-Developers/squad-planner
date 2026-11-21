@@ -19,6 +19,13 @@ function Svg({ children }: { children: ReactNode }) {
   );
 }
 
+export const LayersIcon = () => (
+  <Svg>
+    <path d="M12 3l9 5-9 5-9-5 9-5z" />
+    <path d="M3 13l9 5 9-5" />
+  </Svg>
+);
+
 export const MenuIcon = () => (
   <Svg>
     <path d="M4 6h16M4 12h16M4 18h16" />
