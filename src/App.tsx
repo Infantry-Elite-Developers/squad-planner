@@ -138,6 +138,7 @@ export default function App() {
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const [shut, setShut] = useState({ l: false, r: false });
+  const [rail, setRail] = useState(false);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const phs = phases[mapId] ?? FIRST;
@@ -886,6 +887,13 @@ export default function App() {
         })
       : TOOLS.find((t) => t.id === tool)?.name;
 
+  const settings =
+    tool === "arrow" || tool === "route" ? (
+      <LineSpeed mv={mv} onChange={setMv} />
+    ) : tool === "cmd" ? (
+      <CmdPicker pick={cmdPick} teams={teams} onChange={setCmdAbility} />
+    ) : null;
+
   return (
     <LabelsCtx.Provider value={labels}>
       <div className="app">
@@ -960,9 +968,22 @@ export default function App() {
         <div className="main">
           {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
           <aside
-            className={`panel leftbar${drawer === "l" ? " open" : ""}${shut.l ? " shut" : ""}`}
+            className={`panel leftbar${drawer === "l" ? " open" : ""}${shut.l ? " shut" : ""}${rail ? " rail" : ""}`}
           >
-            <Toolbar tool={tool} onChange={chTool} />
+            <button
+              className="rail-btn"
+              title={rail ? tr("Развернуть") : tr("Свернуть")}
+              aria-label={rail ? tr("Развернуть") : tr("Свернуть")}
+              onClick={() => setRail(!rail)}
+            >
+              <svg viewBox="0 0 10 6">
+                <path d="M1 1l4 4 4-4" />
+              </svg>
+            </button>
+            <div className="m-tools">
+              <Toolbar tool={tool} onChange={chTool} />
+              {settings}
+            </div>
             <Squads
               nums={squadNums}
               names={names}
@@ -980,16 +1001,6 @@ export default function App() {
               onRemove={removeSquad}
               onSelect={selectSquad}
             />
-            {(tool === "arrow" || tool === "route") && (
-              <LineSpeed mv={mv} onChange={setMv} />
-            )}
-            {tool === "cmd" && (
-              <CmdPicker
-                pick={cmdPick}
-                teams={teams}
-                onChange={setCmdAbility}
-              />
-            )}
             <Palette
               side={side}
               selected={tool === "place" ? selected : null}
@@ -1038,17 +1049,6 @@ export default function App() {
             >
               {ptsLayer}
             </GameMap>
-            <div className="stage-top">
-              <Phases
-                phases={phs}
-                active={ph}
-                onActive={goPhase}
-                onAdd={addPhase}
-                onRename={renamePhase}
-                onRemove={removePhase}
-              />
-              <SimBar drawings={draws} />
-            </div>
             {tool === "pan" && selAll.size > 0 && (
               <div className="sel-bar">
                 <button
@@ -1084,6 +1084,21 @@ export default function App() {
                 </button>
               </div>
             )}
+          </div>
+          <div className="dock">
+            {settings && <div className="dock-pop">{settings}</div>}
+            <div className="dock-bar">
+              <Toolbar tool={tool} onChange={chTool} />
+              <Phases
+                phases={phs}
+                active={ph}
+                onActive={goPhase}
+                onAdd={addPhase}
+                onRename={renamePhase}
+                onRemove={removePhase}
+              />
+              <SimBar drawings={draws} />
+            </div>
           </div>
           <Sidebar
             map={map}
