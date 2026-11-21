@@ -62,13 +62,20 @@ export function auth(app: FastifyInstance, db: Db) {
       });
       if (!res.ok) return reply.redirect("/?login=denied");
       const m = (await res.json()) as Member;
+      const admin = !!env.DISCORD_ADMIN && m.roles.includes(env.DISCORD_ADMIN);
+      const need =
+        env.DISCORD_ROLE?.split(",")
+          .map((r) => r.trim())
+          .filter(Boolean) ?? [];
+      if (need.length && !admin && !need.some((r) => m.roles.includes(r)))
+        return reply.redirect("/?login=denied");
       const sid = db.login(
         {
           id: m.user.id,
           name: m.nick ?? m.user.global_name ?? m.user.username,
           avatar: m.user.avatar,
         },
-        !!env.DISCORD_ADMIN && m.roles.includes(env.DISCORD_ADMIN),
+        admin,
         Date.now() + MONTH * 1000,
       );
       reply.setCookie("sid", sid, cookie("/", MONTH));

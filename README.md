@@ -95,9 +95,10 @@ DISCORD_ID=
 DISCORD_SECRET=
 DISCORD_GUILD=
 DISCORD_ADMIN=
+DISCORD_ROLE=
 ```
 
-`DISCORD_GUILD` это сервер клана, войти могут только его участники. `DISCORD_ADMIN` роль, которой можно удалять чужие тактики. На проде ещё `PUBLIC_URL=https://elite.myftp.org`.
+`DISCORD_GUILD` это сервер клана, войти могут только его участники. `DISCORD_ADMIN` роль, которой можно удалять чужие тактики. `DISCORD_ROLE` пускает только с этой ролью, можно несколько через запятую, пусто: весь сервер. На проде ещё `PUBLIC_URL=https://elite.myftp.org`.
 
 ## Деплой
 
