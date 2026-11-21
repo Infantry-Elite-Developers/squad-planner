@@ -12,6 +12,11 @@ type Member = {
 };
 
 const env = process.env;
+const list = (v?: string) =>
+  (v ?? "")
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean);
 const site = () => env.PUBLIC_URL ?? "http://localhost:5173";
 const back = () => `${site()}/api/auth/callback`;
 const cookie = (path: string, maxAge: number) => ({
@@ -62,11 +67,10 @@ export function auth(app: FastifyInstance, db: Db) {
       });
       if (!res.ok) return reply.redirect("/?login=denied");
       const m = (await res.json()) as Member;
-      const admin = !!env.DISCORD_ADMIN && m.roles.includes(env.DISCORD_ADMIN);
-      const need =
-        env.DISCORD_ROLE?.split(",")
-          .map((r) => r.trim())
-          .filter(Boolean) ?? [];
+      const admin =
+        (!!env.DISCORD_ADMIN && m.roles.includes(env.DISCORD_ADMIN)) ||
+        list(env.DISCORD_ADMINS).some((a) => a === m.user.id || a === m.user.username);
+      const need = list(env.DISCORD_ROLE);
       if (need.length && !admin && !need.some((r) => m.roles.includes(r)))
         return reply.redirect("/?login=denied");
       const sid = db.login(
