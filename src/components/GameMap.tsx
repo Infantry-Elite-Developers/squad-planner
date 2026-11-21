@@ -1,8 +1,9 @@
-import { memo, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { MapContainer, ImageOverlay, useMap, useMapEvents } from "react-leaflet";
-import { CRS, canvas } from "leaflet";
+import { CRS, DomEvent, canvas } from "leaflet";
 import { TOUCH } from "../touch";
-import { fromLatLng, mapBounds, type Point } from "../map/coords";
+import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { Zone } from "../cmd";
 import type { Drawing } from "../drawings";
 import type { Frame } from "../frames";
@@ -17,6 +18,41 @@ import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
 import Units from "./Units";
+
+type AnchorProps = {
+  objects: Placed[];
+  drawings: Drawing[];
+  selected: Set<string>;
+  children: ReactNode;
+};
+
+const stop = (el: HTMLDivElement | null) => {
+  if (!el) return;
+  DomEvent.disableClickPropagation(el);
+  DomEvent.disableScrollPropagation(el);
+};
+
+function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
+  const map = useMap();
+  const [, tick] = useReducer((n: number) => n + 1, 0);
+  useMapEvents({ move: tick, zoom: tick });
+  const pts = [
+    ...objects.filter((o) => selected.has(o.id)),
+    ...drawings.filter((d) => selected.has(d.id)).flatMap((d) => d.pts),
+  ];
+  if (!pts.length) return null;
+  const xs = pts.map((p) => p.x);
+  const top = Math.min(...pts.map((p) => p.y));
+  const c = map.latLngToContainerPoint(toLatLng((Math.min(...xs) + Math.max(...xs)) / 2, top));
+  const size = map.getSize();
+  const left = Math.min(Math.max(c.x, 140), size.x - 140);
+  return createPortal(
+    <div ref={stop} className="sel-anchor" style={{ left, top: Math.max(c.y - 24, 120) }}>
+      {children}
+    </div>,
+    map.getContainer(),
+  );
+}
 
 function Fit({ width, height }: { width: number; height: number }) {
   const map = useMap();
@@ -62,6 +98,7 @@ type Props = {
   onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
   onMoveDrawing: (id: string, dx: number, dy: number) => void;
   children?: ReactNode;
+  selBar?: ReactNode;
 };
 
 type EventsProps = Pick<Props, "width" | "height" | "onCursor" | "onClick">;
@@ -141,6 +178,7 @@ function GameMap({
   onEditDrawing,
   onMoveDrawing,
   children,
+  selBar,
 }: Props) {
   const bnd = mapBounds(width, height);
   const renderer = useMemo(() => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }), []);
@@ -165,6 +203,11 @@ function GameMap({
       <ImageOverlay url={imageUrl} bounds={bnd} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
+      {selBar && (
+        <SelAnchor objects={objects} drawings={drawings} selected={selected}>
+          {selBar}
+        </SelAnchor>
+      )}
       <CmdZones
         zones={zones}
         tool={tool}

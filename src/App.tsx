@@ -15,11 +15,13 @@ import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
+import KeysDialog from "./components/KeysDialog";
 import Layers from "./components/Layers";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
   ImageDownIcon,
+  KeyboardIcon,
   LinkIcon,
   MenuIcon,
   RedoIcon,
@@ -140,6 +142,7 @@ export default function App() {
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const [shut, setShut] = useState({ l: false, r: false });
   const [rail, setRail] = useState(false);
+  const [keys, setKeys] = useState(false);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const phs = phases[mapId] ?? FIRST;
@@ -888,6 +891,52 @@ export default function App() {
         })
       : TOOLS.find((t) => t.id === tool)?.name;
 
+  const groupLabel =
+    selGroup && selGroup < 0
+      ? tr("Разъединить группу (G)")
+      : redSel
+        ? tr("В группу противника (G)")
+        : selGroup && (!squad || selGroup === squad)
+          ? tr("Разъединить группу {n} (G)", { n: selGroup })
+          : squad
+            ? tr("В отряд {n} (G)", { n: squad })
+            : tr("В новый отряд (G)");
+
+  const selBar = selAll.size ? (
+    <div className="sel-bar">
+      <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
+      <button onClick={toggleGroup}>{groupLabel}</button>
+      <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
+        ↺
+      </button>
+      <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
+        ↻
+      </button>
+      <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
+        90°
+      </button>
+      <button
+        className="ic-red"
+        title={tr("Удалить (Delete)")}
+        onClick={() => askRemove([...selAll])}
+      >
+        <TrashIcon />
+      </button>
+      <button title={tr("Снять выделение (Esc)")} onClick={() => setSel([])}>
+        ✕
+      </button>
+    </div>
+  ) : null;
+
+  const keyRows: [string, string][] = [
+    ...TOOLS.map((t): [string, string] => [t.name, (TOUCH ? TAP_HINTS : HINTS)[t.id]]),
+    [tr("Отменить / повторить"), "Ctrl+Z / Ctrl+Y"],
+    [tr("Удалить выделенное"), "Delete"],
+    [tr("Группа или отряд"), "G"],
+    [tr("Выделить всё"), "Ctrl+A"],
+    [tr("Снять выделение, выйти из инструмента"), "Esc"],
+  ];
+
   const settings =
     tool === "arrow" || tool === "route" ? (
       <LineSpeed mv={mv} onChange={setMv} />
@@ -1018,6 +1067,7 @@ export default function App() {
           >
             <GameMap
               key={map.id}
+              selBar={selBar}
               imageUrl={map.image}
               width={map.width}
               height={map.height}
@@ -1050,44 +1100,16 @@ export default function App() {
             >
               {ptsLayer}
             </GameMap>
-            {tool === "pan" && selAll.size > 0 && (
-              <div className="sel-bar">
-                <button
-                  title={tr("Повернуть влево на 15°")}
-                  onClick={() => turnSel(-15)}
-                >
-                  ↺
-                </button>
-                <button
-                  title={tr("Повернуть вправо на 15°")}
-                  onClick={() => turnSel(15)}
-                >
-                  ↻
-                </button>
-                <button
-                  title={tr("Повернуть на 90°")}
-                  onClick={() => turnSel(90)}
-                >
-                  90°
-                </button>
-                <button
-                  className="ic-red"
-                  title={tr("Удалить (Delete)")}
-                  onClick={() => askRemove([...selAll])}
-                >
-                  <TrashIcon />
-                </button>
-                <button
-                  title={tr("Снять выделение (Esc)")}
-                  onClick={() => setSel([])}
-                >
-                  ✕
-                </button>
-              </div>
-            )}
+          </div>
+          {msg && <div className="toast">{msg}</div>}
+          <div className="coord-chip">
+            <Coord />
           </div>
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}
+            <div className="dock-hint" title={(TOUCH ? TAP_HINTS : HINTS)[tool]}>
+              <b>{status}</b> {(TOUCH ? TAP_HINTS : HINTS)[tool]}
+            </div>
             <div className="dock-bar">
               <Toolbar tool={tool} onChange={chTool} />
               <Phases
@@ -1099,6 +1121,14 @@ export default function App() {
                 onRemove={removePhase}
               />
               <SimBar drawings={draws} />
+              <button
+                className="tool"
+                title={tr("Список клавиш")}
+                aria-label={tr("Список клавиш")}
+                onClick={() => setKeys(true)}
+              >
+                <KeyboardIcon />
+              </button>
             </div>
           </div>
           <Sidebar
@@ -1143,44 +1173,6 @@ export default function App() {
             onResetPts={resetPts}
           />
         </div>
-        <footer className="statusbar">
-          <span className="coord">
-            <Coord />
-          </span>
-          {msg ? (
-            <span className="flash">{msg}</span>
-          ) : (
-            <span className="muted">{status}</span>
-          )}
-          {squad && (
-            <span className="flash">
-              {tr("Отряд {n}", { n: squad })}
-              {names[squad] ? `: ${names[squad]}` : ""}
-            </span>
-          )}
-          {selAll.size > 0 && (
-            <span className="flash">
-              {tr("Выделено: {n}", { n: selAll.size })}
-            </span>
-          )}
-          {selAll.size > 0 && (
-            <button className="mini" onClick={toggleGroup}>
-              {selGroup && selGroup < 0
-                ? tr("Разъединить группу (G)")
-                : redSel
-                  ? tr("В группу противника (G)")
-                  : selGroup && (!squad || selGroup === squad)
-                    ? tr("Разъединить группу {n} (G)", { n: selGroup })
-                    : squad
-                      ? tr("В отряд {n} (G)", { n: squad })
-                      : tr("В новый отряд (G)")}
-            </button>
-          )}
-          <span className="spacer" />
-          <span className="muted hint">
-            {(TOUCH ? TAP_HINTS : HINTS)[tool]}
-          </span>
-        </footer>
         {confirming && (
           <ConfirmDialog
             title={tr("Очистить карту?")}
@@ -1215,6 +1207,7 @@ export default function App() {
             onCancel={closeDelete}
           />
         )}
+        {keys && <KeysDialog rows={keyRows} onClose={() => setKeys(false)} />}
       </div>
     </LabelsCtx.Provider>
   );

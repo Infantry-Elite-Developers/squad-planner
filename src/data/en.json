@@ -192,5 +192,13 @@
   "Свернуть": "Collapse",
   "Артиллерия": "Artillery",
   "Авиаудары": "Airstrikes",
-  "Разведка БПЛА": "UAV recon"
+  "Разведка БПЛА": "UAV recon",
+  "Управление": "Controls",
+  "Закрыть": "Close",
+  "Отменить / повторить": "Undo / redo",
+  "Удалить выделенное": "Delete selected",
+  "Группа или отряд": "Group or squad",
+  "Выделить всё": "Select all",
+  "Снять выделение, выйти из инструмента": "Clear selection, leave the tool",
+  "Список клавиш": "Keyboard shortcuts"
 }
