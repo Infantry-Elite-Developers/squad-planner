@@ -81,7 +81,12 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
     if (team) listUsers().then(setUsers, () => setUsers([]));
   }, [team]);
 
-  const run = async (job: () => Promise<unknown>, ok: string, forbidden: string, refresh = true) => {
+  const run = async (
+    job: () => Promise<unknown>,
+    ok: string,
+    forbidden: string,
+    refresh = true,
+  ) => {
     setBusy(true);
     setMenu(null);
     try {
@@ -153,7 +158,8 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
         name: t.name,
       }),
       confirm: tr("Обновить"),
-      run: () => run(() => editTactic(t.id, { plan: snapshot() }), tr("Тактика обновлена"), notYours),
+      run: () =>
+        run(() => editTactic(t.id, { plan: snapshot() }), tr("Тактика обновлена"), notYours),
     });
 
   const del = (t: Tactic) =>
@@ -176,7 +182,11 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
   const kick = (t: Tactic, user: string) =>
     run(() => delEditor(t.id, user), tr("Редактор убран"), notYours);
   const leave = (t: Tactic) =>
-    run(() => delEditor(t.id, me!.id), tr("Ты больше не редактор {name}", { name: t.name }), notYours);
+    run(
+      () => delEditor(t.id, me!.id),
+      tr("Ты больше не редактор {name}", { name: t.name }),
+      notYours,
+    );
 
   if (!me) return <p className="muted">{tr("Библиотека недоступна: сервер не отвечает.")}</p>;
 
