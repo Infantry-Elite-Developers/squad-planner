@@ -136,6 +136,7 @@ export default function App() {
   const [msg, setMsg] = useState<string | null>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
+  const [shut, setShut] = useState({ l: false, r: false });
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const phs = phases[mapId] ?? FIRST;
@@ -816,7 +817,10 @@ export default function App() {
     setTool(t);
     setDrawer(null);
   };
-  const flip = (d: "l" | "r") => setDrawer((p) => (p === d ? null : d));
+  const flip = (d: "l" | "r") =>
+    matchMedia("(max-width: 800px)").matches
+      ? setDrawer((p) => (p === d ? null : d))
+      : setShut((s) => ({ ...s, [d]: !s[d] }));
 
   const onWheel = (e: WheelEvent) => {
     const onMarker = (e.target as Element).closest(".obj-marker");
@@ -883,69 +887,77 @@ export default function App() {
     <LabelsCtx.Provider value={labels}>
       <div className="app">
         <header className="topbar">
-          <button
-            className="mob"
-            title={tr("Инструменты")}
-            onClick={() => flip("l")}
-          >
-            <MenuIcon />
-          </button>
-          <span className="logo">
-            Squad Planner <b>[PE]</b>
-          </span>
-          <Dropdown value={mapId} options={MAP_OPTIONS} onChange={chMap} />
-          <div className="spacer" />
-          <button title={tr("Отменить (Ctrl+Z)")} onClick={undo}>
-            <UndoIcon />
-          </button>
-          <button title={tr("Повторить (Ctrl+Y)")} onClick={redo}>
-            <RedoIcon />
-          </button>
-          <button
-            disabled={!objects.length && !draws.length && phs.length < 2}
-            title={tr("Очистить карту")}
-            onClick={() => setConfirming(true)}
-          >
-            <span className="ic ic-red">
-              <TrashIcon />
+          <div className="isl">
+            <button
+              title={tr("Инструменты")}
+              aria-label={tr("Инструменты")}
+              onClick={() => flip("l")}
+            >
+              <MenuIcon />
+            </button>
+            <span className="logo">
+              Squad Planner <b>[PE]</b>
             </span>
-            <span className="txt">{tr("Очистить карту")}</span>
-          </button>
-          <button title={tr("Поделиться")} onClick={share}>
-            <span className="ic">
-              <LinkIcon />
-            </span>
-            <span className="txt">{tr("Поделиться")}</span>
-          </button>
-          <button title={tr("Сохранить картинкой (PNG)")} onClick={png}>
-            <span className="ic">
-              <ImageDownIcon />
-            </span>
-            <span className="txt">PNG</span>
-          </button>
-          <div className="lang">
-            {(["ru", "en"] as const).map((l) => (
-              <button
-                key={l}
-                className={l === lang ? "mv active" : "mv"}
-                onClick={() => setLang(l)}
-              >
-                {l.toUpperCase()}
-              </button>
-            ))}
+            <Dropdown
+              value={mapId}
+              options={MAP_OPTIONS}
+              extra={`${+(map.width / 1000).toFixed(1)}×${+(map.height / 1000).toFixed(1)} ${tr("км")}`}
+              onChange={chMap}
+            />
+            <button title={tr("Отменить (Ctrl+Z)")} aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+              <UndoIcon />
+            </button>
+            <button title={tr("Повторить (Ctrl+Y)")} aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+              <RedoIcon />
+            </button>
           </div>
-          <button
-            className="mob"
-            title={tr("Слой и настройки")}
-            onClick={() => flip("r")}
-          >
-            <SlidersIcon />
-          </button>
+          <div className="isl">
+            <button
+              className="ic-red"
+              disabled={!objects.length && !draws.length && phs.length < 2}
+              title={tr("Очистить карту")}
+              aria-label={tr("Очистить карту")}
+              onClick={() => setConfirming(true)}
+            >
+              <TrashIcon />
+            </button>
+            <button
+              title={tr("Сохранить картинкой (PNG)")}
+              aria-label={tr("Сохранить картинкой (PNG)")}
+              onClick={png}
+            >
+              <ImageDownIcon />
+            </button>
+            <button className="primary" title={tr("Поделиться")} onClick={share}>
+              <span className="ic">
+                <LinkIcon />
+              </span>
+              <span className="txt">{tr("Поделиться")}</span>
+            </button>
+            <div className="lang">
+              {(["ru", "en"] as const).map((l) => (
+                <button
+                  key={l}
+                  className={l === lang ? "mv active" : "mv"}
+                  onClick={() => setLang(l)}
+                >
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <button
+              title={tr("Слой и настройки")}
+              aria-label={tr("Слой и настройки")}
+              onClick={() => flip("r")}
+            >
+              <SlidersIcon />
+            </button>
+          </div>
         </header>
         <div className="main">
           {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
           <aside
-            className={drawer === "l" ? "panel leftbar open" : "panel leftbar"}
+            className={`panel leftbar${drawer === "l" ? " open" : ""}${shut.l ? " shut" : ""}`}
           >
             <Toolbar tool={tool} onChange={chTool} />
             <Squads
@@ -1088,6 +1100,7 @@ export default function App() {
             onPlace={placeUnit}
             onRemove={remove}
             open={drawer === "r"}
+            shut={shut.r}
             editor={
               selGroup && selGroup > 0 ? (
                 <GroupEditor

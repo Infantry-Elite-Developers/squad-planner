@@ -28,6 +28,7 @@ type Props = {
   onPlace: (type: string, side: Side, name: string) => void;
   onRemove: (id: string) => void;
   open?: boolean;
+  shut?: boolean;
   editor?: ReactNode;
 };
 
@@ -60,6 +61,7 @@ export default function Sidebar({
   onPlace,
   onRemove,
   open,
+  shut,
   editor,
 }: Props) {
   const [tab, setTab] = useState<Tab>("map");
@@ -69,7 +71,7 @@ export default function Sidebar({
       ? tr("Клик по мейну: считать номера от него")
       : tr("Кликай выпавшие точки. Клик по мейну: считать от него");
   return (
-    <aside className={open ? "panel sidebar open" : "panel sidebar"}>
+    <aside className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}>
       {editor}
       <div className="tabs">
         {TABS.map((t) => (

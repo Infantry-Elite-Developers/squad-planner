@@ -7,6 +7,7 @@ type Props = {
   value?: string;
   options: Option[];
   placeholder?: string;
+  extra?: string;
   disabled?: boolean;
   onChange?: (value: string) => void;
 };
@@ -15,6 +16,7 @@ export default function Dropdown({
   value,
   options,
   placeholder,
+  extra,
   disabled,
   onChange,
 }: Props) {
@@ -65,6 +67,7 @@ export default function Dropdown({
         onClick={() => setOpen(!open)}
       >
         <span>{label}</span>
+        {extra && <span className="dd-x">{extra}</span>}
         <svg viewBox="0 0 10 6">
           <path d="M1 1l4 4 4-4" />
         </svg>
