@@ -36,9 +36,10 @@ import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
-import { decodeShare, encodeShare, loadLocal, saveLocal } from "./save";
+import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
 import type { Me } from "./auth";
 import Account from "./components/Account";
+import Tactics from "./components/Tactics";
 import {
   objectInfo,
   sideInfo,
@@ -262,6 +263,35 @@ export default function App({ me }: { me: Me | null }) {
     curPh,
   ]);
 
+
+  const apply = useCallback((s: Shared) => {
+    setMapId(s.m);
+    setLayerId(s.l);
+    setUs(s.u);
+    setPicked(s.p);
+    const fs = s.f ?? [{ n: "", o: s.o, d: s.d }];
+    const list = fs.map((f, i) => ({
+      id: i ? crypto.randomUUID().slice(0, 8) : "0",
+      name: f.n,
+    }));
+    setPlans((p) => {
+      const o = dropPhases(p, s.m);
+      fs.forEach((f, i) => (o[planKey(s.m, list[i].id)] = f.o));
+      return o;
+    });
+    setLines((p) => {
+      const o = dropPhases(p, s.m);
+      fs.forEach((f, i) => (o[planKey(s.m, list[i].id)] = f.d));
+      return o;
+    });
+    setPhases((p) => ({ ...p, [s.m]: list }));
+    setCurPh((p) => ({ ...p, [s.m]: "0" }));
+    if (s.t) setTeams(s.t);
+    setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
+    setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
+    setZones((p) => ({ ...p, [s.m]: s.z ?? [] }));
+  }, []);
+
   useEffect(() => {
     const m = window.location.hash.match(/^#p=(.+)$/);
     if (!m) return;
@@ -275,34 +305,10 @@ export default function App({ me }: { me: Me | null }) {
         flash(tr("Ссылка повреждена"));
         return;
       }
-      setMapId(s.m);
-      setLayerId(s.l);
-      setUs(s.u);
-      setPicked(s.p);
-      const fs = s.f ?? [{ n: "", o: s.o, d: s.d }];
-      const list = fs.map((f, i) => ({
-        id: i ? crypto.randomUUID().slice(0, 8) : "0",
-        name: f.n,
-      }));
-      setPlans((p) => {
-        const o = dropPhases(p, s.m);
-        fs.forEach((f, i) => (o[planKey(s.m, list[i].id)] = f.o));
-        return o;
-      });
-      setLines((p) => {
-        const o = dropPhases(p, s.m);
-        fs.forEach((f, i) => (o[planKey(s.m, list[i].id)] = f.d));
-        return o;
-      });
-      setPhases((p) => ({ ...p, [s.m]: list }));
-      setCurPh((p) => ({ ...p, [s.m]: "0" }));
-      if (s.t) setTeams(s.t);
-      setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
-      setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
-      setZones((p) => ({ ...p, [s.m]: s.z ?? [] }));
+      apply(s);
       flash(tr("План загружен из ссылки"));
     });
-  }, [flash]);
+  }, [flash, apply]);
 
   const stage = useRef<HTMLDivElement>(null);
   const png = async () => {
@@ -316,28 +322,30 @@ export default function App({ me }: { me: Me | null }) {
     }
   };
 
+  const snapshot = (): Shared => ({
+    v: 1,
+    m: mapId,
+    l: layerId,
+    u: us,
+    p: picked,
+    o: plans[mapId] ?? EMPTY,
+    d: lines[mapId] ?? NO_LINES,
+    f:
+      phs.length > 1
+        ? phs.map((f) => ({
+            n: f.name,
+            o: plans[planKey(mapId, f.id)] ?? EMPTY,
+            d: lines[planKey(mapId, f.id)] ?? NO_LINES,
+          }))
+        : undefined,
+    t: teams,
+    gn: names,
+    gc: gcols[mapId],
+    z: zoneList,
+  });
+
   const share = async () => {
-    const code = await encodeShare({
-      v: 1,
-      m: mapId,
-      l: layerId,
-      u: us,
-      p: picked,
-      o: plans[mapId] ?? EMPTY,
-      d: lines[mapId] ?? NO_LINES,
-      f:
-        phs.length > 1
-          ? phs.map((f) => ({
-              n: f.name,
-              o: plans[planKey(mapId, f.id)] ?? EMPTY,
-              d: lines[planKey(mapId, f.id)] ?? NO_LINES,
-            }))
-          : undefined,
-      t: teams,
-      gn: names,
-      gc: gcols[mapId],
-      z: zoneList,
-    });
+    const code = await encodeShare(snapshot());
     const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -1207,6 +1215,17 @@ export default function App({ me }: { me: Me | null }) {
             objects={objects}
             colors={colors}
             layers={<LayersBody {...layerProps} />}
+            tactics={
+              <Tactics
+                key={mapId}
+                me={me}
+                map={mapId}
+                empty={!objects.length && !draws.length && phs.length < 2}
+                snapshot={snapshot}
+                onLoad={apply}
+                flash={flash}
+              />
+            }
             teams={teams}
             onTeams={setTeams}
             onPlace={placeUnit}
