@@ -1,7 +1,7 @@
-import { memo, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { MapContainer, ImageOverlay, useMap, useMapEvents } from "react-leaflet";
-import { CRS, DomEvent, canvas } from "leaflet";
+import { CRS, DomEvent, canvas, type LeafletEvent } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { Zone } from "../cmd";
@@ -35,7 +35,18 @@ const stop = (el: HTMLDivElement | null) => {
 function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   const map = useMap();
   const [, tick] = useReducer((n: number) => n + 1, 0);
+  const [off, setOff] = useState({ dx: 0, dy: 0 });
   useMapEvents({ move: tick, zoom: tick });
+  useEffect(() => {
+    const on = (e: LeafletEvent) => {
+      const { ids, dx, dy } = e as LeafletEvent & { ids: string[]; dx: number; dy: number };
+      setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 });
+    };
+    map.on("seldrag", on);
+    return () => {
+      map.off("seldrag", on);
+    };
+  }, [map, selected]);
   const pts = [
     ...objects.filter((o) => selected.has(o.id)),
     ...drawings.filter((d) => selected.has(d.id)).flatMap((d) => d.pts),
@@ -43,7 +54,9 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   if (!pts.length) return null;
   const xs = pts.map((p) => p.x);
   const top = Math.min(...pts.map((p) => p.y));
-  const c = map.latLngToContainerPoint(toLatLng((Math.min(...xs) + Math.max(...xs)) / 2, top));
+  const c = map.latLngToContainerPoint(
+    toLatLng((Math.min(...xs) + Math.max(...xs)) / 2 + off.dx, top + off.dy),
+  );
   const size = map.getSize();
   const left = Math.min(Math.max(c.x, 140), size.x - 140);
   return createPortal(

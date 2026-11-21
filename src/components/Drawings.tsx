@@ -116,12 +116,14 @@ function Line({
           }
         : { dx: p.x - s.x, dy: p.y - s.y, a: 0 };
       setTf(cur);
+      if (!rot) map.fire("seldrag", { ids: [d.id], dx: cur.dx, dy: cur.dy });
     };
     const up = () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", up);
       map.dragging.enable();
       setTf(null);
+      map.fire("seldrag", { ids: [], dx: 0, dy: 0 });
       if (!moved) return;
       suppressNextClick();
       if (rot) onEdit(d.id, { pts: xform(d.pts, cur) });

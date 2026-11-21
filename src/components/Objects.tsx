@@ -1,5 +1,5 @@
 import { useRef, type RefObject } from "react";
-import { Circle, Marker, Tooltip } from "react-leaflet";
+import { Circle, Marker, Tooltip, useMap } from "react-leaflet";
 import {
   divIcon,
   type Circle as LeafletCircle,
@@ -95,6 +95,7 @@ function ObjectMarker({
   onHover,
   ring,
 }: Handlers & Layers & { o: Placed; group: Placed[] | null; ring?: string }) {
+  const map = useMap();
   const pos = toLatLng(o.x, o.y);
   const src = useTint(iconUrl(o.type, o.side), ring);
   const drag = (e: LeafletEvent) => {
@@ -107,6 +108,7 @@ function ObjectMarker({
       zones.current.get(g.id)?.setLatLng(gl);
     }
     shiftFrames(frames.current, new Set(moving.map((g) => g.id)), dx, dy);
+    map.fire("seldrag", { ids: moving.map((g) => g.id), dx, dy });
   };
   return (
     <>
@@ -138,6 +140,7 @@ function ObjectMarker({
         eventHandlers={{
           drag,
           dragend: (e) => {
+            map.fire("seldrag", { ids: [], dx: 0, dy: 0 });
             const p = fromLatLng(e.target.getLatLng());
             if (group) onMoveGroup(group.map((g) => g.id), p.x - o.x, p.y - o.y);
             else onMove(o.id, p);
