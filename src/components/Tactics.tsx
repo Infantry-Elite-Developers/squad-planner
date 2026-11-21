@@ -51,7 +51,12 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
     };
   }, [me, map, tick]);
 
-  const run = async (job: () => Promise<unknown>, ok: string, forbidden: string, refresh = true) => {
+  const run = async (
+    job: () => Promise<unknown>,
+    ok: string,
+    forbidden: string,
+    refresh = true,
+  ) => {
     setBusy(true);
     try {
       await job();
@@ -106,10 +111,13 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
 
   const over = (t: Tactic) =>
     setAsk({
-      title: tr("Перезаписать тактику?"),
-      text: tr("Тактика {name} заменится текущей расстановкой.", { name: t.name }),
-      confirm: tr("Перезаписать"),
-      run: () => run(() => editTactic(t.id, { plan: snapshot() }), tr("Тактика обновлена"), notYours),
+      title: tr("Обновить тактику?"),
+      text: tr("В тактику {name} запишется то, что сейчас на карте. Прошлая версия пропадёт.", {
+        name: t.name,
+      }),
+      confirm: tr("Обновить"),
+      run: () =>
+        run(() => editTactic(t.id, { plan: snapshot() }), tr("Тактика обновлена"), notYours),
     });
 
   const del = (t: Tactic) =>
@@ -191,8 +199,8 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
               {(me.admin || t.author === me.id) && edit?.id !== t.id && (
                 <span className="tac-acts">
                   <button
-                    title={tr("Перезаписать текущей")}
-                    aria-label={tr("Перезаписать текущей")}
+                    title={tr("Обновить: записать сюда то, что сейчас на карте")}
+                    aria-label={tr("Обновить: записать сюда то, что сейчас на карте")}
                     disabled={busy}
                     onClick={() => over(t)}
                   >

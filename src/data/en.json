@@ -224,9 +224,6 @@
   "Загрузить тактику?": "Load the tactic?",
   "Расстановка на этой карте заменится тактикой {name}. Отменить можно через Ctrl+Z.": "The setup on this map will be replaced with {name}. Ctrl+Z undoes it.",
   "Загрузить": "Load",
-  "Перезаписать тактику?": "Overwrite the tactic?",
-  "Тактика {name} заменится текущей расстановкой.": "{name} will be replaced with the current setup.",
-  "Перезаписать": "Overwrite",
   "Тактика обновлена": "Tactic updated",
   "Удалить тактику?": "Delete the tactic?",
   "Тактика {name} удалится у всех, отменить нельзя.": "{name} will be deleted for everyone. This can't be undone.",
@@ -240,6 +237,9 @@
   "Не удалось загрузить список.": "Couldn't load the list.",
   "Повторить": "Retry",
   "На этой карте пока нет тактик": "No tactics on this map yet",
-  "Перезаписать текущей": "Overwrite with current",
-  "Переименовать": "Rename"
+  "Переименовать": "Rename",
+  "Обновить тактику?": "Update the tactic?",
+  "В тактику {name} запишется то, что сейчас на карте. Прошлая версия пропадёт.": "{name} will get what is on the map now. The previous version will be lost.",
+  "Обновить": "Update",
+  "Обновить: записать сюда то, что сейчас на карте": "Update: save what is on the map now into this tactic"
 }
