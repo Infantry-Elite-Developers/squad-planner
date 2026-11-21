@@ -16,7 +16,7 @@ import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import KeysDialog from "./components/KeysDialog";
-import Layers from "./components/Layers";
+import Layers, { LayersBody } from "./components/Layers";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
@@ -824,6 +824,7 @@ export default function App() {
   const chTool = (t: ToolId) => {
     setTool(t);
     setDrawer(null);
+    if (matchMedia("(max-width: 800px)").matches) flash((TOUCH ? TAP_HINTS : HINTS)[t]);
   };
   const flip = (d: "l" | "r") =>
     matchMedia("(max-width: 800px)").matches
@@ -937,6 +938,29 @@ export default function App() {
     [tr("Снять выделение, выйти из инструмента"), "Esc"],
   ];
 
+  const layerProps = {
+    showGrid,
+    onShowGrid: setShowGrid,
+    layerOpts,
+    layerId,
+    onLayer: chLayer,
+    layer,
+    showPts,
+    onShowPts: setShowPts,
+    canReset: picked.length > 0,
+    onResetPts: resetPts,
+  };
+
+  const langs = (
+    <div className="lang">
+      {(["ru", "en"] as const).map((l) => (
+        <button key={l} className={l === lang ? "mv active" : "mv"} onClick={() => setLang(l)}>
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+
   const settings =
     tool === "arrow" || tool === "route" ? (
       <LineSpeed mv={mv} onChange={setMv} />
@@ -974,7 +998,7 @@ export default function App() {
           </div>
           <div className="isl">
             <button
-              className="ic-red"
+              className="ic-red wide"
               disabled={!objects.length && !draws.length && phs.length < 2}
               title={tr("Очистить карту")}
               aria-label={tr("Очистить карту")}
@@ -983,6 +1007,7 @@ export default function App() {
               <TrashIcon />
             </button>
             <button
+              className="wide"
               title={tr("Сохранить картинкой (PNG)")}
               aria-label={tr("Сохранить картинкой (PNG)")}
               onClick={png}
@@ -995,17 +1020,7 @@ export default function App() {
               </span>
               <span className="txt">{tr("Поделиться")}</span>
             </button>
-            <div className="lang">
-              {(["ru", "en"] as const).map((l) => (
-                <button
-                  key={l}
-                  className={l === lang ? "mv active" : "mv"}
-                  onClick={() => setLang(l)}
-                >
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            {langs}
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
@@ -1058,6 +1073,22 @@ export default function App() {
               onSide={setSide}
               onSelect={pick}
             />
+            <section className="m-more">
+              <h3>{tr("Ещё")}</h3>
+              <button
+                className="ic-red"
+                disabled={!objects.length && !draws.length && phs.length < 2}
+                onClick={() => setConfirming(true)}
+              >
+                <TrashIcon />
+                {tr("Очистить карту")}
+              </button>
+              <button onClick={png}>
+                <ImageDownIcon />
+                {tr("Сохранить картинкой (PNG)")}
+              </button>
+              {langs}
+            </section>
           </aside>
           <div
             ref={stage}
@@ -1134,6 +1165,7 @@ export default function App() {
           <Sidebar
             objects={objects}
             colors={colors}
+            layers={<LayersBody {...layerProps} />}
             teams={teams}
             onTeams={setTeams}
             onPlace={placeUnit}
@@ -1160,18 +1192,7 @@ export default function App() {
               ) : null
             }
           />
-          <Layers
-            showGrid={showGrid}
-            onShowGrid={setShowGrid}
-            layerOpts={layerOpts}
-            layerId={layerId}
-            onLayer={chLayer}
-            layer={layer}
-            showPts={showPts}
-            onShowPts={setShowPts}
-            canReset={picked.length > 0}
-            onResetPts={resetPts}
-          />
+          <Layers {...layerProps} />
         </div>
         {confirming && (
           <ConfirmDialog

@@ -57,7 +57,10 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
 function Fit({ width, height }: { width: number; height: number }) {
   const map = useMap();
   useEffect(() => {
-    if (matchMedia("(max-width: 800px)").matches) return;
+    if (matchMedia("(max-width: 800px)").matches) {
+      map.setView(toLatLng(width / 2, height / 2), map.getBoundsZoom(mapBounds(width, height), true));
+      return;
+    }
     const w = (s: string) => document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
     map.fitBounds(mapBounds(width, height), {
       paddingTopLeft: [w(".leftbar") + 24, 64],

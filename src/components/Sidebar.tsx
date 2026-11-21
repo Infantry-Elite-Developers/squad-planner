@@ -9,6 +9,7 @@ import Teams from "./Teams";
 type Props = {
   objects: Placed[];
   colors: Record<number, string>;
+  layers?: ReactNode;
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
@@ -18,16 +19,18 @@ type Props = {
   editor?: ReactNode;
 };
 
-type Tab = "teams" | "objects";
+type Tab = "teams" | "objects" | "layers";
 
 const TABS: { id: Tab; name: string }[] = [
   { id: "teams", name: tr("Фракции") },
   { id: "objects", name: tr("Объекты") },
+  { id: "layers", name: tr("Слои") },
 ];
 
 export default function Sidebar({
   objects,
   colors,
+  layers,
   teams,
   onTeams,
   onPlace,
@@ -44,7 +47,7 @@ export default function Sidebar({
         {TABS.map((t) => (
           <button
             key={t.id}
-            className={t.id === tab ? "tab active" : "tab"}
+            className={`tab${t.id === tab ? " active" : ""}${t.id === "layers" ? " m-only" : ""}`}
             onClick={() => setTab(t.id)}
           >
             {t.id === "objects" ? `${t.name} (${objects.length})` : t.name}
@@ -54,6 +57,7 @@ export default function Sidebar({
       {tab === "teams" && (
         <Teams teams={teams} onChange={onTeams} onPlace={onPlace} />
       )}
+      {tab === "layers" && <section className="m-layers">{layers}</section>}
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (
