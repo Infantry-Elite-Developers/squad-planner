@@ -21,7 +21,7 @@ import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
   ImageDownIcon,
-  KeyboardIcon,
+  InfoIcon,
   LinkIcon,
   MenuIcon,
   RedoIcon,
@@ -862,6 +862,7 @@ export default function App() {
         setTool("pan");
         setSel([]);
       }
+      if (e.key === "?" && !(e.target instanceof HTMLInputElement)) setKeys(true);
     };
     const onContextMenu = (e: MouseEvent) => {
       if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
@@ -954,6 +955,7 @@ export default function App() {
     [tr("Группа или отряд"), "G"],
     [tr("Выделить всё"), "Ctrl+A"],
     [tr("Снять выделение, выйти из инструмента"), "Esc"],
+    [tr("Это окно"), "?"],
   ];
 
   const layerProps = {
@@ -1168,7 +1170,10 @@ export default function App() {
                 <button
                   title={tr("Скрыть подсказки")}
                   aria-label={tr("Скрыть подсказки")}
-                  onClick={() => showHints(false)}
+                  onClick={() => {
+                    showHints(false);
+                    flash(tr("Подсказки скрыты. Вернуть: значок i внизу или клавиша ?"));
+                  }}
                 >
                   ×
                 </button>
@@ -1187,11 +1192,11 @@ export default function App() {
               <SimBar drawings={draws} />
               <button
                 className="tool"
-                title={tr("Список клавиш")}
-                aria-label={tr("Список клавиш")}
+                title={tr("Управление (?)")}
+                aria-label={tr("Управление (?)")}
                 onClick={() => setKeys(true)}
               >
-                <KeyboardIcon />
+                <InfoIcon />
               </button>
             </div>
           </div>

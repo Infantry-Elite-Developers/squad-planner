@@ -19,10 +19,10 @@ function Svg({ children }: { children: ReactNode }) {
   );
 }
 
-export const KeyboardIcon = () => (
+export const InfoIcon = () => (
   <Svg>
-    <rect x="2" y="6" width="20" height="12" rx="2" />
-    <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
   </Svg>
 );
 
