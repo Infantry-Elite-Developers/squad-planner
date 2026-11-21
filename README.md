@@ -80,6 +80,14 @@ npm run dev
 
 Открыть адрес из терминала (http://localhost:5173).
 
+Сервер для тактик (Fastify + SQLite) запускается во втором терминале:
+
+```bash
+npm run server
+```
+
+База создаётся в `server/sqp.db`, в git не попадает.
+
 ## Деплой
 
 Только с `main`:
