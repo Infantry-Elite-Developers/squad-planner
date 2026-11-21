@@ -39,6 +39,7 @@ export function open(file: string) {
     name: db.prepare("update tactics set name = ?, updated = ? where id = ?"),
     plan: db.prepare("update tactics set map = ?, layer = ?, plan = ?, updated = ? where id = ?"),
     del: db.prepare("delete from tactics where id = ?"),
+    count: db.prepare("select count(*) as n from tactics"),
   };
 
   const get = (id: string) => {
@@ -62,6 +63,7 @@ export function open(file: string) {
       return get(id);
     },
     remove: (id: string) => Number(q.del.run(id).changes) > 0,
+    count: () => Number((q.count.get() as { n: number }).n),
     close: () => db.close(),
   };
 }

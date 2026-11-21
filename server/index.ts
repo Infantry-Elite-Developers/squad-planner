@@ -1,4 +1,4 @@
 import { build } from "./app.ts";
 
-const app = build(process.env.SQP_DB ?? "server/sqp.db");
+const app = await build(process.env.SQP_DB ?? "server/sqp.db");
 await app.listen({ host: "127.0.0.1", port: Number(process.env.PORT ?? 8787) });

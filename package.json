@@ -14,6 +14,7 @@
     "deploy": "npm run build && scp -r dist/index.html dist/assets root@64.204.142.43:/var/www/squad-planner/ && ssh root@64.204.142.43 \"chmod -R a+rX /var/www/squad-planner\""
   },
   "dependencies": {
+    "@fastify/rate-limit": "^11.3.0",
     "fastify": "^5.12.8",
     "html-to-image": "^1.11.13",
     "leaflet": "^1.9.4",
