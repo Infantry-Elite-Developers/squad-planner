@@ -1,12 +1,22 @@
-import { memo, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 import { MapContainer, ImageOverlay, useMap, useMapEvents } from "react-leaflet";
-import { CRS, DomEvent, canvas, type LeafletEvent } from "leaflet";
+import { CRS, DomEvent, canvas } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { Zone } from "../cmd";
 import type { Drawing } from "../drawings";
-import type { Frame } from "../frames";
+import { shiftFrames, type Frame } from "../frames";
+import { onPreview } from "../drag";
 import type { Placed, Side } from "../objects";
 import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
@@ -37,16 +47,13 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   const [, tick] = useReducer((n: number) => n + 1, 0);
   const [off, setOff] = useState({ dx: 0, dy: 0 });
   useMapEvents({ move: tick, zoom: tick });
-  useEffect(() => {
-    const on = (e: LeafletEvent) => {
-      const { ids, dx, dy } = e as LeafletEvent & { ids: string[]; dx: number; dy: number };
-      setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 });
-    };
-    map.on("seldrag", on);
-    return () => {
-      map.off("seldrag", on);
-    };
-  }, [map, selected]);
+  useEffect(
+    () =>
+      onPreview(map, ({ ids, dx, dy }) =>
+        setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 }),
+      ),
+    [map, selected],
+  );
   const pts = [
     ...objects.filter((o) => selected.has(o.id)),
     ...drawings.filter((d) => selected.has(d.id)).flatMap((d) => d.pts),
@@ -65,6 +72,15 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
     </div>,
     map.getContainer(),
   );
+}
+
+function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
+  const map = useMap();
+  useEffect(
+    () => onPreview(map, ({ ids, dx, dy }) => shiftFrames(frames.current, new Set(ids), dx, dy)),
+    [map, frames],
+  );
+  return null;
 }
 
 function Fit({ width, height }: { width: number; height: number }) {
@@ -101,6 +117,7 @@ type Props = {
   onClick: (p: Point) => void;
   onMove: (id: string, p: Point) => void;
   onMoveGroup: (ids: string[], dx: number, dy: number) => void;
+  dragIds: (id: string) => string[];
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
   onSelect: (ids: string[], add: boolean) => void;
@@ -181,6 +198,7 @@ function GameMap({
   onClick,
   onMove,
   onMoveGroup,
+  dragIds,
   onRotate,
   onRemove,
   onSelect,
@@ -216,6 +234,7 @@ function GameMap({
     >
       <DragTolerance />
       <Fit width={width} height={height} />
+      <FramePreview frames={frames} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
@@ -243,6 +262,7 @@ function GameMap({
         onEdit={onEditDrawing}
         onSelect={onSelect}
         onMove={onMoveDrawing}
+        dragIds={dragIds}
       />
       <Units drawings={drawings} />
       <Frames
@@ -257,10 +277,10 @@ function GameMap({
         objects={objects}
         selected={selected}
         colors={groupColors}
-        frames={frames}
         tool={tool}
         onMove={onMove}
         onMoveGroup={onMoveGroup}
+        dragIds={dragIds}
         onRotate={onRotate}
         onRemove={onRemove}
         onSelect={onSelect}

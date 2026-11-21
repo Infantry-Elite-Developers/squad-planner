@@ -476,35 +476,38 @@ export default function App() {
     },
     [edit, editLines, map.width, map.height],
   );
+  const linesFor = useCallback((ids: string[]) => {
+    const gs = new Set(objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g));
+    const all = ids.every((id) => selRef.current.has(id));
+    return drawsRef.current
+      .filter((d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)))
+      .map((d) => d.id);
+  }, []);
+  const lineSet = useCallback((id: string) => {
+    const sel = selRef.current;
+    const g = drawsRef.current.find((d) => d.id === id)?.g;
+    const items = [...objsRef.current, ...drawsRef.current];
+    return sel.has(id) && sel.size > 1
+      ? sel
+      : g
+        ? new Set(items.filter((o) => o.g === g).map((o) => o.id))
+        : new Set([id]);
+  }, []);
   const moveGroup = useCallback(
-    (ids: string[], dx: number, dy: number) => {
-      const gs = new Set(
-        objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g),
-      );
-      const all = ids.every((id) => selRef.current.has(id));
-      const lns = drawsRef.current
-        .filter(
-          (d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)),
-        )
-        .map((d) => d.id);
-      shift(new Set([...ids, ...lns]), dx, dy);
-    },
-    [shift],
+    (ids: string[], dx: number, dy: number) => shift(new Set([...ids, ...linesFor(ids)]), dx, dy),
+    [shift, linesFor],
   );
   const moveLine = useCallback(
-    (id: string, dx: number, dy: number) => {
-      const sel = selRef.current;
-      const g = drawsRef.current.find((d) => d.id === id)?.g;
-      const items = [...objsRef.current, ...drawsRef.current];
-      const ids =
-        sel.has(id) && sel.size > 1
-          ? sel
-          : g
-            ? new Set(items.filter((o) => o.g === g).map((o) => o.id))
-            : new Set([id]);
-      shift(ids, dx, dy);
+    (id: string, dx: number, dy: number) => shift(lineSet(id), dx, dy),
+    [shift, lineSet],
+  );
+  const dragIds = useCallback(
+    (id: string) => {
+      if (drawsRef.current.some((d) => d.id === id)) return [...lineSet(id)];
+      const sel = objsRef.current.filter((o) => selRef.current.has(o.id)).map((o) => o.id);
+      return selRef.current.has(id) && selRef.current.size > 1 ? [...sel, ...linesFor(sel)] : [id];
     },
-    [shift],
+    [linesFor, lineSet],
   );
   const select = useCallback((ids: string[], add: boolean) => {
     const cur = selRef.current;
@@ -1116,6 +1119,7 @@ export default function App() {
               onClick={place}
               onMove={move}
               onMoveGroup={moveGroup}
+              dragIds={dragIds}
               onRotate={setAngle}
               onRemove={removeObj}
               onSelect={select}

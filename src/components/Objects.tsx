@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Circle, Marker, Tooltip, useMap } from "react-leaflet";
 import {
   divIcon,
@@ -10,7 +10,7 @@ import {
 } from "leaflet";
 import { suppressNextClick } from "../dom";
 import { useTint } from "../tint";
-import { shiftFrames, type Frame } from "../frames";
+import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { iconUrl, sideInfo, type Placed } from "../objects";
 import { Name } from "../labels";
@@ -68,6 +68,7 @@ type Handlers = {
   tool: ToolId;
   onMove: (id: string, p: Point) => void;
   onMoveGroup: (ids: string[], dx: number, dy: number) => void;
+  dragIds: (id: string) => string[];
   onRotate: (id: string, angle: number) => void;
   onRemove: (id: string) => void;
   onSelect: (ids: string[], add: boolean) => void;
@@ -77,7 +78,6 @@ type Handlers = {
 type Layers = {
   markers: RefObject<Map<string, LeafletMarker>>;
   zones: RefObject<Map<string, LeafletCircle>>;
-  frames: RefObject<Map<string, Frame>>;
 };
 
 function ObjectMarker({
@@ -85,10 +85,10 @@ function ObjectMarker({
   group,
   markers,
   zones,
-  frames,
   tool,
   onMove,
   onMoveGroup,
+  dragIds,
   onRotate,
   onRemove,
   onSelect,
@@ -100,15 +100,7 @@ function ObjectMarker({
   const src = useTint(iconUrl(o.type, o.side), ring);
   const drag = (e: LeafletEvent) => {
     const p = fromLatLng(e.target.getLatLng());
-    const [dx, dy] = [p.x - o.x, p.y - o.y];
-    const moving = group ?? [o];
-    for (const g of moving) {
-      const gl = toLatLng(g.x + dx, g.y + dy);
-      if (g.id !== o.id) markers.current.get(g.id)?.setLatLng(gl);
-      zones.current.get(g.id)?.setLatLng(gl);
-    }
-    shiftFrames(frames.current, new Set(moving.map((g) => g.id)), dx, dy);
-    map.fire("seldrag", { ids: moving.map((g) => g.id), dx, dy });
+    preview(map, { ids: dragIds(o.id), src: o.id, dx: p.x - o.x, dy: p.y - o.y });
   };
   return (
     <>
@@ -140,7 +132,7 @@ function ObjectMarker({
         eventHandlers={{
           drag,
           dragend: (e) => {
-            map.fire("seldrag", { ids: [], dx: 0, dy: 0 });
+            endPreview(map);
             const p = fromLatLng(e.target.getLatLng());
             if (group) onMoveGroup(group.map((g) => g.id), p.x - o.x, p.y - o.y);
             else onMove(o.id, p);
@@ -171,19 +163,30 @@ function ObjectMarker({
 export default function Objects({
   objects,
   selected,
-  frames,
   colors,
   ...handlers
 }: Handlers & {
   objects: Placed[];
   selected: Set<string>;
   colors: Record<number, string>;
-  frames: RefObject<Map<string, Frame>>;
 }) {
+  const map = useMap();
   const markers = useRef(new Map<string, LeafletMarker>());
   const zones = useRef(new Map<string, LeafletCircle>());
+  useEffect(
+    () =>
+      onPreview(map, ({ ids, src, dx, dy }) => {
+        for (const o of objects) {
+          if (!ids.includes(o.id)) continue;
+          const ll = toLatLng(o.x + dx, o.y + dy);
+          if (o.id !== src) markers.current.get(o.id)?.setLatLng(ll);
+          zones.current.get(o.id)?.setLatLng(ll);
+        }
+      }),
+    [map, objects],
+  );
   const sel = objects.filter((o) => selected.has(o.id));
-  const groupOf = (o: Placed) => (selected.has(o.id) && sel.length > 1 ? sel : null);
+  const groupOf = (o: Placed) => (selected.has(o.id) && selected.size > 1 ? sel : null);
   return objects.map((o) => (
     <ObjectMarker
       key={o.id}
@@ -192,7 +195,6 @@ export default function Objects({
       ring={o.g ? colors[o.g] : undefined}
       markers={markers}
       zones={zones}
-      frames={frames}
       {...handlers}
     />
   ));
