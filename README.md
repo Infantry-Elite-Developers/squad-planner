@@ -88,6 +88,17 @@ npm run server
 
 База создаётся в `server/sqp.db`, в git не попадает.
 
+Вход через Discord. Ключи приложения кладутся в `.env` в корне:
+
+```
+DISCORD_ID=
+DISCORD_SECRET=
+DISCORD_GUILD=
+DISCORD_ADMIN=
+```
+
+`DISCORD_GUILD` это сервер клана, войти могут только его участники. `DISCORD_ADMIN` роль, которой можно удалять чужие тактики. На проде ещё `PUBLIC_URL=https://elite.myftp.org`.
+
 ## Деплой
 
 Только с `main`:
