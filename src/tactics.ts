@@ -9,7 +9,10 @@ export type Tactic = {
   by: string | null;
   created: number;
   updated: number;
+  editors: Person[];
 };
+
+export type Person = { id: string; name: string };
 
 async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
   const r = await fetch(url, {
@@ -30,3 +33,8 @@ export const addTactic = (name: string, plan: Shared) =>
 export const editTactic = (id: string, patch: { name?: string; plan?: Shared }) =>
   call<Tactic>(`/api/tactics/${id}`, "PATCH", patch);
 export const delTactic = (id: string) => call<null>(`/api/tactics/${id}`, "DELETE");
+export const listUsers = () => call<Person[]>("/api/users");
+export const addEditor = (id: string, user: string) =>
+  call<Tactic>(`/api/tactics/${id}/editors/${user}`, "PUT");
+export const delEditor = (id: string, user: string) =>
+  call<Tactic>(`/api/tactics/${id}/editors/${user}`, "DELETE");

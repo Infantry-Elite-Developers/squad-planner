@@ -40,12 +40,24 @@ const sameSite = (req: FastifyRequest) => {
   }
 };
 
-function mayEdit(db: Db, req: FastifyRequest<Id>, reply: FastifyReply) {
+type Member = { Params: { id: string; user: string } };
+
+function mayEdit(db: Db, req: FastifyRequest<Id>, reply: FastifyReply, own = false) {
   const owner = db.owner(req.params.id);
+  const me = req.user!;
   if (owner === undefined) return reply.code(404).send({ error: "not found" });
-  if (owner !== req.user!.id && !req.user!.admin)
-    return reply.code(403).send({ error: "not yours" });
+  if (owner === me.id || me.admin || (!own && db.isEditor(req.params.id, me.id))) return;
+  return reply.code(403).send({ error: "not yours" });
 }
+
+const member = {
+  type: "object",
+  required: ["id", "user"],
+  properties: {
+    id: { type: "string", format: "uuid" },
+    user: { type: "string", pattern: "^[0-9]{1,20}$" },
+  },
+};
 
 export async function build(file: string, logger = true, max = 5000, mine = 200) {
   const db = open(file);
@@ -58,7 +70,7 @@ export async function build(file: string, logger = true, max = 5000, mine = 200)
     if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
-    if (req.url.startsWith("/api/tactics") && !req.user)
+    if (!req.user && !req.url.startsWith("/api/auth/") && req.url !== "/api/me")
       return reply.code(401).send({ error: "login required" });
   });
   auth(app, db);
@@ -116,7 +128,35 @@ export async function build(file: string, logger = true, max = 5000, mine = 200)
     "/api/tactics/:id",
     { config: writes, schema: { params: byId } },
     async (req, reply) =>
-      mayEdit(db, req, reply) ?? reply.code(db.remove(req.params.id) ? 204 : 404).send(),
+      mayEdit(db, req, reply, true) ?? reply.code(db.remove(req.params.id) ? 204 : 404).send(),
+  );
+
+  app.get("/api/users", async () => db.users());
+
+  app.put<Member>(
+    "/api/tactics/:id/editors/:user",
+    { config: writes, schema: { params: member } },
+    async (req, reply) => {
+      const deny = mayEdit(db, req, reply, true);
+      if (deny) return deny;
+      const { id, user } = req.params;
+      if (!db.hasUser(user)) return reply.code(404).send({ error: "no such user" });
+      if (db.owner(id) !== user) db.addEditor(id, user);
+      return db.get(id);
+    },
+  );
+
+  app.delete<Member>(
+    "/api/tactics/:id/editors/:user",
+    { config: writes, schema: { params: member } },
+    async (req, reply) => {
+      const { id, user } = req.params;
+      const deny =
+        user === req.user!.id && db.isEditor(id, user) ? null : mayEdit(db, req, reply, true);
+      if (deny) return deny;
+      db.delEditor(id, user);
+      return db.get(id);
+    },
   );
 
   return app;
