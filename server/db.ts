@@ -47,6 +47,10 @@ export function open(file: string) {
       user text not null,
       primary key (tactic, user)
     );
+    create table if not exists docs (
+      tactic text primary key,
+      state blob not null
+    );
     create table if not exists sessions (
       id text primary key,
       user text not null,
@@ -75,6 +79,12 @@ export function open(file: string) {
     dropTeam: db.prepare("delete from editors where tactic = ?"),
     users: db.prepare("select id, name, avatar from users order by name collate nocase"),
     hasUser: db.prepare("select 1 from users where id = ?"),
+    doc: db.prepare("select state from docs where tactic = ?"),
+    saveDoc: db.prepare(
+      "insert into docs (tactic, state) values (?, ?) on conflict (tactic) do update set state = excluded.state",
+    ),
+    dropDoc: db.prepare("delete from docs where tactic = ?"),
+    map: db.prepare("select map from tactics where id = ?"),
     owner: db.prepare("select author from tactics where id = ?"),
     count: db.prepare("select count(*) as n from tactics"),
     mine: db.prepare("select count(*) as n from tactics where author = ?"),
@@ -118,6 +128,7 @@ export function open(file: string) {
     },
     remove(id: string) {
       q.dropTeam.run(id);
+      q.dropDoc.run(id);
       return Number(q.del.run(id).changes) > 0;
     },
     isEditor: (id: string, user: string) => !!q.isEditor.get(id, user),
@@ -125,6 +136,17 @@ export function open(file: string) {
     delEditor: (id: string, user: string) => void q.delEditor.run(id, user),
     users: () => q.users.all() as Omit<User, "admin">[],
     hasUser: (id: string) => !!q.hasUser.get(id),
+    map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,
+    doc: (id: string) => (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,
+    saveDoc(id: string, state: Uint8Array, plan: Plan) {
+      q.saveDoc.run(id, state);
+      q.plan.run(plan.m, plan.l, JSON.stringify(plan), Date.now(), id);
+    },
+    dropDoc: (id: string) => void q.dropDoc.run(id),
+    canEdit: (id: string, u: User) => {
+      const owner = (q.owner.get(id) as { author: string | null } | undefined)?.author;
+      return owner !== undefined && (owner === u.id || u.admin || !!q.isEditor.get(id, u.id));
+    },
     owner: (id: string) => (q.owner.get(id) as { author: string | null } | undefined)?.author,
     count: (author?: string) => n(author ? q.mine.get(author) : q.count.get()),
     login(u: Omit<User, "admin">, admin: boolean, expires: number) {
