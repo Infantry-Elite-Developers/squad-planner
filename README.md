@@ -72,6 +72,8 @@ npm install
 
 Значки так же: `markers.zip` из Releases распаковать в `public/markers/`.
 
+Шрифты: `fonts.zip` из Releases распаковать в `public/fonts/`.
+
 Запуск:
 
 ```bash
