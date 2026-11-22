@@ -142,7 +142,7 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
       if (deny) return deny;
       if (pub !== undefined) db.publish(req.params.id, pub);
       if (plan) await replace(live, db, req.params.id, plan as unknown as Full);
-      return db.edit(req.params.id, name?.trim(), plan);
+      return db.edit(req.params.id, name?.trim(), plan, req.user!.id);
     },
   );
 
@@ -158,6 +158,58 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
   );
 
   app.get("/api/users", async () => db.users());
+
+  app.get<{ Querystring: { map: string } }>(
+    "/api/trash",
+    {
+      schema: {
+        querystring: {
+          type: "object",
+          required: ["map"],
+          properties: { map: { type: "string", maxLength: 64 } },
+        },
+      },
+    },
+    async (req) => db.trash(req.query.map, req.user!),
+  );
+
+  app.post<Id>(
+    "/api/tactics/:id/restore",
+    { config: writes, schema: { params: byId } },
+    async (req, reply) => {
+      if (!db.canRestore(req.params.id, req.user!))
+        return reply.code(404).send({ error: "not found" });
+      db.restore(req.params.id);
+      return db.get(req.params.id);
+    },
+  );
+
+  app.get<Id>("/api/tactics/:id/versions", { schema: { params: byId } }, async (req, reply) => {
+    if (!db.canEdit(req.params.id, req.user!)) return reply.code(404).send({ error: "not found" });
+    return db.versions(req.params.id);
+  });
+
+  app.post<{ Params: { id: string; vid: number } }>(
+    "/api/tactics/:id/versions/:vid/restore",
+    {
+      config: writes,
+      schema: {
+        params: {
+          type: "object",
+          required: ["id", "vid"],
+          properties: { id: { type: "string", format: "uuid" }, vid: { type: "integer" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id, vid } = req.params;
+      if (!db.canEdit(id, req.user!)) return reply.code(404).send({ error: "not found" });
+      const plan = db.version(id, vid);
+      if (!plan) return reply.code(404).send({ error: "not found" });
+      await replace(live, db, id, plan as unknown as Full);
+      return db.edit(id, undefined, plan, req.user!.id);
+    },
+  );
 
   app.post<{ Body: { plan: Plan } }>(
     "/api/share",
