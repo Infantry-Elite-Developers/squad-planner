@@ -1,10 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Me } from "../auth";
 import { lang, tr } from "../i18n";
 import type { Shared } from "../save";
-import { addTactic, delTactic, editTactic, getTactic, listTactics, type Tactic } from "../tactics";
+import {
+  addEditor,
+  addTactic,
+  delEditor,
+  delTactic,
+  editTactic,
+  getTactic,
+  listTactics,
+  listUsers,
+  type Person,
+  type Tactic,
+} from "../tactics";
 import ConfirmDialog from "./ConfirmDialog";
-import { PencilIcon, SaveIcon, TrashIcon } from "./Icons";
+import Dropdown from "./Dropdown";
+import { MoreIcon } from "./Icons";
 
 type Props = {
   me: Me | null;
@@ -18,6 +30,7 @@ type Props = {
 type Ask = { title: string; text: string; confirm: string; run: () => void };
 
 const ERR: Record<string, string> = {
+  "404": tr("Не найдено, обнови список"),
   "413": tr("План слишком большой"),
   "429": tr("Слишком часто, подожди минуту"),
   "507": tr("Библиотека заполнена"),
@@ -35,8 +48,12 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
   const [name, setName] = useState("");
   const [cur, setCur] = useState<string | null>(null);
   const [edit, setEdit] = useState<{ id: string; name: string } | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
+  const [team, setTeam] = useState<string | null>(null);
+  const [users, setUsers] = useState<Person[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
+  const pop = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setAsk(null), []);
 
   useEffect(() => {
@@ -51,6 +68,19 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
     };
   }, [me, map, tick]);
 
+  useEffect(() => {
+    if (!menu) return;
+    const out = (e: MouseEvent) => {
+      if (!pop.current?.contains(e.target as Node)) setMenu(null);
+    };
+    document.addEventListener("mousedown", out);
+    return () => document.removeEventListener("mousedown", out);
+  }, [menu]);
+
+  useEffect(() => {
+    if (team) listUsers().then(setUsers, () => setUsers([]));
+  }, [team]);
+
   const run = async (
     job: () => Promise<unknown>,
     ok: string,
@@ -58,6 +88,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
     refresh = true,
   ) => {
     setBusy(true);
+    setMenu(null);
     try {
       await job();
       flash(ok);
@@ -70,7 +101,8 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
     }
   };
 
-  const notYours = tr("Это чужая тактика");
+  const notYours = tr("Нет прав на эту тактику");
+  const limit = tr("Лимит: 200 тактик на человека");
 
   const save = () => {
     const n = name.trim();
@@ -81,7 +113,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
         setName("");
       },
       tr("Тактика сохранена"),
-      tr("Лимит: 200 тактик на человека"),
+      limit,
     );
   };
 
@@ -109,6 +141,16 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
       });
   };
 
+  const copy = (t: Tactic) =>
+    run(
+      async () => {
+        const plan = (await getTactic(t.id)).plan;
+        setCur((await addTactic(`${t.name} (${tr("копия")})`.slice(0, 80), plan)).id);
+      },
+      tr("Копия сохранена в твои тактики"),
+      limit,
+    );
+
   const over = (t: Tactic) =>
     setAsk({
       title: tr("Обновить тактику?"),
@@ -134,6 +176,17 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
     setEdit(null);
     if (n) run(() => editTactic(edit.id, { name: n }), tr("Переименовано"), notYours);
   };
+
+  const invite = (t: Tactic, user: string) =>
+    run(() => addEditor(t.id, user), tr("Редактор добавлен"), notYours);
+  const kick = (t: Tactic, user: string) =>
+    run(() => delEditor(t.id, user), tr("Редактор убран"), notYours);
+  const leave = (t: Tactic) =>
+    run(
+      () => delEditor(t.id, me!.id),
+      tr("Ты больше не редактор {name}", { name: t.name }),
+      notYours,
+    );
 
   if (!me) return <p className="muted">{tr("Библиотека недоступна: сервер не отвечает.")}</p>;
 
@@ -172,61 +225,135 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash }: Pro
         <p className="muted">{tr("На этой карте пока нет тактик")}</p>
       ) : (
         <ul className="tac-list">
-          {list.map((t) => (
-            <li key={t.id} className={t.id === cur ? "active" : undefined}>
-              {edit?.id === t.id ? (
-                <input
-                  autoFocus
-                  value={edit.name}
-                  maxLength={80}
-                  onChange={(e) => setEdit({ id: t.id, name: e.target.value })}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") rename();
-                    if (e.key === "Escape") setEdit(null);
-                  }}
-                  onBlur={() => setEdit(null)}
-                />
-              ) : (
-                <button className="tac-open" disabled={busy} onClick={() => open(t)}>
-                  <b>{t.name}</b>
-                  <span className="muted">
-                    <span>{t.layer}</span>
-                    <span>{t.by ?? "?"}</span>
-                    <span>{date(t.updated)}</span>
-                  </span>
-                </button>
-              )}
-              {(me.admin || t.author === me.id) && edit?.id !== t.id && (
-                <span className="tac-acts">
-                  <button
-                    title={tr("Обновить: записать сюда то, что сейчас на карте")}
-                    aria-label={tr("Обновить: записать сюда то, что сейчас на карте")}
-                    disabled={busy}
-                    onClick={() => over(t)}
-                  >
-                    <SaveIcon />
+          {list.map((t) => {
+            const own = me.admin || t.author === me.id;
+            const editor = t.editors.some((e) => e.id === me.id);
+            return (
+              <li key={t.id} className={t.id === cur ? "active" : undefined}>
+                {edit?.id === t.id ? (
+                  <input
+                    autoFocus
+                    value={edit.name}
+                    maxLength={80}
+                    onChange={(e) => setEdit({ id: t.id, name: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") rename();
+                      if (e.key === "Escape") setEdit(null);
+                    }}
+                    onBlur={() => setEdit(null)}
+                  />
+                ) : (
+                  <button className="tac-open" disabled={busy} onClick={() => open(t)}>
+                    <b>{t.name}</b>
+                    <span className="muted">
+                      <span>{t.layer}</span>
+                      <span>{t.by ?? "?"}</span>
+                      <span>{date(t.updated)}</span>
+                      {t.editors.length > 0 && (
+                        <span>{tr("редакторов: {n}", { n: t.editors.length })}</span>
+                      )}
+                    </span>
                   </button>
+                )}
+                <div className="tac-more" ref={menu === t.id ? pop : undefined}>
                   <button
-                    title={tr("Переименовать")}
-                    aria-label={tr("Переименовать")}
+                    title={tr("Действия")}
+                    aria-label={tr("Действия")}
+                    aria-expanded={menu === t.id}
                     disabled={busy}
-                    onClick={() => setEdit({ id: t.id, name: t.name })}
+                    onClick={() => setMenu(menu === t.id ? null : t.id)}
                   >
-                    <PencilIcon />
+                    <MoreIcon />
                   </button>
-                  <button
-                    className="ic-red"
-                    title={tr("Удалить")}
-                    aria-label={tr("Удалить")}
-                    disabled={busy}
-                    onClick={() => del(t)}
-                  >
-                    <TrashIcon />
-                  </button>
-                </span>
-              )}
-            </li>
-          ))}
+                  {menu === t.id && (
+                    <div className="tac-menu">
+                      <button onClick={() => copy(t)}>{tr("Сохранить копию себе")}</button>
+                      {(own || editor) && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setMenu(null);
+                              over(t);
+                            }}
+                          >
+                            {tr("Записать сюда то, что сейчас на карте")}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setMenu(null);
+                              setEdit({ id: t.id, name: t.name });
+                            }}
+                          >
+                            {tr("Переименовать")}
+                          </button>
+                        </>
+                      )}
+                      {own && (
+                        <button
+                          onClick={() => {
+                            setMenu(null);
+                            setTeam(team === t.id ? null : t.id);
+                          }}
+                        >
+                          {tr("Редакторы")}
+                        </button>
+                      )}
+                      {editor && !own && (
+                        <button onClick={() => leave(t)}>{tr("Выйти из редакторов")}</button>
+                      )}
+                      {own && (
+                        <button
+                          className="ic-red"
+                          onClick={() => {
+                            setMenu(null);
+                            del(t);
+                          }}
+                        >
+                          {tr("Удалить")}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+                {team === t.id && own && (
+                  <div className="tac-team">
+                    <div className="tac-team-h">
+                      <b>{tr("Редакторы")}</b>
+                      <button onClick={() => setTeam(null)}>{tr("Готово")}</button>
+                    </div>
+                    {t.editors.length ? (
+                      <ul>
+                        {t.editors.map((e) => (
+                          <li key={e.id}>
+                            <span className="grow">{e.name}</span>
+                            <button
+                              title={tr("Убрать")}
+                              aria-label={tr("Убрать")}
+                              disabled={busy}
+                              onClick={() => kick(t, e.id)}
+                            >
+                              ×
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="muted">{tr("Пока менять может только автор")}</p>
+                    )}
+                    <Dropdown
+                      placeholder={tr("Добавить редактора")}
+                      disabled={busy}
+                      options={users
+                        .filter((u) => u.id !== t.author && !t.editors.some((e) => e.id === u.id))
+                        .map((u) => ({ value: u.id, label: u.name }))}
+                      onChange={(id) => invite(t, id)}
+                    />
+                    <p className="muted">{tr("В списке те, кто уже хоть раз входил на сайт.")}</p>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {ask && (

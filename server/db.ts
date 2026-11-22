@@ -12,7 +12,10 @@ export type Tactic = {
   by: string | null;
   created: number;
   updated: number;
+  editors: Person[];
 };
+
+export type Person = { id: string; name: string };
 
 export type User = { id: string; name: string; avatar: string | null; admin: boolean };
 
@@ -39,6 +42,11 @@ export function open(file: string) {
       name text not null,
       avatar text
     );
+    create table if not exists editors (
+      tactic text not null,
+      user text not null,
+      primary key (tactic, user)
+    );
     create table if not exists sessions (
       id text primary key,
       user text not null,
@@ -55,6 +63,18 @@ export function open(file: string) {
     name: db.prepare("update tactics set name = ?, updated = ? where id = ?"),
     plan: db.prepare("update tactics set map = ?, layer = ?, plan = ?, updated = ? where id = ?"),
     del: db.prepare("delete from tactics where id = ?"),
+    team: db.prepare(
+      "select e.tactic, u.id, u.name from editors e join tactics t on t.id = e.tactic join users u on u.id = e.user where t.map = ?",
+    ),
+    teamOf: db.prepare(
+      "select u.id, u.name from editors e join users u on u.id = e.user where e.tactic = ?",
+    ),
+    isEditor: db.prepare("select 1 from editors where tactic = ? and user = ?"),
+    addEditor: db.prepare("insert or ignore into editors (tactic, user) values (?, ?)"),
+    delEditor: db.prepare("delete from editors where tactic = ? and user = ?"),
+    dropTeam: db.prepare("delete from editors where tactic = ?"),
+    users: db.prepare("select id, name, avatar from users order by name collate nocase"),
+    hasUser: db.prepare("select 1 from users where id = ?"),
     owner: db.prepare("select author from tactics where id = ?"),
     count: db.prepare("select count(*) as n from tactics"),
     mine: db.prepare("select count(*) as n from tactics where author = ?"),
@@ -70,13 +90,19 @@ export function open(file: string) {
   };
 
   const get = (id: string) => {
-    const r = q.get.get(id) as (Tactic & { plan: string }) | undefined;
-    return r && { ...r, plan: JSON.parse(r.plan) as Plan };
+    const r = q.get.get(id) as (Omit<Tactic, "editors"> & { plan: string }) | undefined;
+    return r && { ...r, editors: q.teamOf.all(id) as Person[], plan: JSON.parse(r.plan) as Plan };
   };
   const n = (r: unknown) => Number((r as { n: number }).n);
 
   return {
-    list: (map: string) => q.list.all(map) as Tactic[],
+    list(map: string) {
+      const team = q.team.all(map) as (Person & { tactic: string })[];
+      return (q.list.all(map) as Omit<Tactic, "editors">[]).map((t) => ({
+        ...t,
+        editors: team.filter((e) => e.tactic === t.id).map(({ id, name }) => ({ id, name })),
+      }));
+    },
     get,
     add(name: string, plan: Plan, author: string) {
       const id = crypto.randomUUID();
@@ -90,7 +116,15 @@ export function open(file: string) {
       if (plan) q.plan.run(plan.m, plan.l, JSON.stringify(plan), now, id);
       return get(id);
     },
-    remove: (id: string) => Number(q.del.run(id).changes) > 0,
+    remove(id: string) {
+      q.dropTeam.run(id);
+      return Number(q.del.run(id).changes) > 0;
+    },
+    isEditor: (id: string, user: string) => !!q.isEditor.get(id, user),
+    addEditor: (id: string, user: string) => void q.addEditor.run(id, user),
+    delEditor: (id: string, user: string) => void q.delEditor.run(id, user),
+    users: () => q.users.all() as Omit<User, "admin">[],
+    hasUser: (id: string) => !!q.hasUser.get(id),
     owner: (id: string) => (q.owner.get(id) as { author: string | null } | undefined)?.author,
     count: (author?: string) => n(author ? q.mine.get(author) : q.count.get()),
     login(u: Omit<User, "admin">, admin: boolean, expires: number) {
