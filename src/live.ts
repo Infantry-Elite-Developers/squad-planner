@@ -3,11 +3,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { read, type Snap } from "../shared/doc.ts";
-import { avatar, type Me } from "./auth";
+import type { Me } from "./auth";
 
 export type Room = { id: string; name: string; map: string };
 export type Change = { name: string; key: string; v: unknown };
-export type Peer = { id: string; name: string; avatar: string; color: string };
+export type Peer = { id: string; name: string; avatar: string | null };
 export type Status = "wait" | "on" | "off";
 
 const LOCAL = Symbol("local");
@@ -137,12 +137,7 @@ export function useLive({ me, room, local, full, patch, fail }: Opts) {
       onStatus: ({ status }) =>
         setStatus(status === "connected" ? (s.ready ? "on" : "wait") : "off"),
     });
-    p.setAwarenessField("user", {
-      id: me.id,
-      name: me.name,
-      avatar: avatar(me),
-      color: color(me.id),
-    });
+    p.setAwarenessField("user", { id: me.id, name: me.name, avatar: me.avatar });
     const a = p.awareness!;
     let seen = "";
     const onAw = () => {

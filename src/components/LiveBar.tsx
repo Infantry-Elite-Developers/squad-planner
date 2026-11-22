@@ -5,7 +5,7 @@ import { color, type Peer, type Room, type Status } from "../live";
 type Props = { room: Room; me: Me; peers: Peer[]; status: Status; onLeave: () => void };
 
 export default function LiveBar({ room, me, peers, status, onLeave }: Props) {
-  const all = [{ id: me.id, name: me.name, avatar: avatar(me), color: color(me.id) }, ...peers];
+  const all = [{ id: me.id, name: me.name, avatar: me.avatar }, ...peers];
   const people = all.filter((p, i) => all.findIndex((x) => x.id === p.id) === i);
   return (
     <div className="isl live-bar">
@@ -20,7 +20,13 @@ export default function LiveBar({ room, me, peers, status, onLeave }: Props) {
       <b className="live-name">{room.name}</b>
       <span className="live-peers">
         {people.map((p) => (
-          <img key={p.id} src={p.avatar} alt="" title={p.name} style={{ borderColor: p.color }} />
+          <img
+            key={p.id}
+            src={avatar(p)}
+            alt=""
+            title={p.name}
+            style={{ borderColor: color(p.id) }}
+          />
         ))}
       </span>
       <button onClick={onLeave}>{tr("Выйти")}</button>

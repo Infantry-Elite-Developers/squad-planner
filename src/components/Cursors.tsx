@@ -2,19 +2,20 @@ import { divIcon, marker, type LeafletMouseEvent, type Marker } from "leaflet";
 import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import type { Awareness } from "y-protocols/awareness";
+import { color } from "../live";
 import { toLatLng } from "../map/coords";
 
 type Cursor = { x: number; y: number };
-type User = { name: string; color: string };
+type User = { id: string; name: string };
 
 function icon(u: User) {
   const el = document.createElement("div");
   el.innerHTML =
     '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 3l16 7-7 2-2 7z" stroke="#0c0e11" stroke-width="1.5" stroke-linejoin="round"/></svg><span></span>';
-  el.querySelector("path")!.setAttribute("fill", u.color);
+  el.querySelector("path")!.setAttribute("fill", color(u.id));
   const tag = el.querySelector("span")!;
   tag.textContent = u.name;
-  tag.style.background = u.color;
+  tag.style.background = color(u.id);
   return divIcon({ className: "peer-cursor", html: el, iconSize: [0, 0], iconAnchor: [3, 3] });
 }
 
@@ -48,7 +49,7 @@ export default function Cursors({ aw }: { aw: Awareness }) {
         const u = st.user as User | undefined;
         if (id === aw.clientID || !c || !u) return;
         live.add(id);
-        const key = `${u.name}\n${u.color}`;
+        const key = `${u.id}\n${u.name}`;
         let e = marks.get(id);
         if (!e || e.key !== key) {
           e?.m.remove();
