@@ -31,6 +31,7 @@ type Props = {
   empty: boolean;
   snapshot: () => Shared;
   onLoad: (s: Shared) => boolean;
+  onName: (map: string, name: string) => void;
   flash: (text: string) => void;
   live: string | null;
   onLive: (t: Tactic, view: boolean) => void;
@@ -60,7 +61,17 @@ const when = (t: number) =>
     minute: "2-digit",
   });
 
-export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live, onLive }: Props) {
+export default function Tactics({
+  me,
+  map,
+  empty,
+  snapshot,
+  onLoad,
+  onName,
+  flash,
+  live,
+  onLive,
+}: Props) {
   const [list, setList] = useState<Tactic[] | "err" | null>(null);
   const [tick, setTick] = useState(0);
   const [name, setName] = useState("");
@@ -163,6 +174,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
     run(
       async () => {
         setCur((await addTactic(n, snapshot())).id);
+        onName(map, n);
         setName("");
       },
       tr("Тактика сохранена"),
@@ -178,6 +190,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
       run(
         async () => {
           if (!onLoad((await getTactic(t.id)).plan)) throw new Error("bad");
+          onName(t.map, t.name);
           setCur(t.id);
         },
         tr("Загружено: {name}", { name: t.name }),
