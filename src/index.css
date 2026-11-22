@@ -136,21 +136,72 @@ body {
 }
 
 .app {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 .topbar {
+  position: absolute;
+  z-index: 1200;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+.isl {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
-  background: var(--sp-bg-panel);
-  border-bottom: 1px solid;
-  border-image: linear-gradient(90deg, var(--sp-border), var(--sp-brand) 50%, var(--sp-border)) 1;
+  gap: 4px;
+  padding: 6px;
+  pointer-events: auto;
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border-radius: var(--sp-radius-lg);
+  box-shadow: var(--sp-shadow-island);
+}
+.isl > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--sp-h-control);
+  height: var(--sp-h-control);
+  padding: 0 8px;
+  background: transparent;
+  border-color: transparent;
+}
+.isl > button:hover:not(:disabled) {
+  background: var(--sp-bg-hover);
+}
+.isl > .primary,
+.isl > .primary:hover:not(:disabled) {
+  padding: 0 14px;
+  background: var(--sp-primary-bg);
+  color: var(--sp-primary-fg);
+  font-weight: var(--sp-fw-semibold);
+}
+.isl > .primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.isl .dropdown {
+  height: var(--sp-h-control);
+}
+.dd-x {
+  margin-left: auto;
+  color: var(--sp-text-3);
+  font-size: var(--sp-fs-12);
+  white-space: nowrap;
 }
 .logo {
+  padding: 0 8px;
+  font-size: var(--sp-fs-14);
   font-weight: 600;
+  white-space: nowrap;
 }
 .logo b {
   font-weight: 800;
@@ -197,15 +248,31 @@ body {
   flex: 1;
 }
 .main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-.stage {
   position: relative;
   flex: 1;
-  min-width: 0;
   min-height: 0;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+}
+.stage .leaflet-top.leaflet-left {
+  top: 54px;
+  left: calc(var(--sp-w-library) + 10px);
+}
+@media (min-width: 801px) {
+  .panel.shut {
+    display: none;
+  }
+  .leftbar.shut ~ .stage .leaflet-top.leaflet-left {
+    left: 2px;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .isl,
+  .panel {
+    background: var(--sp-bg-panel);
+  }
 }
 .stage.drawing .leaflet-container {
   cursor: crosshair;
@@ -429,21 +496,29 @@ button:focus-visible {
 }
 
 .panel {
-  width: 240px;
-  flex-shrink: 0;
+  position: absolute;
+  z-index: 1100;
+  top: 64px;
+  bottom: 12px;
+  width: var(--sp-w-library);
+  box-sizing: border-box;
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 18px;
   overflow-y: auto;
-  background: var(--sp-bg-panel);
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border-radius: var(--sp-radius-lg);
+  box-shadow: var(--sp-shadow-island);
   font-size: 13px;
 }
 .leftbar {
-  border-right: 1px solid var(--sp-border);
+  left: 12px;
 }
 .sidebar {
-  border-left: 1px solid var(--sp-border);
+  right: 12px;
+  width: var(--sp-w-inspector);
 }
 .panel h3 {
   margin: 0 0 8px;
@@ -885,7 +960,6 @@ button:focus-visible {
   font-weight: 600;
 }
 
-.mob,
 .shade,
 .ic {
   display: none;
@@ -928,18 +1002,25 @@ button:focus-visible {
   .ic {
     display: inline-flex;
   }
-  .mob {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 36px;
-    height: 32px;
-    padding: 0;
-    font-size: 16px;
-  }
   .topbar {
+    position: static;
+    justify-content: flex-start;
+    align-items: center;
     gap: 6px;
     padding: 6px;
+    pointer-events: auto;
+    background: var(--sp-bg-panel);
+    border-bottom: 1px solid var(--sp-border);
+  }
+  .isl {
+    display: contents;
+  }
+  .dd-x {
+    display: none;
+  }
+  .stage .leaflet-top.leaflet-left {
+    top: 0;
+    left: 0;
   }
   .topbar .dropdown {
     flex: 1;
@@ -958,6 +1039,10 @@ button:focus-visible {
     z-index: 1100;
     width: min(280px, 85vw);
     box-sizing: border-box;
+    background: var(--sp-bg-panel);
+    backdrop-filter: none;
+    border-radius: 0;
+    box-shadow: none;
     transition: transform 0.2s ease;
   }
   .leftbar {
@@ -1292,12 +1377,6 @@ button:focus-visible {
   display: block;
   flex-shrink: 0;
 }
-.topbar > button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
 .lang {
   display: flex;
   gap: 2px;
@@ -1314,7 +1393,7 @@ button:focus-visible {
   .topbar {
     gap: 4px;
   }
-  .topbar > button {
+  .isl > button {
     flex-shrink: 0;
     width: 36px;
     height: 34px;
@@ -1404,10 +1483,10 @@ button:focus-visible {
 .stage-top {
   position: absolute;
   z-index: 1000;
-  top: 10px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(100% - 80px);
+  max-width: min(600px, calc(100% - 800px));
   display: flex;
   flex-direction: column;
   align-items: center;

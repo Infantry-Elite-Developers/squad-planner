@@ -18,6 +18,19 @@ import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
 import Units from "./Units";
 
+function Fit({ width, height }: { width: number; height: number }) {
+  const map = useMap();
+  useEffect(() => {
+    if (matchMedia("(max-width: 800px)").matches) return;
+    const w = (s: string) => document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
+    map.fitBounds(mapBounds(width, height), {
+      paddingTopLeft: [w(".leftbar") + 24, 64],
+      paddingBottomRight: [w(".sidebar") + 24, 12],
+    });
+  }, [map, width, height]);
+  return null;
+}
+
 type Props = {
   imageUrl: string;
   width: number;
@@ -137,7 +150,7 @@ function GameMap({
       crs={CRS.Simple}
       renderer={renderer}
       bounds={bnd}
-      maxBounds={bnd}
+      maxBounds={[[-2 * height, -width], [height, 2 * width]]}
       maxBoundsViscosity={0.8}
       minZoom={-4}
       maxZoom={2}
@@ -148,6 +161,7 @@ function GameMap({
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
     >
       <DragTolerance />
+      <Fit width={width} height={height} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
