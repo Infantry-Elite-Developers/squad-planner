@@ -17,7 +17,7 @@ type Props = {
   onResetPts: () => void;
 };
 
-export default function Layers({
+export function LayersBody({
   showGrid,
   onShowGrid,
   layerOpts,
@@ -29,12 +29,46 @@ export default function Layers({
   canReset,
   onResetPts,
 }: Props) {
-  const [open, setOpen] = useState(false);
   const hint = !layer
     ? null
     : layer.mode === "AAS"
       ? tr("Клик по мейну: считать номера от него")
       : tr("Кликай выпавшие точки. Клик по мейну: считать от него");
+  return (
+    <>
+      <h3>{tr("Слои")}</h3>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={showGrid}
+          onChange={(e) => onShowGrid(e.target.checked)}
+        />
+        {tr("Сетка 300 м")}
+      </label>
+      <label className={layerOpts.length ? "check" : "check disabled"}>
+        <input
+          type="checkbox"
+          disabled={!layerOpts.length}
+          checked={showPts && layerOpts.length > 0}
+          onChange={(e) => onShowPts(e.target.checked)}
+        />
+        {tr("Точки захвата")}
+      </label>
+      <Dropdown
+        value={layerId}
+        options={layerOpts}
+        disabled={!layerOpts.length}
+        placeholder={tr("Нет данных слоёв")}
+        onChange={onLayer}
+      />
+      {showPts && hint && <p className="muted">{hint}</p>}
+      {showPts && canReset && <button onClick={onResetPts}>{tr("Сбросить точки")}</button>}
+    </>
+  );
+}
+
+export default function Layers(props: Props) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="layers">
       <button
@@ -48,33 +82,7 @@ export default function Layers({
       </button>
       {open && (
         <div className="layers-pop">
-          <h3>{tr("Слои")}</h3>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={showGrid}
-              onChange={(e) => onShowGrid(e.target.checked)}
-            />
-            {tr("Сетка 300 м")}
-          </label>
-          <label className={layerOpts.length ? "check" : "check disabled"}>
-            <input
-              type="checkbox"
-              disabled={!layerOpts.length}
-              checked={showPts && layerOpts.length > 0}
-              onChange={(e) => onShowPts(e.target.checked)}
-            />
-            {tr("Точки захвата")}
-          </label>
-          <Dropdown
-            value={layerId}
-            options={layerOpts}
-            disabled={!layerOpts.length}
-            placeholder={tr("Нет данных слоёв")}
-            onChange={onLayer}
-          />
-          {showPts && hint && <p className="muted">{hint}</p>}
-          {showPts && canReset && <button onClick={onResetPts}>{tr("Сбросить точки")}</button>}
+          <LayersBody {...props} />
         </div>
       )}
     </div>
