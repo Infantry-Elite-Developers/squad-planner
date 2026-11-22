@@ -5,7 +5,7 @@ import * as Y from "yjs";
 import { read, type Snap } from "../shared/doc.ts";
 import type { Me } from "./auth";
 
-export type Room = { id: string; name: string; map: string };
+export type Room = { id: string; name: string; map: string; view?: boolean };
 export type Change = { name: string; key: string; v: unknown };
 export type Peer = { id: string; name: string; avatar: string | null };
 export type Status = "wait" | "on" | "off";
@@ -52,10 +52,14 @@ function flatten(s: Snap): Flat {
 const same = (a: unknown, b: unknown) =>
   a === b || (a !== undefined && JSON.stringify(a) === JSON.stringify(b));
 
-function push(doc: Y.Doc, mirror: Flat, cur: Flat) {
+function diff(mirror: Flat, cur: Flat) {
   const ops: [string, unknown][] = [];
   for (const [k, v] of cur) if (!same(mirror.get(k), v)) ops.push([k, v]);
   for (const k of mirror.keys()) if (!cur.has(k)) ops.push([k, undefined]);
+  return ops;
+}
+
+function push(doc: Y.Doc, mirror: Flat, ops: [string, unknown][]) {
   if (!ops.length) return;
   doc.transact(() => {
     for (const [k, v] of ops) {
@@ -83,7 +87,14 @@ type Opts = {
   lost: (n: number, ids: string[]) => void;
 };
 
-type State = { id: string; doc: Y.Doc; um: Y.UndoManager; mirror: Flat; ready: boolean };
+type State = {
+  id: string;
+  view: boolean;
+  doc: Y.Doc;
+  um: Y.UndoManager;
+  mirror: Flat;
+  ready: boolean;
+};
 
 export function useLive({ me, room, local, full, patch, fail, closed, lost }: Opts) {
   const [peers, setPeers] = useState<Peer[]>([]);
@@ -96,6 +107,7 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
     cb.current = { full, patch, fail, closed, lost };
   });
   const id = room?.id;
+  const view = !!room?.view;
 
   useEffect(() => {
     if (!id || !me) return;
@@ -108,7 +120,7 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
         captureTimeout: 600,
       },
     );
-    const s: State = { id, doc, um, mirror: new Map(), ready: false };
+    const s: State = { id, view, doc, um, mirror: new Map(), ready: false };
     st.current = s;
     doc.on("afterTransaction", (tr) => {
       if (!s.ready || tr.origin === LOCAL) return;
@@ -183,16 +195,20 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
       setStatus("wait");
       cl.clear();
     };
-  }, [id, me]);
+  }, [id, me, view]);
 
   useLayoutEffect(() => {
     const s = st.current;
-    if (s?.ready && local && local.room === s.id) push(s.doc, s.mirror, flatten(local.snap));
+    if (!s?.ready || !local || local.room !== s.id) return;
+    const ops = diff(s.mirror, flatten(local.snap));
+    if (s.view) {
+      if (ops.length) cb.current.full(read(s.doc));
+    } else push(s.doc, s.mirror, ops);
   }, [local]);
 
   const claim = useCallback((n: number, ids: string[]) => {
     const s = st.current;
-    if (!s?.ready) return;
+    if (!s?.ready || s.view) return;
     s.doc.transact(() => s.doc.getMap("sq").set(String(n), s.doc.clientID), CLAIM);
     claims.current.set(String(n), { ids, t: Date.now() });
   }, []);

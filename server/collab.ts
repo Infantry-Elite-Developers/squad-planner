@@ -15,8 +15,10 @@ export function rooms(db: Db, debounce = 2000): Rooms {
       if (u)
         for (const st of states.values()) st.user = { id: u.id, name: u.name, avatar: u.avatar };
     },
-    async onAuthenticate({ context, documentName }) {
-      if (!db.canEdit(documentName, context.user)) throw { reason: "forbidden" };
+    async onAuthenticate({ context, documentName, connectionConfig }) {
+      if (db.canEdit(documentName, context.user)) return;
+      if (!db.isPublic(documentName)) throw { reason: "forbidden" };
+      connectionConfig.readOnly = true;
     },
     async onLoadDocument({ documentName, document }) {
       const state = db.doc(documentName);

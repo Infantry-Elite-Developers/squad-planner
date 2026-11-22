@@ -107,6 +107,18 @@ test("live rooms", async (t) => {
     assert.equal(again.result, "forbidden");
   });
 
+  await t.test("anyone can watch a published tactic but not change it", async () => {
+    await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { public: true });
+    const watch = await room(port, x, tac.id, true);
+    all.push(watch);
+    assert.equal(watch.result, "synced");
+    const sw = read(watch.doc);
+    sw.objs["0"] = [...sw.objs["0"], icon("spam")];
+    write(watch.doc, sw);
+    await wait(300);
+    assert.ok(!read(ra.doc).objs["0"].some((o) => o.id === "spam"));
+  });
+
   await t.test("pending changes are saved when the server stops", async () => {
     for (let i = 0; i < 40 && !ra.prov.isSynced; i++) await wait(100);
     const sa = read(ra.doc);

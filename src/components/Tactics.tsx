@@ -32,7 +32,7 @@ type Props = {
   onLoad: (s: Shared) => boolean;
   flash: (text: string) => void;
   live: string | null;
-  onLive: (t: Tactic) => void;
+  onLive: (t: Tactic, view: boolean) => void;
 };
 
 type Ask = { title: string; text: string; confirm: string; run: () => void };
@@ -206,18 +206,25 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
         run(() => editTactic(t.id, { plan: snapshot() }), tr("Тактика обновлена"), notYours),
     });
 
-  const online = (t: Tactic) => {
+  const online = (t: Tactic, view = false) => {
     setMenu(null);
-    if (empty) onLive(t);
+    if (empty) onLive(t, view);
     else
       setAsk({
-        title: tr("Редактировать онлайн?"),
-        text: tr(
-          "Расстановка на этой карте заменится тактикой {name}, дальше все правки сразу видны остальным и сохраняются сами.",
-          { name: t.name },
-        ),
-        confirm: tr("Открыть онлайн"),
-        run: () => onLive(t),
+        title: view ? tr("Смотреть онлайн?") : tr("Редактировать онлайн?"),
+        text: view
+          ? tr(
+              "Расстановка на этой карте заменится тактикой {name}, дальше ты видишь все правки вживую.",
+              {
+                name: t.name,
+              },
+            )
+          : tr(
+              "Расстановка на этой карте заменится тактикой {name}, дальше все правки сразу видны остальным и сохраняются сами.",
+              { name: t.name },
+            ),
+        confirm: view ? tr("Смотреть") : tr("Открыть онлайн"),
+        run: () => onLive(t, view),
       });
   };
 
@@ -392,6 +399,9 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                           <button onClick={() => copy(t)}>{tr("Добавить себе копию")}</button>
                           {(own || editor) && live !== t.id && (
                             <button onClick={() => online(t)}>{tr("Редактировать онлайн")}</button>
+                          )}
+                          {!own && !editor && t.public && live !== t.id && (
+                            <button onClick={() => online(t, true)}>{tr("Смотреть онлайн")}</button>
                           )}
                           {(own || editor) && (
                             <>

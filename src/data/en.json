@@ -294,5 +294,10 @@
   "удалена {d}": "deleted {d}",
   "Восстановить": "Restore",
   "История версий": "Version history",
-  "Прошлых версий пока нет": "No earlier versions yet"
+  "Прошлых версий пока нет": "No earlier versions yet",
+  "Смотреть онлайн?": "Watch online?",
+  "Расстановка на этой карте заменится тактикой {name}, дальше ты видишь все правки вживую.": "The setup on this map will be replaced with {name}, then you see every change live.",
+  "Смотреть": "Watch",
+  "Смотреть онлайн": "Watch online",
+  "Онлайн, только просмотр": "Online, view only"
 }

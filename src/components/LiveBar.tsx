@@ -12,7 +12,9 @@ export default function LiveBar({ room, me, peers, status, onLeave }: Props) {
       <span className={`live-dot ${status}`} />
       <span className="live-txt">
         {status === "on"
-          ? tr("Онлайн")
+          ? room.view
+            ? tr("Онлайн, только просмотр")
+            : tr("Онлайн")
           : status === "off"
             ? tr("Нет связи, переподключаюсь...")
             : tr("Подключаюсь...")}
