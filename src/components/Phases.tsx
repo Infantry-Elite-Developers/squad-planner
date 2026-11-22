@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "../i18n";
 import { MAX_PHASES, type Phase } from "../phases";
 
 type Props = {
@@ -35,14 +36,14 @@ export default function Phases({ phases, active, onActive, onAdd, onRename, onRe
             ) : (
               <button
                 className="ph-n"
-                title={on ? "Клик: переименовать" : "Перейти к фазе"}
+                title={on ? tr("Клик: переименовать") : tr("Перейти к фазе")}
                 onClick={() => (on ? setEd(p.id) : onActive(p.id))}
               >
                 {p.name || def}
               </button>
             )}
             {on && phases.length > 1 && ed !== p.id && (
-              <button className="ph-x" title="Удалить фазу" onClick={() => onRemove(p.id)}>
+              <button className="ph-x" title={tr("Удалить фазу")} onClick={() => onRemove(p.id)}>
                 ×
               </button>
             )}
@@ -50,7 +51,7 @@ export default function Phases({ phases, active, onActive, onAdd, onRename, onRe
         );
       })}
       {phases.length < MAX_PHASES && (
-        <button className="ph-add" title="Новая фаза: копия текущей" onClick={onAdd}>
+        <button className="ph-add" title={tr("Новая фаза: копия текущей")} onClick={onAdd}>
           +
         </button>
       )}
