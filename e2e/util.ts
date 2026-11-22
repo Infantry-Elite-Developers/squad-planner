@@ -1,0 +1,62 @@
+import { execFileSync } from "node:child_process";
+import type { Browser, Page } from "@playwright/test";
+
+const base = "http://localhost:5180";
+let sids: { a: string; b: string } | null = null;
+
+const seed = () =>
+  (sids ??= JSON.parse(
+    execFileSync(process.execPath, ["e2e/seed.ts"], { encoding: "utf8" }).trim().split("\n").pop()!,
+  ));
+
+export async function open(browser: Browser, user: "a" | "b" | null) {
+  const ctx = await browser.newContext({ baseURL: base, viewport: { width: 1366, height: 768 } });
+  if (user) await ctx.addCookies([{ name: "sid", value: seed()[user], url: base }]);
+  const page = await ctx.newPage();
+  await page.goto("/");
+  return page;
+}
+
+export const count = async (p: Page) =>
+  Number(
+    (await p.locator(".sidebar .tab", { hasText: "Объекты" }).textContent())!.match(/\d+/)![0],
+  );
+
+export async function place(p: Page, x: number, y: number) {
+  const item = p
+    .locator(".lib-h", { hasText: "Пехота" })
+    .locator("xpath=following-sibling::div[1]")
+    .locator(".obj")
+    .first();
+  if (!(await item.getAttribute("class"))!.includes("active")) await item.click();
+  await p.mouse.click(x, y);
+  await p.keyboard.press("Escape");
+}
+
+export const api = (p: Page, method: string, url: string, body?: object) =>
+  p.evaluate<{ id: string } | null, readonly [string, string, object | undefined]>(
+    ([m, u, b]) =>
+      fetch(u as string, {
+        method: m as string,
+        headers: b ? { "content-type": "application/json" } : undefined,
+        body: b ? JSON.stringify(b) : undefined,
+      }).then((r) => (r.status === 204 ? null : r.json())),
+    [method, url, body] as const,
+  );
+
+export const plan = () => ({
+  v: 1,
+  m: "albasrah",
+  l: "AlBasrah_AAS_v1",
+  u: 0,
+  p: [],
+  o: [{ id: "one", type: "map_genericinfantry", side: "blue", angle: 0, x: 900, y: 900 }],
+  d: [],
+});
+
+export const tactics = (p: Page) => p.click(".sidebar .tab:has-text('Тактики')");
+
+export async function online(p: Page, name: string, how: string) {
+  await p.locator(".tac-list > li", { hasText: name }).locator(".tac-more > button").click();
+  await p.locator(".tac-menu button", { hasText: how }).click();
+}

@@ -28,3 +28,6 @@ public/maps/
 public/markers/
 public/fonts/
 server/*.db*
+e2e/e2e.db*
+test-results/
+playwright-report/

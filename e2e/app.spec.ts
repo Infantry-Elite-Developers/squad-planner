@@ -1,0 +1,76 @@
+import { expect, test } from "@playwright/test";
+import { api, count, online, open, place, plan, tactics } from "./util.ts";
+
+test("without a session only the login screen is shown", async ({ browser }) => {
+  const p = await open(browser, null);
+  await expect(p.locator(".gate .discord")).toBeVisible();
+  await expect(p.locator(".topbar")).toHaveCount(0);
+});
+
+test("save a tactic, change the map, load it back, undo the load", async ({ browser }) => {
+  const p = await open(browser, "a");
+  await place(p, 520, 420);
+  await tactics(p);
+  await p.fill(".tac-save input", "E2E save");
+  await p.press(".tac-save input", "Enter");
+  await expect(p.locator(".tac-open b", { hasText: "E2E save" })).toBeVisible();
+  await place(p, 600, 480);
+  expect(await count(p)).toBe(2);
+  await p.locator(".tac-open", { hasText: "E2E save" }).click();
+  await p.locator(".dialog .dialog-actions button").last().click();
+  await expect.poll(() => count(p)).toBe(1);
+  await p.mouse.click(1200, 700);
+  await p.keyboard.press("Control+z");
+  await expect.poll(() => count(p)).toBe(2);
+});
+
+test("two people edit online and see each other's cursor", async ({ browser }) => {
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name: "E2E live", plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, "E2E live", "Редактировать онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  }
+  await place(a, 600, 480);
+  await expect.poll(() => count(b)).toBe(2);
+  for (let i = 0; i < 6; i++) await b.mouse.move(400 + i * 30, 300);
+  await expect(a.locator(".peer-cursor span")).toHaveText("Bravo");
+});
+
+test("a published tactic can be watched online but not changed", async ({ browser }) => {
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name: "E2E watch", plan: plan() }))!;
+  await api(a, "PATCH", `/api/tactics/${t.id}`, { public: true });
+  await a.reload();
+  await tactics(a);
+  await online(a, "E2E watch", "Редактировать онлайн");
+  const b = await open(browser, "b");
+  await tactics(b);
+  await b.click(".tac-scope button:has-text('Общие')");
+  await online(b, "E2E watch", "Смотреть онлайн");
+  await expect(b.locator(".live-bar .live-txt")).toHaveText("Онлайн, только просмотр");
+  await place(a, 600, 480);
+  await expect.poll(() => count(b)).toBe(2);
+  await place(b, 450, 560);
+  await expect.poll(() => count(b)).toBe(2);
+  expect(await count(a)).toBe(2);
+});
+
+test("a short share link opens the same plan for someone else", async ({ browser }) => {
+  const a = await open(browser, "a");
+  await a.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await place(a, 520, 420);
+  await a.click(".topbar .primary");
+  await expect(a.locator(".toast")).toHaveText("Ссылка скопирована");
+  const url = await a.evaluate(() => navigator.clipboard.readText());
+  expect(url).toMatch(/#s=[\w-]{10}$/);
+  const b = await open(browser, "b");
+  await b.goto(url);
+  await b.reload();
+  await expect(b.locator(".toast")).toHaveText("План загружен из ссылки");
+  expect(await count(b)).toBe(1);
+});
