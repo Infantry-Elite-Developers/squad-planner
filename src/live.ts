@@ -11,6 +11,8 @@ export type Peer = { id: string; name: string; avatar: string | null };
 export type Status = "wait" | "on" | "off";
 
 const LOCAL = Symbol("local");
+const CLAIM = Symbol("claim");
+const CLAIM_MS = 15000;
 const NAMES = ["meta", "phases", "objs", "lines", "gn", "gc", "z"];
 const COLORS = [
   "#ff7a59",
@@ -77,18 +79,20 @@ type Opts = {
   full: (s: Snap) => void;
   patch: (c: Change[]) => void;
   fail: () => void;
+  lost: (n: number, ids: string[]) => void;
 };
 
 type State = { id: string; doc: Y.Doc; um: Y.UndoManager; mirror: Flat; ready: boolean };
 
-export function useLive({ me, room, local, full, patch, fail }: Opts) {
+export function useLive({ me, room, local, full, patch, fail, lost }: Opts) {
   const [peers, setPeers] = useState<Peer[]>([]);
   const [status, setStatus] = useState<Status>("wait");
   const [aw, setAw] = useState<Awareness | null>(null);
   const st = useRef<State | null>(null);
-  const cb = useRef({ full, patch, fail });
+  const cb = useRef({ full, patch, fail, lost });
+  const claims = useRef(new Map<string, { ids: string[]; t: number }>());
   useLayoutEffect(() => {
-    cb.current = { full, patch, fail };
+    cb.current = { full, patch, fail, lost };
   });
   const id = room?.id;
 
@@ -150,6 +154,18 @@ export function useLive({ me, room, local, full, patch, fail }: Opts) {
     };
     a.on("change", onAw);
     setAw(a);
+    const sq = doc.getMap<number>("sq");
+    const cl = claims.current;
+    sq.observe((_, tr) => {
+      if (!s.ready || tr.origin === CLAIM) return;
+      for (const [k, c] of cl) {
+        if (Date.now() - c.t > CLAIM_MS) cl.delete(k);
+        else if (sq.get(k) !== doc.clientID) {
+          cl.delete(k);
+          cb.current.lost(Number(k), c.ids);
+        }
+      }
+    });
     return () => {
       s.ready = false;
       st.current = null;
@@ -160,6 +176,7 @@ export function useLive({ me, room, local, full, patch, fail }: Opts) {
       doc.destroy();
       setPeers([]);
       setStatus("wait");
+      cl.clear();
     };
   }, [id, me]);
 
@@ -168,7 +185,13 @@ export function useLive({ me, room, local, full, patch, fail }: Opts) {
     if (s?.ready && local && local.room === s.id) push(s.doc, s.mirror, flatten(local.snap));
   }, [local]);
 
+  const claim = useCallback((n: number, ids: string[]) => {
+    const s = st.current;
+    if (!s?.ready) return;
+    s.doc.transact(() => s.doc.getMap("sq").set(String(n), s.doc.clientID), CLAIM);
+    claims.current.set(String(n), { ids, t: Date.now() });
+  }, []);
   const undo = useCallback(() => !!st.current?.um.undo(), []);
   const redo = useCallback(() => !!st.current?.um.redo(), []);
-  return { peers, status, aw, undo, redo };
+  return { peers, status, aw, undo, redo, claim };
 }
