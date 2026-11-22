@@ -180,7 +180,6 @@ export default function App({ me }: { me: Me | null }) {
   const ph = phs.some((p) => p.id === curPh[mapId]) ? curPh[mapId] : phs[0].id;
   const pk = planKey(mapId, ph);
   const objects = plans[pk] ?? EMPTY;
-  const labels = useMemo(() => resolveLabels(objects, teams), [objects, teams]);
   const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
   const cmdKeys = cmdChoices(teams);
@@ -328,6 +327,15 @@ export default function App({ me }: { me: Me | null }) {
   const data = mapsInfo[mapId];
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
+  const invasion = layer?.mode === "Invasion";
+  const deckTeams = useMemo(
+    () =>
+      invasion
+        ? teams
+        : { blue: { ...teams.blue, def: false }, red: { ...teams.red, def: false } },
+    [teams, invasion],
+  );
+  const labels = useMemo(() => resolveLabels(objects, deckTeams), [objects, deckTeams]);
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
   const flash = useCallback((text: string) => {
@@ -1384,6 +1392,7 @@ export default function App({ me }: { me: Me | null }) {
             }
             teams={teams}
             onTeams={setTeams}
+            invasion={invasion}
             onPlace={placeUnit}
             onRemove={remove}
             open={drawer === "r"}

@@ -16,6 +16,7 @@ import Dropdown from "./Dropdown";
 
 type Props = {
   teams: TeamsState;
+  invasion: boolean;
   onChange: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
 };
@@ -48,11 +49,11 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
 
 const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: factionName(f) }));
 
-export default function Teams({ teams, onChange, onPlace }: Props) {
+export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type);
-  const def = !!team.def && !!unit?.def;
+  const def = invasion && !!team.def && !!unit?.def;
   const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
   const counts = useLabels().used;
@@ -105,22 +106,24 @@ export default function Teams({ teams, onChange, onPlace }: Props) {
       {unit && deck && (
         <div className="unit">
           <b>{tr(unit.name)}</b>
-          <div className="roles">
-            <button
-              className={def ? "mv" : "mv active"}
-              onClick={() => set({ ...team, def: false })}
-            >
-              {tr("Атака")}
-            </button>
-            <button
-              className={def ? "mv active" : "mv"}
-              disabled={!unit.def}
-              title={unit.def ? tr("Оборона в Invasion") : tr("В обороне не бывает")}
-              onClick={() => set({ ...team, def: true })}
-            >
-              {tr("Оборона")}
-            </button>
-          </div>
+          {invasion && (
+            <div className="roles">
+              <button
+                className={def ? "mv" : "mv active"}
+                onClick={() => set({ ...team, def: false })}
+              >
+                {tr("Атака")}
+              </button>
+              <button
+                className={def ? "mv active" : "mv"}
+                disabled={!unit.def}
+                title={unit.def ? tr("Оборона в Invasion") : tr("В обороне не бывает")}
+                onClick={() => set({ ...team, def: true })}
+              >
+                {tr("Оборона")}
+              </button>
+            </div>
+          )}
           <p className="muted">{tr("Клик по строке: поставить на карту")}</p>
           <h4>{tr("Техника")}</h4>
           <ul>
