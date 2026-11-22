@@ -57,6 +57,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
   const [users, setUsers] = useState<Person[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
+  const [scope, setScope] = useState<"mine" | "public">("mine");
   const pop = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setAsk(null), []);
@@ -64,14 +65,14 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
   useEffect(() => {
     if (!me) return;
     let live = true;
-    listTactics(map).then(
+    listTactics(map, scope).then(
       (l) => live && setList(l),
       () => live && setList("err"),
     );
     return () => {
       live = false;
     };
-  }, [me, map, tick]);
+  }, [me, map, tick, scope]);
 
   useEffect(() => {
     if (!menu) return;
@@ -163,6 +164,13 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
       });
   };
 
+  const share = (t: Tactic, v: boolean) =>
+    run(
+      () => editTactic(t.id, { public: v }),
+      v ? tr("Тактика теперь видна всем") : tr("Тактика снова только твоя"),
+      notYours,
+    );
+
   const copy = (t: Tactic) =>
     run(
       async () => {
@@ -229,28 +237,45 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
 
   return (
     <section className="tactics">
-      <form
-        className="tac-save"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
-        }}
-      >
-        <input
-          value={name}
-          maxLength={80}
-          placeholder={tr("Название тактики")}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <button
-          type="submit"
-          className="primary"
-          disabled={busy || empty || !name.trim()}
-          title={empty ? tr("На карте пока ничего нет") : undefined}
+      <div className="roles tac-scope">
+        {(["mine", "public"] as const).map((s) => (
+          <button
+            key={s}
+            className={s === scope ? "mv active" : "mv"}
+            onClick={() => {
+              setScope(s);
+              setList(null);
+              setMenu(null);
+            }}
+          >
+            {s === "mine" ? tr("Мои") : tr("Общие")}
+          </button>
+        ))}
+      </div>
+      {scope === "mine" && (
+        <form
+          className="tac-save"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
         >
-          {tr("Сохранить")}
-        </button>
-      </form>
+          <input
+            value={name}
+            maxLength={80}
+            placeholder={tr("Название тактики")}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="primary"
+            disabled={busy || empty || !name.trim()}
+            title={empty ? tr("На карте пока ничего нет") : undefined}
+          >
+            {tr("Сохранить")}
+          </button>
+        </form>
+      )}
       {list === null ? (
         <p className="muted">{tr("Загрузка...")}</p>
       ) : list === "err" ? (
@@ -259,7 +284,11 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
           <button onClick={() => setTick((t) => t + 1)}>{tr("Повторить")}</button>
         </p>
       ) : !list.length ? (
-        <p className="muted">{tr("На этой карте пока нет тактик")}</p>
+        <p className="muted">
+          {scope === "mine"
+            ? tr("На этой карте пока нет твоих тактик")
+            : tr("На этой карте пока никто ничего не опубликовал")}
+        </p>
       ) : (
         <ul className="tac-list">
           {list.map((t) => {
@@ -289,6 +318,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                       <span>{t.layer}</span>
                       <span>{t.by ?? "?"}</span>
                       <span>{date(t.updated)}</span>
+                      {scope === "mine" && t.public && <span>{tr("общая")}</span>}
                       {t.editors.length > 0 && (
                         <span>{tr("редакторов: {n}", { n: t.editors.length })}</span>
                       )}
@@ -308,7 +338,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                   {menu === t.id &&
                     createPortal(
                       <div className="tac-menu" ref={pop}>
-                        <button onClick={() => copy(t)}>{tr("Сохранить копию себе")}</button>
+                        <button onClick={() => copy(t)}>{tr("Добавить себе копию")}</button>
                         {(own || editor) && live !== t.id && (
                           <button onClick={() => online(t)}>{tr("Редактировать онлайн")}</button>
                         )}
@@ -342,6 +372,11 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                             }}
                           >
                             {tr("Редакторы")}
+                          </button>
+                        )}
+                        {own && (
+                          <button onClick={() => share(t, !t.public)}>
+                            {t.public ? tr("Снять с публикации") : tr("Опубликовать для всех")}
                           </button>
                         )}
                         {editor && !own && (

@@ -83,23 +83,27 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
   });
   auth(app, db);
 
-  app.get<{ Querystring: { map: string } }>(
+  app.get<{ Querystring: { map: string; scope: "mine" | "public" } }>(
     "/api/tactics",
     {
       schema: {
         querystring: {
           type: "object",
           required: ["map"],
-          properties: { map: { type: "string", maxLength: 64 } },
+          properties: {
+            map: { type: "string", maxLength: 64 },
+            scope: { type: "string", enum: ["mine", "public"], default: "mine" },
+          },
         },
       },
     },
-    async (req) => db.list(req.query.map),
+    async (req) => db.list(req.query.map, req.user!.id, req.query.scope),
   );
 
   app.get<Id>("/api/tactics/:id", { schema: { params: byId } }, async (req, reply) => {
     const t = db.get(req.params.id);
-    if (!t) return reply.code(404).send({ error: "not found" });
+    if (!t || (!t.public && !db.canEdit(t.id, req.user!)))
+      return reply.code(404).send({ error: "not found" });
     return t;
   });
 
@@ -119,19 +123,24 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
     },
   );
 
-  app.patch<Id & { Body: { name?: string; plan?: Plan } }>(
+  app.patch<Id & { Body: { name?: string; plan?: Plan; public?: boolean } }>(
     "/api/tactics/:id",
     {
       config: writes,
       schema: {
         params: byId,
-        body: { type: "object", minProperties: 1, properties: { name, plan } },
+        body: {
+          type: "object",
+          minProperties: 1,
+          properties: { name, plan, public: { type: "boolean" } },
+        },
       },
     },
     async (req, reply) => {
-      const deny = mayEdit(db, req, reply);
+      const { name, plan, public: pub } = req.body;
+      const deny = mayEdit(db, req, reply, pub !== undefined);
       if (deny) return deny;
-      const { name, plan } = req.body;
+      if (pub !== undefined) db.publish(req.params.id, pub);
       if (plan) await replace(live, db, req.params.id, plan as unknown as Full);
       return db.edit(req.params.id, name?.trim(), plan);
     },

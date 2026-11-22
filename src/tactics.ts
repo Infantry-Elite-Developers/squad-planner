@@ -9,6 +9,7 @@ export type Tactic = {
   by: string | null;
   created: number;
   updated: number;
+  public: boolean;
   editors: Person[];
 };
 
@@ -25,12 +26,12 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
   return (r.status === 204 ? null : await r.json()) as T;
 }
 
-export const listTactics = (map: string) =>
-  call<Tactic[]>(`/api/tactics?map=${encodeURIComponent(map)}`);
+export const listTactics = (map: string, scope: "mine" | "public") =>
+  call<Tactic[]>(`/api/tactics?map=${encodeURIComponent(map)}&scope=${scope}`);
 export const getTactic = (id: string) => call<Tactic & { plan: Shared }>(`/api/tactics/${id}`);
 export const addTactic = (name: string, plan: Shared) =>
   call<Tactic>("/api/tactics", "POST", { name, plan });
-export const editTactic = (id: string, patch: { name?: string; plan?: Shared }) =>
+export const editTactic = (id: string, patch: { name?: string; plan?: Shared; public?: boolean }) =>
   call<Tactic>(`/api/tactics/${id}`, "PATCH", patch);
 export const delTactic = (id: string) => call<null>(`/api/tactics/${id}`, "DELETE");
 export const listUsers = () => call<Person[]>("/api/users");

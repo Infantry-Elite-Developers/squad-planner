@@ -75,11 +75,6 @@ test("authors, editors and strangers", async () => {
   assert.equal((await s.call(x, "DELETE", `${url}/editors/2`)).statusCode, 403);
   assert.equal((await s.call(f, "DELETE", `${url}/editors/2`)).statusCode, 200);
   assert.equal((await s.call(f, "PATCH", url, { name: "again" })).statusCode, 403);
-  const list = (await s.call(x, "GET", "/api/tactics?map=albasrah")).json();
-  assert.deepEqual(
-    list.map((l: { name: string }) => l.name),
-    ["Hold"],
-  );
   assert.equal((await s.call(a, "DELETE", url)).statusCode, 204);
   assert.equal((await s.call(a, "GET", url)).statusCode, 404);
   await s.close();
@@ -146,5 +141,33 @@ test("short links: same plan same id, unknown is 404, unused expire", async () =
   db.prepare("update shares set used = 0").run();
   db.close();
   assert.equal((await s.call(a, "GET", `/api/share/${id}`)).statusCode, 404);
+  await s.close();
+});
+
+test("tactics are private until the author publishes them", async () => {
+  const s = await server();
+  const a = await s.user("1", "author");
+  const f = await s.user("2", "friend");
+  const x = await s.user("3", "stranger");
+  const boss = await s.user("4", "chief");
+  const t = (await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan() })).json();
+  const url = `/api/tactics/${t.id}`;
+  const names = async (sid: string, scope: string) =>
+    (await s.call(sid, "GET", `/api/tactics?map=albasrah&scope=${scope}`))
+      .json()
+      .map((l: { name: string }) => l.name);
+  await s.call(a, "PUT", `${url}/editors/2`);
+  assert.deepEqual(await names(a, "mine"), ["T"]);
+  assert.deepEqual(await names(f, "mine"), ["T"]);
+  assert.deepEqual(await names(x, "mine"), []);
+  assert.deepEqual(await names(x, "public"), []);
+  assert.equal((await s.call(x, "GET", url)).statusCode, 404);
+  assert.equal((await s.call(f, "PATCH", url, { public: true })).statusCode, 403);
+  assert.equal((await s.call(a, "PATCH", url, { public: true })).json().public, true);
+  assert.deepEqual(await names(x, "public"), ["T"]);
+  assert.equal((await s.call(x, "GET", url)).statusCode, 200);
+  assert.equal((await s.call(x, "PATCH", url, { name: "mine now" })).statusCode, 403);
+  assert.equal((await s.call(boss, "PATCH", url, { public: false })).json().public, false);
+  assert.equal((await s.call(x, "GET", url)).statusCode, 404);
   await s.close();
 });
