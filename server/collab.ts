@@ -1,0 +1,42 @@
+import { Hocuspocus } from "@hocuspocus/server";
+import * as Y from "yjs";
+import { fromPlan, read, toPlan, write, type Plan } from "../shared/doc.ts";
+import type { Db, User } from "./db.ts";
+
+export type Rooms = Hocuspocus<{ user: User }>;
+
+export function rooms(db: Db, debounce = 2000): Rooms {
+  return new Hocuspocus<{ user: User }>({
+    quiet: true,
+    debounce,
+    maxDebounce: debounce * 5,
+    async onAuthenticate({ context, documentName }) {
+      if (!db.canEdit(documentName, context.user)) throw { reason: "forbidden" };
+    },
+    async onLoadDocument({ documentName, document }) {
+      const state = db.doc(documentName);
+      if (state) Y.applyUpdate(document, state);
+      else {
+        const t = db.get(documentName);
+        if (t) write(document, fromPlan(t.plan as unknown as Plan));
+      }
+    },
+    async onStoreDocument({ documentName, document }) {
+      store(db, documentName, document);
+    },
+  });
+}
+
+function store(db: Db, id: string, doc: Y.Doc) {
+  const map = db.map(id);
+  if (map) db.saveDoc(id, Y.encodeStateAsUpdate(doc), toPlan(map, read(doc)));
+}
+
+export const storeAll = (r: Rooms, db: Db) => r.documents.forEach((d, id) => store(db, id, d));
+
+export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
+  if (!r.documents.has(id)) return db.dropDoc(id);
+  const c = await r.openDirectConnection(id);
+  await c.transact((doc) => write(doc, fromPlan(plan)));
+  await c.disconnect();
+}

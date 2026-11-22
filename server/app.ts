@@ -1,7 +1,10 @@
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
+import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import type { Plan as Full } from "../shared/doc.ts";
 import { auth } from "./auth.ts";
+import { replace, rooms, storeAll } from "./collab.ts";
 import { open, type Db, type Plan, type User } from "./db.ts";
 
 declare module "fastify" {
@@ -59,12 +62,17 @@ const member = {
   },
 };
 
-export async function build(file: string, logger = true, max = 5000, mine = 200) {
+export async function build(file: string, logger = true, max = 5000, mine = 200, debounce = 2000) {
   const db = open(file);
   const app = Fastify({ logger, bodyLimit: 512 * 1024, trustProxy: "127.0.0.1" });
-  app.addHook("onClose", async () => db.close());
+  const live = rooms(db, debounce);
+  app.addHook("onClose", async () => {
+    storeAll(live, db);
+    db.close();
+  });
   await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
   await app.register(cookie);
+  await app.register(websocket, { options: { maxPayload: 1024 * 1024 } });
   app.decorateRequest("user", null);
   app.addHook("onRequest", async (req, reply) => {
     if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
@@ -120,15 +128,24 @@ export async function build(file: string, logger = true, max = 5000, mine = 200)
         body: { type: "object", minProperties: 1, properties: { name, plan } },
       },
     },
-    async (req, reply) =>
-      mayEdit(db, req, reply) ?? db.edit(req.params.id, req.body.name?.trim(), req.body.plan),
+    async (req, reply) => {
+      const deny = mayEdit(db, req, reply);
+      if (deny) return deny;
+      const { name, plan } = req.body;
+      if (plan) await replace(live, db, req.params.id, plan as unknown as Full);
+      return db.edit(req.params.id, name?.trim(), plan);
+    },
   );
 
   app.delete<Id>(
     "/api/tactics/:id",
     { config: writes, schema: { params: byId } },
-    async (req, reply) =>
-      mayEdit(db, req, reply, true) ?? reply.code(db.remove(req.params.id) ? 204 : 404).send(),
+    async (req, reply) => {
+      const deny = mayEdit(db, req, reply, true);
+      if (deny) return deny;
+      live.closeConnections(req.params.id);
+      return reply.code(db.remove(req.params.id) ? 204 : 404).send();
+    },
   );
 
   app.get("/api/users", async () => db.users());
@@ -155,9 +172,22 @@ export async function build(file: string, logger = true, max = 5000, mine = 200)
         user === req.user!.id && db.isEditor(id, user) ? null : mayEdit(db, req, reply, true);
       if (deny) return deny;
       db.delEditor(id, user);
+      live.closeConnections(id);
       return db.get(id);
     },
   );
+
+  app.get("/api/collab", { websocket: true }, (socket, req) => {
+    if (!req.user || !sameSite(req)) return socket.close(4401, "unauthorized");
+    const conn = live.handleConnection(socket, new Request("http://localhost/api/collab"), {
+      user: req.user,
+    });
+    socket.on("message", (d: Buffer) => conn.handleMessage(new Uint8Array(d)));
+    socket.on("close", (code: number, reason: Buffer) =>
+      conn.handleClose({ code, reason: reason.toString() } as CloseEvent),
+    );
+    socket.on("pong", () => conn.touch());
+  });
 
   return app;
 }
