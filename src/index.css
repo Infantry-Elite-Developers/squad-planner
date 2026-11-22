@@ -978,8 +978,23 @@ button:focus-visible {
   gap: 4px;
   margin-top: 6px;
 }
-.unit-types .mv {
+.unit-types .mv,
+.roles .mv {
+  min-height: var(--sp-h-control-sm);
   font-size: 12px;
+  color: var(--sp-text-2);
+  background: transparent;
+  border-color: var(--sp-border-strong);
+}
+.unit-types .mv:hover:not(:disabled),
+.roles .mv:hover {
+  background: var(--sp-bg-hover);
+}
+.unit-types .mv.active,
+.roles .mv.active {
+  color: var(--sp-brand-ink);
+  background: var(--sp-brand-soft);
+  border-color: var(--sp-brand-line);
 }
 .unit {
   margin-top: 10px;
@@ -1000,10 +1015,21 @@ button:focus-visible {
   padding: 1px 0;
 }
 .unit-n {
-  min-width: 14px;
-  text-align: right;
-  color: var(--sp-brand-ink);
+  flex-shrink: 0;
+  min-width: 22px;
+  padding: 1px 6px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: var(--sp-fs-11);
+  font-weight: var(--sp-fw-semibold);
   font-variant-numeric: tabular-nums;
+  color: var(--sp-text-2);
+  background: var(--sp-bg-active);
+  border-radius: var(--sp-radius-pill);
+}
+.unit-n.on {
+  color: var(--sp-brand-ink);
+  background: var(--sp-brand-soft);
 }
 .unit p {
   margin-top: 6px;

@@ -38,9 +38,9 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
       onClick={() => onPlace(type, side, name)}
     >
       <img src={iconUrl(type, side)} alt="" />
-      <span className="unit-n">{used ? `${used}/${n}` : n}</span>
       <span className="grow">{label ?? name}</span>
       {extra && <span className="muted">{extra}</span>}
+      <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
     </li>
   );
 }
@@ -63,7 +63,7 @@ export default function Teams({ teams, onChange, onPlace }: Props) {
         {(["blue", "red"] as const).map((s) => (
           <button
             key={s}
-            className={s === tab ? "side active" : "side"}
+            className={`side ${s}${s === tab ? " active" : ""}`}
             onClick={() => setTab(s)}
           >
             <i style={{ background: sideInfo(s).color }} />
