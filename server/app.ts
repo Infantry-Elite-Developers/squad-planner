@@ -1,6 +1,14 @@
+import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
-import Fastify from "fastify";
-import { open, type Plan } from "./db.ts";
+import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import { auth } from "./auth.ts";
+import { open, type Db, type Plan, type User } from "./db.ts";
+
+declare module "fastify" {
+  interface FastifyRequest {
+    user: User | null;
+  }
+}
 
 const name = { type: "string", minLength: 1, maxLength: 80, pattern: "\\S" };
 const plan = {
@@ -24,11 +32,36 @@ type Id = { Params: { id: string } };
 
 const writes = { rateLimit: { max: 20, timeWindow: "1 minute" } };
 
-export async function build(file: string, logger = true, max = 5000) {
+const sameSite = (req: FastifyRequest) => {
+  try {
+    return new URL(req.headers.origin ?? "").host === req.headers.host;
+  } catch {
+    return false;
+  }
+};
+
+function mayEdit(db: Db, req: FastifyRequest<Id>, reply: FastifyReply) {
+  const owner = db.owner(req.params.id);
+  if (owner === undefined) return reply.code(404).send({ error: "not found" });
+  if (owner !== req.user!.id && !req.user!.admin)
+    return reply.code(403).send({ error: "not yours" });
+}
+
+export async function build(file: string, logger = true, max = 5000, mine = 200) {
   const db = open(file);
   const app = Fastify({ logger, bodyLimit: 512 * 1024, trustProxy: "127.0.0.1" });
   app.addHook("onClose", async () => db.close());
   await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
+  await app.register(cookie);
+  app.decorateRequest("user", null);
+  app.addHook("onRequest", async (req, reply) => {
+    if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
+      return reply.code(403).send({ error: "bad origin" });
+    req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
+    if (req.url.startsWith("/api/tactics") && !req.user)
+      return reply.code(401).send({ error: "login required" });
+  });
+  auth(app, db);
 
   app.get<{ Querystring: { map: string } }>(
     "/api/tactics",
@@ -60,7 +93,9 @@ export async function build(file: string, logger = true, max = 5000) {
     },
     async (req, reply) => {
       if (db.count() >= max) return reply.code(507).send({ error: "library is full" });
-      return reply.code(201).send(db.add(req.body.name.trim(), req.body.plan));
+      if (db.count(req.user!.id) >= mine)
+        return reply.code(403).send({ error: "too many tactics" });
+      return reply.code(201).send(db.add(req.body.name.trim(), req.body.plan, req.user!.id));
     },
   );
 
@@ -73,17 +108,15 @@ export async function build(file: string, logger = true, max = 5000) {
         body: { type: "object", minProperties: 1, properties: { name, plan } },
       },
     },
-    async (req, reply) => {
-      const t = db.edit(req.params.id, req.body.name?.trim(), req.body.plan);
-      if (!t) return reply.code(404).send({ error: "not found" });
-      return t;
-    },
+    async (req, reply) =>
+      mayEdit(db, req, reply) ?? db.edit(req.params.id, req.body.name?.trim(), req.body.plan),
   );
 
   app.delete<Id>(
     "/api/tactics/:id",
     { config: writes, schema: { params: byId } },
-    async (req, reply) => reply.code(db.remove(req.params.id) ? 204 : 404).send(),
+    async (req, reply) =>
+      mayEdit(db, req, reply) ?? reply.code(db.remove(req.params.id) ? 204 : 404).send(),
   );
 
   return app;
