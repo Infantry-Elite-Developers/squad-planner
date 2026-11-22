@@ -220,3 +220,11 @@ test("without a map the list covers every map", async () => {
   assert.equal((await s.call(a, "GET", "/api/tactics")).json().length, 2);
   await s.close();
 });
+
+test("health answers without a session", async () => {
+  const s = await server();
+  const r = await s.call(null, "GET", "/api/health");
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.json(), { ok: true, rooms: 0, connections: 0 });
+  await s.close();
+});
