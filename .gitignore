@@ -26,3 +26,4 @@ dist-ssr
 .env.*
 public/maps/
 public/markers/
+public/fonts/
