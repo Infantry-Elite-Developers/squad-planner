@@ -200,6 +200,10 @@
   "Группа или отряд": "Group or squad",
   "Выделить всё": "Select all",
   "Снять выделение, выйти из инструмента": "Clear selection, leave the tool",
-  "Список клавиш": "Keyboard shortcuts",
-  "Ещё": "More"
+  "Управление (?)": "Controls (?)",
+  "Это окно": "This window",
+  "Подсказки скрыты. Вернуть: значок i внизу или клавиша ?": "Tips hidden. Bring them back with the i button below or the ? key",
+  "Ещё": "More",
+  "Скрыть подсказки": "Hide tips",
+  "Показывать подсказки": "Show tips"
 }

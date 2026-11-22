@@ -2,9 +2,14 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 
-type Props = { rows: [string, string][]; onClose: () => void };
+type Props = {
+  rows: [string, string][];
+  hints: boolean;
+  onHints: (v: boolean) => void;
+  onClose: () => void;
+};
 
-export default function KeysDialog({ rows, onClose }: Props) {
+export default function KeysDialog({ rows, hints, onHints, onClose }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -30,6 +35,10 @@ export default function KeysDialog({ rows, onClose }: Props) {
             </div>
           ))}
         </dl>
+        <label className="check">
+          <input type="checkbox" checked={hints} onChange={(e) => onHints(e.target.checked)} />
+          {tr("Показывать подсказки")}
+        </label>
         <div className="dialog-actions">
           <button onClick={onClose}>{tr("Закрыть")}</button>
         </div>
