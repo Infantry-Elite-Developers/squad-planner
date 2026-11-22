@@ -19,6 +19,8 @@ export type Person = { id: string; name: string };
 
 export type User = { id: string; name: string; avatar: string | null; admin: boolean };
 
+export const SHARE_TTL = 30 * 24 * 3600 * 1000;
+
 const COLS = "t.id, t.map, t.layer, t.name, t.author, u.name as by, t.created, t.updated";
 const FROM = "tactics t left join users u on u.id = t.author";
 
@@ -51,8 +53,10 @@ export function open(file: string) {
       id text primary key,
       plan text not null,
       author text,
-      created integer not null
+      created integer not null,
+      used integer not null
     );
+    create index if not exists shares_used on shares (used);
     create table if not exists docs (
       tactic text primary key,
       state blob not null
@@ -91,9 +95,11 @@ export function open(file: string) {
     ),
     dropDoc: db.prepare("delete from docs where tactic = ?"),
     share: db.prepare(
-      "insert or ignore into shares (id, plan, author, created) values (?, ?, ?, ?)",
+      "insert into shares (id, plan, author, created, used) values (?, ?, ?, ?, ?) on conflict (id) do update set used = excluded.used",
     ),
-    shared: db.prepare("select plan from shares where id = ?"),
+    shared: db.prepare("select plan from shares where id = ? and used > ?"),
+    touch: db.prepare("update shares set used = ? where id = ?"),
+    stale: db.prepare("delete from shares where used <= ?"),
     shares: db.prepare("select count(*) as n from shares"),
     map: db.prepare("select map from tactics where id = ?"),
     owner: db.prepare("select author from tactics where id = ?"),
@@ -157,11 +163,15 @@ export function open(file: string) {
     share(plan: Plan, author: string) {
       const json = JSON.stringify(plan);
       const id = createHash("sha256").update(json).digest("base64url").slice(0, 10);
-      q.share.run(id, json, author, Date.now());
+      const now = Date.now();
+      q.stale.run(now - SHARE_TTL);
+      q.share.run(id, json, author, now, now);
       return id;
     },
     shared: (id: string) => {
-      const r = q.shared.get(id) as { plan: string } | undefined;
+      const now = Date.now();
+      const r = q.shared.get(id, now - SHARE_TTL) as { plan: string } | undefined;
+      if (r) q.touch.run(now, id);
       return r && (JSON.parse(r.plan) as Plan);
     },
     shares: () => n(q.shares.get()),
