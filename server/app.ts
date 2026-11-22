@@ -150,6 +150,36 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
 
   app.get("/api/users", async () => db.users());
 
+  app.post<{ Body: { plan: Plan } }>(
+    "/api/share",
+    {
+      config: writes,
+      schema: { body: { type: "object", required: ["plan"], properties: { plan } } },
+    },
+    async (req, reply) => {
+      if (db.shares() >= 50000) return reply.code(507).send({ error: "too many links" });
+      return { id: db.share(req.body.plan, req.user!.id) };
+    },
+  );
+
+  app.get<Id>(
+    "/api/share/:id",
+    {
+      schema: {
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string", pattern: "^[A-Za-z0-9_-]{10}$" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const plan = db.shared(req.params.id);
+      if (!plan) return reply.code(404).send({ error: "not found" });
+      return { plan };
+    },
+  );
+
   app.put<Member>(
     "/api/tactics/:id/editors/:user",
     { config: writes, schema: { params: member } },

@@ -42,6 +42,7 @@ import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./s
 import type { Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
+import { addShare, getShare } from "./tactics";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import { useLive, type Change, type Room } from "./live";
@@ -426,9 +427,16 @@ export default function App({ me }: { me: Me | null }) {
   }, []);
 
   useEffect(() => {
-    const m = window.location.hash.match(/^#p=(.+)$/);
-    if (!m) return;
-    decodeShare(m[1]).then((s) => {
+    const long = window.location.hash.match(/^#p=(.+)$/);
+    const short = window.location.hash.match(/^#s=([\w-]+)$/);
+    if (!long && !short) return;
+    const load = long
+      ? decodeShare(long[1])
+      : getShare(short![1]).then(
+          (r) => r.plan,
+          () => null,
+        );
+    load.then((s) => {
       history.replaceState(
         null,
         "",
@@ -478,8 +486,10 @@ export default function App({ me }: { me: Me | null }) {
   });
 
   const share = async () => {
-    const code = await encodeShare(snapshot());
-    const url = `${window.location.origin}${window.location.pathname}#p=${code}`;
+    const base = `${window.location.origin}${window.location.pathname}`;
+    const plan = snapshot();
+    const short = me ? await addShare(plan).then((r) => r.id, () => null) : null;
+    const url = short ? `${base}#s=${short}` : `${base}#p=${await encodeShare(plan)}`;
     try {
       await navigator.clipboard.writeText(url);
       flash(tr("Ссылка скопирована"));
