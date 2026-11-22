@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
 export type Plan = { v: 1; m: string; l: string; o: unknown[]; d: unknown[] };
@@ -47,6 +47,12 @@ export function open(file: string) {
       user text not null,
       primary key (tactic, user)
     );
+    create table if not exists shares (
+      id text primary key,
+      plan text not null,
+      author text,
+      created integer not null
+    );
     create table if not exists docs (
       tactic text primary key,
       state blob not null
@@ -84,6 +90,11 @@ export function open(file: string) {
       "insert into docs (tactic, state) values (?, ?) on conflict (tactic) do update set state = excluded.state",
     ),
     dropDoc: db.prepare("delete from docs where tactic = ?"),
+    share: db.prepare(
+      "insert or ignore into shares (id, plan, author, created) values (?, ?, ?, ?)",
+    ),
+    shared: db.prepare("select plan from shares where id = ?"),
+    shares: db.prepare("select count(*) as n from shares"),
     map: db.prepare("select map from tactics where id = ?"),
     owner: db.prepare("select author from tactics where id = ?"),
     count: db.prepare("select count(*) as n from tactics"),
@@ -143,6 +154,17 @@ export function open(file: string) {
       q.plan.run(plan.m, plan.l, JSON.stringify(plan), Date.now(), id);
     },
     dropDoc: (id: string) => void q.dropDoc.run(id),
+    share(plan: Plan, author: string) {
+      const json = JSON.stringify(plan);
+      const id = createHash("sha256").update(json).digest("base64url").slice(0, 10);
+      q.share.run(id, json, author, Date.now());
+      return id;
+    },
+    shared: (id: string) => {
+      const r = q.shared.get(id) as { plan: string } | undefined;
+      return r && (JSON.parse(r.plan) as Plan);
+    },
+    shares: () => n(q.shares.get()),
     canEdit: (id: string, u: User) => {
       const owner = (q.owner.get(id) as { author: string | null } | undefined)?.author;
       return owner !== undefined && (owner === u.id || u.admin || !!q.isEditor.get(id, u.id));
