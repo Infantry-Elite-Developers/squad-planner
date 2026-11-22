@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import type { Me } from "../auth";
 import { lang, tr } from "../i18n";
+import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
 import {
   addEditor,
@@ -71,6 +72,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
   const [scope, setScope] = useState<"mine" | "public" | "trash">("mine");
+  const [all, setAll] = useState(false);
   const [hist, setHist] = useState<{ id: string; list: Version[] | null } | null>(null);
   const pop = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
@@ -79,14 +81,15 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
   useEffect(() => {
     if (!me) return;
     let live = true;
-    (scope === "trash" ? listTrash(map) : listTactics(map, scope)).then(
+    const m = all ? "" : map;
+    (scope === "trash" ? listTrash(m) : listTactics(m, scope)).then(
       (l) => live && setList(l),
       () => live && setList("err"),
     );
     return () => {
       live = false;
     };
-  }, [me, map, tick, scope]);
+  }, [me, map, tick, scope, all]);
 
   useEffect(() => {
     if (!me) return;
@@ -167,6 +170,9 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
     );
   };
 
+  const away = (t: Tactic) => t.map !== map;
+  const mapName = (id: string) => MAPS.find((m) => m.id === id)?.name ?? id;
+
   const open = (t: Tactic) => {
     const go = () =>
       run(
@@ -178,7 +184,17 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
         notYours,
         false,
       );
-    if (empty) go();
+    if (away(t))
+      setAsk({
+        title: tr("Загрузить тактику?"),
+        text: tr("Откроется карта {m}, расстановка на ней заменится тактикой {name}.", {
+          m: mapName(t.map),
+          name: t.name,
+        }),
+        confirm: tr("Загрузить"),
+        run: go,
+      });
+    else if (empty) go();
     else
       setAsk({
         title: tr("Загрузить тактику?"),
@@ -221,21 +237,26 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
 
   const online = (t: Tactic, view = false) => {
     setMenu(null);
-    if (empty) onLive(t, view);
+    if (empty && !away(t)) onLive(t, view);
     else
       setAsk({
         title: view ? tr("Смотреть онлайн?") : tr("Редактировать онлайн?"),
-        text: view
-          ? tr(
-              "Расстановка на этой карте заменится тактикой {name}, дальше ты видишь все правки вживую.",
-              {
-                name: t.name,
-              },
-            )
-          : tr(
-              "Расстановка на этой карте заменится тактикой {name}, дальше все правки сразу видны остальным и сохраняются сами.",
-              { name: t.name },
-            ),
+        text: away(t)
+          ? tr("Откроется карта {m}, расстановка на ней заменится тактикой {name}.", {
+              m: mapName(t.map),
+              name: t.name,
+            })
+          : view
+            ? tr(
+                "Расстановка на этой карте заменится тактикой {name}, дальше ты видишь все правки вживую.",
+                {
+                  name: t.name,
+                },
+              )
+            : tr(
+                "Расстановка на этой карте заменится тактикой {name}, дальше все правки сразу видны остальным и сохраняются сами.",
+                { name: t.name },
+              ),
         confirm: view ? tr("Смотреть") : tr("Открыть онлайн"),
         run: () => onLive(t, view),
       });
@@ -311,6 +332,9 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
             {s === "mine" ? tr("Мои") : s === "public" ? tr("Общие") : tr("Корзина")}
           </button>
         ))}
+        <button className={all ? "mv active" : "mv"} onClick={() => setAll(!all)}>
+          {tr("Все карты")}
+        </button>
       </div>
       {scope === "mine" && (
         <form
@@ -379,6 +403,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                   >
                     <b>{t.name}</b>
                     <span className="muted">
+                      {all && <span>{mapName(t.map)}</span>}
                       <span>{t.layer}</span>
                       <span>{t.by ?? "?"}</span>
                       <span>
@@ -418,7 +443,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                           )}
                           {(own || editor) && (
                             <>
-                              {live !== t.id && (
+                              {live !== t.id && !away(t) && (
                                 <button
                                   onClick={() => {
                                     setMenu(null);

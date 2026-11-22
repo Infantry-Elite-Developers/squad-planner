@@ -1438,7 +1438,10 @@ export default function App({ me }: { me: Me | null }) {
                 onLoad={apply}
                 flash={flash}
                 live={room?.id ?? null}
-                onLive={(t, view) => setRoom({ id: t.id, name: t.name, map: t.map, view })}
+                onLive={(t, view) => {
+                  if (t.map !== mapId) chMap(t.map);
+                  setRoom({ id: t.id, name: t.name, map: t.map, view });
+                }}
               />
             }
             teams={teams}

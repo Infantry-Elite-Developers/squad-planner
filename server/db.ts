@@ -92,15 +92,15 @@ export function open(file: string) {
     if (!cols.some((c) => c.name === col)) db.exec(`alter table tactics add column ${col} ${def}`);
   const q = {
     own: db.prepare(
-      `select ${COLS} from ${FROM} where t.map = ? and t.deleted is null and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
+      `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
     ),
     pub: db.prepare(
-      `select ${COLS} from ${FROM} where t.map = ? and t.deleted is null and t.public = 1 order by t.updated desc`,
+      `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and t.public = 1 order by t.updated desc`,
     ),
     publish: db.prepare("update tactics set public = ? where id = ?"),
     get: db.prepare(`select ${COLS}, t.plan from ${FROM} where t.id = ? and t.deleted is null`),
     trash: db.prepare(
-      `select ${COLS}, t.deleted from ${FROM} where t.map = ? and t.deleted is not null and (t.author = ? or ?) order by t.deleted desc`,
+      `select ${COLS}, t.deleted from ${FROM} where (? = '' or t.map = ?) and t.deleted is not null and (t.author = ? or ?) order by t.deleted desc`,
     ),
     bin: db.prepare("update tactics set deleted = ? where id = ?"),
     gone: db.prepare("select id from tactics where deleted <= ?"),
@@ -126,7 +126,7 @@ export function open(file: string) {
     ),
     del: db.prepare("delete from tactics where id = ?"),
     team: db.prepare(
-      "select e.tactic, u.id, u.name from editors e join tactics t on t.id = e.tactic join users u on u.id = e.user where t.map = ?",
+      "select e.tactic, u.id, u.name from editors e join tactics t on t.id = e.tactic join users u on u.id = e.user where ? = '' or t.map = ?",
     ),
     teamOf: db.prepare(
       "select u.id, u.name from editors e join users u on u.id = e.user where e.tactic = ?",
@@ -190,8 +190,8 @@ export function open(file: string) {
 
   return {
     list(map: string, user: string, scope: "mine" | "public") {
-      const team = q.team.all(map) as (Person & { tactic: string })[];
-      const rows = scope === "public" ? q.pub.all(map) : q.own.all(map, user, user);
+      const team = q.team.all(map, map) as (Person & { tactic: string })[];
+      const rows = scope === "public" ? q.pub.all(map, map) : q.own.all(map, map, user, user);
       return (rows as unknown as Omit<Tactic, "editors">[]).map((t) => ({
         ...t,
         public: !!t.public,
@@ -222,7 +222,7 @@ export function open(file: string) {
     },
     restore: (id: string) => void q.bin.run(null, id),
     trash: (map: string, u: User) =>
-      (q.trash.all(map, u.id, u.admin ? 1 : 0) as unknown as Omit<Tactic, "editors">[]).map(
+      (q.trash.all(map, map, u.id, u.admin ? 1 : 0) as unknown as Omit<Tactic, "editors">[]).map(
         (t) => ({ ...t, public: !!t.public, editors: [] }),
       ),
     canRestore(id: string, u: User) {

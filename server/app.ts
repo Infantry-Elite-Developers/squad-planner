@@ -89,7 +89,6 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
       schema: {
         querystring: {
           type: "object",
-          required: ["map"],
           properties: {
             map: { type: "string", maxLength: 64 },
             scope: { type: "string", enum: ["mine", "public"], default: "mine" },
@@ -97,7 +96,7 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
         },
       },
     },
-    async (req) => db.list(req.query.map, req.user!.id, req.query.scope),
+    async (req) => db.list(req.query.map ?? "", req.user!.id, req.query.scope),
   );
 
   app.get<Id>("/api/tactics/:id", { schema: { params: byId } }, async (req, reply) => {
@@ -165,12 +164,11 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
       schema: {
         querystring: {
           type: "object",
-          required: ["map"],
           properties: { map: { type: "string", maxLength: 64 } },
         },
       },
     },
-    async (req) => db.trash(req.query.map, req.user!),
+    async (req) => db.trash(req.query.map ?? "", req.user!),
   );
 
   app.post<Id>(
