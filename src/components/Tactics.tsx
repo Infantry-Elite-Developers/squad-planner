@@ -89,6 +89,19 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
   }, [me, map, tick, scope]);
 
   useEffect(() => {
+    if (!me) return;
+    const again = () => {
+      if (document.visibilityState === "visible") setTick((t) => t + 1);
+    };
+    const timer = setInterval(again, 15000);
+    window.addEventListener("focus", again);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", again);
+    };
+  }, [me]);
+
+  useEffect(() => {
     if (!menu) return;
     const out = (e: MouseEvent) => {
       const n = e.target as Node;
