@@ -4,7 +4,7 @@ import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth } from "./auth.ts";
-import { replace, rooms, storeAll } from "./collab.ts";
+import { kick, replace, rooms, storeAll } from "./collab.ts";
 import { open, type Db, type Plan, type User } from "./db.ts";
 
 declare module "fastify" {
@@ -143,7 +143,7 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
     async (req, reply) => {
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
-      live.closeConnections(req.params.id);
+      kick(live, req.params.id, "deleted");
       return reply.code(db.remove(req.params.id) ? 204 : 404).send();
     },
   );
@@ -202,7 +202,7 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
         user === req.user!.id && db.isEditor(id, user) ? null : mayEdit(db, req, reply, true);
       if (deny) return deny;
       db.delEditor(id, user);
-      live.closeConnections(id);
+      kick(live, id, "removed", user);
       return db.get(id);
     },
   );
