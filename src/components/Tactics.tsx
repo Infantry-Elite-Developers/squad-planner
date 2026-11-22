@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Me } from "../auth";
 import { lang, tr } from "../i18n";
 import type { Shared } from "../save";
@@ -56,6 +57,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
   const pop = useRef<HTMLDivElement>(null);
+  const anchor = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setAsk(null), []);
 
   useEffect(() => {
@@ -73,10 +75,27 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
   useEffect(() => {
     if (!menu) return;
     const out = (e: MouseEvent) => {
-      if (!pop.current?.contains(e.target as Node)) setMenu(null);
+      const n = e.target as Node;
+      if (!pop.current?.contains(n) && !anchor.current?.contains(n)) setMenu(null);
     };
+    const shut = () => setMenu(null);
     document.addEventListener("mousedown", out);
-    return () => document.removeEventListener("mousedown", out);
+    document.addEventListener("scroll", shut, true);
+    window.addEventListener("resize", shut);
+    return () => {
+      document.removeEventListener("mousedown", out);
+      document.removeEventListener("scroll", shut, true);
+      window.removeEventListener("resize", shut);
+    };
+  }, [menu]);
+
+  useLayoutEffect(() => {
+    const el = pop.current;
+    if (!menu || !el || !anchor.current) return;
+    const r = anchor.current.getBoundingClientRect();
+    const h = el.offsetHeight;
+    el.style.right = `${innerWidth - r.right}px`;
+    el.style.top = `${r.bottom + 4 + h <= innerHeight ? r.bottom + 4 : Math.max(8, r.top - h - 4)}px`;
   }, [menu]);
 
   useEffect(() => {
@@ -275,7 +294,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                     </span>
                   </button>
                 )}
-                <div className="tac-more" ref={menu === t.id ? pop : undefined}>
+                <div className="tac-more" ref={menu === t.id ? anchor : undefined}>
                   <button
                     title={tr("Действия")}
                     aria-label={tr("Действия")}
@@ -285,60 +304,62 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
                   >
                     <MoreIcon />
                   </button>
-                  {menu === t.id && (
-                    <div className="tac-menu">
-                      <button onClick={() => copy(t)}>{tr("Сохранить копию себе")}</button>
-                      {(own || editor) && live !== t.id && (
-                        <button onClick={() => online(t)}>{tr("Редактировать онлайн")}</button>
-                      )}
-                      {(own || editor) && (
-                        <>
-                          {live !== t.id && (
+                  {menu === t.id &&
+                    createPortal(
+                      <div className="tac-menu" ref={pop}>
+                        <button onClick={() => copy(t)}>{tr("Сохранить копию себе")}</button>
+                        {(own || editor) && live !== t.id && (
+                          <button onClick={() => online(t)}>{tr("Редактировать онлайн")}</button>
+                        )}
+                        {(own || editor) && (
+                          <>
+                            {live !== t.id && (
+                              <button
+                                onClick={() => {
+                                  setMenu(null);
+                                  over(t);
+                                }}
+                              >
+                                {tr("Записать сюда то, что сейчас на карте")}
+                              </button>
+                            )}
                             <button
                               onClick={() => {
                                 setMenu(null);
-                                over(t);
+                                setEdit({ id: t.id, name: t.name });
                               }}
                             >
-                              {tr("Записать сюда то, что сейчас на карте")}
+                              {tr("Переименовать")}
                             </button>
-                          )}
+                          </>
+                        )}
+                        {own && (
                           <button
                             onClick={() => {
                               setMenu(null);
-                              setEdit({ id: t.id, name: t.name });
+                              setTeam(team === t.id ? null : t.id);
                             }}
                           >
-                            {tr("Переименовать")}
+                            {tr("Редакторы")}
                           </button>
-                        </>
-                      )}
-                      {own && (
-                        <button
-                          onClick={() => {
-                            setMenu(null);
-                            setTeam(team === t.id ? null : t.id);
-                          }}
-                        >
-                          {tr("Редакторы")}
-                        </button>
-                      )}
-                      {editor && !own && (
-                        <button onClick={() => leave(t)}>{tr("Выйти из редакторов")}</button>
-                      )}
-                      {own && (
-                        <button
-                          className="ic-red"
-                          onClick={() => {
-                            setMenu(null);
-                            del(t);
-                          }}
-                        >
-                          {tr("Удалить")}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                        )}
+                        {editor && !own && (
+                          <button onClick={() => leave(t)}>{tr("Выйти из редакторов")}</button>
+                        )}
+                        {own && (
+                          <button
+                            className="ic-red"
+                            onClick={() => {
+                              setMenu(null);
+                              del(t);
+                            }}
+                          >
+                            {tr("Удалить")}
+                          </button>
+                        )}
+                      </div>,
+                      document.body,
+                    )}
                 </div>
                 {team === t.id && own && (
                   <div className="tac-team">
