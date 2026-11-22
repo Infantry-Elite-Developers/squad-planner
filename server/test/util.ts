@@ -1,0 +1,80 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { build } from "../app.ts";
+
+Object.assign(process.env, {
+  DISCORD_ID: "cid",
+  DISCORD_SECRET: "secret",
+  DISCORD_GUILD: "guild",
+  DISCORD_ROLE: "",
+  DISCORD_ADMIN: "boss-role",
+  DISCORD_ADMINS: "chief",
+});
+
+export const H = { host: "localhost:5173", origin: "http://localhost:5173" };
+
+export const plan = (o: object[] = [], extra = {}) => ({
+  v: 1,
+  m: "albasrah",
+  l: "AlBasrah_AAS_v1",
+  u: 0,
+  p: [],
+  o,
+  d: [],
+  ...extra,
+});
+
+export const icon = (id: string, x = 100, y = 100) => ({
+  id,
+  type: "map_genericinfantry",
+  side: "blue",
+  angle: 0,
+  x,
+  y,
+});
+
+let member: object | null = null;
+const real = globalThis.fetch;
+globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+  const u = String(url);
+  if (u.endsWith("/oauth2/token")) return new Response(JSON.stringify({ access_token: "t" }));
+  if (u.includes("/guilds/guild/member"))
+    return member ? new Response(JSON.stringify(member)) : new Response("{}", { status: 404 });
+  return real(url, init);
+}) as typeof fetch;
+
+export async function server(opts: { max?: number; mine?: number; debounce?: number } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "sqp-"));
+  const file = join(dir, "test.db");
+  const app = await build(file, false, opts.max, opts.mine, opts.debounce);
+  const login = async (id: string, username: string, roles: string[] = []) => {
+    member = { nick: null, roles, user: { id, username, global_name: username, avatar: null } };
+    const start = await app.inject({ url: "/api/auth/login" });
+    const state = start.cookies.find((c) => c.name === "state")!.value;
+    const back = await app.inject({
+      url: `/api/auth/callback?code=c&state=${state}`,
+      cookies: { state },
+    });
+    member = null;
+    return {
+      location: back.headers.location,
+      sid: back.cookies.find((c) => c.name === "sid")?.value,
+    };
+  };
+  const user = async (id: string, username: string, roles: string[] = []) =>
+    (await login(id, username, roles)).sid!;
+  const call = (sid: string | null, method: string, url: string, payload?: object) =>
+    app.inject({
+      method: method as "GET",
+      url,
+      payload,
+      headers: H,
+      cookies: sid ? { sid } : {},
+    });
+  const close = async () => {
+    await app.close();
+    rmSync(dir, { recursive: true, force: true });
+  };
+  return { app, file, login, user, call, close };
+}

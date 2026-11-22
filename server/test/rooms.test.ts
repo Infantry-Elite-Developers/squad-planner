@@ -1,0 +1,129 @@
+import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { test } from "node:test";
+import WebSocket from "ws";
+import * as Y from "yjs";
+import { read, write } from "../../shared/doc.ts";
+import { icon, plan, server } from "./util.ts";
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function room(
+  port: number,
+  sid: string,
+  name: string,
+  once = false,
+  origin = `http://127.0.0.1:${port}`,
+) {
+  const doc = new Y.Doc();
+  const Poly = class extends WebSocket {
+    constructor(url: string, protocols?: string | string[]) {
+      super(url, protocols, { headers: { cookie: `sid=${sid}`, origin } });
+    }
+  };
+  const ws = new HocuspocusProviderWebsocket({
+    url: `ws://127.0.0.1:${port}/api/collab`,
+    WebSocketPolyfill: Poly,
+    maxAttempts: once ? 1 : 0,
+  });
+  let done: (v: string) => void = () => undefined;
+  const result = new Promise<string>((r) => (done = r));
+  const prov = new HocuspocusProvider({
+    websocketProvider: ws,
+    name,
+    document: doc,
+    onSynced: () => done("synced"),
+    onAuthenticationFailed: ({ reason }) => done(reason),
+  });
+  prov.attach();
+  setTimeout(() => done("timeout"), 3000);
+  return { doc, prov, ws, result: await result };
+}
+
+test("live rooms", async (t) => {
+  const s = await server({ debounce: 60000 });
+  await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const port = (s.app.server.address() as { port: number }).port;
+  const a = await s.user("1", "author");
+  const f = await s.user("2", "friend");
+  const x = await s.user("3", "stranger");
+  const tac = (
+    await s.call(a, "POST", "/api/tactics", { name: "Live", plan: plan([icon("a")]) })
+  ).json();
+  await s.call(a, "PUT", `/api/tactics/${tac.id}/editors/2`);
+  const ra = await room(port, a, tac.id);
+  const rf = await room(port, f, tac.id);
+  const rx = await room(port, x, tac.id, true);
+  const evil = await room(port, a, tac.id, true, "https://evil.com");
+  const all = [ra, rf, rx, evil];
+
+  await t.test("editors join, strangers and other sites do not", () => {
+    assert.equal(ra.result, "synced");
+    assert.equal(rf.result, "synced");
+    assert.equal(rx.result, "forbidden");
+    assert.notEqual(evil.result, "synced");
+  });
+
+  await t.test("a room starts from the saved plan", () => {
+    assert.deepEqual(
+      read(ra.doc).objs["0"].map((o) => o.id),
+      ["a"],
+    );
+  });
+
+  await t.test("changes from two people merge", async () => {
+    const sa = read(ra.doc);
+    sa.objs["0"] = [...sa.objs["0"], icon("b", 200, 200)];
+    write(ra.doc, sa);
+    const sf = read(rf.doc);
+    sf.lines["0"] = [{ id: "l", kind: "arrow", side: "blue", mv: "inf", pts: [] } as never];
+    write(rf.doc, sf);
+    await wait(300);
+    for (const r of [ra, rf]) {
+      assert.deepEqual(
+        read(r.doc)
+          .objs["0"].map((o) => o.id)
+          .sort(),
+        ["a", "b"],
+      );
+      assert.equal(read(r.doc).lines["0"].length, 1);
+    }
+  });
+
+  await t.test("cursor names come from the session, not the client", async () => {
+    rf.prov.setAwarenessField("user", { id: "1", name: "Fake author", avatar: "http://evil" });
+    await wait(300);
+    const seen = [...ra.prov.awareness!.getStates().values()].map((v) => v.user?.name);
+    assert.ok(seen.includes("friend"));
+    assert.ok(!seen.includes("Fake author"));
+  });
+
+  await t.test("a removed editor can not come back", async () => {
+    await s.call(a, "DELETE", `/api/tactics/${tac.id}/editors/2`);
+    await wait(200);
+    const again = await room(port, f, tac.id, true);
+    all.push(again);
+    assert.equal(again.result, "forbidden");
+  });
+
+  await t.test("pending changes are saved when the server stops", async () => {
+    for (let i = 0; i < 40 && !ra.prov.isSynced; i++) await wait(100);
+    const sa = read(ra.doc);
+    sa.objs["0"] = [...sa.objs["0"], icon("late")];
+    write(ra.doc, sa);
+    await wait(300);
+    for (const r of all) {
+      r.prov.destroy();
+      r.ws.destroy();
+    }
+    await s.app.close();
+    const db = new DatabaseSync(s.file);
+    const row = db.prepare("select plan from tactics").get() as { plan: string };
+    db.close();
+    const ids = JSON.parse(row.plan).o.map((o: { id: string }) => o.id);
+    assert.ok(ids.includes("late"));
+  });
+
+  await s.close().catch(() => undefined);
+});
