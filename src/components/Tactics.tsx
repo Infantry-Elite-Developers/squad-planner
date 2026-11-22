@@ -24,7 +24,7 @@ type Props = {
   map: string;
   empty: boolean;
   snapshot: () => Shared;
-  onLoad: (s: Shared) => void;
+  onLoad: (s: Shared) => boolean;
   flash: (text: string) => void;
   live: string | null;
   onLive: (t: Tactic) => void;
@@ -34,6 +34,7 @@ type Ask = { title: string; text: string; confirm: string; run: () => void };
 
 const ERR: Record<string, string> = {
   "404": tr("Не найдено, обнови список"),
+  bad: tr("Тактика повреждена"),
   "413": tr("План слишком большой"),
   "429": tr("Слишком часто, подожди минуту"),
   "507": tr("Библиотека заполнена"),
@@ -142,7 +143,7 @@ export default function Tactics({ me, map, empty, snapshot, onLoad, flash, live,
     const go = () =>
       run(
         async () => {
-          onLoad((await getTactic(t.id)).plan);
+          if (!onLoad((await getTactic(t.id)).plan)) throw new Error("bad");
           setCur(t.id);
         },
         tr("Загружено: {name}", { name: t.name }),
