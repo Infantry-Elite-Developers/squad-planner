@@ -25,6 +25,28 @@ export const UNIT_TYPES = [
   "Support",
 ];
 export const FACTIONS = [...new Set(UNITS.map((u) => u.faction))];
+
+const FACTION_NAMES: Record<string, string> = {
+  ADF: "Australian Defence Force",
+  AFU: "Armed Forces of Ukraine",
+  BAF: "British Armed Forces",
+  CAF: "Canadian Armed Forces",
+  CRF: "Canadian Resistance Forces",
+  GFI: "Ground Forces of Iran",
+  IMF: "Irregular Militia Forces",
+  MEI: "Middle Eastern Insurgents",
+  PLA: "People's Liberation Army",
+  PLAAGF: "PLA Amphibious Ground Forces",
+  PLANMC: "PLA Navy Marine Corps",
+  RGF: "Russian Ground Forces",
+  TLF: "Turkish Land Forces",
+  USA: "United States Army",
+  USMC: "United States Marine Corps",
+  VDV: "Russian Airborne Forces",
+  WPMC: "Western Private Military Contractors",
+};
+
+export const factionName = (f: string) => (FACTION_NAMES[f] ? `${tr(FACTION_NAMES[f])} (${f})` : f);
 export const NO_TEAMS: Teams = {
   blue: { faction: "", type: "" },
   red: { faction: "", type: "" },
