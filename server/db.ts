@@ -151,6 +151,7 @@ export function open(file: string) {
     shares: db.prepare("select count(*) as n from shares"),
     map: db.prepare("select map from tactics where id = ?"),
     owner: db.prepare("select author from tactics where id = ? and deleted is null"),
+    isPub: db.prepare("select 1 from tactics where id = ? and public = 1 and deleted is null"),
     count: db.prepare("select count(*) as n from tactics where deleted is null"),
     mine: db.prepare("select count(*) as n from tactics where author = ? and deleted is null"),
     user: db.prepare(
@@ -262,6 +263,7 @@ export function open(file: string) {
       return r && (JSON.parse(r.plan) as Plan);
     },
     shares: () => n(q.shares.get()),
+    isPublic: (id: string) => !!q.isPub.get(id),
     canEdit: (id: string, u: User) => {
       const owner = (q.owner.get(id) as { author: string | null } | undefined)?.author;
       return owner !== undefined && (owner === u.id || u.admin || !!q.isEditor.get(id, u.id));
