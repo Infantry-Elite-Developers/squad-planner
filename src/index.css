@@ -32,6 +32,9 @@
   --sp-primary-fg: #0c0e11;
   --sp-danger: #e5484d;
   --sp-danger-ink: #ff8a86;
+  --sp-discord: #5865f2;
+  --sp-discord-hover: #4752c4;
+  --sp-grid: rgba(231, 233, 236, 0.05);
 
   --sp-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --sp-font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -2205,4 +2208,126 @@ button:focus-visible {
 }
 .keys .check {
   margin-top: 12px;
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sp-bg-app);
+}
+.gate::before {
+  content: "";
+  position: absolute;
+  inset: -32px;
+  z-index: -2;
+  background: var(--gate-bg) center / cover;
+  filter: blur(2px) brightness(0.45) saturate(0.7);
+  animation: gate-pan 60s ease-in-out infinite alternate;
+}
+.gate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at center, transparent 20%, var(--sp-bg-app) 90%),
+    repeating-linear-gradient(0deg, var(--sp-grid) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, var(--sp-grid) 0 1px, transparent 1px 64px);
+}
+@keyframes gate-pan {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1.2) translate(-3%, -2%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate::before {
+    animation: none;
+  }
+}
+.gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(360px, 100%);
+  box-sizing: border-box;
+  padding: 28px 24px;
+  text-align: center;
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border-radius: var(--sp-radius-lg);
+  box-shadow: var(--sp-shadow-pop);
+}
+.gate-card .logo {
+  display: inline;
+  font-size: 20px;
+}
+.gate-card p {
+  margin: 0;
+  color: var(--sp-text-2);
+}
+.gate-card .gate-err {
+  color: var(--sp-danger-ink);
+}
+.discord {
+  width: 100%;
+  height: var(--sp-h-touch);
+  font-weight: var(--sp-fw-semibold);
+  color: #fff;
+  background: var(--sp-discord);
+  border-color: transparent;
+}
+.discord:hover {
+  background: var(--sp-discord-hover);
+}
+.acct {
+  position: relative;
+}
+.acct-btn {
+  display: grid;
+  place-items: center;
+  width: var(--sp-h-control);
+  height: var(--sp-h-control);
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  border-radius: var(--sp-radius-pill);
+}
+.acct-btn img {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sp-radius-pill);
+}
+.acct-pop {
+  position: absolute;
+  z-index: 1200;
+  top: calc(100% + 12px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 180px;
+  padding: 12px;
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border-radius: var(--sp-radius-lg);
+  box-shadow: var(--sp-shadow-pop);
+}
+.acct-pop span {
+  font-size: var(--sp-fs-12);
+  color: var(--sp-brand-ink);
+}
+@media (max-width: 800px) {
+  .acct-btn {
+    width: var(--sp-h-touch);
+    height: var(--sp-h-touch);
+  }
 }

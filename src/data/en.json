@@ -205,5 +205,11 @@
   "Подсказки скрыты. Вернуть: значок i внизу или клавиша ?": "Tips hidden. Bring them back with the i button below or the ? key",
   "Ещё": "More",
   "Скрыть подсказки": "Hide tips",
-  "Показывать подсказки": "Show tips"
+  "Показывать подсказки": "Show tips",
+  "Планировщик для участников клана. Войди через Discord.": "The planner is for clan members. Log in with Discord.",
+  "Нет доступа: вход только для участников кланового Discord.": "No access: only members of the clan Discord can log in.",
+  "Не получилось войти, попробуй ещё раз.": "Login failed, try again.",
+  "Войти через Discord": "Log in with Discord",
+  "Админ": "Admin",
+  "Выйти": "Log out"
 }
