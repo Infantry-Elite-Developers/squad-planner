@@ -17,7 +17,7 @@ export default function Phases({ phases, active, onActive, onAdd, onRename, onRe
     <div className="phases">
       {phases.map((p, i) => {
         const on = p.id === active;
-        const def = `Фаза ${i + 1}`;
+        const def = tr("Фаза {n}", { n: i + 1 });
         return (
           <div key={p.id} className={on ? "ph on" : "ph"}>
             {ed === p.id ? (
