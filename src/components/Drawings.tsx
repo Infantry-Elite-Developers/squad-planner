@@ -10,6 +10,7 @@ import {
 } from "react-leaflet";
 import { divIcon, DomEvent, type LeafletMouseEvent } from "leaflet";
 import { suppressNextClick } from "../dom";
+import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
 import type { ToolId } from "../tools";
@@ -67,6 +68,7 @@ type LineProps = {
   onEdit: (id: string, patch: Partial<Drawing>) => void;
   onSelect: (ids: string[], add: boolean) => void;
   onMove: (id: string, dx: number, dy: number) => void;
+  dragIds: (id: string) => string[];
   tint?: string;
 };
 
@@ -78,10 +80,26 @@ function Line({
   onEdit,
   onSelect,
   onMove,
+  dragIds,
   tint,
 }: LineProps) {
   const map = useMap();
   const [tf, setTf] = useState<Tf | null>(null);
+  const follow = useRef(false);
+  useEffect(
+    () =>
+      onPreview(map, ({ ids, src, dx, dy }) => {
+        if (src === d.id) return;
+        if (ids.includes(d.id)) {
+          follow.current = true;
+          setTf({ dx, dy, a: 0 });
+        } else if (follow.current) {
+          follow.current = false;
+          setTf(null);
+        }
+      }),
+    [map, d.id],
+  );
   const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
   const base = tf ? xform(d.pts, tf) : d.pts;
   const pts = vx ? base.map((p, k) => (k === vx.i ? vx.p : p)) : base;
@@ -116,12 +134,14 @@ function Line({
           }
         : { dx: p.x - s.x, dy: p.y - s.y, a: 0 };
       setTf(cur);
+      if (!rot) preview(map, { ids: dragIds(d.id), src: d.id, dx: cur.dx, dy: cur.dy });
     };
     const up = () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", up);
       map.dragging.enable();
       setTf(null);
+      endPreview(map);
       if (!moved) return;
       suppressNextClick();
       if (rot) onEdit(d.id, { pts: xform(d.pts, cur) });
@@ -399,6 +419,7 @@ type Props = {
   onEdit: (id: string, patch: Partial<Drawing>) => void;
   onSelect: (ids: string[], add: boolean) => void;
   onMove: (id: string, dx: number, dy: number) => void;
+  dragIds: (id: string) => string[];
 };
 
 function Drawings({
@@ -413,6 +434,7 @@ function Drawings({
   onEdit,
   onSelect,
   onMove,
+  dragIds,
 }: Props) {
   return (
     <>
@@ -427,6 +449,7 @@ function Drawings({
           onEdit={onEdit}
           onSelect={onSelect}
           onMove={onMove}
+          dragIds={dragIds}
         />
       ))}
       <Drawer tool={tool} side={side} mv={mv} onDraw={onDraw} />
