@@ -249,7 +249,6 @@
   "Ты больше не редактор {name}": "You are no longer an editor of {name}",
   "редакторов: {n}": "editors: {n}",
   "Действия": "Actions",
-  "Сохранить копию себе": "Save a copy for me",
   "Записать сюда то, что сейчас на карте": "Save what is on the map into this tactic",
   "Редакторы": "Editors",
   "Выйти из редакторов": "Stop being an editor",
@@ -275,5 +274,15 @@
   "Отряд {n} создали одновременно с тобой, твой теперь {m}": "Squad {n} was created at the same time as yours, yours is now {m}",
   "Группу противника создали одновременно с тобой, твоя отделена": "An enemy group was created at the same time as yours, yours is kept apart",
   "Тактику удалили, онлайн закрыт": "The tactic was deleted, the online room is closed",
-  "Тебя убрали из редакторов, онлайн закрыт": "You were removed from the editors, the online room is closed"
+  "Тебя убрали из редакторов, онлайн закрыт": "You were removed from the editors, the online room is closed",
+  "Мои": "Mine",
+  "Общие": "Shared",
+  "На этой карте пока нет твоих тактик": "You have no tactics on this map yet",
+  "На этой карте пока никто ничего не опубликовал": "Nobody has published anything on this map yet",
+  "общая": "shared",
+  "Добавить себе копию": "Add a copy to mine",
+  "Снять с публикации": "Unpublish",
+  "Опубликовать для всех": "Publish for everyone",
+  "Тактика теперь видна всем": "The tactic is now visible to everyone",
+  "Тактика снова только твоя": "The tactic is private again"
 }

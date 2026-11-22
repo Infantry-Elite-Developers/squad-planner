@@ -10,6 +10,7 @@ export type Tactic = {
   name: string;
   author: string | null;
   by: string | null;
+  public: boolean;
   created: number;
   updated: number;
   editors: Person[];
@@ -21,7 +22,7 @@ export type User = { id: string; name: string; avatar: string | null; admin: boo
 
 export const SHARE_TTL = 30 * 24 * 3600 * 1000;
 
-const COLS = "t.id, t.map, t.layer, t.name, t.author, u.name as by, t.created, t.updated";
+const COLS = "t.id, t.map, t.layer, t.name, t.author, u.name as by, t.public, t.created, t.updated";
 const FROM = "tactics t left join users u on u.id = t.author";
 
 export function open(file: string) {
@@ -68,8 +69,17 @@ export function open(file: string) {
       expires integer not null
     );
   `);
+  const cols = db.prepare("pragma table_info(tactics)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "public"))
+    db.exec("alter table tactics add column public integer not null default 0");
   const q = {
-    list: db.prepare(`select ${COLS} from ${FROM} where t.map = ? order by t.updated desc`),
+    own: db.prepare(
+      `select ${COLS} from ${FROM} where t.map = ? and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
+    ),
+    pub: db.prepare(
+      `select ${COLS} from ${FROM} where t.map = ? and t.public = 1 order by t.updated desc`,
+    ),
+    publish: db.prepare("update tactics set public = ? where id = ?"),
     get: db.prepare(`select ${COLS}, t.plan from ${FROM} where t.id = ?`),
     add: db.prepare(
       "insert into tactics (id, map, layer, name, plan, author, created, updated) values (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -118,19 +128,29 @@ export function open(file: string) {
 
   const get = (id: string) => {
     const r = q.get.get(id) as (Omit<Tactic, "editors"> & { plan: string }) | undefined;
-    return r && { ...r, editors: q.teamOf.all(id) as Person[], plan: JSON.parse(r.plan) as Plan };
+    return (
+      r && {
+        ...r,
+        public: !!r.public,
+        editors: q.teamOf.all(id) as Person[],
+        plan: JSON.parse(r.plan) as Plan,
+      }
+    );
   };
   const n = (r: unknown) => Number((r as { n: number }).n);
 
   return {
-    list(map: string) {
+    list(map: string, user: string, scope: "mine" | "public") {
       const team = q.team.all(map) as (Person & { tactic: string })[];
-      return (q.list.all(map) as Omit<Tactic, "editors">[]).map((t) => ({
+      const rows = scope === "public" ? q.pub.all(map) : q.own.all(map, user, user);
+      return (rows as unknown as Omit<Tactic, "editors">[]).map((t) => ({
         ...t,
+        public: !!t.public,
         editors: team.filter((e) => e.tactic === t.id).map(({ id, name }) => ({ id, name })),
       }));
     },
     get,
+    publish: (id: string, v: boolean) => void q.publish.run(v ? 1 : 0, id),
     add(name: string, plan: Plan, author: string) {
       const id = crypto.randomUUID();
       const now = Date.now();
