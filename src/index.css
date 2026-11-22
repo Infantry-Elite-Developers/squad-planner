@@ -2331,3 +2331,98 @@ button:focus-visible {
     height: var(--sp-h-touch);
   }
 }
+
+.tactics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tac-save {
+  display: flex;
+  gap: 6px;
+}
+.tac-save input {
+  flex: 1;
+  min-width: 0;
+}
+.tac-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tac-list li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--sp-radius-md);
+}
+.tac-list li:hover {
+  background: var(--sp-bg-hover);
+}
+.tac-list li.active {
+  background: var(--sp-brand-soft);
+  box-shadow: inset 0 0 0 1px var(--sp-brand-line);
+}
+.tac-list li > input {
+  flex: 1;
+  min-width: 0;
+  margin: 4px;
+}
+.tac-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+}
+.tac-open b {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: var(--sp-fw-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tac-open .muted {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: var(--sp-fs-12);
+}
+.tac-acts {
+  display: flex;
+  padding-right: 4px;
+}
+.tac-acts button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+.tac-acts button:hover:not(:disabled) {
+  background: var(--sp-bg-active);
+}
+.tac-acts .icon {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 800px) {
+  .tac-acts button {
+    width: 40px;
+    height: 40px;
+  }
+  .tac-save input,
+  .tac-save button {
+    min-height: 44px;
+  }
+}

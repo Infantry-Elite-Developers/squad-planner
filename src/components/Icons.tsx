@@ -59,6 +59,20 @@ export const RedoIcon = () => (
   </Svg>
 );
 
+export const PencilIcon = () => (
+  <Svg>
+    <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+    <path d="M13.5 6.5l4 4" />
+  </Svg>
+);
+
+export const SaveIcon = () => (
+  <Svg>
+    <path d="M5 4h11l3 3v13H5z" />
+    <path d="M8 4v5h7V4M8 20v-6h8v6" />
+  </Svg>
+);
+
 export const TrashIcon = () => (
   <Svg>
     <path d="M3 6h18" />

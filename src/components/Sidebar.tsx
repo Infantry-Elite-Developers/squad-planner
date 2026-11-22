@@ -10,6 +10,7 @@ type Props = {
   objects: Placed[];
   colors: Record<number, string>;
   layers?: ReactNode;
+  tactics?: ReactNode;
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
@@ -19,11 +20,12 @@ type Props = {
   editor?: ReactNode;
 };
 
-type Tab = "teams" | "objects" | "layers";
+type Tab = "teams" | "objects" | "tactics" | "layers";
 
 const TABS: { id: Tab; name: string }[] = [
   { id: "teams", name: tr("Фракции") },
   { id: "objects", name: tr("Объекты") },
+  { id: "tactics", name: tr("Тактики") },
   { id: "layers", name: tr("Слои") },
 ];
 
@@ -31,6 +33,7 @@ export default function Sidebar({
   objects,
   colors,
   layers,
+  tactics,
   teams,
   onTeams,
   onPlace,
@@ -58,6 +61,7 @@ export default function Sidebar({
         <Teams teams={teams} onChange={onTeams} onPlace={onPlace} />
       )}
       {tab === "layers" && <section className="m-layers">{layers}</section>}
+      {tab === "tactics" && tactics}
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (
