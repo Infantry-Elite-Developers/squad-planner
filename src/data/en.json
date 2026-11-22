@@ -299,5 +299,7 @@
   "Расстановка на этой карте заменится тактикой {name}, дальше ты видишь все правки вживую.": "The setup on this map will be replaced with {name}, then you see every change live.",
   "Смотреть": "Watch",
   "Смотреть онлайн": "Watch online",
-  "Онлайн, только просмотр": "Online, view only"
+  "Онлайн, только просмотр": "Online, view only",
+  "Все карты": "All maps",
+  "Откроется карта {m}, расстановка на ней заменится тактикой {name}.": "{m} will open and its setup will be replaced with {name}."
 }

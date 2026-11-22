@@ -210,3 +210,13 @@ test("versions keep what was overwritten, deleted tactics go to the trash", asyn
   assert.equal((await s.call(a, "POST", `${url}/restore`)).statusCode, 404);
   await s.close();
 });
+
+test("without a map the list covers every map", async () => {
+  const s = await server();
+  const a = await s.user("1", "author");
+  await s.call(a, "POST", "/api/tactics", { name: "A", plan: plan() });
+  await s.call(a, "POST", "/api/tactics", { name: "B", plan: plan([], { m: "anvil" }) });
+  assert.equal((await s.call(a, "GET", "/api/tactics?map=albasrah")).json().length, 1);
+  assert.equal((await s.call(a, "GET", "/api/tactics")).json().length, 2);
+  await s.close();
+});
