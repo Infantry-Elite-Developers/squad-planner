@@ -43,6 +43,7 @@ import type { Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
 import { addShare, getShare } from "./tactics";
+import { nums, okLine, okObj, okTeams, okZone, only, texts } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import { useLive, type Change, type Room } from "./live";
@@ -217,27 +218,31 @@ export default function App({ me }: { me: Me | null }) {
   const full = (s: Snap) => {
     const m = room!.map;
     setLayerId(s.l);
-    setUs(s.u);
-    setPicked(s.p);
-    setTeams((s.t as Teams) ?? NO_TEAMS);
+    setUs(s.u === 1 ? 1 : 0);
+    setPicked(nums(s.p));
+    setTeams(okTeams(s.t) ? s.t : NO_TEAMS);
     setPhases((p) => ({ ...p, [m]: s.phases }));
     setPlans((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach((f) => (o[planKey(m, f.id)] = (s.objs[f.id] ?? []) as Placed[]));
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.objs[f.id], okObj)));
       return o;
     });
     setLines((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach((f) => (o[planKey(m, f.id)] = (s.lines[f.id] ?? []) as Drawing[]));
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.lines[f.id], okLine)));
       return o;
     });
-    setGnames((p) => ({ ...p, [m]: s.gn }));
-    setGcols((p) => ({ ...p, [m]: s.gc }));
-    setZones((p) => ({ ...p, [m]: s.z as Zone[] }));
+    setGnames((p) => ({ ...p, [m]: texts(s.gn) }));
+    setGcols((p) => ({ ...p, [m]: texts(s.gc) }));
+    setZones((p) => ({ ...p, [m]: only(s.z, okZone) }));
     setCurPh((p) => ({ ...p, [m]: s.phases.some((f) => f.id === p[m]) ? p[m] : s.phases[0].id }));
   };
-  const patch = (cs: Change[]) => {
+  const patch = (all: Change[]) => {
     const m = room!.map;
+    const ok: Record<string, (o: unknown) => boolean> = { objs: okObj, lines: okLine, z: okZone };
+    const cs = all.map((c) =>
+      c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
+    );
     const by = (n: string) => cs.filter((c) => c.name === n);
     const items = <T extends { id: string }>(
       n: string,
@@ -273,9 +278,9 @@ export default function App({ me }: { me: Me | null }) {
     rec("gc", setGcols);
     for (const { key, v } of by("meta")) {
       if (key === "l") setLayerId(v as string);
-      if (key === "u") setUs(v as 0 | 1);
-      if (key === "p") setPicked(v as number[]);
-      if (key === "t") setTeams((v as Teams) ?? NO_TEAMS);
+      if (key === "u") setUs(v === 1 ? 1 : 0);
+      if (key === "p") setPicked(nums(v));
+      if (key === "t") setTeams(okTeams(v) ? v : NO_TEAMS);
     }
     const z = by("z");
     if (z.length)
@@ -407,12 +412,19 @@ export default function App({ me }: { me: Me | null }) {
 
 
   const apply = useCallback((s: Shared) => {
+    if (!s || !hasMap(s.m)) return false;
     setRoom(null);
     setMapId(s.m);
-    setLayerId(s.l);
-    setUs(s.u);
-    setPicked(s.p);
-    const fs = s.f ?? [{ n: "", o: s.o, d: s.d }];
+    setLayerId(typeof s.l === "string" ? s.l : firstLayer(s.m));
+    setUs(s.u === 1 ? 1 : 0);
+    setPicked(nums(s.p));
+    const fs = (Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]).map(
+      (f) => ({
+        n: typeof f?.n === "string" ? f.n : "",
+        o: only(f?.o, okObj),
+        d: only(f?.d, okLine),
+      }),
+    );
     const list = fs.map((f, i) => ({
       id: i ? crypto.randomUUID().slice(0, 8) : "0",
       name: f.n,
@@ -429,10 +441,11 @@ export default function App({ me }: { me: Me | null }) {
     });
     setPhases((p) => ({ ...p, [s.m]: list }));
     setCurPh((p) => ({ ...p, [s.m]: "0" }));
-    if (s.t) setTeams(s.t);
-    setGnames((p) => ({ ...p, [s.m]: s.gn ?? {} }));
-    setGcols((p) => ({ ...p, [s.m]: s.gc ?? {} }));
-    setZones((p) => ({ ...p, [s.m]: s.z ?? [] }));
+    if (okTeams(s.t)) setTeams(s.t);
+    setGnames((p) => ({ ...p, [s.m]: texts(s.gn) }));
+    setGcols((p) => ({ ...p, [s.m]: texts(s.gc) }));
+    setZones((p) => ({ ...p, [s.m]: only(s.z, okZone) }));
+    return true;
   }, []);
 
   useEffect(() => {
@@ -451,12 +464,7 @@ export default function App({ me }: { me: Me | null }) {
         "",
         window.location.pathname + window.location.search,
       );
-      if (!s || !hasMap(s.m)) {
-        flash(tr("Ссылка повреждена"));
-        return;
-      }
-      apply(s);
-      flash(tr("План загружен из ссылки"));
+      flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
     });
   }, [flash, apply]);
 

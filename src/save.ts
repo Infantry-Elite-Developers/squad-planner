@@ -3,6 +3,7 @@ import type { Drawing } from "./drawings";
 import type { Placed } from "./objects";
 import type { Phase } from "./phases";
 import type { Teams } from "./units";
+import { okLine, okObj, okTeams, okZone, only } from "./valid";
 
 export type Saved = {
   mapId: string;
@@ -23,8 +24,18 @@ const KEY = "sqp:v1";
 
 export function loadLocal(): Saved | null {
   try {
-    const s = localStorage.getItem(KEY);
-    return s ? (JSON.parse(s) as Saved) : null;
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Saved;
+    const fix = <T>(rec: unknown, ok: (o: unknown) => o is T) =>
+      Object.fromEntries(Object.entries(rec ?? {}).map(([k, v]) => [k, only(v, ok)]));
+    return {
+      ...s,
+      plans: fix(s.plans, okObj),
+      lines: fix(s.lines, okLine),
+      zones: fix(s.zones, okZone),
+      teams: okTeams(s.teams) ? s.teams : undefined,
+    };
   } catch {
     return null;
   }
@@ -64,10 +75,7 @@ const fromB64 = (s: string) => {
   return Uint8Array.from(t, (c) => c.charCodeAt(0));
 };
 
-async function pipe(
-  part: BlobPart,
-  ts: CompressionStream | DecompressionStream,
-) {
+async function pipe(part: BlobPart, ts: CompressionStream | DecompressionStream) {
   const out = new Blob([part])
     .stream()
     .pipeThrough(ts as unknown as TransformStream<Uint8Array, Uint8Array>);
