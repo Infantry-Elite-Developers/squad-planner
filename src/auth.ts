@@ -35,7 +35,7 @@ export async function logout() {
   location.reload();
 }
 
-export const avatar = (m: Me) =>
+export const avatar = (m: { id: string; avatar: string | null }) =>
   m.avatar
     ? `https://cdn.discordapp.com/avatars/${m.id}/${m.avatar}.png?size=64`
     : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(m.id) >> 22n) % 6n)}.png`;

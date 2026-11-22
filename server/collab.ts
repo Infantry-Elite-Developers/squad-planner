@@ -10,6 +10,11 @@ export function rooms(db: Db, debounce = 2000): Rooms {
     quiet: true,
     debounce,
     maxDebounce: debounce * 5,
+    async beforeHandleAwareness({ context, states }) {
+      const u = context?.user;
+      if (u)
+        for (const st of states.values()) st.user = { id: u.id, name: u.name, avatar: u.avatar };
+    },
     async onAuthenticate({ context, documentName }) {
       if (!db.canEdit(documentName, context.user)) throw { reason: "forbidden" };
     },
