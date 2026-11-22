@@ -225,7 +225,6 @@
   "Загрузить": "Load",
   "Тактика обновлена": "Tactic updated",
   "Удалить тактику?": "Delete the tactic?",
-  "Тактика {name} удалится у всех, отменить нельзя.": "{name} will be deleted for everyone. This can't be undone.",
   "Тактика удалена": "Tactic deleted",
   "Переименовано": "Renamed",
   "Библиотека недоступна: сервер не отвечает.": "The library is unavailable: the server is not responding.",
@@ -284,5 +283,16 @@
   "Снять с публикации": "Unpublish",
   "Опубликовать для всех": "Publish for everyone",
   "Тактика теперь видна всем": "The tactic is now visible to everyone",
-  "Тактика снова только твоя": "The tactic is private again"
+  "Тактика снова только твоя": "The tactic is private again",
+  "Корзина": "Trash",
+  "Тактика {name} уйдёт в корзину, вернуть её можно 30 дней.": "{name} will go to the trash, you can bring it back for 30 days.",
+  "Тактика восстановлена": "Tactic restored",
+  "Вернуть версию?": "Restore this version?",
+  "Тактика {name} станет такой, как была {at}. Текущая версия сохранится в истории.": "{name} will be as it was on {at}. The current version stays in the history.",
+  "Вернуть": "Restore",
+  "Версия возвращена": "Version restored",
+  "удалена {d}": "deleted {d}",
+  "Восстановить": "Restore",
+  "История версий": "Version history",
+  "Прошлых версий пока нет": "No earlier versions yet"
 }

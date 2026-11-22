@@ -10,10 +10,13 @@ export type Tactic = {
   created: number;
   updated: number;
   public: boolean;
+  deleted?: number;
   editors: Person[];
 };
 
 export type Person = { id: string; name: string };
+
+export type Version = { id: number; at: number; by: string | null };
 
 async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
   const r = await fetch(url, {
@@ -41,3 +44,9 @@ export const addEditor = (id: string, user: string) =>
   call<Tactic>(`/api/tactics/${id}/editors/${user}`, "PUT");
 export const delEditor = (id: string, user: string) =>
   call<Tactic>(`/api/tactics/${id}/editors/${user}`, "DELETE");
+export const listTrash = (map: string) =>
+  call<Tactic[]>(`/api/trash?map=${encodeURIComponent(map)}`);
+export const restoreTactic = (id: string) => call<Tactic>(`/api/tactics/${id}/restore`, "POST");
+export const listVersions = (id: string) => call<Version[]>(`/api/tactics/${id}/versions`);
+export const restoreVersion = (id: string, vid: number) =>
+  call<Tactic>(`/api/tactics/${id}/versions/${vid}/restore`, "POST");

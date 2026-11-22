@@ -171,3 +171,42 @@ test("tactics are private until the author publishes them", async () => {
   assert.equal((await s.call(x, "GET", url)).statusCode, 404);
   await s.close();
 });
+
+test("versions keep what was overwritten, deleted tactics go to the trash", async () => {
+  const s = await server();
+  const a = await s.user("1", "author");
+  const x = await s.user("3", "stranger");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("v1")]) })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  await s.call(a, "PATCH", url, { plan: plan([icon("v2")]) });
+  await s.call(a, "PATCH", url, { plan: plan([icon("v3")]) });
+  const vs = (await s.call(a, "GET", `${url}/versions`)).json();
+  assert.equal(vs.length, 2);
+  assert.equal(vs[0].by, "author");
+  const first = vs[vs.length - 1].id;
+  assert.equal((await s.call(x, "GET", `${url}/versions`)).statusCode, 404);
+  assert.equal((await s.call(x, "POST", `${url}/versions/${first}/restore`)).statusCode, 404);
+  await s.call(a, "POST", `${url}/versions/${first}/restore`);
+  assert.equal((await s.call(a, "GET", url)).json().plan.o[0].id, "v1");
+  assert.equal((await s.call(a, "GET", `${url}/versions`)).json().length, 3);
+
+  assert.equal((await s.call(a, "DELETE", url)).statusCode, 204);
+  assert.equal((await s.call(a, "GET", url)).statusCode, 404);
+  assert.equal((await s.call(a, "GET", "/api/tactics?map=albasrah")).json().length, 0);
+  assert.equal((await s.call(a, "GET", "/api/trash?map=albasrah")).json()[0].name, "T");
+  assert.equal((await s.call(x, "GET", "/api/trash?map=albasrah")).json().length, 0);
+  assert.equal((await s.call(x, "POST", `${url}/restore`)).statusCode, 404);
+  assert.equal((await s.call(a, "POST", `${url}/restore`)).json().name, "T");
+  assert.equal((await s.call(a, "GET", url)).statusCode, 200);
+
+  await s.call(a, "DELETE", url);
+  const db = new DatabaseSync(s.file);
+  db.prepare("update tactics set deleted = 1").run();
+  db.close();
+  const other = (await s.call(a, "POST", "/api/tactics", { name: "O", plan: plan() })).json();
+  await s.call(a, "DELETE", `/api/tactics/${other.id}`);
+  assert.equal((await s.call(a, "POST", `${url}/restore`)).statusCode, 404);
+  await s.close();
+});

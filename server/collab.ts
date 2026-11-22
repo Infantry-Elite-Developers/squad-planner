@@ -26,15 +26,15 @@ export function rooms(db: Db, debounce = 2000): Rooms {
         if (t) write(document, fromPlan(t.plan as unknown as Plan));
       }
     },
-    async onStoreDocument({ documentName, document }) {
-      store(db, documentName, document);
+    async onStoreDocument({ documentName, document, lastContext }) {
+      store(db, documentName, document, lastContext?.user?.id);
     },
   });
 }
 
-function store(db: Db, id: string, doc: Y.Doc) {
+function store(db: Db, id: string, doc: Y.Doc, user?: string) {
   const map = db.map(id);
-  if (map) db.saveDoc(id, Y.encodeStateAsUpdate(doc), toPlan(map, read(doc)));
+  if (map) db.saveDoc(id, Y.encodeStateAsUpdate(doc), toPlan(map, read(doc)), user);
 }
 
 export const storeAll = (r: Rooms, db: Db) => r.documents.forEach((d, id) => store(db, id, d));
