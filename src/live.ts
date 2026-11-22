@@ -79,20 +79,21 @@ type Opts = {
   full: (s: Snap) => void;
   patch: (c: Change[]) => void;
   fail: () => void;
+  closed: (why: string) => void;
   lost: (n: number, ids: string[]) => void;
 };
 
 type State = { id: string; doc: Y.Doc; um: Y.UndoManager; mirror: Flat; ready: boolean };
 
-export function useLive({ me, room, local, full, patch, fail, lost }: Opts) {
+export function useLive({ me, room, local, full, patch, fail, closed, lost }: Opts) {
   const [peers, setPeers] = useState<Peer[]>([]);
   const [status, setStatus] = useState<Status>("wait");
   const [aw, setAw] = useState<Awareness | null>(null);
   const st = useRef<State | null>(null);
-  const cb = useRef({ full, patch, fail, lost });
+  const cb = useRef({ full, patch, fail, closed, lost });
   const claims = useRef(new Map<string, { ids: string[]; t: number }>());
   useLayoutEffect(() => {
-    cb.current = { full, patch, fail, lost };
+    cb.current = { full, patch, fail, closed, lost };
   });
   const id = room?.id;
 
@@ -138,6 +139,10 @@ export function useLive({ me, room, local, full, patch, fail, lost }: Opts) {
         setStatus("on");
       },
       onAuthenticationFailed: () => cb.current.fail(),
+      onClose: ({ event }) => {
+        if (event.reason === "deleted" || event.reason === "removed")
+          cb.current.closed(event.reason);
+      },
       onStatus: ({ status }) =>
         setStatus(status === "connected" ? (s.ready ? "on" : "wait") : "off"),
     });

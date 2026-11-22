@@ -314,6 +314,14 @@ export default function App({ me }: { me: Me | null }) {
       flash(tr("Нет доступа к онлайн-редактированию этой тактики"));
     },
     lost: (n, ids) => lostRef.current(n, ids),
+    closed: (why) => {
+      setRoom(null);
+      flash(
+        why === "deleted"
+          ? tr("Тактику удалили, онлайн закрыт")
+          : tr("Тебя убрали из редакторов, онлайн закрыт"),
+      );
+    },
   });
   const { claim } = live;
   const selIds = useMemo(

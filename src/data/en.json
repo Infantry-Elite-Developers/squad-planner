@@ -273,5 +273,7 @@
   "Фаза {n}": "Phase {n}",
   "Тактика повреждена": "The tactic is damaged",
   "Отряд {n} создали одновременно с тобой, твой теперь {m}": "Squad {n} was created at the same time as yours, yours is now {m}",
-  "Группу противника создали одновременно с тобой, твоя отделена": "An enemy group was created at the same time as yours, yours is kept apart"
+  "Группу противника создали одновременно с тобой, твоя отделена": "An enemy group was created at the same time as yours, yours is kept apart",
+  "Тактику удалили, онлайн закрыт": "The tactic was deleted, the online room is closed",
+  "Тебя убрали из редакторов, онлайн закрыт": "You were removed from the editors, the online room is closed"
 }

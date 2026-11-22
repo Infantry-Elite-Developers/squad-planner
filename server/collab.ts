@@ -45,3 +45,8 @@ export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
   await c.transact((doc) => write(doc, fromPlan(plan)));
   await c.disconnect();
 }
+
+export const kick = (r: Rooms, id: string, reason: string, user?: string) =>
+  r.documents.get(id)?.connections.forEach((_, conn) => {
+    if (!user || conn.context?.user?.id === user) conn.close({ code: 4403, reason } as CloseEvent);
+  });
