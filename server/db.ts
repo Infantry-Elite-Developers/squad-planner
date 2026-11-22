@@ -283,6 +283,7 @@ export function open(file: string) {
       return r && { ...r, admin: r.admin === 1 };
     },
     logout: (sid: string) => void q.logout.run(sid),
+    ping: () => !!db.prepare("select 1 as n").get(),
     close: () => db.close(),
   };
 }

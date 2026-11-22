@@ -78,7 +78,11 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
     if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
-    if (!req.user && !req.url.startsWith("/api/auth/") && req.url !== "/api/me")
+    if (
+      !req.user &&
+      !req.url.startsWith("/api/auth/") &&
+      !["/api/me", "/api/health"].includes(req.url)
+    )
       return reply.code(401).send({ error: "login required" });
   });
   auth(app, db);
@@ -157,6 +161,12 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
   );
 
   app.get("/api/users", async () => db.users());
+
+  app.get("/api/health", async () => ({
+    ok: db.ping(),
+    rooms: live.getDocumentsCount(),
+    connections: live.getConnectionsCount(),
+  }));
 
   app.get<{ Querystring: { map: string } }>(
     "/api/trash",
