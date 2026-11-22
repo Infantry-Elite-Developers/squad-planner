@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { tr } from "../i18n";
 import {
   ABILITIES,
@@ -11,6 +12,23 @@ import { sideInfo } from "../objects";
 import type { Teams } from "../units";
 
 type Props = { pick: string; teams: Teams; onChange: (pick: string) => void };
+
+const KINDS = [
+  { name: "Артиллерия", kinds: ["arty", "carpet", "mortar"] },
+  { name: "Авиаудары", kinds: ["plane"] },
+  { name: "Разведка БПЛА", kinds: ["uav"] },
+];
+
+const grouped = (ids: string[], f: (id: string) => ReactNode) =>
+  KINDS.map((g) => {
+    const list = ids.filter((id) => g.kinds.includes(abilityInfo(id).kind));
+    return list.length ? (
+      <div key={g.name}>
+        <div className="cmd-g">{tr(g.name)}</div>
+        <div className="cmd-list">{list.map(f)}</div>
+      </div>
+    ) : null;
+  });
 
 export default function CmdPicker({ pick, teams, onChange }: Props) {
   const sides = cmdSides(teams);
@@ -37,9 +55,7 @@ export default function CmdPicker({ pick, teams, onChange }: Props) {
                 {sideInfo(s).name}: {teams[s].faction}
               </h4>
               {ids.length ? (
-                <div className="cmd-list">
-                  {ids.map((id) => btn(id, `${s}:${id}`))}
-                </div>
+                grouped(ids, (id) => btn(id, `${s}:${id}`))
               ) : (
                 <p className="muted">
                   {tr("Нет данных по абилкам этой фракции")}
@@ -50,7 +66,10 @@ export default function CmdPicker({ pick, teams, onChange }: Props) {
         })
       ) : (
         <>
-          <div className="cmd-list">{ABILITIES.map((a) => btn(a.id))}</div>
+          {grouped(
+            ABILITIES.map((a) => a.id),
+            (id) => btn(id),
+          )}
           <p className="muted" style={{ marginTop: 6 }}>
             {tr(
               "Выбери фракции на вкладке Фракции, чтобы оставить только их абилки",

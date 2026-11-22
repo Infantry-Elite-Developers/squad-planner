@@ -36,7 +36,7 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
   const last = recent.flatMap((id) => OBJECTS.filter((o) => o.id === id));
 
   return (
-    <section>
+    <section className="library">
       <div className="sides">
         {PICK.map((s) => (
           <button
@@ -56,7 +56,7 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
         onChange={(e) => setQuery(e.target.value)}
       />
       {!q && last.length > 0 && (
-        <div>
+        <div className="recent">
           <div className="lib-h">
             <span>{tr("Недавние")}</span>
             <i />
