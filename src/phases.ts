@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 export type Phase = { id: string; name: string };
 
 export const FIRST: Phase[] = [{ id: "0", name: "" }];
@@ -7,7 +8,7 @@ export const planKey = (mapId: string, ph: string) => (ph === "0" ? mapId : `${m
 
 export const phaseName = (list: Phase[], id: string) => {
   const i = list.findIndex((p) => p.id === id);
-  return list[i]?.name || `Фаза ${i + 1}`;
+  return list[i]?.name || tr("Фаза {n}", { n: i + 1 });
 };
 
 export const dropPhases = <T>(rec: Record<string, T>, mapId: string) => {

@@ -264,5 +264,11 @@
   "Редактировать онлайн?": "Edit online?",
   "Расстановка на этой карте заменится тактикой {name}, дальше все правки сразу видны остальным и сохраняются сами.": "The setup on this map will be replaced with {name}. From then on every change is shared live and saved automatically.",
   "Открыть онлайн": "Open online",
-  "Редактировать онлайн": "Edit online"
+  "Редактировать онлайн": "Edit online",
+  "Клик: переименовать": "Click: rename",
+  "Перейти к фазе": "Go to the phase",
+  "Удалить фазу": "Delete the phase",
+  "Новая фаза: копия текущей": "New phase: a copy of the current one",
+  "С карты {map} будут удалены все фазы ({c}) со всеми объектами и линиями. Отменить можно через Ctrl+Z.": "All phases ({c}) with every object and line will be removed from {map}. Ctrl+Z undoes it.",
+  "Фаза {n}": "Phase {n}"
 }
