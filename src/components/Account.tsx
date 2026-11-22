@@ -1,11 +1,27 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { avatar, logout, type Me } from "../auth";
 import { tr } from "../i18n";
 
 export default function Account({ me }: { me: Me }) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: Event) => {
+      if (
+        e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)
+      )
+        setOpen(false);
+    };
+    document.addEventListener("mousedown", out);
+    document.addEventListener("keydown", out);
+    return () => {
+      document.removeEventListener("mousedown", out);
+      document.removeEventListener("keydown", out);
+    };
+  }, [open]);
   return (
-    <div className="acct">
+    <div className="acct" ref={box}>
       <button
         className="acct-btn"
         title={me.name}

@@ -188,6 +188,7 @@ export default function App({ me }: { me: Me | null }) {
     : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
+  const blank = !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
   const [room, setRoom] = useState<Room | null>(null);
   const local = useMemo(
@@ -1190,7 +1191,7 @@ export default function App({ me }: { me: Me | null }) {
           <div className="isl">
             <button
               className="ic-red wide"
-              disabled={!objects.length && !draws.length && phs.length < 2}
+              disabled={blank}
               title={tr("Очистить карту")}
               aria-label={tr("Очистить карту")}
               onClick={() => setConfirming(true)}
@@ -1269,7 +1270,7 @@ export default function App({ me }: { me: Me | null }) {
               <h3>{tr("Ещё")}</h3>
               <button
                 className="ic-red"
-                disabled={!objects.length && !draws.length && phs.length < 2}
+                disabled={blank}
                 onClick={() => setConfirming(true)}
               >
                 <TrashIcon />
@@ -1382,7 +1383,7 @@ export default function App({ me }: { me: Me | null }) {
                 key={mapId}
                 me={me}
                 map={mapId}
-                empty={!objects.length && !draws.length && phs.length < 2}
+                empty={blank}
                 snapshot={snapshot}
                 onLoad={apply}
                 flash={flash}
