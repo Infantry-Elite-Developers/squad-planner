@@ -1,6 +1,6 @@
 import { toBlob } from "html-to-image";
 
-const SKIP = ["sim-bar", "draw-bar", "leaflet-control-container"];
+const SKIP = ["sim-bar", "draw-bar", "leaflet-control-container", "sel-anchor"];
 
 const keep = (n: Node) =>
   !(n instanceof HTMLElement && SKIP.some((c) => n.classList.contains(c)));

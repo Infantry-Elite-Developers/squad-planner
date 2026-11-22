@@ -19,6 +19,20 @@ function Svg({ children }: { children: ReactNode }) {
   );
 }
 
+export const KeyboardIcon = () => (
+  <Svg>
+    <rect x="2" y="6" width="20" height="12" rx="2" />
+    <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+  </Svg>
+);
+
+export const LayersIcon = () => (
+  <Svg>
+    <path d="M12 3l9 5-9 5-9-5 9-5z" />
+    <path d="M3 13l9 5 9-5" />
+  </Svg>
+);
+
 export const MenuIcon = () => (
   <Svg>
     <path d="M4 6h16M4 12h16M4 18h16" />
