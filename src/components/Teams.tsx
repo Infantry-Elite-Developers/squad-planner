@@ -4,6 +4,7 @@ import { iconUrl, sideInfo, type Side } from "../objects";
 import { useLabels } from "../labels";
 import {
   FACTIONS,
+  factionName,
   UNIT_TYPES,
   buildIcon,
   findUnit,
@@ -45,7 +46,7 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
   );
 }
 
-const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: f }));
+const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: factionName(f) }));
 
 export default function Teams({ teams, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
