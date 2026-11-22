@@ -2,6 +2,7 @@ import { lang, setLang, tr } from "./i18n";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -192,6 +193,7 @@ export default function App({ me }: { me: Me | null }) {
   const blank = !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
   const [room, setRoom] = useState<Room | null>(null);
+  const lostRef = useRef<(n: number, ids: string[]) => void>(() => undefined);
   const local = useMemo(
     () =>
       room && room.map === mapId
@@ -311,7 +313,9 @@ export default function App({ me }: { me: Me | null }) {
       setRoom(null);
       flash(tr("Нет доступа к онлайн-редактированию этой тактики"));
     },
+    lost: (n, ids) => lostRef.current(n, ids),
   });
+  const { claim } = live;
   const selIds = useMemo(
     () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
     [sel, objects],
@@ -749,12 +753,14 @@ export default function App({ me }: { me: Me | null }) {
       const into = <T extends { id: string; g?: number }>(o: T) =>
         selAll.has(o.id) ? { ...o, g: e } : o;
       setBoth(objects.map(into), draws.map(into));
+      claim(e, [...selAll]);
       return;
     }
     const ok = (o: { id: string; side: Side }) =>
       selAll.has(o.id) && o.side !== "red";
     if (![...objects, ...draws].some(ok)) return;
     let n = squad ?? 0;
+    const fresh = !n;
     if (!n) {
       const left = new Map<number, number>();
       for (const o of [...objects, ...draws])
@@ -769,7 +775,9 @@ export default function App({ me }: { me: Me | null }) {
     editNames((m) => {
       if (!(n in m)) m[n] = "";
     });
+    if (fresh) claim(n, [...objects, ...draws].filter(ok).map((o) => o.id));
   }, [
+    claim,
     selGroup,
     selAll,
     redSel,
@@ -782,6 +790,32 @@ export default function App({ me }: { me: Me | null }) {
     editNames,
     forget,
   ]);
+  const relocate = (n: number, ids: string[]) => {
+    const mine = new Set(ids);
+    const all = [...objects, ...draws];
+    if (!all.some((o) => mine.has(o.id) && o.g === n)) return;
+    const taken = new Set(all.filter((o) => o.g && !mine.has(o.id)).map((o) => o.g!));
+    let m = n < 0 ? Math.min(0, ...taken) - 1 : 1;
+    if (n > 0) while (taken.has(m) || m in names) m++;
+    if (m > 9) return flash(tr("Максимум 9 отрядов"));
+    const move = <T extends { id: string; g?: number }>(o: T) =>
+      mine.has(o.id) && o.g === n ? { ...o, g: m } : o;
+    setBoth(objects.map(move), draws.map(move), m > 0 ? m : undefined);
+    if (m > 0)
+      editNames((x) => {
+        if (!(m in x)) x[m] = "";
+      });
+    if (squad === n) setSquad(m);
+    claim(m, ids);
+    flash(
+      n > 0
+        ? tr("Отряд {n} создали одновременно с тобой, твой теперь {m}", { n, m })
+        : tr("Группу противника создали одновременно с тобой, твоя отделена"),
+    );
+  };
+  useLayoutEffect(() => {
+    lostRef.current = relocate;
+  });
   const squadNums = [
     ...new Set([
       ...Object.keys(names).map(Number),
