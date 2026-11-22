@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { Db } from "./db.ts";
 
 const API = "https://discord.com/api/v10";
-const MONTH = 30 * 24 * 3600;
+const WEEK = 7 * 24 * 3600;
 
 type Member = {
   nick: string | null;
@@ -80,9 +80,9 @@ export function auth(app: FastifyInstance, db: Db) {
           avatar: m.user.avatar,
         },
         admin,
-        Date.now() + MONTH * 1000,
+        Date.now() + WEEK * 1000,
       );
-      reply.setCookie("sid", sid, cookie("/", MONTH));
+      reply.setCookie("sid", sid, cookie("/", WEEK));
       return reply.redirect("/");
     },
   );
