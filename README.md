@@ -269,6 +269,10 @@ journalctl -u squad-planner -f
 | Онлайн висит на «Подключаюсь...» | nginx не пропускает WebSocket на `/api/collab` |
 | Сайт открылся без входа | Сервер не запущен или упал, смотреть логи |
 
+## CI
+
+На каждый PR и пуш в `main` GitHub Actions гоняет линтер, проверку типов, сборку, тесты сервера и тесты в браузере. Красный PR не сливать.
+
 ## Коммиты
 
 [Conventional Commits](https://www.conventionalcommits.org):
