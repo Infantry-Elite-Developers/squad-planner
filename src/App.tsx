@@ -193,6 +193,7 @@ export default function App({ me }: { me: Me | null }) {
   const blank = !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
   const [room, setRoom] = useState<Room | null>(null);
+  const [tac, setTac] = useState<{ map: string; name: string } | null>(null);
   const lostRef = useRef<(n: number, ids: string[]) => void>(() => undefined);
   const local = useMemo(
     () =>
@@ -484,8 +485,12 @@ export default function App({ me }: { me: Me | null }) {
   const png = async () => {
     if (!stage.current) return;
     try {
+      const title = room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
       const n = phs.length > 1 ? ` ${phaseName(phs, ph)}` : "";
-      await savePng(stage.current, `${map.name} ${layerId}${n}`.trim());
+      await savePng(
+        stage.current,
+        title ? `${map.name} - ${title}${n && ` -${n}`}` : `${map.name} ${layerId}${n}`.trim(),
+      );
       flash(tr("Картинка сохранена"));
     } catch {
       flash(tr("Не удалось сохранить картинку"));
@@ -1436,6 +1441,7 @@ export default function App({ me }: { me: Me | null }) {
                 empty={blank}
                 snapshot={snapshot}
                 onLoad={apply}
+                onName={(m, name) => setTac({ map: m, name })}
                 flash={flash}
                 live={room?.id ?? null}
                 onLive={(t, view) => {
