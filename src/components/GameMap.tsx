@@ -9,7 +9,12 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { MapContainer, ImageOverlay, useMap, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  ImageOverlay,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import { CRS, DomEvent, canvas } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
@@ -50,7 +55,9 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   useEffect(
     () =>
       onPreview(map, ({ ids, dx, dy }) =>
-        setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 }),
+        setOff(
+          ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 },
+        ),
       ),
     [map, selected],
   );
@@ -67,7 +74,11 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   const size = map.getSize();
   const left = Math.min(Math.max(c.x, 140), size.x - 140);
   return createPortal(
-    <div ref={stop} className="sel-anchor" style={{ left, top: Math.max(c.y - 24, 120) }}>
+    <div
+      ref={stop}
+      className="sel-anchor"
+      style={{ left, top: Math.max(c.y - 24, 120) }}
+    >
       {children}
     </div>,
     map.getContainer(),
@@ -77,7 +88,10 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
 function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
   const map = useMap();
   useEffect(
-    () => onPreview(map, ({ ids, dx, dy }) => shiftFrames(frames.current, new Set(ids), dx, dy)),
+    () =>
+      onPreview(map, ({ ids, dx, dy }) =>
+        shiftFrames(frames.current, new Set(ids), dx, dy),
+      ),
     [map, frames],
   );
   return null;
@@ -87,10 +101,14 @@ function Fit({ width, height }: { width: number; height: number }) {
   const map = useMap();
   useEffect(() => {
     if (matchMedia("(max-width: 800px)").matches) {
-      map.setView(toLatLng(width / 2, height / 2), map.getBoundsZoom(mapBounds(width, height), true));
+      map.setView(
+        toLatLng(width / 2, height / 2),
+        map.getBoundsZoom(mapBounds(width, height), true),
+      );
       return;
     }
-    const w = (s: string) => document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
+    const w = (s: string) =>
+      document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
     map.fitBounds(mapBounds(width, height), {
       paddingTopLeft: [w(".leftbar") + 24, 64],
       paddingBottomRight: [w(".sidebar") + 24, 12],
@@ -155,7 +173,7 @@ function MapEvents({ width, height, onCursor, onClick }: EventsProps) {
 
 const DRAG_TOLERANCE = 6;
 const DOUBLE_TOLERANCE = 14;
-const DOUBLE_MS = 350;
+const DOUBLE_MS = 500;
 
 function DragTolerance() {
   const map = useMap();
@@ -164,10 +182,14 @@ function DragTolerance() {
     let last = 0;
     const down = () => {
       const dbl = performance.now() - last < DOUBLE_MS;
-      const d = (map.dragging as unknown as { _draggable?: { options: { clickTolerance: number } } })
-        ._draggable;
+      const d = (
+        map.dragging as unknown as {
+          _draggable?: { options: { clickTolerance: number } };
+        }
+      )._draggable;
       if (d) d.options.clickTolerance = dbl ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
-      map.options.inertia = !dbl;
+      map.options.inertia = TOUCH && !dbl;
+      if (dbl) map.stop();
     };
     const up = () => (last = performance.now());
     el.addEventListener("pointerdown", down, true);
@@ -215,19 +237,26 @@ function GameMap({
   selBar,
 }: Props) {
   const bnd = mapBounds(width, height);
-  const renderer = useMemo(() => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }), []);
+  const renderer = useMemo(
+    () => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }),
+    [],
+  );
   const frames = useRef(new Map<string, Frame>());
   return (
     <MapContainer
       crs={CRS.Simple}
       renderer={renderer}
       bounds={bnd}
-      maxBounds={[[-2 * height, -width], [height, 2 * width]]}
+      maxBounds={[
+        [-2 * height, -width],
+        [height, 2 * width],
+      ]}
       maxBoundsViscosity={0.8}
       minZoom={-4}
       maxZoom={2}
       zoomSnap={0.25}
       zoomDelta={0.5}
+      inertia={TOUCH}
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
@@ -287,7 +316,12 @@ function GameMap({
         onHover={onHover}
       />
       <Pings pings={pings} />
-      <BoxSelect tool={tool} objects={objects} lines={drawings} onSelect={onSelect} />
+      <BoxSelect
+        tool={tool}
+        objects={objects}
+        lines={drawings}
+        onSelect={onSelect}
+      />
       <MapEvents
         width={width}
         height={height}
