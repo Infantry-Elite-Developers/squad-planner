@@ -345,7 +345,8 @@ export default function Tactics({
             {s === "mine" ? tr("Мои") : s === "public" ? tr("Общие") : tr("Корзина")}
           </button>
         ))}
-        <button className={all ? "mv active" : "mv"} onClick={() => setAll(!all)}>
+        <button className={all ? "mv active tac-all" : "mv tac-all"} onClick={() => setAll(!all)}>
+          {all ? "✓ " : ""}
           {tr("Все карты")}
         </button>
       </div>
@@ -382,9 +383,15 @@ export default function Tactics({
         </p>
       ) : !list.length ? (
         <p className="muted">
-          {scope === "mine"
-            ? tr("На этой карте пока нет твоих тактик")
-            : tr("На этой карте пока никто ничего не опубликовал")}
+          {scope === "trash"
+            ? tr("Корзина пуста")
+            : scope === "mine"
+              ? all
+                ? tr("У тебя пока нет тактик")
+                : tr("На этой карте пока нет твоих тактик")
+              : all
+                ? tr("Пока никто ничего не опубликовал")
+                : tr("На этой карте пока никто ничего не опубликовал")}
         </p>
       ) : (
         <ul className="tac-list">

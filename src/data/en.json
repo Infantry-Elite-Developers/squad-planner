@@ -301,5 +301,8 @@
   "Смотреть онлайн": "Watch online",
   "Онлайн, только просмотр": "Online, view only",
   "Все карты": "All maps",
-  "Откроется карта {m}, расстановка на ней заменится тактикой {name}.": "{m} will open and its setup will be replaced with {name}."
+  "Откроется карта {m}, расстановка на ней заменится тактикой {name}.": "{m} will open and its setup will be replaced with {name}.",
+  "Корзина пуста": "The trash is empty",
+  "У тебя пока нет тактик": "You have no tactics yet",
+  "Пока никто ничего не опубликовал": "Nobody has published anything yet"
 }
