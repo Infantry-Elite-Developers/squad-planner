@@ -180,7 +180,7 @@ function DragTolerance() {
   useEffect(() => {
     const el = map.getContainer();
     let last = 0;
-    const down = () => {
+    const down = (e: PointerEvent) => {
       const dbl = performance.now() - last < DOUBLE_MS;
       const d = (
         map.dragging as unknown as {
@@ -188,8 +188,7 @@ function DragTolerance() {
         }
       )._draggable;
       if (d) d.options.clickTolerance = dbl ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
-      map.options.inertia = TOUCH && !dbl;
-      if (dbl) map.stop();
+      map.options.inertia = e.pointerType === "touch" && !dbl;
     };
     const up = () => (last = performance.now());
     el.addEventListener("pointerdown", down, true);
@@ -256,7 +255,7 @@ function GameMap({
       maxZoom={2}
       zoomSnap={0.25}
       zoomDelta={0.5}
-      inertia={TOUCH}
+      inertia={false}
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
