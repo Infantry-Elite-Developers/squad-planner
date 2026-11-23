@@ -14,6 +14,7 @@ type Props = {
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
   invasion: boolean;
+  layer: string;
   onPlace: (type: string, side: Side, name: string) => void;
   onRemove: (id: string) => void;
   open?: boolean;
@@ -38,6 +39,7 @@ export default function Sidebar({
   teams,
   onTeams,
   invasion,
+  layer,
   onPlace,
   onRemove,
   open,
@@ -60,7 +62,7 @@ export default function Sidebar({
         ))}
       </div>
       {tab === "teams" && (
-        <Teams teams={teams} invasion={invasion} onChange={onTeams} onPlace={onPlace} />
+        <Teams teams={teams} invasion={invasion} layer={layer} onChange={onTeams} onPlace={onPlace} />
       )}
       {tab === "layers" && <section className="m-layers">{layers}</section>}
       {tab === "tactics" && tactics}

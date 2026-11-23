@@ -8,6 +8,7 @@ import {
   UNIT_TYPES,
   buildIcon,
   findUnit,
+  unitLabel,
   vehIcon,
   type Team,
   type Teams as TeamsState,
@@ -17,6 +18,7 @@ import Dropdown from "./Dropdown";
 type Props = {
   teams: TeamsState;
   invasion: boolean;
+  layer: string;
   onChange: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
 };
@@ -47,12 +49,11 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
   );
 }
 
-const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: factionName(f) }));
-
-export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
+export default function Teams({ teams, invasion, layer, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
-  const unit = findUnit(team.faction, team.type);
+  const unit = findUnit(team.faction, team.type, layer);
+  const factions = FACTIONS.filter((f) => UNIT_TYPES.some((t) => findUnit(f, t, layer)));
   const def = invasion && !!team.def && !!unit?.def;
   const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
@@ -75,28 +76,35 @@ export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
       </div>
       <Dropdown
         value={team.faction}
-        options={FACTION_OPTS}
+        options={factions.map((f) => ({ value: f, label: factionName(f) }))}
         placeholder={tr("Фракция")}
         onChange={(f) =>
           set({
             ...team,
             faction: f,
-            type: findUnit(f, team.type) ? team.type : UNIT_TYPES[0],
+            type: findUnit(f, team.type, layer)
+              ? team.type
+              : (UNIT_TYPES.find((t) => findUnit(f, t, layer)) ?? ""),
           })
         }
       />
       {team.faction ? (
         <div className="unit-types">
-          {UNIT_TYPES.map((t) => (
-            <button
-              key={t}
-              className={t === team.type ? "mv active" : "mv"}
-              disabled={!findUnit(team.faction, t)}
-              onClick={() => set({ ...team, type: t })}
-            >
-              {tr(t)}
-            </button>
-          ))}
+          {UNIT_TYPES.map((t) => {
+            const u = findUnit(team.faction, t, layer);
+            return (
+              u && (
+                <button
+                  key={t}
+                  className={t === team.type ? "mv active" : "mv"}
+                  title={tr(u.name)}
+                  onClick={() => set({ ...team, type: t })}
+                >
+                  {unitLabel(t, u)}
+                </button>
+              )
+            );
+          })}
         </div>
       ) : (
         <p className="muted" style={{ marginTop: 6 }}>
@@ -133,7 +141,7 @@ export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
                 n={v.n}
                 name={v.delay ? `${v.name} (${v.delay} мин)` : v.name}
                 label={tr(v.name)}
-                type={vehIcon(v.name)}
+                type={vehIcon(v)}
                 side={tab}
                 used={used(v.delay ? `${v.name} (${v.delay} мин)` : v.name)}
                 extra={v.delay ? `${v.delay} ${tr("мин")}` : undefined}
