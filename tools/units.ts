@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 type SqVehicle = { type: string; icon: string; count: number; delay: number };
 type SqUnit = {
@@ -11,7 +11,7 @@ type SqUnit = {
 };
 type Build = { n: number; name: string };
 type Deck = { vehicles: { n: number; name: string; delay?: number; icon: string }[]; perks: string[]; fob: Build[] };
-type Old = Deck & { faction: string; type: string; name: string; def?: Deck };
+type Old = Deck & { faction: string; type: string; name: string; size?: string; def?: Deck };
 
 const root = new URL("../", import.meta.url);
 const cache = new URL("node_modules/.cache/zones/", root);
@@ -64,26 +64,49 @@ const maps = JSON.parse(readFileSync(new URL("src/data/layers.json", root), "utf
 >;
 mkdirSync(cache, { recursive: true });
 let requests = 0;
+const ROLES: Record<string, { size: string; def?: string }> = {
+  LO: { size: "", def: "LD" },
+  MO: { size: "M", def: "MD" },
+  S: { size: "S" },
+};
+const SIZE: Record<string, string> = { LD: "", MD: "M" };
+for (const [r, v] of Object.entries(ROLES)) SIZE[r] = v.size;
+const units = new Map<string, SqUnit>();
+const seen = new Map<string, Set<string>>();
+const sizes: Record<string, string> = {};
+const add = (key: string, layer: string) => seen.set(key, (seen.get(key) ?? new Set()).add(layer));
 for (const id of Object.values(maps).flatMap((m) => m.layers.map((l) => l.id))) {
   const f = new URL(`${id}.json`, cache);
-  if (existsSync(f)) continue;
-  if (requests++) await new Promise((r) => setTimeout(r, 1500));
-  const res = await fetch(API + encodeURIComponent(id), {
-    headers: { "x-app-version": VERSION, "user-agent": "squad-planner units tool" },
-  });
-  if (res.ok) writeFileSync(f, await res.text());
+  if (!existsSync(f)) {
+    if (requests++) await new Promise((r) => setTimeout(r, 1500));
+    const res = await fetch(API + encodeURIComponent(id), {
+      headers: { "x-app-version": VERSION, "user-agent": "squad-planner units tool" },
+    });
+    if (!res.ok) continue;
+    writeFileSync(f, await res.text());
+  }
+  const L = JSON.parse(readFileSync(f, "utf8"));
+  for (const side of ["team1Units", "team2Units"])
+    for (const u of (L.units?.[side] ?? []) as SqUnit[]) {
+      const size = SIZE[u.unitObjectName.split("_")[1]];
+      units.set(u.unitObjectName, u);
+      add(u.unitObjectName.replace("_LD_", "_LO_").replace("_MD_", "_MO_"), id);
+      add(`${u.factionID}|${size}`, id);
+      if (size) sizes[id] = size;
+    }
 }
 
-const units = new Map<string, SqUnit>();
-for (const f of readdirSync(cache)) {
-  const L = JSON.parse(readFileSync(new URL(f, cache), "utf8"));
-  for (const side of ["team1Units", "team2Units"])
-    for (const u of (L.units?.[side] ?? []) as SqUnit[]) units.set(u.unitObjectName, u);
-}
+const where = (key: string, faction: string, size: string) => {
+  const on = seen.get(key)!;
+  const all = [...seen.get(`${faction}|${size}`)!];
+  const off = all.filter((l) => !on.has(l));
+  if (!off.length) return {};
+  return on.size <= off.length ? { only: [...on].sort() } : { not: off.sort() };
+};
 
 const old = JSON.parse(readFileSync(file, "utf8")) as Old[];
 const fobOf = (faction: string, name: string, suffix: string) => {
-  const mine = old.filter((o) => o.faction === faction);
+  const mine = old.filter((o) => o.faction === faction && !o.size);
   return mine.find((o) => o.name === name) ?? mine.find((o) => o.type.replace(/\W/g, "") === suffix);
 };
 
@@ -101,15 +124,18 @@ const deck = (u: SqUnit, fob: Build[]): Deck => ({
 const out = [];
 for (const [key, u] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
   const [faction, role, ...rest] = key.split("_");
-  if (role !== "LO") continue;
+  const r = ROLES[role];
+  if (!r) continue;
   const suffix = rest.join("_");
   const prev = fobOf(faction, u.displayName, suffix);
-  const d = units.get(`${faction}_LD_${suffix}`);
+  const d = r.def && units.get(`${faction}_${r.def}_${suffix}`);
   out.push({
-    id: `${faction}_${suffix}`,
+    id: [faction, suffix, r.size].filter(Boolean).join("_"),
     faction,
     type: u.type,
     name: u.displayName,
+    ...(r.size ? { size: r.size } : {}),
+    ...where(key, faction, r.size),
     ...deck(u, prev?.fob ?? []),
     ...(d ? { def: deck(d, prev?.def?.fob ?? prev?.fob ?? []) } : {}),
   });
@@ -121,5 +147,6 @@ for (const o of old)
 const flat = (s: string) =>
   s.replace(/\{\n\s+([^{}[\]]*?)\n\s+\}/g, (_, body: string) => `{${body.split(/,\n\s+/).join(", ")}}`);
 writeFileSync(file, flat(JSON.stringify(out, null, 2)) + "\n");
+writeFileSync(new URL("src/data/sizes.json", root), JSON.stringify(sizes, null, 2) + "\n");
 const noFob = out.filter((u) => !u.fob.length).length;
 console.log(`units: ${out.length}, factions: ${new Set(out.map((u) => u.faction)).size}, without FOB list: ${noFob}`);

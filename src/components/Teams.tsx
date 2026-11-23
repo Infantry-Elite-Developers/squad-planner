@@ -18,6 +18,7 @@ import Dropdown from "./Dropdown";
 type Props = {
   teams: TeamsState;
   invasion: boolean;
+  layer: string;
   onChange: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
 };
@@ -50,10 +51,10 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
 
 const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: factionName(f) }));
 
-export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
+export default function Teams({ teams, invasion, layer, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
-  const unit = findUnit(team.faction, team.type);
+  const unit = findUnit(team.faction, team.type, layer);
   const def = invasion && !!team.def && !!unit?.def;
   const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
@@ -82,14 +83,16 @@ export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
           set({
             ...team,
             faction: f,
-            type: findUnit(f, team.type) ? team.type : (UNIT_TYPES.find((t) => findUnit(f, t)) ?? ""),
+            type: findUnit(f, team.type, layer)
+              ? team.type
+              : (UNIT_TYPES.find((t) => findUnit(f, t, layer)) ?? ""),
           })
         }
       />
       {team.faction ? (
         <div className="unit-types">
           {UNIT_TYPES.map((t) => {
-            const u = findUnit(team.faction, t);
+            const u = findUnit(team.faction, t, layer);
             return (
               u && (
                 <button

@@ -4,6 +4,43 @@
     "faction": "ADF",
     "type": "Air Assault",
     "name": "3rd Battalion, Royal Australian Regiment",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "GooseBay_AAS_v1",
+      "GooseBay_Invasion_v1",
+      "GooseBay_Invasion_v2",
+      "GooseBay_RAAS_v1",
+      "GooseBay_RAAS_v2",
+      "Harju_Invasion_v1",
+      "Manicouagan_AAS_v1",
+      "Manicouagan_AAS_v2",
+      "Manicouagan_AAS_v3",
+      "Manicouagan_Invasion_v1",
+      "Manicouagan_Invasion_v2",
+      "Manicouagan_RAAS_v1",
+      "Manicouagan_RAAS_v2",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
@@ -130,10 +167,81 @@
     }
   },
   {
+    "id": "ADF_CombinedArms_M",
+    "faction": "ADF",
+    "type": "Combined Arms",
+    "name": "3rd Brigade Battle Group",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "PMV Mag58", "icon": "map_jeep"},
+      {"n": 1, "name": "PMV RWS M2", "icon": "map_jeep"},
+      {"n": 1, "name": "ASLAV", "icon": "map_ifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 2, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "PMV Mag58", "icon": "map_jeep"},
+        {"n": 1, "name": "PMV RWS M2", "icon": "map_jeep"},
+        {"n": 1, "name": "ASLAV", "delay": 10, "icon": "map_ifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "ADF_CombinedArms_S",
+    "faction": "ADF",
+    "type": "Combined Arms",
+    "name": "3rd Brigade Battle Group",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "PMV Mag58", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "AFU_AirAssault",
     "faction": "AFU",
     "type": "Air Assault",
     "name": "95th Air Assault Brigade",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "KrAZ-6322 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "KrAZ-6322 Logistics", "icon": "map_truck_logistics"},
@@ -170,6 +278,10 @@
     "faction": "AFU",
     "type": "Mechanized (Amphibious)",
     "name": "35th Marine Brigade",
+    "only": [
+      "BlackCoast_Invasion_v3",
+      "Skorpo_Invasion_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "MTLB Logistics", "icon": "T_map_trackedapc_logistics"},
       {"n": 1, "name": "MTLB ZU23", "icon": "map_antiair"},
@@ -517,10 +629,94 @@
     }
   },
   {
+    "id": "AFU_CombinedArms_M",
+    "faction": "AFU",
+    "type": "Combined Arms",
+    "name": "11th Army Corps",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "KrAZ-6322 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "KrAZ-6322 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "Kozak-2M1 AGS-17", "icon": "map_jeep"},
+      {"n": 2, "name": "Kozak-2M1 NSV", "icon": "map_jeep"},
+      {"n": 1, "name": "BMP-1TS", "icon": "map_trackedifv"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Tripod"},
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "KrAZ-6322 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 2, "name": "KrAZ-6322 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "Kozak-2M1 AGS-17", "icon": "map_jeep"},
+        {"n": 2, "name": "Kozak-2M1 NSV", "icon": "map_jeep"},
+        {"n": 1, "name": "BMP-1TS", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [],
+      "fob": [
+        {"n": 2, "name": "HMG Tripod"},
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "AFU_CombinedArms_S",
+    "faction": "AFU",
+    "type": "Combined Arms",
+    "name": "11th Army Corps",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "KrAZ-6322 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "KrAZ-6322 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "Kozak-2M1 NSV", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Tripod"},
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "BAF_AirAssault",
     "faction": "BAF",
     "type": "Air Assault",
     "name": "2nd Battalion, Parachute Regiment",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
@@ -761,10 +957,96 @@
     }
   },
   {
+    "id": "BAF_CombinedArms_M",
+    "faction": "BAF",
+    "type": "Combined Arms",
+    "name": "3rd Division Battle Group",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "LPPV", "icon": "map_jeep"},
+      {"n": 1, "name": "LPPV RWS", "icon": "map_jeep"},
+      {"n": 1, "name": "FV510 UA", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 2, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "LPPV", "icon": "map_jeep"},
+        {"n": 1, "name": "LPPV RWS", "icon": "map_jeep"},
+        {"n": 1, "name": "FV510 UA", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "BAF_CombinedArms_S",
+    "faction": "BAF",
+    "type": "Combined Arms",
+    "name": "3rd Division Battle Group",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "HX60 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "HX60 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "LPPV", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "CAF_AirAssault",
     "faction": "CAF",
     "type": "Air Assault",
     "name": "3rd Battalion, Royal Canadian Regiment",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 2, "name": "LUVW Transport", "delay": 6, "icon": "map_jeep_transport"},
       {"n": 2, "name": "MSVS Transport", "icon": "map_truck_transport"},
@@ -1049,6 +1331,67 @@
     }
   },
   {
+    "id": "CAF_CombinedArms_M",
+    "faction": "CAF",
+    "type": "Combined Arms",
+    "name": "1 Canadian Mechanized Brigade Group",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "MSVS Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "MSVS Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "LUVW C6", "icon": "map_jeep"},
+      {"n": 1, "name": "TAPV", "icon": "map_jeep"},
+      {"n": 1, "name": "LAV 6", "icon": "map_ifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "MSVS Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 2, "name": "MSVS Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "LUVW C6", "icon": "map_jeep"},
+        {"n": 1, "name": "TAPV", "icon": "map_jeep"},
+        {"n": 1, "name": "LAV 6", "delay": 10, "icon": "map_ifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "CAF_CombinedArms_S",
+    "faction": "CAF",
+    "type": "Combined Arms",
+    "name": "1 Canadian Mechanized Brigade Group",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "MSVS Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "MSVS Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "LUVW Logistics", "icon": "map_jeep_logistics"},
+      {"n": 2, "name": "LUVW C6", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "CRF_CombinedArms",
     "faction": "CRF",
     "type": "Combined Arms",
@@ -1111,6 +1454,32 @@
     "faction": "GFI",
     "type": "Air Assault",
     "name": "55th Airborne Brigade",
+    "only": [
+      "AlBasrah_AAS_v2",
+      "AlBasrah_AAS_v3_CL",
+      "AlBasrah_Invasion_v1",
+      "AlBasrah_Invasion_v2",
+      "AlBasrah_Invasion_v3",
+      "AlBasrah_RAAS_v1",
+      "AlBasrah_RAAS_v2",
+      "AlBasrah_RAAS_v3",
+      "Anvil_AAS_v1",
+      "Anvil_Invasion_v1",
+      "Anvil_RAAS_v1",
+      "Anvil_RAAS_v2",
+      "Kamdesh_AAS_v1",
+      "Kamdesh_Invasion_v1",
+      "Kamdesh_RAAS_v1",
+      "Kohat_AAS_v1",
+      "Kohat_Invasion_v1",
+      "Kohat_Invasion_v2",
+      "Kohat_RAAS_v1",
+      "Kohat_RAAS_v2",
+      "Lashkar_AAS_v1",
+      "Lashkar_AAS_v2",
+      "Lashkar_Invasion_v1",
+      "Lashkar_RAAS_v1"
+    ],
     "vehicles": [
       {"n": 3, "name": "Ural-4320 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 3, "name": "Safir Logistics", "icon": "map_jeep_logistics"},
@@ -1409,6 +1778,70 @@
         {"n": 2, "name": "HAB"}
       ]
     }
+  },
+  {
+    "id": "GFI_CombinedArms_M",
+    "faction": "GFI",
+    "type": "Combined Arms",
+    "name": "21st Division",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "Ural-4320 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 1, "name": "Ural-4320 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "Safir Logistics", "icon": "map_jeep_logistics"},
+      {"n": 3, "name": "Safir Kord", "icon": "map_jeep"},
+      {"n": 1, "name": "BRDM-2 UB-32", "icon": "map_jeep"},
+      {"n": 1, "name": "BMP-2", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "Ural-4320 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 1, "name": "Ural-4320 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "Safir Logistics", "icon": "map_jeep_logistics"},
+        {"n": 3, "name": "Safir Kord", "icon": "map_jeep"},
+        {"n": 1, "name": "BRDM-2 UB-32", "icon": "map_jeep"},
+        {"n": 1, "name": "BMP-2", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "GFI_CombinedArms_S",
+    "faction": "GFI",
+    "type": "Combined Arms",
+    "name": "21st Division",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "Ural-4320 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "Ural-4320 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "Safir Logistics", "icon": "map_jeep_logistics"},
+      {"n": 1, "name": "Safir Kord", "icon": "map_jeep"},
+      {"n": 1, "name": "Safir MG3", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
   },
   {
     "id": "IMF_Armored",
@@ -1784,6 +2217,61 @@
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "AA Gun"},
+        {"n": 2, "name": "Field Gun"},
+        {"n": 1, "name": "UB32"}
+      ]
+    }
+  },
+  {
+    "id": "IMF_CombinedArms_M",
+    "faction": "IMF",
+    "type": "Combined Arms",
+    "name": "1st Separate Guards Brigade",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "Ural-375D Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "Minsk 400", "icon": "map_motorcycle"},
+      {"n": 2, "name": "Ural-375D Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "Logistics Modern Pickup", "icon": "map_jeep_logistics"},
+      {"n": 1, "name": "Technical HMG", "icon": "map_jeep"},
+      {"n": 1, "name": "Technical SPG-9", "icon": "map_jeep_antitank"},
+      {"n": 1, "name": "BMP-2", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB",
+      "No UB32 Technicals",
+      "Commander can use vehicles to enable commander abilities"
+    ],
+    "fob": [
+      {"n": 4, "name": "HMG Tripod"},
+      {"n": 3, "name": "SPG"},
+      {"n": 2, "name": "Mortar"},
+      {"n": 1, "name": "HAB (100 points)"},
+      {"n": 2, "name": "AA Gun"},
+      {"n": 2, "name": "Field Gun"},
+      {"n": 1, "name": "UB32"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "Ural-375D Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 3, "name": "Minsk 400", "icon": "map_motorcycle"},
+        {"n": 2, "name": "Ural-375D Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "Logistics Modern Pickup", "icon": "map_jeep_logistics"},
+        {"n": 1, "name": "Technical HMG", "icon": "map_jeep"},
+        {"n": 1, "name": "Technical SPG-9", "icon": "map_jeep_antitank"},
+        {"n": 1, "name": "BMP-2", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No UB32 Technicals",
+        "Commander can use vehicles to enable commander abilities"
+      ],
+      "fob": [
+        {"n": 4, "name": "HMG Tripod"},
+        {"n": 3, "name": "SPG"},
+        {"n": 2, "name": "Mortar"},
+        {"n": 1, "name": "HAB (100 points)"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2186,10 +2674,117 @@
     }
   },
   {
+    "id": "MEI_CombinedArms_M",
+    "faction": "MEI",
+    "type": "Combined Arms",
+    "name": "Irregular Battle Group",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "Ural-375D Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "Minsk 400", "icon": "map_motorcycle"},
+      {"n": 3, "name": "Ural-375D Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "Technical HMG", "icon": "map_jeep"},
+      {"n": 1, "name": "M1151 Technical DSHK", "icon": "map_jeep"},
+      {"n": 1, "name": "BRDM-2", "icon": "map_jeep"},
+      {"n": 1, "name": "MT-LB PKT", "icon": "map_trackedapc"},
+      {"n": 1, "name": "BMP-1", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB",
+      "SL can place a rally point by right clicking another Rally Point on the map",
+      "Commander can use vehicles to enable commander abilities",
+      "+1 extra HAB available per FOB"
+    ],
+    "fob": [
+      {"n": 4, "name": "HMG Tripod"},
+      {"n": 3, "name": "SPG"},
+      {"n": 2, "name": "Mortar"},
+      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "AA Gun"},
+      {"n": 1, "name": "Hell Cannon"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "Ural-375D Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 3, "name": "Minsk 400", "icon": "map_motorcycle"},
+        {"n": 3, "name": "Ural-375D Logistics", "icon": "map_truck_logistics"},
+        {"n": 1, "name": "Technical HMG", "icon": "map_jeep"},
+        {"n": 1, "name": "M1151 Technical DSHK", "icon": "map_jeep"},
+        {"n": 1, "name": "BRDM-2", "icon": "map_jeep"},
+        {"n": 1, "name": "MT-LB PKT", "icon": "map_trackedapc"},
+        {"n": 1, "name": "BMP-1", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "SL can place a rally point by right clicking another Rally Point on the map",
+        "Commander can use vehicles to enable commander abilities",
+        "+1 extra HAB available per FOB"
+      ],
+      "fob": [
+        {"n": 4, "name": "HMG Tripod"},
+        {"n": 3, "name": "SPG"},
+        {"n": 2, "name": "Mortar"},
+        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "AA Gun"},
+        {"n": 1, "name": "Hell Cannon"}
+      ]
+    }
+  },
+  {
+    "id": "MEI_CombinedArms_S",
+    "faction": "MEI",
+    "type": "Combined Arms",
+    "name": "Irregular Battle Group",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "Minsk 400", "icon": "map_motorcycle"},
+      {"n": 3, "name": "Ural-375D Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "Ural-375D Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "Logistics Pickup Truck", "icon": "map_jeep_logistics"},
+      {"n": 1, "name": "Technical HMG", "icon": "map_jeep"},
+      {"n": 1, "name": "M1151 Technical DSHK", "icon": "map_jeep"}
+    ],
+    "perks": [
+      "SL can place a rally point by right clicking another Rally Point on the map"
+    ],
+    "fob": [
+      {"n": 4, "name": "HMG Tripod"},
+      {"n": 3, "name": "SPG"},
+      {"n": 2, "name": "Mortar"},
+      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "AA Gun"},
+      {"n": 1, "name": "Hell Cannon"}
+    ]
+  },
+  {
     "id": "PLA_AirAssault",
     "faction": "PLA",
     "type": "Air Assault",
     "name": "161st Air Assault Brigade",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "Harju_Invasion_v1",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
@@ -2500,10 +3095,78 @@
     }
   },
   {
+    "id": "PLA_CombinedArms_M",
+    "faction": "PLA",
+    "type": "Combined Arms",
+    "name": "118th Combined Arms Brigade",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
+      {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "CSK131 QJZ89", "icon": "map_jeep"},
+      {"n": 1, "name": "CSK131 QJC88 RWS", "icon": "map_jeep"},
+      {"n": 1, "name": "ZBD04A", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
+        {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "CSK131 QJZ89", "icon": "map_jeep"},
+        {"n": 1, "name": "CSK131 QJC88 RWS", "icon": "map_jeep"},
+        {"n": 1, "name": "ZBD04A", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "PLA_CombinedArms_S",
+    "faction": "PLA",
+    "type": "Combined Arms",
+    "name": "118th Combined Arms Brigade",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "CTM131 Transport QJY88", "delay": 6, "icon": "map_truck_transport_armed"},
+      {"n": 3, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "CSK131 QJY88", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "PLAAGF_AmphibiousAssault",
     "faction": "PLAAGF",
     "type": "Mechanized (Amphibious + MGS)",
     "name": "14th Amphibious Combined Arms Brigade",
+    "only": [
+      "BlackCoast_Invasion_v3",
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
       {"n": 2, "name": "Lynx8x8 Logistics", "icon": "map_jeep_logistics"},
@@ -2533,6 +3196,11 @@
     "faction": "PLAAGF",
     "type": "Armored",
     "name": "9th Heavy Combined Arms Battalion",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 3, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
@@ -2581,6 +3249,11 @@
     "faction": "PLAAGF",
     "type": "Combined Arms",
     "name": "14th Amphibious Combined Arms Brigade",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 2, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
@@ -2634,6 +3307,11 @@
     "faction": "PLAAGF",
     "type": "Mechanized (Amphibious + MGS)",
     "name": "4th Medium Combined Arms Battalion",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 3, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
@@ -2684,10 +3362,83 @@
     }
   },
   {
+    "id": "PLAAGF_CombinedArms_M",
+    "faction": "PLAAGF",
+    "type": "Combined Arms",
+    "name": "14th Amphibious Combined Arms Brigade",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
+      {"n": 1, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 1, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "ZSD05", "icon": "map_trackedapc"},
+      {"n": 1, "name": "ZBD05", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "CTM131 Transport QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
+        {"n": 1, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
+        {"n": 1, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "ZSD05", "icon": "map_trackedapc"},
+        {"n": 1, "name": "ZBD05", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "ATGM"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "PLAAGF_CombinedArms_S",
+    "faction": "PLAAGF",
+    "type": "Combined Arms",
+    "name": "14th Amphibious Combined Arms Brigade",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "CTM131 Transport QJY88", "delay": 6, "icon": "map_truck_transport_armed"},
+      {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 1, "name": "CSK131 QJY88", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "PLANMC_AirAssault",
     "faction": "PLANMC",
     "type": "Air Assault",
     "name": "4th Marine Special Combat Battalion",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
@@ -2720,6 +3471,14 @@
     "faction": "PLANMC",
     "type": "Mechanized (Amphibious + MGS)",
     "name": "5th Marine Brigade",
+    "only": [
+      "BlackCoast_Invasion_v3",
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
       {"n": 2, "name": "Lynx8x8 Logistics", "icon": "map_jeep_logistics"},
@@ -2747,6 +3506,11 @@
     "faction": "PLANMC",
     "type": "Armored",
     "name": "3rd Marine Heavy Battalion",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "ZSD05", "delay": 6, "icon": "map_trackedapc"},
       {"n": 3, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
@@ -2793,6 +3557,11 @@
     "faction": "PLANMC",
     "type": "Combined Arms",
     "name": "5th Marine Brigade",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 1, "name": "CTM131 QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 1, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
@@ -2844,6 +3613,11 @@
     "faction": "PLANMC",
     "type": "Light Infantry",
     "name": "4th Marine Special Combat Battalion",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
@@ -2901,6 +3675,11 @@
     "faction": "PLANMC",
     "type": "Mechanized (Wheeled + Amphibious)",
     "name": "7th Marine Medium Battalion",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
@@ -2949,6 +3728,11 @@
     "faction": "PLANMC",
     "type": "Support",
     "name": "17th Marine Support Battalion",
+    "not": [
+      "GooseBay_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "CTM131 QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
       {"n": 2, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
@@ -3004,10 +3788,80 @@
     }
   },
   {
+    "id": "PLANMC_CombinedArms_M",
+    "faction": "PLANMC",
+    "type": "Combined Arms",
+    "name": "5th Marine Brigade",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "CTM131 QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
+      {"n": 1, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 2, "name": "ZSD05", "icon": "map_trackedapc"},
+      {"n": 1, "name": "ZTD05", "icon": "map_ifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Tripod"},
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 2, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "CTM131 QJZ89", "delay": 6, "icon": "map_truck_transport_armed"},
+        {"n": 1, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+        {"n": 1, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
+        {"n": 2, "name": "ZSD05", "icon": "map_trackedapc"},
+        {"n": 1, "name": "ZTD05", "delay": 10, "icon": "map_ifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Tripod"},
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "ATGM"},
+        {"n": 2, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "PLANMC_CombinedArms_S",
+    "faction": "PLANMC",
+    "type": "Combined Arms",
+    "name": "5th Marine Brigade",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "CTM131 QJY88", "delay": 6, "icon": "map_truck_transport_armed"},
+      {"n": 1, "name": "CTM131 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 1, "name": "ZSD05", "icon": "map_trackedapc"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Tripod"},
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 2, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "RGF_AmphibiousAssault",
     "faction": "RGF",
     "type": "Mechanized (Amphibious)",
     "name": "336th Guards Naval Infantry Brigade",
+    "only": [
+      "BlackCoast_Invasion_v3",
+      "Sanxian_Invasion_v2",
+      "Skorpo_Invasion_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "MT-LB Logistics", "icon": "T_map_trackedapc_logistics"},
       {"n": 2, "name": "BRDM-2", "icon": "map_jeep"},
@@ -3350,10 +4204,107 @@
     }
   },
   {
+    "id": "RGF_CombinedArms_M",
+    "faction": "RGF",
+    "type": "Combined Arms",
+    "name": "49th Combined Arms Army",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "KamAZ 5350 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "KamAZ 5350 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "Tigr-M Kord", "icon": "map_jeep"},
+      {"n": 1, "name": "Tigr-M RWS Kord", "icon": "map_jeep"},
+      {"n": 1, "name": "BMP-2", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "KamAZ 5350 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 2, "name": "KamAZ 5350 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "Tigr-M Kord", "icon": "map_jeep"},
+        {"n": 1, "name": "Tigr-M RWS Kord", "icon": "map_jeep"},
+        {"n": 1, "name": "BMP-2", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "RGF_CombinedArms_S",
+    "faction": "RGF",
+    "type": "Combined Arms",
+    "name": "49th Combined Arms Army",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "KamAZ 5350 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "KamAZ 5350 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "Tigr-M Kord", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "TLF_AirAssault",
     "faction": "TLF",
     "type": "Air Assault",
     "name": "1st Commando Brigade",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "GooseBay_AAS_v1",
+      "GooseBay_Invasion_v1",
+      "GooseBay_Invasion_v2",
+      "GooseBay_RAAS_v1",
+      "GooseBay_RAAS_v2",
+      "Harju_Invasion_v1",
+      "Manicouagan_AAS_v1",
+      "Manicouagan_AAS_v2",
+      "Manicouagan_AAS_v3",
+      "Manicouagan_Invasion_v1",
+      "Manicouagan_Invasion_v2",
+      "Manicouagan_RAAS_v1",
+      "Manicouagan_RAAS_v2",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "BMC-185 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "BMC-185 Logistics", "icon": "map_truck_logistics"},
@@ -3643,10 +4594,96 @@
     }
   },
   {
+    "id": "TLF_CombinedArms_M",
+    "faction": "TLF",
+    "type": "Combined Arms",
+    "name": "1st Army",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "BMC-185 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "BMC-185 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "Cobra II M2", "icon": "map_jeep"},
+      {"n": 1, "name": "Cobra II M2 RWS", "icon": "map_jeep"},
+      {"n": 1, "name": "ACV-15 25mm", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "BMC-185 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 2, "name": "BMC-185 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "Cobra II M2", "icon": "map_jeep"},
+        {"n": 1, "name": "Cobra II M2 RWS", "icon": "map_jeep"},
+        {"n": 1, "name": "ACV-15 25mm", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "No ATGM Emplacements available",
+        "-1 Mortar available per FOB"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "TLF_CombinedArms_S",
+    "faction": "TLF",
+    "type": "Combined Arms",
+    "name": "1st Army",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "BMC-185 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "BMC-185 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "Cobra II MG3", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "USA_AirAssault",
     "faction": "USA",
     "type": "Air Assault",
     "name": "504th Parachute Infantry Regiment",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "M939 Logistics", "icon": "map_truck_logistics"},
@@ -3728,6 +4765,17 @@
     "faction": "USA",
     "type": "Combined Arms",
     "name": "1st Infantry Division",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "M939 Logistics", "icon": "map_truck_logistics"},
@@ -3754,6 +4802,17 @@
     "faction": "USA",
     "type": "Mountain Infantry",
     "name": "10th Mountain Division",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {"n": 9, "name": "Quad Bike", "icon": "map_motorcycle"},
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
@@ -3943,10 +5002,79 @@
     }
   },
   {
+    "id": "USA_CombinedArms_M",
+    "faction": "USA",
+    "type": "Combined Arms",
+    "name": "1st Infantry Division",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "M-ATV M2", "icon": "map_jeep"},
+      {"n": 1, "name": "MATV CROWS M2", "icon": "map_jeep"},
+      {"n": 1, "name": "M2A3", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 2, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "M-ATV M2", "icon": "map_jeep"},
+        {"n": 1, "name": "MATV CROWS M2", "icon": "map_jeep"},
+        {"n": 1, "name": "M2A3", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "No ATGM Emplacements available",
+        "-1 Mortar available per FOB"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "ATGM"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "USA_CombinedArms_S",
+    "faction": "USA",
+    "type": "Combined Arms",
+    "name": "1st Infantry Division",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 3, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "M-ATV M240", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "USMC_AmphibiousAssault",
     "faction": "USMC",
     "type": "Mechanized (Amphibious)",
     "name": "4th Marines Amphibious Ready Group",
+    "only": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Harju_Invasion_v1",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Skorpo_Invasion_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "AAVC-7A1 Logistics", "icon": "T_map_trackedapc_logistics"},
       {"n": 3, "name": "AAVP-7A1", "icon": "map_trackedapc"},
@@ -3973,6 +5101,9 @@
     "faction": "USMC",
     "type": "Armored",
     "name": "1st Tank Battalion",
+    "not": [
+      "Sanxian_Invasion_v1"
+    ],
     "vehicles": [
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 3, "name": "AAVC-7A1 Logistics", "icon": "T_map_trackedapc_logistics"},
@@ -4018,6 +5149,9 @@
     "faction": "USMC",
     "type": "Combined Arms",
     "name": "31st Marine Expeditionary Unit",
+    "not": [
+      "Sanxian_Invasion_v1"
+    ],
     "vehicles": [
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 1, "name": "M939 Logistics", "icon": "map_truck_logistics"},
@@ -4068,6 +5202,9 @@
     "faction": "USMC",
     "type": "Light Infantry",
     "name": "1st Marines Regimental Combat Team",
+    "not": [
+      "Sanxian_Invasion_v1"
+    ],
     "vehicles": [
       {"n": 9, "name": "Quad Bike", "icon": "map_motorcycle"},
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
@@ -4125,6 +5262,9 @@
     "faction": "USMC",
     "type": "Armored Recon",
     "name": "3rd Light Armored Recon Battalion",
+    "not": [
+      "Sanxian_Invasion_v1"
+    ],
     "vehicles": [
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "M939 Logistics", "icon": "map_truck_logistics"},
@@ -4174,6 +5314,9 @@
     "faction": "USMC",
     "type": "Support",
     "name": "2nd Marine Logistics Group",
+    "not": [
+      "Sanxian_Invasion_v1"
+    ],
     "vehicles": [
       {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 3, "name": "M939 Logistics", "icon": "map_truck_logistics"},
@@ -4227,10 +5370,101 @@
     }
   },
   {
+    "id": "USMC_CombinedArms_M",
+    "faction": "USMC",
+    "type": "Combined Arms",
+    "name": "31st Marine Expeditionary Unit",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 1, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "AAVC-7A1 Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 1, "name": "M1151 M240", "icon": "map_jeep"},
+      {"n": 1, "name": "M1151 M2", "icon": "map_jeep"},
+      {"n": 1, "name": "AAVP-7A1", "icon": "map_trackedapc"},
+      {"n": 1, "name": "LAV-25", "icon": "map_ifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 1, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+        {"n": 1, "name": "AAVC-7A1 Logistics", "icon": "T_map_trackedapc_logistics"},
+        {"n": 1, "name": "M1151 M240", "icon": "map_jeep"},
+        {"n": 1, "name": "M1151 M2", "icon": "map_jeep"},
+        {"n": 1, "name": "AAVP-7A1", "icon": "map_trackedapc"},
+        {"n": 1, "name": "LAV-25", "delay": 10, "icon": "map_ifv"}
+      ],
+      "perks": [
+        "No ATGM Emplacements available",
+        "-1 Mortar available per FOB"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "USMC_CombinedArms_S",
+    "faction": "USMC",
+    "type": "Combined Arms",
+    "name": "31st Marine Expeditionary Unit",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "AAVC-7A1 Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 2, "name": "M1151 M240", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "VDV_AirAssault",
     "faction": "VDV",
     "type": "Air Assault",
     "name": "217th Guards Airborne Regiment",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "KamAZ 5350 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 3, "name": "BTR-DG Logistics", "icon": "T_map_trackedapc_logistics"},
@@ -4261,6 +5495,11 @@
     "faction": "VDV",
     "type": "Mechanized (Amphibious + MGS)",
     "name": "7th Guards Mountain Air Assault Division",
+    "only": [
+      "BlackCoast_Invasion_v3",
+      "Sanxian_Invasion_v2",
+      "Skorpo_Invasion_v2"
+    ],
     "vehicles": [
       {"n": 3, "name": "BTR-DG Logistics", "icon": "T_map_trackedapc_logistics"},
       {"n": 1, "name": "BTR-D Kord", "icon": "map_trackedapc"},
@@ -4501,10 +5740,100 @@
     }
   },
   {
+    "id": "VDV_CombinedArms_M",
+    "faction": "VDV",
+    "type": "Combined Arms",
+    "name": "7th Guards Mountain Air Assault Division",
+    "size": "M",
+    "vehicles": [
+      {"n": 3, "name": "KamAZ 5350 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 1, "name": "KamAZ 5350 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "BTR-DG Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 1, "name": "BTR-D Kord", "icon": "map_trackedapc"},
+      {"n": 1, "name": "BTR-MDM", "icon": "map_trackedapc"},
+      {"n": 1, "name": "BMD-4M", "icon": "map_trackedifv"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 3, "name": "KamAZ 5350 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 1, "name": "BTR-DG Logistics", "icon": "T_map_trackedapc_logistics"},
+        {"n": 1, "name": "KamAZ 5350 Logistics", "icon": "map_truck_logistics"},
+        {"n": 1, "name": "BTR-D Kord", "icon": "map_trackedapc"},
+        {"n": 1, "name": "BTR-MDM", "icon": "map_trackedapc"},
+        {"n": 1, "name": "BMD-4M", "delay": 10, "icon": "map_trackedifv"}
+      ],
+      "perks": [
+        "No ATGM Emplacements available",
+        "-1 Mortar available per FOB"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "ATGM"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "VDV_CombinedArms_S",
+    "faction": "VDV",
+    "type": "Combined Arms",
+    "name": "7th Guards Mountain Air Assault Division",
+    "size": "S",
+    "vehicles": [
+      {"n": 3, "name": "KamAZ 5350 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 2, "name": "KamAZ 5350 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "BTR-DG Logistics", "icon": "T_map_trackedapc_logistics"},
+      {"n": 2, "name": "BTR-D", "icon": "T_map_trackedapc_noturret"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "Mortar"},
+      {"n": 1, "name": "HAB"}
+    ]
+  },
+  {
     "id": "WPMC_AirAssault",
     "faction": "WPMC",
     "type": "Air Assault",
     "name": "Murk Water Air Wing",
+    "not": [
+      "BlackCoast_Invasion_v1",
+      "BlackCoast_Invasion_v3",
+      "Fallujah_AAS_v1",
+      "Fallujah_Invasion_v1",
+      "Fallujah_Invasion_v2",
+      "Fallujah_Invasion_v3_CL",
+      "Fallujah_RAAS_v1",
+      "Fallujah_RAAS_v2",
+      "GooseBay_Invasion_v2",
+      "Harju_Invasion_v1",
+      "Mutaha_AAS_v1",
+      "Mutaha_AAS_v2",
+      "Mutaha_Invasion_v1",
+      "Mutaha_RAAS_v1",
+      "Mutaha_RAAS_v2",
+      "Sanxian_Invasion_v1",
+      "Sanxian_Invasion_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v2",
+      "Skorpo_Invasion_v3",
+      "Tallil_AAS_v1",
+      "Tallil_Invasion_v1",
+      "Tallil_RAAS_v1",
+      "Tallil_RAAS_v2"
+    ],
     "vehicles": [
       {"n": 1, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
       {"n": 2, "name": "CPV Transport", "icon": "map_jeep_transport"},
@@ -4678,5 +6007,79 @@
         {"n": 1, "name": "HAB"}
       ]
     }
+  },
+  {
+    "id": "WPMC_CombinedArms_M",
+    "faction": "WPMC",
+    "type": "Combined Arms",
+    "name": "Manticore Security Task Force",
+    "size": "M",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 4, "name": "CPV Transport", "icon": "map_jeep_transport"},
+      {"n": 1, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+      {"n": 2, "name": "Technical Logistics", "icon": "map_jeep_logistics"},
+      {"n": 1, "name": "CPV M134 Minigun", "icon": "map_jeep"},
+      {"n": 2, "name": "M1151 M2", "icon": "map_jeep"},
+      {"n": 1, "name": "M1117", "icon": "map_jeep"},
+      {"n": 1, "name": "M1151 TOW", "icon": "map_jeep_antitank"}
+    ],
+    "perks": [
+      "-1 Mortar available per FOB",
+      "+2 extra HAT kit roles",
+      "GMG Emplacements available",
+      "Commander can use vehicles to enable commander abilities"
+    ],
+    "fob": [
+      {"n": 2, "name": "HMG Tripod"},
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "HAB"}
+    ],
+    "def": {
+      "vehicles": [
+        {"n": 1, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+        {"n": 4, "name": "CPV Transport", "icon": "map_jeep_transport"},
+        {"n": 1, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+        {"n": 2, "name": "Technical Logistics", "icon": "map_jeep_logistics"},
+        {"n": 1, "name": "CPV M134 Minigun", "icon": "map_jeep"},
+        {"n": 2, "name": "M1151 M2", "icon": "map_jeep"},
+        {"n": 1, "name": "M1117", "icon": "map_jeep"},
+        {"n": 1, "name": "M1151 TOW", "delay": 10, "icon": "map_jeep_antitank"}
+      ],
+      "perks": [
+        "-1 Mortar available per FOB",
+        "No ATGM Emplacements available",
+        "+2 extra HAT kit roles",
+        "Commander can use vehicles to enable commander abilities"
+      ],
+      "fob": [
+        {"n": 2, "name": "HMG Bunker"},
+        {"n": 1, "name": "Mortar"},
+        {"n": 1, "name": "HAB"}
+      ]
+    }
+  },
+  {
+    "id": "WPMC_CombinedArms_S",
+    "faction": "WPMC",
+    "type": "Combined Arms",
+    "name": "Manticore Security Task Force",
+    "size": "S",
+    "vehicles": [
+      {"n": 1, "name": "M939 Transport", "delay": 6, "icon": "map_truck_transport"},
+      {"n": 4, "name": "CPV Transport", "icon": "map_jeep_transport"},
+      {"n": 2, "name": "M939 Logistics", "icon": "map_truck_logistics"},
+      {"n": 1, "name": "Technical Logistics", "icon": "map_jeep_logistics"},
+      {"n": 1, "name": "M1151 M240", "icon": "map_jeep"},
+      {"n": 1, "name": "CPV M134 Minigun", "icon": "map_jeep"}
+    ],
+    "perks": [],
+    "fob": [
+      {"n": 2, "name": "HMG Tripod"},
+      {"n": 2, "name": "HMG Bunker"},
+      {"n": 1, "name": "ATGM"},
+      {"n": 1, "name": "HAB"}
+    ]
   }
 ]
