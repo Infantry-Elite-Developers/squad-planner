@@ -1,0 +1,125 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+
+type SqVehicle = { type: string; icon: string; count: number; delay: number };
+type SqUnit = {
+  unitObjectName: string;
+  factionID: string;
+  displayName: string;
+  type: string;
+  characteristics?: string[];
+  vehicles: SqVehicle[];
+};
+type Build = { n: number; name: string };
+type Deck = { vehicles: { n: number; name: string; delay?: number; icon: string }[]; perks: string[]; fob: Build[] };
+type Old = Deck & { faction: string; type: string; name: string; def?: Deck };
+
+const root = new URL("../", import.meta.url);
+const cache = new URL("node_modules/.cache/zones/", root);
+const file = new URL("src/data/units.json", root);
+
+const HIDDEN = ["NoSpecial", "HeavyGrenadier", "Pathfinder", "M27s", "None", "NoEmplacements", "EnemyIntel"];
+const PERKS: Record<string, string> = {
+  "HAB+": "+1 extra HAB available per FOB",
+  "ATGM+": "+1 extra ATGM Emplacement available per FOB",
+  "LOGI+": "+1 extra Logistics Vehicle",
+  "HAT+": "+2 extra HAT kit roles",
+  "UB32Technicals+": "Extra UB32 Technicals",
+  AccessGMG: "GMG Emplacements available",
+  "Mortar-": "-1 Mortar available per FOB",
+  "Mortar+": "2 Mortars available per FOB",
+  BuddyRally: "SL can place a rally point by right clicking another Rally Point on the map",
+  NoATGM: "No ATGM Emplacements available",
+  AccessATGM: "ATGM Emplacements available",
+  FastHeliRespawn: "Faster Helicopter Respawn",
+  VehicleCommander: "Commander can use vehicles to enable commander abilities",
+  NoMortar: "No Mortar Emplacements available",
+  "BM-21Grad+": "+1 extra BM-21 Grad",
+  WeaponCrateHAB: "Can place a weaker but smaller HAB that allows rearming",
+  AccessAA: "Anti-Air Emplacements available",
+  AccessFieldGun: "Field Gun Emplacements available",
+  CAS: "Access to Close Air Support helicopters",
+  TunnelHAB: "Can place a hidden tunnel HAB",
+  VBIED: "Improvised Explosive Vehicles available",
+  OnlyLTV: "Only Light Tactical Vehicles available",
+  NoUB32: "No UB32 Technicals",
+  "HellCannon+": "Extra Hell Cannon",
+};
+const ICON: Record<string, string> = {
+  T_map_apc_open_turret: "map_apc",
+  T_map_helicopter_scout: "T_map_helicopter_lightcas",
+  T_map_jeep_antiair: "map_truck_antiair",
+  T_map_mgs: "map_ifv",
+  T_map_trackedrecon: "map_trackedifv",
+  T_map_truck_artillery: "map_jeep_artillery",
+  T_map_wheeledrecon: "map_ifv",
+  map_jeep_turret: "map_jeep",
+  map_trackedjeep: "map_trackedapc",
+};
+
+const API = "https://squadcalc.app/api/get/layer?name=";
+const VERSION = process.env.SQC_VERSION ?? "46.2.0";
+const maps = JSON.parse(readFileSync(new URL("src/data/layers.json", root), "utf8")) as Record<
+  string,
+  { layers: { id: string }[] }
+>;
+mkdirSync(cache, { recursive: true });
+let requests = 0;
+for (const id of Object.values(maps).flatMap((m) => m.layers.map((l) => l.id))) {
+  const f = new URL(`${id}.json`, cache);
+  if (existsSync(f)) continue;
+  if (requests++) await new Promise((r) => setTimeout(r, 1500));
+  const res = await fetch(API + encodeURIComponent(id), {
+    headers: { "x-app-version": VERSION, "user-agent": "squad-planner units tool" },
+  });
+  if (res.ok) writeFileSync(f, await res.text());
+}
+
+const units = new Map<string, SqUnit>();
+for (const f of readdirSync(cache)) {
+  const L = JSON.parse(readFileSync(new URL(f, cache), "utf8"));
+  for (const side of ["team1Units", "team2Units"])
+    for (const u of (L.units?.[side] ?? []) as SqUnit[]) units.set(u.unitObjectName, u);
+}
+
+const old = JSON.parse(readFileSync(file, "utf8")) as Old[];
+const fobOf = (faction: string, name: string, suffix: string) => {
+  const mine = old.filter((o) => o.faction === faction);
+  return mine.find((o) => o.name === name) ?? mine.find((o) => o.type.replace(/\W/g, "") === suffix);
+};
+
+const deck = (u: SqUnit, fob: Build[]): Deck => ({
+  vehicles: u.vehicles.map((v) => ({
+    n: v.count,
+    name: v.type,
+    ...(v.delay > 0 ? { delay: v.delay } : {}),
+    icon: ICON[v.icon] ?? v.icon,
+  })),
+  perks: (u.characteristics ?? []).filter((c) => !HIDDEN.includes(c)).map((c) => PERKS[c] ?? c),
+  fob,
+});
+
+const out = [];
+for (const [key, u] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
+  const [faction, role, ...rest] = key.split("_");
+  if (role !== "LO") continue;
+  const suffix = rest.join("_");
+  const prev = fobOf(faction, u.displayName, suffix);
+  const d = units.get(`${faction}_LD_${suffix}`);
+  out.push({
+    id: `${faction}_${suffix}`,
+    faction,
+    type: u.type,
+    name: u.displayName,
+    ...deck(u, prev?.fob ?? []),
+    ...(d ? { def: deck(d, prev?.def?.fob ?? prev?.fob ?? []) } : {}),
+  });
+}
+const have = new Set(out.map((u) => u.faction));
+for (const o of old)
+  if (!have.has(o.faction)) out.push({ id: `${o.faction}_${o.type.replace(/\W/g, "")}`, ...o });
+
+const flat = (s: string) =>
+  s.replace(/\{\n\s+([^{}[\]]*?)\n\s+\}/g, (_, body: string) => `{${body.split(/,\n\s+/).join(", ")}}`);
+writeFileSync(file, flat(JSON.stringify(out, null, 2)) + "\n");
+const noFob = out.filter((u) => !u.fob.length).length;
+console.log(`units: ${out.length}, factions: ${new Set(out.map((u) => u.faction)).size}, without FOB list: ${noFob}`);

@@ -8,6 +8,7 @@ import {
   UNIT_TYPES,
   buildIcon,
   findUnit,
+  unitLabel,
   vehIcon,
   type Team,
   type Teams as TeamsState,
@@ -81,22 +82,27 @@ export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
           set({
             ...team,
             faction: f,
-            type: findUnit(f, team.type) ? team.type : UNIT_TYPES[0],
+            type: findUnit(f, team.type) ? team.type : (UNIT_TYPES.find((t) => findUnit(f, t)) ?? ""),
           })
         }
       />
       {team.faction ? (
         <div className="unit-types">
-          {UNIT_TYPES.map((t) => (
-            <button
-              key={t}
-              className={t === team.type ? "mv active" : "mv"}
-              disabled={!findUnit(team.faction, t)}
-              onClick={() => set({ ...team, type: t })}
-            >
-              {tr(t)}
-            </button>
-          ))}
+          {UNIT_TYPES.map((t) => {
+            const u = findUnit(team.faction, t);
+            return (
+              u && (
+                <button
+                  key={t}
+                  className={t === team.type ? "mv active" : "mv"}
+                  title={tr(u.name)}
+                  onClick={() => set({ ...team, type: t })}
+                >
+                  {unitLabel(t, u)}
+                </button>
+              )
+            );
+          })}
         </div>
       ) : (
         <p className="muted" style={{ marginTop: 6 }}>
@@ -133,7 +139,7 @@ export default function Teams({ teams, invasion, onChange, onPlace }: Props) {
                 n={v.n}
                 name={v.delay ? `${v.name} (${v.delay} мин)` : v.name}
                 label={tr(v.name)}
-                type={vehIcon(v.name)}
+                type={vehIcon(v)}
                 side={tab}
                 used={used(v.delay ? `${v.name} (${v.delay} мин)` : v.name)}
                 extra={v.delay ? `${v.delay} ${tr("мин")}` : undefined}

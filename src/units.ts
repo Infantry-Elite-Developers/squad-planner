@@ -1,10 +1,11 @@
 import { tr } from "./i18n";
 import data from "./data/units.json";
 
-export type Vehicle = { n: number; name: string; delay?: number };
+export type Vehicle = { n: number; name: string; delay?: number; icon?: string };
 export type Build = { n: number; name: string };
 export type Deck = { vehicles: Vehicle[]; perks: string[]; fob: Build[] };
 export type Unit = Deck & {
+  id: string;
   faction: string;
   type: string;
   name: string;
@@ -21,7 +22,7 @@ export const UNIT_TYPES = [
   "Motorized",
   "Light Infantry",
   "Air Assault",
-  "Amphibious",
+  "Amphibious Assault",
   "Support",
 ];
 export const FACTIONS = [...new Set(UNITS.map((u) => u.faction))];
@@ -53,7 +54,10 @@ export const NO_TEAMS: Teams = {
 };
 
 export const findUnit = (faction: string, type: string) =>
-  UNITS.find((u) => u.faction === faction && u.type === type);
+  UNITS.find((u) => u.id === `${faction}_${type.replace(/\W/g, "")}`);
+
+export const unitLabel = (type: string, u: Unit) =>
+  tr(UNITS.some((x) => x !== u && x.faction === u.faction && x.type === u.type) ? type : u.type);
 
 const VEH: [RegExp, string][] = [
   [/RHIB Logi|boat logi/i, "T_map_boat_logistics"],
@@ -94,7 +98,7 @@ const BUILD: [RegExp, string][] = [
 const find = (rules: [RegExp, string][], name: string, def: string) =>
   rules.find(([re]) => re.test(name))?.[1] ?? def;
 
-export const vehIcon = (name: string) => find(VEH, name, "map_jeep");
+export const vehIcon = (v: Vehicle) => v.icon ?? find(VEH, v.name, "map_jeep");
 export const buildIcon = (name: string) => find(BUILD, name, "deployable_fob");
 
 export type Row = { key: string; label: string; type: string; n: number };
@@ -109,7 +113,7 @@ export const rowsOf = (deck: Deck): Row[] => [
   ...deck.vehicles.map((v) => ({
     key: v.delay ? `${v.name} (${v.delay} мин)` : v.name,
     label: tr(v.name),
-    type: vehIcon(v.name),
+    type: vehIcon(v),
     n: v.n,
   })),
   ...deck.fob.map((b) => ({ key: b.name, label: tr(b.name), type: buildIcon(b.name), n: b.n })),

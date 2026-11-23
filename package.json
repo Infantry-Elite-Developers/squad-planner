@@ -14,6 +14,7 @@
     "maps:list": "node tools/list-maps.js",
     "maps:convert": "node tools/convert-maps.js",
     "zones": "node tools/zones.ts",
+    "units": "node tools/units.ts",
     "deploy": "npm run build && scp -r dist/index.html dist/assets root@64.204.142.43:/var/www/squad-planner/ && ssh root@64.204.142.43 \"chmod -R a+rX /var/www/squad-planner\"",
     "deploy:server": "tar -cf - --exclude=*.db* --exclude=server/test server shared package.json package-lock.json | ssh root@64.204.142.43 \"tar -xf - -C /opt/squad-planner && cd /opt/squad-planner && npm ci --omit=dev && systemctl restart squad-planner\""
   },
