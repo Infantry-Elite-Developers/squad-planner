@@ -180,7 +180,7 @@ function DragTolerance() {
   useEffect(() => {
     const el = map.getContainer();
     let last = 0;
-    const down = (e: PointerEvent) => {
+    const down = () => {
       const dbl = performance.now() - last < DOUBLE_MS;
       const d = (
         map.dragging as unknown as {
@@ -188,7 +188,6 @@ function DragTolerance() {
         }
       )._draggable;
       if (d) d.options.clickTolerance = dbl ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
-      map.options.inertia = e.pointerType === "touch" && !dbl;
     };
     const up = () => (last = performance.now());
     el.addEventListener("pointerdown", down, true);
