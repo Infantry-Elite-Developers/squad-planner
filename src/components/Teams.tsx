@@ -49,12 +49,11 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
   );
 }
 
-const FACTION_OPTS = FACTIONS.map((f) => ({ value: f, label: factionName(f) }));
-
 export default function Teams({ teams, invasion, layer, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type, layer);
+  const factions = FACTIONS.filter((f) => UNIT_TYPES.some((t) => findUnit(f, t, layer)));
   const def = invasion && !!team.def && !!unit?.def;
   const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
@@ -77,7 +76,7 @@ export default function Teams({ teams, invasion, layer, onChange, onPlace }: Pro
       </div>
       <Dropdown
         value={team.faction}
-        options={FACTION_OPTS}
+        options={factions.map((f) => ({ value: f, label: factionName(f) }))}
         placeholder={tr("Фракция")}
         onChange={(f) =>
           set({

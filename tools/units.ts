@@ -88,17 +88,18 @@ for (const id of Object.values(maps).flatMap((m) => m.layers.map((l) => l.id))) 
   const L = JSON.parse(readFileSync(f, "utf8"));
   for (const side of ["team1Units", "team2Units"])
     for (const u of (L.units?.[side] ?? []) as SqUnit[]) {
-      const size = SIZE[u.unitObjectName.split("_")[1]];
-      units.set(u.unitObjectName, u);
-      add(u.unitObjectName.replace("_LD_", "_LO_").replace("_MD_", "_MO_"), id);
-      add(`${u.factionID}|${size}`, id);
+      const key = u.unitObjectName.replace(/\W+$/, "");
+      const size = SIZE[key.split("_")[1]];
+      units.set(key, u);
+      add(key.replace("_LD_", "_LO_").replace("_MD_", "_MO_"), id);
+      add(`|${size}`, id);
       if (size) sizes[id] = size;
     }
 }
 
-const where = (key: string, faction: string, size: string) => {
+const where = (key: string, size: string) => {
   const on = seen.get(key)!;
-  const all = [...seen.get(`${faction}|${size}`)!];
+  const all = [...seen.get(`|${size}`)!];
   const off = all.filter((l) => !on.has(l));
   if (!off.length) return {};
   return on.size <= off.length ? { only: [...on].sort() } : { not: off.sort() };
@@ -135,14 +136,11 @@ for (const [key, u] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
     type: u.type,
     name: u.displayName,
     ...(r.size ? { size: r.size } : {}),
-    ...where(key, faction, r.size),
+    ...where(key, r.size),
     ...deck(u, prev?.fob ?? []),
     ...(d ? { def: deck(d, prev?.def?.fob ?? prev?.fob ?? []) } : {}),
   });
 }
-const have = new Set(out.map((u) => u.faction));
-for (const o of old)
-  if (!have.has(o.faction)) out.push({ id: `${o.faction}_${o.type.replace(/\W/g, "")}`, ...o });
 
 const flat = (s: string) =>
   s.replace(/\{\n\s+([^{}[\]]*?)\n\s+\}/g, (_, body: string) => `{${body.split(/,\n\s+/).join(", ")}}`);
