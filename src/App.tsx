@@ -39,6 +39,7 @@ import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
+import { loadZones, type Zones } from "./map/zones";
 import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
 import type { Me } from "./auth";
 import Account from "./components/Account";
@@ -344,6 +345,10 @@ export default function App({ me }: { me: Me | null }) {
   drawsRef.current = draws;
   selRef.current = selAll;
   const data = mapsInfo[mapId];
+  const [caps, setCaps] = useState<{ map: string; z: Zones }>({ map: "", z: {} });
+  useEffect(() => {
+    loadZones(mapId).then((z) => setCaps({ map: mapId, z }));
+  }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
   const invasion = layer?.mode === "Invasion";
@@ -565,9 +570,10 @@ export default function App({ me }: { me: Me | null }) {
           us={us}
           onToggle={toggle}
           onUs={setUs}
+          zones={caps.map === mapId ? caps.z : undefined}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle],
+    [showPts, data, layer, picked, us, toggle, caps, mapId],
   );
 
   const edit = useCallback(
