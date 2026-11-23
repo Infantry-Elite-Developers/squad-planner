@@ -1385,7 +1385,7 @@ export default function App({ me }: { me: Me | null }) {
               onMoveDrawing={moveLine}
             >
               {ptsLayer}
-              {room && live.aw && <Cursors aw={live.aw} />}
+              {room && live.aw && <Cursors aw={live.aw} ph={ph} />}
             </GameMap>
           </div>
           {msg && <div className="toast">{msg}</div>}
