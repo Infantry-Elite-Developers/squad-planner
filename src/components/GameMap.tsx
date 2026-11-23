@@ -49,8 +49,10 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   useMapEvents({ move: tick, zoom: tick });
   useEffect(
     () =>
-      onPreview(map, ({ ids, dx, dy }) =>
-        setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 }),
+      onPreview(
+        map,
+        ({ ids, dx, dy, by }) =>
+          !by && setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 }),
       ),
     [map, selected],
   );

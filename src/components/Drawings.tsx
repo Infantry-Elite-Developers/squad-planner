@@ -85,10 +85,16 @@ function Line({
 }: LineProps) {
   const map = useMap();
   const [tf, setTf] = useState<Tf | null>(null);
+  const [far, setFar] = useState<{ dx: number; dy: number; by: number; of: Point[] } | null>(null);
   const follow = useRef(false);
   useEffect(
     () =>
-      onPreview(map, ({ ids, src, dx, dy }) => {
+      onPreview(map, ({ ids, src, dx, dy, by }) => {
+        if (by) {
+          if (ids.includes(d.id)) setFar({ dx, dy, by, of: d.pts });
+          else setFar((f) => (f?.by === by ? null : f));
+          return;
+        }
         if (src === d.id) return;
         if (ids.includes(d.id)) {
           follow.current = true;
@@ -98,10 +104,11 @@ function Line({
           setTf(null);
         }
       }),
-    [map, d.id],
+    [map, d.id, d.pts],
   );
   const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
-  const base = tf ? xform(d.pts, tf) : d.pts;
+  const moved = tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
+  const base = moved ? xform(d.pts, moved) : d.pts;
   const pts = vx ? base.map((p, k) => (k === vx.i ? vx.p : p)) : base;
   const color = tint ?? sideInfo(d.side).color;
   const pos = ll(pts);

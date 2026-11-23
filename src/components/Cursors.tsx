@@ -2,10 +2,12 @@ import { divIcon, marker, type LeafletMouseEvent, type Marker } from "leaflet";
 import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import type { Awareness } from "y-protocols/awareness";
+import { onPreview, preview } from "../drag";
 import { color } from "../live";
 import { toLatLng } from "../map/coords";
 
 type Cursor = { x: number; y: number };
+type Drag = { ph: string; ids: string[]; dx: number; dy: number };
 type User = { id: string; name: string };
 
 function icon(u: User) {
@@ -19,8 +21,60 @@ function icon(u: User) {
   return divIcon({ className: "peer-cursor", html: el, iconSize: [0, 0], iconAnchor: [3, 3] });
 }
 
-export default function Cursors({ aw }: { aw: Awareness }) {
+export default function Cursors({ aw, ph }: { aw: Awareness; ph: string }) {
   const map = useMap();
+
+  useEffect(() => {
+    let last = 0;
+    const off = onPreview(map, ({ ids, dx, dy, by }) => {
+      if (by) return;
+      const now = Date.now();
+      if (ids.length && now - last < 50) return;
+      last = now;
+      aw.setLocalStateField("drag", ids.length ? { ph, ids, dx, dy } : null);
+    });
+    return () => {
+      off();
+      aw.setLocalStateField("drag", null);
+    };
+  }, [map, aw, ph]);
+
+  useEffect(() => {
+    const seen = new Map<number, { key: string; ids: string[] }>();
+    const timers = new Map<number, number>();
+    const drop = (by: number, ids: string[]) =>
+      timers.set(
+        by,
+        window.setTimeout(() => {
+          timers.delete(by);
+          preview(map, { ids, src: "", dx: 0, dy: 0, by });
+          preview(map, { ids: [], src: "", dx: 0, dy: 0, by });
+        }, 400),
+      );
+    const sync = () => {
+      const now = new Set<number>();
+      aw.getStates().forEach((st, by) => {
+        const d = st.drag as Drag | null | undefined;
+        if (by === aw.clientID || !d || d.ph !== ph) return;
+        now.add(by);
+        const key = JSON.stringify(d);
+        if (seen.get(by)?.key === key) return;
+        clearTimeout(timers.get(by));
+        seen.set(by, { key, ids: d.ids });
+        preview(map, { ids: d.ids, src: "", dx: d.dx, dy: d.dy, by });
+      });
+      for (const [by, s] of seen)
+        if (!now.has(by)) {
+          seen.delete(by);
+          drop(by, s.ids);
+        }
+    };
+    aw.on("change", sync);
+    return () => {
+      aw.off("change", sync);
+      timers.forEach((t) => clearTimeout(t));
+    };
+  }, [map, aw, ph]);
 
   useEffect(() => {
     let last = 0;
