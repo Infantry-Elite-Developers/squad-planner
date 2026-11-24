@@ -13,13 +13,7 @@ type Props = {
 const PICK = SIDES.filter((s) => s.id === "blue" || s.id === "red");
 
 export default function Palette({ side, selected, recent, onSide, onSelect }: Props) {
-  const [query, setQuery] = useState("");
   const [shut, setShut] = useState<string[]>([]);
-  const q = query.trim().toLowerCase();
-  const found = OBJECTS.filter(
-    (o) =>
-      !q || o.name.toLowerCase().includes(q) || o.id.toLowerCase().includes(q),
-  );
 
   const tile = (o: (typeof OBJECTS)[number]) => (
     <button
@@ -49,13 +43,7 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
           </button>
         ))}
       </div>
-      <input
-        className="search"
-        placeholder={tr("Поиск")}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      {!q && last.length > 0 && (
+      {last.length > 0 && (
         <div className="recent">
           <div className="lib-h">
             <span>{tr("Недавние")}</span>
@@ -65,9 +53,9 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
         </div>
       )}
       {GROUPS.map((g) => {
-        const items = found.filter((o) => o.group === g.id);
+        const items = OBJECTS.filter((o) => o.group === g.id);
         if (!items.length) return null;
-        const closed = !q && shut.includes(g.id);
+        const closed = shut.includes(g.id);
         return (
           <div key={g.id}>
             <button
