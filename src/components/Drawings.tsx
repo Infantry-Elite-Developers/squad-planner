@@ -223,6 +223,13 @@ function Line({
   const setWait = (w: number) =>
     onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
   const knobs = (tool === "pan" && on && !tf) || (hit && tool === "strike");
+  const spots = useMemo(
+    () => ({
+      c: base.map((p) => toLatLng(p.x, p.y)),
+      m: base.slice(1).map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
+    }),
+    [base],
+  );
   const body = hit ? ll(strike(pts)) : [];
   const Hit = hit ? Polygon : Polyline;
   const bend = (i: number, q: Point) => [...d.pts.slice(0, i), q, ...d.pts.slice(i)];
@@ -368,10 +375,10 @@ function Line({
       )}
       {knobs &&
         hit &&
-        pts.slice(1).map((p, i) => (
+        spots.m.map((p, i) => (
           <Marker
             key={`m${i}`}
-            position={toLatLng((p.x + pts[i].x) / 2, (p.y + pts[i].y) / 2)}
+            position={p}
             icon={MID}
             draggable
             zIndexOffset={590}
@@ -388,10 +395,10 @@ function Line({
           />
         ))}
       {knobs &&
-        pts.map((p, i) => (
+        spots.c.map((p, i) => (
           <Marker
             key={i}
-            position={toLatLng(p.x, p.y)}
+            position={p}
             icon={VX}
             draggable
             zIndexOffset={600}
