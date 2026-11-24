@@ -13,6 +13,8 @@
     "preview": "vite preview",
     "maps:list": "node tools/list-maps.js",
     "maps:convert": "node tools/convert-maps.js",
+    "zones": "node tools/zones.ts",
+    "units": "node tools/units.ts",
     "deploy": "npm run build && scp -r dist/index.html dist/assets squad-vps:/var/www/squad-planner/ && ssh squad-vps \"chmod -R a+rX /var/www/squad-planner\"",
     "deploy:server": "tar -cf - --exclude=*.db* --exclude=server/test server shared package.json package-lock.json | ssh squad-vps \"tar -xf - -C /opt/squad-planner && cd /opt/squad-planner && npm ci --omit=dev && systemctl restart squad-planner\""
   },
@@ -25,6 +27,7 @@
     "fastify": "^5.12.8",
     "html-to-image": "^1.11.13",
     "leaflet": "^1.9.4",
+    "polygon-clipping": "^0.15.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",

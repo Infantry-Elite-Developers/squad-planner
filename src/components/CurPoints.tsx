@@ -1,9 +1,10 @@
-import { Fragment } from "react";
-import { Circle, Marker, Polyline } from "react-leaflet";
+import { Fragment, useMemo } from "react";
+import { Circle, Marker, Polygon, Polyline } from "react-leaflet";
 import { divIcon, type LatLngExpression } from "leaflet";
 import type { CapturePoint, Layer } from "../data/types";
 import { toLatLng } from "../map/coords";
 import { activePts, allPts, posNums, possibleLanes } from "../map/lanes";
+import { outline, type Zones } from "../map/zones";
 
 type Props = {
   points: CapturePoint[];
@@ -12,6 +13,7 @@ type Props = {
   us: 0 | 1 | null;
   onToggle: (i: number) => void;
   onUs: (us: 0 | 1) => void;
+  zones?: Zones;
 };
 
 const flagIcon = (num: string, name: string, cls: string) =>
@@ -28,14 +30,16 @@ const mainIcon = (cls: string, text: string) =>
     iconSize: [30, 30],
   });
 
-export default function CurPoints({
-  points,
-  layer,
-  picked,
-  us,
-  onToggle,
-  onUs,
-}: Props) {
+export default function CurPoints({ points, layer, picked, us, onToggle, onUs, zones }: Props) {
+  const shapes = useMemo(
+    () =>
+      new Map(
+        allPts(layer)
+          .filter((i) => zones?.[i])
+          .map((i) => [i, outline(zones![i])]),
+      ),
+    [zones, layer],
+  );
   const lanes = possibleLanes(layer, picked);
   const act = activePts(lanes, picked);
   const nums = us === null ? null : posNums(lanes, act, us);
@@ -47,10 +51,8 @@ export default function CurPoints({
     const ch = ln.clusters.map((cl) => cl.filter((i) => act.has(i)));
     for (const b of ch[0] ?? []) lns.push([toLatLng(...m1), pos(b)]);
     for (let k = 0; k < ch.length - 1; ++k)
-      for (const a of ch[k])
-        for (const b of ch[k + 1]) lns.push([pos(a), pos(b)]);
-    for (const a of ch[ch.length - 1] ?? [])
-      lns.push([pos(a), toLatLng(...m2)]);
+      for (const a of ch[k]) for (const b of ch[k + 1]) lns.push([pos(a), pos(b)]);
+    for (const a of ch[ch.length - 1] ?? []) lns.push([pos(a), toLatLng(...m2)]);
   }
 
   const mCls = (i: 0 | 1) => (us === null ? "none" : us === i ? "us" : "them");
@@ -74,20 +76,21 @@ export default function CurPoints({
         const set = nums?.get(idx);
         const num = set ? [...set].sort((a, b) => a - b).join("/") : "";
         const cls = pk ? "pk" : on ? (canPick ? "" : "fixed") : "off";
+        const style = {
+          color: pk ? "#ffd24a" : "#ffffff",
+          weight: pk ? 2.5 : 1.5,
+          opacity: on ? 0.7 : 0.15,
+          fillColor: pk ? "#ffd24a" : "#ffffff",
+          fillOpacity: pk ? 0.18 : on ? 0.06 : 0.02,
+        };
+        const z = shapes.get(idx);
         return (
           <Fragment key={idx}>
-            <Circle
-              center={pos(idx)}
-              radius={p.r}
-              interactive={false}
-              pathOptions={{
-                color: pk ? "#ffd24a" : "#ffffff",
-                weight: pk ? 2.5 : 1.5,
-                opacity: on ? 0.7 : 0.15,
-                fillColor: pk ? "#ffd24a" : "#ffffff",
-                fillOpacity: pk ? 0.18 : on ? 0.06 : 0.02,
-              }}
-            />
+            {z ? (
+              <Polygon positions={z} interactive={false} pathOptions={style} />
+            ) : (
+              <Circle center={pos(idx)} radius={p.r} interactive={false} pathOptions={style} />
+            )}
             <Marker
               position={pos(idx)}
               icon={flagIcon(num, p.name, cls)}
