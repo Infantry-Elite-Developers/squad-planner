@@ -47,7 +47,7 @@ import {
   saveLocal,
   type Shared,
 } from "./save";
-import type { Me } from "./auth";
+import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
 import { addShare, getShare } from "./tactics";
@@ -1568,7 +1568,13 @@ export default function App({ me }: { me: Me | null }) {
               <span className="txt">{tr("Поделиться")}</span>
             </button>
             {langs}
-            {me && <Account me={me} />}
+            {me ? (
+              <Account me={me} />
+            ) : (
+              <button className="discord-in" onClick={login}>
+                {tr("Войти")}
+              </button>
+            )}
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}

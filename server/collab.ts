@@ -13,11 +13,13 @@ export function rooms(db: Db, debounce = 2000): Rooms {
     async beforeHandleAwareness({ context, states }) {
       const u = context?.user;
       if (u)
-        for (const st of states.values()) st.user = { id: u.id, name: u.name, avatar: u.avatar };
+        for (const st of states.values())
+          st.user = { id: u.id, name: u.name, avatar: u.avatar };
     },
     async onAuthenticate({ context, documentName, connectionConfig }) {
       if (db.canEdit(documentName, context.user)) return;
-      if (!db.isPublic(documentName)) throw { reason: "forbidden" };
+      if (!db.canView(documentName, context.user))
+        throw { reason: "forbidden" };
       connectionConfig.readOnly = true;
     },
     async onLoadDocument({ documentName, document }) {
@@ -36,10 +38,12 @@ export function rooms(db: Db, debounce = 2000): Rooms {
 
 function store(db: Db, id: string, doc: Y.Doc, user?: string) {
   const map = db.map(id);
-  if (map) db.saveDoc(id, Y.encodeStateAsUpdate(doc), toPlan(map, read(doc)), user);
+  if (map)
+    db.saveDoc(id, Y.encodeStateAsUpdate(doc), toPlan(map, read(doc)), user);
 }
 
-export const storeAll = (r: Rooms, db: Db) => r.documents.forEach((d, id) => store(db, id, d));
+export const storeAll = (r: Rooms, db: Db) =>
+  r.documents.forEach((d, id) => store(db, id, d));
 
 export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
   if (!r.documents.has(id)) return db.dropDoc(id);
@@ -50,5 +54,6 @@ export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
 
 export const kick = (r: Rooms, id: string, reason: string, user?: string) =>
   r.documents.get(id)?.connections.forEach((_, conn) => {
-    if (!user || conn.context?.user?.id === user) conn.close({ code: 4403, reason } as CloseEvent);
+    if (!user || conn.context?.user?.id === user)
+      conn.close({ code: 4403, reason } as CloseEvent);
   });
