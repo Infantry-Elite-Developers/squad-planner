@@ -1,4 +1,7 @@
-import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
+import {
+  HocuspocusProvider,
+  HocuspocusProviderWebsocket,
+} from "@hocuspocus/provider";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
@@ -49,7 +52,10 @@ test("live rooms", async (t) => {
   const f = await s.user("2", "friend");
   const x = await s.user("3", "stranger");
   const tac = (
-    await s.call(a, "POST", "/api/tactics", { name: "Live", plan: plan([icon("a")]) })
+    await s.call(a, "POST", "/api/tactics", {
+      name: "Live",
+      plan: plan([icon("a")]),
+    })
   ).json();
   await s.call(a, "PUT", `/api/tactics/${tac.id}/editors/2`);
   const ra = await room(port, a, tac.id);
@@ -77,7 +83,9 @@ test("live rooms", async (t) => {
     sa.objs["0"] = [...sa.objs["0"], icon("b", 200, 200)];
     write(ra.doc, sa);
     const sf = read(rf.doc);
-    sf.lines["0"] = [{ id: "l", kind: "arrow", side: "blue", mv: "inf", pts: [] } as never];
+    sf.lines["0"] = [
+      { id: "l", kind: "arrow", side: "blue", mv: "inf", pts: [] } as never,
+    ];
     write(rf.doc, sf);
     await wait(300);
     for (const r of [ra, rf]) {
@@ -91,13 +99,22 @@ test("live rooms", async (t) => {
     }
   });
 
-  await t.test("cursor names come from the session, not the client", async () => {
-    rf.prov.setAwarenessField("user", { id: "1", name: "Fake author", avatar: "http://evil" });
-    await wait(300);
-    const seen = [...ra.prov.awareness!.getStates().values()].map((v) => v.user?.name);
-    assert.ok(seen.includes("friend"));
-    assert.ok(!seen.includes("Fake author"));
-  });
+  await t.test(
+    "cursor names come from the session, not the client",
+    async () => {
+      rf.prov.setAwarenessField("user", {
+        id: "1",
+        name: "Fake author",
+        avatar: "http://evil",
+      });
+      await wait(300);
+      const seen = [...ra.prov.awareness!.getStates().values()].map(
+        (v) => v.user?.name,
+      );
+      assert.ok(seen.includes("friend"));
+      assert.ok(!seen.includes("Fake author"));
+    },
+  );
 
   await t.test("a removed editor can not come back", async () => {
     await s.call(a, "DELETE", `/api/tactics/${tac.id}/editors/2`);
@@ -107,17 +124,20 @@ test("live rooms", async (t) => {
     assert.equal(again.result, "forbidden");
   });
 
-  await t.test("anyone can watch a published tactic but not change it", async () => {
-    await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { public: true });
-    const watch = await room(port, x, tac.id, true);
-    all.push(watch);
-    assert.equal(watch.result, "synced");
-    const sw = read(watch.doc);
-    sw.objs["0"] = [...sw.objs["0"], icon("spam")];
-    write(watch.doc, sw);
-    await wait(300);
-    assert.ok(!read(ra.doc).objs["0"].some((o) => o.id === "spam"));
-  });
+  await t.test(
+    "anyone can watch a published tactic but not change it",
+    async () => {
+      await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { vis: "public" });
+      const watch = await room(port, x, tac.id, true);
+      all.push(watch);
+      assert.equal(watch.result, "synced");
+      const sw = read(watch.doc);
+      sw.objs["0"] = [...sw.objs["0"], icon("spam")];
+      write(watch.doc, sw);
+      await wait(300);
+      assert.ok(!read(ra.doc).objs["0"].some((o) => o.id === "spam"));
+    },
+  );
 
   await t.test("pending changes are saved when the server stops", async () => {
     for (let i = 0; i < 40 && !ra.prov.isSynced; i++) await wait(100);
@@ -131,7 +151,9 @@ test("live rooms", async (t) => {
     }
     await s.app.close();
     const db = new DatabaseSync(s.file);
-    const row = db.prepare("select plan from tactics").get() as { plan: string };
+    const row = db.prepare("select plan from tactics").get() as {
+      plan: string;
+    };
     db.close();
     const ids = JSON.parse(row.plan).o.map((o: { id: string }) => o.id);
     assert.ok(ids.includes("late"));
