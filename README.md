@@ -110,7 +110,6 @@ npm install
 Только интерфейс, без входа и библиотеки:
 
 ```bash
-npm run server
 npm run dev
 ```
 

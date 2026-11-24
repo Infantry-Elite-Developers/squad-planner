@@ -70,8 +70,10 @@
   --sp-w-library: 288px;
   --sp-w-inspector: 320px;
 
-  --sp-shadow-island: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--sp-border);
-  --sp-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--sp-border-strong);
+  --sp-shadow-island:
+    0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--sp-border);
+  --sp-shadow-pop:
+    0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--sp-border-strong);
   --sp-blur: blur(12px) saturate(1.2);
   --sp-focus: 0 0 0 2px var(--sp-brand);
   --sp-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -2535,6 +2537,9 @@ button:focus-visible {
 }
 .leaflet-zoom-anim .peer-cursor {
   transition: none;
+}
+.leaflet-zoom-anim .leaflet-zoom-animated {
+  transition: transform 0.15s cubic-bezier(0, 0, 0.25, 1);
 }
 .peer-cursor div {
   position: relative;

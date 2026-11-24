@@ -9,8 +9,13 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { MapContainer, ImageOverlay, useMap, useMapEvents } from "react-leaflet";
-import { CRS, DomEvent, canvas } from "leaflet";
+import {
+  MapContainer,
+  ImageOverlay,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
+import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { Zone } from "../cmd";
@@ -69,7 +74,11 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   const size = map.getSize();
   const left = Math.min(Math.max(c.x, 140), size.x - 140);
   return createPortal(
-    <div ref={stop} className="sel-anchor" style={{ left, top: Math.max(c.y - 24, 120) }}>
+    <div
+      ref={stop}
+      className="sel-anchor"
+      style={{ left, top: Math.max(c.y - 24, 120) }}
+    >
       {children}
     </div>,
     map.getContainer(),
@@ -79,7 +88,10 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
 function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
   const map = useMap();
   useEffect(
-    () => onPreview(map, ({ ids, dx, dy }) => shiftFrames(frames.current, new Set(ids), dx, dy)),
+    () =>
+      onPreview(map, ({ ids, dx, dy }) =>
+        shiftFrames(frames.current, new Set(ids), dx, dy),
+      ),
     [map, frames],
   );
   return null;
@@ -89,10 +101,14 @@ function Fit({ width, height }: { width: number; height: number }) {
   const map = useMap();
   useEffect(() => {
     if (matchMedia("(max-width: 800px)").matches) {
-      map.setView(toLatLng(width / 2, height / 2), map.getBoundsZoom(mapBounds(width, height), true));
+      map.setView(
+        toLatLng(width / 2, height / 2),
+        map.getBoundsZoom(mapBounds(width, height), true),
+      );
       return;
     }
-    const w = (s: string) => document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
+    const w = (s: string) =>
+      document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
     map.fitBounds(mapBounds(width, height), {
       paddingTopLeft: [w(".leftbar") + 24, 64],
       paddingBottomRight: [w(".sidebar") + 24, 12],
@@ -157,26 +173,55 @@ function MapEvents({ width, height, onCursor, onClick }: EventsProps) {
 
 const DRAG_TOLERANCE = 6;
 const DOUBLE_TOLERANCE = 14;
-const DOUBLE_MS = 350;
+const DOUBLE_MS = 500;
 
 function DragTolerance() {
   const map = useMap();
   useEffect(() => {
     const el = map.getContainer();
     let last = 0;
+    let zooming = false;
+    let reenable = false;
+    const onZoomStart = () => {
+      zooming = true;
+      if (!map.dragging.enabled()) return;
+      reenable = true;
+      map.dragging.disable();
+    };
+    const onZoomEnd = () => {
+      zooming = false;
+      if (!reenable) return;
+      reenable = false;
+      map.dragging.enable();
+    };
     const down = () => {
-      const dbl = performance.now() - last < DOUBLE_MS;
-      const d = (map.dragging as unknown as { _draggable?: { options: { clickTolerance: number } } })
-        ._draggable;
+      const dbl = zooming || performance.now() - last < DOUBLE_MS;
+      const d = (
+        map.dragging as unknown as {
+          _draggable?: { options: { clickTolerance: number } };
+        }
+      )._draggable;
       if (d) d.options.clickTolerance = dbl ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
-      map.options.inertia = !dbl;
     };
     const up = () => (last = performance.now());
+    const dblclick = (e: LeafletMouseEvent) => {
+      if (zooming) return;
+      const delta = map.options.zoomDelta ?? 0.5;
+      const next = map.getZoom() + (e.originalEvent.shiftKey ? -delta : delta);
+      map.setZoomAround(e.containerPoint, next, { animate: true });
+    };
     el.addEventListener("pointerdown", down, true);
     el.addEventListener("pointerup", up, true);
+    map.on("zoomstart", onZoomStart);
+    map.on("zoomend", onZoomEnd);
+    map.on("dblclick", dblclick);
     return () => {
       el.removeEventListener("pointerdown", down, true);
       el.removeEventListener("pointerup", up, true);
+      map.off("zoomstart", onZoomStart);
+      map.off("zoomend", onZoomEnd);
+      map.off("dblclick", dblclick);
+      if (reenable) map.dragging.enable();
     };
   }, [map]);
   return null;
@@ -217,19 +262,27 @@ function GameMap({
   selBar,
 }: Props) {
   const bnd = mapBounds(width, height);
-  const renderer = useMemo(() => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }), []);
+  const renderer = useMemo(
+    () => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }),
+    [],
+  );
   const frames = useRef(new Map<string, Frame>());
   return (
     <MapContainer
       crs={CRS.Simple}
       renderer={renderer}
       bounds={bnd}
-      maxBounds={[[-2 * height, -width], [height, 2 * width]]}
+      maxBounds={[
+        [-2 * height, -width],
+        [height, 2 * width],
+      ]}
       maxBoundsViscosity={0.8}
       minZoom={-4}
       maxZoom={2}
       zoomSnap={0.25}
       zoomDelta={0.5}
+      inertia={false}
+      doubleClickZoom={false}
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
@@ -289,7 +342,12 @@ function GameMap({
         onHover={onHover}
       />
       <Pings pings={pings} />
-      <BoxSelect tool={tool} objects={objects} lines={drawings} onSelect={onSelect} />
+      <BoxSelect
+        tool={tool}
+        objects={objects}
+        lines={drawings}
+        onSelect={onSelect}
+      />
       <MapEvents
         width={width}
         height={height}
