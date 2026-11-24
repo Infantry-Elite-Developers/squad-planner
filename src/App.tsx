@@ -65,7 +65,7 @@ import {
   type Side,
 } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
-import { cmdChoices, type FireKind, type Zone } from "./cmd";
+import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { TOUCH } from "./touch";
 import { stop } from "./sim";
@@ -209,7 +209,7 @@ export default function App({ me }: { me: Me | null }) {
     init?.gnames ?? {},
   );
   const [cmdAbility, setCmdAbility] = useState("arty");
-  const [fireKind, setFireKind] = useState<FireKind>("fire");
+  const [fireMode, setFireMode] = useState<FireMode>("mortar");
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
@@ -1526,13 +1526,13 @@ export default function App({ me }: { me: Me | null }) {
       <CmdPicker pick={cmdPick} teams={teams} onChange={setCmdAbility} />
     ) : tool === "fire" ? (
       <div className="fire-pick">
-        {(["fire", "sector"] as const).map((k) => (
+        {(["mortar", "rocket", "sector"] as const).map((k) => (
           <button
             key={k}
-            className={k === fireKind ? "mv active" : "mv"}
-            onClick={() => setFireKind(k)}
+            className={k === fireMode ? "mv active" : "mv"}
+            onClick={() => setFireMode(k)}
           >
-            {k === "fire" ? tr("Обстрел") : tr("Сектор")}
+            {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
           </button>
         ))}
       </div>
@@ -1730,7 +1730,7 @@ export default function App({ me }: { me: Me | null }) {
               onAddZone={addZone}
               onRemoveZone={removeZone}
               onEditZone={editZone}
-              fireKind={fireKind}
+              fireMode={fireMode}
               onRemoveDrawing={remove}
               onEditDrawing={editLine}
               onMoveDrawing={moveLine}

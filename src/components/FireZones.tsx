@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, type DivIcon, type LeafletEventHandlerFnMap } from "leaflet";
 import { suppressNextClick } from "../dom";
-import { isFire, type FireKind, type FireZone, type Zone } from "../cmd";
+import { isFire, type FireMode, type FireZone, type Zone } from "../cmd";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import type { ToolId } from "../tools";
 
 const ORANGE = "#ff8a1f";
+const ROCKET = "#f0506e";
 const MIN_R = 10;
 const MAX_R = 1500;
 const HALF = 20;
@@ -57,9 +58,9 @@ function smooth(pts: Point[]) {
   return out;
 }
 
-function hatch(poly: Point[]) {
+function hatch(poly: Point[], k = 1) {
   const rot = (p: Point, s: number) => ({ x: (p.x + s * p.y) / Math.SQRT2, y: (p.y - s * p.x) / Math.SQRT2 });
-  const r = poly.map((p) => rot(p, 1));
+  const r = poly.map((p) => rot(p, k));
   const ys = r.map((p) => p.y);
   const lines: Point[][] = [];
   for (let y = Math.ceil(Math.min(...ys) / HATCH) * HATCH; y < Math.max(...ys); y += HATCH) {
@@ -71,7 +72,7 @@ function hatch(poly: Point[]) {
     }
     xs.sort((m, n) => m - n);
     for (let i = 0; i + 1 < xs.length; i += 2)
-      lines.push([rot({ x: xs[i], y }, -1), rot({ x: xs[i + 1], y }, -1)]);
+      lines.push([rot({ x: xs[i], y }, -k), rot({ x: xs[i + 1], y }, -k)]);
   }
   return lines;
 }
@@ -89,18 +90,18 @@ function sector(z: FireZone) {
 const span = (pts: Point[]) => Math.max(...pts.flatMap((p) => pts.map((q) => dist(p, q))));
 
 const labels = new Map<string, DivIcon>();
-const label = (s: string, up = false) => {
-  const key = `${s}${up}`;
+const label = (s: string, cls = "") => {
+  const key = `${s}|${cls}`;
   if (!labels.has(key))
     labels.set(
       key,
-      divIcon({ className: up ? "fire-label up" : "fire-label", html: `<div>${s}</div>`, iconSize: [0, 0] }),
+      divIcon({ className: `fire-label ${cls}`, html: `<div>${s}</div>`, iconSize: [0, 0] }),
     );
   return labels.get(key)!;
 };
 
 const knob = divIcon({ className: "fire-knob", iconSize: [12, 12] });
-const mid = divIcon({ className: "fire-knob mid", iconSize: [9, 9] });
+const mid = divIcon({ className: "fire-knob mid", iconSize: [11, 11] });
 
 type ShapeProps = {
   z: FireZone;
@@ -113,11 +114,31 @@ type ShapeProps = {
 function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
   const [drag, setDrag] = useState<FireZone | null>(null);
   const z = drag ?? saved;
+  const rocket = z.kind === "fire" && z.v === "rocket";
+  const tone = rocket ? ROCKET : ORANGE;
+  const spots = useMemo(() => {
+    if (saved.kind === "sector") {
+      const r = dist(saved.a, saved.b);
+      const d = deg(saved.a, saved.b);
+      return { c: ll(saved.a), b: ll(saved.b), w: ll(at(saved.a, r, d + half(saved))), p: [], m: [] };
+    }
+    const pts = corners(saved);
+    return {
+      c: ll(center(pts)),
+      b: ll(saved.b),
+      w: ll(saved.b),
+      p: pts.map(ll),
+      m: pts.map((p, i) => {
+        const q = pts[(i + 1) % pts.length];
+        return ll({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+      }),
+    };
+  }, [saved]);
   const opts = {
-    color: ORANGE,
+    color: tone,
     weight: 2,
     dashArray: "6 4",
-    fillColor: ORANGE,
+    fillColor: tone,
     fillOpacity: preview ? 0.06 : 0.1,
   };
   const on: LeafletEventHandlerFnMap | undefined =
@@ -132,16 +153,17 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
   const edit = !preview && !!onEdit && (tool === "fire" || tool === "pan");
   const handle = (
     key: string,
-    pos: Point,
+    pos: ReturnType<typeof ll>,
     move: (p: Point) => FireZone,
     icon = knob,
     drop?: () => FireZone | null,
   ) => (
     <Marker
       key={key}
-      position={ll(pos)}
+      position={pos}
       icon={icon}
       draggable
+      zIndexOffset={1000}
       bubblingMouseEvents={false}
       eventHandlers={{
         drag: (e) => setDrag(move(fromLatLng(e.target.getLatLng()))),
@@ -184,9 +206,9 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
           icon={label(tr("Сектор {r} м", { r: Math.round(r) }))}
           interactive={false}
         />
-        {edit && handle("a", z.a, shift)}
-        {edit && handle("b", z.b, reach)}
-        {edit && handle("w", at(z.a, r, d + half(z)), widen)}
+        {edit && handle("a", spots.c, shift)}
+        {edit && handle("b", spots.b, reach)}
+        {edit && handle("w", spots.w, widen)}
       </>
     );
   }
@@ -213,27 +235,26 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
     <>
       <Polygon positions={shape.map(ll)} pathOptions={opts} interactive={!preview} eventHandlers={on} />
       <Polyline
-        positions={hatch(shape).map((l) => l.map(ll))}
-        pathOptions={{ color: ORANGE, weight: 1.5, opacity: preview ? 0.5 : 0.85 }}
+        positions={[...hatch(shape), ...(rocket ? hatch(shape, -1) : [])].map((l) => l.map(ll))}
+        pathOptions={{ color: tone, weight: 1.5, opacity: preview ? 0.5 : 0.85 }}
         interactive={false}
       />
       <Marker
         position={ll(top)}
-        icon={label(tr("Обстрел {d} м", { d: Math.round(span(shape)) }), true)}
+        icon={label(
+          tr(rocket ? "Ракеты {d} м" : "Миномёты {d} м", { d: Math.round(span(shape)) }),
+          rocket ? "up rocket" : "up",
+        )}
         interactive={false}
       />
-      {edit && handle("c", center(pts), move)}
-      {edit && pts.map((p, i) => handle(`p${i}`, p, corner(i), knob, remove(i)))}
-      {edit &&
-        pts.map((p, i) => {
-          const q = pts[(i + 1) % pts.length];
-          return handle(`m${i}`, { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, insert(i), mid);
-        })}
+      {edit && handle("c", spots.c, move)}
+      {edit && spots.p.map((p, i) => handle(`p${i}`, p, corner(i), knob, remove(i)))}
+      {edit && spots.m.map((p, i) => handle(`m${i}`, p, insert(i), mid))}
     </>
   );
 }
 
-function Maker({ kind, onAdd }: { kind: FireKind; onAdd: (z: Zone) => void }) {
+function Maker({ mode, onAdd }: { mode: FireMode; onAdd: (z: Zone) => void }) {
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
   const [cur, setCur] = useState<Point | null>(null);
@@ -247,9 +268,9 @@ function Maker({ kind, onAdd }: { kind: FireKind; onAdd: (z: Zone) => void }) {
 
   const make = (a: Point, p: Point, id: string): FireZone => {
     const b = clamp(a, p);
-    return kind === "sector"
-      ? { id, kind, a, b, w: HALF }
-      : { id, kind, a, b, pts: circle(a, dist(a, b)) };
+    return mode === "sector"
+      ? { id, kind: "sector", a, b, w: HALF }
+      : { id, kind: "fire", v: mode, a, b, pts: circle(a, dist(a, b)) };
   };
 
   useMapEvents({
@@ -280,19 +301,19 @@ function Maker({ kind, onAdd }: { kind: FireKind; onAdd: (z: Zone) => void }) {
 type Props = {
   zones: Zone[];
   tool: ToolId;
-  kind: FireKind;
+  mode: FireMode;
   onAdd: (z: Zone) => void;
   onEdit: (z: Zone) => void;
   onRemove: (id: string) => void;
 };
 
-export default function FireZones({ zones, tool, kind, onAdd, onEdit, onRemove }: Props) {
+export default function FireZones({ zones, tool, mode, onAdd, onEdit, onRemove }: Props) {
   return (
     <>
       {zones.filter(isFire).map((z) => (
         <Shape key={z.id} z={z} tool={tool} onEdit={onEdit} onRemove={onRemove} />
       ))}
-      {tool === "fire" && <Maker key={kind} kind={kind} onAdd={onAdd} />}
+      {tool === "fire" && <Maker key={mode} mode={mode} onAdd={onAdd} />}
     </>
   );
 }
