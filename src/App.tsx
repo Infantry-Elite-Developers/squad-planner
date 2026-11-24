@@ -876,6 +876,22 @@ export default function App({ me }: { me: Me | null }) {
   const redSel =
     selAll.size > 0 &&
     [...objects, ...draws].every((o) => !selAll.has(o.id) || o.side === "red");
+  const selSquads = useMemo(
+    () =>
+      [
+        ...new Set(
+          [...objects, ...draws]
+            .filter((o) => selAll.has(o.id) && o.side !== "red" && (o.g ?? 0) > 0)
+            .map((o) => o.g!),
+        ),
+      ].sort((a, b) => a - b),
+    [objects, draws, selAll],
+  );
+  const leave = useMemo(() => {
+    const own = [...objects, ...draws].filter((o) => selAll.has(o.id) && o.side !== "red");
+    const to = squad ?? selSquads[0];
+    return to && own.length && own.every((o) => o.g === to) ? to : 0;
+  }, [objects, draws, selAll, squad, selSquads]);
   const toggleGroup = useCallback(() => {
     const ungroup = <T extends { g?: number }>(o: T) =>
       o.g === selGroup ? { ...o, g: undefined } : o;
@@ -898,7 +914,13 @@ export default function App({ me }: { me: Me | null }) {
     const ok = (o: { id: string; side: Side }) =>
       selAll.has(o.id) && o.side !== "red";
     if (![...objects, ...draws].some(ok)) return;
-    let n = squad ?? 0;
+    if (leave) {
+      const out = <T extends { id: string; side: Side; g?: number }>(o: T) =>
+        ok(o) ? { ...o, g: undefined } : o;
+      setBoth(objects.map(out), draws.map(out));
+      return;
+    }
+    let n = squad ?? selSquads[0] ?? 0;
     const fresh = !n;
     if (!n) {
       const left = new Map<number, number>();
@@ -922,6 +944,8 @@ export default function App({ me }: { me: Me | null }) {
   }, [
     claim,
     selGroup,
+    selSquads,
+    leave,
     selAll,
     redSel,
     objects,
@@ -1436,9 +1460,15 @@ export default function App({ me }: { me: Me | null }) {
         ? tr("В группу противника (G)")
         : selGroup && (!squad || selGroup === squad)
           ? tr("Разъединить группу {n} (G)", { n: selGroup })
-          : squad
+          : leave
+            ? tr("Убрать из отряда {n} (G)", { n: leave })
+            : squad
             ? tr("В отряд {n} (G)", { n: squad })
-            : tr("В новый отряд (G)");
+            : selSquads.length > 1
+              ? tr("Объединить в отряд {n} (G)", { n: selSquads[0] })
+              : selSquads.length
+                ? tr("Добавить в отряд {n} (G)", { n: selSquads[0] })
+                : tr("В новый отряд (G)");
 
   const selBar = selAll.size ? (
     <div className="sel-bar">
