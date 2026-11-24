@@ -2459,6 +2459,54 @@ button:focus-visible {
 .tac-menu button:hover {
   background: var(--sp-bg-hover);
 }
+.tac-menu-name {
+  max-width: 260px;
+  padding: 6px 10px 2px;
+  overflow: hidden;
+  font-weight: var(--sp-fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tac-menu-sec {
+  padding: 8px 10px 2px;
+  font-size: var(--sp-fs-11);
+  font-weight: var(--sp-fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sp-text-3);
+}
+.tac-menu hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--sp-border);
+}
+.tac-vis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+}
+.tac-vis > span {
+  font-size: 13px;
+}
+.tac-vis > div {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+}
+.tac-menu .tac-vis button {
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.tac-menu .tac-vis button.on {
+  border-color: var(--sp-brand);
+  color: var(--sp-brand-ink);
+  opacity: 1;
+}
 .tac-team {
   display: flex;
   flex-basis: 100%;
