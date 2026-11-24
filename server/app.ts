@@ -5,7 +5,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth } from "./auth.ts";
 import { kick, replace, rooms, storeAll } from "./collab.ts";
-import { open, type Db, type Plan, type User } from "./db.ts";
+import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -14,6 +14,7 @@ declare module "fastify" {
 }
 
 const name = { type: "string", minLength: 1, maxLength: 80, pattern: "\\S" };
+const vis = { type: "string", enum: ["private", "clan", "public"] };
 const plan = {
   type: "object",
   required: ["v", "m", "l", "o", "d"],
@@ -45,11 +46,21 @@ const sameSite = (req: FastifyRequest) => {
 
 type Member = { Params: { id: string; user: string } };
 
-function mayEdit(db: Db, req: FastifyRequest<Id>, reply: FastifyReply, own = false) {
+function mayEdit(
+  db: Db,
+  req: FastifyRequest<Id>,
+  reply: FastifyReply,
+  own = false,
+) {
   const owner = db.owner(req.params.id);
   const me = req.user!;
   if (owner === undefined) return reply.code(404).send({ error: "not found" });
-  if (owner === me.id || me.admin || (!own && db.isEditor(req.params.id, me.id))) return;
+  if (
+    owner === me.id ||
+    me.admin ||
+    (!own && db.isEditor(req.params.id, me.id))
+  )
+    return;
   return reply.code(403).send({ error: "not yours" });
 }
 
@@ -62,9 +73,19 @@ const member = {
   },
 };
 
-export async function build(file: string, logger = true, max = 5000, mine = 200, debounce = 2000) {
+export async function build(
+  file: string,
+  logger = true,
+  max = 5000,
+  mine = 200,
+  debounce = 2000,
+) {
   const db = open(file);
-  const app = Fastify({ logger, bodyLimit: 512 * 1024, trustProxy: "127.0.0.1" });
+  const app = Fastify({
+    logger,
+    bodyLimit: 512 * 1024,
+    trustProxy: "127.0.0.1",
+  });
   const live = rooms(db, debounce);
   app.addHook("onClose", async () => {
     storeAll(live, db);
@@ -78,16 +99,18 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
     if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
-    if (
-      !req.user &&
-      !req.url.startsWith("/api/auth/") &&
-      !["/api/me", "/api/health"].includes(req.url)
-    )
+    const isOpen =
+      req.url.startsWith("/api/auth/") ||
+      ["/api/me", "/api/health"].includes(req.url) ||
+      (req.method === "GET" &&
+        (req.url.startsWith("/api/tactics") ||
+          req.url.startsWith("/api/share/")));
+    if (!req.user && !isOpen)
       return reply.code(401).send({ error: "login required" });
   });
   auth(app, db);
 
-  app.get<{ Querystring: { map: string; scope: "mine" | "public" } }>(
+  app.get<{ Querystring: { map: string; scope: "mine" | "clan" | "public" } }>(
     "/api/tactics",
     {
       schema: {
@@ -95,38 +118,63 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
           type: "object",
           properties: {
             map: { type: "string", maxLength: 64 },
-            scope: { type: "string", enum: ["mine", "public"], default: "mine" },
+            scope: {
+              type: "string",
+              enum: ["mine", "clan", "public"],
+              default: "mine",
+            },
           },
         },
       },
     },
-    async (req) => db.list(req.query.map ?? "", req.user!.id, req.query.scope),
+    async (req, reply) => {
+      const { map = "", scope } = req.query;
+      if (scope !== "public" && !req.user)
+        return reply.code(401).send({ error: "login required" });
+      if (scope === "clan" && !req.user!.clan && !req.user!.admin)
+        return reply.code(403).send({ error: "clan only" });
+      return db.list(map, req.user?.id ?? null, scope);
+    },
   );
 
-  app.get<Id>("/api/tactics/:id", { schema: { params: byId } }, async (req, reply) => {
-    const t = db.get(req.params.id);
-    if (!t || (!t.public && !db.canEdit(t.id, req.user!)))
-      return reply.code(404).send({ error: "not found" });
-    return t;
-  });
+  app.get<Id>(
+    "/api/tactics/:id",
+    { schema: { params: byId } },
+    async (req, reply) => {
+      const t = db.get(req.params.id);
+      if (!t || !db.canView(t.id, req.user))
+        return reply.code(404).send({ error: "not found" });
+      return t;
+    },
+  );
 
-  app.post<{ Body: { name: string; plan: Plan } }>(
+  app.post<{ Body: { name: string; plan: Plan; vis?: Vis } }>(
     "/api/tactics",
     {
       config: writes,
       schema: {
-        body: { type: "object", required: ["name", "plan"], properties: { name, plan } },
+        body: {
+          type: "object",
+          required: ["name", "plan"],
+          properties: { name, plan, vis },
+        },
       },
     },
     async (req, reply) => {
-      if (db.count() >= max) return reply.code(507).send({ error: "library is full" });
+      const v = req.body.vis ?? "private";
+      if (v === "clan" && !req.user!.clan && !req.user!.admin)
+        return reply.code(403).send({ error: "clan only" });
+      if (db.count() >= max)
+        return reply.code(507).send({ error: "library is full" });
       if (db.count(req.user!.id) >= mine)
         return reply.code(403).send({ error: "too many tactics" });
-      return reply.code(201).send(db.add(req.body.name.trim(), req.body.plan, req.user!.id));
+      return reply
+        .code(201)
+        .send(db.add(req.body.name.trim(), req.body.plan, req.user!.id, v));
     },
   );
 
-  app.patch<Id & { Body: { name?: string; plan?: Plan; public?: boolean } }>(
+  app.patch<Id & { Body: { name?: string; plan?: Plan; vis?: Vis } }>(
     "/api/tactics/:id",
     {
       config: writes,
@@ -135,15 +183,17 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
         body: {
           type: "object",
           minProperties: 1,
-          properties: { name, plan, public: { type: "boolean" } },
+          properties: { name, plan, vis },
         },
       },
     },
     async (req, reply) => {
-      const { name, plan, public: pub } = req.body;
-      const deny = mayEdit(db, req, reply, pub !== undefined);
+      const { name, plan, vis: v } = req.body;
+      const deny = mayEdit(db, req, reply, v !== undefined);
       if (deny) return deny;
-      if (pub !== undefined) db.publish(req.params.id, pub);
+      if (v === "clan" && !req.user!.clan && !req.user!.admin)
+        return reply.code(403).send({ error: "clan only" });
+      if (v !== undefined) db.setVis(req.params.id, v);
       if (plan) await replace(live, db, req.params.id, plan as unknown as Full);
       return db.edit(req.params.id, name?.trim(), plan, req.user!.id);
     },
@@ -192,10 +242,16 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
     },
   );
 
-  app.get<Id>("/api/tactics/:id/versions", { schema: { params: byId } }, async (req, reply) => {
-    if (!db.canEdit(req.params.id, req.user!)) return reply.code(404).send({ error: "not found" });
-    return db.versions(req.params.id);
-  });
+  app.get<Id>(
+    "/api/tactics/:id/versions",
+    { schema: { params: byId } },
+    async (req, reply) => {
+      if (!req.user) return reply.code(401).send({ error: "login required" });
+      if (!db.canEdit(req.params.id, req.user))
+        return reply.code(404).send({ error: "not found" });
+      return db.versions(req.params.id);
+    },
+  );
 
   app.post<{ Params: { id: string; vid: number } }>(
     "/api/tactics/:id/versions/:vid/restore",
@@ -205,13 +261,17 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
         params: {
           type: "object",
           required: ["id", "vid"],
-          properties: { id: { type: "string", format: "uuid" }, vid: { type: "integer" } },
+          properties: {
+            id: { type: "string", format: "uuid" },
+            vid: { type: "integer" },
+          },
         },
       },
     },
     async (req, reply) => {
       const { id, vid } = req.params;
-      if (!db.canEdit(id, req.user!)) return reply.code(404).send({ error: "not found" });
+      if (!db.canEdit(id, req.user!))
+        return reply.code(404).send({ error: "not found" });
       const plan = db.version(id, vid);
       if (!plan) return reply.code(404).send({ error: "not found" });
       await replace(live, db, id, plan as unknown as Full);
@@ -223,10 +283,13 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
     "/api/share",
     {
       config: writes,
-      schema: { body: { type: "object", required: ["plan"], properties: { plan } } },
+      schema: {
+        body: { type: "object", required: ["plan"], properties: { plan } },
+      },
     },
     async (req, reply) => {
-      if (db.shares() >= 50000) return reply.code(507).send({ error: "too many links" });
+      if (db.shares() >= 50000)
+        return reply.code(507).send({ error: "too many links" });
       return { id: db.share(req.body.plan, req.user!.id) };
     },
   );
@@ -238,7 +301,9 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
         params: {
           type: "object",
           required: ["id"],
-          properties: { id: { type: "string", pattern: "^[A-Za-z0-9_-]{10}$" } },
+          properties: {
+            id: { type: "string", pattern: "^[A-Za-z0-9_-]{10}$" },
+          },
         },
       },
     },
@@ -256,7 +321,8 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
       const { id, user } = req.params;
-      if (!db.hasUser(user)) return reply.code(404).send({ error: "no such user" });
+      if (!db.hasUser(user))
+        return reply.code(404).send({ error: "no such user" });
       if (db.owner(id) !== user) db.addEditor(id, user);
       return db.get(id);
     },
@@ -268,7 +334,9 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
     async (req, reply) => {
       const { id, user } = req.params;
       const deny =
-        user === req.user!.id && db.isEditor(id, user) ? null : mayEdit(db, req, reply, true);
+        user === req.user!.id && db.isEditor(id, user)
+          ? null
+          : mayEdit(db, req, reply, true);
       if (deny) return deny;
       db.delEditor(id, user);
       kick(live, id, "removed", user);
@@ -278,9 +346,13 @@ export async function build(file: string, logger = true, max = 5000, mine = 200,
 
   app.get("/api/collab", { websocket: true }, (socket, req) => {
     if (!req.user || !sameSite(req)) return socket.close(4401, "unauthorized");
-    const conn = live.handleConnection(socket, new Request("http://localhost/api/collab"), {
-      user: req.user,
-    });
+    const conn = live.handleConnection(
+      socket,
+      new Request("http://localhost/api/collab"),
+      {
+        user: req.user,
+      },
+    );
     socket.on("message", (d: Buffer) => conn.handleMessage(new Uint8Array(d)));
     socket.on("close", (code: number, reason: Buffer) =>
       conn.handleClose({ code, reason: reason.toString() } as CloseEvent),

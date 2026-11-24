@@ -9,7 +9,9 @@ export default function Account({ me }: { me: Me }) {
     if (!open) return;
     const out = (e: Event) => {
       if (
-        e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)
+        e instanceof KeyboardEvent
+          ? e.key === "Escape"
+          : !box.current?.contains(e.target as Node)
       )
         setOpen(false);
     };
@@ -34,7 +36,11 @@ export default function Account({ me }: { me: Me }) {
       {open && (
         <div className="acct-pop">
           <b>{me.name}</b>
-          {me.admin && <span>{tr("Админ")}</span>}
+          {me.admin ? (
+            <span>{tr("Админ")}</span>
+          ) : me.clan ? (
+            <span>{tr("Клан")}</span>
+          ) : null}
           <button onClick={logout}>{tr("Выйти")}</button>
         </div>
       )}
