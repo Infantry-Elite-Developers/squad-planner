@@ -40,7 +40,13 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
-import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
+import {
+  decodeShare,
+  encodeShare,
+  loadLocal,
+  saveLocal,
+  type Shared,
+} from "./save";
 import type { Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
@@ -387,7 +393,10 @@ export default function App({ me }: { me: Me | null }) {
   drawsRef.current = draws;
   selRef.current = selAll;
   const data = mapsInfo[mapId];
-  const [caps, setCaps] = useState<{ map: string; z: Zones }>({ map: "", z: {} });
+  const [caps, setCaps] = useState<{ map: string; z: Zones }>({
+    map: "",
+    z: {},
+  });
   useEffect(() => {
     loadZones(mapId).then((z) => setCaps({ map: mapId, z }));
   }, [mapId]);
@@ -398,7 +407,10 @@ export default function App({ me }: { me: Me | null }) {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
     return { blue: t(teams.blue), red: t(teams.red) };
   }, [teams, invasion, layerId]);
-  const labels = useMemo(() => resolveLabels(objects, deckTeams), [objects, deckTeams]);
+  const labels = useMemo(
+    () => resolveLabels(objects, deckTeams),
+    [objects, deckTeams],
+  );
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
   const flash = useCallback((text: string) => {
@@ -939,6 +951,44 @@ export default function App({ me }: { me: Me | null }) {
   };
   const selectSquad = (n: number) =>
     setSel([...objects, ...draws].filter((o) => o.g === n).map((o) => o.id));
+  const lineUpSquad = (n: number, step = 15) => {
+    const inf = objects.filter(
+      (o) => o.g === n && objectInfo(o.type).group === "infantry",
+    );
+    if (inf.length < 2) {
+      flash(tr("В отряде нужно минимум 2 пехотинца"));
+      return;
+    }
+    const rawCx = inf.reduce((s, o) => s + o.x, 0) / inf.length;
+    const rawCy = inf.reduce((s, o) => s + o.y, 0) / inf.length;
+    const rad = ((inf[0].angle ?? 0) * Math.PI) / 180;
+    const ux = Math.cos(rad);
+    const uy = Math.sin(rad);
+    const ordered = [...inf].sort(
+      (a, b) => a.x * ux + a.y * uy - (b.x * ux + b.y * uy),
+    );
+    const half = (ordered.length - 1) / 2;
+    const spanX = half * step * Math.abs(ux);
+    const spanY = half * step * Math.abs(uy);
+    const cx = Math.min(Math.max(rawCx, spanX), map.width - 1 - spanX);
+    const cy = Math.min(Math.max(rawCy, spanY), map.height - 1 - spanY);
+    const pos = new Map(
+      ordered.map((o, i) => [
+        o.id,
+        {
+          x: cx + (i - half) * step * ux,
+          y: cy + (i - half) * step * uy,
+        },
+      ]),
+    );
+    edit((list) =>
+      list.map((o) => {
+        const p = pos.get(o.id);
+        return p ? { ...o, x: p.x, y: p.y } : o;
+      }),
+    );
+    setSel(ordered.map((o) => o.id));
+  };
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
@@ -975,13 +1025,28 @@ export default function App({ me }: { me: Me | null }) {
     [update],
   );
   const turnSel = (deg: number) => {
-    edit((list) =>
-      list.map((o) =>
-        selIds.has(o.id)
-          ? { ...o, angle: (((o.angle + deg) % 360) + 360) % 360 }
-          : o,
-      ),
-    );
+    const rad = (deg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max - 1);
+    edit((list) => {
+      const picked = list.filter((o) => selIds.has(o.id));
+      const cx = picked.reduce((s, o) => s + o.x, 0) / (picked.length || 1);
+      const cy = picked.reduce((s, o) => s + o.y, 0) / (picked.length || 1);
+      return list.map((o) => {
+        if (!selIds.has(o.id)) return o;
+        const angle = (((o.angle + deg) % 360) + 360) % 360;
+        if (picked.length < 2) return { ...o, angle };
+        const dx = o.x - cx;
+        const dy = o.y - cy;
+        return {
+          ...o,
+          x: clamp(cx + dx * cos - dy * sin, map.width),
+          y: clamp(cy + dx * sin + dy * cos, map.height),
+          angle,
+        };
+      });
+    });
     editLines((list) =>
       list.map((d) =>
         selLn.has(d.id) ? { ...d, pts: turnPts(d.pts, deg) } : d,
@@ -1408,6 +1473,7 @@ export default function App({ me }: { me: Me | null }) {
               onColor={setColor}
               onRemove={removeSquad}
               onSelect={selectSquad}
+              onLineUp={lineUpSquad}
             />
             <Palette
               side={side}

@@ -2607,3 +2607,27 @@ button:focus-visible {
 .tac-scope .tac-all {
   margin-left: auto;
 }
+.sqd-act {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.sqd-act button {
+  width: 100%;
+}
+.sqd-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.sqd-step span {
+  display: flex;
+  justify-content: space-between;
+}
+.sqd-step input[type="range"] {
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+}
