@@ -1,9 +1,15 @@
 import { tr } from "../i18n";
 import { MOVES, type MoveClass } from "../speeds";
 
-type Props = { mv: MoveClass; onChange: (mv: MoveClass) => void };
+type Props = { mvs: MoveClass[]; onChange: (mvs: MoveClass[]) => void };
 
-export default function LineSpeed({ mv, onChange }: Props) {
+export function toggleMove(list: MoveClass[], id: MoveClass): MoveClass[] {
+  if (list.includes(id))
+    return list.length > 1 ? list.filter((x) => x !== id) : list;
+  return [...list, id];
+}
+
+export default function LineSpeed({ mvs, onChange }: Props) {
   return (
     <section>
       <h3>{tr("Время в пути для")}</h3>
@@ -11,9 +17,9 @@ export default function LineSpeed({ mv, onChange }: Props) {
         {MOVES.map((m) => (
           <button
             key={m.id}
-            className={m.id === mv ? "mv active" : "mv"}
+            className={mvs.includes(m.id) ? "mv active" : "mv"}
             title={m.name}
-            onClick={() => onChange(m.id)}
+            onClick={() => onChange(toggleMove(mvs, m.id))}
           >
             {m.short}
           </button>

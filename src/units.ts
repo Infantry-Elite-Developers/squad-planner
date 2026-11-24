@@ -46,7 +46,8 @@ const FACTION_NAMES: Record<string, string> = {
   WPMC: "Western Private Military Contractors",
 };
 
-export const factionName = (f: string) => (FACTION_NAMES[f] ? `${tr(FACTION_NAMES[f])} (${f})` : f);
+export const factionName = (f: string) =>
+  FACTION_NAMES[f] ? `${tr(FACTION_NAMES[f])} (${f})` : f;
 export const NO_TEAMS: Teams = {
   blue: { faction: "", type: "" },
   red: { faction: "", type: "" },
@@ -59,7 +60,10 @@ const VEH: [RegExp, string][] = [
   [/RHIB Logi|boat logi/i, "T_map_boat_logistics"],
   [/RHIB|boat/i, "T_map_boat_openturret"],
   [/CAS/, "T_map_helicopter_lightcas"],
-  [/Mi-?8|UH-?60|UH-?1|MRH90|SA330|CH146|\bZ-8[GJ]|Loach|Raven/i, "map_transporthelo"],
+  [
+    /Mi-?8|UH-?60|UH-?1|MRH90|SA330|CH146|\bZ-8[GJ]|Loach|Raven/i,
+    "map_transporthelo",
+  ],
   [/Quad|Minsk|Bike/i, "map_motorcycle"],
   [/(MTLB|M113\w*|AAVC|BTR-DG|ZSD\w*) Logi/i, "T_map_trackedapc_logistics"],
   [/(Technical|LUVW|Safir|Modern Technical) Logi/i, "map_jeep_logistics"],
@@ -70,7 +74,10 @@ const VEH: [RegExp, string][] = [
   [/BM-?21|Grad|UB32|Mortar/i, "map_jeep_artillery"],
   [/MTLB ZU23|ZSL10 AA/i, "map_antiair"],
   [/ZU-?23/i, "map_truck_antiair"],
-  [/M1A\d|T-?72|T-?90|T-?62|T-?64|Leopard|FV4034|ZTZ|M60T|ZTD05|Sprut|MGS/i, "map_tank"],
+  [
+    /M1A\d|T-?72|T-?90|T-?62|T-?64|Leopard|FV4034|ZTZ|M60T|ZTD05|Sprut|MGS/i,
+    "map_tank",
+  ],
   [/TOW|Kornet|HJ8|Spandrel|SPG9/i, "map_jeep_antitank"],
   [/BMP-?3|M2A3|FV510|ZBD|BMD-?4/i, "map_trackedheavyifv"],
   [/BMP|BMD|ACV-15 IFV|FV107|TLAV|M7A3/i, "map_trackedifv"],
@@ -112,7 +119,12 @@ export const rowsOf = (deck: Deck): Row[] => [
     type: vehIcon(v.name),
     n: v.n,
   })),
-  ...deck.fob.map((b) => ({ key: b.name, label: tr(b.name), type: buildIcon(b.name), n: b.n })),
+  ...deck.fob.map((b) => ({
+    key: b.name,
+    label: tr(b.name),
+    type: buildIcon(b.name),
+    n: b.n,
+  })),
 ];
 
 type Item = { id: string; type: string; side: string; name?: string };
@@ -139,7 +151,10 @@ export function resolveLabels(items: Item[], teams: Teams) {
     for (const o of rest) {
       const cand = rows.filter((x) => x.type === o.type);
       if (!cand.length) continue;
-      take(cand.find((x) => (used[k(x)] ?? 0) < x.n) ?? cand[cand.length - 1], o.id);
+      take(
+        cand.find((x) => (used[k(x)] ?? 0) < x.n) ?? cand[cand.length - 1],
+        o.id,
+      );
     }
   }
   return { names, used };
