@@ -63,8 +63,7 @@ test("a published tactic can be watched online but not changed", async ({
   await tactics(a);
   await online(a, "E2E watch", "Редактировать онлайн");
   const b = await open(browser, "b");
-  await tactics(b);
-  await b.click(".tac-scope button:has-text('Публичные')");
+  await tactics(b, "Публичные");
   await online(b, "E2E watch", "Смотреть онлайн");
   await expect(b.locator(".live-bar .live-txt")).toHaveText(
     "Онлайн, только просмотр",
