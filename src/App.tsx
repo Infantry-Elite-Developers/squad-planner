@@ -139,6 +139,30 @@ const ARMOR_RANK: Record<string, number> = {
   map_jeep_logistics: 5,
   T_map_trackedapc_logistics: 5,
 };
+const UNIT_LEN: Record<string, number> = {
+  map_tank: 9,
+  map_trackedheavyifv: 7.5,
+  map_trackedifv: 7,
+  map_ifv: 7,
+  map_trackedapc: 7,
+  map_apc: 7,
+  T_map_trackedapc_msv: 7,
+  T_map_trackedapc_artillery: 7,
+  T_map_trackedapc_logistics: 7,
+  map_truck_transport_armed: 7,
+  map_truck_transport: 7,
+  map_truck_logistics: 7,
+  map_truck_antiair: 7,
+  map_jeep_antitank: 4.5,
+  map_jeep_artillery: 4.5,
+  map_jeep: 4.5,
+  map_jeep_transport: 4.5,
+  map_jeep_logistics: 4.5,
+  map_antiair: 5,
+  map_motorcycle: 2.5,
+};
+const unitLen = (type: string) =>
+  UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
 const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
@@ -990,6 +1014,7 @@ export default function App({ me }: { me: Me | null }) {
       if (!soft) flash(tr("В отряде нужно минимум 2 пехотинца"));
       return;
     }
+    const pitch = step + 1; // 1 м на габарит бойца, step — чистый зазор между краями
     const rawCx = inf.reduce((s, o) => s + o.x, 0) / inf.length;
     const rawCy = inf.reduce((s, o) => s + o.y, 0) / inf.length;
     const rad = ((inf[0].angle ?? 0) * Math.PI) / 180;
@@ -1004,12 +1029,12 @@ export default function App({ me }: { me: Me | null }) {
     });
     const bend = bendAfter >= 2 && bendAfter < ordered.length ? bendAfter : 0;
     const rel = ordered.map((_, i) => {
-      if (!bend || i < bend) return { x: i * step * ux, y: i * step * uy };
+      if (!bend || i < bend) return { x: i * pitch * ux, y: i * pitch * uy };
       const k = bend - 1;
       const j = i - k;
       return {
-        x: k * step * ux + j * step * vx,
-        y: k * step * uy + j * step * vy,
+        x: k * pitch * ux + j * pitch * vx,
+        y: k * pitch * uy + j * pitch * vy,
       };
     });
     const rcx = rel.reduce((s, p) => s + p.x, 0) / rel.length;
@@ -1027,7 +1052,6 @@ export default function App({ me }: { me: Me | null }) {
         { x: cx + centered[i].x, y: cy + centered[i].y },
       ]),
     );
-
     if (soft) hist.soft();
     edit((list) =>
       list.map((o) => {
@@ -1037,12 +1061,7 @@ export default function App({ me }: { me: Me | null }) {
     );
     setSel(ordered.map((o) => o.id));
   };
-  const spearheadSquad = (
-    n: number,
-    step = 20,
-    byClass = true,
-    soft = false,
-  ) => {
+  const spearheadSquad = (n: number, step = 20, soft = false) => {
     const veh = objects.filter(
       (o) => o.g === n && objectInfo(o.type).group === "vehicles",
     );
@@ -1051,13 +1070,13 @@ export default function App({ me }: { me: Me | null }) {
     );
     const all = [...veh, ...inf];
     if (veh.length < 1 || all.length < 2) {
-      if (!soft)
+      if (!soft) {
         flash(tr("В отряде нужна минимум 1 техника и ещё хотя бы 1 юнит"));
+      }
       return;
     }
     const rawCx = all.reduce((s, o) => s + o.x, 0) / all.length;
     const rawCy = all.reduce((s, o) => s + o.y, 0) / all.length;
-    // Направление колонны: головная машина впереди по курсу, хвост сзади
     const rad = ((veh[0].angle ?? 0) * Math.PI) / 180;
     const bx = -Math.sin(rad);
     const by = Math.cos(rad);
@@ -1065,21 +1084,20 @@ export default function App({ me }: { me: Me | null }) {
     const ry = Math.sin(rad);
 
     const proj = (o: Placed) => o.x * bx + o.y * by;
-    const orderedVeh = [...veh].sort((a, b) => {
-      if (byClass) {
-        const dr = armorRank(a.type) - armorRank(b.type);
-        if (dr !== 0) return dr;
-      }
-      return proj(a) - proj(b);
-    });
+    const orderedVeh = [...veh].sort(
+      (a, b) => armorRank(a.type) - armorRank(b.type) || proj(a) - proj(b),
+    );
     const orderedInf = [...inf].sort((a, b) => proj(a) - proj(b));
 
+    let along = 0;
     const rel: { id: string; x: number; y: number }[] = orderedVeh.map(
-      (o, i) => ({
-        id: o.id,
-        x: i * step * bx,
-        y: i * step * by,
-      }),
+      (o, i) => {
+        if (i > 0) {
+          along +=
+            (unitLen(orderedVeh[i - 1].type) + unitLen(o.type)) / 2 + step;
+        }
+        return { id: o.id, x: along * bx, y: along * by };
+      },
     );
 
     if (orderedInf.length) {
@@ -1088,17 +1106,18 @@ export default function App({ me }: { me: Me | null }) {
         orderedInf.length,
         Math.ceil(Math.sqrt(orderedInf.length)),
       );
-      const tailDist = orderedVeh.length * step;
+      const lastLen = unitLen(orderedVeh[orderedVeh.length - 1].type);
+      const tailDist = along + lastLen / 2 + step + 0.5;
       orderedInf.forEach((o, i) => {
         const row = Math.floor(i / cols);
         const col = i % cols;
         const rowLen = Math.min(cols, orderedInf.length - row * cols);
         const across = (col - (rowLen - 1) / 2) * INF_STEP;
-        const along = tailDist + row * INF_STEP;
+        const dist = tailDist + row * INF_STEP;
         rel.push({
           id: o.id,
-          x: along * bx + across * rx,
-          y: along * by + across * ry,
+          x: dist * bx + across * rx,
+          y: dist * by + across * ry,
         });
       });
     }
