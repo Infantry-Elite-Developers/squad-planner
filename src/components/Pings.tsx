@@ -5,7 +5,7 @@ import { toLatLng, type Point } from "../map/coords";
 
 export type Ping = Point & { id: string; color: string };
 
-export const PING_LIFE = 8000;
+export const PING_LIFE = 3000;
 
 const icons = new Map<string, ReturnType<typeof divIcon>>();
 const icon = (color: string) => {
