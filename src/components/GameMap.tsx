@@ -15,7 +15,7 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import { CRS, DomEvent, canvas } from "leaflet";
+import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { Zone } from "../cmd";
@@ -180,8 +180,22 @@ function DragTolerance() {
   useEffect(() => {
     const el = map.getContainer();
     let last = 0;
+    let zooming = false;
+    let reenable = false;
+    const onZoomStart = () => {
+      zooming = true;
+      if (!map.dragging.enabled()) return;
+      reenable = true;
+      map.dragging.disable();
+    };
+    const onZoomEnd = () => {
+      zooming = false;
+      if (!reenable) return;
+      reenable = false;
+      map.dragging.enable();
+    };
     const down = () => {
-      const dbl = performance.now() - last < DOUBLE_MS;
+      const dbl = zooming || performance.now() - last < DOUBLE_MS;
       const d = (
         map.dragging as unknown as {
           _draggable?: { options: { clickTolerance: number } };
@@ -190,11 +204,24 @@ function DragTolerance() {
       if (d) d.options.clickTolerance = dbl ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
     };
     const up = () => (last = performance.now());
+    const dblclick = (e: LeafletMouseEvent) => {
+      if (zooming) return;
+      const delta = map.options.zoomDelta ?? 0.5;
+      const next = map.getZoom() + (e.originalEvent.shiftKey ? -delta : delta);
+      map.setZoomAround(e.containerPoint, next, { animate: true });
+    };
     el.addEventListener("pointerdown", down, true);
     el.addEventListener("pointerup", up, true);
+    map.on("zoomstart", onZoomStart);
+    map.on("zoomend", onZoomEnd);
+    map.on("dblclick", dblclick);
     return () => {
       el.removeEventListener("pointerdown", down, true);
       el.removeEventListener("pointerup", up, true);
+      map.off("zoomstart", onZoomStart);
+      map.off("zoomend", onZoomEnd);
+      map.off("dblclick", dblclick);
+      if (reenable) map.dragging.enable();
     };
   }, [map]);
   return null;
@@ -255,6 +282,7 @@ function GameMap({
       zoomSnap={0.25}
       zoomDelta={0.5}
       inertia={false}
+      doubleClickZoom={false}
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
