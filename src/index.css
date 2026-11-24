@@ -1601,6 +1601,13 @@ button:focus-visible {
   box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
   cursor: grab;
 }
+.fire-label.up div {
+  transform: translate(-50%, -160%);
+}
+.fire-knob.mid {
+  border-width: 1.5px;
+  background: #ffc27a;
+}
 .fire-pick {
   display: flex;
   gap: 6px;

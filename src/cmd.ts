@@ -11,7 +11,14 @@ export type CmdZone = {
   v?: string;
 };
 export type FireKind = "fire" | "sector";
-export type FireZone = { id: string; kind: FireKind; a: Point; b: Point; w?: number };
+export type FireZone = {
+  id: string;
+  kind: FireKind;
+  a: Point;
+  b: Point;
+  w?: number;
+  pts?: Point[];
+};
 export type Zone = CmdZone | FireZone;
 export const isFire = (z: Zone): z is FireZone => z.kind === "fire" || z.kind === "sector";
 
