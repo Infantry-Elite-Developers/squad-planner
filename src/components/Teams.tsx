@@ -31,10 +31,11 @@ type RowProps = {
   side: Side;
   used: number;
   extra?: string;
+  info?: string;
   onPlace: Props["onPlace"];
 };
 
-function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
+function Row({ n, name, label, type, side, used, extra, info, onPlace }: RowProps) {
   return (
     <li
       className={used >= n ? "pick full" : "pick"}
@@ -42,7 +43,10 @@ function Row({ n, name, label, type, side, used, extra, onPlace }: RowProps) {
       onClick={() => onPlace(type, side, name)}
     >
       <img src={iconUrl(type, side)} alt="" />
-      <span className="grow">{label ?? name}</span>
+      <span className="grow">
+        {label ?? name}
+        {info && <small className="muted">{info}</small>}
+      </span>
       {extra && <span className="muted">{extra}</span>}
       <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
     </li>
@@ -145,6 +149,15 @@ export default function Teams({ teams, invasion, layer, onChange, onPlace }: Pro
                 side={tab}
                 used={used(v.delay ? `${v.name} (${v.delay} мин)` : v.name)}
                 extra={v.delay ? `${v.delay} ${tr("мин")}` : undefined}
+                info={
+                  v.tickets === undefined
+                    ? undefined
+                    : tr("Тикеты: {t}, респавн: {r} мин, мест: {s}", {
+                        t: v.tickets,
+                        r: v.respawn ?? 0,
+                        s: v.seats ?? 0,
+                      })
+                }
                 onPlace={onPlace}
               />
             ))}

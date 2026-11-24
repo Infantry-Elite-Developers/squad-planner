@@ -1,6 +1,16 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-type SqVehicle = { type: string; icon: string; count: number; delay: number };
+type SqVehicle = {
+  type: string;
+  icon: string;
+  count: number;
+  delay: number;
+  respawnTime: number;
+  ticketValue: number;
+  passengerSeats: number;
+  driverSeats: number;
+};
+type Veh = { n: number; name: string; delay?: number; icon: string; tickets: number; respawn: number; seats: number };
 type SqUnit = {
   unitObjectName: string;
   factionID: string;
@@ -10,7 +20,7 @@ type SqUnit = {
   vehicles: SqVehicle[];
 };
 type Build = { n: number; name: string };
-type Deck = { vehicles: { n: number; name: string; delay?: number; icon: string }[]; perks: string[]; fob: Build[] };
+type Deck = { vehicles: Veh[]; perks: string[]; fob: Build[] };
 type Old = Deck & { faction: string; type: string; name: string; size?: string; def?: Deck };
 
 const root = new URL("../", import.meta.url);
@@ -117,6 +127,9 @@ const deck = (u: SqUnit, fob: Build[]): Deck => ({
     name: v.type,
     ...(v.delay > 0 ? { delay: v.delay } : {}),
     icon: ICON[v.icon] ?? v.icon,
+    tickets: v.ticketValue,
+    respawn: v.respawnTime,
+    seats: v.passengerSeats + v.driverSeats,
   })),
   perks: (u.characteristics ?? []).filter((c) => !HIDDEN.includes(c)).map((c) => PERKS[c] ?? c),
   fob,

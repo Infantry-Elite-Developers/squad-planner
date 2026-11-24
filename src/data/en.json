@@ -173,6 +173,7 @@
   "Значки и линии ставятся за отряд {n}": "Icons and lines go to squad {n}",
   "Выбери отряд, чтобы ставить за него технику и линии": "Pick a squad to place vehicles and lines for it",
   "Поставить на карту": "Place on map",
+  "Тикеты: {t}, респавн: {r} мин, мест: {s}": "Tickets: {t}, respawn: {r} min, seats: {s}",
   "Фракция": "Faction",
   "Выбери фракцию, чтобы увидеть состав колоды": "Pick a faction to see its deck",
   "Атака": "Attack",
