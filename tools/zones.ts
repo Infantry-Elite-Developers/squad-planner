@@ -37,7 +37,9 @@ const PAUSE = 1500;
 const NEAR = 150;
 
 const root = new URL("../", import.meta.url);
-const maps = JSON.parse(readFileSync(new URL("src/data/layers.json", root), "utf8")) as Record<
+const maps = JSON.parse(
+  readFileSync(new URL("src/data/layers.json", root), "utf8"),
+) as Record<
   string,
   { points: Point[]; layers: { id: string; mode: string }[] }
 >;
@@ -65,7 +67,13 @@ function shape(o: Obj, c0: Corner): Shape | null {
   const b = o.boxExtent;
   if (o.isBox)
     return {
-      b: [x, y, m(b.extent_x * (b.scaling_x ?? 1)), m(b.extent_y * (b.scaling_y ?? 1)), turn(b)],
+      b: [
+        x,
+        y,
+        m(b.extent_x * (b.scaling_x ?? 1)),
+        m(b.extent_y * (b.scaling_y ?? 1)),
+        turn(b),
+      ],
     };
   if (o.isCapsule) {
     const r = Number(o.capsuleRadius);
@@ -80,7 +88,10 @@ async function layer(id: string) {
   if (!existsSync(file)) {
     if (requests++) await wait(PAUSE);
     const res = await fetch(API + encodeURIComponent(id), {
-      headers: { "x-app-version": VERSION, "user-agent": "squad-planner zones tool" },
+      headers: {
+        "x-app-version": VERSION,
+        "user-agent": "squad-planner zones tool",
+      },
     });
     if (!res.ok) return null;
     writeFileSync(file, await res.text());
@@ -110,7 +121,9 @@ for (const [map, data] of Object.entries(maps)) {
       location_x: Math.min(a.location_x, b.location_x),
       location_y: Math.min(a.location_y, b.location_y),
     };
-    const all = Object.values(L.objectives).flatMap((v) => ("points" in v ? v.points : [v]));
+    const all = Object.values(L.objectives).flatMap((v) =>
+      "points" in v ? v.points : [v],
+    );
     for (const o of all) {
       if (!o.objects?.length || (o.objectName ?? "").includes("Main")) continue;
       const x = m(o.location_x - c0.location_x);
@@ -126,11 +139,15 @@ for (const [map, data] of Object.entries(maps)) {
         }
       });
       if (best < 0 || found[best]) continue;
-      const shapes = o.objects.map((z) => shape(z, c0)).filter((s) => s !== null);
+      const shapes = o.objects
+        .map((z) => shape(z, c0))
+        .filter((s) => s !== null);
       if (shapes.length) found[best] = shapes;
     }
   }
   writeFileSync(new URL(`${map}.json`, out), JSON.stringify(found) + "\n");
-  console.log(`${map}: ${Object.keys(found).length}/${data.points.length} points`);
+  console.log(
+    `${map}: ${Object.keys(found).length}/${data.points.length} points`,
+  );
 }
 console.log(`requests: ${requests}`);

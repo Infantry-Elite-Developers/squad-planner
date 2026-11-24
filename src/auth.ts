@@ -1,4 +1,10 @@
-export type Me = { id: string; name: string; avatar: string | null; admin: boolean };
+export type Me = {
+  id: string;
+  name: string;
+  avatar: string | null;
+  admin: boolean;
+  clan: boolean;
+};
 
 const NEXT = "sqp:next";
 
@@ -24,7 +30,8 @@ export function restore() {
   try {
     const h = sessionStorage.getItem(NEXT);
     sessionStorage.removeItem(NEXT);
-    if (h && !location.hash) history.replaceState(null, "", location.pathname + h);
+    if (h && !location.hash)
+      history.replaceState(null, "", location.pathname + h);
   } catch {
     return;
   }

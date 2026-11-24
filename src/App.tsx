@@ -40,8 +40,14 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
-import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
-import type { Me } from "./auth";
+import {
+  decodeShare,
+  encodeShare,
+  loadLocal,
+  saveLocal,
+  type Shared,
+} from "./save";
+import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
 import { addShare, getShare } from "./tactics";
@@ -387,7 +393,10 @@ export default function App({ me }: { me: Me | null }) {
   drawsRef.current = draws;
   selRef.current = selAll;
   const data = mapsInfo[mapId];
-  const [caps, setCaps] = useState<{ map: string; z: Zones }>({ map: "", z: {} });
+  const [caps, setCaps] = useState<{ map: string; z: Zones }>({
+    map: "",
+    z: {},
+  });
   useEffect(() => {
     loadZones(mapId).then((z) => setCaps({ map: mapId, z }));
   }, [mapId]);
@@ -398,7 +407,10 @@ export default function App({ me }: { me: Me | null }) {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
     return { blue: t(teams.blue), red: t(teams.red) };
   }, [teams, invasion, layerId]);
-  const labels = useMemo(() => resolveLabels(objects, deckTeams), [objects, deckTeams]);
+  const labels = useMemo(
+    () => resolveLabels(objects, deckTeams),
+    [objects, deckTeams],
+  );
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
   const flash = useCallback((text: string) => {
@@ -1363,7 +1375,13 @@ export default function App({ me }: { me: Me | null }) {
               <span className="txt">{tr("Поделиться")}</span>
             </button>
             {langs}
-            {me && <Account me={me} />}
+            {me ? (
+              <Account me={me} />
+            ) : (
+              <button className="discord-in" onClick={login}>
+                {tr("Войти")}
+              </button>
+            )}
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
