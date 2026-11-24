@@ -39,7 +39,13 @@ import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
-import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
+import {
+  decodeShare,
+  encodeShare,
+  loadLocal,
+  saveLocal,
+  type Shared,
+} from "./save";
 import type { Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
@@ -72,7 +78,11 @@ import { NO_TEAMS, resolveLabels, type Teams } from "./units";
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
-const upsert = <T extends { id: string }>(list: T[] | undefined, id: string, v: T | undefined) => {
+const upsert = <T extends { id: string }>(
+  list: T[] | undefined,
+  id: string,
+  v: T | undefined,
+) => {
   const l = list ?? [];
   const i = l.findIndex((x) => x.id === id);
   if (!v) return i < 0 ? l : l.filter((_, j) => j !== i);
@@ -190,7 +200,8 @@ export default function App({ me }: { me: Me | null }) {
     : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
-  const blank = !objects.length && !draws.length && !zoneList.length && phs.length < 2;
+  const blank =
+    !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
   const [room, setRoom] = useState<Room | null>(null);
   const [tac, setTac] = useState<{ map: string; name: string } | null>(null);
@@ -206,7 +217,9 @@ export default function App({ me }: { me: Me | null }) {
               p: picked,
               t: teams,
               phases: phs,
-              objs: Object.fromEntries(phs.map((f) => [f.id, plans[planKey(mapId, f.id)] ?? EMPTY])),
+              objs: Object.fromEntries(
+                phs.map((f) => [f.id, plans[planKey(mapId, f.id)] ?? EMPTY]),
+              ),
               lines: Object.fromEntries(
                 phs.map((f) => [f.id, lines[planKey(mapId, f.id)] ?? NO_LINES]),
               ),
@@ -216,7 +229,20 @@ export default function App({ me }: { me: Me | null }) {
             } as Snap,
           }
         : null,
-    [room, mapId, layerId, us, picked, teams, phs, plans, lines, names, gcols, zoneList],
+    [
+      room,
+      mapId,
+      layerId,
+      us,
+      picked,
+      teams,
+      phs,
+      plans,
+      lines,
+      names,
+      gcols,
+      zoneList,
+    ],
   );
   const full = (s: Snap) => {
     const m = room!.map;
@@ -227,24 +253,37 @@ export default function App({ me }: { me: Me | null }) {
     setPhases((p) => ({ ...p, [m]: s.phases }));
     setPlans((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.objs[f.id], okObj)));
+      s.phases.forEach(
+        (f) => (o[planKey(m, f.id)] = only(s.objs[f.id], okObj)),
+      );
       return o;
     });
     setLines((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.lines[f.id], okLine)));
+      s.phases.forEach(
+        (f) => (o[planKey(m, f.id)] = only(s.lines[f.id], okLine)),
+      );
       return o;
     });
     setGnames((p) => ({ ...p, [m]: texts(s.gn) }));
     setGcols((p) => ({ ...p, [m]: texts(s.gc) }));
     setZones((p) => ({ ...p, [m]: only(s.z, okZone) }));
-    setCurPh((p) => ({ ...p, [m]: s.phases.some((f) => f.id === p[m]) ? p[m] : s.phases[0].id }));
+    setCurPh((p) => ({
+      ...p,
+      [m]: s.phases.some((f) => f.id === p[m]) ? p[m] : s.phases[0].id,
+    }));
   };
   const patch = (all: Change[]) => {
     const m = room!.map;
-    const ok: Record<string, (o: unknown) => boolean> = { objs: okObj, lines: okLine, z: okZone };
+    const ok: Record<string, (o: unknown) => boolean> = {
+      objs: okObj,
+      lines: okLine,
+      z: okZone,
+    };
     const cs = all.map((c) =>
-      c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
+      c.v !== undefined && ok[c.name] && !ok[c.name](c.v)
+        ? { ...c, v: undefined }
+        : c,
     );
     const by = (n: string) => cs.filter((c) => c.name === n);
     const items = <T extends { id: string }>(
@@ -263,7 +302,10 @@ export default function App({ me }: { me: Me | null }) {
         return o;
       });
     };
-    const rec = (n: string, set: Dispatch<SetStateAction<Record<string, Record<number, string>>>>) => {
+    const rec = (
+      n: string,
+      set: Dispatch<SetStateAction<Record<string, Record<number, string>>>>,
+    ) => {
       const c = by(n);
       if (!c.length) return;
       set((p) => {
@@ -289,7 +331,10 @@ export default function App({ me }: { me: Me | null }) {
     if (z.length)
       setZones((p) => ({
         ...p,
-        [m]: z.reduce((l, { key, v }) => upsert(l, key, v as Zone | undefined), p[m] ?? []),
+        [m]: z.reduce(
+          (l, { key, v }) => upsert(l, key, v as Zone | undefined),
+          p[m] ?? [],
+        ),
       }));
     const f = by("phases");
     if (f.length)
@@ -301,7 +346,10 @@ export default function App({ me }: { me: Me | null }) {
           if (e) list.push({ id: key, name: e.n, o: e.o });
         }
         list.sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
-        return { ...p, [m]: list.length ? list.map(({ id, name }) => ({ id, name })) : FIRST };
+        return {
+          ...p,
+          [m]: list.length ? list.map(({ id, name }) => ({ id, name })) : FIRST,
+        };
       });
   };
   const live = useLive({
@@ -351,10 +399,16 @@ export default function App({ me }: { me: Me | null }) {
     () =>
       invasion
         ? teams
-        : { blue: { ...teams.blue, def: false }, red: { ...teams.red, def: false } },
+        : {
+            blue: { ...teams.blue, def: false },
+            red: { ...teams.red, def: false },
+          },
     [teams, invasion],
   );
-  const labels = useMemo(() => resolveLabels(objects, deckTeams), [objects, deckTeams]);
+  const labels = useMemo(
+    () => resolveLabels(objects, deckTeams),
+    [objects, deckTeams],
+  );
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
   const flash = useCallback((text: string) => {
@@ -423,7 +477,6 @@ export default function App({ me }: { me: Me | null }) {
     curPh,
   ]);
 
-
   const apply = useCallback((s: Shared) => {
     if (!s || !hasMap(s.m)) return false;
     setRoom(null);
@@ -431,13 +484,13 @@ export default function App({ me }: { me: Me | null }) {
     setLayerId(typeof s.l === "string" ? s.l : firstLayer(s.m));
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
-    const fs = (Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]).map(
-      (f) => ({
-        n: typeof f?.n === "string" ? f.n : "",
-        o: only(f?.o, okObj),
-        d: only(f?.d, okLine),
-      }),
-    );
+    const fs = (
+      Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]
+    ).map((f) => ({
+      n: typeof f?.n === "string" ? f.n : "",
+      o: only(f?.o, okObj),
+      d: only(f?.d, okLine),
+    }));
     const list = fs.map((f, i) => ({
       id: i ? crypto.randomUUID().slice(0, 8) : "0",
       name: f.n,
@@ -477,7 +530,9 @@ export default function App({ me }: { me: Me | null }) {
         "",
         window.location.pathname + window.location.search,
       );
-      flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
+      flash(
+        s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"),
+      );
     });
   }, [flash, apply]);
 
@@ -485,11 +540,14 @@ export default function App({ me }: { me: Me | null }) {
   const png = async () => {
     if (!stage.current) return;
     try {
-      const title = room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
+      const title =
+        room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
       const n = phs.length > 1 ? ` ${phaseName(phs, ph)}` : "";
       await savePng(
         stage.current,
-        title ? `${map.name} - ${title}${n && ` -${n}`}` : `${map.name} ${layerId}${n}`.trim(),
+        title
+          ? `${map.name} - ${title}${n && ` -${n}`}`
+          : `${map.name} ${layerId}${n}`.trim(),
       );
       flash(tr("Картинка сохранена"));
     } catch {
@@ -522,8 +580,15 @@ export default function App({ me }: { me: Me | null }) {
   const share = async () => {
     const base = `${window.location.origin}${window.location.pathname}`;
     const plan = snapshot();
-    const short = me ? await addShare(plan).then((r) => r.id, () => null) : null;
-    const url = short ? `${base}#s=${short}` : `${base}#p=${await encodeShare(plan)}`;
+    const short = me
+      ? await addShare(plan).then(
+          (r) => r.id,
+          () => null,
+        )
+      : null;
+    const url = short
+      ? `${base}#s=${short}`
+      : `${base}#p=${await encodeShare(plan)}`;
     try {
       await navigator.clipboard.writeText(url);
       flash(tr("Ссылка скопирована"));
@@ -638,7 +703,9 @@ export default function App({ me }: { me: Me | null }) {
     (p: Point) => {
       if (tool === "place" && selected) {
         add(selected, p);
-        setRecent((r) => [selected, ...r.filter((x) => x !== selected)].slice(0, 6));
+        setRecent((r) =>
+          [selected, ...r.filter((x) => x !== selected)].slice(0, 6),
+        );
       } else if (tool === "mark") ping(p);
       else if (tool === "pan") setSel([]);
     },
@@ -680,7 +747,9 @@ export default function App({ me }: { me: Me | null }) {
     [edit, editLines, map.width, map.height],
   );
   const linesFor = useCallback((ids: string[]) => {
-    const gs = new Set(objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g));
+    const gs = new Set(
+      objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g),
+    );
     const all = ids.every((id) => selRef.current.has(id));
     return drawsRef.current
       .filter((d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)))
@@ -697,7 +766,8 @@ export default function App({ me }: { me: Me | null }) {
         : new Set([id]);
   }, []);
   const moveGroup = useCallback(
-    (ids: string[], dx: number, dy: number) => shift(new Set([...ids, ...linesFor(ids)]), dx, dy),
+    (ids: string[], dx: number, dy: number) =>
+      shift(new Set([...ids, ...linesFor(ids)]), dx, dy),
     [shift, linesFor],
   );
   const moveLine = useCallback(
@@ -707,8 +777,12 @@ export default function App({ me }: { me: Me | null }) {
   const dragIds = useCallback(
     (id: string) => {
       if (drawsRef.current.some((d) => d.id === id)) return [...lineSet(id)];
-      const sel = objsRef.current.filter((o) => selRef.current.has(o.id)).map((o) => o.id);
-      return selRef.current.has(id) && selRef.current.size > 1 ? [...sel, ...linesFor(sel)] : [id];
+      const sel = objsRef.current
+        .filter((o) => selRef.current.has(o.id))
+        .map((o) => o.id);
+      return selRef.current.has(id) && selRef.current.size > 1
+        ? [...sel, ...linesFor(sel)]
+        : [id];
     },
     [linesFor, lineSet],
   );
@@ -788,7 +862,11 @@ export default function App({ me }: { me: Me | null }) {
     editNames((m) => {
       if (!(n in m)) m[n] = "";
     });
-    if (fresh) claim(n, [...objects, ...draws].filter(ok).map((o) => o.id));
+    if (fresh)
+      claim(
+        n,
+        [...objects, ...draws].filter(ok).map((o) => o.id),
+      );
   }, [
     claim,
     selGroup,
@@ -807,7 +885,9 @@ export default function App({ me }: { me: Me | null }) {
     const mine = new Set(ids);
     const all = [...objects, ...draws];
     if (!all.some((o) => mine.has(o.id) && o.g === n)) return;
-    const taken = new Set(all.filter((o) => o.g && !mine.has(o.id)).map((o) => o.g!));
+    const taken = new Set(
+      all.filter((o) => o.g && !mine.has(o.id)).map((o) => o.g!),
+    );
     let m = n < 0 ? Math.min(0, ...taken) - 1 : 1;
     if (n > 0) while (taken.has(m) || m in names) m++;
     if (m > 9) return flash(tr("Максимум 9 отрядов"));
@@ -822,7 +902,10 @@ export default function App({ me }: { me: Me | null }) {
     claim(m, ids);
     flash(
       n > 0
-        ? tr("Отряд {n} создали одновременно с тобой, твой теперь {m}", { n, m })
+        ? tr("Отряд {n} создали одновременно с тобой, твой теперь {m}", {
+            n,
+            m,
+          })
         : tr("Группу противника создали одновременно с тобой, твоя отделена"),
     );
   };
@@ -1060,7 +1143,8 @@ export default function App({ me }: { me: Me | null }) {
   const chTool = (t: ToolId) => {
     setTool(t);
     setDrawer(null);
-    if (hints && matchMedia("(max-width: 800px)").matches) flash((TOUCH ? TAP_HINTS : HINTS)[t]);
+    if (hints && matchMedia("(max-width: 800px)").matches)
+      flash((TOUCH ? TAP_HINTS : HINTS)[t]);
   };
   const flip = (d: "l" | "r") =>
     matchMedia("(max-width: 800px)").matches
@@ -1080,7 +1164,8 @@ export default function App({ me }: { me: Me | null }) {
         setTool("pan");
         setSel([]);
       }
-      if (e.key === "?" && !(e.target instanceof HTMLInputElement)) setKeys(true);
+      if (e.key === "?" && !(e.target instanceof HTMLInputElement))
+        setKeys(true);
     };
     const onContextMenu = (e: MouseEvent) => {
       if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
@@ -1167,7 +1252,10 @@ export default function App({ me }: { me: Me | null }) {
   ) : null;
 
   const keyRows: [string, string][] = [
-    ...TOOLS.map((t): [string, string] => [t.name, (TOUCH ? TAP_HINTS : HINTS)[t.id]]),
+    ...TOOLS.map((t): [string, string] => [
+      t.name,
+      (TOUCH ? TAP_HINTS : HINTS)[t.id],
+    ]),
     [tr("Отменить / повторить"), "Ctrl+Z / Ctrl+Y"],
     [tr("Удалить выделенное"), "Delete"],
     [tr("Группа или отряд"), "G"],
@@ -1192,7 +1280,11 @@ export default function App({ me }: { me: Me | null }) {
   const langs = (
     <div className="lang">
       {(["ru", "en"] as const).map((l) => (
-        <button key={l} className={l === lang ? "mv active" : "mv"} onClick={() => setLang(l)}>
+        <button
+          key={l}
+          className={l === lang ? "mv active" : "mv"}
+          onClick={() => setLang(l)}
+        >
           {l.toUpperCase()}
         </button>
       ))}
@@ -1227,10 +1319,18 @@ export default function App({ me }: { me: Me | null }) {
               extra={`${+(map.width / 1000).toFixed(1)}×${+(map.height / 1000).toFixed(1)} ${tr("км")}`}
               onChange={chMap}
             />
-            <button title={tr("Отменить (Ctrl+Z)")} aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+            <button
+              title={tr("Отменить (Ctrl+Z)")}
+              aria-label={tr("Отменить (Ctrl+Z)")}
+              onClick={undo}
+            >
               <UndoIcon />
             </button>
-            <button title={tr("Повторить (Ctrl+Y)")} aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+            <button
+              title={tr("Повторить (Ctrl+Y)")}
+              aria-label={tr("Повторить (Ctrl+Y)")}
+              onClick={redo}
+            >
               <RedoIcon />
             </button>
           </div>
@@ -1261,7 +1361,11 @@ export default function App({ me }: { me: Me | null }) {
             >
               <ImageDownIcon />
             </button>
-            <button className="primary" title={tr("Поделиться")} onClick={share}>
+            <button
+              className="primary"
+              title={tr("Поделиться")}
+              onClick={share}
+            >
               <span className="ic">
                 <LinkIcon />
               </span>
@@ -1392,7 +1496,10 @@ export default function App({ me }: { me: Me | null }) {
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}
             {hints && (
-              <div className="dock-hint" title={(TOUCH ? TAP_HINTS : HINTS)[tool]}>
+              <div
+                className="dock-hint"
+                title={(TOUCH ? TAP_HINTS : HINTS)[tool]}
+              >
                 <span>
                   <b>{status}</b> {(TOUCH ? TAP_HINTS : HINTS)[tool]}
                 </span>
@@ -1401,7 +1508,11 @@ export default function App({ me }: { me: Me | null }) {
                   aria-label={tr("Скрыть подсказки")}
                   onClick={() => {
                     showHints(false);
-                    flash(tr("Подсказки скрыты. Вернуть: значок i внизу или клавиша ?"));
+                    flash(
+                      tr(
+                        "Подсказки скрыты. Вернуть: значок i внизу или клавиша ?",
+                      ),
+                    );
                   }}
                 >
                   ×
@@ -1431,6 +1542,8 @@ export default function App({ me }: { me: Me | null }) {
           </div>
           <Sidebar
             objects={objects}
+            selected={selAll}
+            onSelect={select}
             colors={colors}
             layers={<LayersBody {...layerProps} />}
             tactics={
