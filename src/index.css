@@ -2591,3 +2591,15 @@ button:focus-visible {
   margin-right: 4px;
   padding: 4px 10px;
 }
+
+.tac-scope {
+  display: flex;
+  gap: 4px;
+}
+.tac-scope .mv {
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.tac-scope .tac-all {
+  margin-left: auto;
+}

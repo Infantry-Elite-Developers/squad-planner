@@ -39,13 +39,8 @@ import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo } from "./map/maps";
-import {
-  decodeShare,
-  encodeShare,
-  loadLocal,
-  saveLocal,
-  type Shared,
-} from "./save";
+import { loadZones, type Zones } from "./map/zones";
+import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
 import type { Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
@@ -73,7 +68,7 @@ import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
 import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
-import { NO_TEAMS, resolveLabels, type Teams } from "./units";
+import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
@@ -392,23 +387,18 @@ export default function App({ me }: { me: Me | null }) {
   drawsRef.current = draws;
   selRef.current = selAll;
   const data = mapsInfo[mapId];
+  const [caps, setCaps] = useState<{ map: string; z: Zones }>({ map: "", z: {} });
+  useEffect(() => {
+    loadZones(mapId).then((z) => setCaps({ map: mapId, z }));
+  }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
   const invasion = layer?.mode === "Invasion";
-  const deckTeams = useMemo(
-    () =>
-      invasion
-        ? teams
-        : {
-            blue: { ...teams.blue, def: false },
-            red: { ...teams.red, def: false },
-          },
-    [teams, invasion],
-  );
-  const labels = useMemo(
-    () => resolveLabels(objects, deckTeams),
-    [objects, deckTeams],
-  );
+  const deckTeams = useMemo(() => {
+    const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
+    return { blue: t(teams.blue), red: t(teams.red) };
+  }, [teams, invasion, layerId]);
+  const labels = useMemo(() => resolveLabels(objects, deckTeams), [objects, deckTeams]);
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
   const flash = useCallback((text: string) => {
@@ -630,9 +620,10 @@ export default function App({ me }: { me: Me | null }) {
           us={us}
           onToggle={toggle}
           onUs={setUs}
+          zones={caps.map === mapId ? caps.z : undefined}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle],
+    [showPts, data, layer, picked, us, toggle, caps, mapId],
   );
 
   const edit = useCallback(
@@ -1486,7 +1477,7 @@ export default function App({ me }: { me: Me | null }) {
               onMoveDrawing={moveLine}
             >
               {ptsLayer}
-              {room && live.aw && <Cursors aw={live.aw} />}
+              {room && live.aw && <Cursors aw={live.aw} ph={ph} />}
             </GameMap>
           </div>
           {msg && <div className="toast">{msg}</div>}
@@ -1566,6 +1557,7 @@ export default function App({ me }: { me: Me | null }) {
             teams={teams}
             onTeams={setTeams}
             invasion={invasion}
+            layer={layerId}
             onPlace={placeUnit}
             onRemove={remove}
             open={drawer === "r"}

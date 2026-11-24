@@ -1,16 +1,21 @@
 import { tr } from "./i18n";
 import data from "./data/units.json";
+import sizes from "./data/sizes.json";
 
-export type Vehicle = { n: number; name: string; delay?: number };
+export type Vehicle = { n: number; name: string; delay?: number; icon?: string };
 export type Build = { n: number; name: string };
 export type Deck = { vehicles: Vehicle[]; perks: string[]; fob: Build[] };
 export type Unit = Deck & {
+  id: string;
   faction: string;
   type: string;
   name: string;
+  size?: string;
+  only?: string[];
+  not?: string[];
   def?: Deck;
 };
-export type Team = { faction: string; type: string; def?: boolean };
+export type Team = { faction: string; type: string; def?: boolean; layer?: string };
 export type Teams = { blue: Team; red: Team };
 
 export const UNITS = data as unknown as Unit[];
@@ -21,7 +26,7 @@ export const UNIT_TYPES = [
   "Motorized",
   "Light Infantry",
   "Air Assault",
-  "Amphibious",
+  "Amphibious Assault",
   "Support",
 ];
 export const FACTIONS = [...new Set(UNITS.map((u) => u.faction))];
@@ -52,8 +57,22 @@ export const NO_TEAMS: Teams = {
   red: { faction: "", type: "" },
 };
 
-export const findUnit = (faction: string, type: string) =>
-  UNITS.find((u) => u.faction === faction && u.type === type);
+const SIZES: Record<string, string> = sizes;
+
+const onLayer = (u: Unit, layer = "") =>
+  u.size === SIZES[layer] && !u.not?.includes(layer) && (!u.only || u.only.includes(layer));
+
+export const findUnit = (faction: string, type: string, layer?: string) => {
+  const id = `${faction}_${type.replace(/\W/g, "")}`;
+  return UNITS.find((u) => (u.id === id || u.id === `${id}_${u.size}`) && onLayer(u, layer));
+};
+
+export const unitLabel = (type: string, u: Unit) =>
+  tr(
+    UNITS.some((x) => x !== u && x.faction === u.faction && x.size === u.size && x.type === u.type)
+      ? type
+      : u.type,
+  );
 
 const VEH: [RegExp, string][] = [
   [/RHIB Logi|boat logi/i, "T_map_boat_logistics"],
@@ -94,13 +113,13 @@ const BUILD: [RegExp, string][] = [
 const find = (rules: [RegExp, string][], name: string, def: string) =>
   rules.find(([re]) => re.test(name))?.[1] ?? def;
 
-export const vehIcon = (name: string) => find(VEH, name, "map_jeep");
+export const vehIcon = (v: Vehicle) => v.icon ?? find(VEH, v.name, "map_jeep");
 export const buildIcon = (name: string) => find(BUILD, name, "deployable_fob");
 
 export type Row = { key: string; label: string; type: string; n: number };
 
 export const deckOf = (t: Team): Deck | null => {
-  const u = findUnit(t.faction, t.type);
+  const u = findUnit(t.faction, t.type, t.layer);
   if (!u) return null;
   return t.def && u.def ? u.def : u;
 };
@@ -109,7 +128,7 @@ export const rowsOf = (deck: Deck): Row[] => [
   ...deck.vehicles.map((v) => ({
     key: v.delay ? `${v.name} (${v.delay} мин)` : v.name,
     label: tr(v.name),
-    type: vehIcon(v.name),
+    type: vehIcon(v),
     n: v.n,
   })),
   ...deck.fob.map((b) => ({ key: b.name, label: tr(b.name), type: buildIcon(b.name), n: b.n })),
