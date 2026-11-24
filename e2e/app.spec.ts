@@ -1,13 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { api, count, online, open, place, plan, tactics } from "./util.ts";
 
-test("without a session only the login screen is shown", async ({ browser }) => {
+test("without a session the app opens in guest mode", async ({ browser }) => {
   const p = await open(browser, null);
-  await expect(p.locator(".gate .discord")).toBeVisible();
-  await expect(p.locator(".topbar")).toHaveCount(0);
+  await expect(p.locator(".topbar .discord-in")).toBeVisible();
+  await tactics(p);
+  await expect(p.locator(".tac-guest .discord")).toBeVisible();
+  await expect(p.locator(".tac-save")).toHaveCount(0);
 });
 
-test("save a tactic, change the map, load it back, undo the load", async ({ browser }) => {
+test("save a tactic, change the map, load it back, undo the load", async ({
+  browser,
+}) => {
   const p = await open(browser, "a");
   await place(p, 520, 420);
   await tactics(p);
@@ -24,9 +28,14 @@ test("save a tactic, change the map, load it back, undo the load", async ({ brow
   await expect.poll(() => count(p)).toBe(2);
 });
 
-test("two people edit online and see each other's cursor", async ({ browser }) => {
+test("two people edit online and see each other's cursor", async ({
+  browser,
+}) => {
   const a = await open(browser, "a");
-  const t = (await api(a, "POST", "/api/tactics", { name: "E2E live", plan: plan() }))!;
+  const t = (await api(a, "POST", "/api/tactics", {
+    name: "E2E live",
+    plan: plan(),
+  }))!;
   await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
   const b = await open(browser, "b");
   for (const p of [a, b]) {
@@ -41,18 +50,25 @@ test("two people edit online and see each other's cursor", async ({ browser }) =
   await expect(a.locator(".peer-cursor span")).toHaveText("Bravo");
 });
 
-test("a published tactic can be watched online but not changed", async ({ browser }) => {
+test("a published tactic can be watched online but not changed", async ({
+  browser,
+}) => {
   const a = await open(browser, "a");
-  const t = (await api(a, "POST", "/api/tactics", { name: "E2E watch", plan: plan() }))!;
-  await api(a, "PATCH", `/api/tactics/${t.id}`, { public: true });
+  const t = (await api(a, "POST", "/api/tactics", {
+    name: "E2E watch",
+    plan: plan(),
+  }))!;
+  await api(a, "PATCH", `/api/tactics/${t.id}`, { vis: "public" });
   await a.reload();
   await tactics(a);
   await online(a, "E2E watch", "Редактировать онлайн");
   const b = await open(browser, "b");
   await tactics(b);
-  await b.click(".tac-scope button:has-text('Общие')");
+  await b.click(".tac-scope button:has-text('Публичные')");
   await online(b, "E2E watch", "Смотреть онлайн");
-  await expect(b.locator(".live-bar .live-txt")).toHaveText("Онлайн, только просмотр");
+  await expect(b.locator(".live-bar .live-txt")).toHaveText(
+    "Онлайн, только просмотр",
+  );
   await place(a, 600, 480);
   await expect.poll(() => count(b)).toBe(2);
   await place(b, 450, 560);
@@ -60,7 +76,9 @@ test("a published tactic can be watched online but not changed", async ({ browse
   expect(await count(a)).toBe(2);
 });
 
-test("a short share link opens the same plan for someone else", async ({ browser }) => {
+test("a short share link opens the same plan for someone else", async ({
+  browser,
+}) => {
   const a = await open(browser, "a");
   await a.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await place(a, 520, 420);
