@@ -3,7 +3,7 @@ import type { Point } from "./map/coords";
 import type { Side } from "./objects";
 import { moveInfo, type MoveClass } from "./speeds";
 
-export type DrawKind = "arrow" | "route";
+export type DrawKind = "arrow" | "route" | "strike";
 export type Drawing = {
   id: string;
   kind: DrawKind;

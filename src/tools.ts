@@ -5,6 +5,7 @@ export type ToolId =
   | "place"
   | "arrow"
   | "route"
+  | "strike"
   | "mark"
   | "cmd"
   | "eraser";
@@ -16,6 +17,7 @@ export const TOOLS: ToolInfo[] = [
   { id: "select", name: tr("Выделение") },
   { id: "arrow", name: tr("Стрелка") },
   { id: "route", name: tr("Маршрут") },
+  { id: "strike", name: tr("Удар") },
   { id: "mark", name: tr("Метка") },
   { id: "cmd", name: tr("Абилки командира") },
   { id: "eraser", name: tr("Ластик") },

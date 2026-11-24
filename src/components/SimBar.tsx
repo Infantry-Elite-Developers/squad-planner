@@ -6,7 +6,8 @@ import { pause, play, seek, setMount, setRate, stop, useSim } from "../sim";
 
 const RATES = [1, 5, 10];
 
-export default function SimBar({ drawings }: { drawings: Drawing[] }) {
+export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
+  const drawings = all.filter((d) => d.kind !== "strike");
   const { t, playing, rate, mount } = useSim();
   const max = useMemo(
     () => drawings.reduce((m, d) => Math.max(m, endAt(d, mount)), 0),

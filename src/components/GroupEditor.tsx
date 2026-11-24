@@ -81,8 +81,8 @@ export default function GroupEditor({
         ))}
         {lines.map((d) => (
           <li key={d.id}>
-            <span className="ge-line">{d.kind === "arrow" ? "➝" : "⤳"}</span>
-            <span className="grow">{d.kind === "arrow" ? tr("Стрелка") : tr("Маршрут")}</span>
+            <span className="ge-line">{d.kind === "route" ? "⤳" : "➝"}</span>
+            <span className="grow">{d.kind === "arrow" ? tr("Стрелка") : d.kind === "strike" ? tr("Удар") : tr("Маршрут")}</span>
             <span className="muted">{fmtLen(pathLen(d.pts))}</span>
             <button title={tr("Убрать из группы")} onClick={() => onDrop(d.id)}>
               ×

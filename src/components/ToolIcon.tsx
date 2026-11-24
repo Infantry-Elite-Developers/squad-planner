@@ -6,6 +6,7 @@ const PATHS: Partial<Record<ToolId, string>> = {
   select: "M4 4h12v12H4z",
   arrow: "M4 16 15 5M8 5h7v7",
   route: "M3 16l4-6 5 3 5-8",
+  strike: "M3 17C8 16 12 12 13.5 6.5M9.5 7.5l4.5-3 1.5 5",
   mark: "M10 3l7 7-7 7-7-7z",
   eraser: "M8 17 3 12l8-8 6 6-7 7zM6.5 8.5l5 5M10 17h7",
 };

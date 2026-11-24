@@ -2,6 +2,7 @@ import { tr } from "../i18n";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Marker,
+  Polygon,
   Polyline,
   Popup,
   Tooltip,
@@ -25,6 +26,7 @@ import { eta, fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
 import { toggleMove } from "./LineSpeed";
 import { useSim } from "../sim";
+import { curve, strike } from "../strike";
 
 const ll = (pts: Point[]) => pts.map((p) => toLatLng(p.x, p.y));
 
@@ -92,6 +94,7 @@ const WAITS = [0, 10, 20, 30, 60];
 type Tf = { dx: number; dy: number; a: number };
 
 const VX = divIcon({ className: "vx", iconSize: [12, 12] });
+const MID = divIcon({ className: "vx mid", iconSize: [10, 10] });
 
 const mid = (pts: Point[]) => {
   const xs = pts.map((p) => p.x);
@@ -161,9 +164,14 @@ function Line({
   const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
   const moved = tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
   const base = moved ? xform(d.pts, moved) : d.pts;
-  const pts = vx ? base.map((p, k) => (k === vx.i ? vx.p : p)) : base;
+  const pts = !vx
+    ? base
+    : vx.i < 0
+      ? [...base.slice(0, -vx.i), vx.p, ...base.slice(-vx.i)]
+      : base.map((p, k) => (k === vx.i ? vx.p : p));
   const color = tint ?? sideInfo(d.side).color;
-  const pos = ll(pts);
+  const hit = d.kind === "strike";
+  const pos = ll(hit ? curve(pts) : pts);
   const n = pts.length;
   const len = pathLen(pts);
   const grab = (e: LeafletMouseEvent) => {
@@ -214,35 +222,56 @@ function Line({
   const wait = d.wait ?? 0;
   const setWait = (w: number) =>
     onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
+  const knobs = (tool === "pan" && on && !tf) || (hit && tool === "strike");
+  const body = hit ? ll(strike(pts)) : [];
+  const Hit = hit ? Polygon : Polyline;
+  const bend = (i: number, q: Point) => [...d.pts.slice(0, i), q, ...d.pts.slice(i)];
   return (
     <>
-      <Polyline
-        positions={pos}
-        interactive={false}
-        pathOptions={{
-          color: on ? "#d4a73a" : "#000",
-          weight: on ? 9 : 6,
-          opacity: on ? 0.8 : 0.35,
-          lineCap: "round",
-          lineJoin: "round",
-        }}
-      />
-      <Polyline
-        positions={pos}
-        interactive={false}
-        pathOptions={{
-          color,
-          weight: 3.5,
-          opacity: 0.95,
-          lineCap: "round",
-          lineJoin: "round",
-          dashArray: d.kind === "route" ? "10 8" : undefined,
-        }}
-      />
-      <Polyline
-        positions={pos}
+      {hit && (
+        <Polygon
+          positions={body}
+          interactive={false}
+          pathOptions={{
+            color: on ? "#d4a73a" : "#111",
+            weight: on ? 3 : 1.5,
+            opacity: 0.85,
+            fillColor: color,
+            fillOpacity: 0.55,
+          }}
+        />
+      )}
+      {!hit && (
+        <>
+          <Polyline
+            positions={pos}
+            interactive={false}
+            pathOptions={{
+              color: on ? "#d4a73a" : "#000",
+              weight: on ? 9 : 6,
+              opacity: on ? 0.8 : 0.35,
+              lineCap: "round",
+              lineJoin: "round",
+            }}
+          />
+          <Polyline
+            positions={pos}
+            interactive={false}
+            pathOptions={{
+              color,
+              weight: 3.5,
+              opacity: 0.95,
+              lineCap: "round",
+              lineJoin: "round",
+              dashArray: d.kind === "route" ? "10 8" : undefined,
+            }}
+          />
+        </>
+      )}
+      <Hit
+        positions={hit ? body : pos}
         bubblingMouseEvents={false}
-        pathOptions={{ color: "#000", weight: TOUCH ? 28 : 16, opacity: 0 }}
+        pathOptions={{ color: "#000", weight: TOUCH ? 28 : 16, opacity: 0, fill: hit, fillOpacity: 0 }}
         eventHandlers={{
           mousedown: grab,
           click: (e) => {
@@ -256,10 +285,24 @@ function Line({
           contextmenu: () => onRemove(d.id),
         }}
       >
-        <Tooltip sticky>
-          <EtaTooltip len={len} mvs={mvs} />
-        </Tooltip>
-        {tool === "pan" && (
+        {!hit && (
+          <Tooltip sticky>
+            <EtaTooltip len={len} mvs={mvs} />
+          </Tooltip>
+        )}
+        {tool === "pan" && hit && (
+          <Popup>
+            <div className="line-pop">
+              <button
+                className="flip"
+                onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}
+              >
+                ⇄ {tr("Развернуть направление")}
+              </button>
+            </div>
+          </Popup>
+        )}
+        {tool === "pan" && !hit && (
           <Popup>
             <div className="line-pop">
               <button
@@ -312,8 +355,8 @@ function Line({
             </div>
           </Popup>
         )}
-      </Polyline>
-      {n > 1 && (
+      </Hit>
+      {n > 1 && !hit && (
         <>
           <Marker
             position={pos[n - 1]}
@@ -323,9 +366,28 @@ function Line({
           <EtaLabel p={pts[n - 1]} len={len} mvs={mvs} wait={wait} />
         </>
       )}
-      {tool === "pan" &&
-        on &&
-        !tf &&
+      {knobs &&
+        hit &&
+        pts.slice(1).map((p, i) => (
+          <Marker
+            key={`m${i}`}
+            position={toLatLng((p.x + pts[i].x) / 2, (p.y + pts[i].y) / 2)}
+            icon={MID}
+            draggable
+            zIndexOffset={590}
+            bubblingMouseEvents={false}
+            title={tr("Тянуть: изогнуть")}
+            eventHandlers={{
+              drag: (e) => setVx({ i: -1 - i, p: fromLatLng(e.target.getLatLng()) }),
+              dragend: (e) => {
+                suppressNextClick();
+                setVx(null);
+                onEdit(d.id, { pts: bend(i + 1, fromLatLng(e.target.getLatLng())) });
+              },
+            }}
+          />
+        ))}
+      {knobs &&
         pts.map((p, i) => (
           <Marker
             key={i}
@@ -337,7 +399,11 @@ function Line({
             title={tr("Тянуть: растянуть или повернуть")}
             eventHandlers={{
               drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
+              contextmenu: () => {
+                if (hit && d.pts.length > 2) onEdit(d.id, { pts: d.pts.filter((_, k) => k !== i) });
+              },
               dragend: (e) => {
+                suppressNextClick();
                 const q = fromLatLng(e.target.getLatLng());
                 setVx(null);
                 onEdit(d.id, { pts: d.pts.map((x, k) => (k === i ? q : x)) });
@@ -361,7 +427,8 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
   const [pts, setPts] = useState<Point[]>([]);
   const [cur, setCur] = useState<Point | null>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const on = tool === "arrow" || tool === "route";
+  const on = tool === "arrow" || tool === "route" || tool === "strike";
+  const many = tool === "route" || tool === "strike";
   const { mount } = useSim();
 
   useEffect(() => {
@@ -382,7 +449,7 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
         kind: tool as DrawKind,
         side,
         mv: mvs[0] ?? "logi",
-        ...(mvs.length > 1 ? { mvs } : {}),
+        ...(mvs.length > 1 && tool !== "strike" ? { mvs } : {}),
         pts: clean,
       });
     setPts([]);
@@ -404,10 +471,10 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
       } else setPts([...pts, p]);
     },
     dblclick() {
-      if (tool === "route") finish(pts);
+      if (many) finish(pts);
     },
     contextmenu() {
-      if (tool === "route" && pts.length > 1) finish(pts);
+      if (many && pts.length > 1) finish(pts);
       else setPts([]);
     },
     mousemove(e) {
@@ -418,7 +485,7 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && tool === "route") finish(pts);
+      if (e.key === "Enter" && many) finish(pts);
       if (e.key === "Backspace") undo();
     };
     window.addEventListener("keydown", onKey);
@@ -438,6 +505,19 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
   const tip = cur ?? (pts.length > 1 ? pts[pts.length - 1] : null);
   return (
     <>
+      {tool === "strike" && all.length > 1 && (
+        <Polygon
+          positions={ll(strike(all))}
+          interactive={false}
+          pathOptions={{
+            color: "#111",
+            weight: 1.5,
+            opacity: 0.6,
+            fillColor: sideInfo(side).color,
+            fillOpacity: 0.35,
+          }}
+        />
+      )}
       <Polyline
         positions={ll(all)}
         interactive={false}
@@ -453,14 +533,16 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
           position={toLatLng(tip.x, tip.y)}
           icon={textIcon(
             "draw-len",
-            `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(len, mvs, 0, mount)}`,
+            tool === "strike"
+              ? fmtLen(len)
+              : `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(len, mvs, 0, mount)}`,
           )}
           interactive={false}
         />
       )}
       <div ref={bar} className="draw-bar">
         <button onClick={undo}>↶ {tr("Точка")}</button>
-        {tool === "route" && (
+        {many && (
           <button
             className="ok"
             disabled={pts.length < 2}
