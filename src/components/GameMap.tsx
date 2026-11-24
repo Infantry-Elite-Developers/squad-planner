@@ -57,7 +57,10 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
       onPreview(
         map,
         ({ ids, dx, dy, by }) =>
-          !by && setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 }),
+          !by &&
+          setOff(
+            ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 },
+          ),
       ),
     [map, selected],
   );
@@ -286,6 +289,9 @@ function GameMap({
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
+      wheelDebounceTime={100}
+      wheelPxPerZoomLevel={90}
+      bounceAtZoomLimits={false}
     >
       <DragTolerance />
       <Fit width={width} height={height} />
