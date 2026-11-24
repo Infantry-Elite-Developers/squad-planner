@@ -3,7 +3,13 @@ import { Marker } from "react-leaflet";
 import { divIcon, type DivIcon } from "leaflet";
 import { toLatLng } from "../map/coords";
 import { iconUrl } from "../objects";
-import { pathLen, pointAt, startAt, type Drawing } from "../drawings";
+import {
+  lineMoves,
+  pathLen,
+  pointAt,
+  startAt,
+  type Drawing,
+} from "../drawings";
 import { fmtTime, moveInfo, type MoveClass } from "../speeds";
 import { useSim } from "../sim";
 
@@ -41,23 +47,36 @@ const unitIcon = (url: string, deg: number, done: boolean, cd: number) => {
 function Units({ drawings }: { drawings: Drawing[] }) {
   const { t, mount } = useSim();
   if (t === null) return null;
-  return drawings.map((d) => {
-    const mv = d.mv ?? "logi";
-    const m = moveInfo(mv);
-    const go = startAt(d, mount);
-    const cd = t < go ? Math.ceil(go - t) : 0;
-    const dist = (Math.max(0, t - go) * m.kmh) / 3.6;
-    const p = pointAt(d.pts, dist);
-    const done = dist >= pathLen(d.pts);
-    return (
-      <Marker
-        key={d.id}
-        position={toLatLng(p.x, p.y)}
-        icon={unitIcon(iconUrl(UNIT[mv], d.side), mv === "inf" ? 0 : p.deg, done, cd)}
-        interactive={false}
-        zIndexOffset={1000}
-      />
-    );
+  return drawings.flatMap((d) => {
+    const mvs = lineMoves(d);
+    const len = pathLen(d.pts);
+    return mvs.map((mv, i) => {
+      const m = moveInfo(mv);
+      const go = startAt(d, mount, mv);
+      const cd = t < go ? Math.ceil(go - t) : 0;
+      const raw = (Math.max(0, t - go) * m.kmh) / 3.6;
+      const dup = mvs.slice(0, i).filter((x) => {
+        const y = moveInfo(x);
+        return y.kmh === m.kmh && y.start === m.start;
+      }).length;
+      const dist = dup ? Math.max(0, Math.min(len, raw) - dup * 28) : raw;
+      const p = pointAt(d.pts, dist);
+      const done = raw >= len;
+      return (
+        <Marker
+          key={`${d.id}:${mv}`}
+          position={toLatLng(p.x, p.y)}
+          icon={unitIcon(
+            iconUrl(UNIT[mv], d.side),
+            mv === "inf" ? 0 : p.deg,
+            done,
+            cd,
+          )}
+          interactive={false}
+          zIndexOffset={1000 - i}
+        />
+      );
+    });
   });
 }
 

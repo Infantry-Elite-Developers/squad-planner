@@ -960,7 +960,8 @@ button:focus-visible {
   left: 10px;
   top: 6px;
   white-space: nowrap;
-  padding: 1px 6px;
+  padding: 2px 6px;
+  line-height: 1.35;
   border-radius: 4px;
   background: #1d2027e6;
   color: #ffd24a;
@@ -1308,6 +1309,9 @@ button:focus-visible {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 4px;
+}
+.line-pop .mv-list button {
+  padding: 4px 7px;
 }
 .line-pop button {
   padding: 4px 0;

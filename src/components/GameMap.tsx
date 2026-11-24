@@ -129,7 +129,7 @@ type Props = {
   drawings: Drawing[];
   pings: Ping[];
   side: Side;
-  mv: MoveClass;
+  mvs: MoveClass[];
   tool: ToolId;
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
@@ -239,7 +239,7 @@ function GameMap({
   drawings,
   pings,
   side,
-  mv,
+  mvs,
   tool,
   onCursor,
   onClick,
@@ -309,7 +309,7 @@ function GameMap({
         drawings={drawings}
         tool={tool}
         side={side}
-        mv={mv}
+        mvs={mvs}
         onDraw={onDraw}
         selected={selected}
         colors={groupColors}

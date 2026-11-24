@@ -9,10 +9,14 @@ export type Drawing = {
   kind: DrawKind;
   side: Side;
   mv: MoveClass;
+  mvs?: MoveClass[];
   pts: Point[];
   wait?: number;
   g?: number;
 };
+
+export const lineMoves = (d: Pick<Drawing, "mv" | "mvs">): MoveClass[] =>
+  d.mvs?.length ? d.mvs : [d.mv ?? "logi"];
 
 export const pathLen = (pts: Point[]) => {
   let len = 0;
@@ -22,7 +26,9 @@ export const pathLen = (pts: Point[]) => {
 };
 
 export const fmtLen = (m: number) =>
-  m >= 1000 ? `${(m / 1000).toFixed(2)} ${tr("км")}` : `${Math.round(m)} ${tr("м")}`;
+  m >= 1000
+    ? `${(m / 1000).toFixed(2)} ${tr("км")}`
+    : `${Math.round(m)} ${tr("м")}`;
 
 export const pointAt = (pts: Point[], dist: number) => {
   for (let i = 1; i < pts.length; ++i) {
@@ -39,11 +45,17 @@ export const pointAt = (pts: Point[], dist: number) => {
   return { ...pts[0], deg: 0 };
 };
 
-export const startAt = (d: Drawing, mount: boolean) =>
-  (d.wait ?? 0) + (mount ? moveInfo(d.mv ?? "logi").start : 0);
+export const startAt = (
+  d: Drawing,
+  mount: boolean,
+  mv: MoveClass = d.mv ?? "logi",
+) => (d.wait ?? 0) + (mount ? moveInfo(mv).start : 0);
+
+export const arriveAt = (d: Drawing, mount: boolean, mv: MoveClass) =>
+  startAt(d, mount, mv) + pathLen(d.pts) / (moveInfo(mv).kmh / 3.6);
 
 export const endAt = (d: Drawing, mount: boolean) =>
-  startAt(d, mount) + pathLen(d.pts) / (moveInfo(d.mv ?? "logi").kmh / 3.6);
+  Math.max(...lineMoves(d).map((mv) => arriveAt(d, mount, mv)));
 
 export const linePts = (list: Drawing[]) => list.flatMap((d) => d.pts);
 

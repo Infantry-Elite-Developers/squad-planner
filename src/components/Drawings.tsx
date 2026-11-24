@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Marker,
   Polyline,
@@ -14,9 +14,17 @@ import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
 import type { ToolId } from "../tools";
-import { fmtLen, pathLen, type DrawKind, type Drawing } from "../drawings";
+import {
+  fmtLen,
+  lineMoves,
+  pathLen,
+  type DrawKind,
+  type Drawing,
+} from "../drawings";
 import { eta, fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
+import { toggleMove } from "./LineSpeed";
+import { useSim } from "../sim";
 
 const ll = (pts: Point[]) => pts.map((p) => toLatLng(p.x, p.y));
 
@@ -32,8 +40,52 @@ const headIcon = (a: Point, b: Point, color: string) => {
 const textIcon = (cls: string, text: string) =>
   divIcon({ className: cls, html: `<span>${text}</span>`, iconSize: [0, 0] });
 
-const etaText = (len: number, mv: MoveClass) =>
-  `${moveInfo(mv).short} ${fmtTime(eta(len, mv))}`;
+const etaText = (len: number, mvs: MoveClass[], wait = 0, mount = true) => {
+  const rows = mvs.map(
+    (m) => `${moveInfo(m).short} ${fmtTime(eta(len, m, mount))}`,
+  );
+  if (wait) {
+    if (rows.length === 1) rows[0] += ` · ${tr("старт")} +${fmtTime(wait)}`;
+    else rows.push(`${tr("старт")} +${fmtTime(wait)}`);
+  }
+  return rows.join("<br>");
+};
+
+function EtaLabel({
+  p,
+  len,
+  mvs,
+  wait,
+}: {
+  p: Point;
+  len: number;
+  mvs: MoveClass[];
+  wait: number;
+}) {
+  const { mount } = useSim();
+  const icon = useMemo(
+    () => textIcon("draw-eta", etaText(len, mvs, wait, mount)),
+    [len, mvs, wait, mount],
+  );
+  return (
+    <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />
+  );
+}
+
+function EtaTooltip({ len, mvs }: { len: number; mvs: MoveClass[] }) {
+  const { mount } = useSim();
+  return (
+    <div className="eta-tip">
+      <b>{fmtLen(len)}</b>
+      {MOVES.map((m) => (
+        <div key={m.id} className={mvs.includes(m.id) ? "on" : ""}>
+          <span>{m.short}</span>
+          <span>{fmtTime(eta(len, m.id, mount))}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const WAITS = [0, 10, 20, 30, 60];
 
@@ -141,7 +193,8 @@ function Line({
           }
         : { dx: p.x - s.x, dy: p.y - s.y, a: 0 };
       setTf(cur);
-      if (!rot) preview(map, { ids: dragIds(d.id), src: d.id, dx: cur.dx, dy: cur.dy });
+      if (!rot)
+        preview(map, { ids: dragIds(d.id), src: d.id, dx: cur.dx, dy: cur.dy });
     };
     const up = () => {
       window.removeEventListener("mousemove", move);
@@ -157,7 +210,7 @@ function Line({
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", up);
   };
-  const mv = d.mv ?? "logi";
+  const mvs = lineMoves(d);
   const wait = d.wait ?? 0;
   const setWait = (w: number) =>
     onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
@@ -204,15 +257,7 @@ function Line({
         }}
       >
         <Tooltip sticky>
-          <div className="eta-tip">
-            <b>{fmtLen(len)}</b>
-            {MOVES.map((m) => (
-              <div key={m.id} className={m.id === mv ? "on" : ""}>
-                <span>{m.short}</span>
-                <span>{fmtTime(eta(len, m.id))}</span>
-              </div>
-            ))}
-          </div>
+          <EtaTooltip len={len} mvs={mvs} />
         </Tooltip>
         {tool === "pan" && (
           <Popup>
@@ -223,6 +268,25 @@ function Line({
               >
                 ⇄ {tr("Развернуть направление")}
               </button>
+              <b>{tr("Техника")}</b>
+              <div className="mv-list">
+                {MOVES.map((m) => (
+                  <button
+                    key={m.id}
+                    className={mvs.includes(m.id) ? "on" : ""}
+                    title={m.name}
+                    onClick={() => {
+                      const next = toggleMove(mvs, m.id);
+                      onEdit(d.id, {
+                        mv: next[0],
+                        mvs: next.length > 1 ? next : undefined,
+                      });
+                    }}
+                  >
+                    {m.short}
+                  </button>
+                ))}
+              </div>
               <b>{tr("Задержка старта")}</b>
               <div className="waits">
                 {WAITS.map((w) => (
@@ -256,15 +320,7 @@ function Line({
             icon={headIcon(pts[n - 2], pts[n - 1], color)}
             interactive={false}
           />
-          <Marker
-            position={pos[n - 1]}
-            icon={textIcon(
-              "draw-eta",
-              etaText(len, mv) +
-                (wait ? ` · ${tr("старт")} +${fmtTime(wait)}` : ""),
-            )}
-            interactive={false}
-          />
+          <EtaLabel p={pts[n - 1]} len={len} mvs={mvs} wait={wait} />
         </>
       )}
       {tool === "pan" &&
@@ -296,16 +352,17 @@ function Line({
 type DrawerProps = {
   tool: ToolId;
   side: Side;
-  mv: MoveClass;
+  mvs: MoveClass[];
   onDraw: (d: Drawing) => void;
 };
 
-function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
+function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
   const map = useMap();
   const [pts, setPts] = useState<Point[]>([]);
   const [cur, setCur] = useState<Point | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   const on = tool === "arrow" || tool === "route";
+  const { mount } = useSim();
 
   useEffect(() => {
     setPts([]);
@@ -324,7 +381,8 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
         id: crypto.randomUUID(),
         kind: tool as DrawKind,
         side,
-        mv,
+        mv: mvs[0] ?? "logi",
+        ...(mvs.length > 1 ? { mvs } : {}),
         pts: clean,
       });
     setPts([]);
@@ -393,7 +451,10 @@ function Drawer({ tool, side, mv, onDraw }: DrawerProps) {
       {tip && (
         <Marker
           position={toLatLng(tip.x, tip.y)}
-          icon={textIcon("draw-len", `${fmtLen(len)} · ${etaText(len, mv)}`)}
+          icon={textIcon(
+            "draw-len",
+            `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(len, mvs, 0, mount)}`,
+          )}
           interactive={false}
         />
       )}
@@ -418,7 +479,7 @@ type Props = {
   drawings: Drawing[];
   tool: ToolId;
   side: Side;
-  mv: MoveClass;
+  mvs: MoveClass[];
   selected: Set<string>;
   colors: Record<number, string>;
   onDraw: (d: Drawing) => void;
@@ -433,7 +494,7 @@ function Drawings({
   drawings,
   tool,
   side,
-  mv,
+  mvs,
   selected,
   colors,
   onDraw,
@@ -459,7 +520,7 @@ function Drawings({
           dragIds={dragIds}
         />
       ))}
-      <Drawer tool={tool} side={side} mv={mv} onDraw={onDraw} />
+      <Drawer tool={tool} side={side} mvs={mvs} onDraw={onDraw} />
     </>
   );
 }

@@ -124,7 +124,7 @@ export default function App({ me }: { me: Me | null }) {
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
   const [side, setSide] = useState<Side>("blue");
-  const [mv, setMv] = useState<MoveClass>("logi");
+  const [mvs, setMvs] = useState<MoveClass[]>(["logi"]);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
@@ -1284,7 +1284,7 @@ export default function App({ me }: { me: Me | null }) {
 
   const settings =
     tool === "arrow" || tool === "route" ? (
-      <LineSpeed mv={mv} onChange={setMv} />
+      <LineSpeed mvs={mvs} onChange={setMvs} />
     ) : tool === "cmd" ? (
       <CmdPicker pick={cmdPick} teams={teams} onChange={setCmdAbility} />
     ) : null;
@@ -1456,7 +1456,7 @@ export default function App({ me }: { me: Me | null }) {
               drawings={draws}
               pings={pings}
               side={side}
-              mv={mv}
+              mvs={mvs}
               tool={tool}
               onCursor={setCursor}
               onClick={place}
