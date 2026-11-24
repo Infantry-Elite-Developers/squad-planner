@@ -795,17 +795,19 @@ export default function App({ me }: { me: Me | null }) {
       setSel([ids[0]]);
       return;
     }
+    if (add && ids.length === 1) {
+      const id = ids[0];
+      setSel((prev) =>
+        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+      );
+      return;
+    }
     const items = [...objsRef.current, ...drawsRef.current];
     const gs = new Set(items.filter((o) => ids.includes(o.id)).map((o) => o.g));
     const full = items
       .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
       .map((o) => o.id);
-    setSel((prev) => {
-      if (!add) return full;
-      if (ids.length === 1 && full.every((id) => prev.includes(id)))
-        return prev.filter((id) => !full.includes(id));
-      return [...new Set([...prev, ...full])];
-    });
+    setSel((prev) => (add ? [...new Set([...prev, ...full])] : full));
   }, []);
   const selGroup = useMemo(() => {
     const g = [...objects, ...draws].find((o) => selAll.has(o.id))?.g;
