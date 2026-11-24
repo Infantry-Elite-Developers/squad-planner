@@ -22,6 +22,8 @@ export type Person = { id: string; name: string };
 
 export type Version = { id: number; at: number; by: string | null };
 
+export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
+
 export type User = {
   id: string;
   name: string;
@@ -85,6 +87,13 @@ export function open(file: string) {
       taken integer not null
     );
     create index if not exists versions_tactic on versions (tactic, id desc);
+    create table if not exists invites (
+      tactic text not null,
+      user text not null,
+      by text not null,
+      at integer not null,
+      primary key (tactic, user)
+    );
     create table if not exists sessions (
       id text primary key,
       user text not null,
@@ -173,6 +182,14 @@ export function open(file: string) {
     ),
     delEditor: db.prepare("delete from editors where tactic = ? and user = ?"),
     dropTeam: db.prepare("delete from editors where tactic = ?"),
+    invite: db.prepare(
+      "insert into invites (tactic, user, by, at) values (?, ?, ?, ?) on conflict (tactic, user) do update set by = excluded.by, at = excluded.at",
+    ),
+    invites: db.prepare(
+      "select i.tactic as id, t.name, t.map, t.layer, u.name as by, i.at from invites i join tactics t on t.id = i.tactic join users u on u.id = i.by where i.user = ? and t.deleted is null and exists (select 1 from editors e where e.tactic = i.tactic and e.user = i.user) order by i.at desc limit 10",
+    ),
+    dismiss: db.prepare("delete from invites where tactic = ? and user = ?"),
+    dropInvites: db.prepare("delete from invites where tactic = ?"),
     users: db.prepare(
       "select id, name, avatar from users order by name collate nocase",
     ),
@@ -239,6 +256,7 @@ export function open(file: string) {
   };
   const purge = (id: string) => {
     q.dropTeam.run(id);
+    q.dropInvites.run(id);
     q.dropDoc.run(id);
     q.dropVersions.run(id);
     q.del.run(id);
@@ -326,6 +344,9 @@ export function open(file: string) {
     isEditor: (id: string, user: string) => !!q.isEditor.get(id, user),
     addEditor: (id: string, user: string) => void q.addEditor.run(id, user),
     delEditor: (id: string, user: string) => void q.delEditor.run(id, user),
+    invite: (id: string, user: string, by: string) => void q.invite.run(id, user, by, Date.now()),
+    invites: (user: string) => q.invites.all(user) as unknown as Invite[],
+    dismiss: (id: string, user: string) => void q.dismiss.run(id, user),
     users: () => q.users.all() as Omit<User, "admin" | "clan">[],
     hasUser: (id: string) => !!q.hasUser.get(id),
     map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,

@@ -82,6 +82,29 @@ test("writes from another site are refused", async () => {
   await s.close();
 });
 
+test("adding an editor sends an invite they can dismiss", async () => {
+  const s = await server();
+  const a = await s.user("1", "author");
+  const f = await s.user("2", "friend");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "Rush", plan: plan() })
+  ).json();
+  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
+  await s.call(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const [n] = (await s.call(f, "GET", "/api/invites")).json();
+  assert.equal(n.id, t.id);
+  assert.equal(n.name, "Rush");
+  assert.equal(n.by, "author");
+  assert.equal(n.map, t.map);
+  assert.deepEqual((await s.call(a, "GET", "/api/invites")).json(), []);
+  assert.equal((await s.call(f, "DELETE", `/api/invites/${t.id}`)).statusCode, 200);
+  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
+  await s.call(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  await s.call(a, "DELETE", `/api/tactics/${t.id}/editors/2`);
+  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
+  await s.close();
+});
+
 test("authors, editors and strangers", async () => {
   const s = await server();
   const a = await s.user("1", "author");

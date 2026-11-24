@@ -13,6 +13,7 @@ import {
 import ConfirmDialog from "./components/ConfirmDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
+import Invites from "./components/Invites";
 import { pathLen, turnPts, type Drawing } from "./drawings";
 import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
@@ -1713,6 +1714,15 @@ export default function App({ me }: { me: Me | null }) {
             </GameMap>
           </div>
           {msg && <div className="toast">{msg}</div>}
+          {me && (
+            <Invites
+              live={room?.id ?? null}
+              onJoin={(n) => {
+                if (n.map !== mapId) chMap(n.map);
+                setRoom({ id: n.id, name: n.name, map: n.map });
+              }}
+            />
+          )}
           <div className="coord-chip">
             <Coord />
           </div>
