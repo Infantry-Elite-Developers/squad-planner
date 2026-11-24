@@ -3,7 +3,7 @@ import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import type { Plan as Full } from "../shared/doc.ts";
-import { auth } from "./auth.ts";
+import { auth, refreshSession } from "./auth.ts";
 import { kick, replace, rooms, storeAll } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 
@@ -99,6 +99,8 @@ export async function build(
     if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
+    if (req.user && req.cookies.sid)
+      req.user = await refreshSession(db, req.cookies.sid, req.user);
     const isOpen =
       req.url.startsWith("/api/auth/") ||
       ["/api/me", "/api/health"].includes(req.url) ||

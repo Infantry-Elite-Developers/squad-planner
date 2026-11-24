@@ -113,7 +113,12 @@ export function open(file: string) {
   }[];
   if (!scols.some((c) => c.name === "clan"))
     db.exec(`alter table sessions add column clan integer not null default 1`);
-
+  if (!scols.some((c) => c.name === "token"))
+    db.exec(`alter table sessions add column token text`);
+  if (!scols.some((c) => c.name === "checked"))
+    db.exec(
+      `alter table sessions add column checked integer not null default 0`,
+    );
   const q = {
     own: db.prepare(
       `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
@@ -201,7 +206,12 @@ export function open(file: string) {
       "insert into users (id, name, avatar) values (?, ?, ?) on conflict (id) do update set name = excluded.name, avatar = excluded.avatar",
     ),
     login: db.prepare(
-      "insert into sessions (id, user, admin, clan, expires) values (?, ?, ?, ?, ?)",
+      "insert into sessions (id, user, admin, clan, token, checked, expires) values (?, ?, ?, ?, ?, ?, ?)",
+    ),
+    sessionMeta: db.prepare("select token, checked from sessions where id = ?"),
+    touchCheck: db.prepare("update sessions set checked = ? where id = ?"),
+    setRoles: db.prepare(
+      "update sessions set admin = ?, clan = ?, checked = ? where id = ?",
     ),
     session: db.prepare(
       "select u.id, u.name, u.avatar, s.admin, s.clan from sessions s join users u on u.id = s.user where s.id = ? and s.expires > ?",
@@ -372,13 +382,30 @@ export function open(file: string) {
       admin: boolean,
       clan: boolean,
       expires: number,
+      token?: string,
     ) {
       const sid = randomBytes(32).toString("base64url");
-      q.expire.run(Date.now());
+      const now = Date.now();
+      q.expire.run(now);
       q.user.run(u.id, u.name, u.avatar);
-      q.login.run(sid, u.id, admin ? 1 : 0, clan ? 1 : 0, expires);
+      q.login.run(
+        sid,
+        u.id,
+        admin ? 1 : 0,
+        clan ? 1 : 0,
+        token ?? null,
+        now,
+        expires,
+      );
       return sid;
     },
+    sessionMeta: (sid: string) =>
+      q.sessionMeta.get(sid) as
+        | { token: string | null; checked: number }
+        | undefined,
+    touchCheck: (sid: string, at: number) => void q.touchCheck.run(at, sid),
+    setRoles: (sid: string, admin: boolean, clan: boolean, at: number) =>
+      void q.setRoles.run(admin ? 1 : 0, clan ? 1 : 0, at, sid),
     session(sid: string): User | undefined {
       const r = q.session.get(sid, Date.now()) as
         | (Omit<User, "admin" | "clan"> & { admin: number; clan: number })

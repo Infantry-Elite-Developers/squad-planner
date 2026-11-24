@@ -1,9 +1,10 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import type { Db } from "./db.ts";
+import type { Db, User } from "./db.ts";
 
 const API = "https://discord.com/api/v10";
 const WEEK = 7 * 24 * 3600;
+const ROLE_TTL = 60 * 1000;
 
 type DiscordUser = {
   id: string;
@@ -106,6 +107,7 @@ export function auth(app: FastifyInstance, db: Db) {
         admin,
         clan,
         Date.now() + WEEK * 1000,
+        access_token,
       );
       reply.setCookie("sid", sid, cookie("/", WEEK));
       return reply.redirect("/");
@@ -123,4 +125,47 @@ export function auth(app: FastifyInstance, db: Db) {
     reply.clearCookie("sid", { path: "/" });
     return reply.code(204).send();
   });
+}
+
+export async function refreshSession(
+  db: Db,
+  sid: string,
+  user: User,
+): Promise<User | null> {
+  const meta = db.sessionMeta(sid);
+  const now = Date.now();
+  if (!meta || !meta.token || now - meta.checked < ROLE_TTL) return user;
+  db.touchCheck(sid, now);
+  let admin = list(env.DISCORD_ADMINS).includes(user.id);
+  let clan = admin;
+  if (env.DISCORD_GUILD) {
+    try {
+      const res = await fetch(
+        `${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`,
+        {
+          headers: { authorization: `Bearer ${meta.token}` },
+        },
+      );
+      if (res.status === 401) {
+        db.logout(sid);
+        return null;
+      }
+      if (res.ok) {
+        const m = (await res.json()) as Member;
+        const roles = m.roles.map((r) => r.toLowerCase());
+        if (list(env.DISCORD_ADMINS).includes(m.user.username.toLowerCase()))
+          admin = true;
+        if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
+          admin = true;
+        if (admin || list(env.DISCORD_ROLE).some((r) => roles.includes(r)))
+          clan = true;
+      } else if (res.status !== 404) {
+        return user;
+      }
+    } catch {
+      return user;
+    }
+  }
+  db.setRoles(sid, admin, clan, now);
+  return { ...user, admin, clan };
 }
