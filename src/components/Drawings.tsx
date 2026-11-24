@@ -39,10 +39,13 @@ const headIcon = (a: Point, b: Point, color: string) => {
 const textIcon = (cls: string, text: string) =>
   divIcon({ className: cls, html: `<span>${text}</span>`, iconSize: [0, 0] });
 
-const etaText = (len: number, mvs: MoveClass[]) => {
-  const names = mvs.map((m) => moveInfo(m).short).join("+");
-  const max = Math.max(...mvs.map((m) => eta(len, m)));
-  return `${names} ${fmtTime(max)}`;
+const etaText = (len: number, mvs: MoveClass[], wait = 0) => {
+  const rows = mvs.map((m) => `${moveInfo(m).short} ${fmtTime(eta(len, m))}`);
+  if (wait) {
+    if (rows.length === 1) rows[0] += ` · ${tr("старт")} +${fmtTime(wait)}`;
+    else rows.push(`${tr("старт")} +${fmtTime(wait)}`);
+  }
+  return rows.join("<br>");
 };
 
 const WAITS = [0, 10, 20, 30, 60];
@@ -281,11 +284,7 @@ function Line({
           />
           <Marker
             position={pos[n - 1]}
-            icon={textIcon(
-              "draw-eta",
-              etaText(len, mvs) +
-                (wait ? ` · ${tr("старт")} +${fmtTime(wait)}` : ""),
-            )}
+            icon={textIcon("draw-eta", etaText(len, mvs, wait))}
             interactive={false}
           />
         </>
@@ -417,7 +416,10 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
       {tip && (
         <Marker
           position={toLatLng(tip.x, tip.y)}
-          icon={textIcon("draw-len", `${fmtLen(len)} · ${etaText(len, mvs)}`)}
+          icon={textIcon(
+            "draw-len",
+            `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(len, mvs)}`,
+          )}
           interactive={false}
         />
       )}

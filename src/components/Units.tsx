@@ -4,7 +4,6 @@ import { divIcon, type DivIcon } from "leaflet";
 import { toLatLng } from "../map/coords";
 import { iconUrl } from "../objects";
 import {
-  arriveAt,
   lineMoves,
   pathLen,
   pointAt,
@@ -28,22 +27,15 @@ const UNIT: Record<MoveClass, string> = {
 };
 
 const icons = new Map<string, DivIcon>();
-const unitIcon = (
-  url: string,
-  deg: number,
-  done: boolean,
-  cd: number,
-  etaStr: string,
-) => {
+const unitIcon = (url: string, deg: number, done: boolean, cd: number) => {
   const a = Math.round(deg / 5) * 5;
-  const key = `${url}@${a}@${done}@${cd}@${etaStr}`;
+  const key = `${url}@${a}@${done}@${cd}`;
   if (!icons.has(key))
     icons.set(
       key,
       divIcon({
         className: done ? "sim-unit done" : cd ? "sim-unit wait" : "sim-unit",
         html:
-          `<span class="eta">${etaStr}</span>` +
           `<img src="${url}" style="transform: rotate(${a}deg)" alt="">` +
           (cd ? `<span class="cd">${fmtTime(cd)}</span>` : ""),
         iconSize: [30, 30],
@@ -61,7 +53,6 @@ function Units({ drawings }: { drawings: Drawing[] }) {
     return mvs.map((mv, i) => {
       const m = moveInfo(mv);
       const go = startAt(d, mount, mv);
-      const end = arriveAt(d, mount, mv);
       const cd = t < go ? Math.ceil(go - t) : 0;
       const raw = (Math.max(0, t - go) * m.kmh) / 3.6;
       const dup = mvs.slice(0, i).filter((x) => {
@@ -80,7 +71,6 @@ function Units({ drawings }: { drawings: Drawing[] }) {
             mv === "inf" ? 0 : p.deg,
             done,
             cd,
-            fmtTime(end),
           )}
           interactive={false}
           zIndexOffset={1000 - i}
