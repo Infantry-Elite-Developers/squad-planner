@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { gridRef } from "../map/grid";
 import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
@@ -8,6 +8,8 @@ import Teams from "./Teams";
 
 type Props = {
   objects: Placed[];
+  selected: Set<string>;
+  onSelect: (ids: string[], add: boolean) => void;
   colors: Record<number, string>;
   layers?: ReactNode;
   tactics?: ReactNode;
@@ -33,6 +35,8 @@ const TABS: { id: Tab; name: string }[] = [
 
 export default function Sidebar({
   objects,
+  selected,
+  onSelect,
   colors,
   layers,
   tactics,
@@ -47,8 +51,29 @@ export default function Sidebar({
   editor,
 }: Props) {
   const [tab, setTab] = useState<Tab>("teams");
+  const lastId = useRef<string | null>(null);
+
+  const pick = (id: string, list: Placed[], e: MouseEvent) => {
+    const add = e.ctrlKey || e.metaKey;
+    if (e.shiftKey && lastId.current) {
+      const a = list.findIndex((o) => o.id === lastId.current);
+      const b = list.findIndex((o) => o.id === id);
+      if (a >= 0 && b >= 0) {
+        onSelect(
+          list.slice(Math.min(a, b), Math.max(a, b) + 1).map((o) => o.id),
+          add,
+        );
+        return;
+      }
+    }
+    lastId.current = id;
+    onSelect([id], add);
+  };
+
   return (
-    <aside className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}>
+    <aside
+      className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}
+    >
       {editor}
       <div className="tabs">
         {TABS.map((t) => (
@@ -72,27 +97,52 @@ export default function Sidebar({
             <p className="muted">{tr("Пока ничего нет")}</p>
           ) : (
             (["blue", "red"] as const).map((s) => {
-              const list = objects.filter((o) => (o.side === "red") === (s === "red"));
+              const list = objects.filter(
+                (o) => (o.side === "red") === (s === "red"),
+              );
               if (!list.length) return null;
               return (
                 <div key={s}>
-                  <h4>
-                    {sideInfo(s).name} <span className="muted">{list.length}</span>
+                  <h4
+                    className="placed-h"
+                    title={tr("Выделить все")}
+                    onClick={(e) =>
+                      onSelect(
+                        list.map((o) => o.id),
+                        e.ctrlKey || e.metaKey,
+                      )
+                    }
+                  >
+                    {sideInfo(s).name}{" "}
+                    <span className="muted">{list.length}</span>
                   </h4>
                   <ul className="placed">
                     {list.map((o) => (
-                      <li key={o.id}>
+                      <li
+                        key={o.id}
+                        className={selected.has(o.id) ? "active" : undefined}
+                        onClick={(e) => pick(o.id, list, e)}
+                      >
                         <img src={iconUrl(o.type, o.side)} alt="" />
                         <span className="grow">
                           <Name o={o} />
                         </span>
                         {o.g && o.g > 0 ? (
-                          <span className="sqd-n" style={{ background: colors[o.g] }}>
+                          <span
+                            className="sqd-n"
+                            style={{ background: colors[o.g] }}
+                          >
                             {o.g}
                           </span>
                         ) : null}
                         <span className="muted">{gridRef(o.x, o.y)}</span>
-                        <button title={tr("Удалить")} onClick={() => onRemove(o.id)}>
+                        <button
+                          title={tr("Удалить")}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onRemove(o.id);
+                          }}
+                        >
                           ×
                         </button>
                       </li>

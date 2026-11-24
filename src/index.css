@@ -747,11 +747,29 @@ button:focus-visible {
   margin: 0;
   padding: 0;
 }
+.placed-h {
+  cursor: pointer;
+  user-select: none;
+}
+.placed-h:hover {
+  color: var(--sp-brand-ink);
+}
 .placed li {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 2px 0;
+  margin: 0 -6px;
+  padding: 3px 6px;
+  border-radius: var(--sp-radius-sm);
+  cursor: pointer;
+  user-select: none;
+}
+.placed li:hover {
+  background: var(--sp-bg-hover);
+}
+.placed li.active {
+  background: var(--sp-brand-soft);
+  box-shadow: inset 0 0 0 1px var(--sp-brand-line);
 }
 .placed img {
   width: 20px;
