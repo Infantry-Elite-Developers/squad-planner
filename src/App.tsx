@@ -11,6 +11,7 @@ import {
   type WheelEvent,
 } from "react";
 import ConfirmDialog from "./components/ConfirmDialog";
+import SaveDialog from "./components/SaveDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import { pathLen, turnPts, type Drawing } from "./drawings";
@@ -50,7 +51,7 @@ import {
 import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
-import { addShare, getShare } from "./tactics";
+import { addShare, addTactic, editTactic, getShare } from "./tactics";
 import { nums, okLine, okObj, okTeams, okZone, only, texts } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
@@ -252,7 +253,11 @@ export default function App({ me }: { me: Me | null }) {
     !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
   const [room, setRoom] = useState<Room | null>(null);
-  const [tac, setTac] = useState<{ map: string; name: string } | null>(null);
+  const [tac, setTac] = useState<{ map: string; name: string; id?: string } | null>(null);
+  const [nextMap, setNextMap] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const saved = useRef<Record<string, string>>({});
+  const mark = useRef<string | null>(null);
   const lostRef = useRef<(n: number, ids: string[]) => void>(() => undefined);
   const local = useMemo(
     () =>
@@ -625,6 +630,48 @@ export default function App({ me }: { me: Me | null }) {
     gc: gcols[mapId],
     z: zoneList,
   });
+
+  const planSig = (s: Shared) =>
+    JSON.stringify([
+      s.f ? s.f.map((f) => [f.n, f.o, f.d]) : [["", s.o, s.d]],
+      s.z ?? [],
+      s.t ?? null,
+      s.gn ?? {},
+      s.gc ?? {},
+    ]);
+  useEffect(() => {
+    if (mark.current !== mapId) return;
+    saved.current[mapId] = planSig(snapshot());
+    mark.current = null;
+  });
+  const goMap = (id: string) => {
+    if (id === mapId) return;
+    if (me && !room && !blank && saved.current[mapId] !== planSig(snapshot())) setNextMap(id);
+    else chMap(id);
+  };
+  const own = tac?.map === mapId && tac.id ? tac : null;
+  const saveGo = async (name: string) => {
+    if (!nextMap) return;
+    setSaving(true);
+    try {
+      if (own) await editTactic(own.id!, { plan: snapshot() });
+      else setTac({ map: mapId, name, id: (await addTactic(name, snapshot(), "private")).id });
+      saved.current[mapId] = planSig(snapshot());
+      flash(tr("Тактика сохранена"));
+      chMap(nextMap);
+      setNextMap(null);
+    } catch {
+      flash(tr("Не получилось сохранить, попробуй ещё раз"));
+    } finally {
+      setSaving(false);
+    }
+  };
+  const dropGo = () => {
+    if (!nextMap) return;
+    clear();
+    chMap(nextMap);
+    setNextMap(null);
+  };
 
   const share = async () => {
     const base = `${window.location.origin}${window.location.pathname}`;
@@ -1532,7 +1579,7 @@ export default function App({ me }: { me: Me | null }) {
               value={mapId}
               options={MAP_OPTIONS}
               extra={`${+(map.width / 1000).toFixed(1)}×${+(map.height / 1000).toFixed(1)} ${tr("км")}`}
-              onChange={chMap}
+              onChange={goMap}
             />
             <button
               title={tr("Отменить (Ctrl+Z)")}
@@ -1777,7 +1824,10 @@ export default function App({ me }: { me: Me | null }) {
                 empty={blank}
                 snapshot={snapshot}
                 onLoad={apply}
-                onName={(m, name) => setTac({ map: m, name })}
+                onName={(m, name, id) => {
+                  setTac({ map: m, name, id });
+                  mark.current = m;
+                }}
                 flash={flash}
                 live={room?.id ?? null}
                 onLive={(t, view) => {
@@ -1816,6 +1866,20 @@ export default function App({ me }: { me: Me | null }) {
           />
           <Layers {...layerProps} />
         </div>
+        {nextMap && (
+          <SaveDialog
+            text={
+              own
+                ? tr("На карте {map} есть изменения, которых нет в тактике {name}.", { map: map.name, name: own.name })
+                : tr("План на карте {map} не сохранён. Не сохранишь, карта очистится.", { map: map.name })
+            }
+            named={!!own}
+            busy={saving}
+            onSave={saveGo}
+            onDrop={dropGo}
+            onCancel={() => setNextMap(null)}
+          />
+        )}
         {confirming && (
           <ConfirmDialog
             title={tr("Очистить карту?")}
