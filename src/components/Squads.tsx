@@ -16,7 +16,19 @@ type Props = {
   onColor: (n: number, color: string) => void;
   onRemove: (n: number) => void;
   onSelect: (n: number) => void;
-  onLineUp: (n: number, step: number) => void;
+  onLineUp: (
+    n: number,
+    step: number,
+    bendAfter?: number,
+    bendDir?: 1 | -1,
+    soft?: boolean,
+  ) => void;
+  onSpearhead: (
+    n: number,
+    step: number,
+    byClass?: boolean,
+    soft?: boolean,
+  ) => void;
 };
 
 export default function Squads({
@@ -33,17 +45,44 @@ export default function Squads({
   onRemove,
   onSelect,
   onLineUp,
+  onSpearhead,
 }: Props) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(15);
+  const [form, setForm] = useState<"line" | "carousel" | "spear">("line");
+  const [lineStep, setLineStep] = useState(15);
+  const [carStep, setCarStep] = useState(3);
+  const [bendIdx, setBendIdx] = useState(0);
+  const [bendDir, setBendDir] = useState<1 | -1>(1);
+  const [spearStep, setSpearStep] = useState(20);
+  const [spearSort, setSpearSort] = useState(true);
+
   const count = (n: number) =>
     objects.filter((o) => o.g === n).length +
     lines.filter((d) => d.g === n).length;
+
   const infCount = active
     ? objects.filter(
         (o) => o.g === active && objectInfo(o.type).group === "infantry",
       ).length
     : 0;
+  const vehCount = active
+    ? objects.filter(
+        (o) => o.g === active && objectInfo(o.type).group === "vehicles",
+      ).length
+    : 0;
+
+  const canSpear = vehCount >= 1 && vehCount + infCount >= 2;
+  const liveSpear = (step: number, byClass: boolean) => {
+    if (active && canSpear) onSpearhead(active, step, byClass, true);
+  };
+
+  const maxBendIdx = Math.max(0, infCount - 2);
+  const curBendIdx = Math.min(bendIdx, maxBendIdx);
+  const bendAfter = curBendIdx === 0 ? 0 : curBendIdx + 1;
+  const liveLineUp = (step: number, bend = 0, dir: 1 | -1 = 1) => {
+    if (active && infCount >= 2) onLineUp(active, step, bend, dir, true);
+  };
+
   return (
     <section>
       <button
@@ -120,36 +159,217 @@ export default function Squads({
                   ×
                 </button>
               </div>
-              <div className="sqd-act">
-                <button
-                  disabled={infCount < 2}
-                  title={
-                    infCount < 2
-                      ? tr("Нужно минимум 2 пехотинца в отряде")
-                      : tr("Выстроить пехоту отряда в линию с шагом {n} м", {
-                          n: step,
-                        })
-                  }
-                  onClick={() => onLineUp(active, step)}
-                >
-                  {tr("Стрелковая цепь")}
-                </button>
-                <label className="sqd-step">
-                  <span>
-                    {tr("Дистанция")}{" "}
-                    <b>
-                      {step} {tr("м")}
-                    </b>
-                  </span>
-                  <input
-                    type="range"
-                    min={10}
-                    max={60}
-                    step={1}
-                    value={step}
-                    onChange={(e) => setStep(Number(e.target.value))}
+              <div className="sqd-cols">
+                {SQUAD_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    className={c === colors[active] ? "sqd-col on" : "sqd-col"}
+                    style={{ background: c }}
+                    title={tr("Цвет отряда")}
+                    onClick={() => onColor(active, c)}
                   />
-                </label>
+                ))}
+                <input
+                  type="color"
+                  title={tr("Свой цвет")}
+                  value={colors[active]}
+                  onChange={(e) => onColor(active, e.target.value)}
+                />
+              </div>
+              <div className="sqd-act">
+                <div className="sqd-tabs">
+                  <button
+                    className={form === "line" ? "active" : undefined}
+                    onClick={() => setForm("line")}
+                  >
+                    {tr("Цепь")}
+                  </button>
+                  <button
+                    className={form === "carousel" ? "active" : undefined}
+                    onClick={() => setForm("carousel")}
+                  >
+                    {tr("Карусель")}
+                  </button>
+                  <button
+                    className={form === "spear" ? "active" : undefined}
+                    onClick={() => setForm("spear")}
+                  >
+                    {tr("Стрела")}
+                  </button>
+                </div>
+                {form === "line" && (
+                  <>
+                    <button
+                      disabled={infCount < 2}
+                      title={
+                        infCount < 2
+                          ? tr("Нужно минимум 2 пехотинца в отряде")
+                          : tr(
+                              "Выстроить пехоту отряда в линию с шагом {n} м",
+                              { n: lineStep },
+                            )
+                      }
+                      onClick={() => onLineUp(active, lineStep)}
+                    >
+                      {tr("Стрелковая цепь")}
+                    </button>
+                    <label className="sqd-step">
+                      <span>
+                        {tr("Дистанция")}{" "}
+                        <b>
+                          {lineStep} {tr("м")}
+                        </b>
+                      </span>
+                      <input
+                        type="range"
+                        min={10}
+                        max={60}
+                        step={1}
+                        value={lineStep}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setLineStep(v);
+                          liveLineUp(v);
+                        }}
+                      />
+                    </label>
+                  </>
+                )}
+                {form === "carousel" && (
+                  <>
+                    <button
+                      disabled={infCount < 2}
+                      title={
+                        infCount < 2
+                          ? tr("Нужно минимум 2 пехотинца в отряде")
+                          : tr(
+                              "Выстроить пехоту в огневую карусель с шагом {n} м",
+                              { n: carStep },
+                            )
+                      }
+                      onClick={() =>
+                        onLineUp(active, carStep, bendAfter, bendDir)
+                      }
+                    >
+                      {tr("Огневая карусель")}
+                    </button>
+                    <label className="sqd-step">
+                      <span>
+                        {tr("Дистанция")}{" "}
+                        <b>
+                          {carStep} {tr("м")}
+                        </b>
+                      </span>
+                      <input
+                        type="range"
+                        min={1}
+                        max={10}
+                        step={1}
+                        value={carStep}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setCarStep(v);
+                          liveLineUp(v, bendAfter, bendDir);
+                        }}
+                      />
+                    </label>
+                    <label className="sqd-step">
+                      <span>
+                        {tr("Изгиб 90°")}{" "}
+                        <b>
+                          {bendAfter
+                            ? tr("после {n}-го", { n: bendAfter })
+                            : tr("нет")}
+                        </b>
+                      </span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={maxBendIdx}
+                        step={1}
+                        disabled={maxBendIdx === 0}
+                        value={curBendIdx}
+                        onChange={(e) => {
+                          const idx = Number(e.target.value);
+                          setBendIdx(idx);
+                          liveLineUp(carStep, idx === 0 ? 0 : idx + 1, bendDir);
+                        }}
+                      />
+                    </label>
+                    {bendAfter > 0 && (
+                      <div className="sqd-tabs">
+                        <button
+                          className={bendDir === -1 ? "active" : undefined}
+                          onClick={() => {
+                            setBendDir(-1);
+                            liveLineUp(carStep, bendAfter, -1);
+                          }}
+                        >
+                          {tr("↶ Влево")}
+                        </button>
+                        <button
+                          className={bendDir === 1 ? "active" : undefined}
+                          onClick={() => {
+                            setBendDir(1);
+                            liveLineUp(carStep, bendAfter, 1);
+                          }}
+                        >
+                          {tr("↷ Вправо")}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+                {form === "spear" && (
+                  <>
+                    <button
+                      disabled={!canSpear}
+                      title={
+                        !canSpear
+                          ? tr("Нужна минимум 1 техника и ещё хотя бы 1 юнит")
+                          : tr(
+                              "Выстроить технику колонной с шагом {n} м, пехоту позади",
+                              { n: spearStep },
+                            )
+                      }
+                      onClick={() => onSpearhead(active, spearStep, spearSort)}
+                    >
+                      {tr("Бронестрела")}
+                    </button>
+                    <label className="sqd-step">
+                      <span>
+                        {tr("Дистанция")}{" "}
+                        <b>
+                          {spearStep} {tr("м")}
+                        </b>
+                      </span>
+                      <input
+                        type="range"
+                        min={15}
+                        max={30}
+                        step={1}
+                        value={spearStep}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setSpearStep(v);
+                          liveSpear(v, spearSort);
+                        }}
+                      />
+                    </label>
+                    <label className="sqd-check">
+                      <input
+                        type="checkbox"
+                        checked={spearSort}
+                        onChange={(e) => {
+                          const v = e.target.checked;
+                          setSpearSort(v);
+                          liveSpear(spearStep, v);
+                        }}
+                      />
+                      <span>{tr("По порядку (танки → логистика)")}</span>
+                    </label>
+                  </>
+                )}
               </div>
             </>
           ) : null}

@@ -2631,3 +2631,27 @@ button:focus-visible {
   margin: 0;
   cursor: pointer;
 }
+.sqd-tabs {
+  display: flex;
+  gap: 4px;
+}
+.sqd-tabs button {
+  flex: 1;
+  font-size: 12px;
+  padding: 4px 6px;
+  opacity: 0.7;
+}
+.sqd-tabs button.active {
+  opacity: 1;
+  border-color: currentColor;
+}
+.sqd-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sqd-check input {
+  margin: 0;
+}

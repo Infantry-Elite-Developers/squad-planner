@@ -117,6 +117,29 @@ const TAP_HINTS: Record<ToolId, string> = {
   eraser: tr("Тап по объекту или линии: удалить"),
 };
 const ROTATE_STEP = 15;
+const ARMOR_RANK: Record<string, number> = {
+  map_tank: 0,
+  map_trackedheavyifv: 1,
+  map_trackedifv: 1,
+  map_ifv: 1,
+  map_trackedapc: 2,
+  map_apc: 2,
+  T_map_trackedapc_msv: 2,
+  T_map_trackedapc_artillery: 2,
+  map_jeep_antitank: 3,
+  map_jeep_artillery: 3,
+  map_jeep: 3,
+  map_jeep_transport: 3,
+  map_antiair: 3,
+  map_motorcycle: 3,
+  map_truck_transport_armed: 4,
+  map_truck_transport: 4,
+  map_truck_antiair: 4,
+  map_truck_logistics: 5,
+  map_jeep_logistics: 5,
+  T_map_trackedapc_logistics: 5,
+};
+const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
 
@@ -953,12 +976,18 @@ export default function App({ me }: { me: Me | null }) {
   };
   const selectSquad = (n: number) =>
     setSel([...objects, ...draws].filter((o) => o.g === n).map((o) => o.id));
-  const lineUpSquad = (n: number, step = 15) => {
+  const lineUpSquad = (
+    n: number,
+    step = 15,
+    bendAfter = 0,
+    bendDir: 1 | -1 = 1,
+    soft = false,
+  ) => {
     const inf = objects.filter(
       (o) => o.g === n && objectInfo(o.type).group === "infantry",
     );
     if (inf.length < 2) {
-      flash(tr("В отряде нужно минимум 2 пехотинца"));
+      if (!soft) flash(tr("В отряде нужно минимум 2 пехотинца"));
       return;
     }
     const rawCx = inf.reduce((s, o) => s + o.x, 0) / inf.length;
@@ -966,23 +995,40 @@ export default function App({ me }: { me: Me | null }) {
     const rad = ((inf[0].angle ?? 0) * Math.PI) / 180;
     const ux = Math.cos(rad);
     const uy = Math.sin(rad);
-    const ordered = [...inf].sort(
-      (a, b) => a.x * ux + a.y * uy - (b.x * ux + b.y * uy),
-    );
-    const half = (ordered.length - 1) / 2;
-    const spanX = half * step * Math.abs(ux);
-    const spanY = half * step * Math.abs(uy);
-    const cx = Math.min(Math.max(rawCx, spanX), map.width - 1 - spanX);
-    const cy = Math.min(Math.max(rawCy, spanY), map.height - 1 - spanY);
+    const vx = -uy * bendDir;
+    const vy = ux * bendDir;
+    const ordered = [...inf].sort((a, b) => {
+      const du = a.x * ux + a.y * uy - (b.x * ux + b.y * uy);
+      if (Math.abs(du) > 0.5) return du;
+      return a.x * vx + a.y * vy - (b.x * vx + b.y * vy);
+    });
+    const bend = bendAfter >= 2 && bendAfter < ordered.length ? bendAfter : 0;
+    const rel = ordered.map((_, i) => {
+      if (!bend || i < bend) return { x: i * step * ux, y: i * step * uy };
+      const k = bend - 1;
+      const j = i - k;
+      return {
+        x: k * step * ux + j * step * vx,
+        y: k * step * uy + j * step * vy,
+      };
+    });
+    const rcx = rel.reduce((s, p) => s + p.x, 0) / rel.length;
+    const rcy = rel.reduce((s, p) => s + p.y, 0) / rel.length;
+    const centered = rel.map((p) => ({ x: p.x - rcx, y: p.y - rcy }));
+    const minX = Math.min(...centered.map((p) => p.x));
+    const maxX = Math.max(...centered.map((p) => p.x));
+    const minY = Math.min(...centered.map((p) => p.y));
+    const maxY = Math.max(...centered.map((p) => p.y));
+    const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
+    const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
     const pos = new Map(
       ordered.map((o, i) => [
         o.id,
-        {
-          x: cx + (i - half) * step * ux,
-          y: cy + (i - half) * step * uy,
-        },
+        { x: cx + centered[i].x, y: cy + centered[i].y },
       ]),
     );
+
+    if (soft) hist.soft();
     edit((list) =>
       list.map((o) => {
         const p = pos.get(o.id);
@@ -990,6 +1036,98 @@ export default function App({ me }: { me: Me | null }) {
       }),
     );
     setSel(ordered.map((o) => o.id));
+  };
+  const spearheadSquad = (
+    n: number,
+    step = 20,
+    byClass = true,
+    soft = false,
+  ) => {
+    const veh = objects.filter(
+      (o) => o.g === n && objectInfo(o.type).group === "vehicles",
+    );
+    const inf = objects.filter(
+      (o) => o.g === n && objectInfo(o.type).group === "infantry",
+    );
+    const all = [...veh, ...inf];
+    if (veh.length < 1 || all.length < 2) {
+      if (!soft)
+        flash(tr("В отряде нужна минимум 1 техника и ещё хотя бы 1 юнит"));
+      return;
+    }
+    const rawCx = all.reduce((s, o) => s + o.x, 0) / all.length;
+    const rawCy = all.reduce((s, o) => s + o.y, 0) / all.length;
+    // Направление колонны: головная машина впереди по курсу, хвост сзади
+    const rad = ((veh[0].angle ?? 0) * Math.PI) / 180;
+    const bx = -Math.sin(rad);
+    const by = Math.cos(rad);
+    const rx = Math.cos(rad);
+    const ry = Math.sin(rad);
+
+    const proj = (o: Placed) => o.x * bx + o.y * by;
+    const orderedVeh = [...veh].sort((a, b) => {
+      if (byClass) {
+        const dr = armorRank(a.type) - armorRank(b.type);
+        if (dr !== 0) return dr;
+      }
+      return proj(a) - proj(b);
+    });
+    const orderedInf = [...inf].sort((a, b) => proj(a) - proj(b));
+
+    const rel: { id: string; x: number; y: number }[] = orderedVeh.map(
+      (o, i) => ({
+        id: o.id,
+        x: i * step * bx,
+        y: i * step * by,
+      }),
+    );
+
+    if (orderedInf.length) {
+      const INF_STEP = 5;
+      const cols = Math.min(
+        orderedInf.length,
+        Math.ceil(Math.sqrt(orderedInf.length)),
+      );
+      const tailDist = orderedVeh.length * step;
+      orderedInf.forEach((o, i) => {
+        const row = Math.floor(i / cols);
+        const col = i % cols;
+        const rowLen = Math.min(cols, orderedInf.length - row * cols);
+        const across = (col - (rowLen - 1) / 2) * INF_STEP;
+        const along = tailDist + row * INF_STEP;
+        rel.push({
+          id: o.id,
+          x: along * bx + across * rx,
+          y: along * by + across * ry,
+        });
+      });
+    }
+
+    const rcx = rel.reduce((s, p) => s + p.x, 0) / rel.length;
+    const rcy = rel.reduce((s, p) => s + p.y, 0) / rel.length;
+    const centered = rel.map((p) => ({
+      id: p.id,
+      x: p.x - rcx,
+      y: p.y - rcy,
+    }));
+    const minX = Math.min(...centered.map((p) => p.x));
+    const maxX = Math.max(...centered.map((p) => p.x));
+    const minY = Math.min(...centered.map((p) => p.y));
+    const maxY = Math.max(...centered.map((p) => p.y));
+    const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
+    const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
+    const pos = new Map(
+      centered.map((p) => [p.id, { x: cx + p.x, y: cy + p.y }]),
+    );
+
+    if (soft) hist.soft();
+    edit((list) =>
+      list.map((o) => {
+        const p = pos.get(o.id);
+        return p ? { ...o, x: p.x, y: p.y } : o;
+      }),
+    );
+    setSel(centered.map((p) => p.id));
   };
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
@@ -1476,6 +1614,7 @@ export default function App({ me }: { me: Me | null }) {
               onRemove={removeSquad}
               onSelect={selectSquad}
               onLineUp={lineUpSquad}
+              onSpearhead={spearheadSquad}
             />
             <Palette
               side={side}
