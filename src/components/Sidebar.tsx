@@ -90,7 +90,7 @@ export default function Sidebar({
         <Teams teams={teams} invasion={invasion} layer={layer} onChange={onTeams} onPlace={onPlace} />
       )}
       {tab === "layers" && <section className="m-layers">{layers}</section>}
-      {tab === "tactics" && tactics}
+      <div style={{ display: tab === "tactics" ? "contents" : "none" }}>{tactics}</div>
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (
