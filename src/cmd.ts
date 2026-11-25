@@ -3,13 +3,26 @@ import type { Point } from "./map/coords";
 import type { Teams } from "./units";
 
 export type CmdKind = "arty" | "carpet" | "plane" | "uav" | "mortar";
-export type Zone = {
+export type CmdZone = {
   id: string;
   kind: CmdKind;
   a: Point;
   b: Point;
   v?: string;
 };
+export type FireKind = "fire" | "sector";
+export type FireMode = "mortar" | "rocket" | "sector";
+export type FireZone = {
+  id: string;
+  kind: FireKind;
+  a: Point;
+  b: Point;
+  w?: number;
+  pts?: Point[];
+  v?: "mortar" | "rocket";
+};
+export type Zone = CmdZone | FireZone;
+export const isFire = (z: Zone): z is FireZone => z.kind === "fire" || z.kind === "sector";
 
 export const CARPET_WIDTH = 150;
 export const BUFFER = 25;
@@ -169,7 +182,7 @@ export function cmdChoices(teams: Teams) {
 
 export const abilityInfo = (id: string) =>
   ABILITIES.find((a) => a.id === id) ?? ABILITIES[0];
-export const zoneAbility = (z: Pick<Zone, "kind" | "v">) =>
+export const zoneAbility = (z: Pick<CmdZone, "kind" | "v">) =>
   ABILITIES.find((a) => a.id === z.v) ??
   ABILITIES.find((a) => a.kind === z.kind)!;
 export const abilityIcon = (id: string) =>
@@ -181,7 +194,7 @@ export const isCircle = (k: CmdKind) =>
 
 const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 
-export const zoneSize = (z: Pick<Zone, "kind" | "a" | "b">) =>
+export const zoneSize = (z: Pick<CmdZone, "kind" | "a" | "b">) =>
   dist(z.a, z.b) * (isCircle(z.kind) ? 2 : 1);
 
 export function clampEnd(kind: CmdKind, a: Point, b: Point): Point {
@@ -218,7 +231,7 @@ export function stripCorners(
   ];
 }
 
-export const zoneLabel = (z: Pick<Zone, "kind" | "a" | "b" | "v">) => {
+export const zoneLabel = (z: Pick<CmdZone, "kind" | "a" | "b" | "v">) => {
   const s = Math.round(zoneSize(z));
   const name = zoneAbility(z).short;
   return z.kind === "carpet"

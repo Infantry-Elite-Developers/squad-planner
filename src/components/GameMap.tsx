@@ -18,7 +18,7 @@ import {
 import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
-import type { Zone } from "../cmd";
+import type { FireMode, Zone } from "../cmd";
 import type { Drawing } from "../drawings";
 import { shiftFrames, type Frame } from "../frames";
 import { onPreview } from "../drag";
@@ -27,6 +27,7 @@ import type { MoveClass } from "../speeds";
 import type { ToolId } from "../tools";
 import BoxSelect from "./BoxSelect";
 import CmdZones from "./CmdZones";
+import FireZones from "./FireZones";
 import Drawings from "./Drawings";
 import Frames from "./Frames";
 import Grid from "./Grid";
@@ -147,7 +148,9 @@ type Props = {
   zones: Zone[];
   cmdAbility: string;
   onAddZone: (z: Zone) => void;
+  onEditZone: (z: Zone) => void;
   onRemoveZone: (id: string) => void;
+  fireMode: FireMode;
   onRemoveDrawing: (id: string) => void;
   onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
   onMoveDrawing: (id: string, dx: number, dy: number) => void;
@@ -257,6 +260,8 @@ function GameMap({
   zones,
   cmdAbility,
   onAddZone,
+  onEditZone,
+  fireMode,
   onRemoveZone,
   onRemoveDrawing,
   onEditDrawing,
@@ -309,6 +314,14 @@ function GameMap({
         tool={tool}
         ability={cmdAbility}
         onAdd={onAddZone}
+        onRemove={onRemoveZone}
+      />
+      <FireZones
+        zones={zones}
+        tool={tool}
+        mode={fireMode}
+        onAdd={onAddZone}
+        onEdit={onEditZone}
         onRemove={onRemoveZone}
       />
       <Drawings

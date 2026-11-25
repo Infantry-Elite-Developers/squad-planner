@@ -65,7 +65,7 @@ import {
   type Side,
 } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
-import { cmdChoices, type Zone } from "./cmd";
+import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { TOUCH } from "./touch";
 import { stop } from "./sim";
@@ -107,6 +107,9 @@ const HINTS: Record<ToolId, string> = {
   ),
   mark: tr("Клик: метка, мигает и гаснет через 3 с"),
   cmd: tr("Клик: центр или начало, клик: размер и направление. ПКМ: отмена"),
+  fire: tr(
+    "Клик: центр или миномёт, клик: радиус или дальность. Тянуть точки: менять форму, середина стороны добавляет точку, ПКМ по точке убирает её. ПКМ по зоне: удалить",
+  ),
   eraser: tr("Клик по объекту или линии: удалить"),
 };
 const TAP_HINTS: Record<ToolId, string> = {
@@ -118,6 +121,7 @@ const TAP_HINTS: Record<ToolId, string> = {
   route: tr("Тапы: точки, потом «Готово»"),
   mark: tr("Тап: метка, мигает и гаснет через 3 с"),
   cmd: tr("Тап: центр или начало, тап: размер и направление"),
+  fire: tr("Тап: центр или миномёт, тап: радиус или дальность. Тянуть точки: менять"),
   eraser: tr("Тап по объекту или линии: удалить"),
 };
 const ROTATE_STEP = 15;
@@ -209,6 +213,7 @@ export default function App({ me }: { me: Me | null }) {
     init?.gnames ?? {},
   );
   const [cmdAbility, setCmdAbility] = useState("arty");
+  const [fireMode, setFireMode] = useState<FireMode>("mortar");
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
@@ -1269,6 +1274,14 @@ export default function App({ me }: { me: Me | null }) {
     (z: Zone) => setZones((p) => ({ ...p, [mapId]: [...(p[mapId] ?? []), z] })),
     [mapId],
   );
+  const editZone = useCallback(
+    (z: Zone) =>
+      setZones((p) => ({
+        ...p,
+        [mapId]: (p[mapId] ?? []).map((x) => (x.id === z.id ? z : x)),
+      })),
+    [mapId],
+  );
   const removeZone = useCallback(
     (id: string) =>
       setZones((p) => ({
@@ -1545,6 +1558,18 @@ export default function App({ me }: { me: Me | null }) {
       <LineSpeed mvs={mvs} onChange={setMvs} />
     ) : tool === "cmd" ? (
       <CmdPicker pick={cmdPick} teams={teams} onChange={setCmdAbility} />
+    ) : tool === "fire" ? (
+      <div className="fire-pick">
+        {(["mortar", "rocket", "sector"] as const).map((k) => (
+          <button
+            key={k}
+            className={k === fireMode ? "mv active" : "mv"}
+            onClick={() => setFireMode(k)}
+          >
+            {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
+          </button>
+        ))}
+      </div>
     ) : null;
 
   return (
@@ -1738,6 +1763,8 @@ export default function App({ me }: { me: Me | null }) {
               cmdAbility={ability}
               onAddZone={addZone}
               onRemoveZone={removeZone}
+              onEditZone={editZone}
+              fireMode={fireMode}
               onRemoveDrawing={remove}
               onEditDrawing={editLine}
               onMoveDrawing={moveLine}

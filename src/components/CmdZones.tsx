@@ -8,9 +8,11 @@ import {
   abilityIcon,
   abilityInfo,
   isCircle,
+  isFire,
   stripCorners,
   zoneLabel,
   zoneAbility,
+  type CmdZone,
   type Zone,
 } from "../cmd";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
@@ -20,7 +22,7 @@ const RED = "#e3343b";
 const ll = (p: Point) => toLatLng(p.x, p.y);
 
 const labels = new Map<string, DivIcon>();
-const label = (z: Zone, pos: "top" | "below" | "") => {
+const label = (z: CmdZone, pos: "top" | "below" | "") => {
   const text = zoneLabel(z);
   const ab = zoneAbility(z);
   const key = `${ab.id}${text}${pos}`;
@@ -45,7 +47,7 @@ const head = (deg: number) =>
   });
 
 type ShapeProps = {
-  z: Zone;
+  z: CmdZone;
   preview?: boolean;
   tool: ToolId;
   onRemove?: (id: string) => void;
@@ -183,9 +185,11 @@ type Props = {
 export default function CmdZones({ zones, tool, ability, onAdd, onRemove }: Props) {
   return (
     <>
-      {zones.map((z) => (
-        <Shape key={z.id} z={z} tool={tool} onRemove={onRemove} />
-      ))}
+      {zones
+        .filter((z): z is CmdZone => !isFire(z))
+        .map((z) => (
+          <Shape key={z.id} z={z} tool={tool} onRemove={onRemove} />
+        ))}
       {tool === "cmd" && ability && <Maker key={ability} ability={ability} onAdd={onAdd} />}
     </>
   );
