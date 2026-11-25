@@ -325,7 +325,7 @@ function GameMap({
         onMove={onMoveDrawing}
         dragIds={dragIds}
       />
-      <Units drawings={drawings} />
+      <Units drawings={drawings.filter((d) => d.kind !== "strike")} />
       <Frames
         objects={objects}
         lines={drawings}
