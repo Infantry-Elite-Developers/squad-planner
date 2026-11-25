@@ -1543,7 +1543,7 @@ button:focus-visible {
 }
 .ping {
   pointer-events: none;
-  animation: ping-fade 8s linear forwards;
+  animation: ping-fade 3s linear forwards;
 }
 @keyframes ping-blink {
   0%,
