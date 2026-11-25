@@ -46,14 +46,25 @@ export default function CurPoints({ points, layer, picked, us, onToggle, onUs, z
   const [m1, m2] = layer.mains;
   const pos = (i: number) => toLatLng(points[i].x, points[i].y);
   const canPick = layer.mode !== "AAS";
+  const all = !canPick || us === null;
+  const vis = new Set<number>();
   const lns: LatLngExpression[][] = [];
   for (const ln of lanes) {
-    const ch = ln.clusters.map((cl) => cl.filter((i) => act.has(i)));
+    const n = ln.clusters.length;
+    const from = us === 1 ? [...ln.clusters].reverse() : ln.clusters;
+    let done = 0;
+    while (done < n && from[done].some((i) => picked.includes(i))) done++;
+    const depth = all ? n : Math.max(2, done + 1);
+    const ch = ln.clusters.map((cl, k) =>
+      (us === 1 ? n - k : k + 1) <= depth ? cl.filter((i) => act.has(i)) : [],
+    );
+    ch.flat().forEach((i) => vis.add(i));
     for (const b of ch[0] ?? []) lns.push([toLatLng(...m1), pos(b)]);
     for (let k = 0; k < ch.length - 1; ++k)
       for (const a of ch[k]) for (const b of ch[k + 1]) lns.push([pos(a), pos(b)]);
     for (const a of ch[ch.length - 1] ?? []) lns.push([pos(a), toLatLng(...m2)]);
   }
+  const near = (i: number) => all || vis.has(i) || picked.includes(i);
 
   const mCls = (i: 0 | 1) => (us === null ? "none" : us === i ? "us" : "them");
 
@@ -69,7 +80,7 @@ export default function CurPoints({ points, layer, picked, us, onToggle, onUs, z
           lineCap: "round",
         }}
       />
-      {allPts(layer).map((idx) => {
+      {allPts(layer).filter(near).map((idx) => {
         const p = points[idx];
         const pk = picked.includes(idx);
         const on = act.has(idx);
