@@ -2125,7 +2125,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 1, "name": "HAB (100 points)"},
+      {"n": 1, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Field Gun"},
       {"n": 1, "name": "UB32"}
@@ -2152,7 +2152,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 1, "name": "HAB (100 points)"},
+        {"n": 1, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2225,7 +2225,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 1, "name": "HAB (100 points)"},
+      {"n": 1, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Field Gun"},
       {"n": 1, "name": "UB32"}
@@ -2254,7 +2254,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 1, "name": "HAB (100 points)"},
+        {"n": 1, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2330,7 +2330,7 @@
       {"n": 2, "name": "AGS-17 Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 1, "name": "HAB (100 points)"},
+      {"n": 1, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Field Gun"},
       {"n": 1, "name": "UB32"}
@@ -2361,7 +2361,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 1, "name": "HAB (100 points)"},
+        {"n": 1, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2431,7 +2431,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 1, "name": "HAB (100 points)"},
+      {"n": 1, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Field Gun"},
       {"n": 1, "name": "UB32"}
@@ -2457,7 +2457,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 1, "name": "HAB (100 points)"},
+        {"n": 1, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2529,7 +2529,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 1, "name": "HAB (100 points)"},
+      {"n": 1, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Field Gun"},
       {"n": 1, "name": "UB32"}
@@ -2557,7 +2557,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 1, "name": "HAB (100 points)"},
+        {"n": 1, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2632,7 +2632,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Field Gun"},
       {"n": 1, "name": "UB32"}
@@ -2662,7 +2662,7 @@
         {"n": 4, "name": "MG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2706,7 +2706,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 1, "name": "HAB (100 points)"},
+      {"n": 1, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Field Gun"},
       {"n": 1, "name": "UB32"}
@@ -2730,7 +2730,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 1, "name": "HAB (100 points)"},
+        {"n": 1, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
@@ -2805,7 +2805,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
     ],
@@ -2833,7 +2833,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
@@ -2910,7 +2910,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
     ],
@@ -2942,7 +2942,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
@@ -3023,7 +3023,7 @@
       {"n": 2, "name": "AGS-17 Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
     ],
@@ -3057,7 +3057,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
@@ -3130,7 +3130,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
     ],
@@ -3156,7 +3156,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
@@ -3233,7 +3233,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
     ],
@@ -3264,7 +3264,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
@@ -3341,7 +3341,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 2, "name": "Hell Cannon"}
     ],
@@ -3372,7 +3372,7 @@
         {"n": 4, "name": "MG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Hell Cannon"}
       ]
@@ -3416,7 +3416,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
     ],
@@ -3441,7 +3441,7 @@
         {"n": 4, "name": "HMG Tripod"},
         {"n": 3, "name": "SPG"},
         {"n": 2, "name": "Mortar"},
-        {"n": 2, "name": "HAB (100 points)"},
+        {"n": 2, "name": "HAB"},
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
@@ -3471,7 +3471,7 @@
       {"n": 4, "name": "HMG Tripod"},
       {"n": 3, "name": "SPG"},
       {"n": 2, "name": "Mortar"},
-      {"n": 2, "name": "HAB (100 points)"},
+      {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
     ]
