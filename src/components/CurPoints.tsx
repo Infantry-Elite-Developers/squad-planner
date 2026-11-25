@@ -74,9 +74,19 @@ export default function CurPoints({ points, layer, picked, us, onToggle, onUs, z
         positions={lns}
         interactive={false}
         pathOptions={{
+          color: "#0c0e11",
+          weight: 4,
+          opacity: 0.5,
+          lineCap: "round",
+        }}
+      />
+      <Polyline
+        positions={lns}
+        interactive={false}
+        pathOptions={{
           color: "#e8e8e8",
           weight: 2,
-          opacity: 0.45,
+          opacity: 0.6,
           lineCap: "round",
         }}
       />
