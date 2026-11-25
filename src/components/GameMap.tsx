@@ -208,7 +208,7 @@ function DragTolerance() {
     };
     const up = () => (last = performance.now());
     const dblclick = (e: LeafletMouseEvent) => {
-      if (zooming) return;
+      if (zooming || !map.doubleClickZoom.enabled()) return;
       const delta = map.options.zoomDelta ?? 0.5;
       const next = map.getZoom() + (e.originalEvent.shiftKey ? -delta : delta);
       map.setZoomAround(e.containerPoint, next, { animate: true });
