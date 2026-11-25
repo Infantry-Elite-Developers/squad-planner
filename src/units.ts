@@ -2,7 +2,15 @@ import { tr } from "./i18n";
 import data from "./data/units.json";
 import sizes from "./data/sizes.json";
 
-export type Vehicle = { n: number; name: string; delay?: number; icon?: string };
+export type Vehicle = {
+  n: number;
+  name: string;
+  delay?: number;
+  icon?: string;
+  tickets?: number;
+  respawn?: number;
+  seats?: number;
+};
 export type Build = { n: number; name: string };
 export type Deck = { vehicles: Vehicle[]; perks: string[]; fob: Build[] };
 export type Unit = Deck & {
