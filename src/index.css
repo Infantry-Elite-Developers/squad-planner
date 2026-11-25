@@ -716,11 +716,6 @@ button:focus-visible {
   height: 10px;
   border-radius: 50%;
 }
-.search {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 8px;
-}
 .icon-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
