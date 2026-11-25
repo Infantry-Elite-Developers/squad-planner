@@ -32,6 +32,10 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
   return (r.status === 204 ? null : await r.json()) as T;
 }
 
+export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
+export const listInvites = () => call<Invite[]>("/api/invites");
+export const dismissInvite = (id: string) => call<null>(`/api/invites/${id}`, "DELETE");
+
 export const listTactics = (map: string, scope: Scope) =>
   call<Tactic[]>(`/api/tactics?map=${encodeURIComponent(map)}&scope=${scope}`);
 export const getTactic = (id: string) =>

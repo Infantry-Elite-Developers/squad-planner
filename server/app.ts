@@ -214,6 +214,17 @@ export async function build(
 
   app.get("/api/users", async () => db.users());
 
+  app.get("/api/invites", async (req) => db.invites(req.user!.id));
+
+  app.delete<Id>(
+    "/api/invites/:id",
+    { config: writes, schema: { params: byId } },
+    async (req) => {
+      db.dismiss(req.params.id, req.user!.id);
+      return null;
+    },
+  );
+
   app.get("/api/health", async () => ({
     ok: db.ping(),
     rooms: live.getDocumentsCount(),
@@ -325,7 +336,10 @@ export async function build(
       const { id, user } = req.params;
       if (!db.hasUser(user))
         return reply.code(404).send({ error: "no such user" });
-      if (db.owner(id) !== user) db.addEditor(id, user);
+      if (db.owner(id) !== user) {
+        db.addEditor(id, user);
+        db.invite(id, user, req.user!.id);
+      }
       return db.get(id);
     },
   );
@@ -341,6 +355,7 @@ export async function build(
           : mayEdit(db, req, reply, true);
       if (deny) return deny;
       db.delEditor(id, user);
+      db.dismiss(id, user);
       kick(live, id, "removed", user);
       return db.get(id);
     },

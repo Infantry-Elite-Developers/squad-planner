@@ -2060,6 +2060,45 @@ button:focus-visible {
   color: var(--sp-text);
   font-weight: 600;
 }
+.invites {
+  position: absolute;
+  z-index: 1350;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 290px;
+}
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  font-size: 13px;
+  background: var(--sp-bg-raised);
+  border: 1px solid var(--sp-brand);
+  border-radius: var(--sp-radius-md);
+  box-shadow: var(--sp-shadow-pop);
+}
+.invite .muted {
+  font-size: 12px;
+}
+.invite-name {
+  font-size: 15px;
+}
+.invite-act {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.invite .primary {
+  background: var(--sp-primary-bg);
+  border-color: var(--sp-primary-bg);
+  color: var(--sp-primary-fg);
+  font-weight: var(--sp-fw-semibold);
+}
 .toast {
   position: absolute;
   z-index: 1300;
