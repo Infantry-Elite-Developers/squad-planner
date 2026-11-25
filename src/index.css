@@ -1510,6 +1510,26 @@ button:focus-visible {
   display: flex;
   gap: 2px;
 }
+.isl > .lang {
+  box-sizing: border-box;
+  height: var(--sp-h-control);
+  padding: 2px;
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+}
+.isl > .lang .mv {
+  height: 100%;
+  padding: 0 8px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 4px;
+}
+.isl > .lang .mv:hover {
+  background: var(--sp-bg-hover);
+}
+.isl > .lang .mv.active {
+  border-color: var(--sp-brand);
+}
 .ic-red {
   color: var(--sp-danger);
 }
