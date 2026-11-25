@@ -27,6 +27,7 @@ const root = new URL("../", import.meta.url);
 const cache = new URL("node_modules/.cache/zones/", root);
 const file = new URL("src/data/units.json", root);
 
+const TANK_SEATS = 3;
 const HIDDEN = ["NoSpecial", "HeavyGrenadier", "Pathfinder", "M27s", "None", "NoEmplacements", "EnemyIntel"];
 const PERKS: Record<string, string> = {
   "HAB+": "+1 extra HAB available per FOB",
@@ -129,7 +130,7 @@ const deck = (u: SqUnit, fob: Build[]): Deck => ({
     icon: ICON[v.icon] ?? v.icon,
     tickets: v.ticketValue,
     respawn: v.respawnTime,
-    seats: v.passengerSeats + v.driverSeats,
+    seats: v.icon === "map_tank" ? TANK_SEATS : v.passengerSeats + v.driverSeats,
   })),
   perks: (u.characteristics ?? []).filter((c) => !HIDDEN.includes(c)).map((c) => PERKS[c] ?? c),
   fob,
