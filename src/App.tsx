@@ -1814,14 +1814,16 @@ export default function App({ me }: { me: Me | null }) {
                 onRemove={removePhase}
               />
               <SimBar drawings={draws} />
-              <button
-                className="tool"
-                title={tr("Управление (?)")}
-                aria-label={tr("Управление (?)")}
-                onClick={() => setKeys(true)}
-              >
-                <InfoIcon />
-              </button>
+              <div>
+                <button
+                  className="tool"
+                  title={tr("Управление (?)")}
+                  aria-label={tr("Управление (?)")}
+                  onClick={() => setKeys(true)}
+                >
+                  <InfoIcon />
+                </button>
+              </div>
             </div>
           </div>
           <Sidebar

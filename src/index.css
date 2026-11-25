@@ -2061,16 +2061,28 @@ button:focus-visible {
 .keys {
   max-width: 560px;
 }
+.keys h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
 .keys dl {
   display: flex;
   flex-direction: column;
   gap: 8px;
   max-height: 60vh;
   margin: 0;
+  padding-right: 6px;
   overflow-y: auto;
 }
 .keys dt {
+  font-size: 14px;
   font-weight: 600;
+}
+.keys .check {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sp-border);
+  font-size: 13px;
 }
 .keys dd {
   margin: 2px 0 0;
