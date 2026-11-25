@@ -54,7 +54,12 @@ export const plan = () => ({
   d: [],
 });
 
-export const tactics = (p: Page) => p.click(".sidebar .tab:has-text('Тактики')");
+export async function tactics(p: Page, tile = "Мои") {
+  await p.click(".sidebar .tab:has-text('Тактики')");
+  await p.locator(".tac-tile, .tac-guest").first().waitFor();
+  const t = p.locator(".tac-tile", { hasText: tile });
+  if (await t.count()) await t.click();
+}
 
 export async function online(p: Page, name: string, how: string) {
   await p.locator(".tac-list > li", { hasText: name }).locator(".tac-more > button").click();

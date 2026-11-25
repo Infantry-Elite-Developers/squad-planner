@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -93,6 +94,7 @@ export default function Tactics({
   const [busy, setBusy] = useState(false);
   const [scope, setScope] = useState<Scope | "trash">(me ? "mine" : "public");
   const [all, setAll] = useState(false);
+  const [home, setHome] = useState(true);
   const [hist, setHist] = useState<{
     id: string;
     list: Version[] | null;
@@ -396,14 +398,42 @@ export default function Tactics({
       notYours,
     );
 
-  const tabs: { id: Scope | "trash"; label: string }[] = me
-    ? [
-        { id: "mine", label: tr("Мои") },
-        ...(inClan ? [{ id: "clan" as const, label: tr("Клан") }] : []),
-        { id: "public", label: tr("Публичные") },
-        { id: "trash", label: tr("Корзина") },
-      ]
-    : [{ id: "public", label: tr("Публичные") }];
+  const tabs: { id: Scope | "trash"; label: string; hint: string; at: string }[] = [
+    { id: "mine", label: tr("Мои"), hint: tr("Только твои тактики"), at: "20% 25%" },
+    ...(inClan
+      ? [{ id: "clan" as const, label: tr("Клан"), hint: tr("Видны всем в клане"), at: "75% 35%" }]
+      : []),
+    { id: "public", label: tr("Публичные"), hint: tr("Видны всем, можно смотреть онлайн"), at: "30% 70%" },
+    { id: "trash", label: tr("Корзина"), hint: tr("Удалённые, хранятся 30 дней"), at: "80% 80%" },
+  ];
+  const pic = MAPS.find((m) => m.id === map)?.image;
+  const open_ = (id: Scope | "trash") => {
+    setScope(id);
+    setList(null);
+    setTick((t) => t + 1);
+    setMenu(null);
+    setHome(false);
+  };
+  const title = tabs.find((t) => t.id === curScope)?.label ?? tr("Публичные");
+
+  if (me && home)
+    return (
+      <section className="tactics">
+        <div className="tac-menu-tiles">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              className="tac-tile"
+              style={{ "--pic": pic ? `url(${pic})` : "none", "--at": t.at } as CSSProperties}
+              onClick={() => open_(t.id)}
+            >
+              <span className="tac-tile-name">{t.label}</span>
+              <span className="tac-tile-hint">{t.hint}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
 
   return (
     <section className="tactics">
@@ -419,20 +449,13 @@ export default function Tactics({
           </button>
         </div>
       )}
-      <div className="roles tac-scope">
-        {tabs.map((s) => (
-          <button
-            key={s.id}
-            className={s.id === curScope ? "mv active" : "mv"}
-            onClick={() => {
-              setScope(s.id);
-              setList(null);
-              setMenu(null);
-            }}
-          >
-            {s.label}
+      <div className="tac-scope">
+        {me && (
+          <button className="mv tac-back" title={tr("К разделам")} onClick={() => setHome(true)}>
+            ‹
           </button>
-        ))}
+        )}
+        <b className="tac-title">{title}</b>
         <button
           className={all ? "mv active tac-all" : "mv tac-all"}
           onClick={() => setAll(!all)}

@@ -2690,6 +2690,76 @@ button:focus-visible {
 .tac-scope .tac-all {
   margin-left: auto;
 }
+.tac-scope {
+  align-items: center;
+}
+.tac-back {
+  padding: 0 10px;
+  font-size: 16px;
+}
+.tac-title {
+  font-size: 14px;
+}
+.tac-menu-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tac-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 12px 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sp-bg-panel);
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.tac-tile::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  z-index: -2;
+  background: var(--pic) var(--at) / 300% no-repeat;
+  filter: blur(2.5px) saturate(1.25) brightness(0.85);
+  transition: filter 0.2s;
+}
+.tac-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(12, 14, 17, 0.78), rgba(12, 14, 17, 0.05));
+}
+.tac-tile:hover {
+  border-color: var(--sp-brand);
+  transform: translateX(3px);
+}
+.tac-tile:hover::before {
+  filter: blur(1px) saturate(1.35) brightness(1);
+}
+.tac-tile-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.tac-tile-hint {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
 .sqd-act {
   display: flex;
   flex-direction: column;
