@@ -415,6 +415,20 @@ button:focus-visible {
 .dialog .danger:hover {
   background: color-mix(in srgb, var(--sp-danger) 85%, #fff);
 }
+.dialog .primary {
+  background: var(--sp-primary-bg);
+  border-color: var(--sp-primary-bg);
+  color: var(--sp-primary-fg);
+  font-weight: var(--sp-fw-semibold);
+}
+.save-ask {
+  width: 400px;
+}
+.save-ask input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+}
 
 .stage .obj-marker {
   cursor: grab;

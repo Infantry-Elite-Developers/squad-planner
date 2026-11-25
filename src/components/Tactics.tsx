@@ -39,7 +39,7 @@ type Props = {
   empty: boolean;
   snapshot: () => Shared;
   onLoad: (s: Shared) => boolean;
-  onName: (map: string, name: string) => void;
+  onName: (map: string, name: string, id: string) => void;
   flash: (text: string) => void;
   live: string | null;
   onLive: (t: Tactic, view: boolean) => void;
@@ -200,8 +200,9 @@ export default function Tactics({
           : "private";
     run(
       async () => {
-        setCur((await addTactic(n, snapshot(), v)).id);
-        onName(map, n);
+        const t = await addTactic(n, snapshot(), v);
+        setCur(t.id);
+        onName(map, n, t.id);
         setName("");
       },
       tr("Тактика сохранена"),
@@ -217,7 +218,7 @@ export default function Tactics({
       run(
         async () => {
           if (!onLoad((await getTactic(t.id)).plan)) throw new Error("bad");
-          onName(t.map, t.name);
+          onName(t.map, t.name, t.id);
           setCur(t.id);
         },
         tr("Загружено: {name}", { name: t.name }),
@@ -291,7 +292,10 @@ export default function Tactics({
       confirm: tr("Обновить"),
       run: () =>
         run(
-          () => editTactic(t.id, { plan: snapshot() }),
+          async () => {
+            await editTactic(t.id, { plan: snapshot() });
+            onName(t.map, t.name, t.id);
+          },
           tr("Тактика обновлена"),
           notYours,
         ),
