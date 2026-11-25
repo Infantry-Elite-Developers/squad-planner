@@ -604,78 +604,81 @@ export default function Tactics({
                     {menu === t.id &&
                       createPortal(
                         <div className="tac-menu" ref={pop}>
-                          <button onClick={() => copy(t)}>
-                            {tr("Добавить себе копию")}
+                          <span className="tac-menu-name">{t.name}</span>
+                          <span className="tac-menu-sec">{tr("Тактика")}</span>
+                          <button
+                            onClick={() => {
+                              setMenu(null);
+                              open(t);
+                            }}
+                          >
+                            {tr("Открыть на карте")}
                           </button>
                           {(own || editor) && live !== t.id && (
-                            <button onClick={() => online(t)}>
-                              {tr("Редактировать онлайн")}
-                            </button>
+                            <button onClick={() => online(t)}>{tr("Редактировать вместе онлайн")}</button>
                           )}
-                          {!own &&
-                            !editor &&
-                            t.vis !== "private" &&
-                            live !== t.id && (
-                              <button onClick={() => online(t, true)}>
-                                {tr("Смотреть онлайн")}
-                              </button>
-                            )}
-                          {(own || editor) && (
-                            <>
-                              {live !== t.id && !away(t) && (
-                                <button
-                                  onClick={() => {
-                                    setMenu(null);
-                                    over(t);
-                                  }}
-                                >
-                                  {tr("Записать сюда то, что сейчас на карте")}
-                                </button>
-                              )}
-                              <button
-                                onClick={() => {
-                                  setMenu(null);
-                                  setEdit({ id: t.id, name: t.name });
-                                }}
-                              >
-                                {tr("Переименовать")}
-                              </button>
-                            </>
+                          {!own && !editor && t.vis !== "private" && live !== t.id && (
+                            <button onClick={() => online(t, true)}>{tr("Смотреть онлайн")}</button>
                           )}
-                          {(own || editor) && (
-                            <button onClick={() => history(t)}>
-                              {tr("История версий")}
-                            </button>
-                          )}
-                          {own && (
+                          {(own || editor) && live !== t.id && !away(t) && (
                             <button
                               onClick={() => {
                                 setMenu(null);
-                                setTeam(team === t.id ? null : t.id);
+                                over(t);
                               }}
                             >
-                              {tr("Редакторы")}
+                              {tr("Сохранить сюда текущую карту")}
                             </button>
                           )}
-                          {own && inClan && t.vis !== "clan" && (
-                            <button onClick={() => setVis(t, "clan")}>
-                              {tr("Открыть для клана")}
+                          {(own || editor) && (
+                            <button
+                              onClick={() => {
+                                setMenu(null);
+                                setEdit({ id: t.id, name: t.name });
+                              }}
+                            >
+                              {tr("Переименовать")}
                             </button>
                           )}
-                          {own && t.vis !== "public" && (
-                            <button onClick={() => setVis(t, "public")}>
-                              {tr("Опубликовать для всех")}
-                            </button>
+                          {(own || editor) && (
+                            <button onClick={() => history(t)}>{tr("История версий")}</button>
                           )}
-                          {own && t.vis !== "private" && (
-                            <button onClick={() => setVis(t, "private")}>
-                              {tr("Сделать личной")}
-                            </button>
+                          {own && (
+                            <>
+                              <span className="tac-menu-sec">{tr("Доступ")}</span>
+                              <div className="tac-vis">
+                                <span>{tr("Кто видит")}</span>
+                                <div>
+                                  {([
+                                    ["private", tr("Только я")],
+                                    ...(inClan ? [["clan", tr("Клан")]] : []),
+                                    ["public", tr("Все")],
+                                  ] as [Vis, string][]).map(([v, label]) => (
+                                    <button
+                                      key={v}
+                                      className={t.vis === v ? "on" : ""}
+                                      disabled={t.vis === v}
+                                      onClick={() => setVis(t, v)}
+                                    >
+                                      {label}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                              <button
+                                onClick={() => {
+                                  setMenu(null);
+                                  setTeam(team === t.id ? null : t.id);
+                                }}
+                              >
+                                {tr("Кто может редактировать")}
+                              </button>
+                            </>
                           )}
+                          <hr />
+                          <button onClick={() => copy(t)}>{tr("Сделать копию себе")}</button>
                           {editor && !own && (
-                            <button onClick={() => leave(t)}>
-                              {tr("Выйти из редакторов")}
-                            </button>
+                            <button onClick={() => leave(t)}>{tr("Выйти из редакторов")}</button>
                           )}
                           {own && (
                             <button

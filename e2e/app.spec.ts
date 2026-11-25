@@ -41,7 +41,7 @@ test("two people edit online and see each other's cursor", async ({
   for (const p of [a, b]) {
     await p.reload();
     await tactics(p);
-    await online(p, "E2E live", "Редактировать онлайн");
+    await online(p, "E2E live", "Редактировать вместе онлайн");
     await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
   }
   await place(a, 600, 480);
@@ -61,7 +61,7 @@ test("a published tactic can be watched online but not changed", async ({
   await api(a, "PATCH", `/api/tactics/${t.id}`, { vis: "public" });
   await a.reload();
   await tactics(a);
-  await online(a, "E2E watch", "Редактировать онлайн");
+  await online(a, "E2E watch", "Редактировать вместе онлайн");
   const b = await open(browser, "b");
   await tactics(b, "Публичные");
   await online(b, "E2E watch", "Смотреть онлайн");
