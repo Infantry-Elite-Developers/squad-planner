@@ -1380,26 +1380,86 @@ button:focus-visible {
 }
 .unit li.pick {
   align-items: center;
-  margin: 0 -4px;
-  padding: 2px 4px;
-  border-radius: 4px;
+  gap: 9px;
+  margin: 0 0 4px;
+  padding: 6px 7px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-md);
+  background: var(--sp-bg-raised);
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .unit li.pick:hover {
+  border-color: var(--sp-border-strong);
   background: var(--sp-bg-hover);
 }
 .unit li.pick.full {
   opacity: 0.45;
 }
 .unit li.pick img {
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
 }
-.unit li.pick small {
-  display: block;
-  font-size: 11px;
+.pick-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pick-name {
+  flex: 1;
+  font-size: var(--sp-fs-13);
+  font-weight: var(--sp-fw-semibold);
   line-height: 1.3;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px;
+}
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px 1px 3px;
+  border-radius: 999px;
+  font-size: var(--sp-fs-11);
+  font-weight: var(--sp-fw-semibold);
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stat svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stat.tickets {
+  color: var(--sp-brand-ink);
+  background: var(--sp-brand-soft);
+}
+.stat.respawn {
+  color: var(--sp-ally-ink);
+  background: var(--sp-ally-soft);
+}
+.stat.seats {
+  color: #8fdc97;
+  background: rgba(61, 176, 74, 0.14);
+}
+.stat.delay {
+  color: #ffc266;
+  background: rgba(245, 162, 10, 0.14);
+}
+.unit li.pick .unit-n {
+  padding: 2px 8px;
+  font-size: var(--sp-fs-12);
 }
 .squads {
   display: flex;
