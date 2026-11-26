@@ -3,7 +3,8 @@ import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import type { Plan as Full } from "../shared/doc.ts";
-import { auth, refreshSession } from "./auth.ts";
+import { LEADER, TEAM } from "../shared/credits.ts";
+import { auth, faces, refreshSession } from "./auth.ts";
 import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 
@@ -113,7 +114,7 @@ export async function build(
       req.user = await refreshSession(db, req.cookies.sid, req.user);
     const isOpen =
       req.url.startsWith("/api/auth/") ||
-      ["/api/me", "/api/health", "/api/logs"].includes(req.url) ||
+      ["/api/me", "/api/health", "/api/logs", "/api/credits"].includes(req.url) ||
       (req.method === "GET" &&
         (req.url.startsWith("/api/tactics") ||
           req.url.startsWith("/api/share/")));
@@ -264,6 +265,10 @@ export async function build(
       db.dismiss(req.params.id, req.user!.id);
       return null;
     },
+  );
+
+  app.get("/api/credits", async () =>
+    faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean)),
   );
 
   app.get("/api/health", { config: { rateLimit: false } }, async () => ({

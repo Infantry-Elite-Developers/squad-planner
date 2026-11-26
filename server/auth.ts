@@ -15,9 +15,17 @@ type DiscordUser = {
 
 type Member = {
   nick: string | null;
+  avatar?: string | null;
   roles: string[];
   user: DiscordUser;
 };
+
+export type Face = { name: string | null; avatar: string | null };
+
+const CDN = "https://cdn.discordapp.com";
+const FACE_TTL = 10 * 60 * 1000;
+const shown = (m: Member) => m.nick ?? m.user.global_name ?? m.user.username;
+const seen = new Map<string, { at: number; v: Face }>();
 
 const env = process.env;
 const list = (v?: string) =>
@@ -162,6 +170,8 @@ export async function refreshSession(
       }
       if (res.ok) {
         const m = (await res.json()) as Member;
+        user = { ...user, name: shown(m), avatar: m.user.avatar };
+        db.saveUser(user);
         const roles = m.roles.map((r) => r.toLowerCase());
         if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
           admin = true;
@@ -179,4 +189,36 @@ export async function refreshSession(
   }
   db.setRoles(sid, admin, clan, now);
   return { ...user, admin, clan };
+}
+
+async function member(id: string): Promise<Face | null> {
+  const r = await fetch(`${API}/guilds/${env.DISCORD_GUILD}/members/${id}`, {
+    headers: { authorization: `Bot ${env.DISCORD_BOT}` },
+  });
+  if (!r.ok) return null;
+  const m = (await r.json()) as Member;
+  const pic = m.avatar
+    ? `${CDN}/guilds/${env.DISCORD_GUILD}/users/${id}/avatars/${m.avatar}.png`
+    : m.user.avatar && `${CDN}/avatars/${id}/${m.user.avatar}.png`;
+  return { name: shown(m), avatar: pic || null };
+}
+
+export async function faces(db: Db, ids: string[]) {
+  const out: Record<string, Face> = {};
+  for (const id of ids) {
+    const u = db.person(id);
+    out[id] = {
+      name: u?.name ?? null,
+      avatar: u?.avatar ? `${CDN}/avatars/${id}/${u.avatar}.png` : null,
+    };
+    if (!env.DISCORD_BOT || !env.DISCORD_GUILD) continue;
+    const c = seen.get(id);
+    if (c && Date.now() - c.at < FACE_TTL) {
+      out[id] = c.v;
+      continue;
+    }
+    out[id] = (await member(id).catch(() => null)) ?? out[id];
+    seen.set(id, { at: Date.now(), v: out[id] });
+  }
+  return out;
 }

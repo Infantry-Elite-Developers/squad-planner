@@ -1,0 +1,196 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
+import { LEADER, TEAM, type Person } from "../../shared/credits";
+import { tr } from "../i18n";
+import "../credits.css";
+
+const GLYPHS = "ABCDEFGHKLMNPRSTVXZ0123456789#/<>[]";
+const SWEEP = 7;
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function Scramble({ text, delay }: { text: string; delay: number }) {
+  const [out, setOut] = useState(() => (calm() ? text : ""));
+  useEffect(() => {
+    if (calm()) return;
+    let raf = 0;
+    const t0 = performance.now() + delay;
+    const step = (now: number) => {
+      const k = (now - t0) / 650;
+      const n = Math.floor(k * text.length);
+      setOut(
+        k < 0
+          ? ""
+          : [...text]
+              .map((c, i) => (i < n || c === " " ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+              .join(""),
+      );
+      if (n < text.length) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [text, delay]);
+  return <>{out}</>;
+}
+
+type Face = { name: string | null; avatar: string | null };
+
+const ICONS = {
+  youtube:
+    "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
+  twitch:
+    "M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z",
+  discord:
+    "M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z",
+};
+const LABELS = { youtube: "YouTube", twitch: "Twitch", discord: "Discord" };
+
+function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const tilt = (e: PointerEvent) => {
+    const el = ref.current!;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--rx", `${(0.5 - y) * 16}deg`);
+    el.style.setProperty("--ry", `${(x - 0.5) * 20}deg`);
+    el.style.setProperty("--gx", `${x * 100}%`);
+    el.style.setProperty("--gy", `${y * 100}%`);
+  };
+  const rest = () => {
+    ref.current!.style.setProperty("--rx", "0deg");
+    ref.current!.style.setProperty("--ry", "0deg");
+  };
+  const src = face?.avatar && `${face.avatar}?size=256`;
+  const name = face?.name?.replace(/^\[PE\]\s*/i, "") || p.name;
+  return (
+    <div className={lead ? "cr-slot lead" : "cr-slot"} style={{ "--i": i } as CSSProperties}>
+      <div className={lead ? "cr-card cr-lead" : "cr-card"} ref={ref} onPointerMove={tilt} onPointerLeave={rest}>
+        {["tl", "tr", "bl", "br"].map((c) => (
+          <span key={c} className={`cr-c ${c}`} />
+        ))}
+        <div className="cr-frame">
+          <i className="cr-ring" />
+          <i className="cr-ring b" />
+          {src ? <img src={src} alt="" /> : <b className="cr-ini">{name.slice(0, 2)}</b>}
+        </div>
+        <div className="cr-info">
+          <div className="cr-label">{lead ? tr("Командование") : tr("Разработка")}</div>
+          <div className="cr-name">
+            <Scramble text={name} delay={1100 + i * 160} />
+          </div>
+          <div className="cr-role">{tr(p.role)}</div>
+          {p.work.length > 0 && (
+            <ul className="cr-work">
+              {p.work.map((w, k) => (
+                <li key={w} style={{ "--k": k } as CSSProperties}>
+                  {tr(w)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {p.links && (
+            <div className="cr-links">
+              {p.links.map((l) => (
+                <a key={l.kind} className={`cr-${l.kind}`} href={l.url} target="_blank" rel="noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={ICONS[l.kind]} />
+                  </svg>
+                  {LABELS[l.kind]}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Credits({ onClose }: { onClose: () => void }) {
+  const half = Math.ceil(TEAM.length / 2);
+  const [faces, setFaces] = useState<Record<string, Face>>({});
+  const [out, setOut] = useState(false);
+  const dust = useMemo(
+    () =>
+      Array.from({ length: 28 }, () => ({
+        "--x": `${Math.random() * 100}%`,
+        "--dx": `${(Math.random() - 0.5) * 120}px`,
+        "--d": `${7 + Math.random() * 9}s`,
+        "--w": `${-Math.random() * 14}s`,
+      })) as CSSProperties[],
+    [],
+  );
+  const blips = useMemo(
+    () =>
+      Array.from({ length: 7 }, () => {
+        const a = Math.random() * 360;
+        const r = 10 + Math.random() * 32;
+        const rad = (a * Math.PI) / 180;
+        return {
+          left: `calc(50% + ${r * Math.sin(rad)}vmax)`,
+          top: `calc(42% - ${r * Math.cos(rad)}vmax)`,
+          animationDelay: `${(a / 360) * SWEEP}s`,
+        };
+      }) as CSSProperties[],
+    [],
+  );
+
+  useEffect(() => {
+    fetch("/api/credits")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setFaces, () => undefined);
+  }, []);
+
+  const close = () => {
+    setOut(true);
+    setTimeout(onClose, calm() ? 0 : 260);
+  };
+  const shut = useRef(close);
+  shut.current = close;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && shut.current();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  return createPortal(
+    <div className={out ? "credits out" : "credits"} role="dialog" aria-modal="true" onMouseDown={close}>
+      <div className="cr-bg">
+        <div className="cr-radar" />
+        <div className="cr-blips">
+          {blips.map((s, i) => (
+            <i key={i} style={s} />
+          ))}
+        </div>
+        <div className="cr-floor" />
+        <div className="cr-dust">
+          {dust.map((s, i) => (
+            <i key={i} style={s} />
+          ))}
+        </div>
+      </div>
+      <div className="cr-scan" />
+      <button className="cr-close" aria-label={tr("Закрыть")} onClick={close}>
+        ✕
+      </button>
+      <div className="cr-body" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="cr-kicker">Squad Planner</div>
+        <h1 className="cr-title">
+          <span className="cr-tag">[PE]</span> <Scramble text={tr("Пех Элита")} delay={350} />
+        </h1>
+        <div className="cr-sub">{tr("Кто это сделал")}</div>
+        <div className="cr-team">
+          {TEAM.slice(0, half).map((p, i) => (
+            <Card key={p.name} p={p} i={i + 1} face={p.id ? faces[p.id] : undefined} />
+          ))}
+          <Card p={LEADER} i={0} face={faces[LEADER.id]} lead />
+          {TEAM.slice(half).map((p, i) => (
+            <Card key={p.name} p={p} i={half + i + 1} face={p.id ? faces[p.id] : undefined} />
+          ))}
+        </div>
+        <div className="cr-foot">[PE] 2026</div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

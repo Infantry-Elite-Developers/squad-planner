@@ -7,9 +7,10 @@ type Props = {
   hints: boolean;
   onHints: (v: boolean) => void;
   onClose: () => void;
+  onCredits: () => void;
 };
 
-export default function KeysDialog({ rows, hints, onHints, onClose }: Props) {
+export default function KeysDialog({ rows, hints, onHints, onClose, onCredits }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -40,6 +41,10 @@ export default function KeysDialog({ rows, hints, onHints, onClose }: Props) {
           {tr("Показывать подсказки")}
         </label>
         <div className="dialog-actions">
+          <button className="credits-btn" onClick={onCredits}>
+            <i className="radar-ic" />
+            {tr("Авторы")}
+          </button>
           <button onClick={onClose}>{tr("Закрыть")}</button>
         </div>
       </div>
