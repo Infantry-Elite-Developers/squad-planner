@@ -236,11 +236,115 @@ location /api/ {
 }
 ```
 
+### Заголовки безопасности
+
+Туда же, в `server { ... }` сайта, на уровне `server`, а не внутри `location`. Они говорят браузеру, как защищать страницу:
+
+```nginx
+add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' wss://elite.myftp.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+add_header X-Frame-Options "DENY" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+add_header Strict-Transport-Security "max-age=31536000" always;
+```
+
+| Заголовок | Зачем |
+|---|---|
+| `Content-Security-Policy` | Скрипты, стили, шрифты и запросы только с нашего сайта, картинки ещё с CDN Discord (аватарки). Если где-то найдётся дыра и в страницу подсунут чужой код, браузер его не запустит |
+| `X-Frame-Options`, `frame-ancestors` | Сайт нельзя встроить в чужую страницу. Иначе можно положить наш сайт невидимым слоем поверх своей кнопки и украсть клик, например по «Удалить» |
+| `X-Content-Type-Options` | Браузер не угадывает тип файла, загруженный текст не выполнится как скрипт |
+| `Referrer-Policy` | Другим сайтам по ссылке уходит только адрес сайта, без пути и ссылки на план |
+| `Permissions-Policy` | Камера, микрофон и геолокация сайту не нужны, браузер их даже не спросит |
+| `Strict-Transport-Security` | Браузер всегда открывает сайт по HTTPS. Ставить, только когда HTTPS уже работает |
+
+Политика проверена на собранном сайте: карта, точки, значки и шрифты грузятся, нарушений нет. Онлайн-комнаты идут через `wss://`, поэтому адрес прописан в `connect-src` явно: старый Safari сам его не подставляет. Если после включения что-то перестанет грузиться, в консоли браузера (F12) будет строка `Refused to ... Content Security Policy` с тем, что заблокировано. Для пробы можно сначала поставить `Content-Security-Policy-Report-Only` вместо `Content-Security-Policy`: браузер только пишет нарушения в консоль и ничего не блокирует.
+
 ```bash
 nginx -t && systemctl reload nginx
+curl -sI https://elite.myftp.org | grep -i -E "content-security|x-frame"
 ```
 
 Шрифты `npm run deploy` не копирует, их надо один раз залить в `/var/www/squad-planner/fonts/`.
+
+## Бэкап базы
+
+Все тактики, версии, редакторы и сессии лежат в одном файле `/var/lib/squad-planner/sqp.db`. Рядом файлы `sqp.db-wal` и `sqp.db-shm`: база в режиме WAL. Копировать файл командой `cp` на ходу нельзя, копия может выйти битой. Правильно через `sqlite3 .backup`: он делает целую копию, даже пока сервер пишет.
+
+Раз в сутки делаем копию, сжимаем и храним 14 дней:
+
+```bash
+apt install sqlite3
+```
+
+`/usr/local/bin/squad-planner-backup`, права `700`:
+
+```sh
+#!/bin/sh
+set -e
+dir=/var/backups/squad-planner
+day=$(date +%F)
+mkdir -p "$dir"
+chmod 700 "$dir"
+sqlite3 /var/lib/squad-planner/sqp.db ".backup '$dir/sqp-$day.db'"
+sqlite3 "$dir/sqp-$day.db" "pragma integrity_check;" | grep -qx ok
+gzip -f "$dir/sqp-$day.db"
+find "$dir" -name 'sqp-*.db.gz' -mtime +14 -delete
+```
+
+`/etc/systemd/system/squad-planner-backup.service`:
+
+```ini
+[Unit]
+Description=Squad Planner DB backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/squad-planner-backup
+```
+
+`/etc/systemd/system/squad-planner-backup.timer`:
+
+```ini
+[Unit]
+Description=Squad Planner DB backup every night
+
+[Timer]
+OnCalendar=*-*-* 04:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+```bash
+chmod 700 /usr/local/bin/squad-planner-backup
+systemctl daemon-reload
+systemctl enable --now squad-planner-backup.timer
+systemctl start squad-planner-backup
+ls -lh /var/backups/squad-planner
+systemctl list-timers | grep squad-planner
+```
+
+`Persistent=true` значит, что если сервер был выключен в 4:00, копия сделается сразу после включения. Если копия не прошла проверку целостности, скрипт падает и старые копии не трогает. Ошибку видно в `journalctl -u squad-planner-backup`.
+
+Восстановить из копии:
+
+```bash
+systemctl stop squad-planner
+gunzip -c /var/backups/squad-planner/sqp-2026-11-26.db.gz > /var/lib/squad-planner/sqp.db
+rm -f /var/lib/squad-planner/sqp.db-wal /var/lib/squad-planner/sqp.db-shm
+chown squad-planner /var/lib/squad-planner/sqp.db
+systemctl start squad-planner
+```
+
+Копия на том же сервере не спасёт, если умрёт сам сервер или диск. Раз в неделю стоит забирать свежий архив к себе:
+
+```bash
+scp root@сервер:/var/backups/squad-planner/sqp-$(date +%F).db.gz .
+```
+
+В базе есть сессии и токены Discord, поэтому копии никому не передавать и не выкладывать. Папка `/var/backups/squad-planner` закрыта для всех, кроме root.
 
 ## Деплой
 
