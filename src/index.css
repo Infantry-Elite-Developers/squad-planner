@@ -1651,7 +1651,14 @@ button:focus-visible {
 }
 .fire-pick {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
+}
+.fire-cols {
+  display: flex;
+  gap: 4px;
+  margin-left: 4px;
 }
 .cmd-list {
   display: flex;
