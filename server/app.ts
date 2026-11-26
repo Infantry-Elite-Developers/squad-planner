@@ -94,8 +94,15 @@ export async function build(
     storeAll(live, db);
     db.close();
   });
-  await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
   await app.register(cookie);
+  await app.register(rateLimit, {
+    max: 120,
+    timeWindow: "1 minute",
+    keyGenerator: (req) => {
+      const sid = req.cookies.sid;
+      return sid && db.session(sid) ? `s:${sid}` : req.ip;
+    },
+  });
   await app.register(websocket, { options: { maxPayload: 1024 * 1024 } });
   app.decorateRequest("user", null);
   app.addHook("onRequest", async (req, reply) => {
@@ -231,7 +238,7 @@ export async function build(
     },
   );
 
-  app.get("/api/health", async () => ({
+  app.get("/api/health", { config: { rateLimit: false } }, async () => ({
     ok: db.ping(),
     rooms: live.getDocumentsCount(),
     connections: live.getConnectionsCount(),

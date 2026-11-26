@@ -380,3 +380,16 @@ test("health answers without a session", async () => {
   assert.deepEqual(r.json(), { ok: true, rooms: 0, connections: 0 });
   await s.close();
 });
+
+test("limits count per session and me is never limited", async () => {
+  const s = await server();
+  const a = await s.user("1", "a");
+  const b = await s.user("2", "b");
+  for (let i = 0; i < 130; i++)
+    assert.equal((await s.call(a, "GET", "/api/me")).statusCode, 200);
+  const list = (sid: string) => s.call(sid, "GET", "/api/tactics?scope=mine");
+  for (let i = 0; i < 120; i++) await list(a);
+  assert.equal((await list(a)).statusCode, 429);
+  assert.equal((await list(b)).statusCode, 200);
+  await s.close();
+});

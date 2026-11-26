@@ -8,10 +8,14 @@ export type Me = {
 
 const NEXT = "sqp:next";
 
-export async function getMe(): Promise<Me | null | "off"> {
+export async function getMe(tries = 3): Promise<Me | null | "off"> {
   try {
     const r = await fetch("/api/me");
     if (r.status === 401) return null;
+    if (r.status === 429 && tries > 0) {
+      await new Promise((ok) => setTimeout(ok, 1500));
+      return getMe(tries - 1);
+    }
     return r.ok ? ((await r.json()) as Me) : "off";
   } catch {
     return "off";

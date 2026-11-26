@@ -120,6 +120,7 @@ export function auth(app: FastifyInstance, db: Db) {
 
   app.get(
     "/api/me",
+    { config: { rateLimit: false } },
     async (req, reply) =>
       req.user ?? reply.code(401).send({ error: "login required" }),
   );
