@@ -31,6 +31,12 @@ type Props = {
   ) => void;
 };
 
+const Cross = () => (
+  <svg viewBox="0 0 10 10" aria-hidden="true">
+    <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" />
+  </svg>
+);
+
 export default function Squads({
   nums,
   names,
@@ -85,34 +91,47 @@ export default function Squads({
 
   return (
     <section>
-      <button
-        className="sqd-chip"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <span
-          className={active ? "sqd-n" : "sqd-n none"}
-          style={{ background: active ? colors[active] : undefined }}
+      <div className="sqd-head">
+        <button
+          className="sqd-chip"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
         >
-          {active || (
-            <svg viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" />
-            </svg>
-          )}
-        </span>
-        <span className="grow">
-          {active
-            ? names[active] || tr("Отряд {n}", { n: active })
-            : tr("Без отряда")}
-        </span>
-        {active ? <span className="muted">{count(active)}</span> : null}
-        <svg className={open ? "up" : undefined} viewBox="0 0 10 6">
-          <path d="M1 1l4 4 4-4" />
-        </svg>
-      </button>
+          <span
+            className={active ? "sqd-n" : "sqd-n none"}
+            style={{ background: active ? colors[active] : undefined }}
+          >
+            {active || <Cross />}
+          </span>
+          <span className="grow">
+            {active
+              ? names[active] || tr("Отряд {n}", { n: active })
+              : tr("Без отряда")}
+          </span>
+          {active ? <span className="muted">{count(active)}</span> : null}
+          <svg className={open ? "up" : undefined} viewBox="0 0 10 6">
+            <path d="M1 1l4 4 4-4" />
+          </svg>
+        </button>
+        {active ? (
+          <button className="sqd-out" title={tr("Без отряда (Esc)")} onClick={() => onActive(null)}>
+            <Cross />
+          </button>
+        ) : null}
+      </div>
       {open && (
         <>
           <div className="squads">
+            <button
+              className={active ? "sqd" : "sqd active"}
+              title={tr("Новые значки ставятся без отряда")}
+              onClick={() => onActive(null)}
+            >
+              <span className="sqd-n none">
+                <Cross />
+              </span>
+              <span className="grow">{tr("Без отряда")}</span>
+            </button>
             {nums.map((n) => (
               <button
                 key={n}

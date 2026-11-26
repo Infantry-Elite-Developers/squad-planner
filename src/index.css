@@ -718,8 +718,32 @@ button:focus-visible {
   padding: 0 10px;
   text-align: left;
 }
-.sqd-chip + .squads {
+.sqd-head {
+  display: flex;
+  gap: 6px;
+}
+.sqd-head .sqd-chip {
+  flex: 1;
+  min-width: 0;
+}
+.sqd-head + .squads {
   margin-top: 6px;
+}
+.sqd-out {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--sp-h-control);
+  height: var(--sp-h-control);
+  padding: 0;
+}
+.sqd-out svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 .sqd-n.none {
   background: var(--sp-bg-active);
