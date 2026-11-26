@@ -23,6 +23,32 @@ type Props = {
   onPlace: (type: string, side: Side, name: string) => void;
 };
 
+type Veh = { delay?: number; tickets?: number; respawn?: number; seats?: number };
+
+function Stats({ v }: { v: Veh }) {
+  if (v.tickets === undefined && !v.delay) return null;
+  return (
+    <>
+      {v.tickets !== undefined && (
+        <span className="stats">
+          <span className="stat tickets">
+            {tr("тикеты")} <b>{v.tickets}</b>
+          </span>
+          <span className="stat respawn">
+            {tr("респавн")} <b>{`${v.respawn ?? 0} ${tr("мин")}`}</b>
+          </span>
+          <span className="stat seats">
+            {tr("мест")} <b>{v.seats ?? 0}</b>
+          </span>
+        </span>
+      )}
+      {!!v.delay && (
+        <span className="stat-delay">{tr("Появится на {d}-й минуте", { d: v.delay })}</span>
+      )}
+    </>
+  );
+}
+
 type RowProps = {
   n: number;
   name: string;
@@ -30,12 +56,11 @@ type RowProps = {
   type: string;
   side: Side;
   used: number;
-  extra?: string;
-  info?: string;
+  veh?: Veh;
   onPlace: Props["onPlace"];
 };
 
-function Row({ n, name, label, type, side, used, extra, info, onPlace }: RowProps) {
+function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
   return (
     <li
       className={used >= n ? "pick full" : "pick"}
@@ -44,11 +69,12 @@ function Row({ n, name, label, type, side, used, extra, info, onPlace }: RowProp
     >
       <img src={iconUrl(type, side)} alt="" />
       <span className="grow">
-        {label ?? name}
-        {info && <small className="muted">{info}</small>}
+        <span className="pick-top">
+          <span className="pick-name">{label ?? name}</span>
+          <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
+        </span>
+        {veh && <Stats v={veh} />}
       </span>
-      {extra && <span className="muted">{extra}</span>}
-      <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
     </li>
   );
 }
@@ -148,16 +174,7 @@ export default function Teams({ teams, invasion, layer, onChange, onPlace }: Pro
                 type={vehIcon(v)}
                 side={tab}
                 used={used(v.delay ? `${v.name} (${v.delay} мин)` : v.name)}
-                extra={v.delay ? `${v.delay} ${tr("мин")}` : undefined}
-                info={
-                  v.tickets === undefined
-                    ? undefined
-                    : tr("Тикеты: {t}, респавн: {r} мин, мест: {s}", {
-                        t: v.tickets,
-                        r: v.respawn ?? 0,
-                        s: v.seats ?? 0,
-                      })
-                }
+                veh={v}
                 onPlace={onPlace}
               />
             ))}
