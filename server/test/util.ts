@@ -36,6 +36,9 @@ export const icon = (id: string, x = 100, y = 100) => ({
 
 let curUser: object | null = null;
 let member: object | null = null;
+export const discord = (m: object | null) => {
+  member = m;
+};
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);

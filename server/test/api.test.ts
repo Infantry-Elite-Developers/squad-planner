@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { H, icon, plan, server } from "./util.ts";
+import { H, discord, icon, plan, server } from "./util.ts";
 test("only clan roles can log in", async () => {
   const s = await server();
   const me = async (sid: string) =>
@@ -405,11 +405,44 @@ test("browser errors are accepted from our site only", async () => {
   await s.close();
 });
 
-test("credits show team avatars without login", async () => {
+test("credits show fresh discord names and avatars without login", async () => {
   const s = await server();
-  await s.user("317212797878403084", "slon");
-  const r = await s.call(null, "GET", "/api/credits");
-  assert.equal(r.statusCode, 200);
-  assert.ok("317212797878403084" in r.json());
+  const sid = await s.user("317212797878403084", "slon");
+  const slon = () =>
+    s.call(null, "GET", "/api/credits").then((r) => r.json()["317212797878403084"]);
+  assert.equal((await slon()).name, "slon");
+  discord({
+    nick: "[PE] Slon",
+    roles: ["squad-role"],
+    user: { id: "317212797878403084", username: "slon", global_name: null, avatar: "abc" },
+  });
+  const db = new DatabaseSync(s.file);
+  db.exec("update sessions set checked = 0");
+  db.close();
+  await s.call(sid, "GET", "/api/me");
+  discord(null);
+  assert.deepEqual(await slon(), {
+    name: "[PE] Slon",
+    avatar: "https://cdn.discordapp.com/avatars/317212797878403084/abc.png",
+  });
+  await s.close();
+});
+
+test("with a bot token credits ask discord directly", async () => {
+  const s = await server();
+  process.env.DISCORD_BOT = "bot";
+  discord({
+    nick: null,
+    avatar: "g1",
+    roles: [],
+    user: { id: "317212797878403084", username: "slon", global_name: "Slon", avatar: "u1" },
+  });
+  const r = (await s.call(null, "GET", "/api/credits")).json();
+  discord(null);
+  delete process.env.DISCORD_BOT;
+  assert.deepEqual(r["317212797878403084"], {
+    name: "Slon",
+    avatar: "https://cdn.discordapp.com/guilds/guild/users/317212797878403084/avatars/g1.png",
+  });
   await s.close();
 });

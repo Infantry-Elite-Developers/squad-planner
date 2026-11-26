@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { TEAM, type Person } from "../../shared/credits";
+import { INVITE, TEAM, type Person } from "../../shared/credits";
 import { avatar } from "../auth";
 import { tr } from "../i18n";
 import "../credits.css";
@@ -33,7 +33,9 @@ function Scramble({ text, delay }: { text: string; delay: number }) {
   return <>{out}</>;
 }
 
-function Card({ p, i, face }: { p: Person; i: number; face?: string | null }) {
+type Face = { name: string | null; avatar: string | null };
+
+function Card({ p, i, face }: { p: Person; i: number; face?: Face }) {
   const ref = useRef<HTMLDivElement>(null);
   const tilt = (e: PointerEvent) => {
     const el = ref.current!;
@@ -49,7 +51,10 @@ function Card({ p, i, face }: { p: Person; i: number; face?: string | null }) {
     ref.current!.style.setProperty("--rx", "0deg");
     ref.current!.style.setProperty("--ry", "0deg");
   };
-  const src = p.id && face !== undefined ? avatar({ id: p.id, avatar: face }).replace("size=64", "size=256") : null;
+  const src = face?.avatar
+    ? `${face.avatar}?size=256`
+    : face && avatar({ id: p.id, avatar: null });
+  const name = face?.name?.replace(/^\[PE\]\s*/i, "") || p.name;
   return (
     <div className="cr-slot" style={{ "--i": i } as CSSProperties}>
       <div className="cr-card" ref={ref} onPointerMove={tilt} onPointerLeave={rest}>
@@ -59,11 +64,11 @@ function Card({ p, i, face }: { p: Person; i: number; face?: string | null }) {
         <div className="cr-frame">
           <i className="cr-ring" />
           <i className="cr-ring b" />
-          {src ? <img src={src} alt="" /> : <b className="cr-ini">{p.name.slice(0, 2)}</b>}
+          {src ? <img src={src} alt="" /> : <b className="cr-ini">{name.slice(0, 2)}</b>}
         </div>
         <div className="cr-label">{tr("Позывной")}</div>
         <div className="cr-name">
-          <Scramble text={p.name} delay={1100 + i * 160} />
+          <Scramble text={name} delay={1100 + i * 160} />
         </div>
         <div className="cr-role">{tr(p.role)}</div>
         <ul className="cr-work">
@@ -79,7 +84,7 @@ function Card({ p, i, face }: { p: Person; i: number; face?: string | null }) {
 }
 
 export default function Credits({ onClose }: { onClose: () => void }) {
-  const [faces, setFaces] = useState<Record<string, string | null>>({});
+  const [faces, setFaces] = useState<Record<string, Face>>({});
   const [out, setOut] = useState(false);
   const dust = useMemo(
     () =>
@@ -155,6 +160,13 @@ export default function Credits({ onClose }: { onClose: () => void }) {
             <Card key={p.name} p={p} i={i} face={p.id ? faces[p.id] : undefined} />
           ))}
         </div>
+        {INVITE && (
+          <a className="cr-discord" href={INVITE} target="_blank" rel="noreferrer">
+            <i className="radar-ic" />
+            {tr("Наш Discord-сервер")}
+            <span>→</span>
+          </a>
+        )}
         <div className="cr-foot">[PE] 2026</div>
       </div>
     </div>,
