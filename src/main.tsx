@@ -2,10 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import Gate from './Gate.tsx'
+import Crash from './components/Crash.tsx'
+import { watch } from './log.ts'
 import 'leaflet/dist/leaflet.css'
+
+watch()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Gate />
+    <Crash>
+      <Gate />
+    </Crash>
   </StrictMode>,
 )

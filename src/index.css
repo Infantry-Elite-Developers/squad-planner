@@ -2895,3 +2895,35 @@ button:focus-visible {
 .sqd-check input {
   margin: 0;
 }
+
+.crash {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+  background: var(--sp-bg-app);
+  color: var(--sp-text);
+}
+.crash h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.crash p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--sp-text-2);
+}
+.crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.crash .primary {
+  background: var(--sp-primary-bg);
+  color: var(--sp-primary-fg);
+}

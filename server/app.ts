@@ -113,7 +113,7 @@ export async function build(
       req.user = await refreshSession(db, req.cookies.sid, req.user);
     const isOpen =
       req.url.startsWith("/api/auth/") ||
-      ["/api/me", "/api/health"].includes(req.url) ||
+      ["/api/me", "/api/health", "/api/logs"].includes(req.url) ||
       (req.method === "GET" &&
         (req.url.startsWith("/api/tactics") ||
           req.url.startsWith("/api/share/")));
@@ -121,6 +121,33 @@ export async function build(
       return reply.code(401).send({ error: "login required" });
   });
   auth(app, db);
+
+  app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
+    if (!err.statusCode || err.statusCode >= 500)
+      req.log.error({ src: "srv", user: req.user?.id, err }, "server error");
+    return reply.send(err);
+  });
+
+  const text = (max: number) => ({ type: "string", maxLength: max });
+  app.post<{ Body: { kind: string; msg: string; stack?: string; url?: string; ua?: string } }>(
+    "/api/logs",
+    {
+      bodyLimit: 16 * 1024,
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: {
+          type: "object",
+          required: ["kind", "msg"],
+          additionalProperties: false,
+          properties: { kind: text(20), msg: text(500), stack: text(4000), url: text(200), ua: text(300) },
+        },
+      },
+    },
+    async (req, reply) => {
+      req.log.warn({ src: "user", user: req.user?.id, ...req.body }, "client error");
+      return reply.code(204).send();
+    },
+  );
 
   app.get<{ Querystring: { map: string; scope: "mine" | "clan" | "public" } }>(
     "/api/tactics",
@@ -180,9 +207,9 @@ export async function build(
         return reply.code(507).send({ error: "library is full" });
       if (db.count(req.user!.id) >= mine)
         return reply.code(403).send({ error: "too many tactics" });
-      return reply
-        .code(201)
-        .send(db.add(req.body.name.trim(), req.body.plan, req.user!.id, v));
+      const t = db.add(req.body.name.trim(), req.body.plan, req.user!.id, v);
+      req.log.info({ src: "srv", ev: "tactic-add", user: req.user!.id, tactic: t.id }, "tactic added");
+      return reply.code(201).send(t);
     },
   );
 
@@ -221,6 +248,7 @@ export async function build(
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
       kick(live, req.params.id, "deleted");
+      req.log.info({ src: "srv", ev: "tactic-delete", user: req.user!.id, tactic: req.params.id }, "tactic deleted");
       return reply.code(db.remove(req.params.id) ? 204 : 404).send();
     },
   );
