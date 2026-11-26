@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Marker, Rectangle, useMap, useMapEvents } from "react-leaflet";
+import { Marker, Polygon, useMap, useMapEvents } from "react-leaflet";
 import {
   divIcon,
   type DivIcon,
   type Marker as LeafletMarker,
-  type Rectangle as LeafletRectangle,
+  type Polygon as LeafletPolygon,
 } from "leaflet";
 import type { Drawing } from "../drawings";
-import { frameBounds, type Frame } from "../frames";
-import { toLatLng } from "../map/coords";
+import { fit, frameLls, type Frame } from "../frames";
+import { toLatLng, type Point } from "../map/coords";
 import { MIXED_COLOR, groupColor, sideInfo, type Placed } from "../objects";
 
 const PAD = 22;
@@ -21,10 +21,8 @@ type Box = {
   name?: string;
   active: boolean;
   color: string;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
+  c: Point[];
+  top: Point;
 };
 
 type FramesRef = RefObject<Map<string, Frame>>;
@@ -51,24 +49,24 @@ const numIcon = (n: number, color: string, active: boolean, name = "") => {
 };
 
 function FrameBox({ box, frames }: { box: Box; frames: FramesRef }) {
-  const rect = useRef<LeafletRectangle>(null);
+  const rect = useRef<LeafletPolygon>(null);
   const label = useRef<LeafletMarker>(null);
-  const { key, ids, x0, y0, x1, y1 } = box;
+  const { key, ids, c, top } = box;
 
   useEffect(() => {
     if (!rect.current) return;
     const reg = frames.current;
-    reg.set(key, { rect: rect.current, label: label.current, ids, x0, y0, x1, y1 });
+    reg.set(key, { rect: rect.current, label: label.current, ids, c, top });
     return () => {
       reg.delete(key);
     };
-  }, [frames, key, ids, x0, y0, x1, y1]);
+  }, [frames, key, ids, c, top]);
 
   return (
     <>
-      <Rectangle
+      <Polygon
         ref={rect}
-        bounds={frameBounds(box)}
+        positions={frameLls(c)}
         interactive={false}
         pathOptions={{
           color: box.color,
@@ -81,7 +79,7 @@ function FrameBox({ box, frames }: { box: Box; frames: FramesRef }) {
       {box.num !== undefined && (
         <Marker
           ref={label}
-          position={toLatLng(x0, y0)}
+          position={toLatLng(top.x, top.y)}
           icon={numIcon(box.num, box.color, box.active, box.name)}
           interactive={false}
         />
@@ -120,10 +118,7 @@ export default function Frames({ objects, lines, selected, names, colors, frames
       active,
       color,
       ids: members.map((m) => m.id),
-      x0: Math.min(...pts.map((m) => m.x)) - pad,
-      y0: Math.min(...pts.map((m) => m.y)) - pad,
-      x1: Math.max(...pts.map((m) => m.x)) + pad,
-      y1: Math.max(...pts.map((m) => m.y)) + pad,
+      ...fit(pts, pad),
     };
   };
 
