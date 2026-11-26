@@ -1228,7 +1228,7 @@ button:focus-visible {
   .app {
     height: 100dvh;
   }
-  .logo,
+  .isl > .logo,
   .txt,
   .coord {
     display: none;
