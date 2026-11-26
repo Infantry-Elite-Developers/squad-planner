@@ -15,9 +15,10 @@ export type Tactic = {
   vis: Vis;
   deleted?: number;
   editors: Person[];
+  invited?: Person[];
 };
 
-export type Person = { id: string; name: string };
+export type Person = { id: string; name: string; online?: boolean };
 
 export type Version = { id: number; at: number; by: string | null };
 
@@ -35,6 +36,15 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
 export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
 export const listInvites = () => call<Invite[]>("/api/invites");
 export const dismissInvite = (id: string) => call<null>(`/api/invites/${id}`, "DELETE");
+export const acceptInvite = (id: string) => call<Tactic>(`/api/invites/${id}/accept`, "POST");
+export const inviteUser = (id: string, user: string) =>
+  call<Tactic>(`/api/tactics/${id}/invites/${user}`, "POST");
+export const cancelInvite = (id: string, user: string) =>
+  call<Tactic>(`/api/tactics/${id}/invites/${user}`, "DELETE");
+export const makeLink = (id: string) =>
+  call<{ token: string; expires: number }>(`/api/tactics/${id}/link`, "POST");
+export const getLink = (token: string) => call<Omit<Invite, "at">>(`/api/links/${token}`);
+export const acceptLink = (token: string) => call<Tactic>(`/api/links/${token}/accept`, "POST");
 
 export const listTactics = (map: string, scope: Scope) =>
   call<Tactic[]>(`/api/tactics?map=${encodeURIComponent(map)}&scope=${scope}`);

@@ -12,7 +12,9 @@ import { lang, tr } from "../i18n";
 import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
 import {
-  addEditor,
+  cancelInvite,
+  inviteUser,
+  makeLink,
   addTactic,
   delEditor,
   delTactic,
@@ -354,7 +356,19 @@ export default function Tactics({
   };
 
   const invite = (t: Tactic, user: string) =>
-    run(() => addEditor(t.id, user), tr("Редактор добавлен"), notYours);
+    run(() => inviteUser(t.id, user), tr("Приглашение отправлено"), notYours);
+  const uninvite = (t: Tactic, user: string) =>
+    run(() => cancelInvite(t.id, user), tr("Приглашение отменено"), notYours);
+  const share = (t: Tactic) =>
+    run(
+      async () => {
+        const { token } = await makeLink(t.id);
+        await navigator.clipboard.writeText(`${location.origin}/#invite=${token}`);
+      },
+      tr("Ссылка скопирована, она работает 24 часа"),
+      notYours,
+      false,
+    );
   const kick = (t: Tactic, user: string) =>
     run(() => delEditor(t.id, user), tr("Редактор убран"), notYours);
   const back = (t: Tactic) =>
@@ -757,20 +771,46 @@ export default function Tactics({
                         {tr("Пока менять может только автор")}
                       </p>
                     )}
+                    {!!t.invited?.length && (
+                      <ul className="tac-wait">
+                        {t.invited.map((e) => (
+                          <li key={e.id}>
+                            <span className="grow">{e.name}</span>
+                            <span className="muted">{tr("ждёт ответа")}</span>
+                            <button
+                              title={tr("Отменить приглашение")}
+                              aria-label={tr("Отменить приглашение")}
+                              disabled={busy}
+                              onClick={() => uninvite(t, e.id)}
+                            >
+                              ×
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <Dropdown
-                      placeholder={tr("Добавить редактора")}
+                      placeholder={tr("Пригласить")}
                       disabled={busy}
                       options={users
                         .filter(
                           (u) =>
                             u.id !== t.author &&
-                            !t.editors.some((e) => e.id === u.id),
+                            !t.editors.some((e) => e.id === u.id) &&
+                            !t.invited?.some((e) => e.id === u.id),
                         )
-                        .map((u) => ({ value: u.id, label: u.name }))}
+                        .sort((a, b) => Number(!!b.online) - Number(!!a.online))
+                        .map((u) => ({ value: u.id, label: u.name, dot: u.online }))}
                       onChange={(id) => invite(t, id)}
                     />
                     <p className="muted">
-                      {tr("В списке те, кто уже хоть раз входил на сайт.")}
+                      {tr("Зелёная точка: сейчас на сайте, приглашение придёт сразу. Остальным оно дождётся входа.")}
+                    </p>
+                    <button className="tac-link" disabled={busy} onClick={() => share(t)}>
+                      {tr("Скопировать ссылку-приглашение")}
+                    </button>
+                    <p className="muted">
+                      {tr("Для тех, кого нет в списке: отправь ссылку в Discord. Работает 24 часа.")}
                     </p>
                   </div>
                 )}

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { request } from "node:http";
 import { H, discord, icon, plan, server } from "./util.ts";
 test("only clan roles can log in", async () => {
   const s = await server();
@@ -93,26 +94,86 @@ test("writes from another site are refused", async () => {
   await s.close();
 });
 
-test("adding an editor sends an invite they can dismiss", async () => {
+test("an invite waits until the friend accepts it", async () => {
+  const s = await server();
+  const a = await s.user("1", "author");
+  const f = await s.user("2", "friend");
+  const x = await s.user("3", "other");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "Rush", plan: plan() })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
+  assert.deepEqual((await s.call(a, "POST", `${url}/invites/2`)).json().invited, [
+    { id: "2", name: "friend" },
+  ]);
+  assert.equal((await s.call(f, "PATCH", url, { name: "x" })).statusCode, 403);
+  const [n] = (await s.call(f, "GET", "/api/invites")).json();
+  assert.equal(n.id, t.id);
+  assert.equal(n.name, "Rush");
+  assert.equal(n.by, "author");
+  const got = (await s.call(f, "POST", `/api/invites/${t.id}/accept`)).json();
+  assert.deepEqual(got.editors, [{ id: "2", name: "friend" }]);
+  assert.deepEqual(got.invited, []);
+  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
+  assert.equal((await s.call(f, "PATCH", url, { name: "Rush 2" })).statusCode, 200);
+
+  await s.call(a, "POST", `${url}/invites/3`);
+  assert.equal((await s.call(x, "DELETE", `/api/invites/${t.id}`)).statusCode, 200);
+  assert.equal((await s.call(x, "POST", `/api/invites/${t.id}/accept`)).statusCode, 404);
+  await s.call(a, "POST", `${url}/invites/3`);
+  assert.deepEqual((await s.call(a, "DELETE", `${url}/invites/3`)).json().invited, []);
+  assert.equal((await s.call(f, "POST", `${url}/invites/3`)).statusCode, 403);
+  await s.close();
+});
+
+test("an invite link lets a clan member join for a day", async () => {
   const s = await server();
   const a = await s.user("1", "author");
   const f = await s.user("2", "friend");
   const t = (
     await s.call(a, "POST", "/api/tactics", { name: "Rush", plan: plan() })
   ).json();
-  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
-  await s.call(a, "PUT", `/api/tactics/${t.id}/editors/2`);
-  const [n] = (await s.call(f, "GET", "/api/invites")).json();
-  assert.equal(n.id, t.id);
-  assert.equal(n.name, "Rush");
-  assert.equal(n.by, "author");
-  assert.equal(n.map, t.map);
-  assert.deepEqual((await s.call(a, "GET", "/api/invites")).json(), []);
-  assert.equal((await s.call(f, "DELETE", `/api/invites/${t.id}`)).statusCode, 200);
-  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
-  await s.call(a, "PUT", `/api/tactics/${t.id}/editors/2`);
-  await s.call(a, "DELETE", `/api/tactics/${t.id}/editors/2`);
-  assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
+  assert.equal((await s.call(f, "POST", `/api/tactics/${t.id}/link`)).statusCode, 403);
+  const { token } = (await s.call(a, "POST", `/api/tactics/${t.id}/link`)).json();
+  assert.equal((await s.call(null, "GET", `/api/links/${token}`)).statusCode, 401);
+  const l = (await s.call(f, "GET", `/api/links/${token}`)).json();
+  assert.equal(l.name, "Rush");
+  assert.equal(l.by, "author");
+  assert.deepEqual((await s.call(f, "POST", `/api/links/${token}/accept`)).json().editors, [
+    { id: "2", name: "friend" },
+  ]);
+  const db = new DatabaseSync(s.file);
+  db.exec("update links set expires = 0");
+  db.close();
+  assert.equal((await s.call(f, "GET", `/api/links/${token}`)).statusCode, 404);
+  await s.close();
+});
+
+test("invites reach people online at once", async () => {
+  const s = await server();
+  await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const port = (s.app.server.address() as { port: number }).port;
+  const a = await s.user("1", "author");
+  const f = await s.user("2", "friend");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "Rush", plan: plan() })
+  ).json();
+  const online = async () =>
+    (await s.call(a, "GET", "/api/users")).json().find((u: { id: string }) => u.id === "2").online;
+  assert.equal(await online(), false);
+  let got = "";
+  const req = request(
+    { host: "127.0.0.1", port, path: "/api/events", headers: { cookie: `sid=${f}` } },
+    (r) => r.on("data", (d) => (got += d)),
+  );
+  req.end();
+  await new Promise((ok) => setTimeout(ok, 200));
+  assert.equal(await online(), true);
+  await s.call(a, "POST", `/api/tactics/${t.id}/invites/2`);
+  await new Promise((ok) => setTimeout(ok, 200));
+  assert.match(got, /event: invite/);
+  req.destroy();
   await s.close();
 });
 
