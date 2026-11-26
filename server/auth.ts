@@ -40,6 +40,9 @@ const cookie = (path: string, maxAge: number) => ({
 });
 
 export function auth(app: FastifyInstance, db: Db) {
+  const names = list(env.DISCORD_ADMINS).filter((a) => !/^\d+$/.test(a));
+  if (names.length)
+    app.log.warn({ names }, "DISCORD_ADMINS takes only Discord user IDs, these entries are ignored");
   app.get("/api/auth/login", async (_req, reply) => {
     if (!env.DISCORD_ID || !env.DISCORD_SECRET)
       return reply.code(503).send({ error: "login is not configured" });
@@ -81,9 +84,7 @@ export function auth(app: FastifyInstance, db: Db) {
       const u = (await meRes.json()) as DiscordUser;
 
       let nick: string | null = null;
-      let admin = list(env.DISCORD_ADMINS).some(
-        (a) => a === u.id || a === u.username.toLowerCase(),
-      );
+      let admin = list(env.DISCORD_ADMINS).includes(u.id);
       let clan = admin;
 
       if (env.DISCORD_GUILD) {
@@ -158,8 +159,6 @@ export async function refreshSession(
       if (res.ok) {
         const m = (await res.json()) as Member;
         const roles = m.roles.map((r) => r.toLowerCase());
-        if (list(env.DISCORD_ADMINS).includes(m.user.username.toLowerCase()))
-          admin = true;
         if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
           admin = true;
         if (admin || inClan(roles)) clan = true;
