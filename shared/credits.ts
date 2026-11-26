@@ -11,7 +11,7 @@ export type Person = {
 export const LEADER: Person = {
   id: "420909100419907595",
   name: "Skatmay",
-  role: "Глава Пех Элиты",
+  role: "Главнокомандующий ПЕХ ЭЛИТОЙ",
   work: [],
   links: [
     { kind: "youtube", url: "https://www.youtube.com/@skatmaySQUAD" },
