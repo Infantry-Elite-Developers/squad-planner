@@ -725,6 +725,14 @@ button:focus-visible {
   background: var(--sp-bg-active);
   box-shadow: inset 0 0 0 1px var(--sp-border-strong);
 }
+.sqd-n.none svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--sp-text-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
 .side i {
   width: 10px;
   height: 10px;

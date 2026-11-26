@@ -94,7 +94,11 @@ export default function Squads({
           className={active ? "sqd-n" : "sqd-n none"}
           style={{ background: active ? colors[active] : undefined }}
         >
-          {active}
+          {active || (
+            <svg viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" />
+            </svg>
+          )}
         </span>
         <span className="grow">
           {active
