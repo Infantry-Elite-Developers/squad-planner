@@ -1,12 +1,14 @@
 import { Hocuspocus } from "@hocuspocus/server";
 import * as Y from "yjs";
 import { fromPlan, read, toPlan, write, type Plan } from "../shared/doc.ts";
+import { refreshSession } from "./auth.ts";
 import type { Db, User } from "./db.ts";
 
-export type Rooms = Hocuspocus<{ user: User }>;
+type Ctx = { user: User; sid?: string };
+export type Rooms = Hocuspocus<Ctx>;
 
 export function rooms(db: Db, debounce = 2000): Rooms {
-  return new Hocuspocus<{ user: User }>({
+  return new Hocuspocus<Ctx>({
     quiet: true,
     debounce,
     maxDebounce: debounce * 5,
@@ -50,6 +52,23 @@ export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
   const c = await r.openDirectConnection(id);
   await c.transact((doc) => write(doc, fromPlan(plan)));
   await c.disconnect();
+}
+
+export async function sweep(r: Rooms, db: Db) {
+  const fresh = new Map<string, User | null>();
+  for (const [id, doc] of r.documents)
+    for (const conn of doc.connections.keys()) {
+      const sid = conn.context?.sid;
+      if (!sid) continue;
+      if (!fresh.has(sid)) {
+        const u = db.session(sid);
+        fresh.set(sid, u ? await refreshSession(db, sid, u) : null);
+      }
+      const u = fresh.get(sid);
+      if (u) conn.context.user = u;
+      if (!u || !db.canView(id, u) || (!conn.readOnly && !db.canEdit(id, u)))
+        conn.close({ code: 4403, reason: "denied" } as CloseEvent);
+    }
 }
 
 export const kick = (r: Rooms, id: string, reason: string, user?: string) =>

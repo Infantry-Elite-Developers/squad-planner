@@ -53,11 +53,18 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 }) as typeof fetch;
 
 export async function server(
-  opts: { max?: number; mine?: number; debounce?: number } = {},
+  opts: { max?: number; mine?: number; debounce?: number; every?: number } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), "sqp-"));
   const file = join(dir, "test.db");
-  const app = await build(file, false, opts.max, opts.mine, opts.debounce);
+  const app = await build(
+    file,
+    false,
+    opts.max,
+    opts.mine,
+    opts.debounce,
+    opts.every,
+  );
   const login = async (
     id: string,
     username: string,

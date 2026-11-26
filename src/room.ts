@@ -110,6 +110,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     onAuthenticationFailed: () => cb.current.fail(),
     onClose: ({ event }) => {
       if (["deleted", "removed", "hidden"].includes(event.reason)) cb.current.closed(event.reason);
+      if (event.reason === "denied") cb.current.fail();
     },
     onStatus: ({ status }) =>
       cb.current.status(status === "connected" ? (ready ? "on" : "wait") : "off"),

@@ -45,7 +45,7 @@ async function room(
 }
 
 test("live rooms", async (t) => {
-  const s = await server({ debounce: 60000 });
+  const s = await server({ debounce: 60000, every: 100 });
   await s.app.listen({ port: 0, host: "127.0.0.1" });
   const port = (s.app.server.address() as { port: number }).port;
   const a = await s.user("1", "author");
@@ -148,6 +148,23 @@ test("live rooms", async (t) => {
     write(ra.doc, sa);
     await wait(300);
     assert.ok(!read(watch.doc).objs["0"].some((o) => o.id === "secret"));
+  });
+
+  await t.test("losing the clan role closes the room", async () => {
+    const m = await s.user("4", "medic");
+    await s.call(a, "PUT", `/api/tactics/${tac.id}/editors/4`);
+    const rm = await room(port, m, tac.id, true);
+    all.push(rm);
+    assert.equal(rm.result, "synced");
+    const db = new DatabaseSync(s.file);
+    db.prepare("update sessions set checked = 0 where user = ?").run("4");
+    db.close();
+    await wait(400);
+    const sa = read(ra.doc);
+    sa.objs["0"] = [...sa.objs["0"], icon("after")];
+    write(ra.doc, sa);
+    await wait(300);
+    assert.ok(!read(rm.doc).objs["0"].some((o) => o.id === "after"));
   });
 
   await t.test("pending changes are saved when the server stops", async () => {
