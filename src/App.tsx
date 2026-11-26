@@ -457,6 +457,8 @@ export default function App({ me }: { me: Me | null }) {
   const objsRef = useRef(objects);
   const drawsRef = useRef(draws);
   const selRef = useRef(selAll);
+  const toolRef = useRef(tool);
+  toolRef.current = tool;
   objsRef.current = objects;
   drawsRef.current = draws;
   selRef.current = selAll;
@@ -1471,6 +1473,8 @@ export default function App({ me }: { me: Me | null }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        const typing = e.target instanceof HTMLInputElement;
+        if (!typing && !selRef.current.size && toolRef.current === "pan") setSquad(null);
         setTool("pan");
         setSel([]);
       }
@@ -1576,7 +1580,7 @@ export default function App({ me }: { me: Me | null }) {
     [tr("Удалить выделенное"), "Delete"],
     [tr("Группа или отряд"), "G"],
     [tr("Выделить всё"), "Ctrl+A"],
-    [tr("Снять выделение, выйти из инструмента"), "Esc"],
+    [tr("Снять выделение, выйти из инструмента, ещё раз: из отряда"), "Esc"],
     [tr("Это окно"), "?"],
   ];
 
