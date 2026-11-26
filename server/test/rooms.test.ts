@@ -139,6 +139,17 @@ test("live rooms", async (t) => {
     },
   );
 
+  await t.test("hiding a tactic drops its watchers", async () => {
+    const watch = all[all.length - 1];
+    await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { vis: "private" });
+    await wait(200);
+    const sa = read(ra.doc);
+    sa.objs["0"] = [...sa.objs["0"], icon("secret")];
+    write(ra.doc, sa);
+    await wait(300);
+    assert.ok(!read(watch.doc).objs["0"].some((o) => o.id === "secret"));
+  });
+
   await t.test("pending changes are saved when the server stops", async () => {
     for (let i = 0; i < 40 && !ra.prov.isSynced; i++) await wait(100);
     const sa = read(ra.doc);

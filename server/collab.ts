@@ -57,3 +57,9 @@ export const kick = (r: Rooms, id: string, reason: string, user?: string) =>
     if (!user || conn.context?.user?.id === user)
       conn.close({ code: 4403, reason } as CloseEvent);
   });
+
+export const recheck = (r: Rooms, db: Db, id: string) =>
+  r.documents.get(id)?.connections.forEach((_, conn) => {
+    if (!db.canView(id, conn.context?.user ?? null))
+      conn.close({ code: 4403, reason: "hidden" } as CloseEvent);
+  });
