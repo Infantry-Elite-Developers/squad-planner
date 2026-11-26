@@ -4,7 +4,7 @@ import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth, refreshSession } from "./auth.ts";
-import { kick, recheck, replace, rooms, storeAll } from "./collab.ts";
+import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 
 declare module "fastify" {
@@ -79,6 +79,7 @@ export async function build(
   max = 5000,
   mine = 200,
   debounce = 2000,
+  every = 30000,
 ) {
   const db = open(file);
   const app = Fastify({
@@ -87,7 +88,9 @@ export async function build(
     trustProxy: "127.0.0.1",
   });
   const live = rooms(db, debounce);
+  const timer = setInterval(() => void sweep(live, db), every);
   app.addHook("onClose", async () => {
+    clearInterval(timer);
     storeAll(live, db);
     db.close();
   });
@@ -371,6 +374,7 @@ export async function build(
       new Request("http://localhost/api/collab"),
       {
         user: req.user,
+        sid: req.cookies.sid,
       },
     );
     socket.on("message", (d: Buffer) => conn.handleMessage(new Uint8Array(d)));
