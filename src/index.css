@@ -209,13 +209,102 @@ body {
   white-space: nowrap;
 }
 .isl > button.logo {
+  position: relative;
+  overflow: hidden;
   width: auto;
+  gap: 8px;
+  border: 1px solid transparent;
   background: none;
   color: inherit;
   font-family: inherit;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    color 0.25s,
+    scale 0.15s;
+}
+.isl > button.logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgba(233, 196, 106, 0.28) 50%, transparent 65%);
+  translate: -110% 0;
+  pointer-events: none;
 }
 .isl > button.logo:hover {
   color: var(--sp-brand-ink);
+  border-color: var(--sp-brand-line);
+  box-shadow:
+    0 0 18px -6px rgba(212, 167, 58, 0.7),
+    inset 0 0 14px -8px rgba(212, 167, 58, 0.8);
+}
+.isl > button.logo:hover::after {
+  translate: 110% 0;
+  transition: translate 0.8s ease;
+}
+.isl > button.logo:active {
+  scale: 0.97;
+}
+.radar-ic {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--sp-brand-line);
+  background: radial-gradient(circle, transparent 0 3.5px, rgba(212, 167, 58, 0.35) 4px 4.6px, transparent 5px);
+  box-shadow: 0 0 8px -2px rgba(212, 167, 58, 0.6);
+}
+.radar-ic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 70%, rgba(233, 196, 106, 0.95));
+  animation: radar-ic 3s linear infinite;
+}
+.radar-ic::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 2.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sp-enemy);
+  box-shadow: 0 0 6px var(--sp-enemy);
+  opacity: 0;
+  animation: radar-blip 3s ease-out 0.375s infinite;
+}
+@keyframes radar-ic {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes radar-blip {
+  0% {
+    opacity: 1;
+    scale: 1.7;
+  }
+  8% {
+    scale: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+.dialog-actions .credits-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--sp-brand-line);
+  background: var(--sp-brand-soft);
+  color: var(--sp-brand-ink);
+  transition: box-shadow 0.25s;
+}
+.dialog-actions .credits-btn:hover {
+  box-shadow: 0 0 16px -4px rgba(212, 167, 58, 0.7);
 }
 .logo b {
   font-weight: 800;
@@ -254,7 +343,9 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .logo b {
+  .logo b,
+  .radar-ic::before,
+  .radar-ic::after {
     animation: none;
   }
 }
@@ -418,7 +509,6 @@ button:focus-visible {
 }
 .dialog-actions .credits-btn {
   margin-right: auto;
-  color: var(--sp-brand-ink);
 }
 .dialog .danger {
   background: var(--sp-danger);

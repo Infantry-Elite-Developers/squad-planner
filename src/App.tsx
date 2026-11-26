@@ -1639,7 +1639,10 @@ export default function App({ me }: { me: Me | null }) {
               <MenuIcon />
             </button>
             <button className="logo" title={tr("Авторы")} onClick={() => setCredits(true)}>
-              Squad Planner <b>[PE]</b>
+              <i className="radar-ic" />
+              <span className="logo-txt">
+                Squad Planner <b>[PE]</b>
+              </span>
             </button>
             <Dropdown
               value={mapId}

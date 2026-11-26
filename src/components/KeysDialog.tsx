@@ -42,6 +42,7 @@ export default function KeysDialog({ rows, hints, onHints, onClose, onCredits }:
         </label>
         <div className="dialog-actions">
           <button className="credits-btn" onClick={onCredits}>
+            <i className="radar-ic" />
             {tr("Авторы")}
           </button>
           <button onClick={onClose}>{tr("Закрыть")}</button>
