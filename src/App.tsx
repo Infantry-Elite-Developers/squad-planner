@@ -21,6 +21,7 @@ import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import KeysDialog from "./components/KeysDialog";
+import Credits from "./components/Credits";
 import Layers, { LayersBody } from "./components/Layers";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
@@ -230,6 +231,7 @@ export default function App({ me }: { me: Me | null }) {
   const [shut, setShut] = useState({ l: false, r: false });
   const [rail, setRail] = useState(false);
   const [keys, setKeys] = useState(false);
+  const [credits, setCredits] = useState(false);
   const [hints, setHints] = useState(() => {
     try {
       return localStorage.getItem("sqp:hints") !== "off";
@@ -1636,9 +1638,9 @@ export default function App({ me }: { me: Me | null }) {
             >
               <MenuIcon />
             </button>
-            <span className="logo">
+            <button className="logo" title={tr("Авторы")} onClick={() => setCredits(true)}>
               Squad Planner <b>[PE]</b>
-            </span>
+            </button>
             <Dropdown
               value={mapId}
               options={MAP_OPTIONS}
@@ -1997,8 +1999,13 @@ export default function App({ me }: { me: Me | null }) {
             hints={hints}
             onHints={showHints}
             onClose={() => setKeys(false)}
+            onCredits={() => {
+              setKeys(false);
+              setCredits(true);
+            }}
           />
         )}
+        {credits && <Credits onClose={() => setCredits(false)} />}
       </div>
     </LabelsCtx.Provider>
   );

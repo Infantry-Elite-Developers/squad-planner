@@ -194,6 +194,7 @@ export function open(file: string) {
       "select id, name, avatar from users order by name collate nocase",
     ),
     hasUser: db.prepare("select 1 from users where id = ?"),
+    face: db.prepare("select avatar from users where id = ?"),
     doc: db.prepare("select state from docs where tactic = ?"),
     saveDoc: db.prepare(
       "insert into docs (tactic, state) values (?, ?) on conflict (tactic) do update set state = excluded.state",
@@ -349,6 +350,13 @@ export function open(file: string) {
     dismiss: (id: string, user: string) => void q.dismiss.run(id, user),
     users: () => q.users.all() as Omit<User, "admin" | "clan">[],
     hasUser: (id: string) => !!q.hasUser.get(id),
+    faces: (ids: string[]) =>
+      Object.fromEntries(
+        ids.map((id) => [
+          id,
+          (q.face.get(id) as { avatar: string | null } | undefined)?.avatar ?? null,
+        ]),
+      ),
     map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,
     doc: (id: string) =>
       (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,

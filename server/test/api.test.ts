@@ -404,3 +404,12 @@ test("browser errors are accepted from our site only", async () => {
   assert.equal((await post({ kind: "error", msg: "x".repeat(501) })).statusCode, 400);
   await s.close();
 });
+
+test("credits show team avatars without login", async () => {
+  const s = await server();
+  await s.user("317212797878403084", "slon");
+  const r = await s.call(null, "GET", "/api/credits");
+  assert.equal(r.statusCode, 200);
+  assert.ok("317212797878403084" in r.json());
+  await s.close();
+});

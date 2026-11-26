@@ -208,6 +208,15 @@ body {
   font-weight: 600;
   white-space: nowrap;
 }
+.isl > button.logo {
+  width: auto;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+}
+.isl > button.logo:hover {
+  color: var(--sp-brand-ink);
+}
 .logo b {
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -406,6 +415,10 @@ button:focus-visible {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+.dialog-actions .credits-btn {
+  margin-right: auto;
+  color: var(--sp-brand-ink);
 }
 .dialog .danger {
   background: var(--sp-danger);

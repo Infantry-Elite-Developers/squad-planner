@@ -1,0 +1,493 @@
+.credits {
+  --gold: var(--sp-brand);
+  --gold-ink: var(--sp-brand-ink);
+  --gold-glow: rgba(212, 167, 58, 0.5);
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden auto;
+  color: var(--sp-text);
+  background: radial-gradient(ellipse at 50% 40%, rgba(24, 22, 16, 0.94), rgba(6, 7, 9, 0.97) 70%);
+  backdrop-filter: blur(10px);
+  animation: cr-in 0.4s ease-out both;
+}
+.credits.out {
+  animation: cr-out 0.26s ease-in both;
+}
+@keyframes cr-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cr-out {
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+.cr-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cr-radar {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 150vmax;
+  height: 150vmax;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 0deg, transparent 88%, rgba(212, 167, 58, 0.22)),
+    repeating-radial-gradient(circle, transparent 0 79px, rgba(212, 167, 58, 0.07) 80px 81px);
+  mask-image: radial-gradient(circle, #000 0, transparent 55%);
+  animation: cr-spin 7s linear infinite;
+}
+.cr-blips i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--sp-enemy);
+  box-shadow: 0 0 12px 3px rgba(240, 84, 79, 0.65);
+  opacity: 0;
+  animation: cr-blip 7s ease-out infinite;
+}
+.cr-blips i::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid var(--sp-enemy);
+  opacity: 0;
+  animation: inherit;
+  animation-name: cr-ping;
+}
+@keyframes cr-blip {
+  0% {
+    opacity: 1;
+    scale: 1.5;
+  }
+  5% {
+    scale: 1;
+  }
+  55% {
+    opacity: 0.2;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cr-ping {
+  0% {
+    opacity: 0.9;
+    scale: 0.4;
+  }
+  14%,
+  100% {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+.cr-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -5%;
+  height: 60%;
+  background-image:
+    linear-gradient(rgba(212, 167, 58, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 167, 58, 0.35) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(64deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000, transparent 80%);
+  opacity: 0.4;
+  animation: cr-floor 2.4s linear infinite;
+}
+@keyframes cr-floor {
+  to {
+    background-position: 0 64px, 0 0;
+  }
+}
+@keyframes cr-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.cr-dust i {
+  position: absolute;
+  left: var(--x);
+  bottom: -8px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--gold-ink);
+  box-shadow: 0 0 6px var(--gold-glow);
+  opacity: 0;
+  animation: cr-dust var(--d) linear var(--w) infinite;
+}
+@keyframes cr-dust {
+  10% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  to {
+    transform: translate(var(--dx), -105vh);
+    opacity: 0;
+  }
+}
+.cr-scan {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-ink), transparent);
+  box-shadow: 0 0 24px 6px var(--gold-glow);
+  pointer-events: none;
+  animation: cr-scan 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.1s both;
+}
+@keyframes cr-scan {
+  from {
+    top: 0;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.cr-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--sp-border-strong);
+  background: rgba(20, 23, 27, 0.7);
+  color: var(--sp-text-2);
+  font-size: 16px;
+  cursor: pointer;
+  transition: rotate 0.3s, color 0.2s, border-color 0.2s;
+  animation: cr-rise 0.5s 0.6s both;
+}
+.cr-close:hover {
+  rotate: 90deg;
+  color: var(--gold-ink);
+  border-color: var(--sp-brand-line);
+}
+
+.cr-body {
+  position: relative;
+  width: min(980px, calc(100% - 32px));
+  margin: auto;
+  padding: 56px 0 40px;
+  text-align: center;
+  scrollbar-width: none;
+}
+.cr-kicker {
+  font: 600 12px var(--sp-font-mono);
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--sp-text-3);
+  animation: cr-rise 0.6s 0.3s both;
+}
+.cr-title {
+  margin: 12px 0 8px;
+  font-size: clamp(34px, 6.5vw, 68px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  animation: cr-track 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+}
+.cr-tag {
+  color: var(--gold);
+  text-shadow: 0 0 28px var(--gold-glow);
+  animation: cr-flicker 4s 2s infinite;
+}
+@keyframes cr-track {
+  from {
+    letter-spacing: 0.6em;
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes cr-flicker {
+  0%,
+  100%,
+  5%,
+  52%,
+  56% {
+    opacity: 1;
+  }
+  3% {
+    opacity: 0.35;
+  }
+  54% {
+    opacity: 0.6;
+  }
+}
+.cr-sub {
+  color: var(--sp-text-2);
+  font-size: 15px;
+  animation: cr-rise 0.6s 0.8s both;
+}
+@keyframes cr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.cr-team {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px;
+  margin: 44px 0 52px;
+  perspective: 900px;
+}
+.cr-slot {
+  animation: cr-deploy 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) calc(1s + var(--i) * 0.16s) both;
+}
+@keyframes cr-deploy {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.88) rotateX(30deg);
+    filter: blur(12px);
+  }
+}
+.cr-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 0%;
+  position: relative;
+  width: 340px;
+  padding: 28px 20px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--sp-border-strong);
+  background: linear-gradient(160deg, rgba(30, 33, 38, 0.95), rgba(13, 15, 18, 0.95));
+  box-shadow: 0 24px 60px -30px #000;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.18s ease-out,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.cr-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(233, 196, 106, 0.2), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.cr-card:hover {
+  border-color: var(--sp-brand-line);
+  box-shadow:
+    0 30px 70px -28px var(--gold-glow),
+    inset 0 0 0 1px rgba(212, 167, 58, 0.18);
+}
+.cr-card:hover::after {
+  opacity: 1;
+}
+.cr-c {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--gold);
+  animation: cr-snap 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(1.35s + var(--i) * 0.16s) both;
+}
+.cr-c.tl {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+  border-radius: 16px 0 0 0;
+  --cx: -10px;
+  --cy: -10px;
+}
+.cr-c.tr {
+  top: -1px;
+  right: -1px;
+  border-width: 2px 2px 0 0;
+  border-radius: 0 16px 0 0;
+  --cx: 10px;
+  --cy: -10px;
+}
+.cr-c.bl {
+  bottom: -1px;
+  left: -1px;
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 16px;
+  --cx: -10px;
+  --cy: 10px;
+}
+.cr-c.br {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 16px 0;
+  --cx: 10px;
+  --cy: 10px;
+}
+@keyframes cr-snap {
+  from {
+    opacity: 0;
+    translate: var(--cx) var(--cy);
+  }
+}
+.cr-frame {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 18px;
+  transform: translateZ(46px);
+  transition: scale 0.3s;
+}
+.cr-card:hover .cr-frame {
+  scale: 1.06;
+}
+.cr-frame img,
+.cr-ini {
+  position: absolute;
+  inset: 13px;
+  width: calc(100% - 26px);
+  height: calc(100% - 26px);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 3px var(--sp-bg-app),
+    0 0 0 4px var(--sp-brand-line),
+    0 0 30px -4px var(--gold-glow);
+}
+.cr-ini {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2a2418, #14120d);
+  color: var(--gold-ink);
+  font: 800 30px var(--sp-font-mono);
+  text-transform: uppercase;
+}
+.cr-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed var(--sp-brand-line);
+  animation: cr-spin 16s linear infinite;
+}
+.cr-ring.b {
+  inset: 5px;
+  border: 2px solid transparent;
+  border-top-color: var(--gold-ink);
+  border-left-color: var(--gold-ink);
+  filter: drop-shadow(0 0 4px var(--gold-glow));
+  animation-duration: 2.8s;
+  animation-direction: reverse;
+}
+.cr-label {
+  font: 600 10px var(--sp-font-mono);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  transform: translateZ(24px);
+}
+.cr-name {
+  min-height: 1.3em;
+  margin-top: 4px;
+  font: 700 21px var(--sp-font-mono);
+  transform: translateZ(34px);
+}
+.cr-role {
+  margin-top: 8px;
+  color: var(--sp-text-2);
+  font-size: 13px;
+  transform: translateZ(18px);
+}
+
+.cr-work {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  transform: translateZ(14px);
+}
+.cr-work li {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-border-strong);
+  background: rgba(212, 167, 58, 0.06);
+  color: var(--sp-text-2);
+  font-size: 12px;
+  white-space: nowrap;
+  transition:
+    border-color 0.25s,
+    color 0.25s,
+    background 0.25s;
+  animation: cr-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) calc(1.6s + var(--i) * 0.16s + var(--k) * 0.06s) both;
+}
+.cr-card:hover .cr-work li {
+  border-color: var(--sp-brand-line);
+  color: var(--sp-text);
+  background: rgba(212, 167, 58, 0.12);
+}
+@keyframes cr-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.cr-foot {
+  margin-top: 36px;
+  font: 600 11px var(--sp-font-mono);
+  letter-spacing: 0.4em;
+  color: var(--sp-text-disabled);
+  animation: cr-rise 0.6s 2.4s both;
+}
+
+@media (max-width: 560px) {
+  .cr-body {
+    padding-top: 72px;
+  }
+  .cr-title {
+    font-size: 27px;
+  }
+  .cr-team {
+    gap: 18px;
+    margin: 32px 0 40px;
+  }
+  .cr-card {
+    width: min(300px, calc(100vw - 48px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credits,
+  .credits * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
