@@ -25,6 +25,10 @@ const list = (v?: string) =>
     .split(",")
     .map((x) => x.trim().toLowerCase())
     .filter(Boolean);
+const inClan = (roles: string[]) => {
+  const need = list(env.DISCORD_ROLE);
+  return !need.length || need.some((r) => roles.includes(r));
+};
 const site = () => env.PUBLIC_URL ?? "http://localhost:5173";
 const back = () => `${site()}/api/auth/callback`;
 const cookie = (path: string, maxAge: number) => ({
@@ -93,9 +97,9 @@ export function auth(app: FastifyInstance, db: Db) {
           const roles = m.roles.map((r) => r.toLowerCase());
           if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
             admin = true;
-          if (admin || list(env.DISCORD_ROLE).some((r) => roles.includes(r)))
-            clan = true;
+          if (admin || inClan(roles)) clan = true;
         }
+        if (!clan) return reply.redirect("/?login=denied");
       }
 
       const sid = db.login(
@@ -157,14 +161,17 @@ export async function refreshSession(
           admin = true;
         if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
           admin = true;
-        if (admin || list(env.DISCORD_ROLE).some((r) => roles.includes(r)))
-          clan = true;
+        if (admin || inClan(roles)) clan = true;
       } else if (res.status !== 404) {
         return user;
       }
     } catch {
       return user;
     }
+  }
+  if (env.DISCORD_GUILD && !clan) {
+    db.logout(sid);
+    return null;
   }
   db.setRoles(sid, admin, clan, now);
   return { ...user, admin, clan };

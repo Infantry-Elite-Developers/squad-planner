@@ -33,7 +33,9 @@ export default function Gate() {
       <App me={me === "off" ? null : me} />
       {err && (
         <div className="toast">
-          {tr("Не получилось войти, попробуй ещё раз.")}
+          {err === "denied"
+            ? tr("Нет доступа: вход только для участников кланового Discord.")
+            : tr("Не получилось войти, попробуй ещё раз.")}
         </div>
       )}
     </>
