@@ -4,7 +4,7 @@ import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth, refreshSession } from "./auth.ts";
-import { kick, replace, rooms, storeAll } from "./collab.ts";
+import { kick, recheck, replace, rooms, storeAll } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 
 declare module "fastify" {
@@ -195,7 +195,10 @@ export async function build(
       if (deny) return deny;
       if (v === "clan" && !req.user!.clan && !req.user!.admin)
         return reply.code(403).send({ error: "clan only" });
-      if (v !== undefined) db.setVis(req.params.id, v);
+      if (v !== undefined) {
+        db.setVis(req.params.id, v);
+        recheck(live, db, req.params.id);
+      }
       if (plan) await replace(live, db, req.params.id, plan as unknown as Full);
       return db.edit(req.params.id, name?.trim(), plan, req.user!.id);
     },

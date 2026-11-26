@@ -109,7 +109,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     },
     onAuthenticationFailed: () => cb.current.fail(),
     onClose: ({ event }) => {
-      if (event.reason === "deleted" || event.reason === "removed") cb.current.closed(event.reason);
+      if (["deleted", "removed", "hidden"].includes(event.reason)) cb.current.closed(event.reason);
     },
     onStatus: ({ status }) =>
       cb.current.status(status === "connected" ? (ready ? "on" : "wait") : "off"),
