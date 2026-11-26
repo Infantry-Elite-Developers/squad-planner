@@ -394,3 +394,13 @@ test("limits count per session and me is never limited", async () => {
   assert.equal((await list(b)).statusCode, 200);
   await s.close();
 });
+
+test("browser errors are accepted from our site only", async () => {
+  const s = await server();
+  const post = (payload: object, headers = H) =>
+    s.app.inject({ method: "POST", url: "/api/logs", payload, headers });
+  assert.equal((await post({ kind: "error", msg: "boom", url: "/" })).statusCode, 204);
+  assert.equal((await post({ kind: "error", msg: "boom" }, { ...H, origin: "https://evil.example" })).statusCode, 403);
+  assert.equal((await post({ kind: "error", msg: "x".repeat(501) })).statusCode, 400);
+  await s.close();
+});

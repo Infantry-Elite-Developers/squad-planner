@@ -100,7 +100,10 @@ export function auth(app: FastifyInstance, db: Db) {
             admin = true;
           if (admin || inClan(roles)) clan = true;
         }
-        if (!clan) return reply.redirect("/?login=denied");
+        if (!clan) {
+          req.log.info({ src: "srv", ev: "login-denied", user: u.id }, "login denied, no clan role");
+          return reply.redirect("/?login=denied");
+        }
       }
 
       const sid = db.login(
@@ -114,6 +117,7 @@ export function auth(app: FastifyInstance, db: Db) {
         Date.now() + WEEK * 1000,
         access_token,
       );
+      req.log.info({ src: "srv", ev: "login", user: u.id, admin }, "login");
       reply.setCookie("sid", sid, cookie("/", WEEK));
       return reply.redirect("/");
     },
