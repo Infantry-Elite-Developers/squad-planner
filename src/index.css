@@ -3030,3 +3030,22 @@ button:focus-visible {
   background: var(--sp-primary-bg);
   color: var(--sp-primary-fg);
 }
+
+.dd-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #3db04a;
+  box-shadow: 0 0 6px rgba(61, 176, 74, 0.8);
+  vertical-align: 1px;
+}
+.tac-wait li .muted {
+  margin-right: 6px;
+  font-size: 11px;
+}
+.tac-link {
+  width: 100%;
+  margin-top: 8px;
+}

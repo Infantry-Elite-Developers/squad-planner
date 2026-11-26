@@ -2,6 +2,7 @@ import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import type { ServerResponse } from "node:http";
 import type { Plan as Full } from "../shared/doc.ts";
 import { LEADER, TEAM } from "../shared/credits.ts";
 import { auth, faces, refreshSession } from "./auth.ts";
@@ -254,7 +255,118 @@ export async function build(
     },
   );
 
-  app.get("/api/users", async () => db.users());
+  const streams = new Map<string, Set<ServerResponse>>();
+  const push = (user: string, ev: string) =>
+    streams.get(user)?.forEach((r) => r.write(`event: ${ev}\ndata: {}\n\n`));
+  app.addHook("preClose", async () => {
+    streams.forEach((set) => set.forEach((r) => r.end()));
+    streams.clear();
+  });
+
+  app.get("/api/events", { config: { rateLimit: false } }, (req, reply) => {
+    const id = req.user!.id;
+    const r = reply.raw;
+    reply.hijack();
+    r.writeHead(200, {
+      "content-type": "text/event-stream",
+      "cache-control": "no-cache",
+      connection: "keep-alive",
+      "x-accel-buffering": "no",
+    });
+    r.write(": hi\n\n");
+    const set = streams.get(id) ?? new Set<ServerResponse>();
+    set.add(r);
+    streams.set(id, set);
+    const beat = setInterval(() => r.write(": ping\n\n"), 25000);
+    req.raw.on("close", () => {
+      clearInterval(beat);
+      set.delete(r);
+      if (!set.size) streams.delete(id);
+    });
+  });
+
+  app.get("/api/users", async () =>
+    db.users().map((u) => ({ ...u, online: streams.has(u.id) })),
+  );
+
+  app.post<Member>(
+    "/api/tactics/:id/invites/:user",
+    { config: writes, schema: { params: member } },
+    async (req, reply) => {
+      const deny = mayEdit(db, req, reply, true);
+      if (deny) return deny;
+      const { id, user } = req.params;
+      if (!db.hasUser(user))
+        return reply.code(404).send({ error: "no such user" });
+      if (db.owner(id) !== user && !db.isEditor(id, user)) {
+        db.invite(id, user, req.user!.id);
+        push(user, "invite");
+      }
+      return db.get(id);
+    },
+  );
+
+  app.delete<Member>(
+    "/api/tactics/:id/invites/:user",
+    { config: writes, schema: { params: member } },
+    async (req, reply) => {
+      const deny = mayEdit(db, req, reply, true);
+      if (deny) return deny;
+      db.dismiss(req.params.id, req.params.user);
+      push(req.params.user, "invite");
+      return db.get(req.params.id);
+    },
+  );
+
+  app.post<Id>(
+    "/api/invites/:id/accept",
+    { config: writes, schema: { params: byId } },
+    async (req, reply) => {
+      const me = req.user!.id;
+      if (!db.hasInvite(req.params.id, me) || db.owner(req.params.id) === undefined)
+        return reply.code(404).send({ error: "no such invite" });
+      db.addEditor(req.params.id, me);
+      db.dismiss(req.params.id, me);
+      return db.get(req.params.id);
+    },
+  );
+
+  app.post<Id>(
+    "/api/tactics/:id/link",
+    { config: writes, schema: { params: byId } },
+    async (req, reply) => {
+      const deny = mayEdit(db, req, reply, true);
+      if (deny) return deny;
+      return db.makeLink(req.params.id, req.user!.id);
+    },
+  );
+
+  const token = {
+    type: "object",
+    required: ["token"],
+    properties: { token: { type: "string", pattern: "^[A-Za-z0-9_-]{24}$" } },
+  };
+
+  app.get<{ Params: { token: string } }>(
+    "/api/links/:token",
+    { schema: { params: token } },
+    async (req, reply) =>
+      db.link(req.params.token) ?? reply.code(404).send({ error: "link expired" }),
+  );
+
+  app.post<{ Params: { token: string } }>(
+    "/api/links/:token/accept",
+    { config: writes, schema: { params: token } },
+    async (req, reply) => {
+      const l = db.link(req.params.token);
+      if (!l) return reply.code(404).send({ error: "link expired" });
+      if (db.owner(l.id) !== req.user!.id) {
+        db.addEditor(l.id, req.user!.id);
+        db.dismiss(l.id, req.user!.id);
+      }
+      return db.get(l.id);
+    },
+  );
 
   app.get("/api/invites", async (req) => db.invites(req.user!.id));
 
@@ -382,10 +494,7 @@ export async function build(
       const { id, user } = req.params;
       if (!db.hasUser(user))
         return reply.code(404).send({ error: "no such user" });
-      if (db.owner(id) !== user) {
-        db.addEditor(id, user);
-        db.invite(id, user, req.user!.id);
-      }
+      if (db.owner(id) !== user) db.addEditor(id, user);
       return db.get(id);
     },
   );

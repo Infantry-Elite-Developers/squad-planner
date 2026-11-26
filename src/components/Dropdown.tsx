@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; dot?: boolean };
 
 type Props = {
   value?: string;
@@ -84,6 +84,7 @@ export default function Dropdown({
                   onChange?.(o.value);
                 }}
               >
+                {o.dot && <i className="dd-dot" />}
                 {o.label}
               </button>
             ))}

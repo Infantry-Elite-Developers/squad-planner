@@ -16,6 +16,7 @@ export type Tactic = {
   created: number;
   updated: number;
   editors: Person[];
+  invited: Person[];
 };
 
 export type Person = { id: string; name: string };
@@ -33,6 +34,7 @@ export type User = {
 };
 
 export const SHARE_TTL = 30 * 24 * 3600 * 1000;
+export const LINK_TTL = 24 * 3600 * 1000;
 export const TRASH_TTL = 30 * 24 * 3600 * 1000;
 const KEEP = 30;
 const ROOM_SNAP = 10 * 60 * 1000;
@@ -93,6 +95,12 @@ export function open(file: string) {
       by text not null,
       at integer not null,
       primary key (tactic, user)
+    );
+    create table if not exists links (
+      token text primary key,
+      tactic text not null,
+      by text not null,
+      expires integer not null
     );
     create table if not exists sessions (
       id text primary key,
@@ -186,9 +194,22 @@ export function open(file: string) {
       "insert into invites (tactic, user, by, at) values (?, ?, ?, ?) on conflict (tactic, user) do update set by = excluded.by, at = excluded.at",
     ),
     invites: db.prepare(
-      "select i.tactic as id, t.name, t.map, t.layer, u.name as by, i.at from invites i join tactics t on t.id = i.tactic join users u on u.id = i.by where i.user = ? and t.deleted is null and exists (select 1 from editors e where e.tactic = i.tactic and e.user = i.user) order by i.at desc limit 10",
+      "select i.tactic as id, t.name, t.map, t.layer, u.name as by, i.at from invites i join tactics t on t.id = i.tactic join users u on u.id = i.by where i.user = ? and t.deleted is null and t.author <> i.user and not exists (select 1 from editors e where e.tactic = i.tactic and e.user = i.user) order by i.at desc limit 10",
     ),
     dismiss: db.prepare("delete from invites where tactic = ? and user = ?"),
+    hasInvite: db.prepare("select 1 from invites where tactic = ? and user = ?"),
+    invited: db.prepare(
+      "select i.tactic, u.id, u.name from invites i join tactics t on t.id = i.tactic join users u on u.id = i.user where ? = '' or t.map = ?",
+    ),
+    invitedOf: db.prepare(
+      "select u.id, u.name from invites i join users u on u.id = i.user where i.tactic = ?",
+    ),
+    addLink: db.prepare("insert into links (token, tactic, by, expires) values (?, ?, ?, ?)"),
+    link: db.prepare(
+      "select l.tactic as id, t.name, t.map, t.layer, u.name as by from links l join tactics t on t.id = l.tactic join users u on u.id = l.by where l.token = ? and l.expires > ? and t.deleted is null",
+    ),
+    staleLinks: db.prepare("delete from links where expires <= ?"),
+    dropLinks: db.prepare("delete from links where tactic = ?"),
     dropInvites: db.prepare("delete from invites where tactic = ?"),
     users: db.prepare(
       "select id, name, avatar from users order by name collate nocase",
@@ -240,12 +261,13 @@ export function open(file: string) {
 
   const get = (id: string) => {
     const r = q.get.get(id) as
-      | (Omit<Tactic, "editors"> & { plan: string })
+      | (Omit<Tactic, "editors" | "invited"> & { plan: string })
       | undefined;
     return (
       r && {
         ...r,
         editors: q.teamOf.all(id) as Person[],
+        invited: q.invitedOf.all(id) as Person[],
         plan: JSON.parse(r.plan) as Plan,
       }
     );
@@ -258,6 +280,7 @@ export function open(file: string) {
   const purge = (id: string) => {
     q.dropTeam.run(id);
     q.dropInvites.run(id);
+    q.dropLinks.run(id);
     q.dropDoc.run(id);
     q.dropVersions.run(id);
     q.del.run(id);
@@ -276,17 +299,19 @@ export function open(file: string) {
     list(map: string, user: string | null, scope: "mine" | "clan" | "public") {
       if (scope === "mine" && !user) return [];
       const team = q.team.all(map, map) as (Person & { tactic: string })[];
+      const asked = q.invited.all(map, map) as (Person & { tactic: string })[];
+      const of = (l: (Person & { tactic: string })[], id: string) =>
+        l.filter((e) => e.tactic === id).map(({ id, name }) => ({ id, name }));
       const rows =
         scope === "public"
           ? q.pub.all(map, map)
           : scope === "clan"
             ? q.clan.all(map, map)
             : q.own.all(map, map, user, user);
-      return (rows as unknown as Omit<Tactic, "editors">[]).map((t) => ({
+      return (rows as unknown as Omit<Tactic, "editors" | "invited">[]).map((t) => ({
         ...t,
-        editors: team
-          .filter((e) => e.tactic === t.id)
-          .map(({ id, name }) => ({ id, name })),
+        editors: of(team, t.id),
+        invited: of(asked, t.id),
       }));
     },
     get,
@@ -347,6 +372,16 @@ export function open(file: string) {
     delEditor: (id: string, user: string) => void q.delEditor.run(id, user),
     invite: (id: string, user: string, by: string) => void q.invite.run(id, user, by, Date.now()),
     invites: (user: string) => q.invites.all(user) as unknown as Invite[],
+    hasInvite: (id: string, user: string) => !!q.hasInvite.get(id, user),
+    makeLink(id: string, by: string) {
+      const now = Date.now();
+      q.staleLinks.run(now);
+      const token = randomBytes(18).toString("base64url");
+      q.addLink.run(token, id, by, now + LINK_TTL);
+      return { token, expires: now + LINK_TTL };
+    },
+    link: (token: string) =>
+      q.link.get(token, Date.now()) as Omit<Invite, "at"> | undefined,
     dismiss: (id: string, user: string) => void q.dismiss.run(id, user),
     users: () => q.users.all() as Omit<User, "admin" | "clan">[],
     hasUser: (id: string) => !!q.hasUser.get(id),
