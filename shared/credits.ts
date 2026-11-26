@@ -5,7 +5,7 @@ export type Person = {
   name: string;
   role: string;
   work: string[];
-  links?: { kind: "youtube" | "twitch"; url: string }[];
+  links?: { kind: "youtube" | "twitch" | "discord"; url: string }[];
 };
 
 export const LEADER: Person = {
@@ -16,6 +16,7 @@ export const LEADER: Person = {
   links: [
     { kind: "youtube", url: "https://www.youtube.com/@skatmaySQUAD" },
     { kind: "twitch", url: "https://www.twitch.tv/skatmaysquad" },
+    { kind: "discord", url: INVITE },
   ],
 };
 
