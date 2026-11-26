@@ -1399,8 +1399,8 @@ button:focus-visible {
   opacity: 0.45;
 }
 .unit li.pick img {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 .pick-top {
@@ -1422,24 +1422,21 @@ button:focus-visible {
 }
 .stat {
   display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 1px 5px 1px 3px;
-  border-radius: 999px;
-  font-size: var(--sp-fs-11);
+  flex-direction: column;
+  padding: 2px 6px 3px;
+  border-radius: var(--sp-radius-sm);
+  font-size: var(--sp-fs-12);
   font-weight: var(--sp-fw-semibold);
-  line-height: 16px;
+  line-height: 15px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.stat svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.stat small {
+  font-size: 9px;
+  font-weight: var(--sp-fw-medium);
+  line-height: 11px;
+  text-transform: uppercase;
+  opacity: 0.75;
 }
 .stat.tickets {
   color: var(--sp-brand-ink);

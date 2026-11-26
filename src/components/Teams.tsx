@@ -25,23 +25,15 @@ type Props = {
 
 type Stat = "delay" | "tickets" | "respawn" | "seats";
 
-const STAT_ICON: Record<Stat, string> = {
-  delay: "M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM8 5v3l2 1.5",
-  tickets: "M2 5h12v2a1.5 1.5 0 0 0 0 3v2H2v-2a1.5 1.5 0 0 0 0-3zM10 5v7",
-  respawn: "M13 8a5 5 0 1 1-1.5-3.5M13 2.5V5h-2.5",
-  seats: "M8 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 14c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5",
-};
-
 const vehStats = (v: { delay?: number; tickets?: number; respawn?: number; seats?: number }) => {
   const out: [Stat, string, string][] = [];
-  if (v.delay)
-    out.push(["delay", `${v.delay} ${tr("мин")}`, tr("Появится через {d} мин после старта", { d: v.delay })]);
   if (v.tickets !== undefined)
     out.push(
-      ["tickets", `${v.tickets}`, tr("Тикеты")],
-      ["respawn", `${v.respawn ?? 0} ${tr("мин")}`, tr("Респавн")],
-      ["seats", `${v.seats ?? 0}`, tr("Мест")],
+      ["tickets", tr("Тикеты"), `${v.tickets}`],
+      ["respawn", tr("Респавн"), `${v.respawn ?? 0} ${tr("мин")}`],
+      ["seats", tr("Мест"), `${v.seats ?? 0}`],
     );
+  if (v.delay) out.push(["delay", tr("Через"), `${v.delay} ${tr("мин")}`]);
   return out;
 };
 
@@ -71,11 +63,13 @@ function Row({ n, name, label, type, side, used, stats, onPlace }: RowProps) {
         </span>
         {stats && (
           <span className="stats">
-            {stats.map(([k, v, t]) => (
-              <span key={k} className={`stat ${k}`} title={t}>
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d={STAT_ICON[k]} />
-                </svg>
+            {stats.map(([k, t, v]) => (
+              <span
+                key={k}
+                className={`stat ${k}`}
+                title={k === "delay" ? tr("Появится через {d} после старта", { d: v }) : undefined}
+              >
+                <small>{t}</small>
                 {v}
               </span>
             ))}
