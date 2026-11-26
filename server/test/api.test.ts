@@ -27,14 +27,14 @@ test("only clan roles can log in", async () => {
   await s.close();
 });
 
-test("admins come from a role or a username", async () => {
+test("admins come from a role or an id, never a username", async () => {
   const s = await server();
   const me = async (sid: string) =>
     (await s.call(sid, "GET", "/api/me")).json();
   assert.deepEqual(
     {
-      admin: (await me(await s.user("1", "chief"))).admin,
-      clan: (await me(await s.user("1", "chief"))).clan,
+      admin: (await me(await s.user("777", "chief"))).admin,
+      clan: (await me(await s.user("777", "chief"))).clan,
     },
     { admin: true, clan: true },
   );
@@ -43,6 +43,7 @@ test("admins come from a role or a username", async () => {
   assert.equal(boss.clan, true);
   const regular = await me(await s.user("3", "someone"));
   assert.equal(regular.admin, false);
+  assert.equal((await me(await s.user("4", "777"))).admin, false);
   await s.close();
 });
 
@@ -156,7 +157,7 @@ test("authors, editors and strangers", async () => {
 test("admins can change any tactic", async () => {
   const s = await server();
   const a = await s.user("1", "author");
-  const boss = await s.user("2", "chief");
+  const boss = await s.user("777", "chief");
   const t = (
     await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan() })
   ).json();
@@ -251,7 +252,7 @@ test("visibility: private, clan and public", async () => {
   const a = await s.user("1", "author", ["squad-role"]);
   const f = await s.user("2", "friend");
   const mate = await s.user("3", "mate", ["squad-role"]);
-  const boss = await s.user("5", "chief");
+  const boss = await s.user("777", "chief");
   const t = (
     await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan() })
   ).json();
