@@ -81,7 +81,7 @@ export async function server(
   const user = async (
     id: string,
     username: string,
-    roles: string[] | null = [],
+    roles: string[] | null = ["squad-role"],
   ) => (await login(id, username, roles)).sid!;
   const call = (
     sid: string | null,

@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { H, icon, plan, server } from "./util.ts";
-test("anyone can log in, clan role grants clan access", async () => {
+test("only clan roles can log in", async () => {
   const s = await server();
   const me = async (sid: string) =>
     (await s.call(sid, "GET", "/api/me")).json();
 
   const outsider = await s.login("1", "outsider", null);
-  assert.equal(outsider.location, "/");
-  assert.equal((await me(outsider.sid!)).clan, false);
+  assert.equal(outsider.location, "/?login=denied");
+  assert.equal(outsider.sid, undefined);
 
   const noRole = await s.login("2", "guest", []);
-  assert.equal(noRole.location, "/");
-  assert.equal((await me(noRole.sid!)).clan, false);
+  assert.equal(noRole.location, "/?login=denied");
+  assert.equal(noRole.sid, undefined);
 
   const member = await s.login("3", "player", ["squad-role"]);
   assert.equal(member.location, "/");
@@ -43,7 +43,17 @@ test("admins come from a role or a username", async () => {
   assert.equal(boss.clan, true);
   const regular = await me(await s.user("3", "someone"));
   assert.equal(regular.admin, false);
-  assert.equal(regular.clan, false);
+  await s.close();
+});
+
+test("losing the clan role ends the session", async () => {
+  const s = await server();
+  const sid = await s.user("1", "player");
+  assert.equal((await s.call(sid, "GET", "/api/me")).statusCode, 200);
+  const db = new DatabaseSync(s.file);
+  db.exec("update sessions set checked = 0");
+  db.close();
+  assert.equal((await s.call(sid, "GET", "/api/me")).statusCode, 401);
   await s.close();
 });
 
@@ -241,7 +251,6 @@ test("visibility: private, clan and public", async () => {
   const a = await s.user("1", "author", ["squad-role"]);
   const f = await s.user("2", "friend");
   const mate = await s.user("3", "mate", ["squad-role"]);
-  const x = await s.user("4", "stranger", null);
   const boss = await s.user("5", "chief");
   const t = (
     await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan() })
@@ -260,20 +269,6 @@ test("visibility: private, clan and public", async () => {
   assert.deepEqual(await names(null, "public"), []);
   assert.equal((await s.call(mate, "GET", url)).statusCode, 404);
   assert.equal(
-    (await s.call(x, "GET", "/api/tactics?map=albasrah&scope=clan")).statusCode,
-    403,
-  );
-  assert.equal(
-    (
-      await s.call(x, "POST", "/api/tactics", {
-        name: "C",
-        plan: plan(),
-        vis: "clan",
-      })
-    ).statusCode,
-    403,
-  );
-  assert.equal(
     (await s.call(f, "PATCH", url, { vis: "public" })).statusCode,
     403,
   );
@@ -284,18 +279,16 @@ test("visibility: private, clan and public", async () => {
   );
   assert.deepEqual(await names(mate, "clan"), ["T"]);
   assert.equal((await s.call(mate, "GET", url)).statusCode, 200);
-  assert.equal((await s.call(x, "GET", url)).statusCode, 404);
   assert.equal((await s.call(null, "GET", url)).statusCode, 404);
 
   assert.equal(
     (await s.call(a, "PATCH", url, { vis: "public" })).json().vis,
     "public",
   );
-  assert.deepEqual(await names(x, "public"), ["T"]);
   assert.deepEqual(await names(null, "public"), ["T"]);
   assert.equal((await s.call(null, "GET", url)).statusCode, 200);
   assert.equal(
-    (await s.call(x, "PATCH", url, { name: "mine now" })).statusCode,
+    (await s.call(mate, "PATCH", url, { name: "mine now" })).statusCode,
     403,
   );
 
