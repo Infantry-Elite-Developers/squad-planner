@@ -261,8 +261,115 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 28px;
-  margin: 44px 0 40px;
+  margin: 18px 0 8px;
   perspective: 900px;
+}
+.cr-sect {
+  margin: 40px 0 0;
+  font: 600 12px var(--sp-font-mono);
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--sp-text-3);
+  animation: cr-rise 0.6s 0.9s both;
+}
+.cr-card.cr-lead {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: min(868px, calc(100vw - 32px));
+  padding: 30px 36px;
+  text-align: left;
+  border-color: var(--sp-brand-line);
+  background:
+    radial-gradient(ellipse at 0% 50%, rgba(212, 167, 58, 0.14), transparent 60%),
+    linear-gradient(160deg, rgba(34, 31, 24, 0.95), rgba(13, 15, 18, 0.95));
+}
+.cr-lead::before {
+  content: "[PE]";
+  position: absolute;
+  right: 36px;
+  top: 50%;
+  translate: 0 -50%;
+  font: 800 128px/1 var(--sp-font-mono);
+  color: rgba(212, 167, 58, 0.07);
+  pointer-events: none;
+}
+.cr-lead .cr-frame {
+  flex: none;
+  width: 156px;
+  height: 156px;
+  margin: 0;
+}
+.cr-lead .cr-ring {
+  border-color: var(--gold);
+}
+.cr-lead .cr-name {
+  font-size: 32px;
+}
+.cr-lead .cr-role {
+  color: var(--gold-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.cr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  transform: translateZ(20px);
+}
+.cr-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    translate 0.2s,
+    box-shadow 0.3s;
+  animation: cr-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 1.7s both;
+}
+.cr-links a + a {
+  animation-delay: 1.8s;
+}
+.cr-links a:hover {
+  translate: 0 -2px;
+}
+.cr-youtube {
+  background: linear-gradient(135deg, #ff3b3b, #c4001a);
+  box-shadow: 0 10px 30px -12px rgba(255, 0, 51, 0.9);
+}
+.cr-youtube:hover {
+  box-shadow: 0 16px 40px -10px rgba(255, 0, 51, 1);
+}
+.cr-youtube svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.cr-twitch {
+  background: linear-gradient(135deg, #a970ff, #6b2fd6);
+  box-shadow: 0 10px 30px -12px rgba(145, 70, 255, 0.9);
+}
+.cr-twitch:hover {
+  box-shadow: 0 16px 40px -10px rgba(145, 70, 255, 1);
+}
+.cr-twitch i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+  animation: cr-live 1.4s ease-in-out infinite;
+}
+@keyframes cr-live {
+  50% {
+    opacity: 0.3;
+  }
 }
 .cr-slot {
   display: flex;
@@ -463,6 +570,7 @@
 }
 .cr-discord {
   position: relative;
+  margin-top: 40px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -551,6 +659,26 @@
   }
   .cr-card {
     width: min(300px, calc(100vw - 48px));
+  }
+  .cr-lead::before {
+    display: none;
+  }
+  .cr-card.cr-lead {
+    flex-direction: column;
+    gap: 14px;
+    width: min(300px, calc(100vw - 48px));
+    padding: 26px 18px 22px;
+    text-align: center;
+  }
+  .cr-lead .cr-frame {
+    width: 130px;
+    height: 130px;
+  }
+  .cr-lead .cr-name {
+    font-size: 24px;
+  }
+  .cr-links {
+    justify-content: center;
   }
 }
 

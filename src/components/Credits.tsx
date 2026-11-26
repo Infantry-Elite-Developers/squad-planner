@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { INVITE, TEAM, type Person } from "../../shared/credits";
-import { avatar } from "../auth";
+import { INVITE, LEADER, TEAM, type Person } from "../../shared/credits";
 import { tr } from "../i18n";
 import "../credits.css";
 
@@ -35,7 +34,9 @@ function Scramble({ text, delay }: { text: string; delay: number }) {
 
 type Face = { name: string | null; avatar: string | null };
 
-function Card({ p, i, face }: { p: Person; i: number; face?: Face }) {
+const PLAY = "M8 5.5v13l10.5-6.5z";
+
+function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const tilt = (e: PointerEvent) => {
     const el = ref.current!;
@@ -51,13 +52,11 @@ function Card({ p, i, face }: { p: Person; i: number; face?: Face }) {
     ref.current!.style.setProperty("--rx", "0deg");
     ref.current!.style.setProperty("--ry", "0deg");
   };
-  const src = face?.avatar
-    ? `${face.avatar}?size=256`
-    : face && avatar({ id: p.id, avatar: null });
+  const src = face?.avatar && `${face.avatar}?size=256`;
   const name = face?.name?.replace(/^\[PE\]\s*/i, "") || p.name;
   return (
     <div className="cr-slot" style={{ "--i": i } as CSSProperties}>
-      <div className="cr-card" ref={ref} onPointerMove={tilt} onPointerLeave={rest}>
+      <div className={lead ? "cr-card cr-lead" : "cr-card"} ref={ref} onPointerMove={tilt} onPointerLeave={rest}>
         {["tl", "tr", "bl", "br"].map((c) => (
           <span key={c} className={`cr-c ${c}`} />
         ))}
@@ -66,18 +65,38 @@ function Card({ p, i, face }: { p: Person; i: number; face?: Face }) {
           <i className="cr-ring b" />
           {src ? <img src={src} alt="" /> : <b className="cr-ini">{name.slice(0, 2)}</b>}
         </div>
-        <div className="cr-label">{tr("Позывной")}</div>
-        <div className="cr-name">
-          <Scramble text={name} delay={1100 + i * 160} />
+        <div className="cr-info">
+          <div className="cr-label">{tr("Позывной")}</div>
+          <div className="cr-name">
+            <Scramble text={name} delay={1100 + i * 160} />
+          </div>
+          <div className="cr-role">{tr(p.role)}</div>
+          {p.work.length > 0 && (
+            <ul className="cr-work">
+              {p.work.map((w, k) => (
+                <li key={w} style={{ "--k": k } as CSSProperties}>
+                  {tr(w)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {p.links && (
+            <div className="cr-links">
+              {p.links.map((l) => (
+                <a key={l.kind} className={`cr-${l.kind}`} href={l.url} target="_blank" rel="noreferrer">
+                  {l.kind === "youtube" ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={PLAY} />
+                    </svg>
+                  ) : (
+                    <i />
+                  )}
+                  {l.kind === "youtube" ? "YouTube" : "Twitch"}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="cr-role">{tr(p.role)}</div>
-        <ul className="cr-work">
-          {p.work.map((w, k) => (
-            <li key={w} style={{ "--k": k } as CSSProperties}>
-              {tr(w)}
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );
@@ -155,9 +174,14 @@ export default function Credits({ onClose }: { onClose: () => void }) {
           <span className="cr-tag">[PE]</span> <Scramble text={tr("Пех Элита")} delay={350} />
         </h1>
         <div className="cr-sub">{tr("Кто это сделал")}</div>
+        <h2 className="cr-sect">{tr("Командование")}</h2>
+        <div className="cr-team">
+          <Card p={LEADER} i={0} face={faces[LEADER.id]} lead />
+        </div>
+        <h2 className="cr-sect">{tr("Разработка")}</h2>
         <div className="cr-team">
           {TEAM.map((p, i) => (
-            <Card key={p.name} p={p} i={i} face={p.id ? faces[p.id] : undefined} />
+            <Card key={p.name} p={p} i={i + 1} face={p.id ? faces[p.id] : undefined} />
           ))}
         </div>
         {INVITE && (

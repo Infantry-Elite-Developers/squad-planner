@@ -1,6 +1,23 @@
-export const INVITE = "";
+export const INVITE = "https://discord.gg/sqMyPJzgAD";
 
-export type Person = { id: string; name: string; role: string; work: string[] };
+export type Person = {
+  id: string;
+  name: string;
+  role: string;
+  work: string[];
+  links?: { kind: "youtube" | "twitch"; url: string }[];
+};
+
+export const LEADER: Person = {
+  id: "420909100419907595",
+  name: "Skatmay",
+  role: "Глава Пех Элиты",
+  work: [],
+  links: [
+    { kind: "youtube", url: "https://www.youtube.com/@skatmaySQUAD" },
+    { kind: "twitch", url: "https://www.twitch.tv/skatmaysquad" },
+  ],
+};
 
 export const TEAM: Person[] = [
   {
@@ -23,7 +40,7 @@ export const TEAM: Person[] = [
     ],
   },
   {
-    id: "",
+    id: "1249111099333414976",
     name: "xreddead",
     role: "Разработчик",
     work: [
