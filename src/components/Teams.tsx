@@ -26,14 +26,14 @@ type Props = {
 type Stat = "delay" | "tickets" | "respawn" | "seats";
 
 const vehStats = (v: { delay?: number; tickets?: number; respawn?: number; seats?: number }) => {
-  const out: [Stat, string, string][] = [];
+  const out: [Stat, string][] = [];
   if (v.tickets !== undefined)
     out.push(
-      ["tickets", tr("Тикеты"), `${v.tickets}`],
-      ["respawn", tr("Респавн"), `${v.respawn ?? 0} ${tr("мин")}`],
-      ["seats", tr("Мест"), `${v.seats ?? 0}`],
+      ["tickets", `${v.tickets}`],
+      ["respawn", `${v.respawn ?? 0} ${tr("мин")}`],
+      ["seats", `${v.seats ?? 0}`],
     );
-  if (v.delay) out.push(["delay", tr("Через"), `${v.delay} ${tr("мин")}`]);
+  if (v.delay) out.push(["delay", `${v.delay} ${tr("мин")}`]);
   return out;
 };
 
@@ -44,7 +44,7 @@ type RowProps = {
   type: string;
   side: Side;
   used: number;
-  stats?: [Stat, string, string][];
+  stats?: [Stat, string][];
   onPlace: Props["onPlace"];
 };
 
@@ -63,13 +63,8 @@ function Row({ n, name, label, type, side, used, stats, onPlace }: RowProps) {
         </span>
         {stats && (
           <span className="stats">
-            {stats.map(([k, t, v]) => (
-              <span
-                key={k}
-                className={`stat ${k}`}
-                title={k === "delay" ? tr("Появится через {d} после старта", { d: v }) : undefined}
-              >
-                <small>{t}</small>
+            {stats.map(([k, v]) => (
+              <span key={k} className={`stat ${k}`} title={k === "delay" ? tr("Через сколько минут после начала раунда появится") : undefined}>
                 {v}
               </span>
             ))}
@@ -164,7 +159,21 @@ export default function Teams({ teams, invasion, layer, onChange, onPlace }: Pro
             </div>
           )}
           <p className="muted">{tr("Клик по строке: поставить на карту")}</p>
-          <h4>{tr("Техника")}</h4>
+          <div className="deck-top">
+            <h4>{tr("Техника")}</h4>
+            {deck.vehicles.some((v) => v.tickets !== undefined) && (
+              <div className="deck-head">
+                <span className="stat tickets">{tr("Тикеты")}</span>
+                <span className="stat respawn">{tr("Респавн")}</span>
+                <span className="stat seats">{tr("Мест")}</span>
+                {deck.vehicles.some((v) => v.delay) && (
+                  <span className="stat delay" title={tr("Через сколько минут после начала раунда появится")}>
+                    {tr("Задержка")}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
           <ul>
             {deck.vehicles.map((v, i) => (
               <Row

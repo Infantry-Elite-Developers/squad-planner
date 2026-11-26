@@ -1414,45 +1414,55 @@ button:focus-visible {
   font-weight: var(--sp-fw-semibold);
   line-height: 1.3;
 }
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 5px;
+.stats,
+.deck-head {
+  display: grid;
+  grid-template-columns: 42px 54px 34px auto;
+  column-gap: 6px;
 }
-.stat {
-  display: inline-flex;
-  flex-direction: column;
-  padding: 2px 6px 3px;
-  border-radius: var(--sp-radius-sm);
+.stats {
+  margin-top: 3px;
   font-size: var(--sp-fs-12);
   font-weight: var(--sp-fw-semibold);
-  line-height: 15px;
   font-variant-numeric: tabular-nums;
+}
+.deck-top {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  padding-top: 10px;
+  background: var(--sp-bg-panel);
+}
+.unit .deck-top h4 {
+  margin-top: 0;
+}
+.deck-head {
+  padding: 2px 0 6px 41px;
+  font-size: 9.5px;
+  font-weight: var(--sp-fw-semibold);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.stat {
   white-space: nowrap;
 }
-.stat small {
-  font-size: 9px;
-  font-weight: var(--sp-fw-medium);
-  line-height: 11px;
-  text-transform: uppercase;
-  opacity: 0.75;
+.deck-head .stat {
+  opacity: 0.85;
+}
+.deck-head .stat.delay {
+  cursor: help;
 }
 .stat.tickets {
   color: var(--sp-brand-ink);
-  background: var(--sp-brand-soft);
 }
 .stat.respawn {
   color: var(--sp-ally-ink);
-  background: var(--sp-ally-soft);
 }
 .stat.seats {
   color: #8fdc97;
-  background: rgba(61, 176, 74, 0.14);
 }
 .stat.delay {
   color: #ffc266;
-  background: rgba(245, 162, 10, 0.14);
 }
 .unit li.pick .unit-n {
   padding: 2px 8px;
