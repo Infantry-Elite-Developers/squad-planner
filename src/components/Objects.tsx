@@ -39,6 +39,7 @@ const getIcon = (url: string, angle: number) => {
 function rotateByDrag(
   e: LeafletMouseEvent,
   start: number,
+  onTurn: (angle: number) => void,
   onDone: (angle: number) => void,
 ) {
   e.originalEvent.preventDefault();
@@ -51,8 +52,11 @@ function rotateByDrag(
   const move = (ev: MouseEvent) => {
     const deg =
       (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
-    angle = (Math.round(deg / ROTATE_SNAP) * ROTATE_SNAP + 360) % 360;
+    const next = (Math.round(deg / ROTATE_SNAP) * ROTATE_SNAP + 360) % 360;
+    if (next === angle) return;
+    angle = next;
     img.style.transform = `rotate(${angle}deg)`;
+    onTurn(angle);
   };
   const up = () => {
     document.removeEventListener("mousemove", move);
@@ -139,7 +143,15 @@ function ObjectMarker({
           },
           mousedown: (e) => {
             if (e.originalEvent.shiftKey) {
-              rotateByDrag(e, o.angle, (a) => onRotate(o.id, a));
+              rotateByDrag(
+                e,
+                o.angle,
+                (rot) => preview(map, { ids: [o.id], src: o.id, dx: 0, dy: 0, rot }),
+                (a) => {
+                  endPreview(map);
+                  onRotate(o.id, a);
+                },
+              );
             }
           },
           click: (e) => {
@@ -175,11 +187,16 @@ export default function Objects({
   const zones = useRef(new Map<string, LeafletCircle>());
   useEffect(
     () =>
-      onPreview(map, ({ ids, src, dx, dy }) => {
+      onPreview(map, ({ ids, src, dx, dy, rot }) => {
         for (const o of objects) {
           if (!ids.includes(o.id)) continue;
           const ll = toLatLng(o.x + dx, o.y + dy);
-          if (o.id !== src) markers.current.get(o.id)?.setLatLng(ll);
+          const m = markers.current.get(o.id);
+          if (o.id !== src) {
+            m?.setLatLng(ll);
+            const img = m?.getElement()?.querySelector("img");
+            if (img) img.style.transform = `rotate(${rot ?? o.angle}deg)`;
+          }
           zones.current.get(o.id)?.setLatLng(ll);
         }
       }),

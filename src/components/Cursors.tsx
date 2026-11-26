@@ -7,7 +7,7 @@ import { color } from "../live";
 import { toLatLng } from "../map/coords";
 
 type Cursor = { x: number; y: number };
-type Drag = { ph: string; ids: string[]; dx: number; dy: number };
+type Drag = { ph: string; ids: string[]; dx: number; dy: number; rot?: number };
 type User = { id: string; name: string };
 
 function icon(u: User) {
@@ -26,12 +26,12 @@ export default function Cursors({ aw, ph }: { aw: Awareness; ph: string }) {
 
   useEffect(() => {
     let last = 0;
-    const off = onPreview(map, ({ ids, dx, dy, by }) => {
+    const off = onPreview(map, ({ ids, dx, dy, rot, by }) => {
       if (by) return;
       const now = Date.now();
       if (ids.length && now - last < 50) return;
       last = now;
-      aw.setLocalStateField("drag", ids.length ? { ph, ids, dx, dy } : null);
+      aw.setLocalStateField("drag", ids.length ? { ph, ids, dx, dy, rot } : null);
     });
     return () => {
       off();
@@ -61,7 +61,7 @@ export default function Cursors({ aw, ph }: { aw: Awareness; ph: string }) {
         if (seen.get(by)?.key === key) return;
         clearTimeout(timers.get(by));
         seen.set(by, { key, ids: d.ids });
-        preview(map, { ids: d.ids, src: "", dx: d.dx, dy: d.dy, by });
+        preview(map, { ids: d.ids, src: "", dx: d.dx, dy: d.dy, rot: d.rot, by });
       });
       for (const [by, s] of seen)
         if (!now.has(by)) {
