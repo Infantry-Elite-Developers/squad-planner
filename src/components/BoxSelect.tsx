@@ -24,7 +24,7 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
     if (tool === "select") map.dragging.disable();
     const down = (e: PointerEvent) => {
       if (!e.isPrimary || e.button !== 0 || (tool === "pan" && !e.ctrlKey)) return;
-      if ((e.target as Element).closest(".leaflet-marker-icon, .leaflet-control, .leaflet-interactive"))
+      if ((e.target as Element).closest(".leaflet-marker-icon, .leaflet-control, .leaflet-interactive, button, input"))
         return;
       e.stopPropagation();
       e.preventDefault();
