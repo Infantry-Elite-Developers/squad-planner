@@ -53,7 +53,7 @@ import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
 import { addShare, addTactic, editTactic, getShare } from "./tactics";
-import { nums, okLine, okObj, okTeams, okZone, only, texts } from "./valid";
+import { hexes, nums, okColor, okLine, okObj, okTeams, okZone, only, texts } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import { useLive, type Change, type Room } from "./live";
@@ -329,7 +329,7 @@ export default function App({ me }: { me: Me | null }) {
       return o;
     });
     setGnames((p) => ({ ...p, [m]: texts(s.gn) }));
-    setGcols((p) => ({ ...p, [m]: texts(s.gc) }));
+    setGcols((p) => ({ ...p, [m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [m]: only(s.z, okZone) }));
     setCurPh((p) => ({
       ...p,
@@ -342,6 +342,8 @@ export default function App({ me }: { me: Me | null }) {
       objs: okObj,
       lines: okLine,
       z: okZone,
+      gn: (v) => typeof v === "string",
+      gc: okColor,
     };
     const cs = all.map((c) =>
       c.v !== undefined && ok[c.name] && !ok[c.name](c.v)
@@ -573,7 +575,7 @@ export default function App({ me }: { me: Me | null }) {
     setCurPh((p) => ({ ...p, [s.m]: "0" }));
     if (okTeams(s.t)) setTeams(s.t);
     setGnames((p) => ({ ...p, [s.m]: texts(s.gn) }));
-    setGcols((p) => ({ ...p, [s.m]: texts(s.gc) }));
+    setGcols((p) => ({ ...p, [s.m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [s.m]: only(s.z, okZone) }));
     return true;
   }, []);
