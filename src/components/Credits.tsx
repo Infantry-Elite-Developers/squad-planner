@@ -63,7 +63,7 @@ function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: 
   const src = face?.avatar && `${face.avatar}?size=256`;
   const name = face?.name?.replace(/^\[PE\]\s*/i, "") || p.name;
   return (
-    <div className="cr-slot" style={{ "--i": i } as CSSProperties}>
+    <div className={lead ? "cr-slot lead" : "cr-slot"} style={{ "--i": i } as CSSProperties}>
       <div className={lead ? "cr-card cr-lead" : "cr-card"} ref={ref} onPointerMove={tilt} onPointerLeave={rest}>
         {["tl", "tr", "bl", "br"].map((c) => (
           <span key={c} className={`cr-c ${c}`} />
@@ -74,7 +74,7 @@ function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: 
           {src ? <img src={src} alt="" /> : <b className="cr-ini">{name.slice(0, 2)}</b>}
         </div>
         <div className="cr-info">
-          <div className="cr-label">{tr("Позывной")}</div>
+          <div className="cr-label">{lead ? tr("Командование") : tr("Разработка")}</div>
           <div className="cr-name">
             <Scramble text={name} delay={1100 + i * 160} />
           </div>
@@ -107,6 +107,7 @@ function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: 
 }
 
 export default function Credits({ onClose }: { onClose: () => void }) {
+  const half = Math.ceil(TEAM.length / 2);
   const [faces, setFaces] = useState<Record<string, Face>>({});
   const [out, setOut] = useState(false);
   const dust = useMemo(
@@ -178,14 +179,13 @@ export default function Credits({ onClose }: { onClose: () => void }) {
           <span className="cr-tag">[PE]</span> <Scramble text={tr("Пех Элита")} delay={350} />
         </h1>
         <div className="cr-sub">{tr("Кто это сделал")}</div>
-        <h2 className="cr-sect">{tr("Командование")}</h2>
         <div className="cr-team">
-          <Card p={LEADER} i={0} face={faces[LEADER.id]} lead />
-        </div>
-        <h2 className="cr-sect">{tr("Разработка")}</h2>
-        <div className="cr-team">
-          {TEAM.map((p, i) => (
+          {TEAM.slice(0, half).map((p, i) => (
             <Card key={p.name} p={p} i={i + 1} face={p.id ? faces[p.id] : undefined} />
+          ))}
+          <Card p={LEADER} i={0} face={faces[LEADER.id]} lead />
+          {TEAM.slice(half).map((p, i) => (
+            <Card key={p.name} p={p} i={half + i + 1} face={p.id ? faces[p.id] : undefined} />
           ))}
         </div>
         <div className="cr-foot">[PE] 2026</div>
