@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import App from "./App";
-import { getMe, restore, type Me } from "./auth";
+import { getMe, login, restore, type Me } from "./auth";
 import { tr } from "./i18n";
+import { MAPS } from "./map/maps";
+import { loadLocal } from "./save";
 
 const why = () => {
   const r = new URLSearchParams(location.search).get("login");
@@ -9,9 +11,14 @@ const why = () => {
   return r;
 };
 
+const bg = () =>
+  ({
+    "--gate-bg": `url(${(MAPS.find((m) => m.id === loadLocal()?.mapId) ?? MAPS[0]).image})`,
+  }) as CSSProperties;
+
 export default function Gate() {
   const [me, setMe] = useState<Me | null | "off">();
-  const [err, setErr] = useState(why);
+  const [reason] = useState(why);
 
   useEffect(() => {
     getMe().then((m) => {
@@ -20,24 +27,27 @@ export default function Gate() {
     });
   }, []);
 
-  useEffect(() => {
-    if (!err) return;
-    const t = window.setTimeout(() => setErr(null), 4000);
-    return () => clearTimeout(t);
-  }, [err]);
-
   if (me === undefined) return null;
-
+  if (me === "off") return <App me={null} />;
+  if (me) return <App me={me} />;
   return (
-    <>
-      <App me={me === "off" ? null : me} />
-      {err && (
-        <div className="toast">
-          {err === "denied"
-            ? tr("Нет доступа: вход только для участников кланового Discord.")
-            : tr("Не получилось войти, попробуй ещё раз.")}
-        </div>
-      )}
-    </>
+    <div className="gate" style={bg()}>
+      <div className="gate-card">
+        <span className="logo">
+          Squad Planner <b>[PE]</b>
+        </span>
+        <p>{tr("Планировщик для участников клана. Войди через Discord.")}</p>
+        {reason && (
+          <p className="gate-err">
+            {reason === "denied"
+              ? tr("Нет доступа: вход только для участников кланового Discord.")
+              : tr("Не получилось войти, попробуй ещё раз.")}
+          </p>
+        )}
+        <button className="discord" onClick={login}>
+          {tr("Войти через Discord")}
+        </button>
+      </div>
+    </div>
   );
 }
