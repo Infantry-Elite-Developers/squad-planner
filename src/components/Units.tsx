@@ -53,7 +53,7 @@ function Units({ drawings }: { drawings: Drawing[] }) {
         return moveKmh(x, mapK) === kmh && y.start === m.start;
       }).length;
       const lag = dup ? (dup * 28) / (kmh / 3.6) : 0;
-      const p = posAtTime(d.pts, Math.max(0, t - go - lag), mv, mapK);
+      const p = posAtTime(d.pts, Math.max(0, t - go - lag), mv, mapK, d.stops);
       return (
         <Marker
           key={`${d.id}:${mv}`}
@@ -62,7 +62,7 @@ function Units({ drawings }: { drawings: Drawing[] }) {
             iconUrl(UNIT[mv], d.side),
             mv === "inf" ? 0 : p.deg,
             p.done,
-            cd,
+            cd || p.wait,
           )}
           interactive={false}
           zIndexOffset={1000 - i}

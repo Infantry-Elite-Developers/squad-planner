@@ -16,6 +16,7 @@ import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
 import type { ToolId } from "../tools";
 import {
+  flipStops,
   fmtLen,
   lineMoves,
   pathLen,
@@ -49,9 +50,11 @@ const etaText = (
   wait = 0,
   mount = true,
   mapK = 1,
+  stops?: Record<number, number>,
 ) => {
   const rows = mvs.map(
-    (m) => `${moveInfo(m).short} ${fmtTime(routeEta(pts, m, mount, mapK))}`,
+    (m) =>
+      `${moveInfo(m).short} ${fmtTime(routeEta(pts, m, mount, mapK, stops))}`,
   );
   if (wait) {
     if (rows.length === 1) rows[0] += ` · ${tr("старт")} +${fmtTime(wait)}`;
@@ -65,23 +68,33 @@ function EtaLabel({
   pts,
   mvs,
   wait,
+  stops,
 }: {
   p: Point;
   pts: Point[];
   mvs: MoveClass[];
   wait: number;
+  stops?: Record<number, number>;
 }) {
   const { mount, mapK } = useSim();
   const icon = useMemo(
-    () => textIcon("draw-eta", etaText(pts, mvs, wait, mount, mapK)),
-    [pts, mvs, wait, mount, mapK],
+    () => textIcon("draw-eta", etaText(pts, mvs, wait, mount, mapK, stops)),
+    [pts, mvs, wait, mount, mapK, stops],
   );
   return (
     <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />
   );
 }
 
-function EtaTooltip({ pts, mvs }: { pts: Point[]; mvs: MoveClass[] }) {
+function EtaTooltip({
+  pts,
+  mvs,
+  stops,
+}: {
+  pts: Point[];
+  mvs: MoveClass[];
+  stops?: Record<number, number>;
+}) {
   const { mount, mapK } = useSim();
   return (
     <div className="eta-tip">
@@ -89,7 +102,7 @@ function EtaTooltip({ pts, mvs }: { pts: Point[]; mvs: MoveClass[] }) {
       {MOVES.map((m) => (
         <div key={m.id} className={mvs.includes(m.id) ? "on" : ""}>
           <span>{m.short}</span>
-          <span>{fmtTime(routeEta(pts, m.id, mount, mapK))}</span>
+          <span>{fmtTime(routeEta(pts, m.id, mount, mapK, stops))}</span>
         </div>
       ))}
     </div>
@@ -97,7 +110,7 @@ function EtaTooltip({ pts, mvs }: { pts: Point[]; mvs: MoveClass[] }) {
 }
 
 const WAITS = [0, 10, 20, 30, 60];
-
+const STOPS = [0, 15, 30, 60, 120];
 type Tf = { dx: number; dy: number; a: number };
 
 const VX = divIcon({ className: "vx", iconSize: [12, 12] });
@@ -234,6 +247,13 @@ function Line({
   const wait = d.wait ?? 0;
   const setWait = (w: number) =>
     onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
+  const setStop = (i: number, sec: number) => {
+    const v = Math.max(0, Math.round(sec) || 0);
+    const next = { ...(d.stops ?? {}) };
+    if (v > 0) next[i] = v;
+    else delete next[i];
+    onEdit(d.id, { stops: Object.keys(next).length ? next : undefined });
+  };
   const knobs = (tool === "pan" && on && !tf) || (hit && tool === "strike");
   const spots = useMemo(
     () => ({
@@ -318,7 +338,7 @@ function Line({
       >
         {!hit && (
           <Tooltip sticky>
-            <EtaTooltip pts={pts} mvs={mvs} />
+            <EtaTooltip pts={pts} mvs={mvs} stops={d.stops} />
           </Tooltip>
         )}
         {tool === "pan" && hit && (
@@ -349,13 +369,12 @@ function Line({
                     key={m.id}
                     className={mvs.includes(m.id) ? "on" : ""}
                     title={m.name}
-                    onClick={() => {
-                      const next = toggleMove(mvs, m.id);
+                    onClick={() =>
                       onEdit(d.id, {
-                        mv: next[0],
-                        mvs: next.length > 1 ? next : undefined,
-                      });
-                    }}
+                        pts: [...d.pts].reverse(),
+                        stops: flipStops(d.stops, d.pts.length),
+                      })
+                    }
                   >
                     {m.short}
                   </button>
@@ -394,7 +413,24 @@ function Line({
             icon={headIcon(pts[n - 2], pts[n - 1], color)}
             interactive={false}
           />
-          <EtaLabel p={pts[n - 1]} pts={pts} mvs={mvs} wait={wait} />
+          <EtaLabel
+            p={pts[n - 1]}
+            pts={pts}
+            mvs={mvs}
+            wait={wait}
+            stops={d.stops}
+          />
+          {pts.map((p, i) => {
+            const s = i > 0 && i < n - 1 ? (d.stops?.[i] ?? 0) : 0;
+            return s > 0 ? (
+              <Marker
+                key={`s${i}`}
+                position={toLatLng(p.x, p.y)}
+                icon={textIcon("draw-eta", `⏸ ${fmtTime(s)}`)}
+                interactive={false}
+              />
+            ) : null;
+          })}
         </>
       )}
       {knobs &&
@@ -422,30 +458,67 @@ function Line({
           />
         ))}
       {knobs &&
-        spots.c.map((p, i) => (
-          <Marker
-            key={i}
-            position={p}
-            icon={VX}
-            draggable
-            zIndexOffset={600}
-            bubblingMouseEvents={false}
-            title={tr("Тянуть: растянуть или повернуть")}
-            eventHandlers={{
-              drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
-              contextmenu: () => {
-                if (hit && d.pts.length > 2)
-                  onEdit(d.id, { pts: d.pts.filter((_, k) => k !== i) });
-              },
-              dragend: (e) => {
-                suppressNextClick();
-                const q = fromLatLng(e.target.getLatLng());
-                setVx(null);
-                onEdit(d.id, { pts: d.pts.map((x, k) => (k === i ? q : x)) });
-              },
-            }}
-          />
-        ))}
+        spots.c.map((p, i) => {
+          const canStop = !hit && i > 0 && i < d.pts.length - 1;
+          const stop = d.stops?.[i] ?? 0;
+          return (
+            <Marker
+              key={i}
+              position={p}
+              icon={VX}
+              draggable
+              zIndexOffset={600}
+              bubblingMouseEvents={false}
+              title={
+                canStop
+                  ? tr("Тянуть: сдвинуть · Клик: остановка")
+                  : tr("Тянуть: растянуть или повернуть")
+              }
+              eventHandlers={{
+                drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
+                contextmenu: () => {
+                  if (hit && d.pts.length > 2)
+                    onEdit(d.id, { pts: d.pts.filter((_, k) => k !== i) });
+                },
+                dragend: (e) => {
+                  suppressNextClick();
+                  const q = fromLatLng(e.target.getLatLng());
+                  setVx(null);
+                  onEdit(d.id, { pts: d.pts.map((x, k) => (k === i ? q : x)) });
+                },
+              }}
+            >
+              {canStop && (
+                <Popup>
+                  <div className="line-pop">
+                    <b>{tr("Остановка на точке")}</b>
+                    <div className="waits">
+                      {STOPS.map((w) => (
+                        <button
+                          key={w}
+                          className={w === stop ? "on" : ""}
+                          onClick={() => setStop(i, w)}
+                        >
+                          {w ? `${w} ${tr("с")}` : tr("нет")}
+                        </button>
+                      ))}
+                    </div>
+                    <label>
+                      {tr("Своя, с")}
+                      <input
+                        type="number"
+                        min={0}
+                        step={5}
+                        value={stop}
+                        onChange={(e) => setStop(i, +e.target.value)}
+                      />
+                    </label>
+                  </div>
+                </Popup>
+              )}
+            </Marker>
+          );
+        })}
     </>
   );
 }
