@@ -9,32 +9,45 @@ export type Frame = {
   top: Point;
 };
 
-const KEEP_AXIS = 0.95;
+const ARC = 6;
+
+function hull(pts: Point[]) {
+  const ps = [...new Map(pts.map((p) => [`${p.x},${p.y}`, p])).values()].sort(
+    (a, b) => a.x - b.x || a.y - b.y,
+  );
+  if (ps.length < 3) return ps;
+  const cross = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (list: Point[]) => {
+    const h: Point[] = [];
+    for (const p of list) {
+      while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
+      h.push(p);
+    }
+    h.pop();
+    return h;
+  };
+  return [...half(ps), ...half([...ps].reverse())];
+}
 
 export function fit(pts: Point[], pad: number) {
-  const dirs = [0];
-  for (let i = 0; i < pts.length; i++)
-    for (let j = i + 1; j < pts.length; j++)
-      dirs.push(Math.atan2(pts[j].y - pts[i].y, pts[j].x - pts[i].x));
-  let best: { a: number; u0: number; u1: number; v0: number; v1: number; s: number } | null = null;
-  for (const a of dirs) {
-    const [cs, sn] = [Math.cos(a), Math.sin(a)];
-    const us = pts.map((p) => p.x * cs + p.y * sn);
-    const vs = pts.map((p) => p.y * cs - p.x * sn);
-    const r = { a, u0: Math.min(...us), u1: Math.max(...us), v0: Math.min(...vs), v1: Math.max(...vs) };
-    const s = (r.u1 - r.u0 + 2 * pad) * (r.v1 - r.v0 + 2 * pad);
-    if (!best || s < best.s * KEEP_AXIS) best = { ...r, s };
+  const h = hull(pts);
+  const c: Point[] = [];
+  const n = h.length;
+  for (let i = 0; i < n; i++) {
+    const p = h[i];
+    const prev = h[(i - 1 + n) % n];
+    const next = h[(i + 1) % n];
+    const a0 = n === 1 ? 0 : Math.atan2(p.y - prev.y, p.x - prev.x) - Math.PI / 2;
+    let a1 = n === 1 ? 2 * Math.PI : Math.atan2(next.y - p.y, next.x - p.x) - Math.PI / 2;
+    if (n === 2) a1 = a0 + Math.PI;
+    while (a1 < a0) a1 += 2 * Math.PI;
+    const steps = Math.max(1, Math.round(((a1 - a0) / Math.PI) * ARC));
+    for (let k = 0; k <= steps; k++) {
+      const a = a0 + ((a1 - a0) * k) / steps;
+      c.push({ x: p.x + pad * Math.cos(a), y: p.y + pad * Math.sin(a) });
+    }
   }
-  const { a, u0, u1, v0, v1 } = best!;
-  const [cs, sn] = [Math.cos(a), Math.sin(a)];
-  const back = (u: number, v: number) => ({ x: u * cs - v * sn, y: u * sn + v * cs });
-  const c = [
-    back(u0 - pad, v0 - pad),
-    back(u1 + pad, v0 - pad),
-    back(u1 + pad, v1 + pad),
-    back(u0 - pad, v1 + pad),
-  ];
-  const top = c.reduce((m, p) => (p.y < m.y - 0.5 || (Math.abs(p.y - m.y) <= 0.5 && p.x < m.x) ? p : m));
+  const top = c.reduce((m, p) => (p.y < m.y ? p : m));
   return { c, top };
 }
 
