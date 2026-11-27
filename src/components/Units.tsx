@@ -3,13 +3,7 @@ import { Marker } from "react-leaflet";
 import { divIcon, type DivIcon } from "leaflet";
 import { toLatLng } from "../map/coords";
 import { iconUrl } from "../objects";
-import {
-  lineMoves,
-  pathLen,
-  pointAt,
-  startAt,
-  type Drawing,
-} from "../drawings";
+import { lineMoves, posAtTime, startAt, type Drawing } from "../drawings";
 import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
 import { useSim } from "../sim";
 
@@ -49,20 +43,17 @@ function Units({ drawings }: { drawings: Drawing[] }) {
   if (t === null) return null;
   return drawings.flatMap((d) => {
     const mvs = lineMoves(d);
-    const len = pathLen(d.pts);
     return mvs.map((mv, i) => {
       const m = moveInfo(mv);
       const go = startAt(d, mount, mv);
       const cd = t < go ? Math.ceil(go - t) : 0;
       const kmh = moveKmh(mv, mapK);
-      const raw = (Math.max(0, t - go) * kmh) / 3.6;
       const dup = mvs.slice(0, i).filter((x) => {
         const y = moveInfo(x);
         return moveKmh(x, mapK) === kmh && y.start === m.start;
       }).length;
-      const dist = dup ? Math.max(0, Math.min(len, raw) - dup * 28) : raw;
-      const p = pointAt(d.pts, dist);
-      const done = raw >= len;
+      const lag = dup ? (dup * 28) / (kmh / 3.6) : 0;
+      const p = posAtTime(d.pts, Math.max(0, t - go - lag), mv, mapK);
       return (
         <Marker
           key={`${d.id}:${mv}`}
@@ -70,7 +61,7 @@ function Units({ drawings }: { drawings: Drawing[] }) {
           icon={unitIcon(
             iconUrl(UNIT[mv], d.side),
             mv === "inf" ? 0 : p.deg,
-            done,
+            p.done,
             cd,
           )}
           interactive={false}

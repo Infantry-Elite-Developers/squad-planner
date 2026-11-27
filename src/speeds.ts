@@ -62,6 +62,32 @@ export const moveKmh = (id: MoveClass, mapK = 1) => {
   const m = moveInfo(id);
   return NO_TERRAIN_PENALTY.has(id) ? m.kmh : m.kmh * mapK;
 };
+const TURN_SEC: Record<MoveClass, number> = {
+  inf: 0,
+  heli: 0,
+  moto: 2.5,
+  jeep: 3.5,
+  boat: 5,
+  wheel: 5,
+  logi: 6,
+  truck: 6,
+  track: 6,
+  tank: 7,
+};
+const ACCEL_SEC: Record<MoveClass, number> = {
+  inf: 0,
+  heli: 0,
+  moto: 2,
+  jeep: 3,
+  boat: 4,
+  wheel: 5,
+  logi: 6,
+  truck: 6,
+  track: 6,
+  tank: 8,
+};
+export const turnSec = (id: MoveClass) => TURN_SEC[id] ?? 0;
+export const accelSec = (id: MoveClass) => ACCEL_SEC[id] ?? 0;
 export const eta = (len: number, id: MoveClass, mount = true, mapK = 1) => {
   const m = moveInfo(id);
   return len / (moveKmh(id, mapK) / 3.6) + (mount ? m.start : 0);

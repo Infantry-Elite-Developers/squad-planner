@@ -19,10 +19,11 @@ import {
   fmtLen,
   lineMoves,
   pathLen,
+  routeEta,
   type DrawKind,
   type Drawing,
 } from "../drawings";
-import { eta, fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
+import { fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
 import { toggleMove } from "./LineSpeed";
 import { useSim } from "../sim";
@@ -43,14 +44,14 @@ const textIcon = (cls: string, text: string) =>
   divIcon({ className: cls, html: `<span>${text}</span>`, iconSize: [0, 0] });
 
 const etaText = (
-  len: number,
+  pts: Point[],
   mvs: MoveClass[],
   wait = 0,
   mount = true,
   mapK = 1,
 ) => {
   const rows = mvs.map(
-    (m) => `${moveInfo(m).short} ${fmtTime(eta(len, m, mount, mapK))}`,
+    (m) => `${moveInfo(m).short} ${fmtTime(routeEta(pts, m, mount, mapK))}`,
   );
   if (wait) {
     if (rows.length === 1) rows[0] += ` · ${tr("старт")} +${fmtTime(wait)}`;
@@ -61,34 +62,34 @@ const etaText = (
 
 function EtaLabel({
   p,
-  len,
+  pts,
   mvs,
   wait,
 }: {
   p: Point;
-  len: number;
+  pts: Point[];
   mvs: MoveClass[];
   wait: number;
 }) {
   const { mount, mapK } = useSim();
   const icon = useMemo(
-    () => textIcon("draw-eta", etaText(len, mvs, wait, mount, mapK)),
-    [len, mvs, wait, mount, mapK],
+    () => textIcon("draw-eta", etaText(pts, mvs, wait, mount, mapK)),
+    [pts, mvs, wait, mount, mapK],
   );
   return (
     <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />
   );
 }
 
-function EtaTooltip({ len, mvs }: { len: number; mvs: MoveClass[] }) {
+function EtaTooltip({ pts, mvs }: { pts: Point[]; mvs: MoveClass[] }) {
   const { mount, mapK } = useSim();
   return (
     <div className="eta-tip">
-      <b>{fmtLen(len)}</b>
+      <b>{fmtLen(pathLen(pts))}</b>
       {MOVES.map((m) => (
         <div key={m.id} className={mvs.includes(m.id) ? "on" : ""}>
           <span>{m.short}</span>
-          <span>{fmtTime(eta(len, m.id, mount, mapK))}</span>
+          <span>{fmtTime(routeEta(pts, m.id, mount, mapK))}</span>
         </div>
       ))}
     </div>
@@ -185,7 +186,6 @@ function Line({
   const hit = d.kind === "strike";
   const pos = ll(hit ? curve(pts) : pts);
   const n = pts.length;
-  const len = pathLen(pts);
   const grab = (e: LeafletMouseEvent) => {
     const ev0 = e.originalEvent;
     if (tool !== "pan" || ev0.button !== 0 || ev0.ctrlKey || TOUCH) return;
@@ -318,7 +318,7 @@ function Line({
       >
         {!hit && (
           <Tooltip sticky>
-            <EtaTooltip len={len} mvs={mvs} />
+            <EtaTooltip pts={pts} mvs={mvs} />
           </Tooltip>
         )}
         {tool === "pan" && hit && (
@@ -394,7 +394,7 @@ function Line({
             icon={headIcon(pts[n - 2], pts[n - 1], color)}
             interactive={false}
           />
-          <EtaLabel p={pts[n - 1]} len={len} mvs={mvs} wait={wait} />
+          <EtaLabel p={pts[n - 1]} pts={pts} mvs={mvs} wait={wait} />
         </>
       )}
       {knobs &&
@@ -570,7 +570,7 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
             "draw-len",
             tool === "strike"
               ? fmtLen(len)
-              : `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(len, mvs, 0, mount, mapK)}`,
+              : `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(all, mvs, 0, mount, mapK)}`,
           )}
           interactive={false}
         />

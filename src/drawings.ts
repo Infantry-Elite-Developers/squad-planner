@@ -1,7 +1,7 @@
 import { tr } from "./i18n";
 import type { Point } from "./map/coords";
 import type { Side } from "./objects";
-import { moveInfo, moveKmh, type MoveClass } from "./speeds";
+import { accelSec, moveInfo, moveKmh, turnSec, type MoveClass } from "./speeds";
 
 export type DrawKind = "arrow" | "route" | "strike";
 export type Drawing = {
@@ -44,7 +44,68 @@ export const pointAt = (pts: Point[], dist: number) => {
   }
   return { ...pts[0], deg: 0 };
 };
-
+const turnAngle = (a: Point, b: Point, c: Point) => {
+  const x1 = b.x - a.x;
+  const y1 = b.y - a.y;
+  const x2 = c.x - b.x;
+  const y2 = c.y - b.y;
+  const d = Math.hypot(x1, y1) * Math.hypot(x2, y2);
+  if (!d) return 0;
+  const cs = Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d));
+  return Math.acos(cs);
+};
+const cornerCost = (pts: Point[], i: number, mv: MoveClass) => {
+  const k = turnSec(mv);
+  if (!k || i <= 0 || i >= pts.length - 1) return 0;
+  const a = turnAngle(pts[i - 1], pts[i], pts[i + 1]);
+  if (a < 0.44) return 0;
+  return ((a - 0.44) / (Math.PI - 0.44)) * k;
+};
+export const travelTime = (pts: Point[], mv: MoveClass, mapK = 1) => {
+  const len = pathLen(pts);
+  if (len <= 0) return 0;
+  const speed = moveKmh(mv, mapK) / 3.6;
+  let sec = len / speed + Math.min(1, len / 60) * accelSec(mv);
+  for (let i = 1; i < pts.length - 1; ++i) sec += cornerCost(pts, i, mv);
+  return sec;
+};
+export const routeEta = (pts: Point[], mv: MoveClass, mount = true, mapK = 1) =>
+  travelTime(pts, mv, mapK) + (mount ? moveInfo(mv).start : 0);
+export const posAtTime = (
+  pts: Point[],
+  elapsed: number,
+  mv: MoveClass,
+  mapK = 1,
+) => {
+  const n = pts.length;
+  if (n < 2)
+    return { x: pts[0]?.x ?? 0, y: pts[0]?.y ?? 0, deg: 0, done: true };
+  const len = pathLen(pts);
+  const speed = moveKmh(mv, mapK) / 3.6;
+  const acc = Math.min(1, len / 60) * accelSec(mv);
+  let rem = Math.max(0, elapsed);
+  for (let i = 1; i < n; ++i) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    const dur =
+      l / speed +
+      (i === 1 ? acc : cornerCost(pts, i - 1, mv) / 2) +
+      (i < n - 1 ? cornerCost(pts, i, mv) / 2 : 0);
+    const deg = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90;
+    if (rem < dur || i === n - 1) {
+      const k = dur > 0 ? Math.min(rem / dur, 1) : 1;
+      return {
+        x: a.x + (b.x - a.x) * k,
+        y: a.y + (b.y - a.y) * k,
+        deg,
+        done: i === n - 1 && rem >= dur,
+      };
+    }
+    rem -= dur;
+  }
+  return { x: pts[n - 1].x, y: pts[n - 1].y, deg: 0, done: true };
+};
 export const startAt = (
   d: Drawing,
   mount: boolean,
@@ -52,7 +113,7 @@ export const startAt = (
 ) => (d.wait ?? 0) + (mount ? moveInfo(mv).start : 0);
 
 export const arriveAt = (d: Drawing, mount: boolean, mv: MoveClass, mapK = 1) =>
-  startAt(d, mount, mv) + pathLen(d.pts) / (moveKmh(mv, mapK) / 3.6);
+  startAt(d, mount, mv) + travelTime(d.pts, mv, mapK);
 
 export const endAt = (d: Drawing, mount: boolean, mapK = 1) =>
   Math.max(...lineMoves(d).map((mv) => arriveAt(d, mount, mv, mapK)));
