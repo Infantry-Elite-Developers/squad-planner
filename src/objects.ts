@@ -86,7 +86,26 @@ export const OBJECTS: ObjectInfo[] = [
     T_map_boat_openturret: "Лодка с пулемётом",
   }),
 ];
+const NON_SPEARHEAD_VEHICLES = new Set([
+  "map_transporthelo",
+  "map_attackhelo",
+  "T_map_helicopter_lightcas",
+  "map_jet_a10",
+  "map_handhelddrone",
+  "T_map_boat_logistics",
+  "T_map_boat_openturret",
+  "map_truck_logistics",
+  "map_jeep_logistics",
+  "map_motorcycle",
+  "map_jeep_artillery",
+  "T_map_trackedapc_artillery",
+  "T_map_trackedapc_logistics",
+  "map_truck_transport",
+  "map_jeep_transport",
+]);
 
+export const isGroundVehicle = (type: string) =>
+  objectInfo(type).group === "vehicles" && !NON_SPEARHEAD_VEHICLES.has(type);
 const BY_ID = new Map(OBJECTS.map((o) => [o.id, o]));
 
 export const objectInfo = (id: string) => BY_ID.get(id)!;
@@ -125,6 +144,10 @@ export function tidyGroups<T extends Grouped>(
   const n = new Map<number, number>();
   for (const o of [...list, ...other])
     if (o.g && enemy(o) === o.g < 0) n.set(o.g, (n.get(o.g) ?? 0) + 1);
-  const lone = (o: T) => !!o.g && (enemy(o) !== o.g < 0 || (!keep.has(o.g) && (n.get(o.g) ?? 0) < 2));
-  return list.some(lone) ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o)) : list;
+  const lone = (o: T) =>
+    !!o.g &&
+    (enemy(o) !== o.g < 0 || (!keep.has(o.g) && (n.get(o.g) ?? 0) < 2));
+  return list.some(lone)
+    ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o))
+    : list;
 }
