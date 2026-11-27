@@ -400,7 +400,11 @@ test("visibility: private, clan and public", async () => {
   assert.deepEqual(await names(a, "mine"), ["T"]);
   assert.deepEqual(await names(f, "mine"), ["T"]);
   assert.deepEqual(await names(mate, "clan"), []);
-  assert.deepEqual(await names(null, "public"), []);
+  assert.equal(
+    (await s.call(null, "GET", "/api/tactics?map=albasrah&scope=public"))
+      .statusCode,
+    401,
+  );
   assert.equal((await s.call(mate, "GET", url)).statusCode, 404);
   assert.equal(
     (await s.call(f, "PATCH", url, { vis: "public" })).statusCode,
@@ -413,14 +417,20 @@ test("visibility: private, clan and public", async () => {
   );
   assert.deepEqual(await names(mate, "clan"), ["T"]);
   assert.equal((await s.call(mate, "GET", url)).statusCode, 200);
-  assert.equal((await s.call(null, "GET", url)).statusCode, 404);
+  assert.equal((await s.call(null, "GET", url)).statusCode, 401);
 
   assert.equal(
     (await s.call(a, "PATCH", url, { vis: "public" })).json().vis,
     "public",
   );
-  assert.deepEqual(await names(null, "public"), ["T"]);
-  assert.equal((await s.call(null, "GET", url)).statusCode, 200);
+  assert.equal(
+    (await s.call(null, "GET", "/api/tactics?map=albasrah&scope=public"))
+      .statusCode,
+    401,
+  );
+  assert.equal((await s.call(null, "GET", url)).statusCode, 401);
+  assert.deepEqual(await names(mate, "public"), ["T"]);
+  assert.equal((await s.call(mate, "GET", url)).statusCode, 200);
   assert.equal(
     (await s.call(mate, "PATCH", url, { name: "mine now" })).statusCode,
     403,
@@ -431,7 +441,7 @@ test("visibility: private, clan and public", async () => {
     "private",
   );
   assert.equal((await s.call(mate, "GET", url)).statusCode, 404);
-  assert.equal((await s.call(null, "GET", url)).statusCode, 404);
+  assert.equal((await s.call(null, "GET", url)).statusCode, 401);
   await s.close();
 });
 
