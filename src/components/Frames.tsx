@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Marker, Rectangle, useMap, useMapEvents } from "react-leaflet";
+import { Marker, Polygon, useMap, useMapEvents } from "react-leaflet";
 import {
   divIcon,
   type DivIcon,
   type Marker as LeafletMarker,
-  type Rectangle as LeafletRectangle,
+  type Polygon as LeafletPolygon,
 } from "leaflet";
 import type { Drawing } from "../drawings";
-import { frameBounds, type Frame } from "../frames";
-import { toLatLng } from "../map/coords";
+import { fit, frameLls, type Frame, type Spot } from "../frames";
+import { toLatLng, type Point } from "../map/coords";
 import { MIXED_COLOR, groupColor, sideInfo, type Placed } from "../objects";
 
 const PAD = 22;
@@ -21,10 +21,10 @@ type Box = {
   name?: string;
   active: boolean;
   color: string;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
+  c: Point[];
+  top: Point;
+  pts: Spot[];
+  pad: number;
 };
 
 type FramesRef = RefObject<Map<string, Frame>>;
@@ -51,37 +51,37 @@ const numIcon = (n: number, color: string, active: boolean, name = "") => {
 };
 
 function FrameBox({ box, frames }: { box: Box; frames: FramesRef }) {
-  const rect = useRef<LeafletRectangle>(null);
+  const rect = useRef<LeafletPolygon>(null);
   const label = useRef<LeafletMarker>(null);
-  const { key, ids, x0, y0, x1, y1 } = box;
+  const { key, c, top, pts, pad } = box;
 
   useEffect(() => {
     if (!rect.current) return;
     const reg = frames.current;
-    reg.set(key, { rect: rect.current, label: label.current, ids, x0, y0, x1, y1 });
+    reg.set(key, { rect: rect.current, label: label.current, pts, pad });
     return () => {
       reg.delete(key);
     };
-  }, [frames, key, ids, x0, y0, x1, y1]);
+  }, [frames, key, pts, pad]);
 
   return (
     <>
-      <Rectangle
+      <Polygon
         ref={rect}
-        bounds={frameBounds(box)}
+        positions={frameLls(c)}
         interactive={false}
         pathOptions={{
           color: box.color,
           weight: box.active ? 2.5 : 1.5,
           opacity: box.active ? 1 : 0.9,
-          dashArray: box.active && box.num !== undefined ? undefined : "6 4",
+          dashArray: box.active ? undefined : "6 4",
           fill: false,
         }}
       />
       {box.num !== undefined && (
         <Marker
           ref={label}
-          position={toLatLng(x0, y0)}
+          position={toLatLng(top.x, top.y)}
           icon={numIcon(box.num, box.color, box.active, box.name)}
           interactive={false}
         />
@@ -113,17 +113,18 @@ export default function Frames({ objects, lines, selected, names, colors, frames
     color: string,
     num?: number,
   ): Box => {
-    const pts = members.length ? members : lns.flatMap((d) => d.pts);
+    const pts: Spot[] = members.length
+      ? members.map(({ id, x, y }) => ({ id, x, y }))
+      : lns.flatMap((d) => d.pts.map((p) => ({ id: d.id, ...p })));
     return {
       key,
       num,
       active,
       color,
       ids: members.map((m) => m.id),
-      x0: Math.min(...pts.map((m) => m.x)) - pad,
-      y0: Math.min(...pts.map((m) => m.y)) - pad,
-      x1: Math.max(...pts.map((m) => m.x)) + pad,
-      y1: Math.max(...pts.map((m) => m.y)) + pad,
+      pts,
+      pad,
+      ...fit(pts, pad),
     };
   };
 
@@ -134,12 +135,10 @@ export default function Frames({ objects, lines, selected, names, colors, frames
   for (const g of glines.keys()) if (!groups.has(g)) groups.set(g, []);
 
   const boxes: Box[] = [];
-  let covered = 0;
   for (const [g, members] of groups) {
     const lns = glines.get(g) ?? [];
     const active =
       members.every((m) => selected.has(m.id)) && lns.every((d) => selected.has(d.id));
-    if (active) covered += members.length + lns.length;
     const color = colors[g]
       ? colors[g]
       : members.length
@@ -149,10 +148,12 @@ export default function Frames({ objects, lines, selected, names, colors, frames
         : MIXED_COLOR;
     boxes.push({ ...box(`g${g}`, members, lns, active, color, g > 0 ? g : undefined), name: names[g] });
   }
-  const sel = objects.filter((o) => selected.has(o.id));
-  const sln = lines.filter((d) => selected.has(d.id));
-  if (sel.length + sln.length && covered !== sel.length + sln.length)
-    boxes.push(box("sel", sel, sln, true, GOLD));
+  const full = new Set(
+    [...groups].filter(([g]) => boxes.some((b) => b.key === `g${g}` && b.active)).map(([g]) => g),
+  );
+  for (const o of objects)
+    if (selected.has(o.id) && !(o.g && full.has(o.g)))
+      boxes.push(box(`s${o.id}`, [o], [], true, GOLD));
 
   return boxes.map((b) => <FrameBox key={b.key} box={b} frames={frames} />);
 }
