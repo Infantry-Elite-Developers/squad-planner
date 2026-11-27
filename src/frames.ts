@@ -1,12 +1,13 @@
 import type { Marker, Polygon } from "leaflet";
 import { toLatLng, type Point } from "./map/coords";
 
+export type Spot = Point & { id: string };
+
 export type Frame = {
   rect: Polygon;
   label: Marker | null;
-  ids: string[];
-  c: Point[];
-  top: Point;
+  pts: Spot[];
+  pad: number;
 };
 
 const ARC = 6;
@@ -60,8 +61,12 @@ export function shiftFrames(
   dy: number,
 ) {
   for (const f of frames.values()) {
-    if (!f.ids.length || !f.ids.every((id) => ids.has(id))) continue;
-    f.rect.setLatLngs(frameLls(f.c, dx, dy));
-    f.label?.setLatLng(toLatLng(f.top.x + dx, f.top.y + dy));
+    if (!f.pts.some((p) => ids.has(p.id))) continue;
+    const { c, top } = fit(
+      f.pts.map((p) => (ids.has(p.id) ? { x: p.x + dx, y: p.y + dy } : p)),
+      f.pad,
+    );
+    f.rect.setLatLngs(frameLls(c));
+    f.label?.setLatLng(toLatLng(top.x, top.y));
   }
 }
