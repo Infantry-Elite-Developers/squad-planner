@@ -54,7 +54,17 @@ import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
 import { addShare, addTactic, editTactic, getShare } from "./tactics";
-import { hexes, nums, okColor, okLine, okObj, okTeams, okZone, only, texts } from "./valid";
+import {
+  hexes,
+  nums,
+  okColor,
+  okLine,
+  okObj,
+  okTeams,
+  okZone,
+  only,
+  texts,
+} from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import { useLive, type Change, type Room } from "./live";
@@ -120,11 +130,15 @@ const TAP_HINTS: Record<ToolId, string> = {
   select: tr("Тап по значку: выделить. Тап мимо: снять"),
   place: tr("Тап: поставить"),
   arrow: tr("Тап: начало, тап: конец"),
-  strike: tr("Тапы: точки стрелки удара, потом «Готово». Тянуть точки: изгибать"),
+  strike: tr(
+    "Тапы: точки стрелки удара, потом «Готово». Тянуть точки: изгибать",
+  ),
   route: tr("Тапы: точки, потом «Готово»"),
   mark: tr("Тап: метка, мигает и гаснет через 3 с"),
   cmd: tr("Тап: центр или начало, тап: размер и направление"),
-  fire: tr("Тап: центр или миномёт, тап: радиус или дальность. Тянуть точки: менять"),
+  fire: tr(
+    "Тап: центр или миномёт, тап: радиус или дальность. Тянуть точки: менять",
+  ),
   eraser: tr("Тап по объекту или линии: удалить"),
 };
 const ROTATE_STEP = 15;
@@ -172,6 +186,29 @@ const UNIT_LEN: Record<string, number> = {
   map_antiair: 5,
   map_motorcycle: 2.5,
 };
+const UNIT_WIDTH: Record<string, number> = {
+  map_tank: 3.7,
+  map_trackedheavyifv: 3.5,
+  map_trackedifv: 3.2,
+  map_ifv: 3,
+  map_trackedapc: 3,
+  map_apc: 2.8,
+  T_map_trackedapc_msv: 3,
+  T_map_trackedapc_artillery: 3,
+  T_map_trackedapc_logistics: 3,
+  map_truck_transport_armed: 2.6,
+  map_truck_transport: 2.6,
+  map_truck_logistics: 2.6,
+  map_truck_antiair: 2.6,
+  map_jeep_antitank: 2.2,
+  map_jeep_artillery: 2.2,
+  map_jeep: 2.2,
+  map_jeep_transport: 2.2,
+  map_jeep_logistics: 2.2,
+  map_antiair: 2.8,
+  map_motorcycle: 1,
+};
+const unitWidth = (type: string) => UNIT_WIDTH[type] ?? 2.8;
 const unitLen = (type: string) =>
   UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
 const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
@@ -266,7 +303,11 @@ export default function App({ me }: { me: Me | null }) {
     !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
   const [room, setRoom] = useState<Room | null>(null);
-  const [tac, setTac] = useState<{ map: string; name: string; id?: string } | null>(null);
+  const [tac, setTac] = useState<{
+    map: string;
+    name: string;
+    id?: string;
+  } | null>(null);
   const [nextMap, setNextMap] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const saved = useRef<Record<string, string>>({});
@@ -665,7 +706,8 @@ export default function App({ me }: { me: Me | null }) {
   });
   const goMap = (id: string) => {
     if (id === mapId) return;
-    if (me && !room && !blank && saved.current[mapId] !== planSig(snapshot())) setNextMap(id);
+    if (me && !room && !blank && saved.current[mapId] !== planSig(snapshot()))
+      setNextMap(id);
     else chMap(id);
   };
   const own = tac?.map === mapId && tac.id ? tac : null;
@@ -674,7 +716,12 @@ export default function App({ me }: { me: Me | null }) {
     setSaving(true);
     try {
       if (own) await editTactic(own.id!, { plan: snapshot() });
-      else setTac({ map: mapId, name, id: (await addTactic(name, snapshot(), "private")).id });
+      else
+        setTac({
+          map: mapId,
+          name,
+          id: (await addTactic(name, snapshot(), "private")).id,
+        });
       saved.current[mapId] = planSig(snapshot());
       flash(tr("Тактика сохранена"));
       chMap(nextMap);
@@ -947,14 +994,18 @@ export default function App({ me }: { me: Me | null }) {
       [
         ...new Set(
           [...objects, ...draws]
-            .filter((o) => selAll.has(o.id) && o.side !== "red" && (o.g ?? 0) > 0)
+            .filter(
+              (o) => selAll.has(o.id) && o.side !== "red" && (o.g ?? 0) > 0,
+            )
             .map((o) => o.g!),
         ),
       ].sort((a, b) => a - b),
     [objects, draws, selAll],
   );
   const leave = useMemo(() => {
-    const own = [...objects, ...draws].filter((o) => selAll.has(o.id) && o.side !== "red");
+    const own = [...objects, ...draws].filter(
+      (o) => selAll.has(o.id) && o.side !== "red",
+    );
     const to = squad ?? selSquads[0];
     return to && own.length && own.every((o) => o.g === to) ? to : 0;
   }, [objects, draws, selAll, squad, selSquads]);
@@ -1173,44 +1224,59 @@ export default function App({ me }: { me: Me | null }) {
     const rx = Math.cos(rad);
     const ry = Math.sin(rad);
 
-    const proj = (o: Placed) => o.x * bx + o.y * by;
-    const orderedVeh = [...veh].sort(
+    const proj = (o: Placed) => o.x * rx + o.y * ry;
+    const sortedVeh = [...veh].sort(
       (a, b) => armorRank(a.type) - armorRank(b.type) || proj(a) - proj(b),
     );
-    const orderedInf = [...inf].sort((a, b) => proj(a) - proj(b));
+    const orderedVeh: Placed[] = [];
+    sortedVeh.forEach((o, i) => {
+      if (i % 2 === 1) orderedVeh.push(o);
+      else orderedVeh.unshift(o);
+    });
 
-    let along = 0;
-    const rel: { id: string; x: number; y: number }[] = orderedVeh.map(
-      (o, i) => {
-        if (i > 0) {
-          along +=
-            (unitLen(orderedVeh[i - 1].type) + unitLen(o.type)) / 2 + step;
-        }
-        return { id: o.id, x: along * bx, y: along * by };
-      },
+    let across = 0;
+    const vehPos = orderedVeh.map((o, i) => {
+      if (i > 0) {
+        across +=
+          (unitWidth(orderedVeh[i - 1].type) + unitWidth(o.type)) / 2 + step;
+      }
+      return { o, across };
+    });
+
+    const rel: { id: string; x: number; y: number }[] = vehPos.map(
+      ({ o, across: a }) => ({
+        id: o.id,
+        x: a * rx,
+        y: a * ry,
+      }),
     );
 
-    if (orderedInf.length) {
-      const INF_STEP = 5;
-      const cols = Math.min(
-        orderedInf.length,
-        Math.ceil(Math.sqrt(orderedInf.length)),
-      );
-      const lastLen = unitLen(orderedVeh[orderedVeh.length - 1].type);
-      const tailDist = along + lastLen / 2 + step + 0.5;
-      orderedInf.forEach((o, i) => {
+    const orderedInf = [...inf].sort((a, b) => proj(a) - proj(b));
+    const buckets: Placed[][] = orderedVeh.map(() => []);
+    orderedInf.forEach((o, i) => {
+      buckets[Math.floor((i * orderedVeh.length) / orderedInf.length)].push(o);
+    });
+
+    const INF_STEP = 5;
+    const INF_GAP = 10;
+    vehPos.forEach(({ o, across: baseAcross }, vi) => {
+      const group = buckets[vi];
+      if (!group.length) return;
+      const cols = group.length === 4 ? 2 : Math.min(group.length, 3);
+      const tailDist = unitLen(o.type) / 2 + INF_GAP;
+      group.forEach((infUnit, i) => {
         const row = Math.floor(i / cols);
         const col = i % cols;
-        const rowLen = Math.min(cols, orderedInf.length - row * cols);
-        const across = (col - (rowLen - 1) / 2) * INF_STEP;
+        const rowLen = Math.min(cols, group.length - row * cols);
+        const offAcross = baseAcross + (col - (rowLen - 1) / 2) * INF_STEP;
         const dist = tailDist + row * INF_STEP;
         rel.push({
-          id: o.id,
-          x: dist * bx + across * rx,
-          y: dist * by + across * ry,
+          id: infUnit.id,
+          x: dist * bx + offAcross * rx,
+          y: dist * by + offAcross * ry,
         });
       });
-    }
+    });
 
     const rcx = rel.reduce((s, p) => s + p.x, 0) / rel.length;
     const rcy = rel.reduce((s, p) => s + p.y, 0) / rel.length;
@@ -1475,7 +1541,8 @@ export default function App({ me }: { me: Me | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         const typing = e.target instanceof HTMLInputElement;
-        if (!typing && !selRef.current.size && toolRef.current === "pan") setSquad(null);
+        if (!typing && !selRef.current.size && toolRef.current === "pan")
+          setSquad(null);
         setTool("pan");
         setSel([]);
       }
@@ -1539,12 +1606,12 @@ export default function App({ me }: { me: Me | null }) {
           : leave
             ? tr("Убрать из отряда {n} (G)", { n: leave })
             : squad
-            ? tr("В отряд {n} (G)", { n: squad })
-            : selSquads.length > 1
-              ? tr("Объединить в отряд {n} (G)", { n: selSquads[0] })
-              : selSquads.length
-                ? tr("Добавить в отряд {n} (G)", { n: selSquads[0] })
-                : tr("В новый отряд (G)");
+              ? tr("В отряд {n} (G)", { n: squad })
+              : selSquads.length > 1
+                ? tr("Объединить в отряд {n} (G)", { n: selSquads[0] })
+                : selSquads.length
+                  ? tr("Добавить в отряд {n} (G)", { n: selSquads[0] })
+                  : tr("В новый отряд (G)");
 
   const selBar = selAll.size ? (
     <div className="sel-bar">
@@ -1625,15 +1692,29 @@ export default function App({ me }: { me: Me | null }) {
             className={k === fireMode ? "mv active" : "mv"}
             onClick={() => setFireMode(k)}
           >
-            {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
+            {k === "mortar"
+              ? tr("Миномёты")
+              : k === "rocket"
+                ? tr("Ракеты")
+                : tr("Сектор")}
           </button>
         ))}
         <span className="fire-cols">
-          {[undefined, "#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff"].map((c) => (
+          {[
+            undefined,
+            "#e3343b",
+            "#1e9ce6",
+            "#3db04a",
+            "#f5d90a",
+            "#a970ff",
+          ].map((c) => (
             <button
               key={c ?? "auto"}
               className={c === fireColor ? "sqd-col on" : "sqd-col"}
-              style={{ background: c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)" }}
+              style={{
+                background:
+                  c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)",
+              }}
               title={c ? tr("Цвет новой зоны") : tr("Цвет по умолчанию")}
               onClick={() => setFireColor(c)}
             />
@@ -1654,7 +1735,11 @@ export default function App({ me }: { me: Me | null }) {
             >
               <MenuIcon />
             </button>
-            <button className="logo" title={tr("Авторы")} onClick={() => setCredits(true)}>
+            <button
+              className="logo"
+              title={tr("Авторы")}
+              onClick={() => setCredits(true)}
+            >
               <i className="radar-ic" />
               <span className="logo-txt">
                 Squad Planner <b>[PE]</b>
@@ -1969,8 +2054,14 @@ export default function App({ me }: { me: Me | null }) {
           <SaveDialog
             text={
               own
-                ? tr("На карте {map} есть изменения, которых нет в тактике {name}.", { map: map.name, name: own.name })
-                : tr("План на карте {map} не сохранён. Не сохранишь, карта очистится.", { map: map.name })
+                ? tr(
+                    "На карте {map} есть изменения, которых нет в тактике {name}.",
+                    { map: map.name, name: own.name },
+                  )
+                : tr(
+                    "План на карте {map} не сохранён. Не сохранишь, карта очистится.",
+                    { map: map.name },
+                  )
             }
             named={!!own}
             busy={saving}
