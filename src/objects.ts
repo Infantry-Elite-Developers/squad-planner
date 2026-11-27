@@ -86,7 +86,7 @@ export const OBJECTS: ObjectInfo[] = [
     T_map_boat_openturret: "Лодка с пулемётом",
   }),
 ];
-const NON_GROUND_VEHICLES = new Set([
+const NON_SPEARHEAD_VEHICLES = new Set([
   "map_transporthelo",
   "map_attackhelo",
   "T_map_helicopter_lightcas",
@@ -94,9 +94,18 @@ const NON_GROUND_VEHICLES = new Set([
   "map_handhelddrone",
   "T_map_boat_logistics",
   "T_map_boat_openturret",
+  "map_truck_logistics",
+  "map_jeep_logistics",
+  "map_motorcycle",
+  "map_jeep_artillery",
+  "T_map_trackedapc_artillery",
+  "T_map_trackedapc_logistics",
+  "map_truck_transport",
+  "map_jeep_transport",
 ]);
+
 export const isGroundVehicle = (type: string) =>
-  objectInfo(type).group === "vehicles" && !NON_GROUND_VEHICLES.has(type);
+  objectInfo(type).group === "vehicles" && !NON_SPEARHEAD_VEHICLES.has(type);
 const BY_ID = new Map(OBJECTS.map((o) => [o.id, o]));
 
 export const objectInfo = (id: string) => BY_ID.get(id)!;
