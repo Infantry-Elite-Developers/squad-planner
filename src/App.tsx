@@ -10,6 +10,7 @@ import {
   type SetStateAction,
   type WheelEvent,
 } from "react";
+import StreamBox from "./components/StreamBox";
 import ConfirmDialog from "./components/ConfirmDialog";
 import SaveDialog from "./components/SaveDialog";
 import GroupEditor from "./components/GroupEditor";
@@ -2050,6 +2051,7 @@ export default function App({ me }: { me: Me | null }) {
               ) : null
             }
           />
+          <StreamBox sidebarOpen={drawer === "r" || !shut.r} />
           <Layers {...layerProps} />
         </div>
         {nextMap && (
