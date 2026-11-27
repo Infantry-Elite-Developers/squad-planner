@@ -420,17 +420,18 @@ function Line({
             wait={wait}
             stops={d.stops}
           />
-          {pts.map((p, i) => {
-            const s = i > 0 && i < n - 1 ? (d.stops?.[i] ?? 0) : 0;
-            return s > 0 ? (
-              <Marker
-                key={`s${i}`}
-                position={toLatLng(p.x, p.y)}
-                icon={textIcon("draw-eta", `⏸ ${fmtTime(s)}`)}
-                interactive={false}
-              />
-            ) : null;
-          })}
+          {d.kind === "route" &&
+            pts.map((p, i) => {
+              const s = i > 0 && i < n - 1 ? (d.stops?.[i] ?? 0) : 0;
+              return s > 0 ? (
+                <Marker
+                  key={`s${i}`}
+                  position={toLatLng(p.x, p.y)}
+                  icon={textIcon("draw-eta", `⏸ ${fmtTime(s)}`)}
+                  interactive={false}
+                />
+              ) : null;
+            })}
         </>
       )}
       {knobs &&
@@ -459,7 +460,7 @@ function Line({
         ))}
       {knobs &&
         spots.c.map((p, i) => {
-          const canStop = !hit && i > 0 && i < d.pts.length - 1;
+          const canStop = d.kind === "route" && i > 0 && i < d.pts.length - 1;
           const stop = d.stops?.[i] ?? 0;
           return (
             <Marker
