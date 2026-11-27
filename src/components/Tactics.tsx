@@ -112,6 +112,7 @@ export default function Tactics({
       : scope;
 
   useEffect(() => {
+    if (!me) return;
     let alive = true;
     const m = all ? "" : map;
     (curScope === "trash" ? listTrash(m) : listTactics(m, curScope)).then(
@@ -124,6 +125,7 @@ export default function Tactics({
   }, [me, map, tick, curScope, all]);
 
   useEffect(() => {
+    if (!me) return;
     const again = () => {
       if (document.visibilityState === "visible") setTick((t) => t + 1);
     };
@@ -133,7 +135,7 @@ export default function Tactics({
       clearInterval(timer);
       window.removeEventListener("focus", again);
     };
-  }, []);
+  }, [me]);
 
   useEffect(() => {
     if (!menu) return;
@@ -363,7 +365,9 @@ export default function Tactics({
     run(
       async () => {
         const { token } = await makeLink(t.id);
-        await navigator.clipboard.writeText(`${location.origin}/#invite=${token}`);
+        await navigator.clipboard.writeText(
+          `${location.origin}/#invite=${token}`,
+        );
       },
       tr("Ссылка скопирована, она работает 24 часа"),
       notYours,
@@ -412,13 +416,40 @@ export default function Tactics({
       notYours,
     );
 
-  const tabs: { id: Scope | "trash"; label: string; hint: string; at: string }[] = [
-    { id: "mine", label: tr("Мои"), hint: tr("Только твои тактики"), at: "20% 25%" },
+  const tabs: {
+    id: Scope | "trash";
+    label: string;
+    hint: string;
+    at: string;
+  }[] = [
+    {
+      id: "mine",
+      label: tr("Мои"),
+      hint: tr("Только твои тактики"),
+      at: "20% 25%",
+    },
     ...(inClan
-      ? [{ id: "clan" as const, label: tr("Клан"), hint: tr("Видны всем в клане"), at: "75% 35%" }]
+      ? [
+          {
+            id: "clan" as const,
+            label: tr("Клан"),
+            hint: tr("Видны всем в клане"),
+            at: "75% 35%",
+          },
+        ]
       : []),
-    { id: "public", label: tr("Публичные"), hint: tr("Видны всем, можно смотреть онлайн"), at: "30% 70%" },
-    { id: "trash", label: tr("Корзина"), hint: tr("Удалённые, хранятся 30 дней"), at: "80% 80%" },
+    {
+      id: "public",
+      label: tr("Публичные"),
+      hint: tr("Видны всем, можно смотреть онлайн"),
+      at: "30% 70%",
+    },
+    {
+      id: "trash",
+      label: tr("Корзина"),
+      hint: tr("Удалённые, хранятся 30 дней"),
+      at: "80% 80%",
+    },
   ];
   const pic = MAPS.find((m) => m.id === map)?.image;
   const open_ = (id: Scope | "trash") => {
@@ -429,7 +460,19 @@ export default function Tactics({
     setHome(false);
   };
   const title = tabs.find((t) => t.id === curScope)?.label ?? tr("Публичные");
-
+  if (!me)
+    return (
+      <section className="tactics">
+        <div className="tac-guest">
+          <p className="muted">
+            {tr("Войди через Discord, чтобы загружать и сохранять тактики.")}
+          </p>
+          <button className="discord" onClick={login}>
+            {tr("Войти через Discord")}
+          </button>
+        </div>
+      </section>
+    );
   if (me && home)
     return (
       <section className="tactics">
@@ -438,7 +481,12 @@ export default function Tactics({
             <button
               key={t.id}
               className="tac-tile"
-              style={{ "--pic": pic ? `url(${pic})` : "none", "--at": t.at } as CSSProperties}
+              style={
+                {
+                  "--pic": pic ? `url(${pic})` : "none",
+                  "--at": t.at,
+                } as CSSProperties
+              }
               onClick={() => open_(t.id)}
             >
               <span className="tac-tile-name">{t.label}</span>
@@ -465,7 +513,11 @@ export default function Tactics({
       )}
       <div className="tac-scope">
         {me && (
-          <button className="mv tac-back" title={tr("К разделам")} onClick={() => setHome(true)}>
+          <button
+            className="mv tac-back"
+            title={tr("К разделам")}
+            onClick={() => setHome(true)}
+          >
             ‹
           </button>
         )}
@@ -629,11 +681,18 @@ export default function Tactics({
                             {tr("Открыть на карте")}
                           </button>
                           {(own || editor) && live !== t.id && (
-                            <button onClick={() => online(t)}>{tr("Редактировать вместе онлайн")}</button>
+                            <button onClick={() => online(t)}>
+                              {tr("Редактировать вместе онлайн")}
+                            </button>
                           )}
-                          {!own && !editor && t.vis !== "private" && live !== t.id && (
-                            <button onClick={() => online(t, true)}>{tr("Смотреть онлайн")}</button>
-                          )}
+                          {!own &&
+                            !editor &&
+                            t.vis !== "private" &&
+                            live !== t.id && (
+                              <button onClick={() => online(t, true)}>
+                                {tr("Смотреть онлайн")}
+                              </button>
+                            )}
                           {(own || editor) && live !== t.id && !away(t) && (
                             <button
                               onClick={() => {
@@ -655,19 +714,25 @@ export default function Tactics({
                             </button>
                           )}
                           {(own || editor) && (
-                            <button onClick={() => history(t)}>{tr("История версий")}</button>
+                            <button onClick={() => history(t)}>
+                              {tr("История версий")}
+                            </button>
                           )}
                           {own && (
                             <>
-                              <span className="tac-menu-sec">{tr("Доступ")}</span>
+                              <span className="tac-menu-sec">
+                                {tr("Доступ")}
+                              </span>
                               <div className="tac-vis">
                                 <span>{tr("Кто видит")}</span>
                                 <div>
-                                  {([
-                                    ["private", tr("Только я")],
-                                    ...(inClan ? [["clan", tr("Клан")]] : []),
-                                    ["public", tr("Все")],
-                                  ] as [Vis, string][]).map(([v, label]) => (
+                                  {(
+                                    [
+                                      ["private", tr("Только я")],
+                                      ...(inClan ? [["clan", tr("Клан")]] : []),
+                                      ["public", tr("Все")],
+                                    ] as [Vis, string][]
+                                  ).map(([v, label]) => (
                                     <button
                                       key={v}
                                       className={t.vis === v ? "on" : ""}
@@ -690,9 +755,13 @@ export default function Tactics({
                             </>
                           )}
                           <hr />
-                          <button onClick={() => copy(t)}>{tr("Сделать копию себе")}</button>
+                          <button onClick={() => copy(t)}>
+                            {tr("Сделать копию себе")}
+                          </button>
                           {editor && !own && (
-                            <button onClick={() => leave(t)}>{tr("Выйти из редакторов")}</button>
+                            <button onClick={() => leave(t)}>
+                              {tr("Выйти из редакторов")}
+                            </button>
                           )}
                           {own && (
                             <button
@@ -800,17 +869,29 @@ export default function Tactics({
                             !t.invited?.some((e) => e.id === u.id),
                         )
                         .sort((a, b) => Number(!!b.online) - Number(!!a.online))
-                        .map((u) => ({ value: u.id, label: u.name, dot: u.online }))}
+                        .map((u) => ({
+                          value: u.id,
+                          label: u.name,
+                          dot: u.online,
+                        }))}
                       onChange={(id) => invite(t, id)}
                     />
                     <p className="muted">
-                      {tr("Зелёная точка: сейчас на сайте, приглашение придёт сразу. Остальным оно дождётся входа.")}
+                      {tr(
+                        "Зелёная точка: сейчас на сайте, приглашение придёт сразу. Остальным оно дождётся входа.",
+                      )}
                     </p>
-                    <button className="tac-link" disabled={busy} onClick={() => share(t)}>
+                    <button
+                      className="tac-link"
+                      disabled={busy}
+                      onClick={() => share(t)}
+                    >
                       {tr("Скопировать ссылку-приглашение")}
                     </button>
                     <p className="muted">
-                      {tr("Для тех, кого нет в списке: отправь ссылку в Discord. Работает 24 часа.")}
+                      {tr(
+                        "Для тех, кого нет в списке: отправь ссылку в Discord. Работает 24 часа.",
+                      )}
                     </p>
                   </div>
                 )}

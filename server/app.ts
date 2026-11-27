@@ -115,10 +115,10 @@ export async function build(
       req.user = await refreshSession(db, req.cookies.sid, req.user);
     const isOpen =
       req.url.startsWith("/api/auth/") ||
-      ["/api/me", "/api/health", "/api/logs", "/api/credits"].includes(req.url) ||
-      (req.method === "GET" &&
-        (req.url.startsWith("/api/tactics") ||
-          req.url.startsWith("/api/share/")));
+      ["/api/me", "/api/health", "/api/logs", "/api/credits"].includes(
+        req.url,
+      ) ||
+      (req.method === "GET" && req.url.startsWith("/api/share/"));
     if (!req.user && !isOpen)
       return reply.code(401).send({ error: "login required" });
   });
@@ -131,7 +131,15 @@ export async function build(
   });
 
   const text = (max: number) => ({ type: "string", maxLength: max });
-  app.post<{ Body: { kind: string; msg: string; stack?: string; url?: string; ua?: string } }>(
+  app.post<{
+    Body: {
+      kind: string;
+      msg: string;
+      stack?: string;
+      url?: string;
+      ua?: string;
+    };
+  }>(
     "/api/logs",
     {
       bodyLimit: 16 * 1024,
@@ -141,12 +149,21 @@ export async function build(
           type: "object",
           required: ["kind", "msg"],
           additionalProperties: false,
-          properties: { kind: text(20), msg: text(500), stack: text(4000), url: text(200), ua: text(300) },
+          properties: {
+            kind: text(20),
+            msg: text(500),
+            stack: text(4000),
+            url: text(200),
+            ua: text(300),
+          },
         },
       },
     },
     async (req, reply) => {
-      req.log.warn({ src: "user", user: req.user?.id, ...req.body }, "client error");
+      req.log.warn(
+        { src: "user", user: req.user?.id, ...req.body },
+        "client error",
+      );
       return reply.code(204).send();
     },
   );
@@ -170,11 +187,9 @@ export async function build(
     },
     async (req, reply) => {
       const { map = "", scope } = req.query;
-      if (scope !== "public" && !req.user)
-        return reply.code(401).send({ error: "login required" });
       if (scope === "clan" && !req.user!.clan && !req.user!.admin)
         return reply.code(403).send({ error: "clan only" });
-      return db.list(map, req.user?.id ?? null, scope);
+      return db.list(map, req.user!.id, scope);
     },
   );
 
@@ -210,7 +225,10 @@ export async function build(
       if (db.count(req.user!.id) >= mine)
         return reply.code(403).send({ error: "too many tactics" });
       const t = db.add(req.body.name.trim(), req.body.plan, req.user!.id, v);
-      req.log.info({ src: "srv", ev: "tactic-add", user: req.user!.id, tactic: t.id }, "tactic added");
+      req.log.info(
+        { src: "srv", ev: "tactic-add", user: req.user!.id, tactic: t.id },
+        "tactic added",
+      );
       return reply.code(201).send(t);
     },
   );
@@ -250,7 +268,15 @@ export async function build(
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
       kick(live, req.params.id, "deleted");
-      req.log.info({ src: "srv", ev: "tactic-delete", user: req.user!.id, tactic: req.params.id }, "tactic deleted");
+      req.log.info(
+        {
+          src: "srv",
+          ev: "tactic-delete",
+          user: req.user!.id,
+          tactic: req.params.id,
+        },
+        "tactic deleted",
+      );
       return reply.code(db.remove(req.params.id) ? 204 : 404).send();
     },
   );
@@ -323,7 +349,10 @@ export async function build(
     { config: writes, schema: { params: byId } },
     async (req, reply) => {
       const me = req.user!.id;
-      if (!db.hasInvite(req.params.id, me) || db.owner(req.params.id) === undefined)
+      if (
+        !db.hasInvite(req.params.id, me) ||
+        db.owner(req.params.id) === undefined
+      )
         return reply.code(404).send({ error: "no such invite" });
       db.addEditor(req.params.id, me);
       db.dismiss(req.params.id, me);
@@ -351,7 +380,8 @@ export async function build(
     "/api/links/:token",
     { schema: { params: token } },
     async (req, reply) =>
-      db.link(req.params.token) ?? reply.code(404).send({ error: "link expired" }),
+      db.link(req.params.token) ??
+      reply.code(404).send({ error: "link expired" }),
   );
 
   app.post<{ Params: { token: string } }>(
