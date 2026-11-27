@@ -3,14 +3,8 @@ import { Marker } from "react-leaflet";
 import { divIcon, type DivIcon } from "leaflet";
 import { toLatLng } from "../map/coords";
 import { iconUrl } from "../objects";
-import {
-  lineMoves,
-  pathLen,
-  pointAt,
-  startAt,
-  type Drawing,
-} from "../drawings";
-import { fmtTime, moveInfo, type MoveClass } from "../speeds";
+import { lineMoves, posAtTime, startAt, type Drawing } from "../drawings";
+import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
 import { useSim } from "../sim";
 
 const UNIT: Record<MoveClass, string> = {
@@ -45,23 +39,21 @@ const unitIcon = (url: string, deg: number, done: boolean, cd: number) => {
 };
 
 function Units({ drawings }: { drawings: Drawing[] }) {
-  const { t, mount } = useSim();
+  const { t, mount, mapK } = useSim();
   if (t === null) return null;
   return drawings.flatMap((d) => {
     const mvs = lineMoves(d);
-    const len = pathLen(d.pts);
     return mvs.map((mv, i) => {
       const m = moveInfo(mv);
       const go = startAt(d, mount, mv);
       const cd = t < go ? Math.ceil(go - t) : 0;
-      const raw = (Math.max(0, t - go) * m.kmh) / 3.6;
+      const kmh = moveKmh(mv, mapK);
       const dup = mvs.slice(0, i).filter((x) => {
         const y = moveInfo(x);
-        return y.kmh === m.kmh && y.start === m.start;
+        return moveKmh(x, mapK) === kmh && y.start === m.start;
       }).length;
-      const dist = dup ? Math.max(0, Math.min(len, raw) - dup * 28) : raw;
-      const p = pointAt(d.pts, dist);
-      const done = raw >= len;
+      const lag = dup ? (dup * 28) / (kmh / 3.6) : 0;
+      const p = posAtTime(d.pts, Math.max(0, t - go - lag), mv, mapK, d.stops);
       return (
         <Marker
           key={`${d.id}:${mv}`}
@@ -69,8 +61,8 @@ function Units({ drawings }: { drawings: Drawing[] }) {
           icon={unitIcon(
             iconUrl(UNIT[mv], d.side),
             mv === "inf" ? 0 : p.deg,
-            done,
-            cd,
+            p.done,
+            cd || p.wait,
           )}
           interactive={false}
           zIndexOffset={1000 - i}

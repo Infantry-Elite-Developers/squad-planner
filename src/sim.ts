@@ -1,8 +1,21 @@
 import { useSyncExternalStore } from "react";
 
-type Sim = { t: number | null; playing: boolean; rate: number; max: number; mount: boolean };
-
-let st: Sim = { t: null, playing: false, rate: 1, max: 0, mount: true };
+type Sim = {
+  t: number | null;
+  playing: boolean;
+  rate: number;
+  max: number;
+  mount: boolean;
+  mapK: number;
+};
+let st: Sim = {
+  t: null,
+  playing: false,
+  rate: 1,
+  max: 0,
+  mount: true,
+  mapK: 1,
+};
 const subs = new Set<() => void>();
 const emit = (next: Partial<Sim>) => {
   st = { ...st, ...next };
@@ -49,7 +62,6 @@ export const stop = () => {
 };
 
 export const seek = (t: number, max: number) => emit({ t, max });
-
 export const setRate = (rate: number) => emit({ rate });
-
 export const setMount = (mount: boolean) => emit({ mount });
+export const setMapK = (mapK: number) => emit({ mapK });

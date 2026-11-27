@@ -41,7 +41,7 @@ import Toolbar from "./components/Toolbar";
 import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
-import { MAPS, mapsInfo } from "./map/maps";
+import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
 import {
   decodeShare,
@@ -82,7 +82,7 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { TOUCH } from "./touch";
-import { stop } from "./sim";
+import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
@@ -288,6 +288,9 @@ export default function App({ me }: { me: Me | null }) {
   };
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
+  useEffect(() => {
+    setMapK(mapSpeed(map.id));
+  }, [map.id]);
   const phs = phases[mapId] ?? FIRST;
   const ph = phs.some((p) => p.id === curPh[mapId]) ? curPh[mapId] : phs[0].id;
   const pk = planKey(mapId, ph);
