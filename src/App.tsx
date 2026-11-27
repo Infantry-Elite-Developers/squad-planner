@@ -74,6 +74,7 @@ import {
   sideInfo,
   squadColor,
   tidyGroups,
+  isGroundVehicle,
   type Placed,
   type Side,
 } from "./objects";
@@ -1203,9 +1204,7 @@ export default function App({ me }: { me: Me | null }) {
     setSel(ordered.map((o) => o.id));
   };
   const spearheadSquad = (n: number, step = 20, soft = false) => {
-    const veh = objects.filter(
-      (o) => o.g === n && objectInfo(o.type).group === "vehicles",
-    );
+    const veh = objects.filter((o) => o.g === n && isGroundVehicle(o.type));
     const inf = objects.filter(
       (o) => o.g === n && objectInfo(o.type).group === "infantry",
     );

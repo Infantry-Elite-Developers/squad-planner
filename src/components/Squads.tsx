@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { tr } from "../i18n";
 import type { Drawing } from "../drawings";
-import { SQUAD_COLORS, type Placed, objectInfo } from "../objects";
+import {
+  SQUAD_COLORS,
+  type Placed,
+  objectInfo,
+  isGroundVehicle,
+} from "../objects";
 
 type Props = {
   nums: number[];
@@ -72,9 +77,7 @@ export default function Squads({
       ).length
     : 0;
   const vehCount = active
-    ? objects.filter(
-        (o) => o.g === active && objectInfo(o.type).group === "vehicles",
-      ).length
+    ? objects.filter((o) => o.g === active && isGroundVehicle(o.type)).length
     : 0;
 
   const canSpear = vehCount >= 1 && vehCount + infCount >= 2;
@@ -114,7 +117,11 @@ export default function Squads({
           </svg>
         </button>
         {active ? (
-          <button className="sqd-out" title={tr("Без отряда (Esc)")} onClick={() => onActive(null)}>
+          <button
+            className="sqd-out"
+            title={tr("Без отряда (Esc)")}
+            onClick={() => onActive(null)}
+          >
             <Cross />
           </button>
         ) : null}
