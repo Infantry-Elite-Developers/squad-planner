@@ -3231,3 +3231,47 @@ button:focus-visible {
     width: min(240px, calc(100vw - 16px));
   }
 }
+.not-found {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--sp-bg);
+}
+.not-found-card {
+  width: min(380px, 100%);
+  padding: 24px 20px;
+  text-align: center;
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border: 1px solid var(--sp-border-strong);
+  border-radius: var(--sp-radius-lg);
+  box-shadow: var(--sp-shadow-pop);
+}
+.not-found-code {
+  font-size: 32px;
+  font-weight: var(--sp-fw-semibold);
+  line-height: 1.1;
+  color: var(--sp-text);
+}
+.not-found-title {
+  margin: 8px 0 6px;
+  font-size: var(--sp-fs-14);
+  font-weight: var(--sp-fw-semibold);
+  color: var(--sp-text);
+}
+.not-found-text {
+  margin: 0 0 16px;
+  font-size: var(--sp-fs-12);
+  color: var(--sp-text-muted);
+}
+.not-found-btn {
+  padding: 6px 14px;
+  font-size: var(--sp-fs-12);
+  font-weight: var(--sp-fw-semibold);
+  border-radius: var(--sp-radius-pill);
+  cursor: pointer;
+}

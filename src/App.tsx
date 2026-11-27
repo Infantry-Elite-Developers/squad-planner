@@ -10,6 +10,7 @@ import {
   type SetStateAction,
   type WheelEvent,
 } from "react";
+import NotFoundView from "./components/NotFoundView";
 import StreamBox from "./components/StreamBox";
 import ConfirmDialog from "./components/ConfirmDialog";
 import SaveDialog from "./components/SaveDialog";
@@ -220,6 +221,14 @@ const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
 const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
 
 export default function App({ me }: { me: Me | null }) {
+  const [notFound, setNotFound] = useState(() => {
+    const p = window.location.pathname;
+    return p !== "/" && p !== "/index.html";
+  });
+  const goHome = () => {
+    window.history.replaceState(null, "", "/");
+    setNotFound(false);
+  };
   const [init] = useState(loadLocal);
   const [mapId, setMapId] = useState(
     hasMap(init?.mapId) ? init!.mapId : MAPS[0].id,
@@ -2122,6 +2131,7 @@ export default function App({ me }: { me: Me | null }) {
         )}
         {credits && <Credits onClose={() => setCredits(false)} />}
       </div>
+      {notFound && <NotFoundView onHome={goHome} />}
     </LabelsCtx.Provider>
   );
 }
