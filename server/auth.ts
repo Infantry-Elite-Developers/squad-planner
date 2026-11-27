@@ -50,7 +50,10 @@ const cookie = (path: string, maxAge: number) => ({
 export function auth(app: FastifyInstance, db: Db) {
   const names = list(env.DISCORD_ADMINS).filter((a) => !/^\d+$/.test(a));
   if (names.length)
-    app.log.warn({ names }, "DISCORD_ADMINS takes only Discord user IDs, these entries are ignored");
+    app.log.warn(
+      { names },
+      "DISCORD_ADMINS takes only Discord user IDs, these entries are ignored",
+    );
   app.get("/api/auth/login", async (_req, reply) => {
     if (!env.DISCORD_ID || !env.DISCORD_SECRET)
       return reply.code(503).send({ error: "login is not configured" });
@@ -94,13 +97,14 @@ export function auth(app: FastifyInstance, db: Db) {
       let nick: string | null = null;
       let admin = list(env.DISCORD_ADMINS).includes(u.id);
       let clan = admin;
-
+      let inGuild = admin;
       if (env.DISCORD_GUILD) {
         const res = await fetch(
           `${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`,
           { headers },
         );
         if (res.ok) {
+          inGuild = true;
           const m = (await res.json()) as Member;
           nick = m.nick;
           const roles = m.roles.map((r) => r.toLowerCase());
@@ -108,8 +112,11 @@ export function auth(app: FastifyInstance, db: Db) {
             admin = true;
           if (admin || inClan(roles)) clan = true;
         }
-        if (!clan) {
-          req.log.info({ src: "srv", ev: "login-denied", user: u.id }, "login denied, no clan role");
+        if (!inGuild) {
+          req.log.info(
+            { src: "srv", ev: "login-denied", user: u.id },
+            "login denied, not in guild",
+          );
           return reply.redirect("/?login=denied");
         }
       }
@@ -156,6 +163,7 @@ export async function refreshSession(
   db.touchCheck(sid, now);
   let admin = list(env.DISCORD_ADMINS).includes(user.id);
   let clan = admin;
+  let inGuild = admin;
   if (env.DISCORD_GUILD) {
     try {
       const res = await fetch(
@@ -169,6 +177,7 @@ export async function refreshSession(
         return null;
       }
       if (res.ok) {
+        inGuild = true;
         const m = (await res.json()) as Member;
         user = { ...user, name: shown(m), avatar: m.user.avatar };
         db.saveUser(user);
@@ -183,7 +192,7 @@ export async function refreshSession(
       return user;
     }
   }
-  if (env.DISCORD_GUILD && !clan) {
+  if (env.DISCORD_GUILD && !inGuild) {
     db.logout(sid);
     return null;
   }
