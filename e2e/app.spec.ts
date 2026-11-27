@@ -1,10 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { api, count, online, open, place, plan, tactics } from "./util.ts";
 
-test("without a session only the login screen shows", async ({ browser }) => {
+test("a guest can draw on the map, but tactics require login", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
-  await expect(p.locator(".gate .discord")).toBeVisible();
-  await expect(p.locator(".leaflet-container")).toHaveCount(0);
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await expect(p.locator(".topbar .discord-in")).toBeVisible();
+  await place(p, 520, 420);
+  expect(await count(p)).toBe(1);
+  await tactics(p);
+  await expect(p.locator(".tac-guest .discord")).toBeVisible();
+  await expect(p.locator(".tac-save")).toHaveCount(0);
+  await expect(p.locator(".tac-list")).toHaveCount(0);
 });
 
 test("save a tactic, change the map, load it back, undo the load", async ({

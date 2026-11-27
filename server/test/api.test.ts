@@ -3,7 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { request } from "node:http";
 import { H, discord, icon, plan, server } from "./util.ts";
-test("only clan roles can log in", async () => {
+
+test("only guild members can log in; clan role unlocks clan scope", async () => {
   const s = await server();
   const me = async (sid: string) =>
     (await s.call(sid, "GET", "/api/me")).json();
@@ -13,8 +14,33 @@ test("only clan roles can log in", async () => {
   assert.equal(outsider.sid, undefined);
 
   const noRole = await s.login("2", "guest", []);
-  assert.equal(noRole.location, "/?login=denied");
-  assert.equal(noRole.sid, undefined);
+  assert.equal(noRole.location, "/");
+  assert.ok(noRole.sid);
+  assert.equal((await me(noRole.sid!)).clan, false);
+  assert.equal(
+    (await s.call(noRole.sid!, "GET", "/api/tactics?scope=clan")).statusCode,
+    403,
+  );
+  assert.equal(
+    (
+      await s.call(noRole.sid!, "POST", "/api/tactics", {
+        name: "x",
+        plan: plan(),
+        vis: "clan",
+      })
+    ).statusCode,
+    403,
+  );
+  assert.equal(
+    (
+      await s.call(noRole.sid!, "POST", "/api/tactics", {
+        name: "x",
+        plan: plan(),
+        vis: "private",
+      })
+    ).statusCode,
+    201,
+  );
 
   const member = await s.login("3", "player", ["squad-role"]);
   assert.equal(member.location, "/");
@@ -48,13 +74,30 @@ test("admins come from a role or an id, never a username", async () => {
   await s.close();
 });
 
-test("losing the clan role ends the session", async () => {
+test("losing the clan role drops clan access; leaving the guild ends the session", async () => {
   const s = await server();
+  const expire = () => {
+    const db = new DatabaseSync(s.file);
+    db.exec("update sessions set checked = 0");
+    db.close();
+  };
   const sid = await s.user("1", "player");
-  assert.equal((await s.call(sid, "GET", "/api/me")).statusCode, 200);
-  const db = new DatabaseSync(s.file);
-  db.exec("update sessions set checked = 0");
-  db.close();
+  const first = await s.call(sid, "GET", "/api/me");
+  assert.equal(first.statusCode, 200);
+  assert.equal(first.json().clan, true);
+
+  discord({
+    nick: null,
+    roles: [],
+    user: { id: "1", username: "player", global_name: "player", avatar: null },
+  });
+  expire();
+  const stillIn = await s.call(sid, "GET", "/api/me");
+  assert.equal(stillIn.statusCode, 200);
+  assert.equal(stillIn.json().clan, false);
+
+  discord(null);
+  expire();
   assert.equal((await s.call(sid, "GET", "/api/me")).statusCode, 401);
   await s.close();
 });
@@ -104,9 +147,10 @@ test("an invite waits until the friend accepts it", async () => {
   ).json();
   const url = `/api/tactics/${t.id}`;
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
-  assert.deepEqual((await s.call(a, "POST", `${url}/invites/2`)).json().invited, [
-    { id: "2", name: "friend" },
-  ]);
+  assert.deepEqual(
+    (await s.call(a, "POST", `${url}/invites/2`)).json().invited,
+    [{ id: "2", name: "friend" }],
+  );
   assert.equal((await s.call(f, "PATCH", url, { name: "x" })).statusCode, 403);
   const [n] = (await s.call(f, "GET", "/api/invites")).json();
   assert.equal(n.id, t.id);
@@ -116,13 +160,25 @@ test("an invite waits until the friend accepts it", async () => {
   assert.deepEqual(got.editors, [{ id: "2", name: "friend" }]);
   assert.deepEqual(got.invited, []);
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
-  assert.equal((await s.call(f, "PATCH", url, { name: "Rush 2" })).statusCode, 200);
+  assert.equal(
+    (await s.call(f, "PATCH", url, { name: "Rush 2" })).statusCode,
+    200,
+  );
 
   await s.call(a, "POST", `${url}/invites/3`);
-  assert.equal((await s.call(x, "DELETE", `/api/invites/${t.id}`)).statusCode, 200);
-  assert.equal((await s.call(x, "POST", `/api/invites/${t.id}/accept`)).statusCode, 404);
+  assert.equal(
+    (await s.call(x, "DELETE", `/api/invites/${t.id}`)).statusCode,
+    200,
+  );
+  assert.equal(
+    (await s.call(x, "POST", `/api/invites/${t.id}/accept`)).statusCode,
+    404,
+  );
   await s.call(a, "POST", `${url}/invites/3`);
-  assert.deepEqual((await s.call(a, "DELETE", `${url}/invites/3`)).json().invited, []);
+  assert.deepEqual(
+    (await s.call(a, "DELETE", `${url}/invites/3`)).json().invited,
+    [],
+  );
   assert.equal((await s.call(f, "POST", `${url}/invites/3`)).statusCode, 403);
   await s.close();
 });
@@ -134,15 +190,24 @@ test("an invite link lets a clan member join for a day", async () => {
   const t = (
     await s.call(a, "POST", "/api/tactics", { name: "Rush", plan: plan() })
   ).json();
-  assert.equal((await s.call(f, "POST", `/api/tactics/${t.id}/link`)).statusCode, 403);
-  const { token } = (await s.call(a, "POST", `/api/tactics/${t.id}/link`)).json();
-  assert.equal((await s.call(null, "GET", `/api/links/${token}`)).statusCode, 401);
+  assert.equal(
+    (await s.call(f, "POST", `/api/tactics/${t.id}/link`)).statusCode,
+    403,
+  );
+  const { token } = (
+    await s.call(a, "POST", `/api/tactics/${t.id}/link`)
+  ).json();
+  assert.equal(
+    (await s.call(null, "GET", `/api/links/${token}`)).statusCode,
+    401,
+  );
   const l = (await s.call(f, "GET", `/api/links/${token}`)).json();
   assert.equal(l.name, "Rush");
   assert.equal(l.by, "author");
-  assert.deepEqual((await s.call(f, "POST", `/api/links/${token}/accept`)).json().editors, [
-    { id: "2", name: "friend" },
-  ]);
+  assert.deepEqual(
+    (await s.call(f, "POST", `/api/links/${token}/accept`)).json().editors,
+    [{ id: "2", name: "friend" }],
+  );
   const db = new DatabaseSync(s.file);
   db.exec("update links set expires = 0");
   db.close();
@@ -160,11 +225,18 @@ test("invites reach people online at once", async () => {
     await s.call(a, "POST", "/api/tactics", { name: "Rush", plan: plan() })
   ).json();
   const online = async () =>
-    (await s.call(a, "GET", "/api/users")).json().find((u: { id: string }) => u.id === "2").online;
+    (await s.call(a, "GET", "/api/users"))
+      .json()
+      .find((u: { id: string }) => u.id === "2").online;
   assert.equal(await online(), false);
   let got = "";
   const req = request(
-    { host: "127.0.0.1", port, path: "/api/events", headers: { cookie: `sid=${f}` } },
+    {
+      host: "127.0.0.1",
+      port,
+      path: "/api/events",
+      headers: { cookie: `sid=${f}` },
+    },
     (r) => r.on("data", (d) => (got += d)),
   );
   req.end();
@@ -328,7 +400,11 @@ test("visibility: private, clan and public", async () => {
   assert.deepEqual(await names(a, "mine"), ["T"]);
   assert.deepEqual(await names(f, "mine"), ["T"]);
   assert.deepEqual(await names(mate, "clan"), []);
-  assert.deepEqual(await names(null, "public"), []);
+  assert.equal(
+    (await s.call(null, "GET", "/api/tactics?map=albasrah&scope=public"))
+      .statusCode,
+    401,
+  );
   assert.equal((await s.call(mate, "GET", url)).statusCode, 404);
   assert.equal(
     (await s.call(f, "PATCH", url, { vis: "public" })).statusCode,
@@ -341,14 +417,20 @@ test("visibility: private, clan and public", async () => {
   );
   assert.deepEqual(await names(mate, "clan"), ["T"]);
   assert.equal((await s.call(mate, "GET", url)).statusCode, 200);
-  assert.equal((await s.call(null, "GET", url)).statusCode, 404);
+  assert.equal((await s.call(null, "GET", url)).statusCode, 401);
 
   assert.equal(
     (await s.call(a, "PATCH", url, { vis: "public" })).json().vis,
     "public",
   );
-  assert.deepEqual(await names(null, "public"), ["T"]);
-  assert.equal((await s.call(null, "GET", url)).statusCode, 200);
+  assert.equal(
+    (await s.call(null, "GET", "/api/tactics?map=albasrah&scope=public"))
+      .statusCode,
+    401,
+  );
+  assert.equal((await s.call(null, "GET", url)).statusCode, 401);
+  assert.deepEqual(await names(mate, "public"), ["T"]);
+  assert.equal((await s.call(mate, "GET", url)).statusCode, 200);
   assert.equal(
     (await s.call(mate, "PATCH", url, { name: "mine now" })).statusCode,
     403,
@@ -359,7 +441,7 @@ test("visibility: private, clan and public", async () => {
     "private",
   );
   assert.equal((await s.call(mate, "GET", url)).statusCode, 404);
-  assert.equal((await s.call(null, "GET", url)).statusCode, 404);
+  assert.equal((await s.call(null, "GET", url)).statusCode, 401);
   await s.close();
 });
 
@@ -460,9 +542,23 @@ test("browser errors are accepted from our site only", async () => {
   const s = await server();
   const post = (payload: object, headers = H) =>
     s.app.inject({ method: "POST", url: "/api/logs", payload, headers });
-  assert.equal((await post({ kind: "error", msg: "boom", url: "/" })).statusCode, 204);
-  assert.equal((await post({ kind: "error", msg: "boom" }, { ...H, origin: "https://evil.example" })).statusCode, 403);
-  assert.equal((await post({ kind: "error", msg: "x".repeat(501) })).statusCode, 400);
+  assert.equal(
+    (await post({ kind: "error", msg: "boom", url: "/" })).statusCode,
+    204,
+  );
+  assert.equal(
+    (
+      await post(
+        { kind: "error", msg: "boom" },
+        { ...H, origin: "https://evil.example" },
+      )
+    ).statusCode,
+    403,
+  );
+  assert.equal(
+    (await post({ kind: "error", msg: "x".repeat(501) })).statusCode,
+    400,
+  );
   await s.close();
 });
 
@@ -470,12 +566,19 @@ test("credits show fresh discord names and avatars without login", async () => {
   const s = await server();
   const sid = await s.user("317212797878403084", "slon");
   const slon = () =>
-    s.call(null, "GET", "/api/credits").then((r) => r.json()["317212797878403084"]);
+    s
+      .call(null, "GET", "/api/credits")
+      .then((r) => r.json()["317212797878403084"]);
   assert.equal((await slon()).name, "slon");
   discord({
     nick: "[PE] Slon",
     roles: ["squad-role"],
-    user: { id: "317212797878403084", username: "slon", global_name: null, avatar: "abc" },
+    user: {
+      id: "317212797878403084",
+      username: "slon",
+      global_name: null,
+      avatar: "abc",
+    },
   });
   const db = new DatabaseSync(s.file);
   db.exec("update sessions set checked = 0");
@@ -496,14 +599,20 @@ test("with a bot token credits ask discord directly", async () => {
     nick: null,
     avatar: "g1",
     roles: [],
-    user: { id: "317212797878403084", username: "slon", global_name: "Slon", avatar: "u1" },
+    user: {
+      id: "317212797878403084",
+      username: "slon",
+      global_name: "Slon",
+      avatar: "u1",
+    },
   });
   const r = (await s.call(null, "GET", "/api/credits")).json();
   discord(null);
   delete process.env.DISCORD_BOT;
   assert.deepEqual(r["317212797878403084"], {
     name: "Slon",
-    avatar: "https://cdn.discordapp.com/guilds/guild/users/317212797878403084/avatars/g1.png",
+    avatar:
+      "https://cdn.discordapp.com/guilds/guild/users/317212797878403084/avatars/g1.png",
   });
   await s.close();
 });
