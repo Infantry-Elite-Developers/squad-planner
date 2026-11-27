@@ -8,10 +8,10 @@ const RATES = [1, 5, 10];
 
 export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
   const drawings = all.filter((d) => d.kind !== "strike");
-  const { t, playing, rate, mount } = useSim();
+  const { t, playing, rate, mount, mapK } = useSim();
   const max = useMemo(
-    () => drawings.reduce((m, d) => Math.max(m, endAt(d, mount)), 0),
-    [drawings, mount],
+    () => drawings.reduce((m, d) => Math.max(m, endAt(d, mount, mapK)), 0),
+    [drawings, mount, mapK],
   );
   if (!drawings.length) return null;
   const cur = Math.min(t ?? 0, max);
@@ -42,7 +42,11 @@ export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
         {fmtTime(cur)} / {fmtTime(max)}
       </span>
       {RATES.map((r) => (
-        <button key={r} className={r === rate ? "on" : ""} onClick={() => setRate(r)}>
+        <button
+          key={r}
+          className={r === rate ? "on" : ""}
+          onClick={() => setRate(r)}
+        >
           ×{r}
         </button>
       ))}

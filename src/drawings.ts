@@ -1,7 +1,7 @@
 import { tr } from "./i18n";
 import type { Point } from "./map/coords";
 import type { Side } from "./objects";
-import { moveInfo, type MoveClass } from "./speeds";
+import { moveInfo, moveKmh, type MoveClass } from "./speeds";
 
 export type DrawKind = "arrow" | "route" | "strike";
 export type Drawing = {
@@ -51,11 +51,11 @@ export const startAt = (
   mv: MoveClass = d.mv ?? "logi",
 ) => (d.wait ?? 0) + (mount ? moveInfo(mv).start : 0);
 
-export const arriveAt = (d: Drawing, mount: boolean, mv: MoveClass) =>
-  startAt(d, mount, mv) + pathLen(d.pts) / (moveInfo(mv).kmh / 3.6);
+export const arriveAt = (d: Drawing, mount: boolean, mv: MoveClass, mapK = 1) =>
+  startAt(d, mount, mv) + pathLen(d.pts) / (moveKmh(mv, mapK) / 3.6);
 
-export const endAt = (d: Drawing, mount: boolean) =>
-  Math.max(...lineMoves(d).map((mv) => arriveAt(d, mount, mv)));
+export const endAt = (d: Drawing, mount: boolean, mapK = 1) =>
+  Math.max(...lineMoves(d).map((mv) => arriveAt(d, mount, mv, mapK)));
 
 export const linePts = (list: Drawing[]) => list.flatMap((d) => d.pts);
 

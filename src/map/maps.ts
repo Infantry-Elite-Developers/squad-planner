@@ -185,3 +185,25 @@ export const MAPS: MapInfo[] = [
     height: 6350,
   },
 ];
+export const MAP_SPEED: Record<string, number> = {
+  tallil_outskirts: 1.15,
+  jensens_range: 1.15,
+  albasrah: 1.1,
+  mutaha: 1.1,
+  harju: 0.95,
+  sanxian: 0.95,
+  chora: 0.95,
+  kokan: 0.95,
+  fallujah: 0.85,
+  sumari: 0.85,
+  logar_valley: 0.85,
+  anvil: 0.85,
+  fools_road: 0.85,
+  mestia: 0.85,
+  kamdesh: 0.85,
+  manicouagan: 0.8,
+  kohat: 0.75,
+  skorpo: 0.75,
+  lashkar: 0.75,
+};
+export const mapSpeed = (id: string) => MAP_SPEED[id] ?? 1;

@@ -55,13 +55,16 @@ export const MOVES: MoveInfo[] = [
   { id: "heli", name: tr("Вертолёт"), short: tr("Верт"), kmh: 180, start: 45 },
   { id: "boat", name: tr("Лодка"), short: tr("Лодка"), kmh: 40, start: 10 },
 ];
-
 export const moveInfo = (id: MoveClass) =>
   MOVES.find((m) => m.id === id) ?? MOVES[1];
-
-export const eta = (len: number, id: MoveClass, mount = true) => {
+const NO_TERRAIN_PENALTY = new Set<MoveClass>(["inf", "heli", "boat"]);
+export const moveKmh = (id: MoveClass, mapK = 1) => {
   const m = moveInfo(id);
-  return len / (m.kmh / 3.6) + (mount ? m.start : 0);
+  return NO_TERRAIN_PENALTY.has(id) ? m.kmh : m.kmh * mapK;
+};
+export const eta = (len: number, id: MoveClass, mount = true, mapK = 1) => {
+  const m = moveInfo(id);
+  return len / (moveKmh(id, mapK) / 3.6) + (mount ? m.start : 0);
 };
 
 export const fmtTime = (sec: number) => {

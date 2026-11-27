@@ -42,9 +42,15 @@ const headIcon = (a: Point, b: Point, color: string) => {
 const textIcon = (cls: string, text: string) =>
   divIcon({ className: cls, html: `<span>${text}</span>`, iconSize: [0, 0] });
 
-const etaText = (len: number, mvs: MoveClass[], wait = 0, mount = true) => {
+const etaText = (
+  len: number,
+  mvs: MoveClass[],
+  wait = 0,
+  mount = true,
+  mapK = 1,
+) => {
   const rows = mvs.map(
-    (m) => `${moveInfo(m).short} ${fmtTime(eta(len, m, mount))}`,
+    (m) => `${moveInfo(m).short} ${fmtTime(eta(len, m, mount, mapK))}`,
   );
   if (wait) {
     if (rows.length === 1) rows[0] += ` · ${tr("старт")} +${fmtTime(wait)}`;
@@ -64,10 +70,10 @@ function EtaLabel({
   mvs: MoveClass[];
   wait: number;
 }) {
-  const { mount } = useSim();
+  const { mount, mapK } = useSim();
   const icon = useMemo(
-    () => textIcon("draw-eta", etaText(len, mvs, wait, mount)),
-    [len, mvs, wait, mount],
+    () => textIcon("draw-eta", etaText(len, mvs, wait, mount, mapK)),
+    [len, mvs, wait, mount, mapK],
   );
   return (
     <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />
@@ -75,14 +81,14 @@ function EtaLabel({
 }
 
 function EtaTooltip({ len, mvs }: { len: number; mvs: MoveClass[] }) {
-  const { mount } = useSim();
+  const { mount, mapK } = useSim();
   return (
     <div className="eta-tip">
       <b>{fmtLen(len)}</b>
       {MOVES.map((m) => (
         <div key={m.id} className={mvs.includes(m.id) ? "on" : ""}>
           <span>{m.short}</span>
-          <span>{fmtTime(eta(len, m.id, mount))}</span>
+          <span>{fmtTime(eta(len, m.id, mount, mapK))}</span>
         </div>
       ))}
     </div>
@@ -140,7 +146,12 @@ function Line({
 }: LineProps) {
   const map = useMap();
   const [tf, setTf] = useState<Tf | null>(null);
-  const [far, setFar] = useState<{ dx: number; dy: number; by: number; of: Point[] } | null>(null);
+  const [far, setFar] = useState<{
+    dx: number;
+    dy: number;
+    by: number;
+    of: Point[];
+  } | null>(null);
   const follow = useRef(false);
   useEffect(
     () =>
@@ -162,7 +173,8 @@ function Line({
     [map, d.id, d.pts],
   );
   const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
-  const moved = tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
+  const moved =
+    tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
   const base = moved ? xform(d.pts, moved) : d.pts;
   const pts = !vx
     ? base
@@ -226,13 +238,19 @@ function Line({
   const spots = useMemo(
     () => ({
       c: base.map((p) => toLatLng(p.x, p.y)),
-      m: base.slice(1).map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
+      m: base
+        .slice(1)
+        .map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
     }),
     [base],
   );
   const body = hit ? ll(strike(pts)) : [];
   const Hit = hit ? Polygon : Polyline;
-  const bend = (i: number, q: Point) => [...d.pts.slice(0, i), q, ...d.pts.slice(i)];
+  const bend = (i: number, q: Point) => [
+    ...d.pts.slice(0, i),
+    q,
+    ...d.pts.slice(i),
+  ];
   return (
     <>
       {hit && (
@@ -278,7 +296,13 @@ function Line({
       <Hit
         positions={hit ? body : pos}
         bubblingMouseEvents={false}
-        pathOptions={{ color: "#000", weight: TOUCH ? 28 : 16, opacity: 0, fill: hit, fillOpacity: 0 }}
+        pathOptions={{
+          color: "#000",
+          weight: TOUCH ? 28 : 16,
+          opacity: 0,
+          fill: hit,
+          fillOpacity: 0,
+        }}
         eventHandlers={{
           mousedown: grab,
           click: (e) => {
@@ -385,11 +409,14 @@ function Line({
             bubblingMouseEvents={false}
             title={tr("Тянуть: изогнуть")}
             eventHandlers={{
-              drag: (e) => setVx({ i: -1 - i, p: fromLatLng(e.target.getLatLng()) }),
+              drag: (e) =>
+                setVx({ i: -1 - i, p: fromLatLng(e.target.getLatLng()) }),
               dragend: (e) => {
                 suppressNextClick();
                 setVx(null);
-                onEdit(d.id, { pts: bend(i + 1, fromLatLng(e.target.getLatLng())) });
+                onEdit(d.id, {
+                  pts: bend(i + 1, fromLatLng(e.target.getLatLng())),
+                });
               },
             }}
           />
@@ -407,7 +434,8 @@ function Line({
             eventHandlers={{
               drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
               contextmenu: () => {
-                if (hit && d.pts.length > 2) onEdit(d.id, { pts: d.pts.filter((_, k) => k !== i) });
+                if (hit && d.pts.length > 2)
+                  onEdit(d.id, { pts: d.pts.filter((_, k) => k !== i) });
               },
               dragend: (e) => {
                 suppressNextClick();
@@ -436,7 +464,7 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
   const bar = useRef<HTMLDivElement>(null);
   const on = tool === "arrow" || tool === "route" || tool === "strike";
   const many = tool === "route" || tool === "strike";
-  const { mount } = useSim();
+  const { mount, mapK } = useSim();
 
   useEffect(() => {
     setPts([]);
@@ -542,7 +570,7 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
             "draw-len",
             tool === "strike"
               ? fmtLen(len)
-              : `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(len, mvs, 0, mount)}`,
+              : `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(len, mvs, 0, mount, mapK)}`,
           )}
           interactive={false}
         />
