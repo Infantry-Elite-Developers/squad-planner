@@ -151,6 +151,7 @@ type Props = {
   onEditZone: (z: Zone) => void;
   onRemoveZone: (id: string) => void;
   fireMode: FireMode;
+  fireColor?: string;
   onRemoveDrawing: (id: string) => void;
   onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
   onMoveDrawing: (id: string, dx: number, dy: number) => void;
@@ -262,6 +263,7 @@ function GameMap({
   onAddZone,
   onEditZone,
   fireMode,
+  fireColor,
   onRemoveZone,
   onRemoveDrawing,
   onEditDrawing,
@@ -320,6 +322,7 @@ function GameMap({
         zones={zones}
         tool={tool}
         mode={fireMode}
+        color={fireColor}
         onAdd={onAddZone}
         onEdit={onEditZone}
         onRemove={onRemoveZone}

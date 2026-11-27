@@ -57,6 +57,7 @@ export const okZone = (o: unknown): o is Zone => {
     return (
       opt(z.w, num) &&
       opt(z.v, one(["mortar", "rocket"])) &&
+      opt(z.c, hex) &&
       opt(z.pts, (p) => Array.isArray(p) && p.length >= 3 && p.every(pt))
     );
   return (

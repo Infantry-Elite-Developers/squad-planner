@@ -19,6 +19,7 @@ export type FireZone = {
   b: Point;
   w?: number;
   pts?: Point[];
+  c?: string;
   v?: "mortar" | "rocket";
 };
 export type Zone = CmdZone | FireZone;

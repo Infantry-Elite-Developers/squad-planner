@@ -217,6 +217,7 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [cmdAbility, setCmdAbility] = useState("arty");
   const [fireMode, setFireMode] = useState<FireMode>("mortar");
+  const [fireColor, setFireColor] = useState<string | undefined>();
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
@@ -1627,6 +1628,17 @@ export default function App({ me }: { me: Me | null }) {
             {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
           </button>
         ))}
+        <span className="fire-cols">
+          {[undefined, "#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff"].map((c) => (
+            <button
+              key={c ?? "auto"}
+              className={c === fireColor ? "sqd-col on" : "sqd-col"}
+              style={{ background: c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)" }}
+              title={c ? tr("Цвет новой зоны") : tr("Цвет по умолчанию")}
+              onClick={() => setFireColor(c)}
+            />
+          ))}
+        </span>
       </div>
     ) : null;
 
@@ -1826,6 +1838,7 @@ export default function App({ me }: { me: Me | null }) {
               onRemoveZone={removeZone}
               onEditZone={editZone}
               fireMode={fireMode}
+              fireColor={fireColor}
               onRemoveDrawing={remove}
               onEditDrawing={editLine}
               onMoveDrawing={moveLine}

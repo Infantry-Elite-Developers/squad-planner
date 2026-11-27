@@ -11,6 +11,9 @@ const ORANGE = "#ff8a1f";
 const ROCKET = "#f0506e";
 const MIN_R = 10;
 const MAX_R = 1500;
+const MAX_SPREAD = 600;
+const MAX_PTS = 16;
+const MIN_GAP = 5;
 const HALF = 20;
 const ARC = 24;
 const CORNERS = 8;
@@ -27,6 +30,20 @@ const center = (pts: Point[]) => ({
   x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
   y: pts.reduce((s, p) => s + p.y, 0) / pts.length,
 });
+
+function tidy(pts: Point[]) {
+  const near = pts.map((p, i) => {
+    const o = center(pts.filter((_, k) => k !== i));
+    return dist(o, p) > MAX_SPREAD ? at(o, MAX_SPREAD, deg(o, p)) : p;
+  });
+  const c = center(near);
+  const kept = near.sort((p, q) => deg(c, p) - deg(c, q));
+  const out: Point[] = [];
+  for (const p of kept)
+    if (!out.length || dist(out[out.length - 1], p) >= MIN_GAP) out.push(p);
+  if (out.length > 3 && dist(out[0], out[out.length - 1]) < MIN_GAP) out.pop();
+  return out.length >= 3 ? out : kept;
+}
 
 function clamp(a: Point, b: Point) {
   const r = Math.round(Math.min(Math.max(dist(a, b), MIN_R), MAX_R) / 5) * 5;
@@ -90,12 +107,16 @@ function sector(z: FireZone) {
 const span = (pts: Point[]) => Math.max(...pts.flatMap((p) => pts.map((q) => dist(p, q))));
 
 const labels = new Map<string, DivIcon>();
-const label = (s: string, cls = "") => {
-  const key = `${s}|${cls}`;
+const label = (s: string, cls = "", c?: string) => {
+  const key = `${s}|${cls}|${c}`;
   if (!labels.has(key))
     labels.set(
       key,
-      divIcon({ className: `fire-label ${cls}`, html: `<div>${s}</div>`, iconSize: [0, 0] }),
+      divIcon({
+        className: `fire-label ${cls}`,
+        html: c ? `<div style="background:${c}">${s}</div>` : `<div>${s}</div>`,
+        iconSize: [0, 0],
+      }),
     );
   return labels.get(key)!;
 };
@@ -115,7 +136,7 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
   const [drag, setDrag] = useState<FireZone | null>(null);
   const z = drag ?? saved;
   const rocket = z.kind === "fire" && z.v === "rocket";
-  const tone = rocket ? ROCKET : ORANGE;
+  const tone = z.c ?? (rocket ? ROCKET : ORANGE);
   const spots = useMemo(() => {
     if (saved.kind === "sector") {
       const r = dist(saved.a, saved.b);
@@ -203,7 +224,7 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
         />
         <Marker
           position={ll(at(z.a, r * 0.3, d))}
-          icon={label(tr("Сектор {r} м", { r: Math.round(r) }))}
+          icon={label(tr("Сектор {r} м", { r: Math.round(r) }), "", z.c)}
           interactive={false}
         />
         {edit && handle("a", spots.c, shift)}
@@ -219,11 +240,11 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
   const base = corners(saved);
   const corner = (i: number) => (p: Point) => ({
     ...saved,
-    pts: base.map((q, k) => (k === i ? p : q)),
+    pts: tidy(base.map((q, k) => (k === i ? p : q))),
   });
   const insert = (i: number) => (p: Point) => ({
     ...saved,
-    pts: [...base.slice(0, i + 1), p, ...base.slice(i + 1)],
+    pts: tidy([...base.slice(0, i + 1), p, ...base.slice(i + 1)]),
   });
   const remove = (i: number) => () =>
     base.length > 3 ? { ...saved, pts: base.filter((_, k) => k !== i) } : null;
@@ -244,17 +265,18 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
         icon={label(
           tr(rocket ? "Ракеты {d} м" : "Миномёты {d} м", { d: Math.round(span(shape)) }),
           rocket ? "up rocket" : "up",
+          z.c,
         )}
         interactive={false}
       />
       {edit && handle("c", spots.c, move)}
       {edit && spots.p.map((p, i) => handle(`p${i}`, p, corner(i), knob, remove(i)))}
-      {edit && spots.m.map((p, i) => handle(`m${i}`, p, insert(i), mid))}
+      {edit && base.length < MAX_PTS && spots.m.map((p, i) => handle(`m${i}`, p, insert(i), mid))}
     </>
   );
 }
 
-function Maker({ mode, onAdd }: { mode: FireMode; onAdd: (z: Zone) => void }) {
+function Maker({ mode, color, onAdd }: { mode: FireMode; color?: string; onAdd: (z: Zone) => void }) {
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
   const [cur, setCur] = useState<Point | null>(null);
@@ -268,9 +290,10 @@ function Maker({ mode, onAdd }: { mode: FireMode; onAdd: (z: Zone) => void }) {
 
   const make = (a: Point, p: Point, id: string): FireZone => {
     const b = clamp(a, p);
+    const c = color ? { c: color } : {};
     return mode === "sector"
-      ? { id, kind: "sector", a, b, w: HALF }
-      : { id, kind: "fire", v: mode, a, b, pts: circle(a, dist(a, b)) };
+      ? { id, kind: "sector", a, b, w: HALF, ...c }
+      : { id, kind: "fire", v: mode, a, b, pts: circle(a, dist(a, b)), ...c };
   };
 
   useMapEvents({
@@ -302,18 +325,19 @@ type Props = {
   zones: Zone[];
   tool: ToolId;
   mode: FireMode;
+  color?: string;
   onAdd: (z: Zone) => void;
   onEdit: (z: Zone) => void;
   onRemove: (id: string) => void;
 };
 
-export default function FireZones({ zones, tool, mode, onAdd, onEdit, onRemove }: Props) {
+export default function FireZones({ zones, tool, mode, color, onAdd, onEdit, onRemove }: Props) {
   return (
     <>
       {zones.filter(isFire).map((z) => (
         <Shape key={z.id} z={z} tool={tool} onEdit={onEdit} onRemove={onRemove} />
       ))}
-      {tool === "fire" && <Maker key={mode} mode={mode} onAdd={onAdd} />}
+      {tool === "fire" && <Maker key={mode} mode={mode} color={color} onAdd={onAdd} />}
     </>
   );
 }
