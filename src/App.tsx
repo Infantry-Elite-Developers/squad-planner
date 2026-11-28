@@ -81,7 +81,7 @@ import {
 import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
-import { TOUCH } from "./touch";
+import { TOUCH, undoText } from "./touch";
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -1615,6 +1615,7 @@ export default function App({ me }: { me: Me | null }) {
                   ? tr("Добавить в отряд {n} (G)", { n: selSquads[0] })
                   : tr("В новый отряд (G)");
 
+  const narrow = matchMedia("(max-width: 800px)").matches;
   const selBar = selAll.size ? (
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
@@ -1895,7 +1896,7 @@ export default function App({ me }: { me: Me | null }) {
           >
             <GameMap
               key={map.id}
-              selBar={selBar}
+              selBar={narrow ? null : selBar}
               imageUrl={map.image}
               width={map.width}
               height={map.height}
@@ -1949,6 +1950,7 @@ export default function App({ me }: { me: Me | null }) {
           </div>
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}
+            {narrow && selBar}
             {hints && (
               <div
                 className="dock-hint"
@@ -2075,7 +2077,7 @@ export default function App({ me }: { me: Me | null }) {
         {confirming && (
           <ConfirmDialog
             title={tr("Очистить карту?")}
-            text={
+            text={undoText(
               phs.length > 1
                 ? tr(
                     "С карты {map} будут удалены все фазы ({c}) со всеми объектами и линиями. Отменить можно через Ctrl+Z.",
@@ -2084,8 +2086,8 @@ export default function App({ me }: { me: Me | null }) {
                 : tr(
                     "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
                     { map: map.name, o: objects.length, d: draws.length },
-                  )
-            }
+                  ),
+            )}
             confirm={tr("Очистить")}
             onConfirm={clear}
             onCancel={closeConfirm}
@@ -2094,9 +2096,10 @@ export default function App({ me }: { me: Me | null }) {
         {toDelete && (
           <ConfirmDialog
             title={tr("Удалить выделенное?")}
-            text={tr(
-              "Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.",
-              { n: toDelete.length },
+            text={undoText(
+              tr("Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.", {
+                n: toDelete.length,
+              }),
             )}
             confirm={tr("Удалить")}
             onConfirm={() => {

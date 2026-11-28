@@ -11,6 +11,7 @@ import { login, type Me } from "../auth";
 import { lang, tr } from "../i18n";
 import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
+import { undoText } from "../touch";
 import {
   cancelInvite,
   inviteUser,
@@ -248,9 +249,11 @@ export default function Tactics({
     else
       setAsk({
         title: tr("Загрузить тактику?"),
-        text: tr(
-          "Расстановка на этой карте заменится тактикой {name}. Отменить можно через Ctrl+Z.",
-          { name: t.name },
+        text: undoText(
+          tr(
+            "Расстановка на этой карте заменится тактикой {name}. Отменить можно через Ctrl+Z.",
+            { name: t.name },
+          ),
         ),
         confirm: tr("Загрузить"),
         run: go,
