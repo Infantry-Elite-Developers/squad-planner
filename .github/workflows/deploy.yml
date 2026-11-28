@@ -1,15 +1,19 @@
 name: Deploy
 
 on:
-  push:
-    branches: ["main"]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+concurrency: deploy
 
 jobs:
   deploy:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1
+      - uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
@@ -19,7 +23,12 @@ jobs:
           script: |
             set -e
             cd /opt/squad-planner
-            git pull origin main
+            git fetch --unshallow 2>/dev/null || true
+            git pull --ff-only origin main
             npm ci
             npm run build
+            cp server/sqp.db "server/sqp.db.bak-$(date +%F-%H%M)" 2>/dev/null || true
+            rsync -a --delete dist/ /var/www/squad-planner/
             systemctl restart squad-planner
+            sleep 2
+            curl -fsS http://127.0.0.1:8787/api/health
