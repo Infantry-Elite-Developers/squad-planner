@@ -429,5 +429,8 @@
   "Подсказки скрыты. Вернуть: значок i внизу": "Tips hidden. Bring them back: the i icon at the bottom",
   "В отряде нужно минимум 2 пехотинца": "A squad needs at least 2 infantry",
   "В отряде нужна минимум 1 техника и ещё хотя бы 1 юнит": "A squad needs at least 1 vehicle and 1 more unit",
-  "Войти": "Log in"
+  "Войти": "Log in",
+  "План на карте не сохранён": "Map plan not saved",
+  "В гостевом режиме нельзя сохранять тактики. При смене карты текущий план на {map} очистится. Войди через Discord, чтобы сохранять тактики в облако.": "You can't save tactics in guest mode. Changing the map will clear your current plan on {map}. Log in with Discord to save tactics to the cloud.",
+  "Сбросить и сменить": "Reset and switch"
 }
