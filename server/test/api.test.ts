@@ -525,6 +525,24 @@ test("health answers without a session", async () => {
   await s.close();
 });
 
+test("guests get 30 requests a minute per ip, me and health count too", async () => {
+  const s = await server();
+  const a = await s.user("1", "a");
+  const guest = (ip: string, url: string) =>
+    s.app.inject({ url, remoteAddress: ip });
+  for (let i = 0; i < 30; i++) {
+    const url = i % 2 ? "/api/me" : "/api/health";
+    assert.notEqual((await guest("10.0.0.1", url)).statusCode, 429);
+  }
+  assert.equal((await guest("10.0.0.1", "/api/health")).statusCode, 429);
+  assert.equal((await guest("10.0.0.1", "/api/me")).statusCode, 429);
+  assert.equal((await guest("10.0.0.2", "/api/health")).statusCode, 200);
+  for (let i = 0; i < 40; i++)
+    assert.equal((await s.call(a, "GET", "/api/me")).statusCode, 200);
+  assert.equal((await s.call(a, "GET", "/api/health")).statusCode, 200);
+  await s.close();
+});
+
 test("limits count per session and me is never limited", async () => {
   const s = await server();
   const a = await s.user("1", "a");
