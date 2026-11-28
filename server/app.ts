@@ -1,11 +1,11 @@
+import { creditsRoute } from "./credits.ts";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import type { ServerResponse } from "node:http";
 import type { Plan as Full } from "../shared/doc.ts";
-import { LEADER, TEAM } from "../shared/credits.ts";
-import { auth, faces, refreshSession } from "./auth.ts";
+import { auth, refreshSession } from "./auth.ts";
 import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 
@@ -409,9 +409,7 @@ export async function build(
     },
   );
 
-  app.get("/api/credits", async () =>
-    faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean)),
-  );
+  creditsRoute(app);
 
   app.get("/api/health", { config: { rateLimit: false } }, async () => ({
     ok: db.ping(),
