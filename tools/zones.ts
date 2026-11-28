@@ -28,6 +28,7 @@ type Objective = {
   objects: Obj[];
 };
 type Corner = { location_x: number; location_y: number };
+type Protection = { teamid: string; deployableLockDistance?: number; objects: Obj[] };
 type BorderPt = Corner & {
   arriveTangent_x: number;
   arriveTangent_y: number;
@@ -48,7 +49,7 @@ const maps = JSON.parse(
   readFileSync(new URL("src/data/layers.json", root), "utf8"),
 ) as Record<
   string,
-  { points: Point[]; layers: { id: string; mode: string }[] }
+  { points: Point[]; layers: { id: string; mode: string; mains: [number, number][] }[] }
 >;
 const out = new URL("src/data/zones/", root);
 const bordersFile = new URL("src/data/borders.json", root);
@@ -125,6 +126,12 @@ function spline(pts: BorderPt[], c0: Corner): [number, number][] {
   }
   return out;
 }
+function grow(s: Shape, d: number): Shape {
+  if ("c" in s) return { c: [s.c[0], s.c[1], s.c[2] + d] };
+  if ("b" in s) return { b: [s.b[0], s.b[1], s.b[2] + d, s.b[3] + d, s.b[4]] };
+  return { p: [s.p[0], s.p[1], s.p[2] + d, s.p[3], s.p[4]] };
+}
+
 async function layer(id: string) {
   const file = new URL(`${id}.json`, cache);
   if (!existsSync(file)) {
@@ -142,13 +149,14 @@ async function layer(id: string) {
     mapTextureCorners: Corner[];
     border?: BorderPt[];
     objectives: Record<string, Objective | { points: Objective[] }>;
+    mapAssets?: { protectionZones?: Protection[] };
   };
 }
 
 let requests = 0;
 for (const [map, data] of Object.entries(maps)) {
   if (only.length && !only.includes(map)) continue;
-  const found: Record<number, Shape[]> = {};
+  const found: Record<string, Shape[]> = {};
   let border: [number, number][] | null = null;
   const order = [...data.layers].sort(
     (a, b) => Number(b.mode === "RAAS") - Number(a.mode === "RAAS"),
@@ -190,10 +198,34 @@ for (const [map, data] of Object.entries(maps)) {
       if (shapes.length) found[best] = shapes;
     }
   }
+  for (const l of data.layers) {
+    const L = await layer(l.id);
+    if (!L || l.mains.length < 2) continue;
+    const [a, b] = L.mapTextureCorners;
+    const c0 = {
+      location_x: Math.min(a.location_x, b.location_x),
+      location_y: Math.min(a.location_y, b.location_y),
+    };
+    for (const z of L.mapAssets?.protectionZones ?? []) {
+      if (z.teamid === "0" || Math.abs(z.objects[0]?.boxExtent?.extent_x ?? 0) < 100) continue;
+      const lock = m(Number(z.deployableLockDistance ?? 0));
+      for (const o of z.objects) {
+        const sh = shape(o, c0);
+        if (!sh) continue;
+        const x = m(o.location_x - c0.location_x);
+        const y = m(o.location_y - c0.location_y);
+        const k = l.mains
+          .map(([mx, my], i) => [Math.hypot(mx - x, my - y), i])
+          .sort((p, q) => p[0] - q[0])[0][1];
+        (found[`m${k}:${l.id}`] ??= []).push(sh);
+        if (lock) (found[`n${k}:${l.id}`] ??= []).push(grow(sh, lock));
+      }
+    }
+  }
   if (border) borders[map] = border;
   writeFileSync(new URL(`${map}.json`, out), JSON.stringify(found) + "\n");
   console.log(
-    `${map}: ${Object.keys(found).length}/${data.points.length} points${border ? `, border ${border.length}` : ""}`,
+    `${map}: ${Object.keys(found).filter((k) => /^\d+$/.test(k)).length}/${data.points.length} points, mains ${Object.keys(found).filter((k) => k.startsWith("m")).length}${border ? `, border ${border.length}` : ""}`,
   );
 }
 writeFileSync(bordersFile, JSON.stringify(borders) + "\n");

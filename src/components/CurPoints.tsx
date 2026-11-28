@@ -56,6 +56,18 @@ export default function CurPoints({
       ),
     [zones, layer],
   );
+  const bases = useMemo(
+    () =>
+      ([0, 1] as const).map((i) => {
+        const safe = zones?.[`m${i}:${layer.id}`];
+        const lock = zones?.[`n${i}:${layer.id}`];
+        return {
+          safe: safe ? outline(safe) : null,
+          lock: lock ? outline(lock) : null,
+        };
+      }),
+    [zones, layer],
+  );
   const lanes = possibleLanes(layer, picked);
   const act = activePts(lanes, picked);
   const nums = us === null ? null : posNums(lanes, act, us);
@@ -78,9 +90,31 @@ export default function CurPoints({
   const near = (i: number) => all || vis.has(i) || picked.includes(i);
 
   const mCls = (i: 0 | 1) => (us === null ? "none" : us === i ? "us" : "them");
+  const tint = { none: "#c9ced6", us: "#1e9ce6", them: "#e3343b" };
 
   return (
     <>
+      {bases.map((b, i) => {
+        const color = tint[mCls(i as 0 | 1)];
+        return (
+          <Fragment key={`base${i}`}>
+            {b.lock && (
+              <Polygon
+                positions={b.lock}
+                interactive={false}
+                pathOptions={{ color, weight: 1.5, opacity: 0.8, dashArray: "8 10", fill: false }}
+              />
+            )}
+            {b.safe && (
+              <Polygon
+                positions={b.safe}
+                interactive={false}
+                pathOptions={{ color, weight: 2, opacity: 0.9, fillColor: color, fillOpacity: 0.08 }}
+              />
+            )}
+          </Fragment>
+        );
+      })}
       <Polyline
         positions={lns}
         interactive={false}
