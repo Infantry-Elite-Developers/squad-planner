@@ -49,6 +49,7 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
+import borders from "./data/borders.json";
 import {
   decodeShare,
   encodeShare,
@@ -186,7 +187,7 @@ const unitLen = (type: string) =>
 const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
-
+const BORDERS = borders as unknown as Record<string, [number, number][]>;
 const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
 
 export default function App({ me }: { me: Me | null }) {
@@ -1876,6 +1877,7 @@ export default function App({ me }: { me: Me | null }) {
               imageUrl={map.image}
               width={map.width}
               height={map.height}
+              border={BORDERS[map.id]}
               showGrid={showGrid}
               objects={objects}
               selected={selAll}

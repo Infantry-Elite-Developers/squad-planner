@@ -28,6 +28,13 @@ type Objective = {
   objects: Obj[];
 };
 type Corner = { location_x: number; location_y: number };
+type BorderPt = Corner & {
+  arriveTangent_x: number;
+  arriveTangent_y: number;
+  leaveTangent_x: number;
+  leaveTangent_y: number;
+  type?: string;
+};
 type Point = { name: string; x: number; y: number; r: number };
 type Shape = { c: number[] } | { b: number[] } | { p: number[] };
 
@@ -44,10 +51,14 @@ const maps = JSON.parse(
   { points: Point[]; layers: { id: string; mode: string }[] }
 >;
 const out = new URL("src/data/zones/", root);
+const bordersFile = new URL("src/data/borders.json", root);
 const cache = new URL("node_modules/.cache/zones/", root);
 mkdirSync(out, { recursive: true });
 mkdirSync(cache, { recursive: true });
 const only = process.argv.slice(2);
+const borders: Record<string, [number, number][]> = existsSync(bordersFile)
+  ? JSON.parse(readFileSync(bordersFile, "utf8"))
+  : {};
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const m = (v: number) => Math.round(v) / 100;
@@ -82,7 +93,38 @@ function shape(o: Obj, c0: Corner): Shape | null {
   }
   return null;
 }
-
+function spline(pts: BorderPt[], c0: Corner): [number, number][] {
+  const out: [number, number][] = [];
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % n];
+    const ax = m(a.location_x - c0.location_x);
+    const ay = m(a.location_y - c0.location_y);
+    out.push([ax, ay]);
+    if (a.type === "Linear") continue;
+    const bx = m(b.location_x - c0.location_x);
+    const by = m(b.location_y - c0.location_y);
+    const t0x = m(a.leaveTangent_x);
+    const t0y = m(a.leaveTangent_y);
+    const t1x = m(b.arriveTangent_x);
+    const t1y = m(b.arriveTangent_y);
+    for (let s = 1; s < 8; s++) {
+      const t = s / 8;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const h00 = 2 * t3 - 3 * t2 + 1;
+      const h10 = t3 - 2 * t2 + t;
+      const h01 = -2 * t3 + 3 * t2;
+      const h11 = t3 - t2;
+      out.push([
+        Math.round((h00 * ax + h10 * t0x + h01 * bx + h11 * t1x) * 100) / 100,
+        Math.round((h00 * ay + h10 * t0y + h01 * by + h11 * t1y) * 100) / 100,
+      ]);
+    }
+  }
+  return out;
+}
 async function layer(id: string) {
   const file = new URL(`${id}.json`, cache);
   if (!existsSync(file)) {
@@ -98,6 +140,7 @@ async function layer(id: string) {
   }
   return JSON.parse(readFileSync(file, "utf8")) as {
     mapTextureCorners: Corner[];
+    border?: BorderPt[];
     objectives: Record<string, Objective | { points: Objective[] }>;
   };
 }
@@ -106,11 +149,12 @@ let requests = 0;
 for (const [map, data] of Object.entries(maps)) {
   if (only.length && !only.includes(map)) continue;
   const found: Record<number, Shape[]> = {};
+  let border: [number, number][] | null = null;
   const order = [...data.layers].sort(
     (a, b) => Number(b.mode === "RAAS") - Number(a.mode === "RAAS"),
   );
   for (const l of order) {
-    if (Object.keys(found).length === data.points.length) break;
+    if (Object.keys(found).length === data.points.length && border) break;
     const L = await layer(l.id);
     if (!L) {
       console.log(`  ${l.id}: no data`);
@@ -121,6 +165,7 @@ for (const [map, data] of Object.entries(maps)) {
       location_x: Math.min(a.location_x, b.location_x),
       location_y: Math.min(a.location_y, b.location_y),
     };
+    if (!border && (L.border?.length ?? 0) >= 3) border = spline(L.border!, c0);
     const all = Object.values(L.objectives).flatMap((v) =>
       "points" in v ? v.points : [v],
     );
@@ -145,9 +190,11 @@ for (const [map, data] of Object.entries(maps)) {
       if (shapes.length) found[best] = shapes;
     }
   }
+  if (border) borders[map] = border;
   writeFileSync(new URL(`${map}.json`, out), JSON.stringify(found) + "\n");
   console.log(
-    `${map}: ${Object.keys(found).length}/${data.points.length} points`,
+    `${map}: ${Object.keys(found).length}/${data.points.length} points${border ? `, border ${border.length}` : ""}`,
   );
 }
+writeFileSync(bordersFile, JSON.stringify(borders) + "\n");
 console.log(`requests: ${requests}`);
