@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { request } from "node:http";
-import { H, discord, icon, plan, server } from "./util.ts";
+import { H, discord, discordProfile, icon, plan, server } from "./util.ts";
 
 test("only guild members can log in; clan role unlocks clan scope", async () => {
   const s = await server();
@@ -588,6 +588,25 @@ test("credits show fresh discord names and avatars without login", async () => {
   assert.deepEqual(await slon(), {
     name: "[PE] Slon",
     avatar: "https://cdn.discordapp.com/avatars/317212797878403084/abc.png",
+  });
+  await s.close();
+});
+
+test("credits fall back to the discord profile and keep animated avatars", async () => {
+  const s = await server();
+  process.env.DISCORD_BOT = "bot";
+  discordProfile({
+    id: "420909100419907595",
+    username: "skatmay",
+    global_name: "Skatmay",
+    avatar: "a_123",
+  } as { id: string });
+  const r = (await s.call(null, "GET", "/api/credits")).json();
+  discordProfile(null);
+  delete process.env.DISCORD_BOT;
+  assert.deepEqual(r["420909100419907595"], {
+    name: "Skatmay",
+    avatar: "https://cdn.discordapp.com/avatars/420909100419907595/a_123.gif",
   });
   await s.close();
 });

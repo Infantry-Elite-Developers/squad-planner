@@ -36,8 +36,12 @@ export const icon = (id: string, x = 100, y = 100) => ({
 
 let curUser: object | null = null;
 let member: object | null = null;
+let profile: { id: string } | null = null;
 export const discord = (m: object | null) => {
   member = m;
+};
+export const discordProfile = (p: { id: string } | null) => {
+  profile = p;
 };
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -51,6 +55,10 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   if (u.includes("/guilds/guild/member"))
     return member
       ? new Response(JSON.stringify(member))
+      : new Response("{}", { status: 404 });
+  if (/\/users\/\d+$/.test(u))
+    return profile && u.endsWith(`/users/${profile.id}`)
+      ? new Response(JSON.stringify(profile))
       : new Response("{}", { status: 404 });
   return real(url, init);
 }) as typeof fetch;
