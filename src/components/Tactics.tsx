@@ -22,6 +22,7 @@ import {
   delTactic,
   editTactic,
   getTactic,
+  getUsage,
   listTactics,
   listTrash,
   listUsers,
@@ -148,7 +149,14 @@ const ERR: Record<string, string> = {
   "413": tr("План слишком большой"),
   "429": tr("Слишком часто, подожди минуту"),
   "507": tr("Библиотека заполнена"),
+  quota: tr("Место закончилось: удали старые тактики или ссылки"),
+  "author quota": tr("У автора тактики закончилось место"),
 };
+
+const size = (b: number) =>
+  b < 2 ** 20
+    ? `${Math.max(1, Math.round(b / 1024))} ${tr("КБ")}`
+    : `${(b / 2 ** 20).toFixed(b < 10 * 2 ** 20 ? 1 : 0)} ${tr("МБ")}`;
 
 const date = (t: number) =>
   new Date(t).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", {
@@ -202,6 +210,19 @@ export default function Tactics({
     : scope === "clan" && !inClan
       ? "mine"
       : scope;
+
+  const [use, setUse] = useState<{ used: number; quota: number } | null>(null);
+  useEffect(() => {
+    if (!me) return;
+    let alive = true;
+    getUsage().then(
+      (u) => alive && setUse(u),
+      () => alive && setUse(null),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [me, tick]);
 
   useEffect(() => {
     if (!me) return;
@@ -1022,6 +1043,14 @@ export default function Tactics({
             );
           })}
         </ul>
+      )}
+      {me && curScope === "mine" && use && (
+        <p
+          className={use.used > use.quota * 0.9 ? "muted tac-use warn" : "muted tac-use"}
+          title={tr("Тактики, их версии и ссылки «Поделиться». Когда место кончается, сначала удаляются самые старые версии.")}
+        >
+          {tr("Занято {u} из {q}", { u: size(use.used), q: size(use.quota) })}
+        </p>
       )}
       {ask && (
         <ConfirmDialog

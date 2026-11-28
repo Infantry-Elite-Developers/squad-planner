@@ -339,6 +339,55 @@ test("library and personal limits", async () => {
   await s.close();
 });
 
+test("storage quota per person: old versions go first, then saving stops", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("v1")])));
+  const s = await server({ limits: { user: one * 4, clan: one * 4 } });
+  const a = await s.user("1", "a");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("v1")]) })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  for (const v of ["v2", "v3", "v4", "v5", "v6"])
+    assert.equal(
+      (await s.call(a, "PATCH", url, { plan: plan([icon(v)]) })).statusCode,
+      200,
+    );
+  const vs = (await s.call(a, "GET", `${url}/versions`)).json();
+  assert.ok(vs.length >= 1 && vs.length < 5);
+  const u = (await s.call(a, "GET", "/api/usage")).json();
+  assert.ok(u.used > 0 && u.used <= u.quota);
+  const big = plan(Array.from({ length: 10 }, (_, i) => icon(`b${i}`)));
+  const r = await s.call(a, "POST", "/api/tactics", { name: "B", plan: big });
+  assert.equal(r.statusCode, 403);
+  assert.equal(r.json().error, "quota");
+  await s.close();
+});
+
+test("clan gets the bigger quota, a full database takes no new tactics", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("x")])));
+  const s = await server({ limits: { user: one, clan: one * 50 } });
+  const clan = await s.user("1", "clan");
+  const guest = await s.user("2", "guest", []);
+  assert.equal((await s.call(clan, "GET", "/api/usage")).json().quota, one * 50);
+  assert.equal((await s.call(guest, "GET", "/api/usage")).json().quota, one);
+  const big = plan([icon("x"), icon("y"), icon("z")]);
+  assert.equal(
+    (await s.call(clan, "POST", "/api/tactics", { name: "C", plan: big })).statusCode,
+    201,
+  );
+  assert.equal(
+    (await s.call(guest, "POST", "/api/tactics", { name: "G", plan: big })).json().error,
+    "quota",
+  );
+  await s.close();
+  const f = await server({ limits: { db: 1 } });
+  const b = await f.user("1", "b");
+  const r = await f.call(b, "POST", "/api/tactics", { name: "F", plan: plan() });
+  assert.equal(r.statusCode, 507);
+  assert.equal(r.json().error, "server full");
+  await f.close();
+});
+
 test("too many writes in a minute get 429", async () => {
   const s = await server();
   const a = await s.user("1", "a");

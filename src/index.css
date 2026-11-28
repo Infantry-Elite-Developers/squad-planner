@@ -2928,6 +2928,13 @@ button:focus-visible {
   flex: 1;
   min-width: 0;
 }
+.tac-use {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.tac-use.warn {
+  color: var(--sp-danger-ink, #ff9a96);
+}
 .tac-list {
   display: flex;
   flex-direction: column;

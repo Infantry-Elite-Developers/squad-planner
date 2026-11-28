@@ -459,5 +459,11 @@
   "Респавн": "Respawn",
   "Мест": "Seats",
   "Сборка {n}": "Build {n}",
-  "Сборка dev": "Dev build"
+  "Сборка dev": "Dev build",
+  "Место закончилось: удали старые тактики или ссылки": "Out of space: delete old tactics or links",
+  "У автора тактики закончилось место": "The tactic's author is out of space",
+  "Тактики, их версии и ссылки «Поделиться». Когда место кончается, сначала удаляются самые старые версии.": "Tactics, their versions and share links. When space runs out, the oldest versions go first.",
+  "Занято {u} из {q}": "{u} of {q} used",
+  "КБ": "KB",
+  "МБ": "MB"
 }
