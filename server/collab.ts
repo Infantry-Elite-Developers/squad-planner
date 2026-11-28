@@ -7,7 +7,11 @@ import type { Db, User } from "./db.ts";
 type Ctx = { user: User; sid?: string };
 export type Rooms = Hocuspocus<Ctx>;
 
-export function rooms(db: Db, debounce = 2000): Rooms {
+export function rooms(
+  db: Db,
+  debounce = 2000,
+  room: (id: string, need: number) => boolean = () => true,
+): Rooms {
   return new Hocuspocus<Ctx>({
     quiet: true,
     debounce,
@@ -33,15 +37,22 @@ export function rooms(db: Db, debounce = 2000): Rooms {
       }
     },
     async onStoreDocument({ documentName, document, lastContext }) {
-      store(db, documentName, document, lastContext?.user?.id);
+      store(db, documentName, document, lastContext?.user?.id, room);
     },
   });
 }
 
-function store(db: Db, id: string, doc: Y.Doc, user?: string) {
+function store(
+  db: Db,
+  id: string,
+  doc: Y.Doc,
+  user?: string,
+  room: (id: string, need: number) => boolean = () => true,
+) {
   const map = db.map(id);
-  if (map)
-    db.saveDoc(id, Y.encodeStateAsUpdate(doc), toPlan(map, read(doc)), user);
+  if (!map) return;
+  const plan = toPlan(map, read(doc));
+  db.saveDoc(id, Y.encodeStateAsUpdate(doc), plan, user, room(id, Buffer.byteLength(JSON.stringify(plan))));
 }
 
 export const storeAll = (r: Rooms, db: Db) =>

@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build } from "../app.ts";
+import { build, type Limits } from "../app.ts";
 
 Object.assign(process.env, {
   DISCORD_ID: "cid",
@@ -64,7 +64,13 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 }) as typeof fetch;
 
 export async function server(
-  opts: { max?: number; mine?: number; debounce?: number; every?: number } = {},
+  opts: {
+    max?: number;
+    mine?: number;
+    debounce?: number;
+    every?: number;
+    limits?: Partial<Limits>;
+  } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), "sqp-"));
   const file = join(dir, "test.db");
@@ -75,6 +81,7 @@ export async function server(
     opts.mine,
     opts.debounce,
     opts.every,
+    opts.limits,
   );
   const login = async (
     id: string,

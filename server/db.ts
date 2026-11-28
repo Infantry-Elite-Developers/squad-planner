@@ -59,6 +59,7 @@ export function open(file: string) {
       updated integer not null
     );
     create index if not exists tactics_map on tactics (map, updated desc);
+    create index if not exists tactics_author on tactics (author);
     create table if not exists users (
       id text primary key,
       name text not null,
@@ -77,6 +78,7 @@ export function open(file: string) {
       used integer not null
     );
     create index if not exists shares_used on shares (used);
+    create index if not exists shares_author on shares (author);
     create table if not exists docs (
       tactic text primary key,
       state blob not null
@@ -233,6 +235,18 @@ export function open(file: string) {
     owner: db.prepare(
       "select author from tactics where id = ? and deleted is null",
     ),
+    size: db.prepare(
+      `select
+        (select coalesce(sum(length(cast(plan as blob))), 0) from tactics where author = ?) +
+        (select coalesce(sum(length(d.state)), 0) from docs d join tactics t on t.id = d.tactic where t.author = ?) +
+        (select coalesce(sum(length(cast(v.plan as blob))), 0) from versions v join tactics t on t.id = v.tactic where t.author = ?) +
+        (select coalesce(sum(length(cast(plan as blob))), 0) from shares where author = ?) as n`,
+    ),
+    oldest: db.prepare(
+      "select v.id, length(cast(v.plan as blob)) as n from versions v join tactics t on t.id = v.tactic where t.author = ? order by v.id",
+    ),
+    dropVersion: db.prepare("delete from versions where id = ?"),
+    clanOf: db.prepare("select max(clan or admin) as n from sessions where user = ?"),
     visOf: db.prepare(
       "select vis from tactics where id = ? and deleted is null",
     ),
@@ -392,9 +406,9 @@ export function open(file: string) {
     map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,
     doc: (id: string) =>
       (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,
-    saveDoc(id: string, state: Uint8Array, plan: Plan, user?: string) {
+    saveDoc(id: string, state: Uint8Array, plan: Plan, user?: string, keep = true) {
       const last = (q.taken.get(id) as { t: number | null }).t ?? 0;
-      if (Date.now() - last > ROOM_SNAP) snap(id);
+      if (keep && Date.now() - last > ROOM_SNAP) snap(id);
       q.saveDoc.run(id, state);
       q.plan.run(
         plan.m,
@@ -426,6 +440,20 @@ export function open(file: string) {
       return r && (JSON.parse(r.plan) as Plan);
     },
     shares: () => n(q.shares.get()),
+    usage: (user: string) => n(q.size.get(user, user, user, user)),
+    isClan: (user: string) => n(q.clanOf.get(user)) === 1,
+    authorOf: (id: string) =>
+      (q.owner.get(id) as { author: string | null } | undefined)?.author ?? null,
+    makeRoom(user: string, need: number, cap: number) {
+      let over = n(q.size.get(user, user, user, user)) + need - cap;
+      if (over <= 0) return true;
+      for (const v of q.oldest.all(user) as { id: number; n: number }[]) {
+        q.dropVersion.run(v.id);
+        over -= v.n;
+        if (over <= 0) return true;
+      }
+      return false;
+    },
     canEdit,
     canView(id: string, u: User | null) {
       const r = q.visOf.get(id) as { vis: Vis } | undefined;

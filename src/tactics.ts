@@ -35,9 +35,14 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
     body: body && JSON.stringify(body),
   });
   if (r.status === 401) location.reload();
-  if (!r.ok) throw new Error(String(r.status));
+  if (!r.ok) {
+    const e = (await r.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(e?.error === "quota" || e?.error === "author quota" ? e.error : String(r.status));
+  }
   return (r.status === 204 ? null : await r.json()) as T;
 }
+
+export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
 
 export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
 export const listInvites = () => call<Invite[]>("/api/invites");
