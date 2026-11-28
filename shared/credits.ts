@@ -5,6 +5,7 @@ export type Person = {
   name: string;
   role: string;
   work: string[];
+  github?: string;
   links?: { kind: "youtube" | "twitch" | "discord"; url: string }[];
 };
 
@@ -25,6 +26,7 @@ export const TEAM: Person[] = [
     id: "317212797878403084",
     name: "mrklv_vn",
     role: "Разработчик",
+    github: "https://github.com/mrklv01",
     work: [
       "Палитра значков, перемещение и поворот",
       "Отряды и группы",
@@ -44,6 +46,7 @@ export const TEAM: Person[] = [
     id: "1249111099333414976",
     name: "xreddead",
     role: "Разработчик",
+    github: "https://github.com/xreddead",
     work: [
       "Основа проекта и карты",
       "Сетка, слои и точки RAAS",
