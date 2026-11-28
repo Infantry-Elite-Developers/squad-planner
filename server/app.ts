@@ -99,8 +99,10 @@ export async function build(
   });
   await app.register(cookie);
   await app.register(rateLimit, {
-    max: 120,
+    max: (_req, key) => (key.startsWith("s:") ? 120 : 30),
     timeWindow: "1 minute",
+    allowList: (req, key) =>
+      key.startsWith("s:") && ["/api/me", "/api/health"].includes(req.url),
     keyGenerator: (req) => {
       const sid = req.cookies.sid;
       return sid && db.session(sid) ? `s:${sid}` : req.ip;
@@ -418,7 +420,7 @@ export async function build(
     faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean)),
   );
 
-  app.get("/api/health", { config: { rateLimit: false } }, async () => ({
+  app.get("/api/health", async () => ({
     ok: db.ping(),
     rooms: live.getDocumentsCount(),
     connections: live.getConnectionsCount(),
