@@ -136,9 +136,8 @@ npm run dev
 
 1. https://discord.com/developers/applications, **New Application**.
 2. **OAuth2**: скопировать **Client ID**, нажать **Reset Secret** и скопировать секрет. Discord показывает его один раз.
-3. **Redirects**, оба адреса, потом **Save Changes**:
+3. **Redirects**: добавить адрес и нажать **Save Changes**:
    - `http://localhost:5173/api/auth/callback`
-   - `https://elite.myftp.org/api/auth/callback`
 4. Чтобы второй разработчик тоже видел ключи: **Teams**, создать команду, добавить его и перенести туда приложение. Тогда секрет не надо пересылать в чат.
 
 ID сервера клана: в Discord включить Настройки, Расширенные, **Режим разработчика**, потом ПКМ по иконке сервера, **Копировать ID сервера**. ID роли так же: Настройки сервера, Роли, ПКМ по роли.
@@ -162,221 +161,10 @@ DISCORD_ADMINS=
 | `DISCORD_ROLE` | ID ролей, без которых не пускает, через запятую. У нас: `1501203782116315197` (Элита), `1475469437137195051` (Военный корреспондент). Пусто: весь сервер |
 | `DISCORD_ADMIN` | ID роли админов: правят и удаляют любые тактики |
 | `DISCORD_ADMINS` | ID пользователей Discord, через запятую. Только числовые ID: имя пользователя можно сменить, и его займёт кто-то другой. ID копируется в Discord: правой кнопкой по профилю, «Копировать ID пользователя» (нужен режим разработчика) |
-| `PUBLIC_URL` | Только на проде: `https://elite.myftp.org` |
 | `SQP_DB` | Путь к базе, по умолчанию `server/sqp.db` |
 | `PORT` | Порт сервера, по умолчанию `8787` |
 
 Сервер читает `.env` только при старте, поменял ключи: перезапусти `npm run server`. Админские права выдаются при входе, поменял список: человеку надо выйти и войти заново.
-
-## Сервер на VPS
-
-Делается один раз, под root.
-
-Пользователь и папки:
-
-```bash
-useradd --system --no-create-home squad-planner
-mkdir -p /opt/squad-planner /var/lib/squad-planner
-chown squad-planner /var/lib/squad-planner
-```
-
-`/etc/squad-planner.env`, права `600`:
-
-```
-DISCORD_ID=
-DISCORD_SECRET=
-DISCORD_GUILD=
-DISCORD_ROLE=
-DISCORD_ADMIN=
-DISCORD_ADMINS=
-PUBLIC_URL=https://elite.myftp.org
-SQP_DB=/var/lib/squad-planner/sqp.db
-```
-
-`/etc/systemd/system/squad-planner.service`:
-
-```ini
-[Unit]
-Description=Squad Planner API
-After=network.target
-
-[Service]
-User=squad-planner
-WorkingDirectory=/opt/squad-planner
-EnvironmentFile=/etc/squad-planner.env
-ExecStart=/usr/bin/node server/index.ts
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-systemctl daemon-reload
-systemctl enable --now squad-planner
-```
-
-nginx, внутри `server { ... }` сайта. `Host` и `X-Forwarded-For` обязательны: без первого сервер отклоняет сохранения, без второго лимиты считают всех одним человеком.
-
-```nginx
-location /api/collab {
-    proxy_pass http://127.0.0.1:8787;
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection "upgrade";
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_read_timeout 1h;
-}
-
-location /api/ {
-    proxy_pass http://127.0.0.1:8787;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-}
-```
-
-### Заголовки безопасности
-
-Туда же, в `server { ... }` сайта, на уровне `server`, а не внутри `location`. Они говорят браузеру, как защищать страницу:
-
-```nginx
-add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' wss://elite.myftp.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
-add_header X-Frame-Options "DENY" always;
-add_header X-Content-Type-Options "nosniff" always;
-add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
-add_header Strict-Transport-Security "max-age=31536000" always;
-```
-
-| Заголовок | Зачем |
-|---|---|
-| `Content-Security-Policy` | Скрипты, стили, шрифты и запросы только с нашего сайта, картинки ещё с CDN Discord (аватарки). Если где-то найдётся дыра и в страницу подсунут чужой код, браузер его не запустит |
-| `X-Frame-Options`, `frame-ancestors` | Сайт нельзя встроить в чужую страницу. Иначе можно положить наш сайт невидимым слоем поверх своей кнопки и украсть клик, например по «Удалить» |
-| `X-Content-Type-Options` | Браузер не угадывает тип файла, загруженный текст не выполнится как скрипт |
-| `Referrer-Policy` | Другим сайтам по ссылке уходит только адрес сайта, без пути и ссылки на план |
-| `Permissions-Policy` | Камера, микрофон и геолокация сайту не нужны, браузер их даже не спросит |
-| `Strict-Transport-Security` | Браузер всегда открывает сайт по HTTPS. Ставить, только когда HTTPS уже работает |
-
-Политика проверена на собранном сайте: карта, точки, значки и шрифты грузятся, нарушений нет. Онлайн-комнаты идут через `wss://`, поэтому адрес прописан в `connect-src` явно: старый Safari сам его не подставляет. Если после включения что-то перестанет грузиться, в консоли браузера (F12) будет строка `Refused to ... Content Security Policy` с тем, что заблокировано. Для пробы можно сначала поставить `Content-Security-Policy-Report-Only` вместо `Content-Security-Policy`: браузер только пишет нарушения в консоль и ничего не блокирует.
-
-```bash
-nginx -t && systemctl reload nginx
-curl -sI https://elite.myftp.org | grep -i -E "content-security|x-frame"
-```
-
-Шрифты `npm run deploy` не копирует, их надо один раз залить в `/var/www/squad-planner/fonts/`.
-
-## Бэкап базы
-
-Все тактики, версии, редакторы и сессии лежат в одном файле `/var/lib/squad-planner/sqp.db`. Рядом файлы `sqp.db-wal` и `sqp.db-shm`: база в режиме WAL. Копировать файл командой `cp` на ходу нельзя, копия может выйти битой. Правильно через `sqlite3 .backup`: он делает целую копию, даже пока сервер пишет.
-
-Раз в сутки делаем копию, сжимаем и храним 14 дней:
-
-```bash
-apt install sqlite3
-```
-
-`/usr/local/bin/squad-planner-backup`, права `700`:
-
-```sh
-#!/bin/sh
-set -e
-dir=/var/backups/squad-planner
-day=$(date +%F)
-mkdir -p "$dir"
-chmod 700 "$dir"
-sqlite3 /var/lib/squad-planner/sqp.db ".backup '$dir/sqp-$day.db'"
-sqlite3 "$dir/sqp-$day.db" "pragma integrity_check;" | grep -qx ok
-gzip -f "$dir/sqp-$day.db"
-find "$dir" -name 'sqp-*.db.gz' -mtime +14 -delete
-```
-
-`/etc/systemd/system/squad-planner-backup.service`:
-
-```ini
-[Unit]
-Description=Squad Planner DB backup
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/bin/squad-planner-backup
-```
-
-`/etc/systemd/system/squad-planner-backup.timer`:
-
-```ini
-[Unit]
-Description=Squad Planner DB backup every night
-
-[Timer]
-OnCalendar=*-*-* 04:00
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-```
-
-```bash
-chmod 700 /usr/local/bin/squad-planner-backup
-systemctl daemon-reload
-systemctl enable --now squad-planner-backup.timer
-systemctl start squad-planner-backup
-ls -lh /var/backups/squad-planner
-systemctl list-timers | grep squad-planner
-```
-
-`Persistent=true` значит, что если сервер был выключен в 4:00, копия сделается сразу после включения. Если копия не прошла проверку целостности, скрипт падает и старые копии не трогает. Ошибку видно в `journalctl -u squad-planner-backup`.
-
-Восстановить из копии:
-
-```bash
-systemctl stop squad-planner
-gunzip -c /var/backups/squad-planner/sqp-2026-11-26.db.gz > /var/lib/squad-planner/sqp.db
-rm -f /var/lib/squad-planner/sqp.db-wal /var/lib/squad-planner/sqp.db-shm
-chown squad-planner /var/lib/squad-planner/sqp.db
-systemctl start squad-planner
-```
-
-Копия на том же сервере не спасёт, если умрёт сам сервер или диск. Раз в неделю стоит забирать свежий архив к себе:
-
-```bash
-scp root@сервер:/var/backups/squad-planner/sqp-$(date +%F).db.gz .
-```
-
-В базе есть сессии и токены Discord, поэтому копии никому не передавать и не выкладывать. Папка `/var/backups/squad-planner` закрыта для всех, кроме root.
-
-## Деплой
-
-Только с `main`:
-
-```bash
-git switch main
-git pull
-npm run deploy
-npm run deploy:server
-```
-
-Первая команда заливает сайт, вторая сервер: копирует код без базы, ставит зависимости и перезапускает сервис.
-
-Проверка, что сервер жив: `https://elite.myftp.org/api/health` отвечает `{"ok":true,...}`. Её можно повесить в любой мониторинг вроде UptimeRobot.
-
-Логи сервера и ошибки из браузеров игроков:
-
-```bash
-journalctl -u squad-planner -f
-```
-
-Каждая строка лога это JSON, отбирать удобно через `grep`:
-
-| Что ищем | Команда |
-|---|---|
-| Ошибки у игроков в браузере | `journalctl -u squad-planner \| grep 'client error'` |
-| Ошибки сервера | `journalctl -u squad-planner \| grep 'server error'` |
-| Входы, отказы во входе, создание и удаление тактик | `journalctl -u squad-planner \| grep '"ev":'` |
-| Только за последний час | `journalctl -u squad-planner --since "1 hour ago"` |
-
-Ошибку из браузера сайт присылает сам: текст, стек, страница, браузер и ID игрока, если он вошёл. Не больше 20 разных ошибок с одной вкладки и 10 в минуту с человека. Если интерфейс падает целиком, игрок видит экран «Что-то сломалось» с кнопками «Перезагрузить» и «Начать с чистой карты», а не белый экран.
 
 ## Колоды фракций
 
@@ -391,8 +179,6 @@ journalctl -u squad-planner -f
 | На странице Discord `Invalid OAuth2 redirect_uri` | Адрес не добавлен в Redirects или не нажат Save Changes |
 | На сайте «Нет доступа» | Человек не на сервере `DISCORD_GUILD` или без роли из `DISCORD_ROLE` |
 | Вход отвечает 503 | Сервер не видит `DISCORD_ID`, `DISCORD_SECRET` или `DISCORD_GUILD` |
-| Сохранение тактики отвечает 403 | nginx не передаёт `Host` |
-| Онлайн висит на «Подключаюсь...» | nginx не пропускает WebSocket на `/api/collab` |
 | Сайт открылся без входа | Сервер не запущен или упал, смотреть логи |
 
 ## Зоны захвата
