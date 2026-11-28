@@ -1,4 +1,5 @@
 import { lang, setLang, tr } from "./i18n";
+import { BUILD, BUILD_TAG } from "./build";
 import {
   useCallback,
   useEffect,
@@ -48,6 +49,8 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
+import { advance, click, randomized } from "./map/solver";
+import borders from "./data/borders.json";
 import {
   decodeShare,
   encodeShare,
@@ -86,7 +89,7 @@ import {
 import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
-import { TOUCH } from "./touch";
+import { TOUCH, undoText } from "./touch";
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -185,7 +188,7 @@ const unitLen = (type: string) =>
 const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
-
+const BORDERS = borders as unknown as Record<string, [number, number][]>;
 const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
 
 export default function App({ me }: { me: Me | null }) {
@@ -648,6 +651,8 @@ export default function App({ me }: { me: Me | null }) {
         title
           ? `${map.name} - ${title}${n && ` -${n}`}`
           : `${map.name} ${layerId}${n}`.trim(),
+        map.width,
+        map.height,
       );
       flash(tr("Картинка сохранена"));
     } catch {
@@ -772,26 +777,36 @@ export default function App({ me }: { me: Me | null }) {
     setUs(0);
   };
   const toggle = useCallback(
-    (i: number) =>
-      setPicked((prev) =>
-        prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i],
-      ),
-    [],
+    (i: number) => {
+      if (layer) setPicked((prev) => click(layer, prev, us, i));
+    },
+    [layer, us],
+  );
+  const pickMain = useCallback(
+    (i: 0 | 1) => {
+      if (!layer || !randomized(layer)) return setUs(i);
+      if (layer.mode === "Invasion" && i !== 0) return;
+      setUs(i);
+      setPicked(advance(layer, [], i));
+    },
+    [layer],
   );
   const ptsLayer = useMemo(
     () =>
       showPts && data && layer ? (
         <CurPoints
+          key={`${us}-${deckTeams.blue.faction}-${deckTeams.red.faction}`}
           points={data.points}
           layer={layer}
           picked={picked}
           us={us}
           onToggle={toggle}
-          onUs={setUs}
+          onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
+          teams={deckTeams}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle, caps, mapId],
+    [showPts, data, layer, picked, us, toggle, pickMain, caps, mapId, deckTeams],
   );
 
   const edit = useCallback(
@@ -847,16 +862,21 @@ export default function App({ me }: { me: Me | null }) {
     },
     [side, placeName, squad, edit],
   );
+  const showPing = useCallback((p: Point, color: string) => {
+    const id = crypto.randomUUID();
+    setPings((l) => [...l, { id, color, x: p.x, y: p.y }]);
+    setTimeout(
+      () => setPings((l) => l.filter((x) => x.id !== id)),
+      PING_LIFE,
+    );
+  }, []);
   const ping = useCallback(
     (p: Point) => {
-      const id = crypto.randomUUID();
-      setPings((l) => [...l, { id, color: sideInfo(side).color, ...p }]);
-      setTimeout(
-        () => setPings((l) => l.filter((x) => x.id !== id)),
-        PING_LIFE,
-      );
+      const color = sideInfo(side).color;
+      showPing(p, color);
+      live.aw?.setLocalStateField("ping", { x: p.x, y: p.y, color, ph, t: Date.now() });
     },
-    [side],
+    [side, showPing, live.aw, ph],
   );
   const place = useCallback(
     (p: Point) => {
@@ -1608,6 +1628,7 @@ export default function App({ me }: { me: Me | null }) {
                   : tr("В новый отряд (G)"),
   );
 
+  const narrow = matchMedia("(max-width: 800px)").matches;
   const selBar = selAll.size ? (
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
@@ -1774,8 +1795,8 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             <button
               className="wide"
-              title={tr("Сохранить картинкой (PNG)")}
-              aria-label={tr("Сохранить картинкой (PNG)")}
+              title={tr("Сохранить картинкой")}
+              aria-label={tr("Сохранить картинкой")}
               onClick={png}
             >
               <ImageDownIcon />
@@ -1864,12 +1885,13 @@ export default function App({ me }: { me: Me | null }) {
               </button>
               <button onClick={png}>
                 <ImageDownIcon />
-                {tr("Сохранить картинкой (PNG)")}
+                {tr("Сохранить картинкой")}
               </button>
               <button onClick={() => showHints(!hints)}>
                 {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
               </button>
               {langs}
+              <p className="muted build">{BUILD}</p>
             </section>
           </aside>
           <div
@@ -1880,10 +1902,11 @@ export default function App({ me }: { me: Me | null }) {
           >
             <GameMap
               key={map.id}
-              selBar={selBar}
+              selBar={narrow ? null : selBar}
               imageUrl={map.image}
               width={map.width}
               height={map.height}
+              border={BORDERS[map.id]}
               showGrid={showGrid}
               objects={objects}
               selected={selAll}
@@ -1916,7 +1939,7 @@ export default function App({ me }: { me: Me | null }) {
               onMoveDrawing={moveLine}
             >
               {ptsLayer}
-              {room && live.aw && <Cursors aw={live.aw} ph={ph} />}
+              {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
           {msg && <div className="toast">{msg}</div>}
@@ -1931,9 +1954,11 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="coord-chip">
             <Coord />
+            <span className="build">{BUILD_TAG}</span>
           </div>
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}
+            {narrow && selBar}
             {hints && (
               <div className="dock-hint" title={plain(TIPS[tool])}>
                 <span>
@@ -2085,7 +2110,7 @@ export default function App({ me }: { me: Me | null }) {
         {confirming && (
           <ConfirmDialog
             title={tr("Очистить карту?")}
-            text={
+            text={undoText(
               phs.length > 1
                 ? tr(
                     "С карты {map} будут удалены все фазы ({c}) со всеми объектами и линиями. Отменить можно через Ctrl+Z.",
@@ -2094,8 +2119,8 @@ export default function App({ me }: { me: Me | null }) {
                 : tr(
                     "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
                     { map: map.name, o: objects.length, d: draws.length },
-                  )
-            }
+                  ),
+            )}
             confirm={tr("Очистить")}
             onConfirm={clear}
             onCancel={closeConfirm}
@@ -2104,9 +2129,10 @@ export default function App({ me }: { me: Me | null }) {
         {toDelete && (
           <ConfirmDialog
             title={tr("Удалить выделенное?")}
-            text={tr(
-              "Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.",
-              { n: toDelete.length },
+            text={undoText(
+              tr("Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.", {
+                n: toDelete.length,
+              }),
             )}
             confirm={tr("Удалить")}
             onConfirm={() => {

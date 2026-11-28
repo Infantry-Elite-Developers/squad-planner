@@ -9,6 +9,7 @@ import { toLatLng } from "../map/coords";
 type Cursor = { x: number; y: number };
 type Drag = { ph: string; ids: string[]; dx: number; dy: number; rot?: number };
 type User = { id: string; name: string };
+type PingState = { x: number; y: number; color: string; ph: string; t: number };
 
 function icon(u: User) {
   const el = document.createElement("div");
@@ -21,8 +22,34 @@ function icon(u: User) {
   return divIcon({ className: "peer-cursor", html: el, iconSize: [0, 0], iconAnchor: [3, 3] });
 }
 
-export default function Cursors({ aw, ph }: { aw: Awareness; ph: string }) {
+export default function Cursors({
+  aw,
+  ph,
+  onPing,
+}: {
+  aw: Awareness;
+  ph: string;
+  onPing: (p: { x: number; y: number }, color: string) => void;
+}) {
   const map = useMap();
+
+  useEffect(() => {
+    const seen = new Map<number, number>();
+    const states = aw.getStates();
+    const last = (by: number) => (states.get(by)?.ping as PingState | null | undefined) ?? null;
+    states.forEach((_, by) => seen.set(by, last(by)?.t ?? 0));
+    const sync = ({ added, updated }: { added: number[]; updated: number[] }) => {
+      for (const by of added) seen.set(by, last(by)?.t ?? 0);
+      for (const by of updated) {
+        const p = last(by);
+        if (by === aw.clientID || !p || seen.get(by) === p.t) continue;
+        seen.set(by, p.t);
+        if (p.ph === ph) onPing(p, p.color);
+      }
+    };
+    aw.on("change", sync);
+    return () => aw.off("change", sync);
+  }, [aw, ph, onPing]);
 
   useEffect(() => {
     let last = 0;

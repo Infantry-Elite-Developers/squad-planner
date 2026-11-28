@@ -33,6 +33,8 @@ import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
+import { bindMap } from "../png";
+import PlayableMask from "./PlayableMask";
 import Units from "./Units";
 
 type AnchorProps = {
@@ -101,6 +103,15 @@ function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
   return null;
 }
 
+function Capture() {
+  const map = useMap();
+  useEffect(() => {
+    bindMap(map);
+    return () => bindMap(null);
+  }, [map]);
+  return null;
+}
+
 function Fit({ width, height }: { width: number; height: number }) {
   const map = useMap();
   useEffect(() => {
@@ -125,6 +136,7 @@ type Props = {
   imageUrl: string;
   width: number;
   height: number;
+  border?: [number, number][];
   showGrid: boolean;
   objects: Placed[];
   selected: Set<string>;
@@ -238,6 +250,7 @@ function GameMap({
   imageUrl,
   width,
   height,
+  border,
   showGrid,
   objects,
   selected,
@@ -304,6 +317,8 @@ function GameMap({
       <Fit width={width} height={height} />
       <FramePreview frames={frames} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
+      <Capture />
+      <PlayableMask width={width} height={height} border={border} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
       {selBar && (

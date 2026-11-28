@@ -18,6 +18,10 @@ test("only guild members can log in; clan role unlocks clan scope", async () => 
   assert.ok(noRole.sid);
   assert.equal((await me(noRole.sid!)).clan, false);
   assert.equal(
+    (await s.call(noRole.sid!, "GET", "/api/users")).statusCode,
+    403,
+  );
+  assert.equal(
     (await s.call(noRole.sid!, "GET", "/api/tactics?scope=clan")).statusCode,
     403,
   );
@@ -149,7 +153,7 @@ test("an invite waits until the friend accepts it", async () => {
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
   assert.deepEqual(
     (await s.call(a, "POST", `${url}/invites/2`)).json().invited,
-    [{ id: "2", name: "friend" }],
+    [{ id: "2", name: "friend", avatar: null }],
   );
   assert.equal((await s.call(f, "PATCH", url, { name: "x" })).statusCode, 403);
   const [n] = (await s.call(f, "GET", "/api/invites")).json();
@@ -157,7 +161,7 @@ test("an invite waits until the friend accepts it", async () => {
   assert.equal(n.name, "Rush");
   assert.equal(n.by, "author");
   const got = (await s.call(f, "POST", `/api/invites/${t.id}/accept`)).json();
-  assert.deepEqual(got.editors, [{ id: "2", name: "friend" }]);
+  assert.deepEqual(got.editors, [{ id: "2", name: "friend", avatar: null }]);
   assert.deepEqual(got.invited, []);
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
   assert.equal(
@@ -206,7 +210,7 @@ test("an invite link lets a clan member join for a day", async () => {
   assert.equal(l.by, "author");
   assert.deepEqual(
     (await s.call(f, "POST", `/api/links/${token}/accept`)).json().editors,
-    [{ id: "2", name: "friend" }],
+    [{ id: "2", name: "friend", avatar: null }],
   );
   const db = new DatabaseSync(s.file);
   db.exec("update links set expires = 0");
