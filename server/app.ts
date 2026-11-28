@@ -5,7 +5,8 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { LEADER, TEAM } from "../shared/credits.ts";
 import type { ServerResponse } from "node:http";
 import type { Plan as Full } from "../shared/doc.ts";
-import { auth, faces, refreshSession } from "./auth.ts";
+import { LEADER, TEAM } from "../shared/credits.ts";
+import { auth, faces, refreshSession, type Seen } from "./auth.ts";
 import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 import { streamRoute } from "./stream.ts";
@@ -418,8 +419,9 @@ export async function build(
     },
   );
 
+  const seen: Seen = new Map();
   app.get("/api/credits", async () =>
-    faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean)),
+    faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean), seen),
   );
 
   app.get("/api/health", async () => ({
