@@ -166,8 +166,8 @@ export default function Tactics({
   }, [menu]);
 
   useEffect(() => {
-    if (team && me) listUsers().then(setUsers, () => setUsers([]));
-  }, [team, me]);
+    if (team && inClan) listUsers().then(setUsers, () => setUsers([]));
+  }, [team, inClan]);
 
   const run = async (
     job: () => Promise<unknown>,
@@ -861,29 +861,33 @@ export default function Tactics({
                         ))}
                       </ul>
                     )}
-                    <Dropdown
-                      placeholder={tr("Пригласить")}
-                      disabled={busy}
-                      options={users
-                        .filter(
-                          (u) =>
-                            u.id !== t.author &&
-                            !t.editors.some((e) => e.id === u.id) &&
-                            !t.invited?.some((e) => e.id === u.id),
-                        )
-                        .sort((a, b) => Number(!!b.online) - Number(!!a.online))
-                        .map((u) => ({
-                          value: u.id,
-                          label: u.name,
-                          dot: u.online,
-                        }))}
-                      onChange={(id) => invite(t, id)}
-                    />
-                    <p className="muted">
-                      {tr(
-                        "Зелёная точка: сейчас на сайте, приглашение придёт сразу. Остальным оно дождётся входа.",
-                      )}
-                    </p>
+                    {inClan && (
+                      <>
+                        <Dropdown
+                          placeholder={tr("Пригласить")}
+                          disabled={busy}
+                          options={users
+                            .filter(
+                              (u) =>
+                                u.id !== t.author &&
+                                !t.editors.some((e) => e.id === u.id) &&
+                                !t.invited?.some((e) => e.id === u.id),
+                            )
+                            .sort((a, b) => Number(!!b.online) - Number(!!a.online))
+                            .map((u) => ({
+                              value: u.id,
+                              label: u.name,
+                              dot: u.online,
+                            }))}
+                          onChange={(id) => invite(t, id)}
+                        />
+                        <p className="muted">
+                          {tr(
+                            "Зелёная точка: сейчас на сайте, приглашение придёт сразу. Остальным оно дождётся входа.",
+                          )}
+                        </p>
+                      </>
+                    )}
                     <button
                       className="tac-link"
                       disabled={busy}
