@@ -125,9 +125,9 @@ export async function build(
   auth(app, db);
 
   app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
-    if (!err.statusCode || err.statusCode >= 500)
-      req.log.error({ src: "srv", user: req.user?.id, err }, "server error");
-    return reply.send(err);
+    if (err.statusCode && err.statusCode < 500) return reply.send(err);
+    req.log.error({ src: "srv", user: req.user?.id, err }, "server error");
+    return reply.code(err.statusCode ?? 500).send({ error: "server error" });
   });
 
   const text = (max: number) => ({ type: "string", maxLength: max });
