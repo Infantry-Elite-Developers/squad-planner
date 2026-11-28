@@ -422,7 +422,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   font-size: 13px;
   color: inherit;
@@ -3627,4 +3628,22 @@ img.tac-ava {
 .dialog-actions .discord {
   width: auto;
   height: auto;
+}
+
+.dialog.report {
+  width: 420px;
+  max-width: calc(100vw - 32px);
+}
+.dialog.report textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  resize: vertical;
+  line-height: 1.4;
+}
+.dialog.report .check {
+  margin-bottom: 14px;
+  font-size: 13px;
 }

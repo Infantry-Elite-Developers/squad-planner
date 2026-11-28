@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { request } from "node:http";
-import { H, discord, discordProfile, icon, plan, server } from "./util.ts";
+import { H, discord, discordProfile, icon, plan, sent, server } from "./util.ts";
 
 test("only guild members can log in; clan role unlocks clan scope", async () => {
   const s = await server();
@@ -386,6 +386,38 @@ test("clan gets the bigger quota, a full database takes no new tactics", async (
   assert.equal(r.statusCode, 507);
   assert.equal(r.json().error, "server full");
   await f.close();
+});
+
+test("problem reports go to the discord channel through the bot, mentions do not ping", async () => {
+  const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT };
+  const s = await server();
+  const a = await s.user("1", "a");
+  delete process.env.REPORT_CHANNEL;
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "сломалось" })).statusCode, 503);
+  process.env.REPORT_CHANNEL = "chan";
+  process.env.DISCORD_BOT = "bot-token";
+  sent.length = 0;
+  const r = await s.call(a, "POST", "/api/report", {
+    text: "@everyone точки не ставятся",
+    where: "Al Basrah · AAS v1 · #451",
+    share: "abcdefghij",
+  });
+  assert.equal(r.statusCode, 204);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].url, /\/channels\/chan\/messages$/);
+  assert.equal(sent[0].auth, "Bot bot-token");
+  assert.deepEqual(sent[0].body.allowed_mentions, { parse: [] });
+  assert.match(sent[0].body.content, /точки не ставятся/);
+  assert.match(sent[0].body.content, /Al Basrah · AAS v1/);
+  assert.match(sent[0].body.content, /#s=abcdefghij/);
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "гость" })).statusCode, 401);
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "и ещё" })).statusCode, 204);
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "много" })).statusCode, 429);
+  process.env.REPORT_CHANNEL = keep.ch;
+  process.env.DISCORD_BOT = keep.bot;
+  if (keep.ch === undefined) delete process.env.REPORT_CHANNEL;
+  if (keep.bot === undefined) delete process.env.DISCORD_BOT;
+  await s.close();
 });
 
 test("too many writes in a minute get 429", async () => {

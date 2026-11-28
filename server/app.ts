@@ -454,6 +454,55 @@ export async function build(
     faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean), seen),
   );
 
+  app.post<{ Body: { text: string; where?: string; share?: string } }>(
+    "/api/report",
+    {
+      bodyLimit: 8 * 1024,
+      config: { rateLimit: { max: 3, timeWindow: "10 minutes" } },
+      schema: {
+        body: {
+          type: "object",
+          required: ["text"],
+          properties: {
+            text: { type: "string", minLength: 3, maxLength: 1500 },
+            where: text(200),
+            share: { type: "string", pattern: "^[A-Za-z0-9_-]{10}$" },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const channel = process.env.REPORT_CHANNEL;
+      const bot = process.env.DISCORD_BOT;
+      if (!channel || !bot) return reply.code(503).send({ error: "reports off" });
+      const u = req.user!;
+      const { text: body, where, share } = req.body;
+      const site = process.env.PUBLIC_URL?.replace(/\/$/, "");
+      const content = [
+        `**${u.name}** <@${u.id}>${u.admin ? " · админ" : u.clan ? " · клан" : ""}`,
+        where?.replace(/\s+/g, " "),
+        String(req.headers["user-agent"] ?? "").slice(0, 160),
+        share && (site ? `${site}/#s=${share}` : `#s=${share}`),
+        "",
+        body,
+      ]
+        .filter((l) => l !== undefined)
+        .join("\n")
+        .slice(0, 1900);
+      const r = await fetch(`https://discord.com/api/v10/channels/${channel}/messages`, {
+        method: "POST",
+        headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
+        body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+      });
+      if (!r.ok) {
+        req.log.warn({ src: "srv", ev: "report", status: r.status }, "report not sent");
+        return reply.code(502).send({ error: "discord" });
+      }
+      req.log.info({ src: "srv", ev: "report", user: u.id }, "report sent");
+      return reply.code(204).send();
+    },
+  );
+
   app.get("/api/usage", async (req) => ({
     used: db.usage(req.user!.id),
     quota: cap(req.user!.id),
