@@ -14,6 +14,7 @@
     "maps:list": "node tools/list-maps.js",
     "maps:convert": "node tools/convert-maps.js",
     "zones": "node tools/zones.ts",
+    "load": "node tools/load.ts",
     "units": "node tools/units.ts"
   },
   "dependencies": {
