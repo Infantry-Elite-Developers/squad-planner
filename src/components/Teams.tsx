@@ -37,13 +37,13 @@ function Stats({ v }: { v: Veh }) {
       {v.tickets !== undefined && (
         <span className="stats">
           <span className="stat tickets">
-            {tr("тикеты")} <b>{v.tickets}</b>
+            {tr("Тикеты")} <b>{v.tickets}</b>
           </span>
           <span className="stat respawn">
-            {tr("респавн")} <b>{`${v.respawn ?? 0} ${tr("мин")}`}</b>
+            {tr("Респавн")} <b>{`${v.respawn ?? 0} ${tr("мин")}`}</b>
           </span>
           <span className="stat seats">
-            {tr("мест")} <b>{v.seats ?? 0}</b>
+            {tr("Мест")} <b>{v.seats ?? 0}</b>
           </span>
         </span>
       )}

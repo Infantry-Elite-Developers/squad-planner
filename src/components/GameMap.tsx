@@ -33,6 +33,7 @@ import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
+import { bindMap } from "../png";
 import PlayableMask from "./PlayableMask";
 import Units from "./Units";
 
@@ -99,6 +100,15 @@ function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
       ),
     [map, frames],
   );
+  return null;
+}
+
+function Capture() {
+  const map = useMap();
+  useEffect(() => {
+    bindMap(map);
+    return () => bindMap(null);
+  }, [map]);
   return null;
 }
 
@@ -307,6 +317,7 @@ function GameMap({
       <Fit width={width} height={height} />
       <FramePreview frames={frames} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
+      <Capture />
       <PlayableMask width={width} height={height} border={border} />
       {showGrid && <Grid width={width} height={height} />}
       {children}

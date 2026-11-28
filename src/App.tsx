@@ -649,6 +649,8 @@ export default function App({ me }: { me: Me | null }) {
         title
           ? `${map.name} - ${title}${n && ` -${n}`}`
           : `${map.name} ${layerId}${n}`.trim(),
+        map.width,
+        map.height,
       );
       flash(tr("Картинка сохранена"));
     } catch {
@@ -840,16 +842,21 @@ export default function App({ me }: { me: Me | null }) {
     },
     [side, placeName, squad, edit],
   );
+  const showPing = useCallback((p: Point, color: string) => {
+    const id = crypto.randomUUID();
+    setPings((l) => [...l, { id, color, x: p.x, y: p.y }]);
+    setTimeout(
+      () => setPings((l) => l.filter((x) => x.id !== id)),
+      PING_LIFE,
+    );
+  }, []);
   const ping = useCallback(
     (p: Point) => {
-      const id = crypto.randomUUID();
-      setPings((l) => [...l, { id, color: sideInfo(side).color, ...p }]);
-      setTimeout(
-        () => setPings((l) => l.filter((x) => x.id !== id)),
-        PING_LIFE,
-      );
+      const color = sideInfo(side).color;
+      showPing(p, color);
+      live.aw?.setLocalStateField("ping", { x: p.x, y: p.y, color, ph, t: Date.now() });
     },
-    [side],
+    [side, showPing, live.aw, ph],
   );
   const place = useCallback(
     (p: Point) => {
@@ -1768,8 +1775,8 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             <button
               className="wide"
-              title={tr("Сохранить картинкой (PNG)")}
-              aria-label={tr("Сохранить картинкой (PNG)")}
+              title={tr("Сохранить картинкой")}
+              aria-label={tr("Сохранить картинкой")}
               onClick={png}
             >
               <ImageDownIcon />
@@ -1858,7 +1865,7 @@ export default function App({ me }: { me: Me | null }) {
               </button>
               <button onClick={png}>
                 <ImageDownIcon />
-                {tr("Сохранить картинкой (PNG)")}
+                {tr("Сохранить картинкой")}
               </button>
               <button onClick={() => showHints(!hints)}>
                 {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
@@ -1912,7 +1919,7 @@ export default function App({ me }: { me: Me | null }) {
               onMoveDrawing={moveLine}
             >
               {ptsLayer}
-              {room && live.aw && <Cursors aw={live.aw} ph={ph} />}
+              {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
           {msg && <div className="toast">{msg}</div>}
