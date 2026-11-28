@@ -12,11 +12,12 @@ type Props = {
   sections: KeySection[];
   hints: boolean;
   onHints: (v: boolean) => void;
+  onTour: () => void;
   onClose: () => void;
   onCredits: () => void;
 };
 
-export default function KeysDialog({ sections, hints, onHints, onClose, onCredits }: Props) {
+export default function KeysDialog({ sections, hints, onHints, onClose, onTour, onCredits }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -54,6 +55,7 @@ export default function KeysDialog({ sections, hints, onHints, onClose, onCredit
           {tr("Показывать подсказки")}
         </label>
         <div className="dialog-actions">
+          <button onClick={onTour}>{tr("Пройти обучение")}</button>
           <button className="credits-btn" onClick={onCredits}>
             <i className="radar-ic" />
             {tr("Авторы")}

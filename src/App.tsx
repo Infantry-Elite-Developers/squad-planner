@@ -76,6 +76,7 @@ import {
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import Report from "./components/Report";
+import Tour from "./components/Tour";
 import { useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
 import {
@@ -254,6 +255,13 @@ export default function App({ me }: { me: Me | null }) {
   const [rail, setRail] = useState(false);
   const [keys, setKeys] = useState(false);
   const [credits, setCredits] = useState(false);
+  const [tour, setTour] = useState(
+    () => !localStorage.getItem("sqp:tour") && !location.hash,
+  );
+  const endTour = useCallback(() => {
+    localStorage.setItem("sqp:tour", "done");
+    setTour(false);
+  }, []);
   const [hints, setHints] = useState(() => {
     try {
       return localStorage.getItem("sqp:hints") !== "off";
@@ -2160,6 +2168,10 @@ export default function App({ me }: { me: Me | null }) {
             hints={hints}
             onHints={showHints}
             onClose={() => setKeys(false)}
+            onTour={() => {
+              setKeys(false);
+              setTour(true);
+            }}
             onCredits={() => {
               setKeys(false);
               setCredits(true);
@@ -2167,6 +2179,9 @@ export default function App({ me }: { me: Me | null }) {
           />
         )}
         {credits && <Credits onClose={() => setCredits(false)} />}
+        {tour && !notFound && (
+          <Tour phone={TOUCH || matchMedia("(max-width: 800px)").matches} onClose={endTour} />
+        )}
       </div>
       {notFound && <NotFoundView onHome={goHome} />}
     </LabelsCtx.Provider>

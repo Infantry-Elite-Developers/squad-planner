@@ -162,3 +162,24 @@ test("a problem report opens from the profile menu", async ({ browser }) => {
   await expect(p.getByText("Отправка пока не настроена")).toBeVisible();
   await expect(p.locator(".dialog.report")).toBeVisible();
 });
+
+test("the tour shows on the first visit, can be skipped and replayed", async ({ browser }) => {
+  const ctx = await browser.newContext({ baseURL: "http://localhost:5180", viewport: { width: 1366, height: 768 } });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await expect(p.locator(".tour-hero")).toBeVisible();
+  await p.click(".tour-hero .tour-skip");
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await p.reload();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".dialog button:has-text('Пройти обучение')");
+  await p.click(".tour-go");
+  await expect(p.locator(".tour-card h3")).toHaveText("Карта");
+  await p.keyboard.press("ArrowRight");
+  await expect(p.locator(".tour-card h3")).toHaveText("Значки");
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await ctx.close();
+});
