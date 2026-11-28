@@ -75,17 +75,42 @@ export default function CurPoints({
   const pos = (i: number) => toLatLng(points[i].x, points[i].y);
   const canPick = layer.mode !== "AAS";
   const all = !canPick || us === null;
+  const sure = new Set<number>();
+  const only = (k: number, end: boolean) => {
+    const s = new Set<number>();
+    for (const ln of lanes) {
+      const n = ln.clusters.length;
+      const at = end ? n - 1 - k : k;
+      if (at < 0 || at >= n) return null;
+      for (const i of ln.clusters[at]) if (act.has(i)) s.add(i);
+    }
+    return s.size === 1 ? [...s][0] : null;
+  };
+  const head = (end: boolean) => {
+    let d = 0;
+    while (only(d, end) !== null) d++;
+    return d;
+  };
+  const headA = head(false);
+  const headB = head(true);
+  const longest = Math.max(0, ...lanes.map((ln) => ln.clusters.length));
+  for (let k = 0; k < longest; k++)
+    for (const end of [false, true]) {
+      const p = only(k, end);
+      if (p !== null) sure.add(p);
+    }
   const vis = new Set<number>();
   const lns: LatLngExpression[][] = [];
   for (const ln of lanes) {
     const ch = ln.clusters.map((cl) => cl.filter((i) => act.has(i)));
+    const n = ch.length;
     ch.flat().forEach((i) => vis.add(i));
     for (const b of ch[0] ?? []) lns.push([toLatLng(...m1), pos(b)]);
-    for (let k = 0; k < ch.length - 1; ++k)
-      for (const a of ch[k])
-        for (const b of ch[k + 1]) lns.push([pos(a), pos(b)]);
-    for (const a of ch[ch.length - 1] ?? [])
-      lns.push([pos(a), toLatLng(...m2)]);
+    for (let k = 0; k < n - 1; ++k)
+      if (k < headA || n - 2 - k < headB)
+        for (const a of ch[k])
+          for (const b of ch[k + 1]) lns.push([pos(a), pos(b)]);
+    for (const a of ch[n - 1] ?? []) lns.push([pos(a), toLatLng(...m2)]);
   }
   const near = (i: number) => all || vis.has(i) || picked.includes(i);
 
@@ -139,7 +164,7 @@ export default function CurPoints({
         .filter(near)
         .map((idx) => {
           const p = points[idx];
-          const pk = picked.includes(idx);
+          const pk = picked.includes(idx) || (canPick && sure.has(idx));
           const on = act.has(idx);
           const set = nums?.get(idx);
           const num = set ? [...set].sort((a, b) => a - b).join("/") : "";
