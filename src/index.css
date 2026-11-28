@@ -145,6 +145,8 @@ body {
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
+  overflow: clip;
 }
 .topbar {
   position: absolute;
@@ -1931,10 +1933,13 @@ button:focus-visible {
   border-color: var(--sp-brand);
 }
 .ph-add {
+  position: sticky;
+  right: 0;
   flex-shrink: 0;
   width: 30px;
   padding: 4px 0;
   font-weight: 700;
+  box-shadow: -8px 0 8px var(--sp-bg-panel);
 }
 @media (max-width: 800px) {
   .ph-n,
@@ -2227,6 +2232,19 @@ button:focus-visible {
   z-index: 1000;
   transform: translate(-50%, -100%);
 }
+.dock > .sel-bar {
+  position: static;
+  align-self: center;
+  box-sizing: border-box;
+  max-width: calc(100% - 16px);
+  overflow-x: auto;
+  transform: none;
+  scrollbar-width: none;
+}
+.dock > .sel-bar > * {
+  flex: none;
+  white-space: nowrap;
+}
 .sel-anchor .sel-bar {
   position: static;
   transform: none;
@@ -2493,6 +2511,9 @@ button:focus-visible {
   }
   .toast {
     top: 56px;
+  }
+  .stage:has(.draw-bar) .toast {
+    top: 72px;
   }
 }
 
