@@ -96,7 +96,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({
       const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
       return Object.values(s.lines ?? {}).flat()[0] as Line | undefined;
     });
-  await p.click(".tool[title='Маршрут']:visible");
+  await p.click(".tool[aria-label='Маршрут']:visible");
   for (const [x, y] of [
     [480, 330],
     [620, 330],

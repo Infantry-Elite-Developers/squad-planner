@@ -13,7 +13,8 @@ export default function Toolbar({ tool, onChange }: Props) {
           <button
             key={t.id}
             className={t.id === tool ? "tool active" : "tool"}
-            title={t.name}
+            title={`${t.name}: ${t.hint}`}
+            aria-label={t.name}
             onClick={() => onChange(t.id)}
           >
             <ToolIcon id={t.id} />

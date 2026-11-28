@@ -101,6 +101,7 @@ const VIS: { id: Vis; icon: ReactNode; name: string; hint: string }[] = [
 ];
 
 const visName = (v: Vis) => VIS.find((x) => x.id === v)?.name ?? v;
+const layerName = (id: string) => id.split("_").slice(1).join(" ") || id;
 
 const initials = (name: string) =>
   name
@@ -403,14 +404,14 @@ export default function Tactics({
 
   const over = (t: Tactic) =>
     setAsk({
-      title: tr("Обновить тактику?"),
+      title: tr("Сохранить карту в тактику?"),
       text: tr(
         "В тактику {name} запишется то, что сейчас на карте. Прошлую версию можно вернуть в «Истории версий».",
         {
           name: t.name,
         },
       ),
-      confirm: tr("Обновить"),
+      confirm: tr("Сохранить"),
       run: () =>
         run(
           async () => {
@@ -737,24 +738,30 @@ export default function Tactics({
                     onClick={() => open(t)}
                   >
                     <b>{t.name}</b>
-                    <span className="muted">
-                      {all && <span>{mapName(t.map)}</span>}
-                      <span>{t.layer}</span>
-                      <span>{t.by ?? "?"}</span>
+                    <span className="muted tac-meta">
                       <span>
+                        {all ? `${mapName(t.map)} · ` : ""}
+                        {layerName(t.layer)}
+                      </span>
+                      {t.author !== me?.id && <span>{t.by ?? "?"}</span>}
+                      <span title={when(t.deleted ?? t.updated)}>
                         {t.deleted
                           ? tr("Удалена {d}", { d: date(t.deleted) })
                           : date(t.updated)}
                       </span>
-                      {curScope === "mine" && t.vis === "clan" && (
-                        <span>{tr("Клан")}</span>
-                      )}
-                      {curScope === "mine" && t.vis === "public" && (
-                        <span>{tr("Публичная")}</span>
+                      {curScope === "mine" && t.vis !== "private" && (
+                        <span className="ic" title={visName(t.vis)}>
+                          {t.vis === "clan" ? <ShieldIcon /> : <GlobeIcon />}
+                          {t.vis === "clan" ? tr("Клан") : tr("Публичная")}
+                        </span>
                       )}
                       {t.editors.length > 0 && (
-                        <span>
-                          {tr("Редакторов: {n}", { n: t.editors.length })}
+                        <span
+                          className="ic"
+                          title={tr("Редакторов: {n}", { n: t.editors.length })}
+                        >
+                          <UsersIcon />
+                          {t.editors.length}
                         </span>
                       )}
                     </span>
@@ -787,7 +794,7 @@ export default function Tactics({
                         <div className="tac-menu" ref={pop}>
                           <span className="tac-menu-name">{t.name}</span>
                           <span className="tac-menu-meta">
-                            {mapName(t.map)} · {t.layer}
+                            {mapName(t.map)} · {layerName(t.layer)}
                           </span>
                           <span className="tac-menu-sec">{tr("Карта")}</span>
                           <Item

@@ -1679,6 +1679,7 @@ export default function App({ me }: { me: Me | null }) {
         <button
           key={l}
           className={l === lang ? "mv active" : "mv"}
+          title={l === "ru" ? "Русский" : "English"}
           onClick={() => setLang(l)}
         >
           {l.toUpperCase()}
@@ -1757,6 +1758,7 @@ export default function App({ me }: { me: Me | null }) {
               value={mapId}
               options={MAP_OPTIONS}
               extra={`${+(map.width / 1000).toFixed(1)}×${+(map.height / 1000).toFixed(1)} ${tr("км")}`}
+              title={tr("Сменить карту")}
               onChange={goMap}
             />
             <button
