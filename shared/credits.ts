@@ -23,7 +23,7 @@ export const LEADER: Person = {
 export const TEAM: Person[] = [
   {
     id: "317212797878403084",
-    name: "CyberSlon",
+    name: "mrklv_vn",
     role: "Разработчик",
     work: [
       "Палитра значков, перемещение и поворот",
