@@ -16,6 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: workflow files parse
+        run: for f in .github/workflows/*.yml; do npx -y js-yaml@4 "$f" > /dev/null || exit 1; done
       - run: npm run lint
       - run: npm run build
       - run: npm test

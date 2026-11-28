@@ -46,7 +46,6 @@ jobs:
             git fetch origin main
             db=$(grep -E '^SQP_DB=.' .env 2>/dev/null | cut -d= -f2- || true)
             db=$(printf '%s' "$db" | tr -d "\"'\r")
-')
             db=${db:-server/sqp.db}
             if [ -f "$db" ]; then
               mkdir -p backups
