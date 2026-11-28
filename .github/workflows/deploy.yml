@@ -11,10 +11,11 @@ jobs:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1
         with:
-          host: ${{ elite.SSH_HOST }}
-          username: ${{ elite.SSH_USER }}
-          key: ${{ elite.SSH_KEY }}
-          port: ${{ elite.SSH_PORT }}
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           script: |
             /opt/squad-planner
             git pull origin main
