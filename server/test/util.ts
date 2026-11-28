@@ -43,10 +43,21 @@ export const discord = (m: object | null) => {
 export const discordProfile = (p: { id: string } | null) => {
   profile = p;
 };
-export const sent: { url: string; auth: string | null; body: { content: string; allowed_mentions: unknown } }[] = [];
+type Embed = {
+  description: string;
+  author?: { name: string };
+  footer?: { text: string };
+  fields: { name: string; value: string }[];
+};
+export const sent: {
+  url: string;
+  auth: string | null;
+  body: { content?: string; embeds: Embed[]; allowed_mentions: unknown };
+}[] = [];
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
+  if (/\/channels\/[^/]+$/.test(u)) return new Response(JSON.stringify({ guild_id: "guild" }));
   if (/\/channels\/[^/]+\/messages$/.test(u)) {
     sent.push({
       url: u,

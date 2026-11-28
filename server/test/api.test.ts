@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { request } from "node:http";
+import { browser } from "../report.ts";
 import { H, discord, discordProfile, icon, plan, sent, server } from "./util.ts";
 
 test("only guild members can log in; clan role unlocks clan scope", async () => {
@@ -388,7 +389,7 @@ test("clan gets the bigger quota, a full database takes no new tactics", async (
   await f.close();
 });
 
-test("problem reports go to the discord channel through the bot, mentions do not ping", async () => {
+test("problem reports go to the discord channel as a card, mentions do not ping", async () => {
   const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT };
   const s = await server();
   const a = await s.user("1", "a");
@@ -397,27 +398,59 @@ test("problem reports go to the discord channel through the bot, mentions do not
   process.env.REPORT_CHANNEL = "chan";
   process.env.DISCORD_BOT = "bot-token";
   sent.length = 0;
+  discord({ nick: null, roles: [], user: { id: "1", username: "a" } });
   const r = await s.call(a, "POST", "/api/report", {
     text: "@everyone точки не ставятся",
-    where: "Al Basrah · AAS v1 · #451",
+    map: "Al Basrah",
+    layer: "AlBasrah_AAS_v1",
+    build: "#451 · e239a41",
     share: "abcdefghij",
   });
   assert.equal(r.statusCode, 204);
   assert.equal(sent.length, 1);
-  assert.match(sent[0].url, /\/channels\/chan\/messages$/);
-  assert.equal(sent[0].auth, "Bot bot-token");
-  assert.deepEqual(sent[0].body.allowed_mentions, { parse: [] });
-  assert.match(sent[0].body.content, /точки не ставятся/);
-  assert.match(sent[0].body.content, /Al Basrah · AAS v1/);
-  assert.match(sent[0].body.content, /#s=abcdefghij/);
+  const m = sent[0];
+  assert.match(m.url, /\/channels\/chan\/messages$/);
+  assert.equal(m.auth, "Bot bot-token");
+  assert.deepEqual(m.body.allowed_mentions, { parse: [] });
+  assert.equal(m.body.content, "<@1>");
+  const e = m.body.embeds[0];
+  assert.equal(e.author, undefined);
+  assert.equal(e.footer?.text, "клан");
+  assert.equal(e.description, "@everyone точки не ставятся");
+  const field = (n: string) => e.fields.find((f) => f.name === n)?.value;
+  assert.equal(field("Карта"), "Al Basrah · AAS v1");
+  assert.equal(field("Сборка"), "#451 · e239a41");
+  assert.match(field("План") ?? "", /#s=abcdefghij/);
+  discord(null);
+  sent.length = 0;
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "не на сервере" })).statusCode, 204);
+  assert.equal(sent[0].body.content, undefined);
+  assert.equal(sent[0].body.embeds[0].author?.name, "a");
   assert.equal((await s.call(null, "POST", "/api/report", { text: "гость" })).statusCode, 401);
-  assert.equal((await s.call(a, "POST", "/api/report", { text: "и ещё" })).statusCode, 204);
   assert.equal((await s.call(a, "POST", "/api/report", { text: "много" })).statusCode, 429);
   process.env.REPORT_CHANNEL = keep.ch;
   process.env.DISCORD_BOT = keep.bot;
   if (keep.ch === undefined) delete process.env.REPORT_CHANNEL;
   if (keep.bot === undefined) delete process.env.DISCORD_BOT;
   await s.close();
+});
+
+test("browser names are short", () => {
+  const ua = {
+    chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    yandex: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36",
+    iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    android: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    firefox: "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0",
+  };
+  assert.equal(browser(ua.chrome), "Chrome 158 · Windows");
+  assert.equal(browser(ua.edge), "Edge 158 · Windows");
+  assert.equal(browser(ua.yandex), "Yandex 25 · Windows");
+  assert.equal(browser(ua.iphone), "Safari 18 · iOS");
+  assert.equal(browser(ua.android), "Chrome 158 · Android");
+  assert.equal(browser(ua.firefox), "Firefox 140 · Linux");
+  assert.equal(browser(""), "?");
 });
 
 test("too many writes in a minute get 429", async () => {

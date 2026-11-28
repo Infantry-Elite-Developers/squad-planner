@@ -2113,7 +2113,7 @@ export default function App({ me }: { me: Me | null }) {
         )}
         {reporting && (
           <Report
-            where={`${map.name} · ${layerId} · ${BUILD_TAG}`}
+            info={{ map: map.name, layer: layerId, build: BUILD_TAG }}
             plan={snapshot}
             onClose={() => setReporting(false)}
             onDone={flash}

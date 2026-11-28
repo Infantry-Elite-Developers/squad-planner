@@ -42,7 +42,8 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
   return (r.status === 204 ? null : await r.json()) as T;
 }
 
-export const sendReport = (b: { text: string; where?: string; share?: string }) =>
+export type ReportInfo = { map?: string; layer?: string; build?: string };
+export const sendReport = (b: ReportInfo & { text: string; share?: string }) =>
   call<null>("/api/report", "POST", b);
 export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
 
