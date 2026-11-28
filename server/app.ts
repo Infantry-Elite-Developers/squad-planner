@@ -8,6 +8,7 @@ import { LEADER, TEAM } from "../shared/credits.ts";
 import { auth, faces, refreshSession } from "./auth.ts";
 import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
+import { streamRoute } from "./stream.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -115,15 +116,19 @@ export async function build(
       req.user = await refreshSession(db, req.cookies.sid, req.user);
     const isOpen =
       req.url.startsWith("/api/auth/") ||
-      ["/api/me", "/api/health", "/api/logs", "/api/credits"].includes(
-        req.url,
-      ) ||
+      [
+        "/api/me",
+        "/api/health",
+        "/api/logs",
+        "/api/credits",
+        "/api/stream",
+      ].includes(req.url) ||
       (req.method === "GET" && req.url.startsWith("/api/share/"));
     if (!req.user && !isOpen)
       return reply.code(401).send({ error: "login required" });
   });
   auth(app, db);
-
+  streamRoute(app);
   app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
     if (!err.statusCode || err.statusCode >= 500)
       req.log.error({ src: "srv", user: req.user?.id, err }, "server error");
