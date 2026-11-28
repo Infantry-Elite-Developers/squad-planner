@@ -8,6 +8,9 @@ type Props = {
   confirm: string;
   onConfirm: () => void;
   onCancel: () => void;
+  extra?: string;
+  extraClass?: string;
+  onExtra?: () => void;
 };
 
 export default function ConfirmDialog({
@@ -16,6 +19,9 @@ export default function ConfirmDialog({
   confirm,
   onConfirm,
   onCancel,
+  extra,
+  extraClass,
+  onExtra,
 }: Props) {
   const cancel = useRef<HTMLButtonElement>(null);
 
@@ -45,6 +51,11 @@ export default function ConfirmDialog({
           <button className="danger" onClick={onConfirm}>
             {confirm}
           </button>
+          {extra && onExtra && (
+            <button className={extraClass} onClick={onExtra}>
+              {extra}
+            </button>
+          )}
         </div>
       </div>
     </div>,
