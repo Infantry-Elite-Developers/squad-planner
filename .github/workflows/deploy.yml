@@ -44,7 +44,18 @@ jobs:
             prev=$(git rev-parse HEAD)
             git fetch --unshallow 2>/dev/null || true
             git fetch origin main
-            cp server/sqp.db "server/sqp.db.bak-$(date +%F-%H%M)" 2>/dev/null || true
+            db=$(grep -E '^SQP_DB=.' .env 2>/dev/null | cut -d= -f2- || true)
+            db=$(printf '%s' "$db" | tr -d "\"'\r")
+')
+            db=${db:-server/sqp.db}
+            if [ -f "$db" ]; then
+              mkdir -p backups
+              snap="backups/pre-deploy-$(date +%F-%H%M%S).db"
+              node -e 'new (require("node:sqlite").DatabaseSync)(process.argv[1]).exec(`VACUUM INTO '"'"'${process.argv[2]}'"'"'`)' "$db" "$snap"
+              gzip -f "$snap"
+              ls -1t backups/pre-deploy-*.db.gz | tail -n +6 | xargs -r rm --
+              echo "snapshot $snap.gz"
+            fi
             if release origin/main; then
               echo "deployed $(git rev-parse --short HEAD)"
             else
