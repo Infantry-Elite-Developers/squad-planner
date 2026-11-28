@@ -27,7 +27,8 @@ jobs:
             set -e
             cd /opt/squad-planner
             git fetch --unshallow 2>/dev/null || true
-            git pull --ff-only origin main
+            git fetch origin main
+            git reset --hard origin/main
             npm ci
             npm run build
             cp server/sqp.db "server/sqp.db.bak-$(date +%F-%H%M)" 2>/dev/null || true
