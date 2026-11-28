@@ -418,10 +418,6 @@ export async function build(
     },
   );
 
-  app.get("/api/credits", async () =>
-    faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean)),
-  );
-
   app.get("/api/health", async () => ({
     ok: db.ping(),
     rooms: live.getDocumentsCount(),
