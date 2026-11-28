@@ -1327,7 +1327,7 @@ button:focus-visible {
   color: var(--sp-text-on-light);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   body {
     overscroll-behavior: none;
   }
@@ -1562,7 +1562,7 @@ button:focus-visible {
   color: var(--sp-text);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .sim-bar {
     top: 8px;
     gap: 4px;
@@ -1769,7 +1769,7 @@ button:focus-visible {
   padding: 6px 10px;
   font-size: 15px;
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .sel-bar button {
     min-width: 44px;
     padding: 9px 12px;
@@ -1811,7 +1811,7 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .topbar {
     gap: 4px;
   }
@@ -2003,7 +2003,7 @@ button:focus-visible {
   font-weight: 700;
   box-shadow: -8px 0 8px var(--sp-bg-panel);
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .ph-n,
   .ph-add,
   .ph-x {
@@ -2173,7 +2173,7 @@ button:focus-visible {
     left: 62px;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .dock {
     z-index: 1000;
     top: 8px;
@@ -2272,7 +2272,7 @@ button:focus-visible {
     opacity: 1;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .layers {
     z-index: 1000;
     top: 8px;
@@ -2577,7 +2577,7 @@ button:focus-visible {
   grid-template-columns: auto 1fr;
   color: var(--sp-text);
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .dock-hint,
   .coord-chip {
     display: none;
@@ -2608,7 +2608,7 @@ button:focus-visible {
 .m-layers .dropdown {
   width: 100%;
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .isl > .wide,
   .isl > .lang,
   .layers,
@@ -2975,7 +2975,7 @@ button:focus-visible {
   font-size: var(--sp-fs-12);
   color: var(--sp-brand-ink);
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .acct-btn {
     width: var(--sp-h-touch);
     height: var(--sp-h-touch);
@@ -3301,7 +3301,7 @@ img.tac-ava {
 .tac-team .dropdown {
   width: 100%;
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .tac-more > button {
     width: 40px;
     height: 40px;
@@ -3385,7 +3385,7 @@ img.tac-ava {
   color: #0c0e11;
   border-radius: var(--sp-radius-pill);
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .live-bar {
     position: absolute;
     top: 60px;
@@ -3656,7 +3656,7 @@ img.tac-ava {
   border: 0;
   display: block;
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .stream-box {
     right: 8px;
     bottom: 92px;
@@ -3783,5 +3783,83 @@ img.tac-ava {
   to {
     opacity: 0;
     transform: scale(1.35);
+  }
+}
+
+@media (pointer: coarse) and (max-height: 500px) {
+  .dock-bar {
+    flex-wrap: nowrap;
+  }
+  .dock-bar > section:has(.tools) {
+    flex: 0 1 auto;
+  }
+  .dock .phases {
+    flex: 0 1 auto;
+  }
+  .dock-pop {
+    max-height: 46dvh;
+  }
+  .sidebar {
+    height: 82dvh;
+  }
+}
+
+.place-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 8px;
+  padding: 6px 6px 6px 10px;
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border: 1px solid var(--sp-brand-line);
+  border-radius: 14px;
+  box-shadow: var(--sp-shadow-pop);
+  animation: tour-in 0.25s ease-out both;
+}
+.place-chip img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.place-chip span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.place-chip b {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.place-chip small {
+  font-size: 12px;
+  color: var(--sp-text-2);
+}
+.place-chip button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 18px;
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (hover: none) {
+  .obj:hover {
+    border-color: transparent;
+  }
+  .obj.active:hover {
+    border-color: var(--sp-brand);
   }
 }
