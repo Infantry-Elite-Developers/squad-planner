@@ -525,6 +525,17 @@ test("health answers without a session", async () => {
   await s.close();
 });
 
+test("server errors stay in the log, the client gets no details", async () => {
+  const s = await server();
+  s.app.get("/api/auth/boom", async () => {
+    throw new Error("SQLITE_ERROR: no such table: sessions");
+  });
+  const r = await s.call(null, "GET", "/api/auth/boom");
+  assert.equal(r.statusCode, 500);
+  assert.deepEqual(r.json(), { error: "server error" });
+  await s.close();
+});
+
 test("limits count per session and me is never limited", async () => {
   const s = await server();
   const a = await s.user("1", "a");
