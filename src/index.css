@@ -3413,3 +3413,10 @@ button:focus-visible {
   border-radius: var(--sp-radius-pill);
   cursor: pointer;
 }
+.dialog:has(.discord) {
+  width: 440px;
+}
+.dialog-actions .discord {
+  width: auto;
+  height: auto;
+}

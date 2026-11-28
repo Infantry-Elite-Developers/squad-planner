@@ -294,6 +294,7 @@ export default function App({ me }: { me: Me | null }) {
     id?: string;
   } | null>(null);
   const [nextMap, setNextMap] = useState<string | null>(null);
+  const [guestMap, setGuestMap] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const saved = useRef<Record<string, string>>({});
   const mark = useRef<string | null>(null);
@@ -691,9 +692,19 @@ export default function App({ me }: { me: Me | null }) {
   });
   const goMap = (id: string) => {
     if (id === mapId) return;
-    if (me && !room && !blank && saved.current[mapId] !== planSig(snapshot()))
-      setNextMap(id);
-    else chMap(id);
+    if (room) {
+      chMap(id);
+      return;
+    }
+    if (me) {
+      if (!blank && saved.current[mapId] !== planSig(snapshot()))
+        setNextMap(id);
+      else chMap(id);
+    } else if (!blank) {
+      setGuestMap(id);
+    } else {
+      chMap(id);
+    }
   };
   const own = tac?.map === mapId && tac.id ? tac : null;
   const saveGo = async (name: string) => {
@@ -2050,6 +2061,25 @@ export default function App({ me }: { me: Me | null }) {
             onSave={saveGo}
             onDrop={dropGo}
             onCancel={() => setNextMap(null)}
+          />
+        )}
+        {guestMap && (
+          <ConfirmDialog
+            title={tr("План на карте не сохранён")}
+            text={tr(
+              "В гостевом режиме нельзя сохранять тактики. При смене карты текущий план на {map} очистится. Войди через Discord, чтобы сохранять тактики в облако.",
+              { map: map.name },
+            )}
+            confirm={tr("Сбросить и сменить")}
+            onConfirm={() => {
+              clear();
+              chMap(guestMap);
+              setGuestMap(null);
+            }}
+            extra={tr("Войти через Discord")}
+            extraClass="discord"
+            onExtra={login}
+            onCancel={() => setGuestMap(null)}
           />
         )}
         {confirming && (
