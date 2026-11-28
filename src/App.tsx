@@ -49,6 +49,7 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
+import { advance, click, randomized } from "./map/solver";
 import borders from "./data/borders.json";
 import {
   decodeShare,
@@ -776,11 +777,19 @@ export default function App({ me }: { me: Me | null }) {
     setUs(0);
   };
   const toggle = useCallback(
-    (i: number) =>
-      setPicked((prev) =>
-        prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i],
-      ),
-    [],
+    (i: number) => {
+      if (layer) setPicked((prev) => click(layer, prev, us, i));
+    },
+    [layer, us],
+  );
+  const pickMain = useCallback(
+    (i: 0 | 1) => {
+      if (!layer || !randomized(layer)) return setUs(i);
+      if (layer.mode === "Invasion" && i !== 0) return;
+      setUs(i);
+      setPicked(advance(layer, [], i));
+    },
+    [layer],
   );
   const ptsLayer = useMemo(
     () =>
@@ -792,12 +801,12 @@ export default function App({ me }: { me: Me | null }) {
           picked={picked}
           us={us}
           onToggle={toggle}
-          onUs={setUs}
+          onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
           teams={deckTeams}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle, caps, mapId, deckTeams],
+    [showPts, data, layer, picked, us, toggle, pickMain, caps, mapId, deckTeams],
   );
 
   const edit = useCallback(
