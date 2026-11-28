@@ -23,7 +23,12 @@ type Props = {
   onPlace: (type: string, side: Side, name: string) => void;
 };
 
-type Veh = { delay?: number; tickets?: number; respawn?: number; seats?: number };
+type Veh = {
+  delay?: number;
+  tickets?: number;
+  respawn?: number;
+  seats?: number;
+};
 
 function Stats({ v }: { v: Veh }) {
   if (v.tickets === undefined && !v.delay) return null;
@@ -43,7 +48,9 @@ function Stats({ v }: { v: Veh }) {
         </span>
       )}
       {!!v.delay && (
-        <span className="stat-delay">{tr("Появится на {d}-й минуте", { d: v.delay })}</span>
+        <span className="stat-delay">
+          {tr("Появится на {d}-й минуте", { d: v.delay })}
+        </span>
       )}
     </>
   );
@@ -71,7 +78,9 @@ function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
       <span className="grow">
         <span className="pick-top">
           <span className="pick-name">{label ?? name}</span>
-          <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
+          <span className={used ? "unit-n on" : "unit-n"}>
+            {used ? `${used}/${n}` : `×${n}`}
+          </span>
         </span>
         {veh && <Stats v={veh} />}
       </span>
@@ -79,11 +88,19 @@ function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
   );
 }
 
-export default function Teams({ teams, invasion, layer, onChange, onPlace }: Props) {
+export default function Teams({
+  teams,
+  invasion,
+  layer,
+  onChange,
+  onPlace,
+}: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type, layer);
-  const factions = FACTIONS.filter((f) => UNIT_TYPES.some((t) => findUnit(f, t, layer)));
+  const factions = FACTIONS.filter((f) =>
+    UNIT_TYPES.some((t) => findUnit(f, t, layer)),
+  );
   const def = invasion && !!team.def && !!unit?.def;
   const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
@@ -106,15 +123,20 @@ export default function Teams({ teams, invasion, layer, onChange, onPlace }: Pro
       </div>
       <Dropdown
         value={team.faction}
-        options={factions.map((f) => ({ value: f, label: factionName(f) }))}
+        options={[
+          { value: "", label: tr("Без фракции") },
+          ...factions.map((f) => ({ value: f, label: factionName(f) })),
+        ]}
         placeholder={tr("Фракция")}
         onChange={(f) =>
           set({
             ...team,
             faction: f,
-            type: findUnit(f, team.type, layer)
-              ? team.type
-              : (UNIT_TYPES.find((t) => findUnit(f, t, layer)) ?? ""),
+            type: f
+              ? findUnit(f, team.type, layer)
+                ? team.type
+                : (UNIT_TYPES.find((t) => findUnit(f, t, layer)) ?? "")
+              : "",
           })
         }
       />
@@ -155,14 +177,20 @@ export default function Teams({ teams, invasion, layer, onChange, onPlace }: Pro
               <button
                 className={def ? "mv active" : "mv"}
                 disabled={!unit.def}
-                title={unit.def ? tr("Оборона в Invasion") : tr("В обороне не бывает")}
+                title={
+                  unit.def
+                    ? tr("Оборона в Invasion")
+                    : tr("В обороне не бывает")
+                }
                 onClick={() => set({ ...team, def: true })}
               >
                 {tr("Оборона")}
               </button>
             </div>
           )}
-          <p className="muted tip">{tr("Клик по строке: поставить на карту")}</p>
+          <p className="muted tip">
+            {tr("Клик по строке: поставить на карту")}
+          </p>
           <h4>{tr("Техника")}</h4>
           <ul>
             {deck.vehicles.map((v, i) => (
