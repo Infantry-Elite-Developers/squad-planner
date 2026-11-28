@@ -2,12 +2,14 @@ import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import { LEADER, TEAM } from "../shared/credits.ts";
 import type { ServerResponse } from "node:http";
 import type { Plan as Full } from "../shared/doc.ts";
 import { LEADER, TEAM } from "../shared/credits.ts";
 import { auth, faces, refreshSession, type Seen } from "./auth.ts";
 import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
+import { streamRoute } from "./stream.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -98,8 +100,10 @@ export async function build(
   });
   await app.register(cookie);
   await app.register(rateLimit, {
-    max: 120,
+    max: (_req, key) => (key.startsWith("s:") ? 120 : 30),
     timeWindow: "1 minute",
+    allowList: (req, key) =>
+      key.startsWith("s:") && ["/api/me", "/api/health"].includes(req.url),
     keyGenerator: (req) => {
       const sid = req.cookies.sid;
       return sid && db.session(sid) ? `s:${sid}` : req.ip;
@@ -115,19 +119,23 @@ export async function build(
       req.user = await refreshSession(db, req.cookies.sid, req.user);
     const isOpen =
       req.url.startsWith("/api/auth/") ||
-      ["/api/me", "/api/health", "/api/logs", "/api/credits"].includes(
-        req.url,
-      ) ||
+      [
+        "/api/me",
+        "/api/health",
+        "/api/logs",
+        "/api/credits",
+        "/api/stream",
+      ].includes(req.url) ||
       (req.method === "GET" && req.url.startsWith("/api/share/"));
     if (!req.user && !isOpen)
       return reply.code(401).send({ error: "login required" });
   });
   auth(app, db);
-
+  streamRoute(app);
   app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
-    if (!err.statusCode || err.statusCode >= 500)
-      req.log.error({ src: "srv", user: req.user?.id, err }, "server error");
-    return reply.send(err);
+    if (err.statusCode && err.statusCode < 500) return reply.send(err);
+    req.log.error({ src: "srv", user: req.user?.id, err }, "server error");
+    return reply.code(err.statusCode ?? 500).send({ error: "server error" });
   });
 
   const text = (max: number) => ({ type: "string", maxLength: max });
@@ -232,7 +240,9 @@ export async function build(
       return reply.code(201).send(t);
     },
   );
-
+  app.get("/api/credits", async () =>
+    faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean)),
+  );
   app.patch<Id & { Body: { name?: string; plan?: Plan; vis?: Vis } }>(
     "/api/tactics/:id",
     {
@@ -414,7 +424,7 @@ export async function build(
     faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean), seen),
   );
 
-  app.get("/api/health", { config: { rateLimit: false } }, async () => ({
+  app.get("/api/health", async () => ({
     ok: db.ping(),
     rooms: live.getDocumentsCount(),
     connections: live.getConnectionsCount(),

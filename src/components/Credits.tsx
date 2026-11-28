@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { LEADER, TEAM, type Person } from "../../shared/credits";
 import { tr } from "../i18n";
@@ -6,7 +13,8 @@ import "../credits.css";
 
 const GLYPHS = "ABCDEFGHKLMNPRSTVXZ0123456789#/<>[]";
 const SWEEP = 7;
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const calm = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Scramble({ text, delay }: { text: string; delay: number }) {
   const [out, setOut] = useState(() => (calm() ? text : ""));
@@ -21,7 +29,11 @@ function Scramble({ text, delay }: { text: string; delay: number }) {
         k < 0
           ? ""
           : [...text]
-              .map((c, i) => (i < n || c === " " ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+              .map((c, i) =>
+                i < n || c === " "
+                  ? c
+                  : GLYPHS[(Math.random() * GLYPHS.length) | 0],
+              )
               .join(""),
       );
       if (n < text.length) raf = requestAnimationFrame(step);
@@ -44,7 +56,17 @@ const ICONS = {
 };
 const LABELS = { youtube: "YouTube", twitch: "Twitch", discord: "Discord" };
 
-function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: boolean }) {
+function Card({
+  p,
+  i,
+  face,
+  lead,
+}: {
+  p: Person;
+  i: number;
+  face?: Face;
+  lead?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const tilt = (e: PointerEvent) => {
     const el = ref.current!;
@@ -61,20 +83,34 @@ function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: 
     ref.current!.style.setProperty("--ry", "0deg");
   };
   const src = face?.avatar && `${face.avatar}?size=256`;
-  const name = face?.name?.replace(/^\[PE\]\s*/i, "") || p.name;
+  const name = p.name;
   return (
-    <div className={lead ? "cr-slot lead" : "cr-slot"} style={{ "--i": i } as CSSProperties}>
-      <div className={lead ? "cr-card cr-lead" : "cr-card"} ref={ref} onPointerMove={tilt} onPointerLeave={rest}>
+    <div
+      className={lead ? "cr-slot lead" : "cr-slot"}
+      style={{ "--i": i } as CSSProperties}
+    >
+      <div
+        className={lead ? "cr-card cr-lead" : "cr-card"}
+        ref={ref}
+        onPointerMove={tilt}
+        onPointerLeave={rest}
+      >
         {["tl", "tr", "bl", "br"].map((c) => (
           <span key={c} className={`cr-c ${c}`} />
         ))}
         <div className="cr-frame">
           <i className="cr-ring" />
           <i className="cr-ring b" />
-          {src ? <img src={src} alt="" /> : <b className="cr-ini">{name.slice(0, 2)}</b>}
+          {src ? (
+            <img src={src} alt="" />
+          ) : (
+            <b className="cr-ini">{name.slice(0, 2)}</b>
+          )}
         </div>
         <div className="cr-info">
-          <div className="cr-label">{lead ? tr("Командование") : tr("Разработка")}</div>
+          <div className="cr-label">
+            {lead ? tr("Командование") : tr("Разработка")}
+          </div>
           <div className="cr-name">
             <Scramble text={name} delay={1100 + i * 160} />
           </div>
@@ -91,7 +127,13 @@ function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: 
           {p.links && (
             <div className="cr-links">
               {p.links.map((l) => (
-                <a key={l.kind} className={`cr-${l.kind}`} href={l.url} target="_blank" rel="noreferrer">
+                <a
+                  key={l.kind}
+                  className={`cr-${l.kind}`}
+                  href={l.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d={ICONS[l.kind]} />
                   </svg>
@@ -154,7 +196,12 @@ export default function Credits({ onClose }: { onClose: () => void }) {
   }, []);
 
   return createPortal(
-    <div className={out ? "credits out" : "credits"} role="dialog" aria-modal="true" onMouseDown={close}>
+    <div
+      className={out ? "credits out" : "credits"}
+      role="dialog"
+      aria-modal="true"
+      onMouseDown={close}
+    >
       <div className="cr-bg">
         <div className="cr-radar" />
         <div className="cr-blips">
@@ -176,16 +223,27 @@ export default function Credits({ onClose }: { onClose: () => void }) {
       <div className="cr-body" onMouseDown={(e) => e.stopPropagation()}>
         <div className="cr-kicker">Squad Planner</div>
         <h1 className="cr-title">
-          <span className="cr-tag">[PE]</span> <Scramble text={tr("Пех Элита")} delay={350} />
+          <span className="cr-tag">[PE]</span>{" "}
+          <Scramble text={tr("Пех Элита")} delay={350} />
         </h1>
         <div className="cr-sub">{tr("Кто это сделал")}</div>
         <div className="cr-team">
           {TEAM.slice(0, half).map((p, i) => (
-            <Card key={p.name} p={p} i={i + 1} face={p.id ? faces[p.id] : undefined} />
+            <Card
+              key={p.name}
+              p={p}
+              i={i + 1}
+              face={p.id ? faces[p.id] : undefined}
+            />
           ))}
           <Card p={LEADER} i={0} face={faces[LEADER.id]} lead />
           {TEAM.slice(half).map((p, i) => (
-            <Card key={p.name} p={p} i={half + i + 1} face={p.id ? faces[p.id] : undefined} />
+            <Card
+              key={p.name}
+              p={p}
+              i={half + i + 1}
+              face={p.id ? faces[p.id] : undefined}
+            />
           ))}
         </div>
         <div className="cr-foot">[PE] 2026</div>

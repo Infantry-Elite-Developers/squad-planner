@@ -32,6 +32,13 @@ export const okObj = (o: unknown): o is Placed => {
 };
 
 const moves = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(move));
+const stops = (v: unknown) =>
+  !!v &&
+  typeof v === "object" &&
+  !Array.isArray(v) &&
+  Object.entries(v).every(
+    ([k, s]) => /^[1-9]\d{0,4}$/.test(k) && num(s) && (s as number) >= 0,
+  );
 
 export const okLine = (o: unknown): o is Drawing => {
   const d = o as Drawing;
@@ -43,6 +50,7 @@ export const okLine = (o: unknown): o is Drawing => {
     opt(d.mv, move) &&
     moves(d.mvs) &&
     opt(d.wait, num) &&
+    opt(d.stops, stops) &&
     opt(d.g, int) &&
     Array.isArray(d.pts) &&
     d.pts.length >= 2 &&

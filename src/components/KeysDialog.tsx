@@ -1,16 +1,22 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
+import type { Hint } from "../hints";
+import type { ToolId } from "../tools";
+import { HintRows } from "./Keys";
+import ToolIcon from "./ToolIcon";
+
+export type KeySection = { id: ToolId | "all"; title: string; rows: Hint[] };
 
 type Props = {
-  rows: [string, string][];
+  sections: KeySection[];
   hints: boolean;
   onHints: (v: boolean) => void;
   onClose: () => void;
   onCredits: () => void;
 };
 
-export default function KeysDialog({ rows, hints, onHints, onClose, onCredits }: Props) {
+export default function KeysDialog({ sections, hints, onHints, onClose, onCredits }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -28,14 +34,21 @@ export default function KeysDialog({ rows, hints, onHints, onClose, onCredits }:
         onMouseDown={(e) => e.stopPropagation()}
       >
         <h2>{tr("Управление")}</h2>
-        <dl>
-          {rows.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
+        <div className="keys-list">
+          {sections.map((s) => (
+            <section key={s.id}>
+              <h3>
+                {s.id !== "all" && (
+                  <span className="keys-tool">
+                    <ToolIcon id={s.id} />
+                  </span>
+                )}
+                {s.title}
+              </h3>
+              <HintRows rows={s.rows} />
+            </section>
           ))}
-        </dl>
+        </div>
         <label className="check">
           <input type="checkbox" checked={hints} onChange={(e) => onHints(e.target.checked)} />
           {tr("Показывать подсказки")}

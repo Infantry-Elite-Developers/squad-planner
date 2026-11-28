@@ -70,7 +70,7 @@ export default function CmdPicker({ pick, teams, onChange }: Props) {
             ABILITIES.map((a) => a.id),
             (id) => btn(id),
           )}
-          <p className="muted" style={{ marginTop: 6 }}>
+          <p className="muted tip" style={{ marginTop: 6 }}>
             {tr(
               "Выбери фракции на вкладке Фракции, чтобы оставить только их абилки",
             )}
