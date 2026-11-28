@@ -16,7 +16,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
-import { TOUCH } from "../touch";
+import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { FireMode, Zone } from "../cmd";
 import type { Drawing } from "../drawings";
@@ -122,7 +122,7 @@ function Capture() {
 function Fit({ width, height }: { width: number; height: number }) {
   const map = useMap();
   useEffect(() => {
-    if (matchMedia("(max-width: 800px)").matches) {
+    if (matchMedia(PHONE).matches) {
       map.setView(
         toLatLng(width / 2, height / 2),
         map.getBoundsZoom(mapBounds(width, height), true),

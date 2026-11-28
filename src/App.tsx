@@ -80,6 +80,7 @@ import Tour from "./components/Tour";
 import { useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
 import {
+  iconUrl,
   objectInfo,
   sideInfo,
   squadColor,
@@ -91,7 +92,7 @@ import {
 import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
-import { TOUCH, undoText } from "./touch";
+import { PHONE, TOUCH, undoText } from "./touch";
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -1547,11 +1548,11 @@ export default function App({ me }: { me: Me | null }) {
   const chTool = (t: ToolId) => {
     setTool(t);
     setDrawer(null);
-    if (hints && matchMedia("(max-width: 800px)").matches)
+    if (hints && matchMedia(PHONE).matches)
       flash(<HintRows rows={TIPS[t]} />);
   };
   const flip = (d: "l" | "r") =>
-    matchMedia("(max-width: 800px)").matches
+    matchMedia(PHONE).matches
       ? setDrawer((p) => (p === d ? null : d))
       : setShut((s) => ({ ...s, [d]: !s[d] }));
 
@@ -1639,7 +1640,7 @@ export default function App({ me }: { me: Me | null }) {
                   : tr("В новый отряд (G)"),
   );
 
-  const narrow = matchMedia("(max-width: 800px)").matches;
+  const narrow = matchMedia(PHONE).matches;
   const selBar = selAll.size ? (
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
@@ -1984,6 +1985,24 @@ export default function App({ me }: { me: Me | null }) {
               </div>
             )}
             {narrow && selBar}
+            {narrow && tool === "place" && selected && (
+              <div className="place-chip">
+                <img src={iconUrl(selected, side)} alt="" />
+                <span>
+                  <b>{placeName ?? objectInfo(selected).name}</b>
+                  <small>{tr("Тапни по карте, чтобы поставить")}</small>
+                </span>
+                <button
+                  aria-label={tr("Выйти из инструмента")}
+                  onClick={() => {
+                    setSelected(null);
+                    setTool("pan");
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            )}
             {hints && (
               <div className="dock-hint" title={plain(TIPS[tool])}>
                 <span>
@@ -2194,7 +2213,7 @@ export default function App({ me }: { me: Me | null }) {
         )}
         {credits && <Credits onClose={() => setCredits(false)} />}
         {tour && !notFound && (
-          <Tour phone={TOUCH || matchMedia("(max-width: 800px)").matches} onClose={endTour} />
+          <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
         )}
       </div>
       {notFound && <NotFoundView onHome={goHome} />}
