@@ -1,0 +1,26 @@
+changelog:
+  exclude:
+    labels:
+      - без заметок
+  categories:
+    - title: Новое
+      labels:
+        - новое
+    - title: Исправления
+      labels:
+        - исправление
+    - title: Код
+      labels:
+        - код
+    - title: Зависимости
+      labels:
+        - зависимости
+    - title: CI и сборка
+      labels:
+        - ci и сборка
+    - title: Документация
+      labels:
+        - документация
+    - title: Прочее
+      labels:
+        - "*"

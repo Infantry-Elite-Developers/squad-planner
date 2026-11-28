@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discord клана ПЕХ ЭЛИТА
+    url: https://discord.gg/sqMyPJzgAD
+    about: Вопросы по игре и тактикам, обсудить план
+  - name: Уязвимость
+    url: https://github.com/Infantry-Elite-Developers/squad-planner/blob/main/SECURITY.md
+    about: Не пиши её в issue, напиши разработчикам лично
