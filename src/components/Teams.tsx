@@ -162,7 +162,7 @@ export default function Teams({ teams, invasion, layer, onChange, onPlace }: Pro
               </button>
             </div>
           )}
-          <p className="muted">{tr("Клик по строке: поставить на карту")}</p>
+          <p className="muted tip">{tr("Клик по строке: поставить на карту")}</p>
           <h4>{tr("Техника")}</h4>
           <ul>
             {deck.vehicles.map((v, i) => (

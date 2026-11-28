@@ -403,7 +403,7 @@ export default function Squads({
               </div>
             </>
           ) : null}
-          <p className="muted" style={{ marginTop: 6 }}>
+          <p className="muted tip" style={{ marginTop: 6 }}>
             {active
               ? tr("Значки и линии ставятся за отряд {n}", { n: active })
               : tr("Выбери отряд, чтобы ставить за него технику и линии")}

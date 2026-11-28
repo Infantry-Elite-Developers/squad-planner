@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type Dispatch,
+  type ReactNode,
   type SetStateAction,
   type WheelEvent,
 } from "react";
@@ -22,7 +23,9 @@ import type { MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
-import KeysDialog from "./components/KeysDialog";
+import KeysDialog, { type KeySection } from "./components/KeysDialog";
+import { HintRows, Keys, plain } from "./components/Keys";
+import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Credits from "./components/Credits";
 import Layers, { LayersBody } from "./components/Layers";
 import Sidebar from "./components/Sidebar";
@@ -106,44 +109,9 @@ const upsert = <T extends { id: string }>(
   return i < 0 ? [...l, v] : l.map((x, j) => (j === i ? v : x));
 };
 const NO_ZONES: Zone[] = [];
-const HINTS: Record<ToolId, string> = {
-  pan: tr(
-    "Клик: выделить отряд, ещё клик: только этот значок, тянуть выделенное: двигать, ПКМ: удалить, Shift+ЛКМ: повернуть, Ctrl+клик/рамка: выделить, G: группа, Ctrl+Z/Y",
-  ),
-  select: tr(
-    "Рамка: выделить (значки и линии), Ctrl: добавить, Ctrl+A: всё. G: группа. Del: удалить",
-  ),
-  place: tr("ЛКМ: поставить, Esc: выйти"),
-  arrow: tr("Клик: начало, клик: конец. ПКМ: отмена"),
-  strike: tr(
-    "Клики: точки стрелки удара. Двойной клик, Enter или ПКМ: закончить. Тянуть точки: изгибать",
-  ),
-  route: tr(
-    "Клики: точки. Двойной клик, Enter или ПКМ: закончить. Backspace: убрать точку",
-  ),
-  mark: tr("Клик: метка, мигает и гаснет через 3 с"),
-  cmd: tr("Клик: центр или начало, клик: размер и направление. ПКМ: отмена"),
-  fire: tr(
-    "Клик: центр или миномёт, клик: радиус или дальность. Тянуть точки: менять форму, середина стороны добавляет точку, ПКМ по точке убирает её. ПКМ по зоне: удалить",
-  ),
-  eraser: tr("Клик по объекту или линии: удалить"),
-};
-const TAP_HINTS: Record<ToolId, string> = {
-  pan: tr("Тап по линии: время. Долгое нажатие: удалить"),
-  select: tr("Тап по значку: выделить. Тап мимо: снять"),
-  place: tr("Тап: поставить"),
-  arrow: tr("Тап: начало, тап: конец"),
-  strike: tr(
-    "Тапы: точки стрелки удара, потом «Готово». Тянуть точки: изгибать",
-  ),
-  route: tr("Тапы: точки, потом «Готово»"),
-  mark: tr("Тап: метка, мигает и гаснет через 3 с"),
-  cmd: tr("Тап: центр или начало, тап: размер и направление"),
-  fire: tr(
-    "Тап: центр или миномёт, тап: радиус или дальность. Тянуть точки: менять",
-  ),
-  eraser: tr("Тап по объекту или линии: удалить"),
-};
+const TIPS = TOUCH ? TAPS : MOUSE;
+const TIPS_ALL = TOUCH ? TAPS_ALL : MOUSE_ALL;
+const noKey = (s: string) => (TOUCH ? s.replace(/ \(G\)$/, "") : s);
 const ROTATE_STEP = 15;
 const ARMOR_RANK: Record<string, number> = {
   map_tank: 0,
@@ -274,7 +242,7 @@ export default function App({ me }: { me: Me | null }) {
     init?.phases ?? {},
   );
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<ReactNode>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const [shut, setShut] = useState({ l: false, r: false });
@@ -296,6 +264,9 @@ export default function App({ me }: { me: Me | null }) {
       return;
     }
   };
+  useEffect(() => {
+    document.body.classList.toggle("no-tips", !hints);
+  }, [hints]);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   useEffect(() => {
@@ -539,7 +510,7 @@ export default function App({ me }: { me: Me | null }) {
   );
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
-  const flash = useCallback((text: string) => {
+  const flash = useCallback((text: ReactNode) => {
     setMsg(text);
     window.setTimeout(() => setMsg(null), 3000);
   }, []);
@@ -1535,7 +1506,7 @@ export default function App({ me }: { me: Me | null }) {
     setTool(t);
     setDrawer(null);
     if (hints && matchMedia("(max-width: 800px)").matches)
-      flash((TOUCH ? TAP_HINTS : HINTS)[t]);
+      flash(<HintRows rows={TIPS[t]} />);
   };
   const flip = (d: "l" | "r") =>
     matchMedia("(max-width: 800px)").matches
@@ -1608,7 +1579,7 @@ export default function App({ me }: { me: Me | null }) {
         })
       : TOOLS.find((t) => t.id === tool)?.name;
 
-  const groupLabel =
+  const groupLabel = noKey(
     selGroup && selGroup < 0
       ? tr("Разъединить группу (G)")
       : redSel
@@ -1623,7 +1594,8 @@ export default function App({ me }: { me: Me | null }) {
                 ? tr("Объединить в отряд {n} (G)", { n: selSquads[0] })
                 : selSquads.length
                   ? tr("Добавить в отряд {n} (G)", { n: selSquads[0] })
-                  : tr("В новый отряд (G)");
+                  : tr("В новый отряд (G)"),
+  );
 
   const selBar = selAll.size ? (
     <div className="sel-bar">
@@ -1651,17 +1623,9 @@ export default function App({ me }: { me: Me | null }) {
     </div>
   ) : null;
 
-  const keyRows: [string, string][] = [
-    ...TOOLS.map((t): [string, string] => [
-      t.name,
-      (TOUCH ? TAP_HINTS : HINTS)[t.id],
-    ]),
-    [tr("Отменить / повторить"), "Ctrl+Z / Ctrl+Y"],
-    [tr("Удалить выделенное"), "Delete"],
-    [tr("Группа или отряд"), "G"],
-    [tr("Выделить всё"), "Ctrl+A"],
-    [tr("Снять выделение, выйти из инструмента, ещё раз: из отряда"), "Esc"],
-    [tr("Это окно"), "?"],
+  const keySections: KeySection[] = [
+    { id: "all", title: tr("Общее"), rows: TIPS_ALL },
+    ...TOOLS.map((t) => ({ id: t.id, title: t.name, rows: TIPS[t.id] })),
   ];
 
   const layerProps = {
@@ -1960,12 +1924,15 @@ export default function App({ me }: { me: Me | null }) {
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}
             {hints && (
-              <div
-                className="dock-hint"
-                title={(TOUCH ? TAP_HINTS : HINTS)[tool]}
-              >
+              <div className="dock-hint" title={plain(TIPS[tool])}>
                 <span>
-                  <b>{status}</b> {(TOUCH ? TAP_HINTS : HINTS)[tool]}
+                  <b>{status}</b>
+                  {TIPS[tool].map(([k, t], i) => (
+                    <span key={i} className="hint-one">
+                      {k.length > 0 && <Keys k={k} />}
+                      {t}
+                    </span>
+                  ))}
                 </span>
                 <button
                   title={tr("Скрыть подсказки")}
@@ -1973,9 +1940,11 @@ export default function App({ me }: { me: Me | null }) {
                   onClick={() => {
                     showHints(false);
                     flash(
-                      tr(
-                        "Подсказки скрыты. Вернуть: значок i внизу или клавиша ?",
-                      ),
+                      TOUCH
+                        ? tr("Подсказки скрыты. Вернуть: значок i внизу")
+                        : tr(
+                            "Подсказки скрыты. Вернуть: значок i внизу или клавиша ?",
+                          ),
                     );
                   }}
                 >
@@ -2119,7 +2088,7 @@ export default function App({ me }: { me: Me | null }) {
         )}
         {keys && (
           <KeysDialog
-            rows={keyRows}
+            sections={keySections}
             hints={hints}
             onHints={showHints}
             onClose={() => setKeys(false)}
