@@ -45,7 +45,7 @@ const mouse = (on: "l" | "r" | "w") => (
     {on === "l" && <path className="on" d="M5.5 8V6.5A4.5 4.5 0 0 1 10 2v6z" />}
     {on === "r" && <path className="on" d="M14.5 8V6.5A4.5 4.5 0 0 0 10 2v6z" />}
     {on === "w" && (
-      <rect className="on" x="9" y="3.5" width="2" height="3.5" rx="1" />
+      <rect className="on" x="8.75" y="3" width="2.5" height="4.5" rx="1.25" />
     )}
   </>
 );
@@ -53,7 +53,13 @@ const mouse = (on: "l" | "r" | "w") => (
 const ICONS: Partial<Record<Key, [number, ReactNode]>> = {
   lmb: [20, mouse("l")],
   rmb: [20, mouse("r")],
-  wheel: [20, mouse("w")],
+  wheel: [
+    30,
+    <>
+      {mouse("w")}
+      <path d="M24 3.5v13M21 6.5l3-3 3 3M21 13.5l3 3 3-3" />
+    </>,
+  ],
   dbl: [
     30,
     <>
