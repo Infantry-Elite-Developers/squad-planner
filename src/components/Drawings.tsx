@@ -358,7 +358,12 @@ function Line({
             <div className="line-pop">
               <button
                 className="flip"
-                onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}
+                onClick={() =>
+                  onEdit(d.id, {
+                    pts: [...d.pts].reverse(),
+                    stops: flipStops(d.stops, d.pts.length),
+                  })
+                }
               >
                 ⇄ {tr("Развернуть направление")}
               </button>
@@ -369,12 +374,13 @@ function Line({
                     key={m.id}
                     className={mvs.includes(m.id) ? "on" : ""}
                     title={m.name}
-                    onClick={() =>
+                    onClick={() => {
+                      const next = toggleMove(mvs, m.id);
                       onEdit(d.id, {
-                        pts: [...d.pts].reverse(),
-                        stops: flipStops(d.stops, d.pts.length),
-                      })
-                    }
+                        mv: next[0],
+                        mvs: next.length > 1 ? next : undefined,
+                      });
+                    }}
                   >
                     {m.short}
                   </button>
