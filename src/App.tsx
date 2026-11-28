@@ -773,6 +773,7 @@ export default function App({ me }: { me: Me | null }) {
     () =>
       showPts && data && layer ? (
         <CurPoints
+          key={`${us}-${deckTeams.blue.faction}-${deckTeams.red.faction}`}
           points={data.points}
           layer={layer}
           picked={picked}
@@ -780,9 +781,10 @@ export default function App({ me }: { me: Me | null }) {
           onToggle={toggle}
           onUs={setUs}
           zones={caps.map === mapId ? caps.z : undefined}
+          teams={deckTeams}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle, caps, mapId],
+    [showPts, data, layer, picked, us, toggle, caps, mapId, deckTeams],
   );
 
   const edit = useCallback(
