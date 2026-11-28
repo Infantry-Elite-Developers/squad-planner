@@ -34,6 +34,7 @@ import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
 import { bindMap } from "../png";
+import { holdToMenu } from "../hold";
 import PlayableMask from "./PlayableMask";
 import Units from "./Units";
 
@@ -100,6 +101,12 @@ function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
       ),
     [map, frames],
   );
+  return null;
+}
+
+function Hold() {
+  const map = useMap();
+  useEffect(() => (TOUCH ? holdToMenu(map.getContainer()) : undefined), [map]);
   return null;
 }
 
@@ -306,6 +313,7 @@ function GameMap({
       zoomDelta={0.5}
       inertia={false}
       doubleClickZoom={false}
+      tapHold={false}
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
@@ -318,6 +326,7 @@ function GameMap({
       <FramePreview frames={frames} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
       <Capture />
+      <Hold />
       <PlayableMask width={width} height={height} border={border} />
       {showGrid && <Grid width={width} height={height} />}
       {children}

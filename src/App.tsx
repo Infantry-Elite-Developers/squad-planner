@@ -251,6 +251,7 @@ export default function App({ me }: { me: Me | null }) {
   const [msg, setMsg] = useState<ReactNode>(null);
   const [showPts, setShowPts] = useState(true);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
+  const [popShut, setPopShut] = useState(false);
   const [shut, setShut] = useState({ l: false, r: false });
   const [rail, setRail] = useState(false);
   const [keys, setKeys] = useState(false);
@@ -1969,7 +1970,19 @@ export default function App({ me }: { me: Me | null }) {
             <span className="build">{BUILD_TAG}</span>
           </div>
           <div className="dock">
-            {settings && <div className="dock-pop">{settings}</div>}
+            {settings && (
+              <div className={popShut ? "dock-pop shut" : "dock-pop"}>
+                <button
+                  className="dock-pop-head"
+                  aria-expanded={!popShut}
+                  onClick={() => setPopShut(!popShut)}
+                >
+                  {TOOLS.find((t) => t.id === tool)?.name}
+                  <i className="chev" />
+                </button>
+                <div className="dock-pop-body">{settings}</div>
+              </div>
+            )}
             {narrow && selBar}
             {hints && (
               <div className="dock-hint" title={plain(TIPS[tool])}>
@@ -2056,6 +2069,7 @@ export default function App({ me }: { me: Me | null }) {
             onPlace={placeUnit}
             onRemove={remove}
             open={drawer === "r"}
+            onClose={() => setDrawer(null)}
             shut={shut.r}
             editor={
               selGroup && selGroup > 0 ? (

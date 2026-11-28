@@ -489,8 +489,6 @@
   "Одна кнопка, и у тебя ссылка на план. Её можно кинуть в Discord, по ней откроется то же самое.": "One button gives you a link to the plan. Drop it in Discord and it opens the same thing.",
   "Фазы": "Phases",
   "Разбей план на этапы: у каждой фазы своя расстановка. «+» копирует текущую фазу.": "Split the plan into stages, each phase has its own setup. + copies the current phase.",
-  "Значки и инструменты": "Icons and tools",
-  "Тут постройки, пехота, техника и инструменты рисования. Выбери значок и тапни по карте.": "Buildings, infantry, vehicles and drawing tools live here. Pick an icon and tap the map.",
   "Значки": "Icons",
   "Постройки, пехота и техника. Кликни значок, потом место на карте. Значки собираются в отряды.": "Buildings, infantry and vehicles. Click an icon, then a spot on the map. Icons group into squads.",
   "Рисование": "Drawing",
@@ -507,5 +505,7 @@
   "Пропустить тур": "Skip the tour",
   "Назад": "Back",
   "Далее": "Next",
-  "Пройти обучение": "Take the tour"
+  "Пройти обучение": "Take the tour",
+  "Тут постройки, пехота и техника. Выбери значок и тапни по карте.": "Buildings, infantry and vehicles. Pick an icon and tap the map.",
+  "Стрелки, маршруты, удары, метки и зоны огня, полоску можно листать. Долгое нажатие на значок или линию удаляет его.": "Arrows, routes, strikes, pings and fire areas, the strip scrolls. A long press on an icon or a line deletes it."
 }
