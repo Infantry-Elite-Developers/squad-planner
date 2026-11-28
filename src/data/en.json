@@ -414,7 +414,7 @@
   "Войти": "Log in",
   "План на карте не сохранён": "Map plan not saved",
   "В гостевом режиме нельзя сохранять тактики. При смене карты текущий план на {map} очистится. Войди через Discord, чтобы сохранять тактики в облако.": "You can't save tactics in guest mode. Changing the map will clear your current plan on {map}. Log in with Discord to save tactics to the cloud.",
-  "Сбросить и сменить": "Reset and switch"
+  "Сбросить и сменить": "Reset and switch",
   "Только я и редакторы": "Only me and editors",
   "Больше её никто не видит": "Nobody else can see it",
   "Клан": "Clan",
