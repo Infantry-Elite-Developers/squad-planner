@@ -1,4 +1,5 @@
 import { lang, setLang, tr } from "./i18n";
+import { BUILD, BUILD_TAG } from "./build";
 import {
   useCallback,
   useEffect,
@@ -87,7 +88,6 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { TOUCH } from "./touch";
-import { BUILD, BUILD_TAG } from "./build";
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
