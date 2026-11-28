@@ -239,7 +239,6 @@ export async function build(
       return reply.code(201).send(t);
     },
   );
-
   app.patch<Id & { Body: { name?: string; plan?: Plan; vis?: Vis } }>(
     "/api/tactics/:id",
     {
