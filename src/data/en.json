@@ -275,8 +275,6 @@
   "Повторить": "Retry",
   "На этой карте пока нет тактик": "No tactics on this map yet",
   "Переименовать": "Rename",
-  "Обновить тактику?": "Update the tactic?",
-  "Обновить": "Update",
   "Не найдено, обнови список": "Not found, refresh the list",
   "Нет прав на эту тактику": "You can't change this tactic",
   "копия": "copy",
@@ -465,5 +463,17 @@
   "Тактики, их версии и ссылки «Поделиться». Когда место кончается, сначала удаляются самые старые версии.": "Tactics, their versions and share links. When space runs out, the oldest versions go first.",
   "Занято {u} из {q}": "{u} of {q} used",
   "КБ": "KB",
-  "МБ": "MB"
+  "МБ": "MB",
+  "Двигать карту и значки, выделять отряды": "Move the map and icons, select squads",
+  "Выделить рамкой значки и линии": "Box select icons and lines",
+  "Прямая стрелка направления": "Straight direction arrow",
+  "Путь отряда по точкам, со временем в пути": "Squad path by points, with travel time",
+  "Изогнутая стрелка атаки по точкам": "Curved attack arrow by points",
+  "Пинг на карте, мигает 3 секунды, в онлайне его видят все": "Ping on the map, blinks for 3 seconds, everyone in the room sees it",
+  "Зона абилки командира в размерах из игры": "Commander ability area, sized as in the game",
+  "Зона обстрела: миномёты, ракеты или сектор": "Fire area: mortars, rockets or a sector",
+  "Удалить значок или линию кликом": "Click to delete an icon or a line",
+  "Сменить карту": "Change map",
+  "{name}: профиль и выход": "{name}: profile and log out",
+  "Сохранить карту в тактику?": "Save the map into the tactic?"
 }

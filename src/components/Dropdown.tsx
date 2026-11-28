@@ -9,6 +9,7 @@ type Props = {
   placeholder?: string;
   extra?: string;
   disabled?: boolean;
+  title?: string;
   onChange?: (value: string) => void;
 };
 
@@ -18,6 +19,7 @@ export default function Dropdown({
   placeholder,
   extra,
   disabled,
+  title,
   onChange,
 }: Props) {
   const button = useRef<HTMLButtonElement>(null);
@@ -63,6 +65,7 @@ export default function Dropdown({
       <button
         ref={button}
         className="dropdown"
+        title={title}
         disabled={disabled}
         onClick={() => setOpen(!open)}
       >

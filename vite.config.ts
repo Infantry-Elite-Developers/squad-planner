@@ -11,14 +11,18 @@ const git = (args: string) => {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
   define: {
-    __BUILD__: JSON.stringify({
-      n: git('rev-list --count HEAD'),
-      sha: git('rev-parse --short HEAD'),
-      date: git('log -1 --format=%cd --date=format:%d.%m.%Y'),
-    }),
+    __BUILD__: JSON.stringify(
+      command === 'build'
+        ? {
+            n: git('rev-list --count HEAD'),
+            sha: git('rev-parse --short HEAD'),
+            date: git('log -1 --format=%cd --date=format:%d.%m.%Y'),
+          }
+        : { n: '', sha: '', date: '' },
+    ),
   },
   server: { proxy: { '/api': { target: process.env.API_URL ?? 'http://127.0.0.1:8787', changeOrigin: false, ws: true } } },
-})
+}))

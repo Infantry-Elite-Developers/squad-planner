@@ -2984,8 +2984,22 @@ button:focus-visible {
 .tac-open .muted {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 8px;
+  gap: 0 6px;
   font-size: var(--sp-fs-12);
+}
+.tac-meta > span:not(:last-child)::after {
+  content: "·";
+  margin-left: 6px;
+  opacity: 0.6;
+}
+.tac-meta .ic {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.tac-meta .icon {
+  width: 12px;
+  height: 12px;
 }
 .tac-more {
   position: relative;
