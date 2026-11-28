@@ -1,0 +1,30 @@
+name: Labels
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label by title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          shopt -s nocasematch
+          case "$TITLE" in
+            feat*) label="новое" ;;
+            fix*) label="исправление" ;;
+            docs*) label="документация" ;;
+            ci*|build*|chore*) label="ci и сборка" ;;
+            refactor*|perf*|test*) label="код" ;;
+            *) exit 0 ;;
+          esac
+          gh pr edit "$PR" --repo "$REPO" --add-label "$label"
