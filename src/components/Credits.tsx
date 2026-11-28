@@ -95,13 +95,31 @@ function Card({
         {["tl", "tr", "bl", "br"].map((c) => (
           <span key={c} className={`cr-c ${c}`} />
         ))}
-        <div className="cr-frame">
+        <div
+          className="cr-frame"
+          style={p.github ? { cursor: "pointer" } : undefined}
+          title={p.github ? `${name} — GitHub` : undefined}
+        >
           <i className="cr-ring" />
           <i className="cr-ring b" />
           {src ? (
             <img src={src} alt="" />
           ) : (
             <b className="cr-ini">{name.slice(0, 2)}</b>
+          )}
+          {p.github && (
+            <a
+              href={p.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${name} — GitHub`}
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: "50%",
+                zIndex: 5,
+              }}
+            />
           )}
         </div>
         <div className="cr-info">
