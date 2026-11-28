@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import type { Shared } from "../save";
-import { addShare, sendReport } from "../tactics";
+import { addShare, sendReport, type ReportInfo } from "../tactics";
 
 type Props = {
-  where: string;
+  info: ReportInfo;
   plan: () => Shared;
   onClose: () => void;
   onDone: (msg: string) => void;
@@ -16,7 +16,7 @@ const FAIL: Record<string, string> = {
   "503": tr("Отправка пока не настроена"),
 };
 
-export default function Report({ where, plan, onClose, onDone }: Props) {
+export default function Report({ info, plan, onClose, onDone }: Props) {
   const [text, setText] = useState("");
   const [attach, setAttach] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ export default function Report({ where, plan, onClose, onDone }: Props) {
             () => undefined,
           )
         : undefined;
-      await sendReport({ text: text.trim(), where, share });
+      await sendReport({ ...info, text: text.trim(), share });
       onDone(tr("Отправлено, спасибо!"));
       onClose();
     } catch (e) {
