@@ -1,4 +1,5 @@
 import { lang, setLang, tr } from "./i18n";
+import { BUILD, BUILD_TAG } from "./build";
 import {
   useCallback,
   useEffect,
@@ -1860,6 +1861,7 @@ export default function App({ me }: { me: Me | null }) {
                 {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
               </button>
               {langs}
+              <p className="muted build">{BUILD}</p>
             </section>
           </aside>
           <div
@@ -1921,6 +1923,7 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="coord-chip">
             <Coord />
+            <span className="build">{BUILD_TAG}</span>
           </div>
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}
