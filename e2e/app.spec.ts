@@ -81,6 +81,60 @@ test("a published tactic can be watched online but not changed", async ({
   expect(await count(a)).toBe(2);
 });
 
+test("route vehicle buttons change the vehicle, flip carries stops", async ({
+  browser,
+}) => {
+  type Line = {
+    pts: { x: number; y: number }[];
+    mv?: string;
+    mvs?: string[];
+    stops?: Record<string, number>;
+  };
+  const p = await open(browser, "a");
+  const route = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return Object.values(s.lines ?? {}).flat()[0] as Line | undefined;
+    });
+  await p.click(".tool[title='Маршрут']:visible");
+  for (const [x, y] of [
+    [480, 330],
+    [620, 330],
+    [620, 470],
+    [760, 470],
+  ])
+    await p.mouse.click(x, y);
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Escape");
+  await expect.poll(async () => (await route())?.pts.length).toBe(4);
+  const drawn = (await route())!.pts;
+
+  await p.mouse.click(520, 330);
+  await p.click(".leaflet-popup-close-button");
+  await p.locator(".vx").nth(1).click();
+  await p
+    .locator(".leaflet-popup", { hasText: "Остановка на точке" })
+    .locator("button", { hasText: "30 с" })
+    .click();
+  await expect.poll(async () => (await route())?.stops).toEqual({ 1: 30 });
+  await p.keyboard.press("Escape");
+
+  const pop = p.locator(".leaflet-popup", { hasText: "Техника" });
+  await p.mouse.click(550, 330);
+  await pop.locator(".mv-list button[title='Танк']").click();
+  await expect
+    .poll(async () => (await route())?.mvs)
+    .toEqual(expect.arrayContaining(["tank"]));
+  expect((await route())!.pts).toEqual(drawn);
+
+  await p.mouse.click(550, 330);
+  await pop.locator(".flip").click();
+  await expect
+    .poll(async () => (await route())?.pts)
+    .toEqual([...drawn].reverse());
+  expect((await route())!.stops).toEqual({ 2: 30 });
+});
+
 test("a short share link opens the same plan for someone else", async ({
   browser,
 }) => {
