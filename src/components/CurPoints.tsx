@@ -33,8 +33,8 @@ const mainIcon = (cls: string, faction: string) => {
     : `<span>M</span>`;
   return divIcon({
     className: "flag-icon",
-    html: `<div class="mainpt ${cls}"><span class="sq">${badge}</span><span class="nm">${tag}</span></div>`,
-    iconSize: [36, 36],
+    html: `<div class="mainpt ${cls}${faction ? " fl" : ""}"><span class="sq">${badge}</span><span class="nm">${tag}</span></div>`,
+    iconSize: faction ? [52, 28] : [36, 36],
   });
 };
 

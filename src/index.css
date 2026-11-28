@@ -1111,6 +1111,9 @@ button:focus-visible {
   object-fit: cover;
   display: block;
 }
+.mainpt.fl .sq {
+  border-radius: 5px;
+}
 .mainpt.none .sq {
   background: #6b7280;
 }
