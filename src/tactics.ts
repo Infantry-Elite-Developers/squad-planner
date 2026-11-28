@@ -10,6 +10,7 @@ export type Tactic = {
   name: string;
   author: string | null;
   by: string | null;
+  pic?: string | null;
   created: number;
   updated: number;
   vis: Vis;
@@ -18,7 +19,12 @@ export type Tactic = {
   invited?: Person[];
 };
 
-export type Person = { id: string; name: string; online?: boolean };
+export type Person = {
+  id: string;
+  name: string;
+  avatar?: string | null;
+  online?: boolean;
+};
 
 export type Version = { id: number; at: number; by: string | null };
 

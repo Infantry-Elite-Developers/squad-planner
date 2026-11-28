@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { login, type Me } from "../auth";
+import { avatar, login, type Me } from "../auth";
 import { lang, tr } from "../i18n";
 import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
@@ -106,6 +106,27 @@ const initials = (name: string) =>
     .replace(/^\[[^\]]*\]\s*/, "")
     .slice(0, 2)
     .toUpperCase();
+
+function Ava({
+  id,
+  name,
+  pic,
+}: {
+  id: string | null;
+  name: string;
+  pic?: string | null;
+}) {
+  const [bad, setBad] = useState(false);
+  if (!id || bad) return <i className="tac-ava">{initials(name)}</i>;
+  return (
+    <img
+      className="tac-ava"
+      src={avatar({ id, avatar: pic ?? null })}
+      alt=""
+      onError={() => setBad(true)}
+    />
+  );
+}
 
 type Props = {
   me: Me | null;
@@ -911,13 +932,13 @@ export default function Tactics({
                     <span className="tac-sub">{tr("Кто может менять")}</span>
                     <ul className="tac-people">
                       <li>
-                        <i className="tac-ava">{initials(t.by ?? "?")}</i>
+                        <Ava id={t.author} name={t.by ?? "?"} pic={t.pic} />
                         <span className="grow">{t.by ?? "?"}</span>
                         <span className="tac-chip">{tr("автор")}</span>
                       </li>
                       {t.editors.map((e) => (
                         <li key={e.id}>
-                          <i className="tac-ava">{initials(e.name)}</i>
+                          <Ava id={e.id} name={e.name} pic={e.avatar} />
                           <span className="grow">{e.name}</span>
                           <span className="tac-chip">{tr("редактор")}</span>
                           <button
@@ -932,7 +953,7 @@ export default function Tactics({
                       ))}
                       {t.invited?.map((e) => (
                         <li key={e.id}>
-                          <i className="tac-ava">{initials(e.name)}</i>
+                          <Ava id={e.id} name={e.name} pic={e.avatar} />
                           <span className="grow">{e.name}</span>
                           <span className="tac-chip wait">{tr("ждёт ответа")}</span>
                           <button
