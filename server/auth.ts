@@ -25,9 +25,8 @@ export type Seen = Map<string, { at: number; v: Face }>;
 
 const CDN = "https://cdn.discordapp.com";
 const FACE_TTL = 10 * 60 * 1000;
+const ext = (hash: string) => (hash.startsWith("a_") ? "gif" : "png");
 const shown = (m: Member) => m.nick ?? m.user.global_name ?? m.user.username;
-const pic = (path: string, hash: string) =>
-  `${CDN}/${path}/${hash}.${hash.startsWith("a_") ? "gif" : "png"}`;
 
 const env = process.env;
 const list = (v?: string) =>
@@ -201,33 +200,30 @@ export async function refreshSession(
   return { ...user, admin, clan };
 }
 
-async function bot<T>(path: string): Promise<T | null> {
-  const r = await fetch(`${API}${path}`, {
-    headers: { authorization: `Bot ${env.DISCORD_BOT}` },
-  });
-  return r.ok ? ((await r.json()) as T) : null;
-}
-
-async function member(id: string): Promise<Face | null> {
-  const m = env.DISCORD_GUILD
-    ? await bot<Member>(`/guilds/${env.DISCORD_GUILD}/members/${id}`)
-    : null;
-  if (m)
-    return {
-      name: shown(m),
-      avatar: m.avatar
-        ? pic(`guilds/${env.DISCORD_GUILD}/users/${id}/avatars`, m.avatar)
-        : m.user.avatar
-          ? pic(`avatars/${id}`, m.user.avatar)
-          : null,
-    };
-  const u = await bot<DiscordUser>(`/users/${id}`);
-  return (
-    u && {
-      name: u.global_name ?? u.username,
-      avatar: u.avatar ? pic(`avatars/${id}`, u.avatar) : null,
+async function discordFace(id: string): Promise<Face | null> {
+  const headers = { authorization: `Bot ${env.DISCORD_BOT}` };
+  if (env.DISCORD_GUILD) {
+    const r = await fetch(`${API}/guilds/${env.DISCORD_GUILD}/members/${id}`, {
+      headers,
+    });
+    if (r.ok) {
+      const m = (await r.json()) as Member;
+      const pic = m.avatar
+        ? `${CDN}/guilds/${env.DISCORD_GUILD}/users/${id}/avatars/${m.avatar}.${ext(m.avatar)}`
+        : m.user.avatar &&
+          `${CDN}/avatars/${id}/${m.user.avatar}.${ext(m.user.avatar)}`;
+      return { name: shown(m), avatar: pic || null };
     }
-  );
+  }
+  const r = await fetch(`${API}/users/${id}`, { headers });
+  if (!r.ok) return null;
+  const u = (await r.json()) as DiscordUser;
+  return {
+    name: u.global_name ?? u.username,
+    avatar: u.avatar
+      ? `${CDN}/avatars/${id}/${u.avatar}.${ext(u.avatar)}`
+      : null,
+  };
 }
 
 export async function faces(db: Db, ids: string[], seen: Seen) {
@@ -236,7 +232,9 @@ export async function faces(db: Db, ids: string[], seen: Seen) {
     const u = db.person(id);
     out[id] = {
       name: u?.name ?? null,
-      avatar: u?.avatar ? pic(`avatars/${id}`, u.avatar) : null,
+      avatar: u?.avatar
+        ? `${CDN}/avatars/${id}/${u.avatar}.${ext(u.avatar)}`
+        : null,
     };
     if (!env.DISCORD_BOT) continue;
     const c = seen.get(id);
@@ -244,7 +242,7 @@ export async function faces(db: Db, ids: string[], seen: Seen) {
       out[id] = c.v;
       continue;
     }
-    out[id] = (await member(id).catch(() => null)) ?? out[id];
+    out[id] = (await discordFace(id).catch(() => null)) ?? out[id];
     seen.set(id, { at: Date.now(), v: out[id] });
   }
   return out;
