@@ -26,13 +26,29 @@ jobs:
           script: |
             set -e
             cd /opt/squad-planner
+            healthy() {
+              for i in 1 2 3 4 5 6 7 8 9 10; do
+                sleep 2
+                curl -fsS http://127.0.0.1:8787/api/health && return 0
+              done
+              return 1
+            }
+            release() {
+              git reset --hard "$1" &&
+              npm ci &&
+              npm run build &&
+              rsync -a --delete dist/ /var/www/squad-planner/ &&
+              systemctl restart squad-planner &&
+              healthy
+            }
+            prev=$(git rev-parse HEAD)
             git fetch --unshallow 2>/dev/null || true
             git fetch origin main
-            git reset --hard origin/main
-            npm ci
-            npm run build
             cp server/sqp.db "server/sqp.db.bak-$(date +%F-%H%M)" 2>/dev/null || true
-            rsync -a --delete dist/ /var/www/squad-planner/
-            systemctl restart squad-planner
-            sleep 2
-            curl -fsS http://127.0.0.1:8787/api/health
+            if release origin/main; then
+              echo "deployed $(git rev-parse --short HEAD)"
+            else
+              echo "deploy failed, rolling back to $(git rev-parse --short "$prev")"
+              release "$prev"
+              exit 1
+            fi
