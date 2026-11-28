@@ -1,9 +1,10 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { monitorEventLoopDelay } from "node:perf_hooks";
+import { DatabaseSync } from "node:sqlite";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import WebSocket from "ws";
 import * as Y from "yjs";
@@ -74,6 +75,9 @@ async function usage(): Promise<{ cpu: number; rss: number }> {
   const [cpu, rss] = out.replace(",", ".").split(" ").map(Number);
   return { cpu, rss: rss / 2 ** 20 };
 }
+
+const size = () =>
+  [file, `${file}-wal`].reduce((a, f) => a + (existsSync(f) ? statSync(f).size : 0), 0) / 2 ** 20;
 
 const socket = (sid: string) =>
   class extends WebSocket {
@@ -179,6 +183,7 @@ try {
       "server cpu %": Math.round(((u1.cpu - u0.cpu) / secs) * 100),
       "server MB": Math.round(peak),
       "bots lag ms": Math.round(loop.percentile(95) / 1e6),
+      "db MB": Math.round(size() * 10) / 10,
       errors: failed,
     };
     rows.push(row);
@@ -190,8 +195,21 @@ try {
     b.timers.forEach(clearInterval);
     b.p.destroy();
   }
+  await wait(3000);
   server.kill();
   await wait(500);
+  const db = new DatabaseSync(file, { readOnly: true });
+  const one = (sql: string) => db.prepare(sql).get() as Record<string, number>;
+  const kb = (v: number | null) => Math.round((v ?? 0) / 102.4) / 10;
+  const docs = one("select count(*) n, sum(length(state)) s, max(length(state)) m from docs");
+  const tac = one("select count(*) n, sum(length(plan)) s, max(length(plan)) m from tactics");
+  const ver = one("select count(*) n, sum(length(plan)) s from versions");
+  console.log(
+    `rooms state: ${docs.n} docs, ${kb(docs.s)} KB total, ${kb(docs.m)} KB max; ` +
+      `tactics: ${tac.n}, plans ${kb(tac.s)} KB, ${kb(tac.m)} KB max; versions: ${ver.n}, ${kb(ver.s)} KB; ` +
+      `db file ${Math.round(size() * 10) / 10} MB`,
+  );
+  db.close();
   rmSync(dir, { recursive: true, force: true });
 }
 console.table(rows);
