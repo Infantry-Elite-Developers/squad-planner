@@ -17,8 +17,9 @@ jobs:
           port: ${{ secrets.SSH_PORT }}
           passphrase: ${{ secrets.SSH_PASSPHRASE }}
           script: |
-            /opt/squad-planner
+            set -e
+            cd /opt/squad-planner
             git pull origin main
             npm ci
             npm run build
-            pm2 restart clan-site
+            systemctl restart squad-planner
