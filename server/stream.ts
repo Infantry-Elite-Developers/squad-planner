@@ -1,88 +1,84 @@
 import type { FastifyInstance } from "fastify";
 
-export type StreamStatus = {
-  live: boolean;
-  channel?: string;
-  title?: string;
-  embedUrl?: string;
-  watchUrl?: string;
-};
+type StreamState =
+  | { live: false }
+  | {
+      live: true;
+      channel: string;
+      title: string;
+      watchUrl: string;
+      embedUrl: string;
+    };
 
-const env = process.env;
 const CACHE_TTL = 60 * 1000;
+let cache: { exp: number; data: StreamState } | null = null;
+let kickToken = "";
+let kickTokenExp = 0;
 
-let cached: { at: number; data: StreamStatus } | null = null;
-let appToken: { value: string; exp: number } | null = null;
-
-async function getToken(
-  clientId: string,
-  clientSecret: string,
-): Promise<string | null> {
-  const now = Date.now();
-  if (appToken && now < appToken.exp) return appToken.value;
-  const q = new URLSearchParams({
-    client_id: clientId,
-    client_secret: clientSecret,
+async function getKickToken(): Promise<string> {
+  if (kickToken && Date.now() < kickTokenExp) return kickToken;
+  const body = new URLSearchParams({
     grant_type: "client_credentials",
+    client_id: process.env.KICK_CLIENT_ID || "",
+    client_secret: process.env.KICK_CLIENT_SECRET || "",
   });
-  const r = await fetch(`https://id.twitch.tv/oauth2/token?${q}`, {
+  const res = await fetch("https://id.kick.com/oauth/token", {
     method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body,
   });
-  if (!r.ok) return null;
-  const body = (await r.json()) as {
+  if (!res.ok) return "";
+  const data = (await res.json()) as {
     access_token?: string;
     expires_in?: number;
   };
-  if (!body.access_token) return null;
-  appToken = {
-    value: body.access_token,
-    exp: now + Math.max(60, (body.expires_in ?? 3600) - 60) * 1000,
-  };
-  return appToken.value;
+  if (!data.access_token) return "";
+  kickToken = data.access_token;
+  kickTokenExp =
+    Date.now() + Math.max(60, (data.expires_in ?? 3600) - 60) * 1000;
+  return kickToken;
 }
 
-async function resolveStream(): Promise<StreamStatus> {
-  const channel = env.TWITCH_CHANNEL?.trim().toLowerCase();
-  const clientId = env.TWITCH_CLIENT_ID?.trim();
-  const clientSecret = env.TWITCH_CLIENT_SECRET?.trim();
-  const parent = env.STREAM_PARENT?.trim() || "localhost";
-  if (!channel || !clientId || !clientSecret) return { live: false };
-
-  const token = await getToken(clientId, clientSecret);
+async function resolveKick(): Promise<StreamState> {
+  const slug = process.env.KICK_CHANNEL?.trim().toLowerCase();
+  if (!slug || !process.env.KICK_CLIENT_ID || !process.env.KICK_CLIENT_SECRET) {
+    return { live: false };
+  }
+  const token = await getKickToken();
   if (!token) return { live: false };
 
-  const u = new URL("https://api.twitch.tv/helix/streams");
-  u.searchParams.set("user_login", channel);
-  const r = await fetch(u, {
-    headers: {
-      "Client-ID": clientId,
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  if (!r.ok) return { live: false };
+  const res = await fetch(
+    `https://api.kick.com/public/v1/channels?slug=${encodeURIComponent(slug)}`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  if (!res.ok) return { live: false };
 
-  const body = (await r.json()) as {
-    data?: Array<{ user_login?: string; title?: string }>;
+  const json = (await res.json()) as {
+    data?: Array<{
+      slug?: string;
+      stream_title?: string;
+      stream?: { is_live?: boolean };
+    }>;
   };
-  const item = body.data?.[0];
-  if (!item) return { live: false };
+  const ch = json.data?.[0];
+  if (!ch?.stream?.is_live) return { live: false };
 
-  const login = item.user_login || channel;
   return {
     live: true,
-    channel: login,
-    title: item.title,
-    watchUrl: `https://twitch.tv/${login}`,
-    embedUrl: `https://player.twitch.tv/?channel=${encodeURIComponent(login)}&parent=${encodeURIComponent(parent)}&muted=true`,
+    channel: ch.slug || slug,
+    title: ch.stream_title || slug,
+    watchUrl: `https://kick.com/${slug}`,
+    embedUrl: `https://player.kick.com/${slug}?autoplay=true&muted=true`,
   };
 }
 
 export function streamRoute(app: FastifyInstance) {
-  app.get("/api/stream", { config: { rateLimit: false } }, async () => {
-    const now = Date.now();
-    if (cached && now - cached.at < CACHE_TTL) return cached.data;
-    const data = await resolveStream().catch(() => ({ live: false }));
-    cached = { at: now, data };
+  app.get("/api/stream", async () => {
+    if (cache && Date.now() < cache.exp) return cache.data;
+    const data = await resolveKick().catch(
+      (): StreamState => ({ live: false }),
+    );
+    cache = { exp: Date.now() + CACHE_TTL, data };
     return data;
   });
 }
