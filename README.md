@@ -410,7 +410,7 @@ ID сервера и ролей видно в Discord после того, ка�
 
 ### Авторы данных
 
-Карты и значки © Offworld Industries, данные слоёв с squadmaps.com, зоны захвата точек из [SquadCalc](https://squadcalc.app) (sh4rkman) и [SquadPipeline](https://github.com/yobaNGE/squad-map-data-CUE4Parse) (yobaNGE).
+Карты и значки © Offworld Industries, данные слоёв с squadmaps.com, зоны захвата точек и зоны мейнов из [SquadCalc](https://squadcalc.app) (sh4rkman) и [SquadPipeline](https://github.com/yobaNGE/squad-map-data-CUE4Parse) (yobaNGE).
 
 <div align="center">
 <br>

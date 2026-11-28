@@ -722,18 +722,18 @@ export default function Tactics({
                       <span>{t.by ?? "?"}</span>
                       <span>
                         {t.deleted
-                          ? tr("удалена {d}", { d: date(t.deleted) })
+                          ? tr("Удалена {d}", { d: date(t.deleted) })
                           : date(t.updated)}
                       </span>
                       {curScope === "mine" && t.vis === "clan" && (
-                        <span>{tr("клан")}</span>
+                        <span>{tr("Клан")}</span>
                       )}
                       {curScope === "mine" && t.vis === "public" && (
-                        <span>{tr("публичная")}</span>
+                        <span>{tr("Публичная")}</span>
                       )}
                       {t.editors.length > 0 && (
                         <span>
-                          {tr("редакторов: {n}", { n: t.editors.length })}
+                          {tr("Редакторов: {n}", { n: t.editors.length })}
                         </span>
                       )}
                     </span>
@@ -837,7 +837,7 @@ export default function Tactics({
                             <Item
                               icon={<KeyIcon />}
                               label={tr("Доступ и редакторы")}
-                              hint={`${visName(t.vis)} · ${tr("редакторов: {n}", { n: t.editors.length })}`}
+                              hint={`${visName(t.vis)} · ${tr("Редакторов: {n}", { n: t.editors.length })}`}
                               onClick={() => {
                                 setMenu(null);
                                 setTeam(team === t.id ? null : t.id);
@@ -934,13 +934,13 @@ export default function Tactics({
                       <li>
                         <Ava id={t.author} name={t.by ?? "?"} pic={t.pic} />
                         <span className="grow">{t.by ?? "?"}</span>
-                        <span className="tac-chip">{tr("автор")}</span>
+                        <span className="tac-chip">{tr("Автор")}</span>
                       </li>
                       {t.editors.map((e) => (
                         <li key={e.id}>
                           <Ava id={e.id} name={e.name} pic={e.avatar} />
                           <span className="grow">{e.name}</span>
-                          <span className="tac-chip">{tr("редактор")}</span>
+                          <span className="tac-chip">{tr("Редактор")}</span>
                           <button
                             title={tr("Убрать из редакторов")}
                             aria-label={tr("Убрать из редакторов")}
@@ -955,7 +955,7 @@ export default function Tactics({
                         <li key={e.id}>
                           <Ava id={e.id} name={e.name} pic={e.avatar} />
                           <span className="grow">{e.name}</span>
-                          <span className="tac-chip wait">{tr("ждёт ответа")}</span>
+                          <span className="tac-chip wait">{tr("Ждёт ответа")}</span>
                           <button
                             title={tr("Отменить приглашение")}
                             aria-label={tr("Отменить приглашение")}
