@@ -151,3 +151,14 @@ test("a short share link opens the same plan for someone else", async ({
   await expect(b.locator(".toast")).toHaveText("План загружен из ссылки");
   expect(await count(b)).toBe(1);
 });
+
+test("a problem report opens from the profile menu", async ({ browser }) => {
+  const p = await open(browser, "a");
+  await p.click(".acct-btn");
+  await p.click(".acct-pop button:has-text('Сообщить о проблеме')");
+  await p.fill(".dialog.report textarea", "точка пропала после обновления");
+  await p.screenshot({ path: process.env.SHOT ?? "test-results/report.png" });
+  await p.click(".dialog.report button.primary");
+  await expect(p.getByText("Отправка пока не настроена")).toBeVisible();
+  await expect(p.locator(".dialog.report")).toBeVisible();
+});

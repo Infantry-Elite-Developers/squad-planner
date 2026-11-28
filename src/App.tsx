@@ -75,6 +75,7 @@ import {
 } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
+import Report from "./components/Report";
 import { useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
 import {
@@ -225,6 +226,7 @@ export default function App({ me }: { me: Me | null }) {
   const [confirming, setConfirming] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
+  const [reporting, setReporting] = useState(false);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -1815,7 +1817,7 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             {langs}
             {me ? (
-              <Account me={me} />
+              <Account me={me} onReport={() => setReporting(true)} />
             ) : (
               <button className="discord-in" onClick={login}>
                 {tr("Войти")}
@@ -2107,6 +2109,14 @@ export default function App({ me }: { me: Me | null }) {
             extraClass="discord"
             onExtra={login}
             onCancel={() => setGuestMap(null)}
+          />
+        )}
+        {reporting && (
+          <Report
+            where={`${map.name} · ${layerId} · ${BUILD_TAG}`}
+            plan={snapshot}
+            onClose={() => setReporting(false)}
+            onDone={flash}
           />
         )}
         {confirming && (

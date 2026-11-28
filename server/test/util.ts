@@ -43,9 +43,18 @@ export const discord = (m: object | null) => {
 export const discordProfile = (p: { id: string } | null) => {
   profile = p;
 };
+export const sent: { url: string; auth: string | null; body: { content: string; allowed_mentions: unknown } }[] = [];
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
+  if (/\/channels\/[^/]+\/messages$/.test(u)) {
+    sent.push({
+      url: u,
+      auth: new Headers(init?.headers).get("authorization"),
+      body: JSON.parse(String(init?.body)),
+    });
+    return new Response("{}");
+  }
   if (u.endsWith("/oauth2/token"))
     return new Response(JSON.stringify({ access_token: "t" }));
   if (u.endsWith("/users/@me"))
