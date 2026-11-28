@@ -66,14 +66,7 @@ export default function CurPoints({
   const vis = new Set<number>();
   const lns: LatLngExpression[][] = [];
   for (const ln of lanes) {
-    const n = ln.clusters.length;
-    const from = us === 1 ? [...ln.clusters].reverse() : ln.clusters;
-    let done = 0;
-    while (done < n && from[done].some((i) => picked.includes(i))) done++;
-    const depth = all ? n : Math.max(2, done + 1);
-    const ch = ln.clusters.map((cl, k) =>
-      (us === 1 ? n - k : k + 1) <= depth ? cl.filter((i) => act.has(i)) : [],
-    );
+    const ch = ln.clusters.map((cl) => cl.filter((i) => act.has(i)));
     ch.flat().forEach((i) => vis.add(i));
     for (const b of ch[0] ?? []) lns.push([toLatLng(...m1), pos(b)]);
     for (let k = 0; k < ch.length - 1; ++k)
