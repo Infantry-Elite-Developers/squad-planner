@@ -87,6 +87,7 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { TOUCH } from "./touch";
+import { BUILD, BUILD_TAG } from "./build";
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -1859,6 +1860,7 @@ export default function App({ me }: { me: Me | null }) {
                 {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
               </button>
               {langs}
+              <p className="muted build">{BUILD}</p>
             </section>
           </aside>
           <div
@@ -1920,6 +1922,7 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="coord-chip">
             <Coord />
+            <span className="build">{BUILD_TAG}</span>
           </div>
           <div className="dock">
             {settings && <div className="dock-pop">{settings}</div>}

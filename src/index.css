@@ -2318,9 +2318,20 @@ button:focus-visible {
   box-shadow: var(--sp-shadow-pop);
   pointer-events: none;
 }
+.coord-chip .build {
+  font-size: 11px;
+  color: var(--sp-text-3);
+}
+.m-more .build {
+  margin: 4px 0 0;
+  font: 11px var(--sp-font-mono);
+  text-align: center;
+}
 .coord-chip {
   position: absolute;
   z-index: 1000;
+  display: flex;
+  flex-direction: column;
   bottom: 12px;
   left: calc(var(--sp-w-library) + 24px);
   padding: 2px 8px;
