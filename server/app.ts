@@ -317,9 +317,11 @@ export async function build(
     });
   });
 
-  app.get("/api/users", async () =>
-    db.users().map((u) => ({ ...u, online: streams.has(u.id) })),
-  );
+  app.get("/api/users", async (req, reply) => {
+    if (!req.user!.clan && !req.user!.admin)
+      return reply.code(403).send({ error: "clan only" });
+    return db.users().map((u) => ({ ...u, online: streams.has(u.id) }));
+  });
 
   app.post<Member>(
     "/api/tactics/:id/invites/:user",

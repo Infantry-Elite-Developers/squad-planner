@@ -18,6 +18,10 @@ test("only guild members can log in; clan role unlocks clan scope", async () => 
   assert.ok(noRole.sid);
   assert.equal((await me(noRole.sid!)).clan, false);
   assert.equal(
+    (await s.call(noRole.sid!, "GET", "/api/users")).statusCode,
+    403,
+  );
+  assert.equal(
     (await s.call(noRole.sid!, "GET", "/api/tactics?scope=clan")).statusCode,
     403,
   );
