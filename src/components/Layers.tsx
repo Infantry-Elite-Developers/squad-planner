@@ -61,7 +61,7 @@ export function LayersBody({
         placeholder={tr("Нет данных слоёв")}
         onChange={onLayer}
       />
-      {showPts && hint && <p className="muted">{hint}</p>}
+      {showPts && hint && <p className="muted tip">{hint}</p>}
       {showPts && canReset && <button onClick={onResetPts}>{tr("Сбросить точки")}</button>}
     </>
   );

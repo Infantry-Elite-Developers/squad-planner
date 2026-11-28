@@ -23,7 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
-.env.*
 public/maps/
 public/markers/
 public/fonts/
