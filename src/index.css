@@ -4753,6 +4753,7 @@ i.lvl.high {
   color: var(--sp-text-2);
   font-size: 11px;
   text-align: center;
+}
 .tlog {
   display: grid;
   margin: 10px 0 0;
