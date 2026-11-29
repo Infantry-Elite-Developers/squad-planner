@@ -4279,13 +4279,13 @@ img.tac-ava {
   overflow-y: auto;
   list-style: none;
 }
-.ticket-list li {
+.ticket-list > li {
   padding: 10px 12px;
   border: 1px solid var(--sp-border);
   border-radius: 10px;
   background: var(--sp-bg-raised);
 }
-.ticket-list p {
+.ticket-list > li > p {
   margin: 6px 0 0;
   font-size: 13px;
   color: var(--sp-text);
@@ -4753,4 +4753,94 @@ i.lvl.high {
   color: var(--sp-text-2);
   font-size: 11px;
   text-align: center;
+}
+.tlog {
+  display: grid;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tlog li {
+  --dot: #ffc56b;
+  position: relative;
+  padding: 0 0 10px 20px;
+}
+.tlog li:last-child {
+  padding-bottom: 0;
+}
+.tlog li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--sp-border-strong);
+}
+.tlog li:last-child::before {
+  display: none;
+}
+.tlog li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 6px;
+  height: 6px;
+  border: 2px solid var(--dot);
+  border-radius: 50%;
+  background: var(--sp-bg-raised);
+}
+.tlog li:last-child::after {
+  background: var(--dot);
+}
+.tlog .tlog-work {
+  --dot: #a78bfa;
+}
+.tlog .tlog-done {
+  --dot: #2fbf71;
+}
+.tlog .tlog-nobug {
+  --dot: #8b929c;
+}
+.tlog-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.tlog-top b {
+  color: var(--sp-text);
+  font-weight: 600;
+}
+.tlog-top span {
+  color: var(--sp-text-2);
+}
+.tlog-top em {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(88, 101, 242, 0.18);
+  color: #b4bcff;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 16px;
+}
+.tlog-top small {
+  margin-left: auto;
+  color: var(--sp-text-3);
+  font-size: 11px;
+}
+.tlog li p {
+  margin: 4px 0 0;
+  padding: 5px 8px;
+  border-left: 2px solid var(--dot);
+  border-radius: 0 6px 6px 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--sp-text);
+  font-size: 12px;
+}
+.tadmin-one .tlog {
+  margin-bottom: 16px;
 }

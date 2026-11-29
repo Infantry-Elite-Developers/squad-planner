@@ -2,7 +2,11 @@ import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { rmSync } from "node:fs";
 import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { open } from "../db.ts";
 import { browser } from "../report.ts";
 import { H, discord, discordProfile, edits, icon, plan, sent, server } from "./util.ts";
 
@@ -505,6 +509,15 @@ test("tickets: authors follow their status, the bot moves them, guests are limit
   const [t] = await check(null, [g]);
   assert.equal(t.status, "done");
   assert.equal(t.reply, "Исправили в #495");
+  assert.deepEqual(
+    t.log.map((e: { status: string; name: string | null; via: string; reply: string | null }) => [e.status, e.name, e.via, e.reply]),
+    [
+      ["open", null, "site", null],
+      ["work", "mrklv_vn", "discord", null],
+      ["done", "mrklv_vn", "discord", "Исправили в #495"],
+    ],
+  );
+  assert.equal(t.log[0].by, undefined);
 
   assert.equal((await s.call(null, "POST", "/api/report", { text: "второй раз" })).statusCode, 201);
   assert.equal((await s.call(null, "POST", "/api/report", { text: "третий раз" })).statusCode, 429);
@@ -577,6 +590,15 @@ test("ticket panel: only staff see all tickets, filter, search and move them fro
   );
   const reopened = await s.call(dev, "POST", `/api/reports/${one.id}/status`, { action: "open", from: "done" });
   assert.equal(reopened.statusCode, 200);
+  const story = (await s.call(dev, "GET", `/api/reports/${one.id}`)).json().log;
+  assert.deepEqual(
+    story.map((e: { status: string; name: string | null; via: string }) => [e.status, e.name, e.via]),
+    [
+      ["open", "a", "site"],
+      ["done", "mrklv", "site"],
+      ["open", "mrklv", "site"],
+    ],
+  );
   for (const [k, v] of [
     ["REPORT_CHANNEL", keep.ch],
     ["DISCORD_BOT", keep.bot],
@@ -933,4 +955,27 @@ test("with a bot token credits ask discord directly", async () => {
       "https://cdn.discordapp.com/guilds/guild/users/317212797878403084/avatars/g1.png",
   });
   await s.close();
+});
+
+test("old tickets get a history from their current status when the log table appears", () => {
+  const file = join(tmpdir(), `sqp-log-${process.pid}.db`);
+  const old = new DatabaseSync(file);
+  old.exec(`
+    create table reports (id integer primary key autoincrement, user text not null, level text not null, body text not null, at integer not null,
+      key text not null default '', status text not null default 'open', reply text, by text, changed integer, msg text, card text);
+    insert into reports (user, level, body, at, status, reply, by, changed) values ('1', 'mid', 'a', 100, 'done', 'fixed', '317212797878403084', 200);
+    insert into reports (user, level, body, at) values ('', 'low', 'b', 300);
+  `);
+  old.close();
+  const db = open(file);
+  assert.deepEqual(
+    db.history(1).map((e) => [e.status, e.by, e.reply, e.at]),
+    [
+      ["open", "1", null, 100],
+      ["done", "317212797878403084", "fixed", 200],
+    ],
+  );
+  assert.deepEqual(db.history(2).map((e) => [e.status, e.at]), [["open", 300]]);
+  db.close();
+  rmSync(file, { force: true });
 });
