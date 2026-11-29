@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
@@ -482,6 +483,11 @@ test("tickets: authors follow their status, the bot moves them, guests are limit
     s.app.inject({ method: "POST", url: "/api/reports/hook", payload: body, headers: { "x-bot-key": key } });
   const dev = "317212797878403084";
   assert.equal((await hook({ id: g.id, action: "work", by: dev }, "nope")).statusCode, 401);
+  delete process.env.REPORT_HOOK_KEY;
+  const derived = createHmac("sha256", "bot-token").update("squad-planner:report-hook").digest("hex");
+  assert.equal((await hook({ id: g.id, action: "work", by: dev }, "hook-secret")).statusCode, 401);
+  assert.equal((await hook({ id: g.id, action: "open", by: dev }, derived)).statusCode, 200);
+  process.env.REPORT_HOOK_KEY = "hook-secret";
   assert.equal((await hook({ id: g.id, action: "work", by: "1" })).statusCode, 403);
   assert.equal((await hook({ id: 999, action: "work", by: dev })).statusCode, 404);
   assert.equal((await hook({ id: g.id, action: "work", by: dev })).statusCode, 200);

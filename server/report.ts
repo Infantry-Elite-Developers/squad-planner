@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { TEAM } from "../shared/credits.ts";
 import type { Db } from "./db.ts";
@@ -103,6 +103,13 @@ type Card = {
 };
 
 const GUEST_HOUR = 20;
+
+export const hookKey = () => {
+  const own = process.env.REPORT_HOOK_KEY;
+  if (own) return own;
+  const bot = process.env.DISCORD_BOT;
+  return bot ? createHmac("sha256", bot).update("squad-planner:report-hook").digest("hex") : "";
+};
 
 export function reportRoute(app: FastifyInstance, db: Db) {
   const text = (max: number) => ({ type: "string", maxLength: max });
@@ -244,7 +251,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       },
     },
     async (req, reply) => {
-      const secret = process.env.REPORT_HOOK_KEY ?? "";
+      const secret = hookKey();
       const got = String(req.headers["x-bot-key"] ?? "");
       const a = Buffer.from(got);
       const b = Buffer.from(secret);
