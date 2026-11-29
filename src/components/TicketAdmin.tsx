@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { lang, tr } from "../i18n";
+import { markRead } from "../notices";
 import {
   getTicket,
   listTickets,
@@ -66,11 +67,19 @@ function Value({ text }: { text: string }) {
   return <span>{parts}</span>;
 }
 
-export default function TicketAdmin({ onClose, onDone }: { onClose: () => void; onDone: (msg: string) => void }) {
+export default function TicketAdmin({
+  start,
+  onClose,
+  onDone,
+}: {
+  start?: number;
+  onClose: () => void;
+  onDone: (msg: string) => void;
+}) {
   const [filter, setFilter] = useState<Filter>("open");
   const [q, setQ] = useState("");
   const [list, setList] = useState<TicketRow[] | null | "err">(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(start ?? null);
   const [full, setFull] = useState<TicketFull | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,6 +87,10 @@ export default function TicketAdmin({ onClose, onDone }: { onClose: () => void; 
   const load = useCallback(() => {
     listTickets(filter, q.trim()).then(setList, () => setList("err"));
   }, [filter, q]);
+
+  useEffect(() => {
+    markRead((n) => !!n.desk);
+  }, []);
 
   useEffect(() => {
     const t = window.setTimeout(load, q ? 250 : 0);
