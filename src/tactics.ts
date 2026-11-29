@@ -73,8 +73,8 @@ export type TicketFull = TicketRow & { pic: string | null; fields: { name: strin
 export const listTickets = (status: string, q: string) =>
   call<TicketRow[]>(`/api/reports?status=${status}&q=${encodeURIComponent(q)}`);
 export const getTicket = (id: number) => call<TicketFull>(`/api/reports/${id}`);
-export const moveTicket = (id: number, action: TicketStatus, reply?: string) =>
-  call<{ ok: true }>(`/api/reports/${id}/status`, "POST", reply ? { action, reply } : { action });
+export const moveTicket = (id: number, from: TicketStatus, action: TicketStatus, reply?: string) =>
+  call<{ ok: true }>(`/api/reports/${id}/status`, "POST", reply ? { action, from, reply } : { action, from });
 export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
 
 export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };

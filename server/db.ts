@@ -290,7 +290,7 @@ export function open(file: string) {
     allTickets: db.prepare(
       "select r.id, r.status, r.level, substr(r.body, 1, 160) as body, r.at, r.changed, r.reply, r.user, u.name as author, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where (? = 'all' or r.status = ?) and (? = '' or r.body like ? escape '\\') order by r.id desc limit 200",
     ),
-    setStatus: db.prepare("update reports set status = ?, by = ?, reply = ?, changed = ? where id = ?"),
+    setStatus: db.prepare("update reports set status = ?, by = ?, reply = ?, changed = ? where id = ? and status = ?"),
     ticketsOf: db.prepare(
       "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where user = ? order by id desc limit 30",
     ),
@@ -503,8 +503,8 @@ export function open(file: string) {
       const like = `%${text.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
       return q.allTickets.all(status, status, text, like);
     },
-    setStatus: (id: number, status: string, by: string, reply: string | null) =>
-      void q.setStatus.run(status, by, reply, Date.now(), id),
+    setStatus: (id: number, from: string, status: string, by: string, reply: string | null) =>
+      Number(q.setStatus.run(status, by, reply, Date.now(), id, from).changes) === 1,
     tickets(items: { id: number; key: string }[], user: string | null) {
       const out = new Map<number, Brief>();
       if (user) for (const r of q.ticketsOf.all(user) as Brief[]) out.set(r.id, r);

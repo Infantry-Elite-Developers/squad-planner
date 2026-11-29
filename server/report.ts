@@ -236,40 +236,83 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     async (req) => db.tickets(req.body.items ?? [], req.user?.id ?? null),
   );
 
+  const queue = new Map<number, Promise<void>>();
+  const sync = (id: number, log: FastifyBaseLogger) => {
+    const run = async () => {
+      const channel = process.env.REPORT_CHANNEL;
+      const bot = process.env.DISCORD_BOT;
+      const t = db.ticket(id);
+      if (!channel || !bot || !t?.msg || !t.card) return;
+      try {
+        const status = (t.status in STATUS ? t.status : "open") as Status;
+        const st = STATUS[status];
+        const card = JSON.parse(t.card) as Card;
+        card.color =
+          status === "open" ? LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].color : st.color;
+        const value =
+          status === "open" || !t.by
+            ? st.name
+            : `${st.name} · <@${t.by}> · <t:${Math.floor((t.changed ?? Date.now()) / 1000)}:R>`;
+        card.fields = card.fields
+          .filter((f) => f.name !== "Ответ разработчика")
+          .map((f) => (f.name === "Статус" ? { ...f, value } : f));
+        if (t.reply) card.fields.push({ name: "Ответ разработчика", value: t.reply, inline: false });
+        const r = await fetch(`${API}/channels/${channel}/messages/${t.msg}`, {
+          method: "PATCH",
+          headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
+          body: JSON.stringify({ embeds: [card], components: buttons(id, status) }),
+        });
+        if (r.ok) db.setCard(id, t.msg, card);
+        else log.warn({ src: "srv", ev: "report-edit", status: r.status, id }, "card not updated");
+      } catch (e) {
+        log.warn({ src: "srv", ev: "report-edit", id, err: String(e) }, "card not updated");
+      }
+    };
+    const next = (queue.get(id) ?? Promise.resolve()).then(run);
+    queue.set(id, next);
+    void next.then(() => {
+      if (queue.get(id) === next) queue.delete(id);
+    });
+    return next;
+  };
+
+  type Moved = { ok: true } | { ok: false; code: 404 } | { ok: false; code: 409; status: Status; name: string };
+
   async function move(
     id: number,
     action: Status,
     by: string,
     text: string | undefined,
+    from: Status | undefined,
     log: FastifyBaseLogger,
-  ): Promise<boolean> {
+  ): Promise<Moved> {
     const t = db.ticket(id);
-    if (!t) return false;
+    if (!t) return { ok: false, code: 404 };
+    const cur = (t.status in STATUS ? t.status : "open") as Status;
     const answer = action === "done" ? text?.trim() || null : action === "open" ? null : t.reply;
-    db.setStatus(id, action, by, answer);
-    const channel = process.env.REPORT_CHANNEL;
-    const bot = process.env.DISCORD_BOT;
-    if (channel && bot && t.msg && t.card) {
-      const card = JSON.parse(t.card) as Card;
-      const st = STATUS[action];
-      card.color = action === "open" ? LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].color : st.color;
-      const value =
-        action === "open" ? st.name : `${st.name} · <@${by}> · <t:${Math.floor(Date.now() / 1000)}:R>`;
-      card.fields = card.fields
-        .filter((f) => f.name !== "Ответ разработчика")
-        .map((f) => (f.name === "Статус" ? { ...f, value } : f));
-      if (answer) card.fields.push({ name: "Ответ разработчика", value: answer, inline: false });
-      const r = await fetch(`${API}/channels/${channel}/messages/${t.msg}`, {
-        method: "PATCH",
-        headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
-        body: JSON.stringify({ embeds: [card], components: buttons(id, action) }),
-      });
-      if (r.ok) db.setCard(id, t.msg, card);
-      else log.warn({ src: "srv", ev: "report-edit", status: r.status, id }, "card not updated");
+    if ((from && from !== cur) || !NEXT[cur].includes(action) || !db.setStatus(id, cur, action, by, answer)) {
+      void sync(id, log);
+      const who = db.fullTicket(id);
+      const name = who?.byName ?? TEAM.find((p) => p.id === who?.by)?.name ?? "";
+      log.info({ src: "srv", ev: "report-status", id, action, by, cur }, "report status conflict");
+      return { ok: false, code: 409, status: cur, name };
     }
     log.info({ src: "srv", ev: "report-status", id, action, by }, "report status");
-    return true;
+    await sync(id, log);
+    return { ok: true };
   }
+
+  const answer = (reply: FastifyReply, id: number, m: Moved, action: Status) => {
+    if (m.ok) return { ok: true, status: action };
+    if (m.code === 404) return reply.code(404).send({ error: "not found" });
+    const st = STATUS[m.status].name;
+    return reply.code(409).send({
+      error: "conflict",
+      status: m.status,
+      by: m.name || null,
+      message: `Тикет #${id} уже: ${st}${m.name && m.status !== "open" ? ` (${m.name})` : ""}. Карточка обновлена`,
+    });
+  };
 
   const staffOnly = (req: FastifyRequest, reply: FastifyReply) =>
     req.user && isStaff(req.user) ? null : reply.code(403).send({ error: "staff only" });
@@ -304,7 +347,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     },
   );
 
-  app.post<{ Params: { id: number }; Body: { action: Status; reply?: string } }>(
+  app.post<{ Params: { id: number }; Body: { action: Status; reply?: string; from?: Status } }>(
     "/api/reports/:id/status",
     {
       config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
@@ -316,6 +359,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
           properties: {
             action: { type: "string", enum: ["open", "work", "done", "nobug"] },
             reply: { type: "string", maxLength: 300 },
+            from: { type: "string", enum: ["open", "work", "done", "nobug"] },
           },
         },
       },
@@ -323,9 +367,9 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     async (req, reply) => {
       const deny = staffOnly(req, reply);
       if (deny) return deny;
-      if (!(await move(req.params.id, req.body.action, req.user!.id, req.body.reply, req.log)))
-        return reply.code(404).send({ error: "not found" });
-      return { ok: true, status: req.body.action };
+      const { id } = req.params;
+      const { action, from } = req.body;
+      return answer(reply, id, await move(id, action, req.user!.id, req.body.reply, from, req.log), action);
     },
   );
 
@@ -355,8 +399,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         return reply.code(401).send({ error: "bad key" });
       const { id, action, by } = req.body;
       if (![...devs(), ...admins()].includes(by)) return reply.code(403).send({ error: "not a developer" });
-      if (!(await move(id, action, by, req.body.reply, req.log))) return reply.code(404).send({ error: "not found" });
-      return { ok: true, status: action };
+      return answer(reply, id, await move(id, action, by, req.body.reply, undefined, req.log), action);
     },
   );
 }
