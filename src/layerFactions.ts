@@ -65,3 +65,7 @@ export function isUnitAllowedOnLayer(
 
   return allowedUnits.length === 0 && allowedTypes.length === 0;
 }
+export function firstAllowedFaction(layer: string, side: Side): string {
+  const teamData = getTeamData(layer, side);
+  return teamData?.defaultFaction || teamData?.allowedFactions?.[0] || "";
+}

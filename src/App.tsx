@@ -102,15 +102,23 @@ import { changed, desk as fetchDesk } from "./tickets";
 import { addNotice, useNotices } from "./notices";
 import Toast, { type ToastItem, type ToastKind } from "./components/Toast";
 
-const BAD = /^(Не удалось|Не получилось|Ошибка|Слишком часто|Сайт недоступен|Отправка пока|Нет прав|Could not|Failed|Error|Too often|No rights)/i;
-const GOOD = /(сохранен|скопирован|принято|загружен|удален|отправлено|спасибо|Готово|saved|copied|received|loaded|deleted|sent|thanks|Done)/i;
+const BAD =
+  /^(Не удалось|Не получилось|Ошибка|Слишком часто|Сайт недоступен|Отправка пока|Нет прав|Could not|Failed|Error|Too often|No rights)/i;
+const GOOD =
+  /(сохранен|скопирован|принято|загружен|удален|отправлено|спасибо|Готово|saved|copied|received|loaded|deleted|sent|thanks|Done)/i;
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
-  Array.isArray(v) && v.length > 0 && v.every((m) => MOVES.some((x) => x.id === m));
-const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
+  Array.isArray(v) &&
+  v.length > 0 &&
+  v.every((m) => MOVES.some((x) => x.id === m));
+const isColor = (v: unknown): v is string | undefined =>
+  v === undefined || typeof v === "string";
 const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
-  !!v && typeof v === "object" && isBool((v as { l: unknown }).l) && isBool((v as { r: unknown }).r);
+  !!v &&
+  typeof v === "object" &&
+  isBool((v as { l: unknown }).l) &&
+  isBool((v as { r: unknown }).r);
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -118,7 +126,11 @@ import { LabelsCtx } from "./labels";
 import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
-
+import {
+  firstAllowedFaction,
+  isFactionAllowedOnLayer,
+  isUnitAllowedOnLayer,
+} from "./layerFactions";
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
@@ -227,7 +239,11 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
-  const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
+  const [side, setSide] = usePref<Side>(
+    "side",
+    "blue",
+    oneOf("blue", "green", "red", "orange"),
+  );
   const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
@@ -260,8 +276,16 @@ export default function App({ me }: { me: Me | null }) {
     init?.gnames ?? {},
   );
   const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
-  const [fireMode, setFireMode] = usePref<FireMode>("fireMode", "mortar", oneOf("mortar", "rocket", "sector"));
-  const [fireColor, setFireColor] = usePref<string | undefined>("fireColor", undefined, isColor);
+  const [fireMode, setFireMode] = usePref<FireMode>(
+    "fireMode",
+    "mortar",
+    oneOf("mortar", "rocket", "sector"),
+  );
+  const [fireColor, setFireColor] = usePref<string | undefined>(
+    "fireColor",
+    undefined,
+    isColor,
+  );
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
@@ -543,27 +567,59 @@ export default function App({ me }: { me: Me | null }) {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
     return { blue: t(teams.blue), red: t(teams.red) };
   }, [teams, invasion, layerId]);
+  const fitTeamsToLayer = useCallback(
+    (nextLayer: string, prevTeams: Teams): Teams => {
+      const fixSide = (t: Team, side: Side): Team => {
+        if (!t.faction) return t;
+        const faction = isFactionAllowedOnLayer(nextLayer, side, t.faction)
+          ? t.faction
+          : firstAllowedFaction(nextLayer, side);
+        if (!faction) return { ...t, faction: "", type: "" };
+        const type = isUnitAllowedOnLayer(nextLayer, side, faction, t.type)
+          ? t.type
+          : "";
+        return { ...t, faction, type };
+      };
+      return {
+        blue: fixSide(prevTeams.blue, "blue"),
+        red: fixSide(prevTeams.red, "red"),
+      };
+    },
+    [],
+  );
   const labels = useMemo(
     () => resolveLabels(objects, deckTeams),
     [objects, deckTeams],
   );
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
-  const flash = useCallback((text: ReactNode, want?: ToastKind, ms?: number) => {
-    const s = typeof text === "string" ? text : "";
-    const kind =
-      want ??
-      (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
-    setToast({ key: Date.now(), body: text, kind, ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)) });
-  }, []);
+  const flash = useCallback(
+    (text: ReactNode, want?: ToastKind, ms?: number) => {
+      const s = typeof text === "string" ? text : "";
+      const kind = want ?? (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
+      setToast({
+        key: Date.now(),
+        body: text,
+        kind,
+        ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)),
+      });
+    },
+    [],
+  );
 
   useEffect(() => {
-    const names = { open: tr("Открыто"), work: tr("В работе"), done: tr("Готово"), nobug: tr("Не баг") };
+    const names = {
+      open: tr("Открыто"),
+      work: tr("В работе"),
+      done: tr("Готово"),
+      nobug: tr("Не баг"),
+    };
     const check = () =>
       changed().then(
         (list) => {
           const texts = list.map(
-            (t) => `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
+            (t) =>
+              `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
           );
           list.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id }));
           if (texts[0]) flash(texts[0], "ok", 9000);
@@ -579,7 +635,11 @@ export default function App({ me }: { me: Me | null }) {
   const checkDesk = useCallback(
     (quiet?: boolean) => {
       if (!staff) return;
-      const levels = { low: tr("Мелочь"), mid: tr("Мешает"), high: tr("Не работает") };
+      const levels = {
+        low: tr("Мелочь"),
+        mid: tr("Мешает"),
+        high: tr("Не работает"),
+      };
       fetchDesk().then(
         ({ open, fresh }) => {
           setWaiting(open);
@@ -587,9 +647,17 @@ export default function App({ me }: { me: Me | null }) {
             const body = t.body.replace(/\s+/g, " ").trim();
             return `${tr("Новое обращение #{id} · {level}", { id: t.id, level: levels[t.level] ?? t.level })}: ${body.length > 90 ? `${body.slice(0, 90)}…` : body}`;
           });
-          fresh.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id, desk: true }));
+          fresh.forEach((t, i) =>
+            addNotice({ text: texts[i], ticket: t.id, desk: true }),
+          );
           if (texts.length && !quiet)
-            flash(texts.length === 1 ? texts[0] : tr("Новых обращений: {n}", { n: texts.length }), "info", 9000);
+            flash(
+              texts.length === 1
+                ? texts[0]
+                : tr("Новых обращений: {n}", { n: texts.length }),
+              "info",
+              9000,
+            );
         },
         () => undefined,
       );
@@ -856,6 +924,7 @@ export default function App({ me }: { me: Me | null }) {
     setRoom(null);
     setMapId(id);
     setLayerId(firstLayer(id));
+    setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev));
     setPicked([]);
     setUs(0);
     setSel([]);
@@ -863,6 +932,7 @@ export default function App({ me }: { me: Me | null }) {
   const chLayer = (id: string) => {
     setLayerId(id);
     setPicked([]);
+    setTeams((prev) => fitTeamsToLayer(id, prev));
   };
   const resetPts = () => {
     setPicked([]);
@@ -898,7 +968,18 @@ export default function App({ me }: { me: Me | null }) {
           teams={deckTeams}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle, pickMain, caps, mapId, deckTeams],
+    [
+      showPts,
+      data,
+      layer,
+      picked,
+      us,
+      toggle,
+      pickMain,
+      caps,
+      mapId,
+      deckTeams,
+    ],
   );
 
   const edit = useCallback(
@@ -957,16 +1038,19 @@ export default function App({ me }: { me: Me | null }) {
   const showPing = useCallback((p: Point, color: string) => {
     const id = crypto.randomUUID();
     setPings((l) => [...l, { id, color, x: p.x, y: p.y }]);
-    setTimeout(
-      () => setPings((l) => l.filter((x) => x.id !== id)),
-      PING_LIFE,
-    );
+    setTimeout(() => setPings((l) => l.filter((x) => x.id !== id)), PING_LIFE);
   }, []);
   const ping = useCallback(
     (p: Point) => {
       const color = sideInfo(side).color;
       showPing(p, color);
-      live.aw?.setLocalStateField("ping", { x: p.x, y: p.y, color, ph, t: Date.now() });
+      live.aw?.setLocalStateField("ping", {
+        x: p.x,
+        y: p.y,
+        color,
+        ph,
+        t: Date.now(),
+      });
     },
     [side, showPing, live.aw, ph],
   );
@@ -1630,7 +1714,8 @@ export default function App({ me }: { me: Me | null }) {
     setDrawer(null);
     if (!hints || !matchMedia(PHONE).matches) return;
     const seen = readPref("tipsSeen");
-    const was = seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
+    const was =
+      seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
     const n = typeof was[t] === "number" ? was[t] : 0;
     if (n >= 2) return;
     writePref("tipsSeen", { ...was, [t]: n + 1 });
@@ -1708,10 +1793,17 @@ export default function App({ me }: { me: Me | null }) {
       : TOOLS.find((t) => t.id === tool)?.name;
 
   const diagnose = () => {
-    const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
-      ?.effectiveType;
+    const net = (
+      navigator as Navigator & { connection?: { effectiveType?: string } }
+    ).connection?.effectiveType;
     const mins = Math.round(performance.now() / 60000);
-    const who = me ? (me.admin ? "админ" : me.clan ? "клан" : "вошёл") : "гость";
+    const who = me
+      ? me.admin
+        ? "админ"
+        : me.clan
+          ? "клан"
+          : "вошёл"
+      : "гость";
     const where = room
       ? `${room.view ? "просмотр" : "онлайн"} «${room.name}», людей ${live.peers.length + 1}`
       : tac
@@ -1944,8 +2036,16 @@ export default function App({ me }: { me: Me | null }) {
                 onTickets={(id) => setDesk({ id })}
               />
             ) : (
-              <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
-                <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
+              <button
+                className="discord-in"
+                title={tr("Войти через Discord")}
+                onClick={login}
+              >
+                <svg
+                  className="discord-ic"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
                   <path
                     fill="currentColor"
                     d="M19.6 5.3A16.7 16.7 0 0 0 15.5 4l-.5 1a15.5 15.5 0 0 0-6 0l-.5-1a16.7 16.7 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.7a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.9 10.9 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11.4 0l.4.3a10.9 10.9 0 0 1-1.7.8l1.1 1.8a16.8 16.8 0 0 0 5.1-2.6c.4-4.3-.7-8-3-11.4ZM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"
@@ -2074,7 +2174,9 @@ export default function App({ me }: { me: Me | null }) {
               onMoveDrawing={moveLine}
             >
               {ptsLayer}
-              {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
+              {room && live.aw && (
+                <Cursors aw={live.aw} ph={ph} onPing={showPing} />
+              )}
             </GameMap>
           </div>
           {toast && <Toast key={toast.key} t={toast} onClose={closeToast} />}
@@ -2232,7 +2334,11 @@ export default function App({ me }: { me: Me | null }) {
               ) : null
             }
           />
-          <StreamBox sidebarOpen={drawer === "r" || !shut.r} phone={narrow} covered={drawer !== null} />
+          <StreamBox
+            sidebarOpen={drawer === "r" || !shut.r}
+            phone={narrow}
+            covered={drawer !== null}
+          />
           <Layers {...layerProps} />
         </div>
         {nextMap && (
@@ -2299,16 +2405,21 @@ export default function App({ me }: { me: Me | null }) {
         )}
         {reporting && (
           <Suspense fallback={null}>
-          <Report
-            canShare={!!me}
-            info={() => ({ map: map.name, layer: layerId, build: BUILD_TAG, ...diagnose() })}
-            plan={snapshot}
-            onClose={() => setReporting(false)}
-            onDone={(m) => {
-              flash(m);
-              checkDesk(true);
-            }}
-          />
+            <Report
+              canShare={!!me}
+              info={() => ({
+                map: map.name,
+                layer: layerId,
+                build: BUILD_TAG,
+                ...diagnose(),
+              })}
+              plan={snapshot}
+              onClose={() => setReporting(false)}
+              onDone={(m) => {
+                flash(m);
+                checkDesk(true);
+              }}
+            />
           </Suspense>
         )}
         {confirming && (
@@ -2373,7 +2484,10 @@ export default function App({ me }: { me: Me | null }) {
         <Suspense fallback={null}>
           {credits && <Credits onClose={() => setCredits(false)} />}
           {tour && !notFound && (
-            <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
+            <Tour
+              phone={TOUCH || matchMedia(PHONE).matches}
+              onClose={endTour}
+            />
           )}
         </Suspense>
       </div>
