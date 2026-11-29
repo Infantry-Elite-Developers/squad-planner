@@ -174,12 +174,12 @@ export default function CurPoints({
       })}
       <Marker
         position={toLatLng(...m1)}
-        icon={mainIcon(mCls(0), teams?.[us === 1 ? "red" : "blue"].faction ?? "")}
+        icon={mainIcon(mCls(0), teams?.blue.faction ?? "")}
         eventHandlers={{ click: () => onUs(0) }}
       />
       <Marker
         position={toLatLng(...m2)}
-        icon={mainIcon(mCls(1), teams?.[us === 1 ? "blue" : "red"].faction ?? "")}
+        icon={mainIcon(mCls(1), teams?.red.faction ?? "")}
         eventHandlers={{ click: () => onUs(1) }}
       />
     </>

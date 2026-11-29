@@ -117,7 +117,7 @@ import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
 import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
-import { NO_TEAMS, resolveLabels, resolveTeams, type Teams } from "./units";
+import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
@@ -539,7 +539,10 @@ export default function App({ me }: { me: Me | null }) {
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
   const invasion = layer?.mode === "Invasion";
-  const deckTeams = useMemo(() => resolveTeams(teams, layerId, invasion, us), [teams, invasion, layerId, us]);
+  const deckTeams = useMemo(() => {
+    const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
+    return { blue: t(teams.blue), red: t(teams.red) };
+  }, [teams, invasion, layerId]);
   const labels = useMemo(
     () => resolveLabels(objects, deckTeams),
     [objects, deckTeams],
@@ -2204,7 +2207,6 @@ export default function App({ me }: { me: Me | null }) {
             onTeams={setTeams}
             invasion={invasion}
             layer={layerId}
-            us={us}
             onPlace={placeUnit}
             onRemove={remove}
             open={drawer === "r"}
