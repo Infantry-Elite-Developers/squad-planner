@@ -15,6 +15,7 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
   const [info, setInfo] = useState<StreamPayload>({ live: false });
   const [mini, setMini] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [reachable, setReachable] = useState(false);
   const [off, setOff] = useState(() => {
     try {
       return sessionStorage.getItem(KEY) === "1";
@@ -52,6 +53,38 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!info.live || !info.embedUrl) {
+      setReachable(false);
+      return;
+    }
+
+    let alive = true;
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 3000);
+
+    const probeUrl = `${new URL(info.embedUrl).origin}/favicon.ico`;
+
+    fetch(probeUrl, {
+      mode: "no-cors",
+      cache: "no-store",
+      signal: ctrl.signal,
+    })
+      .then(() => {
+        if (alive) setReachable(true);
+      })
+      .catch(() => {
+        if (alive) setReachable(false);
+      })
+      .finally(() => clearTimeout(timer));
+
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [info.live, info.embedUrl]);
+
   const iframeSrc = useMemo(() => {
     if (!info.embedUrl) return "";
     try {
@@ -73,9 +106,11 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
 
   if (!info.live || !info.embedUrl || off) return null;
 
+  const isMini = mini || !reachable;
+
   return (
     <aside
-      className={`stream-box${sidebarOpen ? " shifted" : ""}${mini ? " mini" : ""}`}
+      className={`stream-box${sidebarOpen ? " shifted" : ""}${isMini ? " mini" : ""}`}
       aria-label={tr("Стрим")}
     >
       <div className="stream-head">
@@ -83,51 +118,53 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
         <span className="stream-title">
           {info.title || info.channel || tr("Стрим клана")}
         </span>
-        <button
-          type="button"
-          title={muted ? tr("Включить звук") : tr("Выключить звук")}
-          aria-label={muted ? tr("Включить звук") : tr("Выключить звук")}
-          onClick={() => setMuted((v) => !v)}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {muted ? (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <line x1="23" y1="9" x2="17" y2="15" />
-              <line x1="17" y1="9" x2="23" y2="15" />
-            </svg>
-          ) : (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
-          )}
-        </button>
+        {reachable && (
+          <button
+            type="button"
+            title={muted ? tr("Включить звук") : tr("Выключить звук")}
+            aria-label={muted ? tr("Включить звук") : tr("Выключить звук")}
+            onClick={() => setMuted((v) => !v)}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {muted ? (
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            ) : (
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            )}
+          </button>
+        )}
         <div className="stream-menu-wrap">
           <button
             type="button"
@@ -159,13 +196,15 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
             </a>
           </div>
         </div>
-        <button
-          type="button"
-          title={mini ? tr("Развернуть") : tr("Свернуть")}
-          onClick={() => setMini((v) => !v)}
-        >
-          {mini ? "▢" : "—"}
-        </button>
+        {reachable && (
+          <button
+            type="button"
+            title={mini ? tr("Развернуть") : tr("Свернуть")}
+            onClick={() => setMini((v) => !v)}
+          >
+            {mini ? "▢" : "—"}
+          </button>
+        )}
         <button
           type="button"
           title={tr("Закрыть")}
@@ -175,7 +214,7 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
           ✕
         </button>
       </div>
-      {!mini && (
+      {!isMini && (
         <div className="stream-frame">
           <iframe
             src={iframeSrc}

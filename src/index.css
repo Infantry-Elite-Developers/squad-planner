@@ -3472,3 +3472,15 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
+
+.stream-box.mini .stream-menu {
+  top: auto;
+  bottom: 100%;
+  margin-bottom: 4px;
+  transform: translateY(4px);
+}
+
+.stream-box.mini .stream-menu-wrap:hover .stream-menu,
+.stream-box.mini .stream-menu-wrap:focus-within .stream-menu {
+  transform: translateY(0);
+}
