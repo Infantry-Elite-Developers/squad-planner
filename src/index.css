@@ -4001,3 +4001,52 @@ img.tac-ava {
     border-color: var(--sp-brand);
   }
 }
+
+.report-level {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.report-level button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 1px solid var(--sp-border-strong);
+  border-radius: 10px;
+  background: var(--sp-bg-raised);
+  color: var(--sp-text-2);
+  font-size: 13px;
+}
+.report-level i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.report-level .low i {
+  background: #3d9bff;
+}
+.report-level .mid i {
+  background: #f0a020;
+}
+.report-level .high i {
+  background: #e5484d;
+}
+.report-level button.on {
+  color: var(--sp-text);
+  border-color: currentColor;
+}
+.report-level .low.on {
+  color: #8ec5ff;
+  background: rgba(61, 155, 255, 0.12);
+}
+.report-level .mid.on {
+  color: #ffc56b;
+  background: rgba(240, 160, 32, 0.12);
+}
+.report-level .high.on {
+  color: #ff9a96;
+  background: rgba(229, 72, 77, 0.12);
+}

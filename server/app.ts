@@ -455,7 +455,7 @@ export async function build(
     faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean), seen),
   );
 
-  reportRoute(app);
+  reportRoute(app, db);
 
   app.get("/api/usage", async (req) => ({
     used: db.usage(req.user!.id),

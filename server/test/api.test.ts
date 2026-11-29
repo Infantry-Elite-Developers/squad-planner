@@ -389,16 +389,16 @@ test("clan gets the bigger quota, a full database takes no new tactics", async (
   await f.close();
 });
 
-test("problem reports go to the discord channel as a card, mentions do not ping", async () => {
-  const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT };
+test("problem reports look like alerts: numbered, by severity, they ping the developers only", async () => {
+  const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT, ping: process.env.REPORT_PING };
   const s = await server();
   const a = await s.user("1", "a");
   delete process.env.REPORT_CHANNEL;
+  delete process.env.REPORT_PING;
   assert.equal((await s.call(a, "POST", "/api/report", { text: "сломалось" })).statusCode, 503);
   process.env.REPORT_CHANNEL = "chan";
   process.env.DISCORD_BOT = "bot-token";
   sent.length = 0;
-  discord({ nick: null, roles: [], user: { id: "1", username: "a" } });
   const r = await s.call(a, "POST", "/api/report", {
     text: "@everyone точки не ставятся",
     map: "Al Basrah",
@@ -407,31 +407,40 @@ test("problem reports go to the discord channel as a card, mentions do not ping"
     share: "abcdefghij",
   });
   assert.equal(r.statusCode, 204);
-  assert.equal(sent.length, 1);
   const m = sent[0];
   assert.match(m.url, /\/channels\/chan\/messages$/);
   assert.equal(m.auth, "Bot bot-token");
-  assert.deepEqual(m.body.allowed_mentions, { parse: [] });
-  assert.equal(m.body.content, "<@1>");
+  const devs = ["317212797878403084", "1249111099333414976"];
+  assert.deepEqual(m.body.allowed_mentions, { parse: [], users: devs });
+  assert.equal(m.body.content, `<@${devs[0]}> <@${devs[1]}> Проблема #1 · Мешает работать`);
   const e = m.body.embeds[0];
-  assert.equal(e.author, undefined);
-  assert.equal(e.footer?.text, "клан");
+  assert.equal(e.title, "Проблема #1");
+  assert.equal(e.author?.name, "a");
+  assert.equal(e.color, 0xf0a020);
   assert.equal(e.description, "@everyone точки не ставятся");
+  assert.match(e.footer?.text ?? "", /ID 1 · клан/);
   const field = (n: string) => e.fields.find((f) => f.name === n)?.value;
+  assert.equal(field("Статус"), "Открыта");
   assert.equal(field("Карта"), "Al Basrah · AAS v1");
   assert.equal(field("Сборка"), "#451 · e239a41");
   assert.match(field("План") ?? "", /#s=abcdefghij/);
-  discord(null);
+  process.env.REPORT_PING = "42";
   sent.length = 0;
-  assert.equal((await s.call(a, "POST", "/api/report", { text: "не на сервере" })).statusCode, 204);
-  assert.equal(sent[0].body.content, undefined);
-  assert.equal(sent[0].body.embeds[0].author?.name, "a");
+  assert.equal(
+    (await s.call(a, "POST", "/api/report", { text: "всё упало", level: "high" })).statusCode,
+    204,
+  );
+  assert.equal(sent[0].body.content, "<@42> Проблема #2 · Не работает");
+  assert.equal(sent[0].body.embeds[0].color, 0xe5484d);
   assert.equal((await s.call(null, "POST", "/api/report", { text: "гость" })).statusCode, 401);
   assert.equal((await s.call(a, "POST", "/api/report", { text: "много" })).statusCode, 429);
-  process.env.REPORT_CHANNEL = keep.ch;
-  process.env.DISCORD_BOT = keep.bot;
-  if (keep.ch === undefined) delete process.env.REPORT_CHANNEL;
-  if (keep.bot === undefined) delete process.env.DISCORD_BOT;
+  for (const [k, v] of [
+    ["REPORT_CHANNEL", keep.ch],
+    ["DISCORD_BOT", keep.bot],
+    ["REPORT_PING", keep.ping],
+  ] as const)
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
   await s.close();
 });
 
