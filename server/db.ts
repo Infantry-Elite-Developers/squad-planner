@@ -1,6 +1,22 @@
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
+export type Ticket = {
+  id: number;
+  user: string;
+  level: string;
+  body: string;
+  at: number;
+  key: string;
+  status: string;
+  reply: string | null;
+  by: string | null;
+  changed: number | null;
+  msg: string | null;
+  card: string | null;
+};
+export type Brief = Pick<Ticket, "id" | "status" | "reply" | "at" | "changed" | "body">;
+
 export type Plan = { v: 1; m: string; l: string; o: unknown[]; d: unknown[] };
 
 export type Vis = "private" | "clan" | "public";
@@ -135,6 +151,17 @@ export function open(file: string) {
     );
     db.exec(`update tactics set vis = 'clan' where public = 1`);
   }
+  const rcols = db.prepare("pragma table_info(reports)").all() as { name: string }[];
+  for (const [col, def] of [
+    ["key", "text not null default ''"],
+    ["status", "text not null default 'open'"],
+    ["reply", "text"],
+    ["by", "text"],
+    ["changed", "integer"],
+    ["msg", "text"],
+    ["card", "text"],
+  ])
+    if (!rcols.some((c) => c.name === col)) db.exec(`alter table reports add column ${col} ${def}`);
   const scols = db.prepare("pragma table_info(sessions)").all() as {
     name: string;
   }[];
@@ -254,7 +281,16 @@ export function open(file: string) {
     ),
     dropVersion: db.prepare("delete from versions where id = ?"),
     clanOf: db.prepare("select max(clan or admin) as n from sessions where user = ?"),
-    report: db.prepare("insert into reports (user, level, body, at) values (?, ?, ?, ?)"),
+    report: db.prepare("insert into reports (user, level, body, at, key) values (?, ?, ?, ?, ?)"),
+    setCard: db.prepare("update reports set msg = ?, card = ? where id = ?"),
+    ticket: db.prepare("select * from reports where id = ?"),
+    setStatus: db.prepare("update reports set status = ?, by = ?, reply = ?, changed = ? where id = ?"),
+    ticketsOf: db.prepare(
+      "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where user = ? order by id desc limit 30",
+    ),
+    ticketBy: db.prepare(
+      "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where id = ? and key = ? and key <> ''",
+    ),
     visOf: db.prepare(
       "select vis from tactics where id = ? and deleted is null",
     ),
@@ -449,8 +485,23 @@ export function open(file: string) {
     },
     shares: () => n(q.shares.get()),
     usage: (user: string) => n(q.size.get(user, user, user, user)),
-    report: (user: string, level: string, body: string) =>
-      Number(q.report.run(user, level, body, Date.now()).lastInsertRowid),
+    report(user: string, level: string, body: string) {
+      const key = randomBytes(9).toString("base64url");
+      return { id: Number(q.report.run(user, level, body, Date.now(), key).lastInsertRowid), key };
+    },
+    setCard: (id: number, msg: string, card: object) => void q.setCard.run(msg, JSON.stringify(card), id),
+    ticket: (id: number) => q.ticket.get(id) as Ticket | undefined,
+    setStatus: (id: number, status: string, by: string, reply: string | null) =>
+      void q.setStatus.run(status, by, reply, Date.now(), id),
+    tickets(items: { id: number; key: string }[], user: string | null) {
+      const out = new Map<number, Brief>();
+      if (user) for (const r of q.ticketsOf.all(user) as Brief[]) out.set(r.id, r);
+      for (const it of items) {
+        const r = q.ticketBy.get(it.id, it.key) as Brief | undefined;
+        if (r) out.set(r.id, r);
+      }
+      return [...out.values()].sort((a, b) => b.id - a.id);
+    },
     isClan: (user: string) => n(q.clanOf.get(user)) === 1,
     authorOf: (id: string) =>
       (q.owner.get(id) as { author: string | null } | undefined)?.author ?? null,

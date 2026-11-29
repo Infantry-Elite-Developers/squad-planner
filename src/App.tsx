@@ -78,6 +78,7 @@ import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 const Credits = lazy(() => import("./components/Credits"));
 const Report = lazy(() => import("./components/Report"));
+const MyReports = lazy(() => import("./components/MyReports"));
 const Tour = lazy(() => import("./components/Tour"));
 import { useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
@@ -96,6 +97,7 @@ import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { recent as lastErrors } from "./log";
+import { changed } from "./tickets";
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
@@ -239,6 +241,7 @@ export default function App({ me }: { me: Me | null }) {
   const [sel, setSel] = useState<string[]>([]);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [mine, setMine] = useState(false);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -540,6 +543,20 @@ export default function App({ me }: { me: Me | null }) {
     setMsg(text);
     window.setTimeout(() => setMsg(null), 3000);
   }, []);
+
+  useEffect(() => {
+    const names = { open: tr("Открыто"), work: tr("В работе"), done: tr("Готово"), nobug: tr("Не баг") };
+    changed().then(
+      (list) => {
+        const t = list[0];
+        if (t)
+          flash(
+            `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
+          );
+      },
+      () => undefined,
+    );
+  }, [flash]);
 
   useEffect(() => {
     stop();
@@ -1866,7 +1883,7 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             {langs}
             {me ? (
-              <Account me={me} onReport={() => setReporting(true)} />
+              <Account me={me} onReport={() => setReporting(true)} onMine={() => setMine(true)} />
             ) : (
               <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
                 <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
@@ -2197,9 +2214,21 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={() => setGuestMap(null)}
           />
         )}
+        {mine && (
+          <Suspense fallback={null}>
+            <MyReports
+              onClose={() => setMine(false)}
+              onNew={() => {
+                setMine(false);
+                setReporting(true);
+              }}
+            />
+          </Suspense>
+        )}
         {reporting && (
           <Suspense fallback={null}>
           <Report
+            canShare={!!me}
             info={() => ({ map: map.name, layer: layerId, build: BUILD_TAG, ...diagnose() })}
             plan={snapshot}
             onClose={() => setReporting(false)}
@@ -2251,6 +2280,14 @@ export default function App({ me }: { me: Me | null }) {
             onTour={() => {
               setKeys(false);
               setTour(true);
+            }}
+            onReport={() => {
+              setKeys(false);
+              setReporting(true);
+            }}
+            onMine={() => {
+              setKeys(false);
+              setMine(true);
             }}
             onCredits={() => {
               setKeys(false);

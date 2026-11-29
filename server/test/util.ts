@@ -51,10 +51,16 @@ type Embed = {
   footer?: { text: string };
   fields: { name: string; value: string }[];
 };
+export const edits: { url: string; body: { embeds: Embed[]; components: { components: { custom_id: string }[] }[] } }[] = [];
 export const sent: {
   url: string;
   auth: string | null;
-  body: { content?: string; embeds: Embed[]; allowed_mentions: { parse: string[]; users?: string[] } };
+  body: {
+    content?: string;
+    embeds: Embed[];
+    components?: { components: { custom_id: string; label: string }[] }[];
+    allowed_mentions: { parse: string[]; users?: string[] };
+  };
 }[] = [];
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -66,6 +72,10 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
       auth: new Headers(init?.headers).get("authorization"),
       body: JSON.parse(String(init?.body)),
     });
+    return new Response(JSON.stringify({ id: `m${sent.length}` }));
+  }
+  if (/\/channels\/[^/]+\/messages\/[^/]+$/.test(u) && init?.method === "PATCH") {
+    edits.push({ url: u, body: JSON.parse(String(init?.body)) });
     return new Response("{}");
   }
   if (u.endsWith("/oauth2/token"))

@@ -3,8 +3,10 @@ import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import type { Shared } from "../save";
 import { addShare, sendReport, type ReportInfo, type ReportLevel } from "../tactics";
+import { remember } from "../tickets";
 
 type Props = {
+  canShare: boolean;
   info: () => ReportInfo;
   plan: () => Shared;
   onClose: () => void;
@@ -22,7 +24,7 @@ const FAIL: Record<string, string> = {
   "503": tr("Отправка пока не настроена"),
 };
 
-export default function Report({ info, plan, onClose, onDone }: Props) {
+export default function Report({ canShare, info, plan, onClose, onDone }: Props) {
   const [text, setText] = useState("");
   const [attach, setAttach] = useState(true);
   const [level, setLevel] = useState<ReportLevel>("mid");
@@ -39,14 +41,15 @@ export default function Report({ info, plan, onClose, onDone }: Props) {
   const send = async () => {
     setBusy(true);
     try {
-      const share = attach
+      const share = attach && canShare
         ? await addShare(plan()).then(
             (r) => r.id,
             () => undefined,
           )
         : undefined;
-      await sendReport({ ...info(), text: text.trim(), share, level });
-      onDone(tr("Отправлено, спасибо!"));
+      const t = await sendReport({ ...info(), text: text.trim(), share, level });
+      remember(t);
+      onDone(tr("Обращение #{id} принято, спасибо! Статус: ⓘ → «Мои обращения»", { id: t.id }));
       onClose();
     } catch (e) {
       onDone(FAIL[(e as Error).message] ?? tr("Не получилось отправить, попробуй ещё раз"));
@@ -89,10 +92,12 @@ export default function Report({ info, plan, onClose, onDone }: Props) {
           placeholder={tr("Например: поставил точку на Al Basrah, а она пропала после обновления")}
           onChange={(e) => setText(e.target.value)}
         />
-        <label className="check">
+        {canShare && (
+          <label className="check">
           <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
           {tr("Приложить план с карты")}
         </label>
+        )}
         <div className="dialog-actions">
           <button onClick={onClose}>{tr("Отмена")}</button>
           <button className="primary" disabled={busy || text.trim().length < 3} onClick={send}>
