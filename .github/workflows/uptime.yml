@@ -1,0 +1,89 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency: uptime
+
+permissions:
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the site and alert on changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WEBHOOK: ${{ secrets.DISCORD_ALERT_WEBHOOK }}
+          SITE: https://elite.myftp.org
+          PING: "317212797878403084 1249111099333414976"
+        run: |
+          state=$(gh run list --repo "$REPO" --workflow uptime.yml --status completed --limit 30 --json conclusion,createdAt)
+          prev=$(echo "$state" | jq -r '[.[] | select(.conclusion == "success" or .conclusion == "failure")][0].conclusion // "success"')
+
+          up=0
+          reason=""
+          for i in 1 2 3; do
+            body=$(curl -sS --max-time 15 -w '\n%{http_code}' "$SITE/api/health" 2>&1) && code=$(echo "$body" | tail -n1) || code="нет ответа"
+            if [ "$code" = "200" ] && echo "$body" | head -n1 | jq -e '.ok == true' > /dev/null 2>&1; then
+              up=1
+              break
+            fi
+            reason="$code"
+            [ "$i" -lt 3 ] && sleep 20
+          done
+
+          now=$(date +%s)
+          mentions=$(for id in $PING; do printf '<@%s> ' "$id"; done)
+          users=$(printf '%s\n' $PING | jq -R . | jq -s .)
+
+          send() {
+            [ -z "$WEBHOOK" ] && { echo "нет DISCORD_ALERT_WEBHOOK, алерт не отправлен: $1"; return 0; }
+            jq -n --arg content "$1" --argjson users "$users" --argjson embed "$2" \
+              '{content: $content, embeds: [$embed], allowed_mentions: {parse: [], users: $users}}' |
+              curl -sS --max-time 15 -H "content-type: application/json" -d @- "$WEBHOOK" > /dev/null
+          }
+
+          if [ "$up" = "0" ]; then
+            if [ "$prev" = "success" ]; then
+              embed=$(jq -n --arg site "$SITE" --arg reason "$reason" --argjson now "$now" '{
+                title: "ПРОБЛЕМА: сайт недоступен",
+                color: 15025485,
+                fields: [
+                  {name: "Сайт", value: $site, inline: true},
+                  {name: "Ответ", value: $reason, inline: true},
+                  {name: "Начало", value: "<t:\($now):f>", inline: true}
+                ],
+                footer: {text: "проверка /api/health, 3 попытки за минуту"}
+              }')
+              send "${mentions}ПРОБЛЕМА: $SITE недоступен" "$embed"
+            fi
+            echo "сайт недоступен: $reason"
+            exit 1
+          fi
+
+          if [ "$prev" = "failure" ]; then
+            since=$(echo "$state" | jq -r '
+              [.[] | select(.conclusion == "success" or .conclusion == "failure")]
+              | (map(.conclusion) | index("success")) as $ok
+              | (if $ok == null then . else .[:$ok] end) | last | .createdAt')
+            start=$(date -d "$since" +%s)
+            mins=$(( (now - start) / 60 ))
+            embed=$(jq -n --arg site "$SITE" --argjson start "$start" --argjson now "$now" --arg mins "$mins" '{
+              title: "РЕШЕНО: сайт снова работает",
+              color: 3129201,
+              fields: [
+                {name: "Сайт", value: $site, inline: true},
+                {name: "Простой", value: "около \($mins) мин", inline: true},
+                {name: "Начало", value: "<t:\($start):f>", inline: true},
+                {name: "Конец", value: "<t:\($now):f>", inline: true}
+              ]
+            }')
+            send "${mentions}РЕШЕНО: $SITE снова работает" "$embed"
+          fi
+          echo "сайт работает"
