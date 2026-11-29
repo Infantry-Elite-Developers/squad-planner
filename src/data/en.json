@@ -555,5 +555,16 @@
   "Не удалось загрузить, попробуй позже": "Could not load, try again later",
   "Пока обращений нет. Если что-то сломалось или неудобно, напиши нам.": "No reports yet. If something breaks or feels awkward, tell us.",
   "Ответ разработчика": "Developer's answer",
-  "Обращение #{id}: {status}": "Report #{id}: {status}"
+  "Обращение #{id}: {status}": "Report #{id}: {status}",
+  "Открытые": "Open",
+  "Поиск по тексту": "Search the text",
+  "Тут пусто": "Nothing here",
+  "Выбери тикет слева": "Pick a ticket on the left",
+  "Ко всем тикетам": "All tickets",
+  "Проблема": "Problem",
+  "Что сделали? Это увидит автор, можно оставить пустым": "What was done? The author will see it, can be left empty",
+  "Закрыть как готово": "Close as done",
+  "Открыть снова": "Reopen",
+  "В работу": "Take it",
+  "Гость": "Guest"
 }

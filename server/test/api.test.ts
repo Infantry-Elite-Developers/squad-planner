@@ -516,6 +516,51 @@ test("tickets: authors follow their status, the bot moves them, guests are limit
   await s.close();
 });
 
+test("ticket panel: only staff see all tickets, filter, search and move them from the site", async () => {
+  const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT, ping: process.env.REPORT_PING };
+  process.env.REPORT_CHANNEL = "chan";
+  process.env.DISCORD_BOT = "bot-token";
+  delete process.env.REPORT_PING;
+  const s = await server();
+  const dev = await s.user("317212797878403084", "mrklv");
+  const a = await s.user("1", "a");
+  sent.length = 0;
+  edits.length = 0;
+  const one = (await s.call(a, "POST", "/api/report", { text: "карта не грузится", diag: ["экран   390×844"] })).json();
+  const two = (await s.call(a, "POST", "/api/report", { text: "кнопка 100% съехала", level: "low" })).json();
+  assert.equal((await s.call(a, "GET", "/api/me")).json().staff, false);
+  assert.equal((await s.call(dev, "GET", "/api/me")).json().staff, true);
+  assert.equal((await s.call(a, "GET", "/api/reports")).statusCode, 403);
+  assert.equal((await s.call(a, "GET", `/api/reports/${one.id}`)).statusCode, 403);
+  assert.equal((await s.call(a, "POST", `/api/reports/${one.id}/status`, { action: "work" })).statusCode, 403);
+  const all = (await s.call(dev, "GET", "/api/reports")).json();
+  assert.deepEqual(all.map((t: { id: number }) => t.id), [two.id, one.id]);
+  assert.equal(all[0].author, "a");
+  const found = (await s.call(dev, "GET", "/api/reports?q=100%25")).json();
+  assert.deepEqual(found.map((t: { id: number }) => t.id), [two.id]);
+  const full = (await s.call(dev, "GET", `/api/reports/${one.id}`)).json();
+  assert.equal(full.body, "карта не грузится");
+  assert.equal(full.key, undefined);
+  assert.match(full.fields.find((f: { name: string }) => f.name === "Диагностика")?.value ?? "", /390×844/);
+  const moved = await s.call(dev, "POST", `/api/reports/${one.id}/status`, { action: "done", reply: "починили" });
+  assert.equal(moved.statusCode, 200);
+  assert.equal(edits.length, 1);
+  assert.equal(edits[0].body.embeds[0].color, 0x2fbf71);
+  const done = (await s.call(dev, "GET", "/api/reports?status=done")).json();
+  assert.deepEqual(done.map((t: { id: number; byName: string; reply: string }) => [t.id, t.byName, t.reply]), [
+    [one.id, "mrklv", "починили"],
+  ]);
+  assert.equal((await s.call(dev, "POST", "/api/reports/999/status", { action: "work" })).statusCode, 404);
+  for (const [k, v] of [
+    ["REPORT_CHANNEL", keep.ch],
+    ["DISCORD_BOT", keep.bot],
+    ["REPORT_PING", keep.ping],
+  ] as const)
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  await s.close();
+});
+
 test("browser names are short", () => {
   const ua = {
     chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
