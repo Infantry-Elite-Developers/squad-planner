@@ -160,7 +160,7 @@ export default function Teams({
         </div>
       ) : (
         <p className="muted" style={{ marginTop: 6 }}>
-          {tr("Выбери фракцию, чтобы увидеть состав колоды")}
+          {tr("Выбери фракцию, чтобы увидеть её деку")}
         </p>
       )}
       {unit && deck && (
