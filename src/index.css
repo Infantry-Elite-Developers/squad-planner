@@ -3969,6 +3969,7 @@ img.tac-ava {
   border: 2px solid #ef4444;
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
 
 .dialog:has(.discord) {
   width: 440px;
