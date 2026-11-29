@@ -142,13 +142,13 @@ test("a short share link opens the same plan for someone else", async ({
   await a.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await place(a, 520, 420);
   await a.click(".topbar .primary");
-  await expect(a.locator(".toast")).toHaveText("Ссылка скопирована");
+  await expect(a.locator(".toast .toast-body")).toHaveText("Ссылка скопирована");
   const url = await a.evaluate(() => navigator.clipboard.readText());
   expect(url).toMatch(/#s=[\w-]{10}$/);
   const b = await open(browser, "b");
   await b.goto(url);
   await b.reload();
-  await expect(b.locator(".toast")).toHaveText("План загружен из ссылки");
+  await expect(b.locator(".toast .toast-body")).toHaveText("План загружен из ссылки");
   expect(await count(b)).toBe(1);
 });
 

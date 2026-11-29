@@ -175,3 +175,16 @@ export const GlobeIcon = () => (
     <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
   </Svg>
 );
+
+export const FlagIcon = () => (
+  <Svg>
+    <path d="M5 21V4h11l-1.5 4L16 12H5" />
+  </Svg>
+);
+
+export const InboxIcon = () => (
+  <Svg>
+    <path d="M4 13h4l1.5 3h5l1.5-3h4" />
+    <path d="M6.5 5h11L20 13v6H4v-6z" />
+  </Svg>
+);

@@ -99,6 +99,11 @@ import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { recent as lastErrors } from "./log";
 import { changed } from "./tickets";
+import { addNotice, useNotices } from "./notices";
+import Toast, { type ToastItem, type ToastKind } from "./components/Toast";
+
+const BAD = /^(Не удалось|Не получилось|Ошибка|Слишком часто|Сайт недоступен|Отправка пока|Нет прав|Could not|Failed|Error|Too often|No rights)/i;
+const GOOD = /(сохранен|скопирован|принято|загружен|удален|отправлено|спасибо|Готово|saved|copied|received|loaded|deleted|sent|thanks|Done)/i;
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
@@ -264,7 +269,9 @@ export default function App({ me }: { me: Me | null }) {
     init?.phases ?? {},
   );
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
-  const [msg, setMsg] = useState<ReactNode>(null);
+  const [toast, setToast] = useState<ToastItem | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
+  const unread = useNotices().filter((n) => !n.read).length;
   const [showPts, setShowPts] = usePref("points", true, isBool);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const [popShut, setPopShut] = useState(false);
@@ -541,23 +548,30 @@ export default function App({ me }: { me: Me | null }) {
   );
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
-  const flash = useCallback((text: ReactNode) => {
-    setMsg(text);
-    window.setTimeout(() => setMsg(null), 3000);
+  const flash = useCallback((text: ReactNode, want?: ToastKind, ms?: number) => {
+    const s = typeof text === "string" ? text : "";
+    const kind =
+      want ??
+      (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
+    setToast({ key: Date.now(), body: text, kind, ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)) });
   }, []);
 
   useEffect(() => {
     const names = { open: tr("Открыто"), work: tr("В работе"), done: tr("Готово"), nobug: tr("Не баг") };
-    changed().then(
-      (list) => {
-        const t = list[0];
-        if (t)
-          flash(
-            `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
+    const check = () =>
+      changed().then(
+        (list) => {
+          const texts = list.map(
+            (t) => `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
           );
-      },
-      () => undefined,
-    );
+          list.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id }));
+          if (texts[0]) flash(texts[0], "ok", 9000);
+        },
+        () => undefined,
+      );
+    check();
+    const id = window.setInterval(check, 5 * 60 * 1000);
+    return () => clearInterval(id);
   }, [flash]);
 
   useEffect(() => {
@@ -2020,7 +2034,7 @@ export default function App({ me }: { me: Me | null }) {
               {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
-          {msg && <div className="toast">{msg}</div>}
+          {toast && <Toast key={toast.key} t={toast} onClose={closeToast} />}
           {me && (
             <Invites
               live={room?.id ?? null}
@@ -2115,6 +2129,7 @@ export default function App({ me }: { me: Me | null }) {
                   onClick={() => setKeys(true)}
                 >
                   <InfoIcon />
+                  {!me && unread > 0 && <span className="badge">{unread}</span>}
                 </button>
               </div>
             </div>
