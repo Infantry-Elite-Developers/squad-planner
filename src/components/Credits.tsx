@@ -13,13 +13,10 @@ import "../credits.css";
 
 const GLYPHS = "ABCDEFGHKLMNPRSTVXZ0123456789#/<>[]";
 const SWEEP = 7;
-const calm = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Scramble({ text, delay }: { text: string; delay: number }) {
-  const [out, setOut] = useState(() => (calm() ? text : ""));
+  const [out, setOut] = useState("");
   useEffect(() => {
-    if (calm()) return;
     let raf = 0;
     const t0 = performance.now() + delay;
     const step = (now: number) => {
@@ -203,7 +200,7 @@ export default function Credits({ onClose }: { onClose: () => void }) {
 
   const close = () => {
     setOut(true);
-    setTimeout(onClose, calm() ? 0 : 260);
+    setTimeout(onClose, 260);
   };
   const shut = useRef(close);
   shut.current = close;

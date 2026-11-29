@@ -23,9 +23,16 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.db.gz
+backups/
 public/maps/
 public/markers/
 public/fonts/
+public/factions/
 server/*.db*
 e2e/e2e.db*
 test-results/

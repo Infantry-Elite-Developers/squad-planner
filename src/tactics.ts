@@ -10,6 +10,7 @@ export type Tactic = {
   name: string;
   author: string | null;
   by: string | null;
+  pic?: string | null;
   created: number;
   updated: number;
   vis: Vis;
@@ -18,7 +19,12 @@ export type Tactic = {
   invited?: Person[];
 };
 
-export type Person = { id: string; name: string; online?: boolean };
+export type Person = {
+  id: string;
+  name: string;
+  avatar?: string | null;
+  online?: boolean;
+};
 
 export type Version = { id: number; at: number; by: string | null };
 
@@ -29,9 +35,17 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
     body: body && JSON.stringify(body),
   });
   if (r.status === 401) location.reload();
-  if (!r.ok) throw new Error(String(r.status));
+  if (!r.ok) {
+    const e = (await r.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(e?.error === "quota" || e?.error === "author quota" ? e.error : String(r.status));
+  }
   return (r.status === 204 ? null : await r.json()) as T;
 }
+
+export type ReportInfo = { map?: string; layer?: string; build?: string };
+export const sendReport = (b: ReportInfo & { text: string; share?: string }) =>
+  call<null>("/api/report", "POST", b);
+export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
 
 export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
 export const listInvites = () => call<Invite[]>("/api/invites");

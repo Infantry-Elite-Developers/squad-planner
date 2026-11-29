@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { request } from "node:http";
-import { H, discord, discordProfile, icon, plan, server } from "./util.ts";
+import { browser } from "../report.ts";
+import { H, discord, discordProfile, icon, plan, sent, server } from "./util.ts";
 
 test("only guild members can log in; clan role unlocks clan scope", async () => {
   const s = await server();
@@ -17,6 +18,10 @@ test("only guild members can log in; clan role unlocks clan scope", async () => 
   assert.equal(noRole.location, "/");
   assert.ok(noRole.sid);
   assert.equal((await me(noRole.sid!)).clan, false);
+  assert.equal(
+    (await s.call(noRole.sid!, "GET", "/api/users")).statusCode,
+    403,
+  );
   assert.equal(
     (await s.call(noRole.sid!, "GET", "/api/tactics?scope=clan")).statusCode,
     403,
@@ -149,7 +154,7 @@ test("an invite waits until the friend accepts it", async () => {
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
   assert.deepEqual(
     (await s.call(a, "POST", `${url}/invites/2`)).json().invited,
-    [{ id: "2", name: "friend" }],
+    [{ id: "2", name: "friend", avatar: null }],
   );
   assert.equal((await s.call(f, "PATCH", url, { name: "x" })).statusCode, 403);
   const [n] = (await s.call(f, "GET", "/api/invites")).json();
@@ -157,7 +162,7 @@ test("an invite waits until the friend accepts it", async () => {
   assert.equal(n.name, "Rush");
   assert.equal(n.by, "author");
   const got = (await s.call(f, "POST", `/api/invites/${t.id}/accept`)).json();
-  assert.deepEqual(got.editors, [{ id: "2", name: "friend" }]);
+  assert.deepEqual(got.editors, [{ id: "2", name: "friend", avatar: null }]);
   assert.deepEqual(got.invited, []);
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
   assert.equal(
@@ -206,7 +211,7 @@ test("an invite link lets a clan member join for a day", async () => {
   assert.equal(l.by, "author");
   assert.deepEqual(
     (await s.call(f, "POST", `/api/links/${token}/accept`)).json().editors,
-    [{ id: "2", name: "friend" }],
+    [{ id: "2", name: "friend", avatar: null }],
   );
   const db = new DatabaseSync(s.file);
   db.exec("update links set expires = 0");
@@ -333,6 +338,119 @@ test("library and personal limits", async () => {
   assert.equal((await post(b)).statusCode, 201);
   assert.equal((await post(b)).statusCode, 507);
   await s.close();
+});
+
+test("storage quota per person: old versions go first, then saving stops", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("v1")])));
+  const s = await server({ limits: { user: one * 4, clan: one * 4 } });
+  const a = await s.user("1", "a");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("v1")]) })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  for (const v of ["v2", "v3", "v4", "v5", "v6"])
+    assert.equal(
+      (await s.call(a, "PATCH", url, { plan: plan([icon(v)]) })).statusCode,
+      200,
+    );
+  const vs = (await s.call(a, "GET", `${url}/versions`)).json();
+  assert.ok(vs.length >= 1 && vs.length < 5);
+  const u = (await s.call(a, "GET", "/api/usage")).json();
+  assert.ok(u.used > 0 && u.used <= u.quota);
+  const big = plan(Array.from({ length: 10 }, (_, i) => icon(`b${i}`)));
+  const r = await s.call(a, "POST", "/api/tactics", { name: "B", plan: big });
+  assert.equal(r.statusCode, 403);
+  assert.equal(r.json().error, "quota");
+  await s.close();
+});
+
+test("clan gets the bigger quota, a full database takes no new tactics", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("x")])));
+  const s = await server({ limits: { user: one, clan: one * 50 } });
+  const clan = await s.user("1", "clan");
+  const guest = await s.user("2", "guest", []);
+  assert.equal((await s.call(clan, "GET", "/api/usage")).json().quota, one * 50);
+  assert.equal((await s.call(guest, "GET", "/api/usage")).json().quota, one);
+  const big = plan([icon("x"), icon("y"), icon("z")]);
+  assert.equal(
+    (await s.call(clan, "POST", "/api/tactics", { name: "C", plan: big })).statusCode,
+    201,
+  );
+  assert.equal(
+    (await s.call(guest, "POST", "/api/tactics", { name: "G", plan: big })).json().error,
+    "quota",
+  );
+  await s.close();
+  const f = await server({ limits: { db: 1 } });
+  const b = await f.user("1", "b");
+  const r = await f.call(b, "POST", "/api/tactics", { name: "F", plan: plan() });
+  assert.equal(r.statusCode, 507);
+  assert.equal(r.json().error, "server full");
+  await f.close();
+});
+
+test("problem reports go to the discord channel as a card, mentions do not ping", async () => {
+  const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT };
+  const s = await server();
+  const a = await s.user("1", "a");
+  delete process.env.REPORT_CHANNEL;
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "сломалось" })).statusCode, 503);
+  process.env.REPORT_CHANNEL = "chan";
+  process.env.DISCORD_BOT = "bot-token";
+  sent.length = 0;
+  discord({ nick: null, roles: [], user: { id: "1", username: "a" } });
+  const r = await s.call(a, "POST", "/api/report", {
+    text: "@everyone точки не ставятся",
+    map: "Al Basrah",
+    layer: "AlBasrah_AAS_v1",
+    build: "#451 · e239a41",
+    share: "abcdefghij",
+  });
+  assert.equal(r.statusCode, 204);
+  assert.equal(sent.length, 1);
+  const m = sent[0];
+  assert.match(m.url, /\/channels\/chan\/messages$/);
+  assert.equal(m.auth, "Bot bot-token");
+  assert.deepEqual(m.body.allowed_mentions, { parse: [] });
+  assert.equal(m.body.content, "<@1>");
+  const e = m.body.embeds[0];
+  assert.equal(e.author, undefined);
+  assert.equal(e.footer?.text, "клан");
+  assert.equal(e.description, "@everyone точки не ставятся");
+  const field = (n: string) => e.fields.find((f) => f.name === n)?.value;
+  assert.equal(field("Карта"), "Al Basrah · AAS v1");
+  assert.equal(field("Сборка"), "#451 · e239a41");
+  assert.match(field("План") ?? "", /#s=abcdefghij/);
+  discord(null);
+  sent.length = 0;
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "не на сервере" })).statusCode, 204);
+  assert.equal(sent[0].body.content, undefined);
+  assert.equal(sent[0].body.embeds[0].author?.name, "a");
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "гость" })).statusCode, 401);
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "много" })).statusCode, 429);
+  process.env.REPORT_CHANNEL = keep.ch;
+  process.env.DISCORD_BOT = keep.bot;
+  if (keep.ch === undefined) delete process.env.REPORT_CHANNEL;
+  if (keep.bot === undefined) delete process.env.DISCORD_BOT;
+  await s.close();
+});
+
+test("browser names are short", () => {
+  const ua = {
+    chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    yandex: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36",
+    iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    android: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    firefox: "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0",
+  };
+  assert.equal(browser(ua.chrome), "Chrome 158 · Windows");
+  assert.equal(browser(ua.edge), "Edge 158 · Windows");
+  assert.equal(browser(ua.yandex), "Yandex 25 · Windows");
+  assert.equal(browser(ua.iphone), "Safari 18 · iOS");
+  assert.equal(browser(ua.android), "Chrome 158 · Android");
+  assert.equal(browser(ua.firefox), "Firefox 140 · Linux");
+  assert.equal(browser(""), "?");
 });
 
 test("too many writes in a minute get 429", async () => {

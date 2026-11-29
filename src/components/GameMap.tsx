@@ -16,7 +16,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
-import { TOUCH } from "../touch";
+import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { FireMode, Zone } from "../cmd";
 import type { Drawing } from "../drawings";
@@ -33,6 +33,9 @@ import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
+import { bindMap } from "../png";
+import { holdToMenu } from "../hold";
+import PlayableMask from "./PlayableMask";
 import Units from "./Units";
 
 type AnchorProps = {
@@ -101,10 +104,25 @@ function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
   return null;
 }
 
+function Hold() {
+  const map = useMap();
+  useEffect(() => (TOUCH ? holdToMenu(map.getContainer()) : undefined), [map]);
+  return null;
+}
+
+function Capture() {
+  const map = useMap();
+  useEffect(() => {
+    bindMap(map);
+    return () => bindMap(null);
+  }, [map]);
+  return null;
+}
+
 function Fit({ width, height }: { width: number; height: number }) {
   const map = useMap();
   useEffect(() => {
-    if (matchMedia("(max-width: 800px)").matches) {
+    if (matchMedia(PHONE).matches) {
       map.setView(
         toLatLng(width / 2, height / 2),
         map.getBoundsZoom(mapBounds(width, height), true),
@@ -125,6 +143,7 @@ type Props = {
   imageUrl: string;
   width: number;
   height: number;
+  border?: [number, number][];
   showGrid: boolean;
   objects: Placed[];
   selected: Set<string>;
@@ -238,6 +257,7 @@ function GameMap({
   imageUrl,
   width,
   height,
+  border,
   showGrid,
   objects,
   selected,
@@ -293,6 +313,7 @@ function GameMap({
       zoomDelta={0.5}
       inertia={false}
       doubleClickZoom={false}
+      tapHold={false}
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
@@ -304,6 +325,9 @@ function GameMap({
       <Fit width={width} height={height} />
       <FramePreview frames={frames} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
+      <Capture />
+      <Hold />
+      <PlayableMask width={width} height={height} border={border} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
       {selBar && (

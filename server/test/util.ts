@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build } from "../app.ts";
+import { build, type Limits } from "../app.ts";
 
 Object.assign(process.env, {
   DISCORD_ID: "cid",
@@ -43,9 +43,29 @@ export const discord = (m: object | null) => {
 export const discordProfile = (p: { id: string } | null) => {
   profile = p;
 };
+type Embed = {
+  description: string;
+  author?: { name: string };
+  footer?: { text: string };
+  fields: { name: string; value: string }[];
+};
+export const sent: {
+  url: string;
+  auth: string | null;
+  body: { content?: string; embeds: Embed[]; allowed_mentions: unknown };
+}[] = [];
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
+  if (/\/channels\/[^/]+$/.test(u)) return new Response(JSON.stringify({ guild_id: "guild" }));
+  if (/\/channels\/[^/]+\/messages$/.test(u)) {
+    sent.push({
+      url: u,
+      auth: new Headers(init?.headers).get("authorization"),
+      body: JSON.parse(String(init?.body)),
+    });
+    return new Response("{}");
+  }
   if (u.endsWith("/oauth2/token"))
     return new Response(JSON.stringify({ access_token: "t" }));
   if (u.endsWith("/users/@me"))
@@ -64,7 +84,13 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 }) as typeof fetch;
 
 export async function server(
-  opts: { max?: number; mine?: number; debounce?: number; every?: number } = {},
+  opts: {
+    max?: number;
+    mine?: number;
+    debounce?: number;
+    every?: number;
+    limits?: Partial<Limits>;
+  } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), "sqp-"));
   const file = join(dir, "test.db");
@@ -75,6 +101,7 @@ export async function server(
     opts.mine,
     opts.debounce,
     opts.every,
+    opts.limits,
   );
   const login = async (
     id: string,

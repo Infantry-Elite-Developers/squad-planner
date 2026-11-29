@@ -96,7 +96,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({
       const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
       return Object.values(s.lines ?? {}).flat()[0] as Line | undefined;
     });
-  await p.click(".tool[title='Маршрут']:visible");
+  await p.click(".tool[aria-label='Маршрут']:visible");
   for (const [x, y] of [
     [480, 330],
     [620, 330],
@@ -150,4 +150,36 @@ test("a short share link opens the same plan for someone else", async ({
   await b.reload();
   await expect(b.locator(".toast")).toHaveText("План загружен из ссылки");
   expect(await count(b)).toBe(1);
+});
+
+test("a problem report opens from the profile menu", async ({ browser }) => {
+  const p = await open(browser, "a");
+  await p.click(".acct-btn");
+  await p.click(".acct-pop button:has-text('Сообщить о проблеме')");
+  await p.fill(".dialog.report textarea", "точка пропала после обновления");
+  await p.screenshot({ path: process.env.SHOT ?? "test-results/report.png" });
+  await p.click(".dialog.report button.primary");
+  await expect(p.getByText("Отправка пока не настроена")).toBeVisible();
+  await expect(p.locator(".dialog.report")).toBeVisible();
+});
+
+test("the tour shows on the first visit, can be skipped and replayed", async ({ browser }) => {
+  const ctx = await browser.newContext({ baseURL: "http://localhost:5180", viewport: { width: 1366, height: 768 } });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await expect(p.locator(".tour-hero")).toBeVisible();
+  await p.click(".tour-hero .tour-skip");
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await p.reload();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".dialog button:has-text('Пройти обучение')");
+  await p.click(".tour-go");
+  await expect(p.locator(".tour-card h3")).toHaveText("Карта");
+  await p.keyboard.press("ArrowRight");
+  await expect(p.locator(".tour-card h3")).toHaveText("Значки");
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await ctx.close();
 });

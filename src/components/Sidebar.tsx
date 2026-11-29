@@ -20,6 +20,7 @@ type Props = {
   onPlace: (type: string, side: Side, name: string) => void;
   onRemove: (id: string) => void;
   open?: boolean;
+  onClose?: () => void;
   shut?: boolean;
   editor?: ReactNode;
 };
@@ -47,9 +48,11 @@ export default function Sidebar({
   onPlace,
   onRemove,
   open,
+  onClose,
   shut,
   editor,
 }: Props) {
+  const grab = useRef<number | null>(null);
   const [tab, setTab] = useState<Tab>("teams");
   const lastId = useRef<string | null>(null);
 
@@ -74,6 +77,19 @@ export default function Sidebar({
     <aside
       className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}
     >
+      <button
+        className="sheet-grip"
+        aria-label={tr("Закрыть")}
+        onClick={onClose}
+        onTouchStart={(e) => (grab.current = e.touches[0].clientY)}
+        onTouchEnd={(e) => {
+          const y = grab.current;
+          grab.current = null;
+          if (y !== null && e.changedTouches[0].clientY - y > 40) onClose?.();
+        }}
+      >
+        <i />
+      </button>
       {editor}
       <div className="tabs">
         {TABS.map((t) => (
