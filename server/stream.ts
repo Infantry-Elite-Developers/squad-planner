@@ -68,7 +68,7 @@ async function resolveKick(): Promise<StreamState> {
     channel: ch.slug || slug,
     title: ch.stream_title || slug,
     watchUrl: `https://kick.com/${slug}`,
-    embedUrl: `https://player.kick.com/${slug}?autoplay=true&muted=true`,
+    embedUrl: `https://player.kick.com/${slug}?autoplay=true&muted=false`,
   };
 }
 

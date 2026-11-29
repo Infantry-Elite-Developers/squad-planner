@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { tr } from "../i18n";
 
 type StreamPayload = {
@@ -14,6 +14,7 @@ const KEY = "sqp:stream-dismissed";
 export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
   const [info, setInfo] = useState<StreamPayload>({ live: false });
   const [mini, setMini] = useState(false);
+  const [muted, setMuted] = useState(true);
   const [off, setOff] = useState(() => {
     try {
       return sessionStorage.getItem(KEY) === "1";
@@ -51,6 +52,18 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
     };
   }, []);
 
+  const iframeSrc = useMemo(() => {
+    if (!info.embedUrl) return "";
+    try {
+      const url = new URL(info.embedUrl);
+      url.searchParams.set("autoplay", "true");
+      url.searchParams.set("muted", muted ? "true" : "false");
+      return url.toString();
+    } catch {
+      return info.embedUrl;
+    }
+  }, [info.embedUrl, muted]);
+
   const close = () => {
     setOff(true);
     try {
@@ -70,16 +83,82 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
         <span className="stream-title">
           {info.title || info.channel || tr("Стрим клана")}
         </span>
-        {info.watchUrl && (
-          <a
-            href={info.watchUrl}
-            target="_blank"
-            rel="noreferrer"
-            title={tr("Открыть на Twitch")}
+        <button
+          type="button"
+          title={muted ? tr("Включить звук") : tr("Выключить звук")}
+          aria-label={muted ? tr("Включить звук") : tr("Выключить звук")}
+          onClick={() => setMuted((v) => !v)}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {muted ? (
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          ) : (
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          )}
+        </button>
+        <div className="stream-menu-wrap">
+          <button
+            type="button"
+            className="stream-menu-btn"
+            title={tr("Открыть стрим")}
+            aria-label={tr("Открыть стрим")}
           >
             ↗
-          </a>
-        )}
+          </button>
+          <div className="stream-menu">
+            {info.watchUrl && (
+              <a href={info.watchUrl} target="_blank" rel="noreferrer">
+                Kick
+              </a>
+            )}
+            <a
+              href="https://www.twitch.tv/skatmaysquad"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Twitch
+            </a>
+            <a
+              href="https://www.youtube.com/@skatmaySQUAD"
+              target="_blank"
+              rel="noreferrer"
+            >
+              YouTube
+            </a>
+          </div>
+        </div>
         <button
           type="button"
           title={mini ? tr("Развернуть") : tr("Свернуть")}
@@ -99,7 +178,7 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
       {!mini && (
         <div className="stream-frame">
           <iframe
-            src={info.embedUrl}
+            src={iframeSrc}
             title={info.title || tr("Стрим")}
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
