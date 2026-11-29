@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { avatar, logout, type Me } from "../auth";
 import { lang, tr } from "../i18n";
 import { markRead, useNotices } from "../notices";
+import { FlagIcon, InboxIcon, LogOutIcon, ShieldIcon } from "./Icons";
 
 const when = (t: number) =>
   new Date(t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", {
@@ -26,6 +27,11 @@ export default function Account({
   const notices = useNotices();
   const unread = notices.filter((n) => !n.read).length;
   const box = useRef<HTMLDivElement>(null);
+  const role = me.admin ? tr("Админ") : me.staff ? tr("Разработчик") : me.clan ? tr("Клан") : null;
+  const go = (f: () => void) => () => {
+    setOpen(false);
+    f();
+  };
   useEffect(() => {
     if (!open) return;
     const out = (e: Event) => {
@@ -57,67 +63,49 @@ export default function Account({
       </button>
       {open && (
         <div className="acct-pop">
-          <b>{me.name}</b>
-          {me.admin ? (
-            <span>{tr("Админ")}</span>
-          ) : me.clan ? (
-            <span>{tr("Клан")}</span>
-          ) : null}
-          <div className="acct-notes">
-            <div className="acct-notes-head">
-              <span>{tr("Уведомления")}</span>
-              {unread > 0 && (
-                <button className="link" onClick={() => markRead()}>
-                  {tr("Прочитать все")}
-                </button>
-              )}
+          <div className="acct-head">
+            <img src={avatar(me)} alt="" />
+            <div>
+              <b>{me.name}</b>
+              {role && <em>{role}</em>}
             </div>
-            {notices.length === 0 ? (
-              <p className="muted">{tr("Пока пусто")}</p>
-            ) : (
-              notices.slice(0, 5).map((n) => (
-                <button
-                  key={n.id}
-                  className={n.read ? "acct-note" : "acct-note new"}
-                  onClick={() => {
-                    markRead(n.id);
-                    setOpen(false);
-                    onMine();
-                  }}
-                >
+          </div>
+          {notices.length > 0 && (
+            <div className="acct-notes">
+              <div className="acct-notes-head">
+                <span>{tr("Уведомления")}</span>
+                {unread > 0 && (
+                  <button className="link" onClick={() => markRead()}>
+                    {tr("Прочитать все")}
+                  </button>
+                )}
+              </div>
+              {notices.slice(0, 5).map((n) => (
+                <button key={n.id} className={n.read ? "acct-note" : "acct-note new"} onClick={go(onMine)}>
                   <span>{n.text}</span>
                   <small>{when(n.at)}</small>
                 </button>
-              ))
-            )}
-          </div>
-          <button
-            onClick={() => {
-              setOpen(false);
-              onReport();
-            }}
-          >
+              ))}
+            </div>
+          )}
+          <button className="acct-item" onClick={go(onReport)}>
+            <FlagIcon />
             {tr("Сообщить о проблеме")}
           </button>
-          <button
-            onClick={() => {
-              setOpen(false);
-              onMine();
-            }}
-          >
+          <button className="acct-item" onClick={go(onMine)}>
+            <InboxIcon />
             {tr("Мои обращения")}
           </button>
           {me.staff && (
-            <button
-              onClick={() => {
-                setOpen(false);
-                onTickets();
-              }}
-            >
+            <button className="acct-item" onClick={go(onTickets)}>
+              <ShieldIcon />
               {tr("Тикеты")}
             </button>
           )}
-          <button onClick={logout}>{tr("Выйти")}</button>
+          <button className="acct-item out" onClick={logout}>
+            <LogOutIcon />
+            {tr("Выйти")}
+          </button>
         </div>
       )}
     </div>
