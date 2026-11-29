@@ -42,7 +42,13 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
   return (r.status === 204 ? null : await r.json()) as T;
 }
 
-export type ReportInfo = { map?: string; layer?: string; build?: string };
+export type ReportInfo = {
+  map?: string;
+  layer?: string;
+  build?: string;
+  diag?: string[];
+  errors?: string[];
+};
 export type ReportLevel = "low" | "mid" | "high";
 export const sendReport = (b: ReportInfo & { text: string; share?: string; level: ReportLevel }) =>
   call<null>("/api/report", "POST", b);

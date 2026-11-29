@@ -476,7 +476,6 @@
   "{name}: профиль и выход": "{name}: profile and log out",
   "Сохранить карту в тактику?": "Save the map into the tactic?",
   "Сообщить о проблеме": "Report a problem",
-  "Опиши, что случилось и что ты делал перед этим. Сообщение уйдёт разработчикам в Discord вместе с твоим ником.": "Describe what happened and what you did before. The message goes to the developers in Discord along with your name.",
   "Например: поставил точку на Al Basrah, а она пропала после обновления": "For example: I placed a point on Al Basrah and it vanished after a reload",
   "Приложить план с карты": "Attach the plan from the map",
   "Отправить": "Send",
@@ -546,5 +545,6 @@
   "Мелочь": "Minor",
   "Мешает": "Annoying",
   "Не работает": "Broken",
-  "Насколько мешает": "How bad is it"
+  "Насколько мешает": "How bad is it",
+  "Опиши, что случилось и что ты делал перед этим. Сообщение уйдёт разработчикам в Discord вместе с твоим ником и технической информацией: браузер, экран, последние ошибки.": "Describe what happened and what you did before. The message goes to the developers in Discord with your name and technical details: browser, screen, recent errors."
 }

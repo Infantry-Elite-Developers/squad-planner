@@ -95,6 +95,7 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
+import { recent as lastErrors } from "./log";
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
@@ -1636,6 +1637,30 @@ export default function App({ me }: { me: Me | null }) {
         })
       : TOOLS.find((t) => t.id === tool)?.name;
 
+  const diagnose = () => {
+    const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
+      ?.effectiveType;
+    const mins = Math.round(performance.now() / 60000);
+    const who = me ? (me.admin ? "админ" : me.clan ? "клан" : "вошёл") : "гость";
+    const where = room
+      ? `${room.view ? "просмотр" : "онлайн"} «${room.name}», людей ${live.peers.length + 1}`
+      : tac
+        ? `тактика «${tac.name}»`
+        : "локальный план";
+    const at = phs.findIndex((p) => p.id === ph) + 1;
+    const time = (t: number) => new Date(t).toLocaleTimeString("ru-RU");
+    return {
+      diag: [
+        `экран   ${innerWidth}×${innerHeight} @${+devicePixelRatio.toFixed(2)} · ${narrow ? "телефон" : "ПК"}${TOUCH ? " · тач" : ""}`,
+        `язык    ${lang}${net ? ` · сеть ${net}` : ""}${navigator.onLine ? "" : " · офлайн"}`,
+        `сессия  ${who} · ${where}`,
+        `карта   ${TOOLS.find((t) => t.id === tool)?.name ?? tool} · фаза ${at}/${phs.length} · значков ${objects.length}, линий ${draws.length}`,
+        `открыта ${mins < 1 ? "меньше минуты" : `${mins} мин`} назад`,
+      ],
+      errors: lastErrors.slice(-3).map((e) => `${time(e.at)} ${e.text}`),
+    };
+  };
+
   const groupLabel = noKey(
     selGroup && selGroup < 0
       ? tr("Разъединить группу (G)")
@@ -2175,7 +2200,7 @@ export default function App({ me }: { me: Me | null }) {
         {reporting && (
           <Suspense fallback={null}>
           <Report
-            info={{ map: map.name, layer: layerId, build: BUILD_TAG }}
+            info={() => ({ map: map.name, layer: layerId, build: BUILD_TAG, ...diagnose() })}
             plan={snapshot}
             onClose={() => setReporting(false)}
             onDone={flash}

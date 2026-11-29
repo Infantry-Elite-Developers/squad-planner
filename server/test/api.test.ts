@@ -405,6 +405,8 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
     layer: "AlBasrah_AAS_v1",
     build: "#451 · e239a41",
     share: "abcdefghij",
+    diag: ["экран   390×844 @3 · телефон · тач", "язык    ru · сеть 4g"],
+    errors: ["16:01:02 TypeError: x is undefined (App.tsx:415)"],
   });
   assert.equal(r.statusCode, 204);
   const m = sent[0];
@@ -424,6 +426,8 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
   assert.equal(field("Карта"), "Al Basrah · AAS v1");
   assert.equal(field("Сборка"), "#451 · e239a41");
   assert.match(field("План") ?? "", /#s=abcdefghij/);
+  assert.equal(field("Диагностика"), "```\nэкран   390×844 @3 · телефон · тач\nязык    ru · сеть 4g\n```");
+  assert.match(field("Последние ошибки") ?? "", /TypeError: x is undefined \(App\.tsx:415\)/);
   process.env.REPORT_PING = "42";
   sent.length = 0;
   assert.equal(
@@ -432,6 +436,7 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
   );
   assert.equal(sent[0].body.content, "<@42> Проблема #2 · Не работает");
   assert.equal(sent[0].body.embeds[0].color, 0xe5484d);
+  assert.equal(sent[0].body.embeds[0].fields.find((f) => f.name === "Последние ошибки")?.value, "нет");
   assert.equal((await s.call(null, "POST", "/api/report", { text: "гость" })).statusCode, 401);
   assert.equal((await s.call(a, "POST", "/api/report", { text: "много" })).statusCode, 429);
   for (const [k, v] of [
