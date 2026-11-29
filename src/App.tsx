@@ -95,7 +95,7 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
-import { isBool, isText, oneOf, usePref } from "./prefs";
+import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
   Array.isArray(v) && v.length > 0 && v.every((m) => MOVES.some((x) => x.id === m));
@@ -1557,8 +1557,13 @@ export default function App({ me }: { me: Me | null }) {
   const chTool = (t: ToolId) => {
     setTool(t);
     setDrawer(null);
-    if (hints && matchMedia(PHONE).matches)
-      flash(<HintRows rows={TIPS[t]} />);
+    if (!hints || !matchMedia(PHONE).matches) return;
+    const seen = readPref("tipsSeen");
+    const was = seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
+    const n = typeof was[t] === "number" ? was[t] : 0;
+    if (n >= 2) return;
+    writePref("tipsSeen", { ...was, [t]: n + 1 });
+    flash(<HintRows rows={TIPS[t]} />);
   };
   const flip = (d: "l" | "r") =>
     matchMedia(PHONE).matches
@@ -1838,8 +1843,14 @@ export default function App({ me }: { me: Me | null }) {
             {me ? (
               <Account me={me} onReport={() => setReporting(true)} />
             ) : (
-              <button className="discord-in" onClick={login}>
-                {tr("Войти")}
+              <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
+                <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M19.6 5.3A16.7 16.7 0 0 0 15.5 4l-.5 1a15.5 15.5 0 0 0-6 0l-.5-1a16.7 16.7 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.7a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.9 10.9 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11.4 0l.4.3a10.9 10.9 0 0 1-1.7.8l1.1 1.8a16.8 16.8 0 0 0 5.1-2.6c.4-4.3-.7-8-3-11.4ZM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"
+                  />
+                </svg>
+                <span className="txt">{tr("Войти")}</span>
               </button>
             )}
             <button
@@ -2119,7 +2130,7 @@ export default function App({ me }: { me: Me | null }) {
               ) : null
             }
           />
-          <StreamBox sidebarOpen={drawer === "r" || !shut.r} />
+          <StreamBox sidebarOpen={drawer === "r" || !shut.r} phone={narrow} covered={drawer !== null} />
           <Layers {...layerProps} />
         </div>
         {nextMap && (
