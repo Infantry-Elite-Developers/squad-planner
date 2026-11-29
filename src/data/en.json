@@ -542,5 +542,9 @@
   "Включить звук": "Turn sound on",
   "Выключить звук": "Turn sound off",
   "Открыть стрим": "Open the stream",
-  "Скорость": "Speed"
+  "Скорость": "Speed",
+  "Мелочь": "Minor",
+  "Мешает": "Annoying",
+  "Не работает": "Broken",
+  "Насколько мешает": "How bad is it"
 }

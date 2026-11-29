@@ -99,6 +99,13 @@ export function open(file: string) {
       at integer not null,
       primary key (tactic, user)
     );
+    create table if not exists reports (
+      id integer primary key autoincrement,
+      user text not null,
+      level text not null,
+      body text not null,
+      at integer not null
+    );
     create table if not exists links (
       token text primary key,
       tactic text not null,
@@ -247,6 +254,7 @@ export function open(file: string) {
     ),
     dropVersion: db.prepare("delete from versions where id = ?"),
     clanOf: db.prepare("select max(clan or admin) as n from sessions where user = ?"),
+    report: db.prepare("insert into reports (user, level, body, at) values (?, ?, ?, ?)"),
     visOf: db.prepare(
       "select vis from tactics where id = ? and deleted is null",
     ),
@@ -441,6 +449,8 @@ export function open(file: string) {
     },
     shares: () => n(q.shares.get()),
     usage: (user: string) => n(q.size.get(user, user, user, user)),
+    report: (user: string, level: string, body: string) =>
+      Number(q.report.run(user, level, body, Date.now()).lastInsertRowid),
     isClan: (user: string) => n(q.clanOf.get(user)) === 1,
     authorOf: (id: string) =>
       (q.owner.get(id) as { author: string | null } | undefined)?.author ?? null,

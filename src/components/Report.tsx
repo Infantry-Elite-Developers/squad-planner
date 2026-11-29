@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import type { Shared } from "../save";
-import { addShare, sendReport, type ReportInfo } from "../tactics";
+import { addShare, sendReport, type ReportInfo, type ReportLevel } from "../tactics";
 
 type Props = {
   info: ReportInfo;
@@ -10,6 +10,12 @@ type Props = {
   onClose: () => void;
   onDone: (msg: string) => void;
 };
+
+const LEVELS: { id: ReportLevel; name: string }[] = [
+  { id: "low", name: tr("Мелочь") },
+  { id: "mid", name: tr("Мешает") },
+  { id: "high", name: tr("Не работает") },
+];
 
 const FAIL: Record<string, string> = {
   "429": tr("Слишком часто, попробуй через 10 минут"),
@@ -19,6 +25,7 @@ const FAIL: Record<string, string> = {
 export default function Report({ info, plan, onClose, onDone }: Props) {
   const [text, setText] = useState("");
   const [attach, setAttach] = useState(true);
+  const [level, setLevel] = useState<ReportLevel>("mid");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -38,7 +45,7 @@ export default function Report({ info, plan, onClose, onDone }: Props) {
             () => undefined,
           )
         : undefined;
-      await sendReport({ ...info, text: text.trim(), share });
+      await sendReport({ ...info, text: text.trim(), share, level });
       onDone(tr("Отправлено, спасибо!"));
       onClose();
     } catch (e) {
@@ -61,6 +68,20 @@ export default function Report({ info, plan, onClose, onDone }: Props) {
             "Опиши, что случилось и что ты делал перед этим. Сообщение уйдёт разработчикам в Discord вместе с твоим ником.",
           )}
         </p>
+        <div className="report-level" role="radiogroup" aria-label={tr("Насколько мешает")}>
+          {LEVELS.map((l) => (
+            <button
+              key={l.id}
+              role="radio"
+              aria-checked={level === l.id}
+              className={`${l.id}${level === l.id ? " on" : ""}`}
+              onClick={() => setLevel(l.id)}
+            >
+              <i />
+              {l.name}
+            </button>
+          ))}
+        </div>
         <textarea
           autoFocus
           value={text}

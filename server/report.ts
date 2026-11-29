@@ -1,4 +1,6 @@
 import type { FastifyInstance } from "fastify";
+import { TEAM } from "../shared/credits.ts";
+import type { Db } from "./db.ts";
 
 const API = "https://discord.com/api/v10";
 const CDN = "https://cdn.discordapp.com";
@@ -30,11 +32,25 @@ export function browser(ua: string) {
   return os ? `${name} · ${os}` : name;
 }
 
-export function reportRoute(app: FastifyInstance) {
-  const guilds = new Map<string, string | null>();
+export const LEVELS = {
+  low: { name: "Мелочь", color: 0x3d9bff },
+  mid: { name: "Мешает работать", color: 0xf0a020 },
+  high: { name: "Не работает", color: 0xe5484d },
+} as const;
+type Level = keyof typeof LEVELS;
+
+const devs = () => {
+  const own = (process.env.REPORT_PING ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => /^\d+$/.test(s));
+  return own.length ? own : TEAM.filter((p) => p.role === "Разработчик").map((p) => p.id);
+};
+
+export function reportRoute(app: FastifyInstance, db: Db) {
   const text = (max: number) => ({ type: "string", maxLength: max });
 
-  app.post<{ Body: Body }>(
+  app.post<{ Body: Body & { level?: Level } }>(
     "/api/report",
     {
       bodyLimit: 8 * 1024,
@@ -45,6 +61,7 @@ export function reportRoute(app: FastifyInstance) {
           required: ["text"],
           properties: {
             text: { type: "string", minLength: 3, maxLength: 1500 },
+            level: { type: "string", enum: ["low", "mid", "high"] },
             map: text(60),
             layer: text(80),
             build: text(60),
@@ -57,23 +74,23 @@ export function reportRoute(app: FastifyInstance) {
       const channel = process.env.REPORT_CHANNEL;
       const bot = process.env.DISCORD_BOT;
       if (!channel || !bot) return reply.code(503).send({ error: "reports off" });
-      const headers = { authorization: `Bot ${bot}`, "content-type": "application/json" };
       const u = req.user!;
       const { text: body, map, layer, build, share } = req.body;
-
-      if (!guilds.has(channel)) {
-        const r = await fetch(`${API}/channels/${channel}`, { headers });
-        guilds.set(channel, r.ok ? ((await r.json()) as { guild_id?: string }).guild_id ?? null : null);
-      }
-      const guild = guilds.get(channel);
-      const member = !!guild && (await fetch(`${API}/guilds/${guild}/members/${u.id}`, { headers })).ok;
-
+      const level: Level = req.body.level ?? "mid";
+      const lv = LEVELS[level];
+      const id = db.report(u.id, level, body);
+      const ping = devs().filter((d) => d !== u.id);
       const role = u.admin ? "админ" : u.clan ? "клан" : null;
       const site = process.env.PUBLIC_URL?.replace(/\/$/, "");
+      const host = site ? new URL(site).host : "squad planner";
       const place = [map, layer && map ? layer.replace(/^[^_]*_/, "").replace(/_/g, " ") : layer]
         .filter(Boolean)
         .join(" · ");
+      const now = Date.now();
       const fields = [
+        { name: "Статус", value: "Открыта", inline: true },
+        { name: "Время", value: `<t:${Math.floor(now / 1000)}:f>`, inline: true },
+        { name: "Важность", value: lv.name, inline: true },
         place && { name: "Карта", value: place, inline: true },
         build && { name: "Сборка", value: build, inline: true },
         { name: "Браузер", value: browser(String(req.headers["user-agent"] ?? "")), inline: true },
@@ -89,27 +106,28 @@ export function reportRoute(app: FastifyInstance) {
 
       const r = await fetch(`${API}/channels/${channel}/messages`, {
         method: "POST",
-        headers,
+        headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
         body: JSON.stringify({
-          content: member ? `<@${u.id}>` : undefined,
+          content: [...ping.map((d) => `<@${d}>`), `Проблема #${id} · ${lv.name}`].join(" "),
           embeds: [
             {
-              author: member ? undefined : { name: u.name, icon_url: avatar },
+              title: `Проблема #${id}`,
+              author: { name: u.name, icon_url: avatar },
               description: body,
-              color: COLOR,
+              color: lv.color,
               fields,
-              footer: role ? { text: role } : undefined,
-              timestamp: new Date().toISOString(),
+              footer: { text: [host, `ID ${id}`, role].filter(Boolean).join(" · ") },
+              timestamp: new Date(now).toISOString(),
             },
           ],
-          allowed_mentions: { parse: [] },
+          allowed_mentions: { parse: [], users: ping },
         }),
       });
       if (!r.ok) {
-        req.log.warn({ src: "srv", ev: "report", status: r.status }, "report not sent");
+        req.log.warn({ src: "srv", ev: "report", status: r.status, id }, "report not sent");
         return reply.code(502).send({ error: "discord" });
       }
-      req.log.info({ src: "srv", ev: "report", user: u.id }, "report sent");
+      req.log.info({ src: "srv", ev: "report", user: u.id, id }, "report sent");
       return reply.code(204).send();
     },
   );

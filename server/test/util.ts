@@ -44,7 +44,9 @@ export const discordProfile = (p: { id: string } | null) => {
   profile = p;
 };
 type Embed = {
+  title?: string;
   description: string;
+  color?: number;
   author?: { name: string };
   footer?: { text: string };
   fields: { name: string; value: string }[];
@@ -52,7 +54,7 @@ type Embed = {
 export const sent: {
   url: string;
   auth: string | null;
-  body: { content?: string; embeds: Embed[]; allowed_mentions: unknown };
+  body: { content?: string; embeds: Embed[]; allowed_mentions: { parse: string[]; users?: string[] } };
 }[] = [];
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
