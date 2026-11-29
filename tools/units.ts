@@ -18,9 +18,17 @@ type SqUnit = {
   type: string;
   characteristics?: string[];
   vehicles: SqVehicle[];
+  commanderAssets?: { delay: number; displayName: string }[];
+};
+type SqFaction = { factionID: string; defaultUnit: string; types: { unit: string }[] };
+type SqTeams = {
+  team1: { defaultFactionUnit: string };
+  team2: { defaultFactionUnit: string };
+  factions: { team1Units: SqFaction[]; team2Units: SqFaction[] };
 };
 type Build = { n: number; name: string };
-type Deck = { vehicles: Veh[]; perks: string[]; fob: Build[] };
+type Cmd = { name: string; delay: number };
+type Deck = { vehicles: Veh[]; perks: string[]; fob: Build[]; cmd?: Cmd[] };
 type Old = Deck & { faction: string; type: string; name: string; size?: string; def?: Deck };
 
 const root = new URL("../", import.meta.url);
@@ -83,6 +91,12 @@ const ROLES: Record<string, { size: string; def?: string }> = {
 const SIZE: Record<string, string> = { LD: "", MD: "M" };
 for (const [r, v] of Object.entries(ROLES)) SIZE[r] = v.size;
 const units = new Map<string, SqUnit>();
+const clean = (key: string) => key.replace(/\W+$/, "");
+const ourId = (key: string) => {
+  const [faction, role, ...rest] = key.split("_");
+  return [faction, rest.join("_"), SIZE[role] ?? ""].filter(Boolean).join("_");
+};
+const teams: Record<string, [string[], string, boolean][]> = {};
 const seen = new Map<string, Set<string>>();
 const sizes: Record<string, string> = {};
 const add = (key: string, layer: string) => seen.set(key, (seen.get(key) ?? new Set()).add(layer));
@@ -97,6 +111,16 @@ for (const id of Object.values(maps).flatMap((m) => m.layers.map((l) => l.id))) 
     writeFileSync(f, await res.text());
   }
   const L = JSON.parse(readFileSync(f, "utf8"));
+  const tc = L.teamConfigs as SqTeams | undefined;
+  if (tc?.factions)
+    teams[id] = (["team1", "team2"] as const).map((t) => {
+      const keys = [
+        ...new Set(
+          tc.factions[`${t}Units`].flatMap((x) => [x.defaultUnit, ...x.types.map((y) => y.unit)]).map(clean),
+        ),
+      ];
+      return [[...new Set(keys.map(ourId))].sort(), ourId(clean(tc[t].defaultFactionUnit)), keys.some((k) => /_(LD|MD)_/.test(k))];
+    });
   for (const side of ["team1Units", "team2Units"])
     for (const u of (L.units?.[side] ?? []) as SqUnit[]) {
       const key = u.unitObjectName.replace(/\W+$/, "");
@@ -122,7 +146,11 @@ const fobOf = (faction: string, name: string, suffix: string) => {
   return mine.find((o) => o.name === name) ?? mine.find((o) => o.type.replace(/\W/g, "") === suffix);
 };
 
-const deck = (u: SqUnit, fob: Build[]): Deck => ({
+const cmdOf = (u: SqUnit) =>
+  u.commanderAssets?.length ? u.commanderAssets.map((a) => ({ name: a.displayName, delay: a.delay })) : undefined;
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+const deck = (u: SqUnit, fob: Build[], top?: Cmd[]): Deck => ({
   vehicles: u.vehicles.map((v) => ({
     n: v.count,
     name: v.type,
@@ -134,6 +162,7 @@ const deck = (u: SqUnit, fob: Build[]): Deck => ({
   })),
   perks: (u.characteristics ?? []).filter((c) => !HIDDEN.includes(c)).map((c) => PERKS[c] ?? c),
   fob,
+  ...(top && cmdOf(u) && !same(cmdOf(u), top) ? { cmd: cmdOf(u) } : {}),
 });
 
 const out = [];
@@ -152,13 +181,46 @@ for (const [key, u] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
     ...(r.size ? { size: r.size } : {}),
     ...where(key, r.size),
     ...deck(u, prev?.fob ?? []),
-    ...(d ? { def: deck(d, prev?.def?.fob ?? prev?.fob ?? []) } : {}),
+    ...(d ? { def: deck(d, prev?.def?.fob ?? prev?.fob ?? [], cmdOf(u)) } : {}),
+    ...(cmdOf(u) ? { cmd: cmdOf(u) } : {}),
   });
 }
+
+const ids = new Set(out.map((u) => u.id));
+const sets: string[][] = [];
+const setOf = new Map<string, number>();
+const layerTeams: Record<string, (string | number)[][]> = {};
+let missing = 0;
+for (const [layer, both] of Object.entries(teams).sort(([a], [b]) => a.localeCompare(b)))
+  layerTeams[layer] = both.map(([list, def, defense]) => {
+    missing += list.filter((x) => !ids.has(x)).length;
+    const k = list.join(",");
+    if (!setOf.has(k)) {
+      setOf.set(k, sets.length);
+      sets.push(list);
+    }
+    return defense ? [setOf.get(k)!, def, 1] : [setOf.get(k)!, def];
+  });
+writeFileSync(
+  new URL("src/data/teams.json", root),
+  `{
+  "sets": [
+${sets.map((s) => `    ${JSON.stringify(s)}`).join(",\n")}
+  ],
+  "layers": {
+${Object.entries(layerTeams)
+  .map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`)
+  .join(",\n")}
+  }
+}
+`,
+);
 
 const flat = (s: string) =>
   s.replace(/\{\n\s+([^{}[\]]*?)\n\s+\}/g, (_, body: string) => `{${body.split(/,\n\s+/).join(", ")}}`);
 writeFileSync(file, flat(JSON.stringify(out, null, 2)) + "\n");
 writeFileSync(new URL("src/data/sizes.json", root), JSON.stringify(sizes, null, 2) + "\n");
 const noFob = out.filter((u) => !u.fob.length).length;
-console.log(`units: ${out.length}, factions: ${new Set(out.map((u) => u.faction)).size}, without FOB list: ${noFob}`);
+console.log(
+  `units: ${out.length}, factions: ${new Set(out.map((u) => u.faction)).size}, without FOB list: ${noFob}, team sets: ${sets.length}, layers: ${Object.keys(layerTeams).length}, unknown units in teams: ${missing}`,
+);

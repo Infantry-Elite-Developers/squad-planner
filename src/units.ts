@@ -1,6 +1,7 @@
 import { tr } from "./i18n";
 import data from "./data/units.json";
 import sizes from "./data/sizes.json";
+import teamData from "./data/teams.json";
 
 export type Vehicle = {
   n: number;
@@ -12,7 +13,8 @@ export type Vehicle = {
   seats?: number;
 };
 export type Build = { n: number; name: string };
-export type Deck = { vehicles: Vehicle[]; perks: string[]; fob: Build[] };
+export type Cmd = { name: string; delay: number };
+export type Deck = { vehicles: Vehicle[]; perks: string[]; fob: Build[]; cmd?: Cmd[] };
 export type Unit = Deck & {
   id: string;
   faction: string;
@@ -23,7 +25,7 @@ export type Unit = Deck & {
   not?: string[];
   def?: Deck;
 };
-export type Team = { faction: string; type: string; def?: boolean; layer?: string };
+export type Team = { faction: string; type: string; def?: boolean; layer?: string; team?: 0 | 1 };
 export type Teams = { blue: Team; red: Team };
 
 export const UNITS = data as unknown as Unit[];
@@ -71,9 +73,51 @@ const SIZES: Record<string, string> = sizes;
 const onLayer = (u: Unit, layer = "") =>
   u.size === SIZES[layer] && !u.not?.includes(layer) && (!u.only || u.only.includes(layer));
 
-export const findUnit = (faction: string, type: string, layer?: string) => {
+type TeamCfg = { units: Set<string>; def: string; defense: boolean };
+const TEAMS = teamData as { sets: string[][]; layers: Record<string, (string | number)[][]> };
+const SETS = TEAMS.sets.map((s) => new Set(s));
+
+export const layerTeam = (layer: string | undefined, i: 0 | 1): TeamCfg | null => {
+  const t = layer ? TEAMS.layers[layer]?.[i] : undefined;
+  return t ? { units: SETS[t[0] as number], def: t[1] as string, defense: t[2] === 1 } : null;
+};
+
+export const teamIndex = (layer: string | undefined, defense: boolean): 0 | 1 => {
+  const a = layerTeam(layer, 0);
+  const b = layerTeam(layer, 1);
+  if (a && b && a.defense !== b.defense) return a.defense === defense ? 0 : 1;
+  return defense ? 1 : 0;
+};
+
+export function resolveTeams(teams: Teams, layer: string, invasion: boolean, us: 0 | 1): Teams {
+  if (invasion) {
+    const blue = !!teams.blue.def;
+    const red = teams.red.def ?? !blue;
+    return {
+      blue: { ...teams.blue, def: blue, layer, team: teamIndex(layer, blue) },
+      red: { ...teams.red, def: red, layer, team: teamIndex(layer, red) },
+    };
+  }
+  return {
+    blue: { ...teams.blue, def: false, layer, team: us },
+    red: { ...teams.red, def: false, layer, team: us === 0 ? 1 : 0 },
+  };
+}
+
+export const findUnit = (faction: string, type: string, layer?: string, team?: 0 | 1) => {
   const id = `${faction}_${type.replace(/\W/g, "")}`;
-  return UNITS.find((u) => (u.id === id || u.id === `${id}_${u.size}`) && onLayer(u, layer));
+  const cfg = team === undefined ? null : layerTeam(layer, team);
+  return UNITS.find(
+    (u) => (u.id === id || u.id === `${id}_${u.size}`) && (cfg ? cfg.units.has(u.id) : onLayer(u, layer)),
+  );
+};
+
+export const layerDefault = (layer: string, team: 0 | 1) => {
+  const cfg = layerTeam(layer, team);
+  const u = cfg && UNITS.find((x) => x.id === cfg.def);
+  if (!u) return null;
+  const type = UNIT_TYPES.find((t) => findUnit(u.faction, t, layer, team)?.id === u.id);
+  return type ? { faction: u.faction, type } : null;
 };
 
 export const unitLabel = (type: string, u: Unit) =>
@@ -134,9 +178,10 @@ export const buildIcon = (name: string) => find(BUILD, name, "deployable_fob");
 export type Row = { key: string; label: string; type: string; n: number };
 
 export const deckOf = (t: Team): Deck | null => {
-  const u = findUnit(t.faction, t.type, t.layer);
+  const u = findUnit(t.faction, t.type, t.layer, t.team);
   if (!u) return null;
-  return t.def && u.def ? u.def : u;
+  const cfg = t.team === undefined ? null : layerTeam(t.layer, t.team);
+  return (cfg ? cfg.defense : t.def) && u.def ? u.def : u;
 };
 
 export const rowsOf = (deck: Deck): Row[] => [

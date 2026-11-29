@@ -67,6 +67,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -115,7 +121,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "ADF_Mechanized",
@@ -164,7 +176,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "ADF_CombinedArms_M",
@@ -205,7 +223,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "ADF_CombinedArms_S",
@@ -224,6 +248,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -271,6 +301,13 @@
       {"n": 1, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -306,6 +343,13 @@
       {"n": 1, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -354,7 +398,14 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "AFU_CombinedArms",
@@ -406,7 +457,14 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "AFU_LightInfantry",
@@ -473,7 +531,14 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "AFU_Mechanized",
@@ -521,7 +586,14 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "AFU_Motorized",
@@ -569,7 +641,14 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "AFU_Support",
@@ -626,7 +705,14 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "AFU_CombinedArms_M",
@@ -664,7 +750,14 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "AFU_CombinedArms_S",
@@ -684,6 +777,13 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "SU-25 Grach Precision Bombing", "delay": 15},
+      {"name": "TB-2 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -743,6 +843,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -792,7 +898,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "BAF_CombinedArms",
@@ -842,7 +954,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "BAF_Mechanized",
@@ -896,7 +1014,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "BAF_Support",
@@ -954,7 +1078,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "BAF_CombinedArms_M",
@@ -995,7 +1125,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "BAF_CombinedArms_S",
@@ -1014,6 +1150,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -1074,6 +1216,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -1121,7 +1269,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "CAF_CombinedArms",
@@ -1169,7 +1323,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "CAF_Mechanized",
@@ -1217,7 +1377,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "CAF_Motorized",
@@ -1269,7 +1435,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "CAF_Support",
@@ -1328,7 +1500,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "CAF_CombinedArms_M",
@@ -1369,7 +1547,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "CAF_CombinedArms_S",
@@ -1389,6 +1573,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "CF-18 Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -1461,7 +1651,11 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "ATGM"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Heavy Mortar Barrage", "delay": 20},
+      {"name": "Commander Drone", "delay": 10}
+    ]
   },
   {
     "id": "GFI_AirAssault",
@@ -1521,6 +1715,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -1609,7 +1809,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "GFI_CombinedArms",
@@ -1700,7 +1906,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "GFI_LightInfantry",
@@ -1800,7 +2012,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "GFI_Mechanized",
@@ -1889,7 +2107,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "GFI_Support",
@@ -1986,7 +2210,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "GFI_CombinedArms_M",
@@ -2035,7 +2265,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "GFI_CombinedArms_S",
@@ -2059,6 +2295,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "Pchela-1T UAV Recon", "delay": 10},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -2157,7 +2399,11 @@
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "IMF_CombinedArms",
@@ -2259,7 +2505,11 @@
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "IMF_LightInfantry",
@@ -2366,7 +2616,11 @@
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "IMF_Mechanized",
@@ -2462,7 +2716,11 @@
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "IMF_Motorized",
@@ -2562,7 +2820,11 @@
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "IMF_Support",
@@ -2667,7 +2929,11 @@
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "IMF_CombinedArms_M",
@@ -2735,7 +3001,11 @@
         {"n": 2, "name": "Field Gun"},
         {"n": 1, "name": "UB32"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_Armored",
@@ -2837,7 +3107,11 @@
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_CombinedArms",
@@ -2946,7 +3220,11 @@
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_LightInfantry",
@@ -3061,7 +3339,11 @@
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_Mechanized",
@@ -3160,7 +3442,11 @@
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_Motorized",
@@ -3268,7 +3554,11 @@
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_Support",
@@ -3376,7 +3666,11 @@
         {"n": 2, "name": "AA Gun"},
         {"n": 2, "name": "Hell Cannon"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_CombinedArms_M",
@@ -3445,7 +3739,11 @@
         {"n": 2, "name": "AA Gun"},
         {"n": 1, "name": "Hell Cannon"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
+    ]
   },
   {
     "id": "MEI_CombinedArms_S",
@@ -3474,6 +3772,10 @@
       {"n": 2, "name": "HAB"},
       {"n": 2, "name": "AA Gun"},
       {"n": 1, "name": "Hell Cannon"}
+    ],
+    "cmd": [
+      {"name": "Handheld Drone", "delay": 10},
+      {"name": "Heavy Mortar Barrage", "delay": 20}
     ]
   },
   {
@@ -3535,6 +3837,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -3588,7 +3896,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLA_CombinedArms",
@@ -3645,7 +3959,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLA_LightInfantry",
@@ -3713,7 +4033,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLA_Motorized",
@@ -3769,7 +4095,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLA_Support",
@@ -3834,7 +4166,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLA_CombinedArms_M",
@@ -3875,7 +4213,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLA_CombinedArms_S",
@@ -3894,6 +4238,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -3931,6 +4281,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -3984,7 +4340,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLAAGF_CombinedArms",
@@ -4042,7 +4404,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLAAGF_Mechanized",
@@ -4101,7 +4469,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLAAGF_CombinedArms_M",
@@ -4143,7 +4517,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLAAGF_CombinedArms_S",
@@ -4163,6 +4543,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -4206,6 +4592,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -4241,6 +4633,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -4292,7 +4690,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLANMC_CombinedArms",
@@ -4348,7 +4752,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLANMC_LightInfantry",
@@ -4410,7 +4820,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLANMC_Motorized",
@@ -4463,7 +4879,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLANMC_Support",
@@ -4527,7 +4949,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLANMC_CombinedArms_M",
@@ -4571,7 +4999,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
+    ]
   },
   {
     "id": "PLANMC_CombinedArms_S",
@@ -4592,6 +5026,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "CH-4A UAV Recon", "delay": 10},
+      {"name": "JH-7A Rocket Airstrike", "delay": 15},
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30}
     ]
   },
   {
@@ -4625,6 +5065,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
     ]
   },
   {
@@ -4674,7 +5120,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "RGF_CombinedArms",
@@ -4724,7 +5176,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "RGF_LightInfantry",
@@ -4787,7 +5245,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "RGF_Mechanized",
@@ -4836,7 +5300,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "RGF_Motorized",
@@ -4886,7 +5356,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "RGF_Support",
@@ -4943,7 +5419,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "RGF_CombinedArms_M",
@@ -4984,7 +5466,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "RGF_CombinedArms_S",
@@ -5003,6 +5491,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
     ]
   },
   {
@@ -5073,6 +5567,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
     ]
   },
   {
@@ -5121,7 +5621,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
+    ]
   },
   {
     "id": "TLF_CombinedArms",
@@ -5171,7 +5677,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
+    ]
   },
   {
     "id": "TLF_Mechanized",
@@ -5224,7 +5736,13 @@
         {"n": 2, "name": "HMG Bunker"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
+    ]
   },
   {
     "id": "TLF_Motorized",
@@ -5276,7 +5794,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
+    ]
   },
   {
     "id": "TLF_Support",
@@ -5333,7 +5857,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
+    ]
   },
   {
     "id": "TLF_CombinedArms_M",
@@ -5374,7 +5904,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
+    ]
   },
   {
     "id": "TLF_CombinedArms_S",
@@ -5393,6 +5929,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "TB-2 UAV Recon", "delay": 10},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15}
     ]
   },
   {
@@ -5453,6 +5995,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -5500,7 +6048,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USA_CombinedArms",
@@ -5551,7 +6105,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USA_LightInfantry",
@@ -5615,7 +6175,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USA_Mechanized",
@@ -5668,7 +6234,13 @@
         {"n": 2, "name": "HMG Bunker"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USA_Motorized",
@@ -5718,7 +6290,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USA_Support",
@@ -5775,7 +6353,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USA_CombinedArms_M",
@@ -5817,7 +6401,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USA_CombinedArms_S",
@@ -5836,6 +6426,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "A-10 Warthog Airstrike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -5870,6 +6466,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -5918,7 +6520,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USMC_CombinedArms",
@@ -5971,7 +6579,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USMC_LightInfantry",
@@ -6031,7 +6645,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USMC_Motorized",
@@ -6083,7 +6703,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USMC_Support",
@@ -6143,7 +6769,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USMC_CombinedArms_M",
@@ -6188,7 +6820,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "USMC_CombinedArms_S",
@@ -6208,6 +6846,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "155mm Artillery Static Barrage", "delay": 30},
+      {"name": "155mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "F/A-18 Hornet Rocket Strike", "delay": 15},
+      {"name": "MQ-9 UAV Recon", "delay": 10}
     ]
   },
   {
@@ -6264,6 +6908,12 @@
       {"n": 2, "name": "ATGM"},
       {"n": 2, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
     ]
   },
   {
@@ -6298,6 +6948,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
     ]
   },
   {
@@ -6348,7 +7004,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "VDV_CombinedArms",
@@ -6402,7 +7064,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "VDV_Mechanized",
@@ -6456,7 +7124,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "VDV_Support",
@@ -6513,7 +7187,13 @@
         {"n": 2, "name": "Mortar"},
         {"n": 2, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "VDV_CombinedArms_M",
@@ -6557,7 +7237,13 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
+    ]
   },
   {
     "id": "VDV_CombinedArms_S",
@@ -6577,6 +7263,12 @@
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "Mortar"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "152mm Artillery Static Barrage", "delay": 30},
+      {"name": "152mm Artillery Creeping Barrage", "delay": 30},
+      {"name": "SU-25 Grach Rocket Airstrike", "delay": 15},
+      {"name": "Pchela-1T UAV Recon", "delay": 10}
     ]
   },
   {
@@ -6642,6 +7334,11 @@
       {"n": 2, "name": "HMG Bunker"},
       {"n": 2, "name": "ATGM"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "Heavy Mortar Barrage", "delay": 20},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15},
+      {"name": "Commander Drone", "delay": 10}
     ]
   },
   {
@@ -6708,7 +7405,12 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Heavy Mortar Barrage", "delay": 20},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15},
+      {"name": "Commander Drone", "delay": 10}
+    ]
   },
   {
     "id": "WPMC_LightInfantry",
@@ -6782,7 +7484,12 @@
         {"n": 1, "name": "ATGM"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Heavy Mortar Barrage", "delay": 20},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15},
+      {"name": "Commander Drone", "delay": 10}
+    ]
   },
   {
     "id": "WPMC_CombinedArms_M",
@@ -6834,7 +7541,12 @@
         {"n": 1, "name": "Mortar"},
         {"n": 1, "name": "HAB"}
       ]
-    }
+    },
+    "cmd": [
+      {"name": "Heavy Mortar Barrage", "delay": 20},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15},
+      {"name": "Commander Drone", "delay": 10}
+    ]
   },
   {
     "id": "WPMC_CombinedArms_S",
@@ -6856,6 +7568,11 @@
       {"n": 2, "name": "HMG Bunker"},
       {"n": 1, "name": "ATGM"},
       {"n": 1, "name": "HAB"}
+    ],
+    "cmd": [
+      {"name": "Heavy Mortar Barrage", "delay": 20},
+      {"name": "F-16 Falcon Rocket Strike", "delay": 15},
+      {"name": "Commander Drone", "delay": 10}
     ]
   }
 ]

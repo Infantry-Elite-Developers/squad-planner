@@ -577,5 +577,8 @@
   "Пока ты смотрел, статус уже поменяли: {status}": "Someone changed the status while you were looking: {status}",
   "Создано": "Created",
   "Открыто снова": "Reopened",
-  "Взято в работу": "Taken on"
+  "Взято в работу": "Taken on",
+  "По умолчанию на слое": "Layer default",
+  "Взять": "Use",
+  "На этом слое у этой команды нет {faction}, выбери другую фракцию": "{faction} is not available to this team on this layer, pick another faction"
 }
