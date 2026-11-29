@@ -162,6 +162,22 @@ export function open(file: string) {
     ["card", "text"],
   ])
     if (!rcols.some((c) => c.name === col)) db.exec(`alter table reports add column ${col} ${def}`);
+  if (!db.prepare("select 1 from sqlite_master where type = 'table' and name = 'report_log'").get())
+    db.exec(`
+      create table report_log (
+        id integer primary key autoincrement,
+        report integer not null,
+        status text not null,
+        by text not null default '',
+        reply text,
+        at integer not null,
+        via text not null default ''
+      );
+      create index report_log_report on report_log (report, id);
+      insert into report_log (report, status, by, at) select id, 'open', user, at from reports order by id;
+      insert into report_log (report, status, by, reply, at)
+        select id, status, coalesce(by, ''), reply, coalesce(changed, at) from reports where status <> 'open' order by id;
+    `);
   const scols = db.prepare("pragma table_info(sessions)").all() as {
     name: string;
   }[];
@@ -283,6 +299,10 @@ export function open(file: string) {
     clanOf: db.prepare("select max(clan or admin) as n from sessions where user = ?"),
     report: db.prepare("insert into reports (user, level, body, at, key) values (?, ?, ?, ?, ?)"),
     setCard: db.prepare("update reports set msg = ?, card = ? where id = ?"),
+    addLog: db.prepare("insert into report_log (report, status, by, reply, at, via) values (?, ?, ?, ?, ?, ?)"),
+    logOf: db.prepare(
+      "select l.status, l.by, u.name, l.reply, l.at, l.via from report_log l left join users u on u.id = l.by where l.report = ? order by l.id",
+    ),
     ticket: db.prepare("select * from reports where id = ?"),
     fullTicket: db.prepare(
       "select r.*, u.name as author, u.avatar as pic, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where r.id = ?",
@@ -493,7 +513,10 @@ export function open(file: string) {
     usage: (user: string) => n(q.size.get(user, user, user, user)),
     report(user: string, level: string, body: string) {
       const key = randomBytes(9).toString("base64url");
-      return { id: Number(q.report.run(user, level, body, Date.now(), key).lastInsertRowid), key };
+      const now = Date.now();
+      const id = Number(q.report.run(user, level, body, now, key).lastInsertRowid);
+      q.addLog.run(id, "open", user, null, now, "site");
+      return { id, key };
     },
     setCard: (id: number, msg: string, card: object) => void q.setCard.run(msg, JSON.stringify(card), id),
     ticket: (id: number) => q.ticket.get(id) as Ticket | undefined,
@@ -503,8 +526,14 @@ export function open(file: string) {
       const like = `%${text.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
       return q.allTickets.all(status, status, text, like);
     },
-    setStatus: (id: number, from: string, status: string, by: string, reply: string | null) =>
-      Number(q.setStatus.run(status, by, reply, Date.now(), id, from).changes) === 1,
+    setStatus(id: number, from: string, status: string, by: string, reply: string | null, via: string) {
+      const now = Date.now();
+      if (Number(q.setStatus.run(status, by, reply, now, id, from).changes) !== 1) return false;
+      q.addLog.run(id, status, by, reply, now, via);
+      return true;
+    },
+    history: (id: number) =>
+      q.logOf.all(id) as { status: string; by: string; name: string | null; reply: string | null; at: number; via: string }[],
     tickets(items: { id: number; key: string }[], user: string | null) {
       const out = new Map<number, Brief>();
       if (user) for (const r of q.ticketsOf.all(user) as Brief[]) out.set(r.id, r);

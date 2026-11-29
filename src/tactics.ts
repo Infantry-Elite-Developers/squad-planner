@@ -53,6 +53,7 @@ export type ReportLevel = "low" | "mid" | "high";
 export const sendReport = (b: ReportInfo & { text: string; share?: string; level: ReportLevel }) =>
   call<{ id: number; key: string }>("/api/report", "POST", b);
 export type TicketStatus = "open" | "work" | "done" | "nobug";
+export type TicketEvent = { status: TicketStatus; name: string | null; reply: string | null; at: number; via: string };
 export type TicketInfo = {
   id: number;
   status: TicketStatus;
@@ -60,6 +61,7 @@ export type TicketInfo = {
   at: number;
   changed: number | null;
   body: string;
+  log?: TicketEvent[];
 };
 export const checkReports = (items: { id: number; key: string }[]) =>
   call<TicketInfo[]>("/api/reports/check", "POST", { items });

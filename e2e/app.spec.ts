@@ -236,6 +236,15 @@ test("a guest reports from the help window and follows the status", async ({ bro
           at: Date.now() - 60000,
           changed: Date.now(),
           body: "Пропала точка на Gorodok",
+          log: [
+            { status: "open", name: null, reply: null, at: Date.now() - 60000, via: "site" },
+            ...(status === "done"
+              ? [
+                  { status: "work", name: "xreddead", reply: null, at: Date.now() - 30000, via: "discord" },
+                  { status: "done", name: "mrklv_vn", reply: "Исправили в сборке #495", at: Date.now(), via: "site" },
+                ]
+              : []),
+          ],
         },
       ],
     }),
@@ -251,9 +260,12 @@ test("a guest reports from the help window and follows the status", async ({ bro
   await expect(p.getByText("Обращение #7: Готово · Исправили в сборке #495")).toBeVisible();
   await p.click(".dock-bar button[aria-label='Управление (?)']");
   await p.click(".keys-help button:has-text('Мои обращения')");
-  await expect(p.locator(".ticket-list li")).toHaveCount(1);
+  await expect(p.locator(".ticket-list > li")).toHaveCount(1);
   await expect(p.locator(".ticket-st.done")).toHaveText("Готово");
-  await expect(p.locator(".ticket-reply")).toContainText("Исправили в сборке #495");
+  await expect(p.locator(".tlog li")).toHaveCount(3);
+  await expect(p.locator(".tlog .tlog-work")).toContainText("xreddead");
+  await expect(p.locator(".tlog .tlog-work em")).toHaveText("Discord");
+  await expect(p.locator(".tlog .tlog-done")).toContainText("Исправили в сборке #495");
 });
 
 const now = Date.now();
@@ -265,6 +277,7 @@ const rows = [
 const full = {
   ...rows[0],
   pic: null,
+  log: [{ status: "open", name: "vepbuyr", reply: null, at: now - 6e5, via: "site" }],
   fields: [
     { name: "Статус", value: "Открыта" },
     { name: "Время", value: `<t:${Math.floor((now - 6e5) / 1000)}:f>` },
@@ -298,6 +311,7 @@ async function panel(browser: Browser, w: number, h: number, phone: boolean) {
   await expect(p.locator(".tadmin-list li")).toHaveCount(3);
   await p.locator(".tadmin-list li button").first().click();
   await expect(p.locator(".tadmin-title h3")).toContainText("#9");
+  await expect(p.locator(".tadmin-one .tlog li")).toHaveText(/Создано\s*vepbuyr/);
   let moved = "";
   await p.route("**/api/reports/9/status", async (r) => {
     moved = r.request().postDataJSON().action;

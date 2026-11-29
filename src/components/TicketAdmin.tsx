@@ -9,6 +9,7 @@ import {
   type TicketRow,
   type TicketStatus,
 } from "../tactics";
+import TicketLog from "./TicketLog";
 
 type Filter = TicketStatus | "all";
 
@@ -205,15 +206,23 @@ export default function TicketAdmin({ onClose, onDone }: { onClose: () => void; 
                   </h3>
                   <span className={`ticket-st ${full.status}`}>{STATUS[full.status]}</span>
                 </div>
-                <p className="muted">
-                  {full.author ?? tr("Гость")} · {when(full.at)} · {LEVEL[full.level]}
-                  {full.byName && full.changed ? ` · ${STATUS[full.status]}: ${full.byName}, ${when(full.changed)}` : ""}
-                </p>
-                <p className="tadmin-desc">{full.body}</p>
-                {full.reply && (
-                  <p className="ticket-reply">
-                    <span>{tr("Ответ разработчика")}:</span> {full.reply}
+                {full.log?.length ? (
+                  <p className="muted">{LEVEL[full.level]}</p>
+                ) : (
+                  <p className="muted">
+                    {full.author ?? tr("Гость")} · {when(full.at)} · {LEVEL[full.level]}
+                    {full.byName && full.changed ? ` · ${STATUS[full.status]}: ${full.byName}, ${when(full.changed)}` : ""}
                   </p>
+                )}
+                <p className="tadmin-desc">{full.body}</p>
+                {full.log?.length ? (
+                  <TicketLog log={full.log} />
+                ) : (
+                  full.reply && (
+                    <p className="ticket-reply">
+                      <span>{tr("Ответ разработчика")}:</span> {full.reply}
+                    </p>
+                  )
                 )}
                 <dl>
                   {full.fields

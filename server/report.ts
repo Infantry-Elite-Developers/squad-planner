@@ -115,6 +115,8 @@ export const hookKey = () => {
 };
 
 export function reportRoute(app: FastifyInstance, db: Db) {
+  const history = (id: number) =>
+    db.history(id).map(({ by, name, ...e }) => ({ ...e, name: name ?? TEAM.find((p) => p.id === by)?.name ?? null }));
   const text = (max: number) => ({ type: "string", maxLength: max });
   const guests: number[] = [];
 
@@ -233,7 +235,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         },
       },
     },
-    async (req) => db.tickets(req.body.items ?? [], req.user?.id ?? null),
+    async (req) => db.tickets(req.body.items ?? [], req.user?.id ?? null).map((t) => ({ ...t, log: history(t.id) })),
   );
 
   const queue = new Map<number, Promise<void>>();
@@ -284,13 +286,14 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     by: string,
     text: string | undefined,
     from: Status | undefined,
+    via: "site" | "discord",
     log: FastifyBaseLogger,
   ): Promise<Moved> {
     const t = db.ticket(id);
     if (!t) return { ok: false, code: 404 };
     const cur = (t.status in STATUS ? t.status : "open") as Status;
     const answer = action === "done" ? text?.trim() || null : action === "open" ? null : t.reply;
-    if ((from && from !== cur) || !NEXT[cur].includes(action) || !db.setStatus(id, cur, action, by, answer)) {
+    if ((from && from !== cur) || !NEXT[cur].includes(action) || !db.setStatus(id, cur, action, by, answer, via)) {
       void sync(id, log);
       const who = db.fullTicket(id);
       const name = who?.byName ?? TEAM.find((p) => p.id === who?.by)?.name ?? "";
@@ -343,7 +346,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       if (!t) return reply.code(404).send({ error: "not found" });
       const card = t.card ? (JSON.parse(t.card) as Card) : null;
       const { card: _skip, key: _key, ...rest } = t;
-      return { ...rest, fields: card?.fields ?? [] };
+      return { ...rest, fields: card?.fields ?? [], log: history(t.id) };
     },
   );
 
@@ -369,7 +372,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       if (deny) return deny;
       const { id } = req.params;
       const { action, from } = req.body;
-      return answer(reply, id, await move(id, action, req.user!.id, req.body.reply, from, req.log), action);
+      return answer(reply, id, await move(id, action, req.user!.id, req.body.reply, from, "site", req.log), action);
     },
   );
 
@@ -399,7 +402,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         return reply.code(401).send({ error: "bad key" });
       const { id, action, by } = req.body;
       if (![...devs(), ...admins()].includes(by)) return reply.code(403).send({ error: "not a developer" });
-      return answer(reply, id, await move(id, action, by, req.body.reply, undefined, req.log), action);
+      return answer(reply, id, await move(id, action, by, req.body.reply, undefined, "discord", req.log), action);
     },
   );
 }

@@ -4,6 +4,7 @@ import { lang, tr } from "../i18n";
 import type { TicketInfo } from "../tactics";
 import { markRead } from "../notices";
 import { fetchMine } from "../tickets";
+import TicketLog from "./TicketLog";
 
 const NAMES = {
   open: tr("Открыто"),
@@ -60,13 +61,17 @@ export default function MyReports({ onClose, onNew }: { onClose: () => void; onN
                 <div className="ticket-top">
                   <b>#{t.id}</b>
                   <span className={`ticket-st ${t.status}`}>{NAMES[t.status] ?? t.status}</span>
-                  <span className="muted">{when(t.changed ?? t.at)}</span>
+                  {!t.log?.length && <span className="muted">{when(t.changed ?? t.at)}</span>}
                 </div>
                 <p>{t.body}</p>
-                {t.reply && (
-                  <p className="ticket-reply">
-                    <span>{tr("Ответ разработчика")}:</span> {t.reply}
-                  </p>
+                {t.log?.length ? (
+                  <TicketLog log={t.log} />
+                ) : (
+                  t.reply && (
+                    <p className="ticket-reply">
+                      <span>{tr("Ответ разработчика")}:</span> {t.reply}
+                    </p>
+                  )
                 )}
               </li>
             ))}
