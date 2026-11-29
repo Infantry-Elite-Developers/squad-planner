@@ -516,6 +516,3 @@ export default function StreamBox({
     </aside>
   );
 }
-```[cite: 5]
-
-Вставь это в `src/components/StreamBox.tsx` на GitHub и закоммить — все 11 тестов в CI должны пройти[cite: 5].
