@@ -98,7 +98,7 @@ import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { recent as lastErrors } from "./log";
-import { changed } from "./tickets";
+import { changed, desk as fetchDesk } from "./tickets";
 import { addNotice, useNotices } from "./notices";
 import Toast, { type ToastItem, type ToastKind } from "./components/Toast";
 
@@ -248,7 +248,8 @@ export default function App({ me }: { me: Me | null }) {
   const [toDelete, setToDelete] = useState<string[] | null>(null);
   const [reporting, setReporting] = useState(false);
   const [mine, setMine] = useState(false);
-  const [desk, setDesk] = useState(false);
+  const [desk, setDesk] = useState<{ id?: number } | null>(null);
+  const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -573,6 +574,42 @@ export default function App({ me }: { me: Me | null }) {
     const id = window.setInterval(check, 5 * 60 * 1000);
     return () => clearInterval(id);
   }, [flash]);
+
+  const staff = !!me?.staff;
+  const checkDesk = useCallback(
+    (quiet?: boolean) => {
+      if (!staff) return;
+      const levels = { low: tr("Мелочь"), mid: tr("Мешает"), high: tr("Не работает") };
+      fetchDesk().then(
+        ({ open, fresh }) => {
+          setWaiting(open);
+          const texts = fresh.map((t) => {
+            const body = t.body.replace(/\s+/g, " ").trim();
+            return `${tr("Новое обращение #{id} · {level}", { id: t.id, level: levels[t.level] ?? t.level })}: ${body.length > 90 ? `${body.slice(0, 90)}…` : body}`;
+          });
+          fresh.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id, desk: true }));
+          if (texts.length && !quiet)
+            flash(texts.length === 1 ? texts[0] : tr("Новых обращений: {n}", { n: texts.length }), "info", 9000);
+        },
+        () => undefined,
+      );
+    },
+    [staff, flash],
+  );
+
+  useEffect(() => {
+    if (!staff) return;
+    checkDesk();
+    const id = window.setInterval(checkDesk, 60 * 1000);
+    const back = () => {
+      if (document.visibilityState === "visible") checkDesk();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [staff, checkDesk]);
 
   useEffect(() => {
     stop();
@@ -1899,7 +1936,13 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             {langs}
             {me ? (
-              <Account me={me} onReport={() => setReporting(true)} onMine={() => setMine(true)} onTickets={() => setDesk(true)} />
+              <Account
+                me={me}
+                waiting={waiting}
+                onReport={() => setReporting(true)}
+                onMine={() => setMine(true)}
+                onTickets={(id) => setDesk({ id })}
+              />
             ) : (
               <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
                 <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
@@ -2233,7 +2276,14 @@ export default function App({ me }: { me: Me | null }) {
         )}
         {desk && (
           <Suspense fallback={null}>
-            <TicketAdmin onClose={() => setDesk(false)} onDone={flash} />
+            <TicketAdmin
+              start={desk.id}
+              onClose={() => {
+                setDesk(null);
+                checkDesk(true);
+              }}
+              onDone={flash}
+            />
           </Suspense>
         )}
         {mine && (
@@ -2254,7 +2304,10 @@ export default function App({ me }: { me: Me | null }) {
             info={() => ({ map: map.name, layer: layerId, build: BUILD_TAG, ...diagnose() })}
             plan={snapshot}
             onClose={() => setReporting(false)}
-            onDone={flash}
+            onDone={(m) => {
+              flash(m);
+              checkDesk(true);
+            }}
           />
           </Suspense>
         )}

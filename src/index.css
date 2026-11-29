@@ -4743,6 +4743,16 @@ i.lvl.high {
   font-size: 11px;
 }
 
+.acct-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--sp-bg-hover);
+  color: var(--sp-text-2);
+  font-size: 11px;
+  text-align: center;
 .tlog {
   display: grid;
   margin: 10px 0 0;

@@ -17,11 +17,13 @@ export default function Account({
   onReport,
   onMine,
   onTickets,
+  waiting,
 }: {
   me: Me;
   onReport: () => void;
   onMine: () => void;
-  onTickets: () => void;
+  onTickets: (id?: number) => void;
+  waiting: number;
 }) {
   const [open, setOpen] = useState(false);
   const notices = useNotices();
@@ -81,7 +83,15 @@ export default function Account({
                 )}
               </div>
               {notices.slice(0, 5).map((n) => (
-                <button key={n.id} className={n.read ? "acct-note" : "acct-note new"} onClick={go(onMine)}>
+                <button
+                  key={n.id}
+                  className={n.read ? "acct-note" : "acct-note new"}
+                  onClick={go(() => {
+                    markRead((x) => x.id === n.id);
+                    if (n.desk) onTickets(n.ticket);
+                    else onMine();
+                  })}
+                >
                   <span>{n.text}</span>
                   <small>{when(n.at)}</small>
                 </button>
@@ -97,9 +107,14 @@ export default function Account({
             {tr("Мои обращения")}
           </button>
           {me.staff && (
-            <button className="acct-item" onClick={go(onTickets)}>
+            <button className="acct-item" onClick={go(() => onTickets())}>
               <ShieldIcon />
               {tr("Тикеты")}
+              {waiting > 0 && (
+                <span className="acct-count" title={tr("Открытых: {n}", { n: waiting })}>
+                  {waiting}
+                </span>
+              )}
             </button>
           )}
           <button className="acct-item out" onClick={logout}>

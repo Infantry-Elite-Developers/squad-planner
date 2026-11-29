@@ -326,3 +326,31 @@ test("staff open the ticket panel, read a ticket and take it, on a computer and 
   await panel(browser, 1366, 768, false);
   await panel(browser, 390, 844, true);
 });
+
+test("staff get a notice about a new ticket and open it from the profile menu", async ({ browser }) => {
+  const first = await open(browser, "a");
+  const cookies = await first.context().cookies();
+  await first.context().close();
+  const ctx = await browser.newContext({ baseURL: "http://localhost:5180" });
+  await ctx.addCookies(cookies);
+  await ctx.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    localStorage.setItem("sqp:desk-seen", "8");
+  });
+  const p = await ctx.newPage();
+  await p.route("**/api/me", async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, json: { ...(await res.json()), staff: true } });
+  });
+  await p.route("**/api/reports?**", (r) => r.fulfill({ json: rows }));
+  await p.route("**/api/reports/9", (r) => r.fulfill({ json: full }));
+  await p.goto("/");
+  await expect(p.locator(".toast .toast-body")).toContainText("Новое обращение #9");
+  await expect(p.locator(".acct-btn .badge")).toHaveText("1");
+  await p.locator(".acct-btn").click();
+  await expect(p.locator(".acct-item .acct-count")).toHaveText("3");
+  await p.locator(".acct-note", { hasText: "#9" }).click();
+  await expect(p.locator(".tadmin-title h3")).toContainText("#9");
+  await expect(p.locator(".acct-btn .badge")).toHaveCount(0);
+  await ctx.close();
+});
