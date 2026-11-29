@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
+import { useNotices } from "../notices";
 import type { Hint } from "../hints";
 import type { ToolId } from "../tools";
 import { HintRows } from "./Keys";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export default function KeysDialog({ sections, hints, onHints, onClose, onTour, onReport, onMine, onCredits }: Props) {
+  const unread = useNotices().filter((n) => !n.read).length;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -59,7 +61,10 @@ export default function KeysDialog({ sections, hints, onHints, onClose, onTour, 
         <div className="keys-help">
           <span>{tr("Нашёл баг или что-то неудобно?")}</span>
           <button onClick={onReport}>{tr("Сообщить о проблеме")}</button>
-          <button onClick={onMine}>{tr("Мои обращения")}</button>
+          <button onClick={onMine}>
+            {tr("Мои обращения")}
+            {unread > 0 && <span className="badge inline">{unread}</span>}
+          </button>
         </div>
         <div className="dialog-actions">
           <button onClick={onTour}>{tr("Пройти обучение")}</button>

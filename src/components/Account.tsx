@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { avatar, logout, type Me } from "../auth";
-import { tr } from "../i18n";
+import { lang, tr } from "../i18n";
+import { markRead, useNotices } from "../notices";
+
+const when = (t: number) =>
+  new Date(t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 export default function Account({
   me,
@@ -14,6 +23,8 @@ export default function Account({
   onTickets: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const notices = useNotices();
+  const unread = notices.filter((n) => !n.read).length;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -42,6 +53,7 @@ export default function Account({
         onClick={() => setOpen(!open)}
       >
         <img src={avatar(me)} alt="" />
+        {unread > 0 && <span className="badge">{unread > 9 ? "9+" : unread}</span>}
       </button>
       {open && (
         <div className="acct-pop">
@@ -51,6 +63,34 @@ export default function Account({
           ) : me.clan ? (
             <span>{tr("Клан")}</span>
           ) : null}
+          <div className="acct-notes">
+            <div className="acct-notes-head">
+              <span>{tr("Уведомления")}</span>
+              {unread > 0 && (
+                <button className="link" onClick={() => markRead()}>
+                  {tr("Прочитать все")}
+                </button>
+              )}
+            </div>
+            {notices.length === 0 ? (
+              <p className="muted">{tr("Пока пусто")}</p>
+            ) : (
+              notices.slice(0, 5).map((n) => (
+                <button
+                  key={n.id}
+                  className={n.read ? "acct-note" : "acct-note new"}
+                  onClick={() => {
+                    markRead(n.id);
+                    setOpen(false);
+                    onMine();
+                  }}
+                >
+                  <span>{n.text}</span>
+                  <small>{when(n.at)}</small>
+                </button>
+              ))
+            )}
+          </div>
           <button
             onClick={() => {
               setOpen(false);

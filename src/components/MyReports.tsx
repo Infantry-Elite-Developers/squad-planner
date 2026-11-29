@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { lang, tr } from "../i18n";
 import type { TicketInfo } from "../tactics";
+import { markRead } from "../notices";
 import { fetchMine } from "../tickets";
 
 const NAMES = {
@@ -24,18 +25,22 @@ export default function MyReports({ onClose, onNew }: { onClose: () => void; onN
 
   useEffect(() => {
     let alive = true;
+    markRead();
     fetchMine().then(
       (l) => alive && setList(l),
       () => alive && setList("err"),
     );
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    return () => {
-      alive = false;
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   return createPortal(
