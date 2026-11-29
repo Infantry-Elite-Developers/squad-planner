@@ -50,9 +50,9 @@
       {"n": 1, "name": "M1A1", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "MRH-90", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 16},
       {"n": 1, "name": "UH-60M", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -88,9 +88,9 @@
       {"n": 2, "name": "ASLAV", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
       {"n": 1, "name": "M1A1", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "MRH-90", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 16},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -109,9 +109,9 @@
         {"n": 2, "name": "ASLAV", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
         {"n": 1, "name": "M1A1", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "MRH-90", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 16},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -141,9 +141,9 @@
       {"n": 3, "name": "ASLAV", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
       {"n": 1, "name": "M1A1", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "MRH-90", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 16},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -163,9 +163,9 @@
         {"n": 3, "name": "ASLAV", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
         {"n": 1, "name": "M1A1", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "MRH-90", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 16},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -282,9 +282,9 @@
       {"n": 1, "name": "KrAZ-6322 BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-64BM2", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 3, "name": "Mi-8", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -327,10 +327,10 @@
       {"n": 2, "name": "Kozak-2M1 NSV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 9},
       {"n": 1, "name": "T-64BM2", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "Mi-8", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB AGS-17", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB AGS-17", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "2 Mortars available per FOB"
@@ -365,9 +365,9 @@
       {"n": 1, "name": "KrAZ-6322 BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-64BM2", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "T-64BM2", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -385,9 +385,9 @@
         {"n": 2, "name": "BMP-1", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
         {"n": 1, "name": "T-64BM2", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "T-64BM2", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -422,9 +422,9 @@
       {"n": 1, "name": "KrAZ-6322 BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-64BM2", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -444,9 +444,9 @@
         {"n": 1, "name": "BTR-4", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "T-64BM2", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -482,9 +482,9 @@
       {"n": 1, "name": "KrAZ-6322 BM-21 Grad", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-64BM2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -512,9 +512,9 @@
         {"n": 2, "name": "Technical Kornet", "delay": 10, "icon": "map_jeep_antitank", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-64BM2", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -553,9 +553,9 @@
       {"n": 1, "name": "KrAZ-6322 BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-64BM2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -573,9 +573,9 @@
         {"n": 2, "name": "BMP-1TS", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 15},
         {"n": 1, "name": "T-64BM2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -608,9 +608,9 @@
       {"n": 1, "name": "KrAZ-6322 BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-64BM2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -628,9 +628,9 @@
         {"n": 2, "name": "BTR-4", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "T-64BM2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -663,9 +663,9 @@
       {"n": 2, "name": "BMP-1", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
       {"n": 2, "name": "KrAZ-6322 BM-21 Grad", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 2, "name": "Mi-8", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -686,9 +686,9 @@
         {"n": 1, "name": "BMP-1", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
         {"n": 1, "name": "KrAZ-6322 BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 2, "name": "Mi-8", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "+1 extra Logistics Vehicle",
@@ -826,9 +826,9 @@
       {"n": 2, "name": "FV107", "icon": "map_trackedifv", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "FV4034", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 3, "name": "SA330", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 12},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -863,9 +863,9 @@
       {"n": 2, "name": "FV432 L11A1 RWS", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
       {"n": 2, "name": "FV107", "icon": "map_trackedifv", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 2, "name": "FV4034", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -885,9 +885,9 @@
         {"n": 2, "name": "FV107", "delay": 15, "icon": "map_trackedifv", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "FV4034", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "FV4034", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -920,9 +920,9 @@
       {"n": 1, "name": "FV510 UA", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 12},
       {"n": 1, "name": "FV4034", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "SA330", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 12},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -942,9 +942,9 @@
         {"n": 1, "name": "FV510 UA", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 12},
         {"n": 1, "name": "FV4034", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "SA330", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 12},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -977,9 +977,9 @@
       {"n": 2, "name": "FV510 UA", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 12},
       {"n": 1, "name": "FV4034", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "SA330", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 12},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -1001,9 +1001,9 @@
         {"n": 2, "name": "FV510 UA", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 12},
         {"n": 1, "name": "FV4034", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 2, "name": "SA330", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 12},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -1035,9 +1035,9 @@
       {"n": 1, "name": "FV432 L37A2 RWS", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
       {"n": 2, "name": "FV107", "icon": "map_trackedifv", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 2, "name": "SA330", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 12},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -1062,9 +1062,9 @@
         {"n": 2, "name": "FV107", "icon": "map_trackedifv", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "FV510", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 12},
         {"n": 2, "name": "SA330", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 12},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -1199,9 +1199,9 @@
       {"n": 1, "name": "Leopard 2A6M CAN", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "CH-146", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
       {"n": 1, "name": "CH-146 CAS", "icon": "map_attackhelo", "tickets": 10, "respawn": 20, "seats": 11},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -1235,9 +1235,9 @@
       {"n": 2, "name": "M113A3 TLAV", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
       {"n": 1, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
       {"n": 2, "name": "Leopard 2A6M CAN", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -1256,9 +1256,9 @@
         {"n": 1, "name": "Coyote", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
         {"n": 1, "name": "Leopard 2A6M CAN", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Leopard 2A6M CAN", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -1290,9 +1290,9 @@
       {"n": 2, "name": "LAV 6", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 13},
       {"n": 1, "name": "Leopard 2A6M CAN", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "CH-146", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -1311,9 +1311,9 @@
         {"n": 2, "name": "LAV 6", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 13},
         {"n": 1, "name": "Leopard 2A6M CAN", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "CH-146", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -1343,9 +1343,9 @@
       {"n": 3, "name": "LAV 6", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 13},
       {"n": 1, "name": "Leopard 2A6M CAN", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "CH-146", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -1364,9 +1364,9 @@
         {"n": 2, "name": "LAV 6", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 13},
         {"n": 1, "name": "Leopard 2A6M CAN", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "CH-146", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -1399,9 +1399,9 @@
       {"n": 3, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
       {"n": 1, "name": "Leopard 2A6M CAN", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "CH-146", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -1422,9 +1422,9 @@
         {"n": 2, "name": "Coyote", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
         {"n": 1, "name": "Leopard 2A6M CAN", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "CH-146", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -1457,9 +1457,9 @@
       {"n": 1, "name": "M113A3 TLAV", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
       {"n": 1, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
       {"n": 1, "name": "CH-146", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -1484,9 +1484,9 @@
         {"n": 1, "name": "M113A3 TLAV", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
         {"n": 1, "name": "Coyote", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
         {"n": 1, "name": "CH-146", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 11},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -1609,9 +1609,9 @@
       {"n": 2, "name": "M113A3", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 13},
       {"n": 2, "name": "M1151 TOW", "icon": "map_jeep", "tickets": 5, "respawn": 10, "seats": 7},
       {"n": 2, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra HAB available per FOB",
@@ -1635,9 +1635,9 @@
         {"n": 2, "name": "M113A3", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 13},
         {"n": 2, "name": "M1151 TOW", "delay": 10, "icon": "map_jeep", "tickets": 5, "respawn": 10, "seats": 7},
         {"n": 2, "name": "Coyote", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "+1 extra HAB available per FOB",
@@ -1698,9 +1698,9 @@
       {"n": 2, "name": "Safir Kornet", "icon": "map_jeep_antitank", "tickets": 5, "respawn": 10, "seats": 5},
       {"n": 1, "name": "T-62", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
       {"n": 3, "name": "UH-1H MG3", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -1774,9 +1774,9 @@
       {"n": 2, "name": "BMP-1", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
       {"n": 1, "name": "T-72S", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "T-62", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -1796,9 +1796,9 @@
         {"n": 1, "name": "BMP-2", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "T-72S", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "T-62", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -1871,9 +1871,9 @@
       {"n": 1, "name": "BMP-2", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 1, "name": "T-72S", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-1H MG3", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -1894,9 +1894,9 @@
         {"n": 1, "name": "BMP-2", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "T-72S", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-1H MG3", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -1967,9 +1967,9 @@
       {"n": 2, "name": "BRDM-2 UB-32", "icon": "map_jeep", "tickets": 10, "respawn": 6, "seats": 5},
       {"n": 1, "name": "T-72S", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-1H MG3", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -1995,9 +1995,9 @@
         {"n": 2, "name": "BRDM-2 UB-32", "icon": "map_jeep", "tickets": 10, "respawn": 6, "seats": 5},
         {"n": 1, "name": "T-72S", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-1H MG3", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -2072,9 +2072,9 @@
       {"n": 2, "name": "BMP-2", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 1, "name": "T-72S", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-1H MG3", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -2094,9 +2094,9 @@
         {"n": 1, "name": "BMP-2", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "T-72S", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-1H MG3", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -2168,9 +2168,9 @@
       {"n": 2, "name": "MTLB 6MA UB-32", "icon": "map_trackedapc", "tickets": 10, "respawn": 6, "seats": 12},
       {"n": 2, "name": "BMP-1", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
       {"n": 1, "name": "UH-1H MG3", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -2194,9 +2194,9 @@
         {"n": 2, "name": "MTLB 6MA UB-32", "icon": "map_trackedapc", "tickets": 10, "respawn": 6, "seats": 12},
         {"n": 1, "name": "BMP-1", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
         {"n": 1, "name": "UH-1H MG3", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -2356,9 +2356,9 @@
       {"n": 1, "name": "Ural-375D BM-21 Grad", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 2, "name": "T-62", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
       {"n": 1, "name": "T-72A", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Commander can use vehicles to enable commander abilities"
@@ -2383,9 +2383,9 @@
         {"n": 1, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-62", "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
         {"n": 1, "name": "T-72A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "Commander can use vehicles to enable commander abilities"
@@ -2460,9 +2460,9 @@
       {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
       {"n": 1, "name": "Ural-375D BM-21 Grad", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-72A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Commander can use vehicles to enable commander abilities"
@@ -2489,9 +2489,9 @@
         {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
         {"n": 1, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-72A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "Commander can use vehicles to enable commander abilities"
@@ -2567,9 +2567,9 @@
       {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
       {"n": 1, "name": "Ural-375D BM-21 Grad", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-62", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "GMG Emplacements available",
@@ -2599,9 +2599,9 @@
         {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
         {"n": 1, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-62", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "GMG Emplacements available",
@@ -2674,9 +2674,9 @@
       {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 13},
       {"n": 1, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-72A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Commander can use vehicles to enable commander abilities"
@@ -2700,9 +2700,9 @@
         {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 13},
         {"n": 1, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-72A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "Commander can use vehicles to enable commander abilities"
@@ -2776,9 +2776,9 @@
       {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
       {"n": 1, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-72A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Commander can use vehicles to enable commander abilities"
@@ -2804,9 +2804,9 @@
         {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
         {"n": 1, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "Commander can use vehicles to enable commander abilities"
@@ -2880,9 +2880,9 @@
       {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 13},
       {"n": 2, "name": "Ural-375D BM-21 Grad", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra BM-21 Grad",
@@ -2911,9 +2911,9 @@
         {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 13},
         {"n": 2, "name": "Ural-375D BM-21 Grad", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-62", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "+1 extra BM-21 Grad",
@@ -3062,9 +3062,9 @@
       {"n": 1, "name": "Technical UB-32", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
       {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 12},
       {"n": 3, "name": "T-62", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3090,9 +3090,9 @@
         {"n": 1, "name": "Technical UB-32", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
         {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 12},
         {"n": 2, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3172,9 +3172,9 @@
       {"n": 1, "name": "Technical UB-32", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
       {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
       {"n": 1, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3203,9 +3203,9 @@
         {"n": 1, "name": "Technical UB-32", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
         {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
         {"n": 1, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3286,9 +3286,9 @@
       {"n": 1, "name": "Technical UB-32", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
       {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
       {"n": 1, "name": "T-62", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3321,9 +3321,9 @@
         {"n": 1, "name": "Technical UB-32", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
         {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
         {"n": 1, "name": "T-62", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3399,9 +3399,9 @@
       {"n": 3, "name": "BMP-1", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
       {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 12},
       {"n": 1, "name": "T-62", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3426,9 +3426,9 @@
         {"n": 3, "name": "BMP-1", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
         {"n": 2, "name": "MT-LB ZU-23-2", "icon": "map_antiair", "tickets": 5, "respawn": 6, "seats": 12},
         {"n": 1, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3507,9 +3507,9 @@
       {"n": 2, "name": "Technical BMP-1", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 6, "seats": 5},
       {"n": 2, "name": "Technical ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 3},
       {"n": 1, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3538,9 +3538,9 @@
         {"n": 2, "name": "Technical BMP-1", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 6, "seats": 5},
         {"n": 2, "name": "Technical ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 3},
         {"n": 1, "name": "T-62", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "SL can place a rally point by right clicking another Rally Point on the map",
@@ -3617,9 +3617,9 @@
       {"n": 3, "name": "Technical UB-32", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
       {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
       {"n": 1, "name": "T-62", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra Logistics Vehicle",
@@ -3648,9 +3648,9 @@
         {"n": 2, "name": "Technical UB-32", "delay": 10, "icon": "map_jeep_artillery", "tickets": 5, "respawn": 10, "seats": 4},
         {"n": 2, "name": "Ural-375D ZU-23-2", "icon": "map_truck_antiair", "tickets": 5, "respawn": 6, "seats": 4},
         {"n": 1, "name": "T-62", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKM", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB DShK", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "Extra Hell Cannon",
@@ -3821,9 +3821,9 @@
       {"n": 1, "name": "ZTZ99A", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "Z-8G", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 27},
       {"n": 1, "name": "Z-9A", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 10},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -3861,9 +3861,9 @@
       {"n": 1, "name": "ZSD89 QLZ87", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 15},
       {"n": 1, "name": "ZSD89II IFV", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
       {"n": 2, "name": "ZTZ99A", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -3883,9 +3883,9 @@
         {"n": 1, "name": "ZSD89II IFV", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 15},
         {"n": 1, "name": "ZTZ99A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "ZTZ99A", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -3923,9 +3923,9 @@
       {"n": 1, "name": "ZBD04A", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 11},
       {"n": 1, "name": "ZTZ99A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Z-9A", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 10},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -3947,9 +3947,9 @@
         {"n": 1, "name": "ZTZ99A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Z-8G", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
         {"n": 1, "name": "Z-9A", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 10},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -3988,9 +3988,9 @@
       {"n": 2, "name": "CSK131 HJ8", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 7},
       {"n": 1, "name": "ZTZ99A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Z-8G", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -4018,9 +4018,9 @@
         {"n": 2, "name": "CSK131 HJ8", "delay": 10, "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 7},
         {"n": 1, "name": "ZTZ99A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Z-8G", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -4059,9 +4059,9 @@
       {"n": 2, "name": "ZBL08", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 1, "name": "ZTZ99A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Z-8G", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4082,9 +4082,9 @@
         {"n": 2, "name": "ZBL08", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "ZTZ99A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Z-8G", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -4122,9 +4122,9 @@
       {"n": 2, "name": "ZSL10 QJZ89", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 9},
       {"n": 1, "name": "ZBL08", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 1, "name": "Z-8G", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -4150,9 +4150,9 @@
         {"n": 2, "name": "ZSL10 QJZ89", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 9},
         {"n": 1, "name": "ZBL08", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "Z-8G", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "+1 extra ATGM Emplacement available per FOB",
@@ -4271,9 +4271,9 @@
       {"n": 2, "name": "Lynx8x8 QLZ87", "icon": "map_jeep", "tickets": 5, "respawn": 1, "seats": 7},
       {"n": 1, "name": "Z-8G", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
       {"n": 1, "name": "Z-9A", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 10},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4306,9 +4306,9 @@
       {"n": 1, "name": "ZSD89 QLZ87", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 15},
       {"n": 2, "name": "ZTD05", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "ZTZ99A", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4327,9 +4327,9 @@
         {"n": 1, "name": "ZSD89 QLZ87", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 15},
         {"n": 2, "name": "ZTD05", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "ZTZ99A", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -4368,9 +4368,9 @@
       {"n": 1, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "ZTZ99A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Z-8G", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4391,9 +4391,9 @@
         {"n": 1, "name": "ZTD05", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "ZTZ99A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Z-8G", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -4432,9 +4432,9 @@
       {"n": 1, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "ZTZ99A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Z-8G", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4456,9 +4456,9 @@
         {"n": 1, "name": "ZTD05", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "ZTZ99A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Z-8G", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 27},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -4576,9 +4576,9 @@
       {"n": 2, "name": "CSK131 HJ8", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 7},
       {"n": 2, "name": "ZTD05", "delay": 20, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 3, "name": "Z-8J", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 25},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -4622,9 +4622,9 @@
       {"n": 2, "name": "Z-8J", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
       {"n": 2, "name": "Lynx8x8 QJZ89", "icon": "map_jeep", "tickets": 5, "respawn": 1, "seats": 7},
       {"n": 1, "name": "Lynx8x8 QLZ87", "icon": "map_jeep", "tickets": 5, "respawn": 1, "seats": 7},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4656,9 +4656,9 @@
       {"n": 3, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics", "tickets": 5, "respawn": 3, "seats": 7},
       {"n": 2, "name": "ZBD05", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 11},
       {"n": 4, "name": "ZTD05", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8},
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true},
       {"n": 2, "name": "CSK131 HJ8", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 7}
     ],
     "perks": [],
@@ -4676,9 +4676,9 @@
         {"n": 3, "name": "ZSD05 Logistics", "icon": "T_map_trackedapc_logistics", "tickets": 5, "respawn": 3, "seats": 7},
         {"n": 1, "name": "ZBD05", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 11},
         {"n": 3, "name": "ZTD05", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8},
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true},
         {"n": 1, "name": "CSK131 HJ8", "delay": 15, "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 7}
       ],
       "perks": [
@@ -4716,9 +4716,9 @@
       {"n": 1, "name": "ZBD05", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 11},
       {"n": 3, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "Z-8J", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4738,9 +4738,9 @@
         {"n": 1, "name": "ZBD05", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 11},
         {"n": 3, "name": "ZTD05", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "Z-8J", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -4779,9 +4779,9 @@
       {"n": 2, "name": "CSK131 HJ8", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 7},
       {"n": 2, "name": "ZTD05", "delay": 20, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "Z-8J", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -4805,9 +4805,9 @@
         {"n": 2, "name": "CSK131 HJ8", "delay": 10, "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 7},
         {"n": 2, "name": "ZTD05", "delay": 20, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "Z-8J", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -4845,9 +4845,9 @@
       {"n": 3, "name": "ZBL08", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 2, "name": "ZTD05", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "Z-8J", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -4866,9 +4866,9 @@
         {"n": 2, "name": "ZBL08", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 2, "name": "ZTD05", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "Z-8J", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -4906,9 +4906,9 @@
       {"n": 1, "name": "ZBD05", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 11},
       {"n": 2, "name": "ZTD05", "delay": 20, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 2, "name": "Z-8J", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -4933,9 +4933,9 @@
         {"n": 1, "name": "ZBD05", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 11},
         {"n": 2, "name": "ZTD05", "delay": 20, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "Z-8J", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 25},
-        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB QJY88", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB QJZ89", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -5053,10 +5053,10 @@
       {"n": 2, "name": "Mi-8MTV-5", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
       {"n": 1, "name": "T-72B3", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "Tigr-M Kord", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 8},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB AGS-17", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB AGS-17", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5085,9 +5085,9 @@
       {"n": 1, "name": "MT-LB VMK", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 18},
       {"n": 2, "name": "BMP-1AM", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 9},
       {"n": 2, "name": "T-90A", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5107,9 +5107,9 @@
         {"n": 1, "name": "BMP-1AM", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 9},
         {"n": 1, "name": "T-90A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "T-72B3", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -5142,9 +5142,9 @@
       {"n": 1, "name": "BMP-2", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 1, "name": "T-90A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8MTV-5", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5164,9 +5164,9 @@
         {"n": 1, "name": "BMP-2", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "T-90A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8MTV-5", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -5199,9 +5199,9 @@
       {"n": 1, "name": "BRDM-2 Spandrel", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 3},
       {"n": 1, "name": "T-90A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8MTV-5", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -5228,9 +5228,9 @@
         {"n": 1, "name": "BRDM-2 Spandrel", "delay": 10, "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 3},
         {"n": 1, "name": "T-90A", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8MTV-5", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -5266,9 +5266,9 @@
       {"n": 2, "name": "BMP-3M", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 12},
       {"n": 1, "name": "T-72B3", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8MTV-5", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5287,9 +5287,9 @@
         {"n": 1, "name": "BMP-3M", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 12},
         {"n": 1, "name": "T-72B3", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8MTV-5", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -5321,9 +5321,9 @@
       {"n": 3, "name": "BTR-82A", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 11},
       {"n": 1, "name": "T-90A", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8MTV-5", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5343,9 +5343,9 @@
         {"n": 2, "name": "BTR-82A", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 11},
         {"n": 1, "name": "T-90A", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8MTV-5", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -5377,9 +5377,9 @@
       {"n": 1, "name": "MT-LBM 6MA", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 12},
       {"n": 2, "name": "MT-LBM 6MB", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 12},
       {"n": 1, "name": "Mi-8MTV-5", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra HAB available per FOB",
@@ -5403,9 +5403,9 @@
         {"n": 1, "name": "MT-LBM 6MA", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 12},
         {"n": 2, "name": "MT-LBM 6MB", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 12},
         {"n": 1, "name": "Mi-8MTV-5", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "+1 extra Logistics Vehicle",
@@ -5550,9 +5550,9 @@
       {"n": 1, "name": "M60T", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "M60T", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 3, "name": "UH60 PKM", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -5587,9 +5587,9 @@
       {"n": 2, "name": "ACV-15 M2", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
       {"n": 2, "name": "ACV-15 25mm", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 11},
       {"n": 3, "name": "M60T", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5608,9 +5608,9 @@
         {"n": 1, "name": "ACV-15 M2", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
         {"n": 1, "name": "ACV-15 25mm", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 11},
         {"n": 2, "name": "M60T", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -5643,9 +5643,9 @@
       {"n": 1, "name": "PARS III 25mm", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 14},
       {"n": 1, "name": "M60T", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH60 PKM", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5665,9 +5665,9 @@
         {"n": 1, "name": "PARS III 25mm", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 14},
         {"n": 1, "name": "M60T", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH60 PKM", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -5699,9 +5699,9 @@
       {"n": 2, "name": "M113A2T M121", "icon": "T_map_trackedapc_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "M60T", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH60 PKM", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "No Mortar Emplacements available"
@@ -5723,9 +5723,9 @@
         {"n": 3, "name": "ACV-15 25mm", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 11},
         {"n": 1, "name": "M60T", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH60 PKM", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available",
@@ -5758,9 +5758,9 @@
       {"n": 2, "name": "PARS III 25mm", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 14},
       {"n": 1, "name": "M60T", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH60 PKM", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -5781,9 +5781,9 @@
         {"n": 2, "name": "PARS III 25mm", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 14},
         {"n": 1, "name": "M60T", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH60 PKM", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -5815,9 +5815,9 @@
       {"n": 2, "name": "M113A2T M121", "icon": "T_map_trackedapc_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 1, "name": "ACV-15 25mm", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 11},
       {"n": 2, "name": "UH60 PKM", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -5841,9 +5841,9 @@
         {"n": 2, "name": "ACV-15 M2", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 11},
         {"n": 2, "name": "M113A2T M121", "icon": "T_map_trackedapc_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 2, "name": "UH60 PKM", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB MG3", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -5978,9 +5978,9 @@
       {"n": 2, "name": "M1151 TOW", "icon": "map_jeep_antitank", "tickets": 5, "respawn": 10, "seats": 7},
       {"n": 1, "name": "M1A2", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 3, "name": "UH-60M", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "Faster Helicopter Respawn",
@@ -6014,9 +6014,9 @@
       {"n": 2, "name": "M113A3 M2", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 13},
       {"n": 1, "name": "M7A3", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 10},
       {"n": 2, "name": "M1A2", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6035,9 +6035,9 @@
         {"n": 1, "name": "M7A3", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 10},
         {"n": 1, "name": "M1A2", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "M1A2", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -6070,9 +6070,9 @@
       {"n": 1, "name": "M2A3", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 1, "name": "M1A2", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-60M", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6092,9 +6092,9 @@
         {"n": 1, "name": "M2A3", "delay": 15, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "M1A2", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-60M", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -6129,9 +6129,9 @@
       {"n": 2, "name": "M-ATV TOW", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 5},
       {"n": 1, "name": "M1A2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-60M", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -6158,9 +6158,9 @@
         {"n": 1, "name": "M-ATV TOW", "delay": 10, "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 5},
         {"n": 1, "name": "M1A2", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-60M", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -6197,9 +6197,9 @@
       {"n": 3, "name": "M2A3", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
       {"n": 1, "name": "M1A2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-60M", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "No Mortar Emplacements available"
@@ -6221,9 +6221,9 @@
         {"n": 2, "name": "M2A3", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 10},
         {"n": 1, "name": "M1A2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-60M", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available",
@@ -6255,9 +6255,9 @@
       {"n": 2, "name": "M1128 MGS", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 4},
       {"n": 1, "name": "M1A2", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-60M", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6277,9 +6277,9 @@
         {"n": 2, "name": "M1128 MGS", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 4},
         {"n": 1, "name": "M1A2", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-60M", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -6311,9 +6311,9 @@
       {"n": 2, "name": "M113A3 Mk19", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 13},
       {"n": 2, "name": "M1064A3 M121", "icon": "T_map_trackedapc_artillery", "tickets": 5, "respawn": 10, "seats": 3},
       {"n": 2, "name": "UH-60M", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -6337,9 +6337,9 @@
         {"n": 2, "name": "M113A3 Mk19", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 13},
         {"n": 2, "name": "M1064A3 M121", "icon": "T_map_trackedapc_artillery", "tickets": 5, "respawn": 10, "seats": 3},
         {"n": 2, "name": "UH-60M", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -6455,9 +6455,9 @@
       {"n": 1, "name": "M1151 Mk19", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5},
       {"n": 1, "name": "M1A1", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "UH-1Y", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 2, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 2, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6487,9 +6487,9 @@
       {"n": 3, "name": "AAVC-7A1 Logistics", "icon": "T_map_trackedapc_logistics", "tickets": 5, "respawn": 3, "seats": 12},
       {"n": 4, "name": "AAVP-7A1", "icon": "map_trackedapc", "tickets": 10, "respawn": 10, "seats": 12},
       {"n": 2, "name": "M1A1", "delay": 10, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6507,9 +6507,9 @@
         {"n": 3, "name": "AAVP-7A1", "icon": "map_trackedapc", "tickets": 10, "respawn": 10, "seats": 12},
         {"n": 1, "name": "M1A1", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "M1A1", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -6545,9 +6545,9 @@
       {"n": 2, "name": "LAV-25", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
       {"n": 1, "name": "M1A1", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-1Y", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6567,9 +6567,9 @@
         {"n": 2, "name": "LAV-25", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
         {"n": 1, "name": "M1A1", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-1Y", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -6604,9 +6604,9 @@
       {"n": 2, "name": "MATV CROWS M2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 4},
       {"n": 3, "name": "MATV TOW", "icon": "map_jeep_antitank", "tickets": 10, "respawn": 10, "seats": 5},
       {"n": 1, "name": "UH-1Y", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -6668,9 +6668,9 @@
       {"n": 3, "name": "LAV-25", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
       {"n": 1, "name": "M1A1", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "UH-1Y", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6690,9 +6690,9 @@
         {"n": 2, "name": "LAV-25", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
         {"n": 1, "name": "M1A1", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "UH-1Y", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -6727,9 +6727,9 @@
       {"n": 2, "name": "AAVP-7A1", "icon": "map_trackedapc", "tickets": 10, "respawn": 10, "seats": 12},
       {"n": 1, "name": "LAV-25", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
       {"n": 2, "name": "UH-1Y", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -6753,9 +6753,9 @@
         {"n": 2, "name": "AAVP-7A1", "icon": "map_trackedapc", "tickets": 10, "respawn": 10, "seats": 12},
         {"n": 1, "name": "LAV-25", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10},
         {"n": 2, "name": "UH-1Y", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB M240", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -6894,9 +6894,9 @@
       {"n": 2, "name": "BMD-1M", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 8},
       {"n": 2, "name": "Sprut-SDM1", "delay": 20, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 3, "name": "Mi-8", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -6937,10 +6937,10 @@
       {"n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5},
       {"n": 1, "name": "T-72B3", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 2, "name": "Mi-8", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB AGS-17", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB AGS-17", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6969,9 +6969,9 @@
       {"n": 2, "name": "Sprut-SDM1", "delay": 10, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "T-72B3", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8", "delay": 30, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -6991,9 +6991,9 @@
         {"n": 2, "name": "Sprut-SDM1", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "T-72B3", "delay": 30, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8", "delay": 30, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -7027,9 +7027,9 @@
       {"n": 1, "name": "Sprut-SDM1", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
       {"n": 1, "name": "T-72B3", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -7051,9 +7051,9 @@
         {"n": 1, "name": "Sprut-SDM1", "delay": 15, "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3},
         {"n": 1, "name": "T-72B3", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -7087,9 +7087,9 @@
       {"n": 3, "name": "BMD-4M", "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 8},
       {"n": 1, "name": "T-72B3", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Mi-8", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [],
     "fob": [
@@ -7111,9 +7111,9 @@
         {"n": 2, "name": "BMD-4M", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 15, "seats": 8},
         {"n": 1, "name": "T-72B3", "delay": 20, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
         {"n": 1, "name": "Mi-8", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "No ATGM Emplacements available"
@@ -7145,9 +7145,9 @@
       {"n": 1, "name": "BTR-MDM", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 15},
       {"n": 2, "name": "BMD-1M", "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 8},
       {"n": 2, "name": "Mi-8", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+      {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
     ],
     "perks": [
       "+1 extra ATGM Emplacement available per FOB",
@@ -7171,9 +7171,9 @@
         {"n": 1, "name": "BTR-MDM", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 15},
         {"n": 2, "name": "BMD-1M", "delay": 10, "icon": "map_trackedifv", "tickets": 10, "respawn": 10, "seats": 8},
         {"n": 2, "name": "Mi-8", "delay": 10, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8}
+        {"n": 1, "name": "RHIB PKP", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB NSV", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 2, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true}
       ],
       "perks": [
         "ATGM Emplacements available",
@@ -7314,10 +7314,10 @@
       {"n": 1, "name": "Loach Scout", "icon": "T_map_helicopter_lightcas", "tickets": 5, "respawn": 4, "seats": 4},
       {"n": 2, "name": "Raven Transport", "icon": "map_transporthelo", "tickets": 5, "respawn": 4, "seats": 13},
       {"n": 1, "name": "Loach CAS Small", "delay": 6, "icon": "T_map_helicopter_lightcas", "tickets": 10, "respawn": 15, "seats": 2},
-      {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8},
+      {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true},
       {"n": 2, "name": "Technical Mortar", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 6, "seats": 3}
     ],
     "perks": [
@@ -7359,10 +7359,10 @@
       {"n": 1, "name": "M60T", "delay": 15, "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3},
       {"n": 1, "name": "Loach CAS Small", "delay": 6, "icon": "T_map_helicopter_lightcas", "tickets": 10, "respawn": 15, "seats": 2},
       {"n": 1, "name": "Raven Transport", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8},
+      {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true},
       {"n": 2, "name": "Technical Mortar", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 6, "seats": 3}
     ],
     "perks": [
@@ -7388,10 +7388,10 @@
         {"n": 2, "name": "M113A3 M2", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 13},
         {"n": 1, "name": "M113A3 MSV", "delay": 10, "icon": "T_map_trackedapc_msv", "tickets": 20, "respawn": 15, "seats": 5},
         {"n": 1, "name": "Raven Transport", "delay": 15, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8},
+        {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true},
         {"n": 2, "name": "Technical Mortar", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 6, "seats": 3}
       ],
       "perks": [
@@ -7430,10 +7430,10 @@
       {"n": 1, "name": "M113A3 MSV", "icon": "T_map_trackedapc_msv", "tickets": 20, "respawn": 15, "seats": 5},
       {"n": 1, "name": "Loach CAS Small", "delay": 6, "icon": "T_map_helicopter_lightcas", "tickets": 10, "respawn": 15, "seats": 2},
       {"n": 1, "name": "Raven Transport", "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-      {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8},
+      {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+      {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true},
       {"n": 2, "name": "Technical Mortar", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 6, "seats": 3}
     ],
     "perks": [
@@ -7464,10 +7464,10 @@
         {"n": 1, "name": "M113A3 MSV", "delay": 10, "icon": "T_map_trackedapc_msv", "tickets": 20, "respawn": 15, "seats": 5},
         {"n": 1, "name": "Loach Scout", "delay": 6, "icon": "T_map_helicopter_lightcas", "tickets": 5, "respawn": 5, "seats": 4},
         {"n": 1, "name": "Raven Transport", "delay": 6, "icon": "map_transporthelo", "tickets": 5, "respawn": 5, "seats": 13},
-        {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10},
-        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8},
+        {"n": 1, "name": "RHIB M134", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Mk19", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB M2", "icon": "T_map_boat_openturret", "tickets": 1, "respawn": 1, "seats": 10, "boat": true},
+        {"n": 1, "name": "RHIB Logistics", "icon": "T_map_boat_logistics", "tickets": 1, "respawn": 1, "seats": 8, "boat": true},
         {"n": 2, "name": "Technical Mortar", "icon": "map_jeep_artillery", "tickets": 5, "respawn": 6, "seats": 3}
       ],
       "perks": [

@@ -11,6 +11,7 @@ export type Vehicle = {
   tickets?: number;
   respawn?: number;
   seats?: number;
+  boat?: boolean;
 };
 export type Build = { n: number; name: string };
 export type Cmd = { name: string; delay: number };
@@ -73,13 +74,17 @@ const SIZES: Record<string, string> = sizes;
 const onLayer = (u: Unit, layer = "") =>
   u.size === SIZES[layer] && !u.not?.includes(layer) && (!u.only || u.only.includes(layer));
 
-type TeamCfg = { units: Set<string>; def: string; defense: boolean };
+type TeamCfg = { units: Map<string, boolean>; def: string; defense: boolean; boats: boolean };
 const TEAMS = teamData as { sets: string[][]; layers: Record<string, (string | number)[][]> };
-const SETS = TEAMS.sets.map((s) => new Set(s));
+const SETS = TEAMS.sets.map(
+  (s) => new Map(s.map((x) => (x.endsWith("!") ? [x.slice(0, -1), true] : [x, false]))),
+);
 
 export const layerTeam = (layer: string | undefined, i: 0 | 1): TeamCfg | null => {
   const t = layer ? TEAMS.layers[layer]?.[i] : undefined;
-  return t ? { units: SETS[t[0] as number], def: t[1] as string, defense: t[2] === 1 } : null;
+  return t
+    ? { units: SETS[t[0] as number], def: t[1] as string, defense: t[2] === 1, boats: t[3] === 1 }
+    : null;
 };
 
 export const teamIndex = (layer: string | undefined, defense: boolean): 0 | 1 => {
@@ -181,7 +186,10 @@ export const deckOf = (t: Team): Deck | null => {
   const u = findUnit(t.faction, t.type, t.layer, t.team);
   if (!u) return null;
   const cfg = t.team === undefined ? null : layerTeam(t.layer, t.team);
-  return (cfg ? cfg.defense : t.def) && u.def ? u.def : u;
+  const d = (cfg ? cfg.units.get(u.id) : t.def) && u.def ? u.def : u;
+  return cfg && !cfg.boats && d.vehicles.some((v) => v.boat)
+    ? { ...d, vehicles: d.vehicles.filter((v) => !v.boat) }
+    : d;
 };
 
 export const rowsOf = (deck: Deck): Row[] => [

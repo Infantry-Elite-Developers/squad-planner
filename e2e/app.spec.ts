@@ -355,13 +355,15 @@ test("staff get a notice about a new ticket and open it from the profile menu", 
   await ctx.close();
 });
 
-test("factions follow the layer teams: invasion attackers and defenders, layer default, commander abilities", async ({ browser }) => {
+test("factions follow the layer teams: invasion attackers and defenders, layer default, no boats without water, commander abilities", async ({ browser }) => {
   const p = await open(browser, null);
   const teams = p.locator("section:has(> .sides):has(.dropdown)");
   await expect(teams.locator(".team-default")).toContainText("BAF");
   await teams.locator(".team-default button").click();
   await expect(teams.locator(".unit-types .mv.active")).toBeVisible();
   await expect(teams.locator(".cmd-list li").first()).toBeVisible();
+  await expect(teams.locator(".unit")).toContainText("FV510");
+  await expect(teams.locator(".unit")).not.toContainText("RHIB");
   await p.locator(".topbar .dropdown").first().click();
   await p.locator(".menu button", { hasText: "Black Coast" }).first().click();
   await p.locator(".layers-btn").click();
