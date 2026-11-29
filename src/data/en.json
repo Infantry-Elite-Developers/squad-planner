@@ -176,7 +176,6 @@
   "Поставить на карту": "Place on map",
   "Появится на {d}-й минуте": "Available from minute {d}",
   "Фракция": "Faction",
-  "Выбери фракцию, чтобы увидеть состав колоды": "Pick a faction to see its deck",
   "Атака": "Attack",
   "Оборона в Invasion": "Invasion defense",
   "В обороне не бывает": "Never on defense",
@@ -538,5 +537,6 @@
   "Без фракции": "No faction",
   "Вход через Discord": "Log in with Discord",
   "Чтобы сохранять тактики, нужно состоять на Discord-сервере ПЕХ ЭЛИТЫ.": "To save tactics, join the Infantry Elite Discord server.",
-  "Вступить в Discord": "Join the Discord"
+  "Вступить в Discord": "Join the Discord",
+  "Выбери фракцию, чтобы увидеть её деку": "Pick a faction to see its deck"
 }
