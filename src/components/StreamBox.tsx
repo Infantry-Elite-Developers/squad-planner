@@ -274,8 +274,23 @@ export default function StreamBox({
 
   const close = () => setShut({ id: show(info), at: Date.now() });
 
-  if (!info.live || !activeStream || !baseEmbedUrl || off) return null;
+  if (!info.live || !activeStream || !baseEmbedUrl) return null;
   if (phone && covered) return null;
+  if (off)
+    return (
+      <button
+        type="button"
+        className={`stream-back${sidebarOpen ? " shifted" : ""}`}
+        title={tr("Идёт стрим, показать")}
+        aria-label={tr("Показать стрим")}
+        onClick={() => {
+          setShut(none);
+          setOpen(true);
+        }}
+      >
+        <span className="stream-live">LIVE</span>
+      </button>
+    );
 
   const title = activeStream.title || info.title || info.channel || tr("Стрим клана");
 
