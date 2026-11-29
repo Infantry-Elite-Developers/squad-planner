@@ -52,8 +52,9 @@ export default function CurPoints({
     () =>
       new Map(
         allPts(layer)
-          .filter((i) => zones?.[i])
-          .map((i) => [i, outline(zones![i])]),
+          .map((i) => [i, zones?.[`${layer.id}:${i}`] ?? zones?.[i]] as const)
+          .filter(([, z]) => z)
+          .map(([i, z]) => [i, outline(z!)]),
       ),
     [zones, layer],
   );
