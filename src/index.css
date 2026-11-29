@@ -4880,3 +4880,8 @@ i.lvl.high {
     padding: 8px;
   }
 }
+.disabled,
+[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

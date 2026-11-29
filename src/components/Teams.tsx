@@ -14,7 +14,10 @@ import {
   type Teams as TeamsState,
 } from "../units";
 import Dropdown from "./Dropdown";
-
+import {
+  isFactionAllowedOnLayer,
+  isUnitAllowedOnLayer,
+} from "../layerFactions";
 type Props = {
   teams: TeamsState;
   invasion: boolean;
@@ -106,7 +109,9 @@ export default function Teams({
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
   const counts = useLabels().used;
   const used = (key: string) => counts[`${tab}|${key}`] ?? 0;
-
+  const allFactions = FACTIONS.filter((f) =>
+    UNIT_TYPES.some((t) => findUnit(f, t, layer)),
+  );
   return (
     <section>
       <div className="sides">
@@ -125,7 +130,11 @@ export default function Teams({
         value={team.faction}
         options={[
           { value: "", label: tr("Без фракции") },
-          ...factions.map((f) => ({ value: f, label: factionName(f) })),
+          ...allFactions.map((f) => ({
+            value: f,
+            label: factionName(f),
+            disabled: !isFactionAllowedOnLayer(layer, tab, f),
+          })),
         ]}
         placeholder={tr("Фракция")}
         onChange={(f) =>
@@ -144,17 +153,24 @@ export default function Teams({
         <div className="unit-types">
           {UNIT_TYPES.map((t) => {
             const u = findUnit(team.faction, t, layer);
+            if (!u) return null;
+            const allowed = isUnitAllowedOnLayer(
+              layer,
+              tab,
+              team.faction,
+              t,
+              u.id,
+            );
             return (
-              u && (
-                <button
-                  key={t}
-                  className={t === team.type ? "mv active" : "mv"}
-                  title={tr(u.name)}
-                  onClick={() => set({ ...team, type: t })}
-                >
-                  {unitLabel(t, u)}
-                </button>
-              )
+              <button
+                key={t}
+                disabled={!allowed}
+                className={`${t === team.type ? "mv active" : "mv"}${allowed ? "" : " disabled"}`}
+                title={tr(u.name)}
+                onClick={() => allowed && set({ ...team, type: t })}
+              >
+                {unitLabel(t, u)}
+              </button>
             );
           })}
         </div>
