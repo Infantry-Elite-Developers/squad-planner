@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type Notice = { id: string; text: string; at: number; read: boolean; ticket?: number };
+export type Notice = { id: string; text: string; at: number; read: boolean; ticket?: number; desk?: boolean };
 
 const KEY = "sqp:notices";
 const subs = new Set<() => void>();
@@ -28,14 +28,14 @@ function save(list: Notice[]) {
   }
 }
 
-export function addNotice(n: { text: string; ticket?: number }) {
+export function addNotice(n: { text: string; ticket?: number; desk?: boolean }) {
   save([{ id: crypto.randomUUID(), at: Date.now(), read: false, ...n }, ...load()]);
 }
 
-export function markRead(id?: string) {
+export function markRead(pick: (n: Notice) => boolean = () => true) {
   const list = load();
-  if (!list.some((n) => !n.read && (id === undefined || n.id === id))) return;
-  save(list.map((n) => (id === undefined || n.id === id ? { ...n, read: true } : n)));
+  if (!list.some((n) => !n.read && pick(n))) return;
+  save(list.map((n) => (!n.read && pick(n) ? { ...n, read: true } : n)));
 }
 
 const subscribe = (f: () => void) => {

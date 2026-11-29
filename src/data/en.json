@@ -570,5 +570,8 @@
   "Уведомления": "Notifications",
   "Прочитать все": "Mark all read",
   "Площадка": "Platform",
-  "Громкость": "Volume"
+  "Громкость": "Volume",
+  "Новое обращение #{id} · {level}": "New ticket #{id} · {level}",
+  "Новых обращений: {n}": "New tickets: {n}",
+  "Открытых: {n}": "Open: {n}"
 }
