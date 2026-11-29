@@ -101,6 +101,15 @@ export default function Teams({
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type, layer);
+  const factionAllowed =
+    !team.faction || isFactionAllowedOnLayer(layer, tab, team.faction);
+  const typeAllowed =
+    !team.faction ||
+    !team.type ||
+    (!!unit &&
+      isUnitAllowedOnLayer(layer, tab, team.faction, team.type, unit.id));
+  const activeFaction = factionAllowed && typeAllowed ? team.faction : "";
+  const activeType = factionAllowed && typeAllowed ? team.type : "";
   const factions = FACTIONS.filter((f) =>
     UNIT_TYPES.some((t) => findUnit(f, t, layer)),
   );
@@ -127,7 +136,7 @@ export default function Teams({
         ))}
       </div>
       <Dropdown
-        value={team.faction}
+        value={activeFaction}
         options={[
           { value: "", label: tr("Без фракции") },
           ...allFactions.map((f) => ({

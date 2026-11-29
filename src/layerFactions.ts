@@ -1,36 +1,39 @@
 import layerFactions from "./data/layer_factions.json";
 import type { Side } from "./objects";
 
-type TeamEntry = {
+type FactionLayerEntry = {
+  defaultUnit?: string | null;
+  units?: string[];
+  unitTypes?: Record<string, string>;
+};
+
+type TeamLayerEntry = {
   defaultFaction?: string | null;
   defaultUnit?: string | null;
   allowedFactions?: string[];
-  factions?: Record<
-    string,
-    {
-      defaultUnit?: string | null;
-      units?: string[];
-      unitTypes?: Record<string, string>;
-    }
-  >;
+  factions?: Record<string, FactionLayerEntry>;
 };
 
 type LayerEntry = {
-  team1?: TeamEntry;
-  team2?: TeamEntry;
+  team1?: TeamLayerEntry;
+  team2?: TeamLayerEntry;
 };
 
 const MAP = layerFactions as Record<string, LayerEntry>;
 
-function getTeamData(layer: string, side: Side): TeamEntry | null {
+function findLayerEntry(layer: string): LayerEntry | null {
   if (!layer) return null;
-  const entry =
-    MAP[layer] ??
-    Object.entries(MAP).find(
-      ([k]) => k.toLowerCase() === layer.toLowerCase(),
-    )?.[1];
+  if (MAP[layer]) return MAP[layer];
+  const hit = Object.entries(MAP).find(
+    ([k]) => k.toLowerCase() === layer.toLowerCase(),
+  );
+  return hit ? hit[1] : null;
+}
+
+export function getSideEntry(layer: string, side: Side): TeamLayerEntry | null {
+  const entry = findLayerEntry(layer);
   if (!entry) return null;
-  return side === "blue" ? (entry.team1 ?? null) : (entry.team2 ?? null);
+  return side === "red" ? (entry.team2 ?? null) : (entry.team1 ?? null);
 }
 
 export function isFactionAllowedOnLayer(
@@ -38,9 +41,10 @@ export function isFactionAllowedOnLayer(
   side: Side,
   faction: string,
 ): boolean {
-  const teamData = getTeamData(layer, side);
-  if (!teamData?.allowedFactions?.length) return true;
-  return teamData.allowedFactions.includes(faction);
+  if (!faction) return true;
+  const sideData = getSideEntry(layer, side);
+  if (!sideData?.allowedFactions?.length) return true;
+  return sideData.allowedFactions.includes(faction);
 }
 
 export function isUnitAllowedOnLayer(
@@ -50,22 +54,43 @@ export function isUnitAllowedOnLayer(
   unitType: string,
   unitId?: string,
 ): boolean {
-  const teamData = getTeamData(layer, side);
-  const fData = teamData?.factions?.[faction];
+  if (!faction || !unitType) return true;
+  const sideData = getSideEntry(layer, side);
+  const fData = sideData?.factions?.[faction];
   if (!fData) return true;
 
-  const compactType = unitType.replace(/\W/g, "");
-  const allowedUnits = fData.units ?? [];
-  const allowedTypes = Object.values(fData.unitTypes ?? {});
+  const compactType = unitType.replace(/\W/g, "").toLowerCase();
+  const units = fData.units ?? [];
+  const typeValues = Object.values(fData.unitTypes ?? {}).map((v) =>
+    String(v).replace(/\W/g, "").toLowerCase(),
+  );
 
-  if (unitId && allowedUnits.includes(unitId)) return true;
-  if (allowedTypes.includes(compactType)) return true;
-  if (fData.defaultUnit && fData.defaultUnit.endsWith(`_${compactType}`))
+  if (unitId) {
+    const idCompact = unitId.replace(/\W/g, "").toLowerCase();
+    if (
+      units.some((u) => {
+        const uClean = u
+          .replace(/_(LO|LD|MO|MD)_/gi, "_")
+          .replace(/\W/g, "")
+          .toLowerCase();
+        return u.toLowerCase() === unitId.toLowerCase() || uClean === idCompact;
+      })
+    ) {
+      return true;
+    }
+  }
+
+  if (typeValues.includes(compactType)) return true;
+
+  if (
+    units.some(
+      (u) =>
+        u.toLowerCase().endsWith(`_${compactType}`) ||
+        u.toLowerCase().endsWith(compactType),
+    )
+  ) {
     return true;
+  }
 
-  return allowedUnits.length === 0 && allowedTypes.length === 0;
-}
-export function firstAllowedFaction(layer: string, side: Side): string {
-  const teamData = getTeamData(layer, side);
-  return teamData?.defaultFaction || teamData?.allowedFactions?.[0] || "";
+  return false;
 }

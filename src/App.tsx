@@ -126,11 +126,7 @@ import { LabelsCtx } from "./labels";
 import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
-import {
-  firstAllowedFaction,
-  isFactionAllowedOnLayer,
-  isUnitAllowedOnLayer,
-} from "./layerFactions";
+import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
@@ -570,15 +566,17 @@ export default function App({ me }: { me: Me | null }) {
   const fitTeamsToLayer = useCallback(
     (nextLayer: string, prevTeams: Teams): Teams => {
       const fixSide = (t: Team, side: Side): Team => {
-        if (!t.faction) return t;
-        const faction = isFactionAllowedOnLayer(nextLayer, side, t.faction)
-          ? t.faction
-          : firstAllowedFaction(nextLayer, side);
-        if (!faction) return { ...t, faction: "", type: "" };
-        const type = isUnitAllowedOnLayer(nextLayer, side, faction, t.type)
-          ? t.type
-          : "";
-        return { ...t, faction, type };
+        if (!t.faction) return { ...t, faction: "", type: "", def: false };
+        if (!isFactionAllowedOnLayer(nextLayer, side, t.faction)) {
+          return { ...t, faction: "", type: "", def: false };
+        }
+        if (
+          t.type &&
+          !isUnitAllowedOnLayer(nextLayer, side, t.faction, t.type)
+        ) {
+          return { ...t, faction: "", type: "", def: false };
+        }
+        return t;
       };
       return {
         blue: fixSide(prevTeams.blue, "blue"),
@@ -591,6 +589,26 @@ export default function App({ me }: { me: Me | null }) {
     () => resolveLabels(objects, deckTeams),
     [objects, deckTeams],
   );
+  useEffect(() => {
+    if (!layerId) return;
+    setTeams((prev) => {
+      const sanitize = (t: Team, s: Side): Team => {
+        if (!t.faction)
+          return t.type || t.def ? { faction: "", type: "", def: false } : t;
+        if (!isFactionAllowedOnLayer(layerId, s, t.faction)) {
+          return { faction: "", type: "", def: false };
+        }
+        if (t.type && !isUnitAllowedOnLayer(layerId, s, t.faction, t.type)) {
+          return { faction: "", type: "", def: false };
+        }
+        return t;
+      };
+      const nextBlue = sanitize(prev.blue, "blue");
+      const nextRed = sanitize(prev.red, "red");
+      if (nextBlue === prev.blue && nextRed === prev.red) return prev;
+      return { ...prev, blue: nextBlue, red: nextRed };
+    });
+  }, [layerId]);
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
   const flash = useCallback(
