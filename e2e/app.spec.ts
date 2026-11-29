@@ -354,3 +354,30 @@ test("staff get a notice about a new ticket and open it from the profile menu", 
   await expect(p.locator(".acct-btn .badge")).toHaveCount(0);
   await ctx.close();
 });
+
+test("factions follow the layer teams: invasion attackers and defenders, layer default, no boats without water, commander abilities", async ({ browser }) => {
+  const p = await open(browser, null);
+  const teams = p.locator("section:has(> .sides):has(.dropdown)");
+  await expect(teams.locator(".team-default")).toContainText("BAF");
+  await teams.locator(".team-default button").click();
+  await expect(teams.locator(".unit-types .mv.active")).toBeVisible();
+  await expect(teams.locator(".cmd-list li").first()).toBeVisible();
+  await expect(teams.locator(".unit")).toContainText("FV510");
+  await expect(teams.locator(".unit")).not.toContainText("RHIB");
+  await p.locator(".topbar .dropdown").first().click();
+  await p.locator(".menu button", { hasText: "Black Coast" }).first().click();
+  await p.locator(".layers-btn").click();
+  await p.locator(".layers-pop .dropdown").click();
+  await p.locator(".menu button", { hasText: "BlackCoast_Invasion_v1" }).click();
+  await p.locator(".layers-btn").click();
+  await expect(teams.locator(".roles .mv.active")).toHaveText("Атака");
+  await expect(teams.getByText("нет BAF")).toBeVisible();
+  await teams.locator(".dropdown").click();
+  await expect(p.locator(".menu button")).toHaveText(["Без фракции", /USMC/]);
+  await p.keyboard.press("Escape");
+  await teams.locator(".team-default button").click();
+  await expect(teams.locator(".unit-types .mv.active")).toBeVisible();
+  await teams.locator(".sides .side.red").click();
+  await expect(teams.locator(".roles .mv.active")).toHaveText("Оборона");
+  await expect(teams.locator(".team-default")).toContainText("RGF");
+});

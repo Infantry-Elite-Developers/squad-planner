@@ -7,7 +7,11 @@ import {
   factionName,
   UNIT_TYPES,
   buildIcon,
+  deckOf,
   findUnit,
+  layerDefault,
+  resolveTeams,
+  teamIndex,
   unitLabel,
   vehIcon,
   type Team,
@@ -19,6 +23,7 @@ type Props = {
   teams: TeamsState;
   invasion: boolean;
   layer: string;
+  us: 0 | 1;
   onChange: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
 };
@@ -92,20 +97,29 @@ export default function Teams({
   teams,
   invasion,
   layer,
+  us,
   onChange,
   onPlace,
 }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
-  const unit = findUnit(team.faction, team.type, layer);
+  const cur = resolveTeams(teams, layer, invasion, us)[tab];
+  const unit = findUnit(team.faction, team.type, layer, cur.team);
+  const deck = deckOf(cur);
+  const dflt = cur.team === undefined ? null : layerDefault(layer, cur.team);
   const factions = FACTIONS.filter((f) =>
-    UNIT_TYPES.some((t) => findUnit(f, t, layer)),
-  );
-  const def = invasion && !!team.def && !!unit?.def;
-  const deck = def ? unit!.def! : unit;
+    UNIT_TYPES.some((t) => findUnit(f, t, layer, cur.team)),
+  ).sort((a, b) => Number(b === dflt?.faction) - Number(a === dflt?.faction));
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
+  const fit = (t: Team, idx: 0 | 1): Team => {
+    if (!t.faction || findUnit(t.faction, t.type, layer, idx)) return t;
+    const type = UNIT_TYPES.find((x) => findUnit(t.faction, x, layer, idx));
+    return type ? { ...t, type } : { ...t, faction: "", type: "" };
+  };
+  const role = (d: boolean) => set(fit({ ...team, def: d }, teamIndex(layer, d)));
   const counts = useLabels().used;
   const used = (key: string) => counts[`${tab}|${key}`] ?? 0;
+  const cmd = deck?.cmd ?? unit?.cmd;
 
   return (
     <section>
@@ -121,6 +135,16 @@ export default function Teams({
           </button>
         ))}
       </div>
+      {invasion && (
+        <div className="roles">
+          <button className={cur.def ? "mv" : "mv active"} onClick={() => role(false)}>
+            {tr("Атака")}
+          </button>
+          <button className={cur.def ? "mv active" : "mv"} onClick={() => role(true)}>
+            {tr("Оборона")}
+          </button>
+        </div>
+      )}
       <Dropdown
         value={team.faction}
         options={[
@@ -133,17 +157,17 @@ export default function Teams({
             ...team,
             faction: f,
             type: f
-              ? findUnit(f, team.type, layer)
+              ? findUnit(f, team.type, layer, cur.team)
                 ? team.type
-                : (UNIT_TYPES.find((t) => findUnit(f, t, layer)) ?? "")
+                : (UNIT_TYPES.find((t) => findUnit(f, t, layer, cur.team)) ?? "")
               : "",
           })
         }
       />
-      {team.faction ? (
+      {team.faction && unit ? (
         <div className="unit-types">
           {UNIT_TYPES.map((t) => {
-            const u = findUnit(team.faction, t, layer);
+            const u = findUnit(team.faction, t, layer, cur.team);
             return (
               u && (
                 <button
@@ -159,35 +183,31 @@ export default function Teams({
           })}
         </div>
       ) : (
-        <p className="muted" style={{ marginTop: 6 }}>
-          {tr("Выбери фракцию, чтобы увидеть её деку")}
-        </p>
+        <>
+          {team.faction && (
+            <p className="muted" style={{ marginTop: 6 }}>
+              {tr("На этом слое у этой команды нет {faction}, выбери другую фракцию", { faction: team.faction })}
+            </p>
+          )}
+          {dflt ? (
+            <div className="team-default">
+              <span>
+                {tr("По умолчанию на слое")}: <b>{factionName(dflt.faction)}</b>, {tr(dflt.type)}
+              </span>
+              <button onClick={() => set({ ...team, ...dflt })}>{tr("Взять")}</button>
+            </div>
+          ) : (
+            !team.faction && (
+              <p className="muted" style={{ marginTop: 6 }}>
+                {tr("Выбери фракцию, чтобы увидеть её деку")}
+              </p>
+            )
+          )}
+        </>
       )}
       {unit && deck && (
         <div className="unit">
           <b>{tr(unit.name)}</b>
-          {invasion && (
-            <div className="roles">
-              <button
-                className={def ? "mv" : "mv active"}
-                onClick={() => set({ ...team, def: false })}
-              >
-                {tr("Атака")}
-              </button>
-              <button
-                className={def ? "mv active" : "mv"}
-                disabled={!unit.def}
-                title={
-                  unit.def
-                    ? tr("Оборона в Invasion")
-                    : tr("В обороне не бывает")
-                }
-                onClick={() => set({ ...team, def: true })}
-              >
-                {tr("Оборона")}
-              </button>
-            </div>
-          )}
           <p className="muted tip">
             {tr("Клик по строке: поставить на карту")}
           </p>
@@ -222,6 +242,19 @@ export default function Teams({
                     used={used(v.name)}
                     onPlace={onPlace}
                   />
+                ))}
+              </ul>
+            </>
+          )}
+          {cmd && cmd.length > 0 && (
+            <>
+              <h4>{tr("Абилки командира")}</h4>
+              <ul className="cmd-list">
+                {cmd.map((c) => (
+                  <li key={c.name}>
+                    <span className="grow">{tr(c.name)}</span>
+                    <span className="unit-n">{`${c.delay} ${tr("мин")}`}</span>
+                  </li>
                 ))}
               </ul>
             </>
