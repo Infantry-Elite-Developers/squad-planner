@@ -479,7 +479,6 @@
   "Например: поставил точку на Al Basrah, а она пропала после обновления": "For example: I placed a point on Al Basrah and it vanished after a reload",
   "Приложить план с карты": "Attach the plan from the map",
   "Отправить": "Send",
-  "Отправлено, спасибо!": "Sent, thanks!",
   "Не получилось отправить, попробуй ещё раз": "Could not send, try again",
   "Слишком часто, попробуй через 10 минут": "Too often, try again in 10 minutes",
   "Отправка пока не настроена": "Sending is not set up yet",
@@ -546,5 +545,15 @@
   "Мешает": "Annoying",
   "Не работает": "Broken",
   "Насколько мешает": "How bad is it",
-  "Опиши, что случилось и что ты делал перед этим. Сообщение уйдёт разработчикам в Discord вместе с твоим ником и технической информацией: браузер, экран, последние ошибки.": "Describe what happened and what you did before. The message goes to the developers in Discord with your name and technical details: browser, screen, recent errors."
+  "Опиши, что случилось и что ты делал перед этим. Сообщение уйдёт разработчикам в Discord вместе с твоим ником и технической информацией: браузер, экран, последние ошибки.": "Describe what happened and what you did before. The message goes to the developers in Discord with your name and technical details: browser, screen, recent errors.",
+  "Обращение #{id} принято, спасибо! Статус: ⓘ → «Мои обращения»": "Report #{id} received, thanks! Status: ⓘ → My reports",
+  "Мои обращения": "My reports",
+  "Нашёл баг или что-то неудобно?": "Found a bug or something awkward?",
+  "Открыто": "Open",
+  "В работе": "In progress",
+  "Не баг": "Not a bug",
+  "Не удалось загрузить, попробуй позже": "Could not load, try again later",
+  "Пока обращений нет. Если что-то сломалось или неудобно, напиши нам.": "No reports yet. If something breaks or feels awkward, tell us.",
+  "Ответ разработчика": "Developer's answer",
+  "Обращение #{id}: {status}": "Report #{id}: {status}"
 }

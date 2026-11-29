@@ -137,7 +137,7 @@ export async function build(
   await app.register(websocket, { options: { maxPayload: 1024 * 1024 } });
   app.decorateRequest("user", null);
   app.addHook("onRequest", async (req, reply) => {
-    if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
+    if (!["GET", "HEAD"].includes(req.method) && req.url !== "/api/reports/hook" && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
     if (req.user && req.cookies.sid)
@@ -150,6 +150,9 @@ export async function build(
         "/api/logs",
         "/api/credits",
         "/api/stream",
+        "/api/report",
+        "/api/reports/check",
+        "/api/reports/hook",
       ].includes(req.url) ||
       (req.method === "GET" && req.url.startsWith("/api/share/"));
     if (!req.user && !isOpen)

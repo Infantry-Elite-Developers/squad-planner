@@ -1,10 +1,10 @@
+import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { TEAM } from "../shared/credits.ts";
 import type { Db } from "./db.ts";
 
 const API = "https://discord.com/api/v10";
 const CDN = "https://cdn.discordapp.com";
-const COLOR = 0xd4a73a;
 
 type Body = {
   text: string;
@@ -58,14 +58,63 @@ const devs = () => {
   return own.length ? own : TEAM.filter((p) => p.role === "Разработчик").map((p) => p.id);
 };
 
+const admins = () =>
+  (process.env.DISCORD_ADMINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => /^\d+$/.test(s));
+
+export const STATUS = {
+  open: { name: "Открыта", color: 0 },
+  work: { name: "В работе", color: 0x8b5cf6 },
+  done: { name: "Готово", color: 0x2fbf71 },
+  nobug: { name: "Не баг", color: 0x6b7280 },
+} as const;
+type Status = keyof typeof STATUS;
+
+const BUTTONS: Record<Status, { label: string; style: number }> = {
+  work: { label: "В работу", style: 1 },
+  done: { label: "Готово", style: 3 },
+  nobug: { label: "Не баг", style: 2 },
+  open: { label: "Открыть снова", style: 2 },
+};
+const NEXT: Record<Status, Status[]> = {
+  open: ["work", "done", "nobug"],
+  work: ["done", "nobug"],
+  done: ["open"],
+  nobug: ["open"],
+};
+const buttons = (id: number, status: Status) => [
+  {
+    type: 1,
+    components: NEXT[status].map((s) => ({
+      type: 2,
+      style: BUTTONS[s].style,
+      label: BUTTONS[s].label,
+      custom_id: `sqp:${s}:${id}`,
+    })),
+  },
+];
+
+type Card = {
+  color: number;
+  fields: { name: string; value: string; inline?: boolean }[];
+  [k: string]: unknown;
+};
+
+const GUEST_HOUR = 20;
+
 export function reportRoute(app: FastifyInstance, db: Db) {
   const text = (max: number) => ({ type: "string", maxLength: max });
+  const guests: number[] = [];
 
   app.post<{ Body: Body & { level?: Level } }>(
     "/api/report",
     {
       bodyLimit: 8 * 1024,
-      config: { rateLimit: { max: 3, timeWindow: "10 minutes" } },
+      config: {
+        rateLimit: { max: (_req: unknown, key: string) => (key.startsWith("s:") ? 3 : 2), timeWindow: "10 minutes" },
+      },
       schema: {
         body: {
           type: "object",
@@ -87,21 +136,26 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       const channel = process.env.REPORT_CHANNEL;
       const bot = process.env.DISCORD_BOT;
       if (!channel || !bot) return reply.code(503).send({ error: "reports off" });
-      const u = req.user!;
+      const u = req.user;
+      const now = Date.now();
+      if (!u) {
+        while (guests.length && now - guests[0] > 3600_000) guests.shift();
+        if (guests.length >= GUEST_HOUR) return reply.code(429).send({ error: "busy" });
+        guests.push(now);
+      }
       const { text: body, map, layer, build, share, diag = [], errors = [] } = req.body;
       const level: Level = req.body.level ?? "mid";
       const lv = LEVELS[level];
-      const id = db.report(u.id, level, body);
-      const ping = devs().filter((d) => d !== u.id);
-      const role = u.admin ? "админ" : u.clan ? "клан" : null;
+      const { id, key } = db.report(u?.id ?? "", level, body);
+      const ping = devs().filter((d) => d !== u?.id);
+      const role = !u ? "гость" : u.admin ? "админ" : u.clan ? "клан" : null;
       const site = process.env.PUBLIC_URL?.replace(/\/$/, "");
       const host = site ? new URL(site).host : "squad planner";
       const place = [map, layer && map ? layer.replace(/^[^_]*_/, "").replace(/_/g, " ") : layer]
         .filter(Boolean)
         .join(" · ");
-      const now = Date.now();
       const fields = [
-        { name: "Статус", value: "Открыта", inline: true },
+        { name: "Статус", value: STATUS.open.name, inline: true },
         { name: "Время", value: `<t:${Math.floor(now / 1000)}:f>`, inline: true },
         { name: "Важность", value: lv.name, inline: true },
         place && { name: "Карта", value: place, inline: true },
@@ -114,27 +168,27 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         },
         diag.length > 0 && { name: "Диагностика", value: code(diag), inline: false },
         { name: "Последние ошибки", value: errors.length ? code(errors) : "нет", inline: false },
-      ].filter(Boolean);
-      const avatar = u.avatar
+      ].filter(Boolean) as Card["fields"];
+      const avatar = u?.avatar
         ? `${CDN}/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}`
         : undefined;
+      const card: Card = {
+        title: `Проблема #${id}`,
+        author: { name: u?.name ?? "Гость", icon_url: avatar },
+        description: body,
+        color: lv.color,
+        fields,
+        footer: { text: [host, `ID ${id}`, role].filter(Boolean).join(" · ") },
+        timestamp: new Date(now).toISOString(),
+      };
 
       const r = await fetch(`${API}/channels/${channel}/messages`, {
         method: "POST",
         headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
         body: JSON.stringify({
           content: [...ping.map((d) => `<@${d}>`), `Проблема #${id} · ${lv.name}`].join(" "),
-          embeds: [
-            {
-              title: `Проблема #${id}`,
-              author: { name: u.name, icon_url: avatar },
-              description: body,
-              color: lv.color,
-              fields,
-              footer: { text: [host, `ID ${id}`, role].filter(Boolean).join(" · ") },
-              timestamp: new Date(now).toISOString(),
-            },
-          ],
+          embeds: [card],
+          components: buttons(id, "open"),
           allowed_mentions: { parse: [], users: ping },
         }),
       });
@@ -142,8 +196,89 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         req.log.warn({ src: "srv", ev: "report", status: r.status, id }, "report not sent");
         return reply.code(502).send({ error: "discord" });
       }
-      req.log.info({ src: "srv", ev: "report", user: u.id, id }, "report sent");
-      return reply.code(204).send();
+      const msg = (await r.json().catch(() => ({}))) as { id?: string };
+      if (msg.id) db.setCard(id, msg.id, card);
+      req.log.info({ src: "srv", ev: "report", user: u?.id ?? "guest", id }, "report sent");
+      return reply.code(201).send({ id, key });
+    },
+  );
+
+  app.post<{ Body: { items?: { id: number; key: string }[] } }>(
+    "/api/reports/check",
+    {
+      schema: {
+        body: {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              maxItems: 30,
+              items: {
+                type: "object",
+                required: ["id", "key"],
+                properties: { id: { type: "integer" }, key: { type: "string", maxLength: 40 } },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (req) => db.tickets(req.body.items ?? [], req.user?.id ?? null),
+  );
+
+  app.post<{ Body: { id: number; action: Status; by: string; reply?: string } }>(
+    "/api/reports/hook",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: {
+        body: {
+          type: "object",
+          required: ["id", "action", "by"],
+          properties: {
+            id: { type: "integer" },
+            action: { type: "string", enum: ["open", "work", "done", "nobug"] },
+            by: { type: "string", pattern: "^\\d+$" },
+            reply: { type: "string", maxLength: 300 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const secret = process.env.REPORT_HOOK_KEY ?? "";
+      const got = String(req.headers["x-bot-key"] ?? "");
+      const a = Buffer.from(got);
+      const b = Buffer.from(secret);
+      if (!secret || a.length !== b.length || !timingSafeEqual(a, b))
+        return reply.code(401).send({ error: "bad key" });
+      const { id, action, by } = req.body;
+      if (![...devs(), ...admins()].includes(by)) return reply.code(403).send({ error: "not a developer" });
+      const t = db.ticket(id);
+      if (!t) return reply.code(404).send({ error: "not found" });
+      const answer = action === "done" ? req.body.reply?.trim() || null : action === "open" ? null : t.reply;
+      db.setStatus(id, action, by, answer);
+
+      const channel = process.env.REPORT_CHANNEL;
+      const bot = process.env.DISCORD_BOT;
+      if (channel && bot && t.msg && t.card) {
+        const card = JSON.parse(t.card) as Card;
+        const st = STATUS[action];
+        card.color = action === "open" ? LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].color : st.color;
+        const value =
+          action === "open" ? st.name : `${st.name} · <@${by}> · <t:${Math.floor(Date.now() / 1000)}:R>`;
+        card.fields = card.fields
+          .filter((f) => f.name !== "Ответ разработчика")
+          .map((f) => (f.name === "Статус" ? { ...f, value } : f));
+        if (answer) card.fields.push({ name: "Ответ разработчика", value: answer, inline: false });
+        const r = await fetch(`${API}/channels/${channel}/messages/${t.msg}`, {
+          method: "PATCH",
+          headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
+          body: JSON.stringify({ embeds: [card], components: buttons(id, action) }),
+        });
+        if (r.ok) db.setCard(id, t.msg, card);
+        else req.log.warn({ src: "srv", ev: "report-edit", status: r.status, id }, "card not updated");
+      }
+      req.log.info({ src: "srv", ev: "report-status", id, action, by }, "report status");
+      return { ok: true, status: action };
     },
   );
 }

@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { request } from "node:http";
 import { browser } from "../report.ts";
-import { H, discord, discordProfile, icon, plan, sent, server } from "./util.ts";
+import { H, discord, discordProfile, edits, icon, plan, sent, server } from "./util.ts";
 
 test("only guild members can log in; clan role unlocks clan scope", async () => {
   const s = await server();
@@ -408,7 +408,9 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
     diag: ["экран   390×844 @3 · телефон · тач", "язык    ru · сеть 4g"],
     errors: ["16:01:02 TypeError: x is undefined (App.tsx:415)"],
   });
-  assert.equal(r.statusCode, 204);
+  assert.equal(r.statusCode, 201);
+  assert.deepEqual(Object.keys(r.json()).sort(), ["id", "key"]);
+  assert.deepEqual(sent[0].body.components?.[0].components.map((c) => c.custom_id), ["sqp:work:1", "sqp:done:1", "sqp:nobug:1"]);
   const m = sent[0];
   assert.match(m.url, /\/channels\/chan\/messages$/);
   assert.equal(m.auth, "Bot bot-token");
@@ -432,16 +434,75 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
   sent.length = 0;
   assert.equal(
     (await s.call(a, "POST", "/api/report", { text: "всё упало", level: "high" })).statusCode,
-    204,
+    201,
   );
   assert.equal(sent[0].body.content, "<@42> Проблема #2 · Не работает");
   assert.equal(sent[0].body.embeds[0].color, 0xe5484d);
   assert.equal(sent[0].body.embeds[0].fields.find((f) => f.name === "Последние ошибки")?.value, "нет");
-  assert.equal((await s.call(null, "POST", "/api/report", { text: "гость" })).statusCode, 401);
+  sent.length = 0;
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "гость пишет" })).statusCode, 201);
+  assert.equal(sent[0].body.embeds[0].author?.name, "Гость");
+  assert.match(sent[0].body.embeds[0].footer?.text ?? "", /гость$/);
   assert.equal((await s.call(a, "POST", "/api/report", { text: "много" })).statusCode, 429);
   for (const [k, v] of [
     ["REPORT_CHANNEL", keep.ch],
     ["DISCORD_BOT", keep.bot],
+    ["REPORT_PING", keep.ping],
+  ] as const)
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  await s.close();
+});
+
+test("tickets: authors follow their status, the bot moves them, guests are limited", async () => {
+  const keep = {
+    ch: process.env.REPORT_CHANNEL,
+    bot: process.env.DISCORD_BOT,
+    hook: process.env.REPORT_HOOK_KEY,
+    ping: process.env.REPORT_PING,
+  };
+  process.env.REPORT_CHANNEL = "chan";
+  process.env.DISCORD_BOT = "bot-token";
+  process.env.REPORT_HOOK_KEY = "hook-secret";
+  delete process.env.REPORT_PING;
+  const s = await server();
+  const a = await s.user("1", "a");
+  sent.length = 0;
+  edits.length = 0;
+  const g = (await s.call(null, "POST", "/api/report", { text: "гость: пропала карта" })).json();
+  const mine = (await s.call(a, "POST", "/api/report", { text: "моё: не грузится" })).json();
+  const check = (sid: string | null, items: object[] = []) =>
+    s.call(sid, "POST", "/api/reports/check", { items }).then((r) => r.json());
+  assert.deepEqual((await check(null, [g])).map((t: { id: number }) => t.id), [g.id]);
+  assert.deepEqual(await check(null, [{ id: g.id, key: "wrong" }]), []);
+  assert.deepEqual(await check(null, [{ id: mine.id, key: "" }]), []);
+  assert.deepEqual((await check(a)).map((t: { id: number; status: string }) => [t.id, t.status]), [[mine.id, "open"]]);
+
+  const hook = (body: object, key = "hook-secret") =>
+    s.app.inject({ method: "POST", url: "/api/reports/hook", payload: body, headers: { "x-bot-key": key } });
+  const dev = "317212797878403084";
+  assert.equal((await hook({ id: g.id, action: "work", by: dev }, "nope")).statusCode, 401);
+  assert.equal((await hook({ id: g.id, action: "work", by: "1" })).statusCode, 403);
+  assert.equal((await hook({ id: 999, action: "work", by: dev })).statusCode, 404);
+  assert.equal((await hook({ id: g.id, action: "work", by: dev })).statusCode, 200);
+  assert.equal((await hook({ id: g.id, action: "done", by: dev, reply: "Исправили в #495" })).statusCode, 200);
+  const last = edits[edits.length - 1];
+  assert.match(last.url, /\/channels\/chan\/messages\/m1$/);
+  const card = last.body.embeds[0];
+  assert.equal(card.color, 0x2fbf71);
+  assert.match(card.fields.find((f) => f.name === "Статус")?.value ?? "", /^Готово · <@317212797878403084>/);
+  assert.equal(card.fields.find((f) => f.name === "Ответ разработчика")?.value, "Исправили в #495");
+  assert.deepEqual(last.body.components[0].components.map((c) => c.custom_id), [`sqp:open:${g.id}`]);
+  const [t] = await check(null, [g]);
+  assert.equal(t.status, "done");
+  assert.equal(t.reply, "Исправили в #495");
+
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "второй раз" })).statusCode, 201);
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "третий раз" })).statusCode, 429);
+  for (const [k, v] of [
+    ["REPORT_CHANNEL", keep.ch],
+    ["DISCORD_BOT", keep.bot],
+    ["REPORT_HOOK_KEY", keep.hook],
     ["REPORT_PING", keep.ping],
   ] as const)
     if (v === undefined) delete process.env[k];

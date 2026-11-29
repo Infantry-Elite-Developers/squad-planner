@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { avatar, logout, type Me } from "../auth";
 import { tr } from "../i18n";
 
-export default function Account({ me, onReport }: { me: Me; onReport: () => void }) {
+export default function Account({
+  me,
+  onReport,
+  onMine,
+}: {
+  me: Me;
+  onReport: () => void;
+  onMine: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -48,6 +56,14 @@ export default function Account({ me, onReport }: { me: Me; onReport: () => void
             }}
           >
             {tr("Сообщить о проблеме")}
+          </button>
+          <button
+            onClick={() => {
+              setOpen(false);
+              onMine();
+            }}
+          >
+            {tr("Мои обращения")}
           </button>
           <button onClick={logout}>{tr("Выйти")}</button>
         </div>

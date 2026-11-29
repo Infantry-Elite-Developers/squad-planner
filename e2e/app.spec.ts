@@ -221,3 +221,37 @@ test("a closed stream stays closed until the next broadcast, ui settings survive
   await p.locator(".layers-btn").click();
   await expect(p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input")).not.toBeChecked();
 });
+
+test("a guest reports from the help window and follows the status", async ({ browser }) => {
+  const p = await open(browser, null);
+  let status = "open";
+  await p.route("**/api/report", (r) => r.fulfill({ status: 201, json: { id: 7, key: "k7" } }));
+  await p.route("**/api/reports/check", (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: 7,
+          status,
+          reply: status === "done" ? "Исправили в сборке #495" : null,
+          at: Date.now() - 60000,
+          changed: Date.now(),
+          body: "Пропала точка на Gorodok",
+        },
+      ],
+    }),
+  );
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".keys-help button:has-text('Сообщить о проблеме')");
+  await expect(p.locator(".dialog.report .check")).toHaveCount(0);
+  await p.fill(".dialog.report textarea", "Пропала точка на Gorodok");
+  await p.click(".dialog.report button.primary");
+  await expect(p.getByText("Обращение #7 принято")).toBeVisible();
+  status = "done";
+  await p.reload();
+  await expect(p.getByText("Обращение #7: Готово · Исправили в сборке #495")).toBeVisible();
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".keys-help button:has-text('Мои обращения')");
+  await expect(p.locator(".ticket-list li")).toHaveCount(1);
+  await expect(p.locator(".ticket-st.done")).toHaveText("Готово");
+  await expect(p.locator(".ticket-reply")).toContainText("Исправили в сборке #495");
+});
