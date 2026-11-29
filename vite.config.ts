@@ -24,5 +24,18 @@ export default defineConfig(({ command }) => ({
         : { n: '', sha: '', date: '' },
     ),
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'leaflet', test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/ },
+            { name: 'data', test: /[\\/]src[\\/]data[\\/](units|layers|borders|sizes)\.json/ },
+          ],
+        },
+      },
+    },
+  },
   server: { proxy: { '/api': { target: process.env.API_URL ?? 'http://127.0.0.1:8787', changeOrigin: false, ws: true } } },
 }))

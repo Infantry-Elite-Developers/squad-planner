@@ -1,6 +1,8 @@
 import { lang, setLang, tr } from "./i18n";
 import { BUILD, BUILD_TAG } from "./build";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -27,7 +29,6 @@ import Palette from "./components/Palette";
 import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
-import Credits from "./components/Credits";
 import Layers, { LayersBody } from "./components/Layers";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
@@ -75,8 +76,9 @@ import {
 } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
-import Report from "./components/Report";
-import Tour from "./components/Tour";
+const Credits = lazy(() => import("./components/Credits"));
+const Report = lazy(() => import("./components/Report"));
+const Tour = lazy(() => import("./components/Tour"));
 import { useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
 import {
@@ -2153,12 +2155,14 @@ export default function App({ me }: { me: Me | null }) {
           />
         )}
         {reporting && (
+          <Suspense fallback={null}>
           <Report
             info={{ map: map.name, layer: layerId, build: BUILD_TAG }}
             plan={snapshot}
             onClose={() => setReporting(false)}
             onDone={flash}
           />
+          </Suspense>
         )}
         {confirming && (
           <ConfirmDialog
@@ -2211,10 +2215,12 @@ export default function App({ me }: { me: Me | null }) {
             }}
           />
         )}
-        {credits && <Credits onClose={() => setCredits(false)} />}
-        {tour && !notFound && (
-          <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
-        )}
+        <Suspense fallback={null}>
+          {credits && <Credits onClose={() => setCredits(false)} />}
+          {tour && !notFound && (
+            <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
+          )}
+        </Suspense>
       </div>
       {notFound && <NotFoundView onHome={goHome} />}
     </LabelsCtx.Provider>

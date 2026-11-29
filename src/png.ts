@@ -1,4 +1,3 @@
-import { toCanvas } from "html-to-image";
 import type { Map as LMap } from "leaflet";
 
 const SKIP = ["sim-bar", "draw-bar", "leaflet-control-container", "sel-anchor", "peer-cursor"];
@@ -32,6 +31,7 @@ export async function savePng(el: HTMLElement, name: string, w: number, h: numbe
     map.invalidateSize({ animate: false });
     map.setView([-h / 2, w / 2], z, { animate: false });
     await frame();
+    const { toCanvas } = await import("html-to-image");
     const out = await toCanvas(el, {
       pixelRatio: 1,
       width: W,
