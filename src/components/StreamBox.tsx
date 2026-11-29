@@ -17,7 +17,16 @@ const isOff = (v: unknown): v is { id: string; at: number } =>
   !!v && typeof v === "object" && typeof (v as { id: unknown }).id === "string" && typeof (v as { at: unknown }).at === "number";
 const none = { id: "", at: 0 };
 
-export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
+export default function StreamBox({
+  sidebarOpen,
+  phone,
+  covered,
+}: {
+  sidebarOpen: boolean;
+  phone: boolean;
+  covered: boolean;
+}) {
+  const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<StreamPayload>({ live: false });
   const [mini, setMini] = usePref("streamMini", false, isBool);
   const [muted, setMuted] = useState(true);
@@ -97,19 +106,27 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
   const close = () => setShut({ id: show(info), at: Date.now() });
 
   if (!info.live || !info.embedUrl || off) return null;
+  if (phone && covered) return null;
 
-  const isMini = mini || !reachable;
+  const title = info.title || info.channel || tr("Стрим клана");
+  if (phone && !open)
+    return (
+      <button className="stream-pill" aria-label={tr("Открыть стрим")} onClick={() => setOpen(true)}>
+        <span className="stream-live">LIVE</span>
+        <span className="stream-title">{title}</span>
+      </button>
+    );
+
+  const isMini = phone ? !reachable : mini || !reachable;
 
   return (
     <aside
-      className={`stream-box${sidebarOpen ? " shifted" : ""}${isMini ? " mini" : ""}`}
+      className={`stream-box${phone ? " phone" : ""}${sidebarOpen ? " shifted" : ""}${isMini ? " mini" : ""}`}
       aria-label={tr("Стрим")}
     >
       <div className="stream-head">
         <span className="stream-live">LIVE</span>
-        <span className="stream-title">
-          {info.title || info.channel || tr("Стрим клана")}
-        </span>
+        <span className="stream-title">{title}</span>
         {reachable && (
           <button
             type="button"
@@ -188,14 +205,20 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
             </a>
           </div>
         </div>
-        {reachable && (
-          <button
-            type="button"
-            title={mini ? tr("Развернуть") : tr("Свернуть")}
-            onClick={() => setMini((v) => !v)}
-          >
-            {mini ? "▢" : "—"}
+        {phone ? (
+          <button type="button" title={tr("Свернуть")} aria-label={tr("Свернуть")} onClick={() => setOpen(false)}>
+            —
           </button>
+        ) : (
+          reachable && (
+            <button
+              type="button"
+              title={mini ? tr("Развернуть") : tr("Свернуть")}
+              onClick={() => setMini((v) => !v)}
+            >
+              {mini ? "▢" : "—"}
+            </button>
+          )
         )}
         <button
           type="button"

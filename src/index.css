@@ -2736,8 +2736,20 @@ button:focus-visible {
     font-size: 18px;
   }
   .dock .sim-bar > button:not(.sim-play) {
-    order: 7;
-    min-height: 36px;
+    order: 5;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .dock-bar::after {
+    display: none;
+  }
+  .dock .sim-r {
+    display: none;
+  }
+  .dock .sim-rate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .dock .ph-n,
   .dock .ph-add,
@@ -3656,11 +3668,70 @@ img.tac-ava {
   border: 0;
   display: block;
 }
+.stream-pill,
+.discord-ic,
+.sim-rate {
+  display: none;
+}
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
-  .stream-box {
+  .stream-box.phone {
+    left: 8px;
     right: 8px;
-    bottom: 92px;
-    width: min(240px, calc(100vw - 16px));
+    top: 60px;
+    bottom: auto;
+    width: auto;
+    max-width: 480px;
+  }
+  .stream-pill {
+    position: fixed;
+    z-index: 1150;
+    top: 60px;
+    left: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: min(62vw, 280px);
+    padding: 5px 12px 5px 6px;
+    background: var(--sp-bg-panel-glass);
+    backdrop-filter: var(--sp-blur);
+    border: 1px solid var(--sp-border-strong);
+    border-radius: 999px;
+    box-shadow: var(--sp-shadow-pop);
+    font-size: 12px;
+    color: var(--sp-text);
+  }
+  .stream-pill .stream-live {
+    animation: live-dot 2s ease-in-out infinite;
+  }
+  .stream-box.phone .stream-head button,
+  .stream-box.phone .stream-head a {
+    width: 36px;
+    height: 36px;
+  }
+}
+@keyframes live-dot {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (pointer: coarse) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .topbar .discord-in {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+  }
+  .topbar .discord-in .txt {
+    display: none;
+  }
+  .topbar .discord-in .discord-ic {
+    display: block;
+    width: 20px;
+    height: 20px;
   }
 }
 .not-found {

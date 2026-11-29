@@ -41,10 +41,17 @@ export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
       <span className="sim-time">
         {fmtTime(cur)} / {fmtTime(max)}
       </span>
+      <button
+        className="sim-rate"
+        title={tr("Скорость")}
+        onClick={() => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length])}
+      >
+        ×{rate}
+      </button>
       {RATES.map((r) => (
         <button
           key={r}
-          className={r === rate ? "on" : ""}
+          className={r === rate ? "sim-r on" : "sim-r"}
           onClick={() => setRate(r)}
         >
           ×{r}
