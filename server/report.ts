@@ -6,7 +6,18 @@ const API = "https://discord.com/api/v10";
 const CDN = "https://cdn.discordapp.com";
 const COLOR = 0xd4a73a;
 
-type Body = { text: string; map?: string; layer?: string; build?: string; share?: string };
+type Body = {
+  text: string;
+  map?: string;
+  layer?: string;
+  build?: string;
+  share?: string;
+  diag?: string[];
+  errors?: string[];
+};
+
+const code = (lines: string[]) =>
+  "```\n" + lines.join("\n").replace(/`/g, "ˋ").slice(0, 1000) + "\n```";
 
 const BROWSERS: [RegExp, string][] = [
   [/YaBrowser\/(\d+)/, "Yandex"],
@@ -66,6 +77,8 @@ export function reportRoute(app: FastifyInstance, db: Db) {
             layer: text(80),
             build: text(60),
             share: { type: "string", pattern: "^[A-Za-z0-9_-]{10}$" },
+            diag: { type: "array", maxItems: 8, items: { type: "string", maxLength: 200 } },
+            errors: { type: "array", maxItems: 3, items: { type: "string", maxLength: 300 } },
           },
         },
       },
@@ -75,7 +88,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       const bot = process.env.DISCORD_BOT;
       if (!channel || !bot) return reply.code(503).send({ error: "reports off" });
       const u = req.user!;
-      const { text: body, map, layer, build, share } = req.body;
+      const { text: body, map, layer, build, share, diag = [], errors = [] } = req.body;
       const level: Level = req.body.level ?? "mid";
       const lv = LEVELS[level];
       const id = db.report(u.id, level, body);
@@ -99,6 +112,8 @@ export function reportRoute(app: FastifyInstance, db: Db) {
           value: site ? `[открыть](${site}/#s=${share})` : `#s=${share}`,
           inline: false,
         },
+        diag.length > 0 && { name: "Диагностика", value: code(diag), inline: false },
+        { name: "Последние ошибки", value: errors.length ? code(errors) : "нет", inline: false },
       ].filter(Boolean);
       const avatar = u.avatar
         ? `${CDN}/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}`

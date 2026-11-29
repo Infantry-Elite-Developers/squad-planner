@@ -5,7 +5,7 @@ import type { Shared } from "../save";
 import { addShare, sendReport, type ReportInfo, type ReportLevel } from "../tactics";
 
 type Props = {
-  info: ReportInfo;
+  info: () => ReportInfo;
   plan: () => Shared;
   onClose: () => void;
   onDone: (msg: string) => void;
@@ -45,7 +45,7 @@ export default function Report({ info, plan, onClose, onDone }: Props) {
             () => undefined,
           )
         : undefined;
-      await sendReport({ ...info, text: text.trim(), share, level });
+      await sendReport({ ...info(), text: text.trim(), share, level });
       onDone(tr("Отправлено, спасибо!"));
       onClose();
     } catch (e) {
@@ -65,7 +65,7 @@ export default function Report({ info, plan, onClose, onDone }: Props) {
         <h2>{tr("Сообщить о проблеме")}</h2>
         <p>
           {tr(
-            "Опиши, что случилось и что ты делал перед этим. Сообщение уйдёт разработчикам в Discord вместе с твоим ником.",
+            "Опиши, что случилось и что ты делал перед этим. Сообщение уйдёт разработчикам в Discord вместе с твоим ником и технической информацией: браузер, экран, последние ошибки.",
           )}
         </p>
         <div className="report-level" role="radiogroup" aria-label={tr("Насколько мешает")}>

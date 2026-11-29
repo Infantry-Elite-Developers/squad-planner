@@ -1,7 +1,17 @@
 const seen = new Set<string>();
 let left = 20;
 
+export const recent: { at: number; text: string }[] = [];
+
+const where = (stack?: string) => {
+  const line = stack?.split("\n").find((l) => /:\d+:\d+/.test(l)) ?? "";
+  const m = /([^/\\(\s?]+)(?:\?[^\s:]*)?:(\d+):\d+\)?\s*$/.exec(line);
+  return m ? ` (${m[1]}:${m[2]})` : "";
+};
+
 export function report(kind: string, msg: string, stack?: string) {
+  recent.push({ at: Date.now(), text: `${msg}${where(stack)}`.slice(0, 280) });
+  if (recent.length > 5) recent.shift();
   const key = `${kind}:${msg}`;
   if (seen.has(key) || left <= 0) return;
   seen.add(key);
