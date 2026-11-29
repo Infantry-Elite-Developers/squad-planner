@@ -14,6 +14,8 @@ type StreamPayload = {
   title?: string;
   channel?: string;
   started?: string;
+  watchUrl?: string;
+  embedUrl?: string;
   kick?: PlatformStream;
   youtube?: PlatformStream;
 };
@@ -179,9 +181,18 @@ export default function StreamBox({
     return availableProviders[0] ?? null;
   }, [provider, availableProviders]);
 
-  const activeStream = activeProvider ? info[activeProvider] : undefined;
+  const fallbackStream: PlatformStream | undefined = info.embedUrl
+    ? {
+        title: info.title || info.channel || tr("Стрим клана"),
+        watchUrl: info.watchUrl || "/",
+        embedUrl: info.embedUrl,
+        started: info.started,
+      }
+    : undefined;
+
+  const activeStream = activeProvider ? info[activeProvider] : fallbackStream;
   const canSwitch = availableProviders.length > 1;
-  const baseEmbedUrl = activeStream?.embedUrl || "";
+  const baseEmbedUrl = activeStream?.embedUrl || info.embedUrl || "";
 
   useEffect(() => {
     if (!info.live || !baseEmbedUrl) {
@@ -223,7 +234,7 @@ export default function StreamBox({
         url.searchParams.set("autoplay", "1");
         url.searchParams.set("mute", muted ? "1" : "0");
         url.searchParams.set("enablejsapi", "1");
-      } else {
+      } else if (activeProvider === "kick") {
         url.searchParams.set("autoplay", "true");
         url.searchParams.set("muted", muted ? "true" : "false");
       }
@@ -505,3 +516,6 @@ export default function StreamBox({
     </aside>
   );
 }
+```[cite: 5]
+
+Вставь это в `src/components/StreamBox.tsx` на GitHub и закоммить — все 11 тестов в CI должны пройти[cite: 5].
