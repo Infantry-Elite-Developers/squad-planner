@@ -98,7 +98,7 @@ function Card({
         <div
           className="cr-frame"
           style={p.github ? { cursor: "pointer" } : undefined}
-          title={p.github ? `${name} — GitHub` : undefined}
+          title={p.github ? `GitHub: ${name}` : undefined}
         >
           <i className="cr-ring" />
           <i className="cr-ring b" />
@@ -112,7 +112,7 @@ function Card({
               href={p.github}
               target="_blank"
               rel="noreferrer"
-              aria-label={`${name} — GitHub`}
+              aria-label={`GitHub: ${name}`}
               style={{
                 position: "absolute",
                 inset: 0,
