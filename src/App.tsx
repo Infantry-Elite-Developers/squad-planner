@@ -95,6 +95,10 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
+import { isBool, usePref } from "./prefs";
+
+const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
+  !!v && typeof v === "object" && isBool((v as { l: unknown }).l) && isBool((v as { r: unknown }).r);
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -226,7 +230,7 @@ export default function App({ me }: { me: Me | null }) {
       out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= 10);
     return out;
   });
-  const [showGrid, setShowGrid] = useState(true);
+  const [showGrid, setShowGrid] = usePref("grid", true, isBool);
   const [confirming, setConfirming] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
@@ -252,11 +256,11 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
   const [msg, setMsg] = useState<ReactNode>(null);
-  const [showPts, setShowPts] = useState(true);
+  const [showPts, setShowPts] = usePref("points", true, isBool);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const [popShut, setPopShut] = useState(false);
-  const [shut, setShut] = useState({ l: false, r: false });
-  const [rail, setRail] = useState(false);
+  const [shut, setShut] = usePref("panels", { l: false, r: false }, isShut);
+  const [rail, setRail] = usePref("rail", false, isBool);
   const [keys, setKeys] = useState(false);
   const [credits, setCredits] = useState(false);
   const [tour, setTour] = useState(

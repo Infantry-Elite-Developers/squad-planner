@@ -36,6 +36,7 @@ import {
   type Vis,
 } from "../tactics";
 import ConfirmDialog from "./ConfirmDialog";
+import { isBool, oneOf, usePref } from "../prefs";
 import Dropdown from "./Dropdown";
 import {
   CopyIcon,
@@ -195,8 +196,14 @@ export default function Tactics({
   const [users, setUsers] = useState<Person[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
-  const [scope, setScope] = useState<Scope | "trash">(me ? "mine" : "public");
-  const [all, setAll] = useState(false);
+  const [kept, setKept] = usePref<Scope>("scope", me ? "mine" : "public", oneOf("mine", "clan", "public"));
+  const [bin, setBin] = useState(false);
+  const scope: Scope | "trash" = bin ? "trash" : kept;
+  const setScope = (s: Scope | "trash") => {
+    setBin(s === "trash");
+    if (s !== "trash") setKept(s);
+  };
+  const [all, setAll] = usePref("allMaps", false, isBool);
   const [home, setHome] = useState(true);
   const [hist, setHist] = useState<{
     id: string;
