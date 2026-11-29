@@ -22,7 +22,7 @@ import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import Invites from "./components/Invites";
 import { pathLen, turnPts, type Drawing } from "./drawings";
-import type { MoveClass } from "./speeds";
+import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
@@ -95,6 +95,13 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
+import { isBool, isText, oneOf, usePref } from "./prefs";
+
+const isMoves = (v: unknown): v is MoveClass[] =>
+  Array.isArray(v) && v.length > 0 && v.every((m) => MOVES.some((x) => x.id === m));
+const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
+const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
+  !!v && typeof v === "object" && isBool((v as { l: unknown }).l) && isBool((v as { r: unknown }).r);
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -211,8 +218,8 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
-  const [side, setSide] = useState<Side>("blue");
-  const [mvs, setMvs] = useState<MoveClass[]>(["logi"]);
+  const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
+  const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
@@ -226,7 +233,7 @@ export default function App({ me }: { me: Me | null }) {
       out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= 10);
     return out;
   });
-  const [showGrid, setShowGrid] = useState(true);
+  const [showGrid, setShowGrid] = usePref("grid", true, isBool);
   const [confirming, setConfirming] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
@@ -240,9 +247,9 @@ export default function App({ me }: { me: Me | null }) {
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
     init?.gnames ?? {},
   );
-  const [cmdAbility, setCmdAbility] = useState("arty");
-  const [fireMode, setFireMode] = useState<FireMode>("mortar");
-  const [fireColor, setFireColor] = useState<string | undefined>();
+  const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
+  const [fireMode, setFireMode] = usePref<FireMode>("fireMode", "mortar", oneOf("mortar", "rocket", "sector"));
+  const [fireColor, setFireColor] = usePref<string | undefined>("fireColor", undefined, isColor);
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
@@ -252,11 +259,11 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
   const [msg, setMsg] = useState<ReactNode>(null);
-  const [showPts, setShowPts] = useState(true);
+  const [showPts, setShowPts] = usePref("points", true, isBool);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
   const [popShut, setPopShut] = useState(false);
-  const [shut, setShut] = useState({ l: false, r: false });
-  const [rail, setRail] = useState(false);
+  const [shut, setShut] = usePref("panels", { l: false, r: false }, isShut);
+  const [rail, setRail] = usePref("rail", false, isBool);
   const [keys, setKeys] = useState(false);
   const [credits, setCredits] = useState(false);
   const [tour, setTour] = useState(

@@ -183,3 +183,41 @@ test("the tour shows on the first visit, can be skipped and replayed", async ({ 
   await expect(p.locator(".tour")).toHaveCount(0);
   await ctx.close();
 });
+
+test("a closed stream stays closed until the next broadcast, ui settings survive a reload", async ({ browser }) => {
+  const p = await open(browser, null);
+  let started = "2026-11-29T10:00:00Z";
+  await p.route("**/api/stream", (r) =>
+    r.fulfill({
+      json: {
+        live: true,
+        channel: "pe",
+        title: "PE live",
+        watchUrl: "http://localhost:5180/",
+        embedUrl: "http://localhost:5180/favicon.svg",
+        started,
+      },
+    }),
+  );
+  await p.reload();
+  const box = p.locator(".stream-box");
+  await expect(box).toBeVisible();
+  await box.locator("button[aria-label='Закрыть']").click();
+  await expect(box).toHaveCount(0);
+  await p.reload();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await p.waitForTimeout(1500);
+  expect(await box.count()).toBe(0);
+  started = "2026-11-30T10:00:00Z";
+  await p.reload();
+  await expect(box).toBeVisible();
+  await p.locator(".sidebar .tab", { hasText: "Объекты" }).click();
+  await p.locator(".layers-btn").click();
+  await p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input").uncheck();
+  await p.keyboard.press("Escape");
+  await p.reload();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await expect(p.locator(".sidebar .tab.active")).toContainText("Объекты");
+  await p.locator(".layers-btn").click();
+  await expect(p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input")).not.toBeChecked();
+});

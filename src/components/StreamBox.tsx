@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { tr } from "../i18n";
+import { isBool, usePref } from "../prefs";
 
 type StreamPayload = {
   live: boolean;
@@ -7,22 +8,23 @@ type StreamPayload = {
   title?: string;
   embedUrl?: string;
   watchUrl?: string;
+  started?: string;
 };
 
-const KEY = "sqp:stream-dismissed";
+const HOLD = 12 * 3600 * 1000;
+const show = (i: StreamPayload) => `${i.channel ?? ""}@${i.started ?? ""}`;
+const isOff = (v: unknown): v is { id: string; at: number } =>
+  !!v && typeof v === "object" && typeof (v as { id: unknown }).id === "string" && typeof (v as { at: unknown }).at === "number";
+const none = { id: "", at: 0 };
 
 export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
   const [info, setInfo] = useState<StreamPayload>({ live: false });
-  const [mini, setMini] = useState(false);
+  const [mini, setMini] = usePref("streamMini", false, isBool);
   const [muted, setMuted] = useState(true);
   const [reachable, setReachable] = useState(false);
-  const [off, setOff] = useState(() => {
-    try {
-      return sessionStorage.getItem(KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const [shut, setShut] = usePref("streamOff", none, isOff);
+  const [now, setNow] = useState(0);
+  const off = shut.id === show(info) && (!!info.started || now - shut.at < HOLD);
 
   useEffect(() => {
     let alive = true;
@@ -34,12 +36,7 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
         .then((data) => {
           if (!alive) return;
           setInfo(data);
-          if (data.live) {
-            try {
-              sessionStorage.removeItem(KEY);
-            } catch {}
-            setOff(false);
-          }
+          setNow(Date.now());
         })
         .catch(() => {
           if (alive) setInfo({ live: false });
@@ -97,12 +94,7 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
     }
   }, [info.embedUrl, muted]);
 
-  const close = () => {
-    setOff(true);
-    try {
-      sessionStorage.setItem(KEY, "1");
-    } catch {}
-  };
+  const close = () => setShut({ id: show(info), at: Date.now() });
 
   if (!info.live || !info.embedUrl || off) return null;
 

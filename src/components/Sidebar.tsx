@@ -1,10 +1,11 @@
 import { tr } from "../i18n";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { gridRef } from "../map/grid";
 import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
 import type { Teams as TeamsState } from "../units";
 import Teams from "./Teams";
+import { oneOf, usePref } from "../prefs";
 
 type Props = {
   objects: Placed[];
@@ -53,7 +54,7 @@ export default function Sidebar({
   editor,
 }: Props) {
   const grab = useRef<number | null>(null);
-  const [tab, setTab] = useState<Tab>("teams");
+  const [tab, setTab] = usePref<Tab>("tab", "teams", oneOf("teams", "objects", "tactics", "layers"));
   const lastId = useRef<string | null>(null);
 
   const pick = (id: string, list: Placed[], e: MouseEvent) => {

@@ -8,6 +8,7 @@ type StreamState =
       title: string;
       watchUrl: string;
       embedUrl: string;
+      started?: string;
     };
 
 const CACHE_TTL = 60 * 1000;
@@ -57,7 +58,7 @@ async function resolveKick(): Promise<StreamState> {
     data?: Array<{
       slug?: string;
       stream_title?: string;
-      stream?: { is_live?: boolean };
+      stream?: { is_live?: boolean; start_time?: string };
     }>;
   };
   const ch = json.data?.[0];
@@ -69,6 +70,7 @@ async function resolveKick(): Promise<StreamState> {
     title: ch.stream_title || slug,
     watchUrl: `https://kick.com/${slug}`,
     embedUrl: `https://player.kick.com/${slug}?autoplay=true&muted=false`,
+    started: ch.stream.start_time,
   };
 }
 
