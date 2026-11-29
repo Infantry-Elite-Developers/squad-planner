@@ -162,7 +162,6 @@ for (const [map, data] of Object.entries(maps)) {
     (a, b) => Number(b.mode === "RAAS") - Number(a.mode === "RAAS"),
   );
   for (const l of order) {
-    if (Object.keys(found).length === data.points.length && border) break;
     const L = await layer(l.id);
     if (!L) {
       console.log(`  ${l.id}: no data`);
@@ -191,11 +190,13 @@ for (const [map, data] of Object.entries(maps)) {
           dist = d;
         }
       });
-      if (best < 0 || found[best]) continue;
+      if (best < 0 || found[`${l.id}:${best}`]) continue;
       const shapes = o.objects
         .map((z) => shape(z, c0))
         .filter((s) => s !== null);
-      if (shapes.length) found[best] = shapes;
+      if (!shapes.length) continue;
+      found[`${l.id}:${best}`] = shapes;
+      found[best] ??= shapes;
     }
   }
   for (const l of data.layers) {
@@ -225,7 +226,7 @@ for (const [map, data] of Object.entries(maps)) {
   if (border) borders[map] = border;
   writeFileSync(new URL(`${map}.json`, out), JSON.stringify(found) + "\n");
   console.log(
-    `${map}: ${Object.keys(found).filter((k) => /^\d+$/.test(k)).length}/${data.points.length} points, mains ${Object.keys(found).filter((k) => k.startsWith("m")).length}${border ? `, border ${border.length}` : ""}`,
+    `${map}: ${Object.keys(found).filter((k) => /^\d+$/.test(k)).length}/${data.points.length} points, by layer ${Object.keys(found).filter((k) => /^[A-Za-z].*:\d+$/.test(k)).length}, mains ${Object.keys(found).filter((k) => k.startsWith("m")).length}${border ? `, border ${border.length}` : ""}`,
   );
 }
 writeFileSync(bordersFile, JSON.stringify(borders) + "\n");
