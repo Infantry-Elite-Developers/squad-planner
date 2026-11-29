@@ -579,5 +579,8 @@
   "Открыто снова": "Reopened",
   "Взято в работу": "Taken on",
   "Идёт стрим, показать": "The stream is live, show it",
-  "Показать стрим": "Show the stream"
+  "Показать стрим": "Show the stream",
+  "По умолчанию на слое": "Layer default",
+  "Взять": "Use",
+  "На этом слое у этой команды нет {faction}, выбери другую фракцию": "{faction} is not available to this team on this layer, pick another faction"
 }
