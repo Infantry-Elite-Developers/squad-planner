@@ -3484,3 +3484,129 @@ button:focus-visible {
 .stream-box.mini .stream-menu-wrap:focus-within .stream-menu {
   transform: translateY(0);
 }
+.stream-head > button,
+.stream-head .stream-menu-wrap > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.stream-head .stream-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stream-head .stream-provider-menu,
+.stream-head .stream-watch-menu {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 124px;
+  padding: 4px;
+}
+
+.stream-head .stream-provider-option,
+.stream-head .stream-watch-menu a {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  padding: 5px 8px;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: left;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.stream-head .stream-provider-option svg,
+.stream-head .stream-watch-menu svg,
+.stream-head .stream-provider-btn svg {
+  position: static;
+  display: block;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.stream-head .stream-provider-option:hover,
+.stream-head .stream-provider-option.active,
+.stream-head .stream-watch-menu a:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.stream-head .stream-vol-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.stream-head .stream-vol-popover {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  padding-top: 8px;
+}
+
+.stream-head .stream-vol-box {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #18181b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.stream-head .stream-vol-track {
+  position: relative;
+  width: 96px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.stream-head .stream-vol-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: #ef4444;
+  pointer-events: none;
+}
+
+.stream-head .stream-vol-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ef4444;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
