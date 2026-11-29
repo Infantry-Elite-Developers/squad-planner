@@ -284,6 +284,12 @@ export function open(file: string) {
     report: db.prepare("insert into reports (user, level, body, at, key) values (?, ?, ?, ?, ?)"),
     setCard: db.prepare("update reports set msg = ?, card = ? where id = ?"),
     ticket: db.prepare("select * from reports where id = ?"),
+    fullTicket: db.prepare(
+      "select r.*, u.name as author, u.avatar as pic, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where r.id = ?",
+    ),
+    allTickets: db.prepare(
+      "select r.id, r.status, r.level, substr(r.body, 1, 160) as body, r.at, r.changed, r.reply, r.user, u.name as author, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where (? = 'all' or r.status = ?) and (? = '' or r.body like ? escape '\\') order by r.id desc limit 200",
+    ),
     setStatus: db.prepare("update reports set status = ?, by = ?, reply = ?, changed = ? where id = ?"),
     ticketsOf: db.prepare(
       "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where user = ? order by id desc limit 30",
@@ -491,6 +497,12 @@ export function open(file: string) {
     },
     setCard: (id: number, msg: string, card: object) => void q.setCard.run(msg, JSON.stringify(card), id),
     ticket: (id: number) => q.ticket.get(id) as Ticket | undefined,
+    fullTicket: (id: number) =>
+      q.fullTicket.get(id) as (Ticket & { author: string | null; pic: string | null; byName: string | null }) | undefined,
+    allTickets(status: string, text: string) {
+      const like = `%${text.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
+      return q.allTickets.all(status, status, text, like);
+    },
     setStatus: (id: number, status: string, by: string, reply: string | null) =>
       void q.setStatus.run(status, by, reply, Date.now(), id),
     tickets(items: { id: number; key: string }[], user: string | null) {

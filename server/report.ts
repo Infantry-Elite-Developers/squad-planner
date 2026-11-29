@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { FastifyInstance } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { TEAM } from "../shared/credits.ts";
 import type { Db } from "./db.ts";
 
@@ -101,6 +101,9 @@ type Card = {
   fields: { name: string; value: string; inline?: boolean }[];
   [k: string]: unknown;
 };
+
+export const isStaff = (u: { id: string; admin: boolean }) =>
+  u.admin || devs().includes(u.id) || admins().includes(u.id);
 
 const GUEST_HOUR = 20;
 
@@ -233,6 +236,99 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     async (req) => db.tickets(req.body.items ?? [], req.user?.id ?? null),
   );
 
+  async function move(
+    id: number,
+    action: Status,
+    by: string,
+    text: string | undefined,
+    log: FastifyBaseLogger,
+  ): Promise<boolean> {
+    const t = db.ticket(id);
+    if (!t) return false;
+    const answer = action === "done" ? text?.trim() || null : action === "open" ? null : t.reply;
+    db.setStatus(id, action, by, answer);
+    const channel = process.env.REPORT_CHANNEL;
+    const bot = process.env.DISCORD_BOT;
+    if (channel && bot && t.msg && t.card) {
+      const card = JSON.parse(t.card) as Card;
+      const st = STATUS[action];
+      card.color = action === "open" ? LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].color : st.color;
+      const value =
+        action === "open" ? st.name : `${st.name} · <@${by}> · <t:${Math.floor(Date.now() / 1000)}:R>`;
+      card.fields = card.fields
+        .filter((f) => f.name !== "Ответ разработчика")
+        .map((f) => (f.name === "Статус" ? { ...f, value } : f));
+      if (answer) card.fields.push({ name: "Ответ разработчика", value: answer, inline: false });
+      const r = await fetch(`${API}/channels/${channel}/messages/${t.msg}`, {
+        method: "PATCH",
+        headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
+        body: JSON.stringify({ embeds: [card], components: buttons(id, action) }),
+      });
+      if (r.ok) db.setCard(id, t.msg, card);
+      else log.warn({ src: "srv", ev: "report-edit", status: r.status, id }, "card not updated");
+    }
+    log.info({ src: "srv", ev: "report-status", id, action, by }, "report status");
+    return true;
+  }
+
+  const staffOnly = (req: FastifyRequest, reply: FastifyReply) =>
+    req.user && isStaff(req.user) ? null : reply.code(403).send({ error: "staff only" });
+
+  app.get<{ Querystring: { status?: string; q?: string } }>(
+    "/api/reports",
+    {
+      schema: {
+        querystring: {
+          type: "object",
+          properties: {
+            status: { type: "string", enum: ["all", "open", "work", "done", "nobug"] },
+            q: { type: "string", maxLength: 100 },
+          },
+        },
+      },
+    },
+    async (req, reply) => staffOnly(req, reply) ?? db.allTickets(req.query.status ?? "all", req.query.q ?? ""),
+  );
+
+  app.get<{ Params: { id: number } }>(
+    "/api/reports/:id",
+    { schema: { params: { type: "object", required: ["id"], properties: { id: { type: "integer" } } } } },
+    async (req, reply) => {
+      const deny = staffOnly(req, reply);
+      if (deny) return deny;
+      const t = db.fullTicket(req.params.id);
+      if (!t) return reply.code(404).send({ error: "not found" });
+      const card = t.card ? (JSON.parse(t.card) as Card) : null;
+      const { card: _skip, key: _key, ...rest } = t;
+      return { ...rest, fields: card?.fields ?? [] };
+    },
+  );
+
+  app.post<{ Params: { id: number }; Body: { action: Status; reply?: string } }>(
+    "/api/reports/:id/status",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: {
+        params: { type: "object", required: ["id"], properties: { id: { type: "integer" } } },
+        body: {
+          type: "object",
+          required: ["action"],
+          properties: {
+            action: { type: "string", enum: ["open", "work", "done", "nobug"] },
+            reply: { type: "string", maxLength: 300 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const deny = staffOnly(req, reply);
+      if (deny) return deny;
+      if (!(await move(req.params.id, req.body.action, req.user!.id, req.body.reply, req.log)))
+        return reply.code(404).send({ error: "not found" });
+      return { ok: true, status: req.body.action };
+    },
+  );
+
   app.post<{ Body: { id: number; action: Status; by: string; reply?: string } }>(
     "/api/reports/hook",
     {
@@ -259,32 +355,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         return reply.code(401).send({ error: "bad key" });
       const { id, action, by } = req.body;
       if (![...devs(), ...admins()].includes(by)) return reply.code(403).send({ error: "not a developer" });
-      const t = db.ticket(id);
-      if (!t) return reply.code(404).send({ error: "not found" });
-      const answer = action === "done" ? req.body.reply?.trim() || null : action === "open" ? null : t.reply;
-      db.setStatus(id, action, by, answer);
-
-      const channel = process.env.REPORT_CHANNEL;
-      const bot = process.env.DISCORD_BOT;
-      if (channel && bot && t.msg && t.card) {
-        const card = JSON.parse(t.card) as Card;
-        const st = STATUS[action];
-        card.color = action === "open" ? LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].color : st.color;
-        const value =
-          action === "open" ? st.name : `${st.name} · <@${by}> · <t:${Math.floor(Date.now() / 1000)}:R>`;
-        card.fields = card.fields
-          .filter((f) => f.name !== "Ответ разработчика")
-          .map((f) => (f.name === "Статус" ? { ...f, value } : f));
-        if (answer) card.fields.push({ name: "Ответ разработчика", value: answer, inline: false });
-        const r = await fetch(`${API}/channels/${channel}/messages/${t.msg}`, {
-          method: "PATCH",
-          headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
-          body: JSON.stringify({ embeds: [card], components: buttons(id, action) }),
-        });
-        if (r.ok) db.setCard(id, t.msg, card);
-        else req.log.warn({ src: "srv", ev: "report-edit", status: r.status, id }, "card not updated");
-      }
-      req.log.info({ src: "srv", ev: "report-status", id, action, by }, "report status");
+      if (!(await move(id, action, by, req.body.reply, req.log))) return reply.code(404).send({ error: "not found" });
       return { ok: true, status: action };
     },
   );

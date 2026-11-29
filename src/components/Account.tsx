@@ -6,10 +6,12 @@ export default function Account({
   me,
   onReport,
   onMine,
+  onTickets,
 }: {
   me: Me;
   onReport: () => void;
   onMine: () => void;
+  onTickets: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -65,6 +67,16 @@ export default function Account({
           >
             {tr("Мои обращения")}
           </button>
+          {me.staff && (
+            <button
+              onClick={() => {
+                setOpen(false);
+                onTickets();
+              }}
+            >
+              {tr("Тикеты")}
+            </button>
+          )}
           <button onClick={logout}>{tr("Выйти")}</button>
         </div>
       )}

@@ -79,6 +79,7 @@ import Cursors from "./components/Cursors";
 const Credits = lazy(() => import("./components/Credits"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
+const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
 const Tour = lazy(() => import("./components/Tour"));
 import { useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
@@ -242,6 +243,7 @@ export default function App({ me }: { me: Me | null }) {
   const [toDelete, setToDelete] = useState<string[] | null>(null);
   const [reporting, setReporting] = useState(false);
   const [mine, setMine] = useState(false);
+  const [desk, setDesk] = useState(false);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -1883,7 +1885,7 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             {langs}
             {me ? (
-              <Account me={me} onReport={() => setReporting(true)} onMine={() => setMine(true)} />
+              <Account me={me} onReport={() => setReporting(true)} onMine={() => setMine(true)} onTickets={() => setDesk(true)} />
             ) : (
               <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
                 <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
@@ -2213,6 +2215,11 @@ export default function App({ me }: { me: Me | null }) {
             onExtra={login}
             onCancel={() => setGuestMap(null)}
           />
+        )}
+        {desk && (
+          <Suspense fallback={null}>
+            <TicketAdmin onClose={() => setDesk(false)} onDone={flash} />
+          </Suspense>
         )}
         {mine && (
           <Suspense fallback={null}>

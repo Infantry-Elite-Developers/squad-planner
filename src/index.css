@@ -4130,3 +4130,223 @@ img.tac-ava {
 .ticket-reply span {
   color: var(--sp-text-2);
 }
+
+.dialog.tadmin {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, calc(100vw - 32px));
+  height: min(82vh, 780px);
+  padding: 16px 18px;
+}
+.tadmin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.tadmin-head h2 {
+  margin: 0;
+}
+.tadmin-x {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 20px;
+}
+.tadmin-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 360px 1fr;
+  gap: 14px;
+  min-height: 0;
+}
+.tadmin-list,
+.tadmin-one {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+.tadmin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.tadmin-q {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+}
+.tadmin-list ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tadmin-list li button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  background: var(--sp-bg-raised);
+  text-align: left;
+  font-size: 12px;
+}
+.tadmin-list li button.on {
+  border-color: var(--sp-brand-line);
+  background: var(--sp-brand-soft);
+}
+.tadmin-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tadmin-row .muted {
+  margin-left: auto;
+}
+.tadmin-text {
+  overflow: hidden;
+  color: var(--sp-text);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+i.lvl {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+i.lvl.low {
+  background: #3d9bff;
+}
+i.lvl.mid {
+  background: #f0a020;
+}
+i.lvl.high {
+  background: #e5484d;
+}
+.tadmin-one {
+  padding: 4px 4px 4px 14px;
+  border-left: 1px solid var(--sp-border);
+}
+.tadmin-back {
+  display: none;
+}
+.tadmin-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tadmin-title h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.tadmin-one > p.muted {
+  margin: 4px 0 10px;
+  font-size: 12px;
+}
+.tadmin-desc {
+  margin: 0 0 10px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tadmin-one dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px 14px;
+  margin: 4px 0 14px;
+}
+.tadmin-one dl .wide {
+  grid-column: 1 / -1;
+}
+.tadmin-one dt {
+  font-size: 11px;
+  color: var(--sp-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tadmin-one dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.tadmin-one pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0b0d10;
+  font: 12px/1.5 var(--sp-font-mono);
+  white-space: pre-wrap;
+}
+.tadmin-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.tadmin-acts button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.tadmin-acts .act-work {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(139, 92, 246, 0.5);
+  color: #c4b5fd;
+}
+.tadmin-acts .act-done {
+  background: rgba(47, 191, 113, 0.16);
+  border-color: rgba(47, 191, 113, 0.5);
+  color: #7ee2a8;
+}
+.tadmin-answer {
+  margin-top: auto;
+}
+.tadmin-answer textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 90px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .dialog.tadmin {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 32px);
+    padding: 12px;
+  }
+  .tadmin-body {
+    grid-template-columns: 1fr;
+  }
+  .tadmin-one {
+    display: none;
+    padding: 0;
+    border: 0;
+  }
+  .tadmin.picked .tadmin-list {
+    display: none;
+  }
+  .tadmin.picked .tadmin-one {
+    display: flex;
+  }
+  .tadmin-back {
+    display: block;
+    margin-bottom: 8px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--sp-text-2);
+    text-align: left;
+  }
+}
