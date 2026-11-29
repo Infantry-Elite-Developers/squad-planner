@@ -4844,3 +4844,39 @@ i.lvl.high {
 .tadmin-one .tlog {
   margin-bottom: 16px;
 }
+
+.stream-back {
+  position: fixed;
+  z-index: 1180;
+  right: 12px;
+  bottom: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px;
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border: 1px solid var(--sp-border-strong);
+  border-radius: 999px;
+  box-shadow: var(--sp-shadow-pop);
+  transition: right 0.2s var(--sp-ease);
+}
+.stream-back:hover {
+  border-color: var(--sp-danger);
+}
+.stream-back .stream-live {
+  animation: live-dot 2s ease-in-out infinite;
+}
+@media (min-width: 801px) {
+  .stream-back.shifted {
+    right: calc(var(--sp-w-inspector) + 24px);
+  }
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .stream-back {
+    top: 60px;
+    left: 8px;
+    right: auto;
+    bottom: auto;
+    padding: 8px;
+  }
+}

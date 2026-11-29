@@ -184,7 +184,7 @@ test("the tour shows on the first visit, can be skipped and replayed", async ({ 
   await ctx.close();
 });
 
-test("a closed stream stays closed until the next broadcast, ui settings survive a reload", async ({ browser }) => {
+test("a closed stream stays closed until the next broadcast or the live badge, ui settings survive a reload", async ({ browser }) => {
   const p = await open(browser, null);
   let started = "2026-11-29T10:00:00Z";
   await p.route("**/api/stream", (r) =>
@@ -208,6 +208,12 @@ test("a closed stream stays closed until the next broadcast, ui settings survive
   await expect(p.locator(".leaflet-container")).toBeVisible();
   await p.waitForTimeout(1500);
   expect(await box.count()).toBe(0);
+  await p.locator(".stream-back").click();
+  await expect(box).toBeVisible();
+  await expect(p.locator(".stream-back")).toHaveCount(0);
+  await box.locator("button[aria-label='Закрыть']").click();
+  await expect(box).toHaveCount(0);
+  await expect(p.locator(".stream-back")).toBeVisible();
   started = "2026-11-30T10:00:00Z";
   await p.reload();
   await expect(box).toBeVisible();

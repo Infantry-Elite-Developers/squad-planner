@@ -577,5 +577,7 @@
   "Пока ты смотрел, статус уже поменяли: {status}": "Someone changed the status while you were looking: {status}",
   "Создано": "Created",
   "Открыто снова": "Reopened",
-  "Взято в работу": "Taken on"
+  "Взято в работу": "Taken on",
+  "Идёт стрим, показать": "The stream is live, show it",
+  "Показать стрим": "Show the stream"
 }
