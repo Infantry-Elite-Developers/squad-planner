@@ -1,10 +1,11 @@
 import { tr } from "../i18n";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { gridRef } from "../map/grid";
 import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
 import type { Teams as TeamsState } from "../units";
 import Teams from "./Teams";
+import { oneOf, usePref } from "../prefs";
 
 type Props = {
   objects: Placed[];
@@ -20,6 +21,7 @@ type Props = {
   onPlace: (type: string, side: Side, name: string) => void;
   onRemove: (id: string) => void;
   open?: boolean;
+  onClose?: () => void;
   shut?: boolean;
   editor?: ReactNode;
 };
@@ -47,10 +49,12 @@ export default function Sidebar({
   onPlace,
   onRemove,
   open,
+  onClose,
   shut,
   editor,
 }: Props) {
-  const [tab, setTab] = useState<Tab>("teams");
+  const grab = useRef<number | null>(null);
+  const [tab, setTab] = usePref<Tab>("tab", "teams", oneOf("teams", "objects", "tactics", "layers"));
   const lastId = useRef<string | null>(null);
 
   const pick = (id: string, list: Placed[], e: MouseEvent) => {
@@ -74,6 +78,19 @@ export default function Sidebar({
     <aside
       className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}
     >
+      <button
+        className="sheet-grip"
+        aria-label={tr("Закрыть")}
+        onClick={onClose}
+        onTouchStart={(e) => (grab.current = e.touches[0].clientY)}
+        onTouchEnd={(e) => {
+          const y = grab.current;
+          grab.current = null;
+          if (y !== null && e.changedTouches[0].clientY - y > 40) onClose?.();
+        }}
+      >
+        <i />
+      </button>
       {editor}
       <div className="tabs">
         {TABS.map((t) => (

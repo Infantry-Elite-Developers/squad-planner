@@ -1,0 +1,33 @@
+name: Идея
+description: Предложить новую возможность или улучшение
+title: "Идея: "
+labels: ["новое"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Зачем это нужно
+      description: Что в планировании сейчас неудобно
+      placeholder: На брифинге приходится рисовать одно и то же для каждой фазы
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Как это должно работать
+      description: Что нажимаешь и что после этого видишь
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Где нужно
+      multiple: true
+      options:
+        - На компьютере
+        - На телефоне
+  - type: textarea
+    id: extra
+    attributes:
+      label: Ещё что-нибудь
+      description: Скриншоты, примеры из других планировщиков или ссылки

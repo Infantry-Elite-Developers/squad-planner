@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tr } from "../i18n";
 import { MAX_PHASES, type Phase } from "../phases";
 
@@ -13,8 +13,18 @@ type Props = {
 
 export default function Phases({ phases, active, onActive, onAdd, onRename, onRemove }: Props) {
   const [ed, setEd] = useState<string | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const count = phases.length;
+  useEffect(() => {
+    const el = bar.current;
+    const on = el?.querySelector(".ph.on");
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return;
+    const a = el.getBoundingClientRect();
+    const b = on.getBoundingClientRect();
+    el.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+  }, [active, count]);
   return (
-    <div className="phases">
+    <div className="phases" ref={bar}>
       {phases.map((p, i) => {
         const on = p.id === active;
         const def = tr("Фаза {n}", { n: i + 1 });

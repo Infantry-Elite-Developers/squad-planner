@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { tr } from "../i18n";
+import { isBool, usePref } from "../prefs";
 
 type PlatformStream = {
   title: string;
   watchUrl: string;
   embedUrl: string;
+  started?: string;
 };
 
 type StreamPayload = {
   live: boolean;
   title?: string;
+  channel?: string;
+  started?: string;
   kick?: PlatformStream;
   youtube?: PlatformStream;
 };
@@ -17,10 +21,22 @@ type StreamPayload = {
 type PlayerProvider = "kick" | "youtube";
 type IconProvider = PlayerProvider | "twitch";
 
-const KEY = "sqp:stream-dismissed";
+type ShutState = { id: string; at: number };
+
+const HOLD = 12 * 3600 * 1000;
 const PROVIDER_KEY = "sqp:stream-provider";
 const VOLUME_KEY = "sqp:stream-volume";
 const PROVIDERS: PlayerProvider[] = ["kick", "youtube"];
+const none: ShutState = { id: "", at: 0 };
+
+const show = (i: StreamPayload) =>
+  `${i.channel ?? ""}@${i.started ?? i.kick?.started ?? i.youtube?.started ?? ""}`;
+
+const isOff = (v: unknown): v is ShutState =>
+  !!v &&
+  typeof v === "object" &&
+  typeof (v as { id?: unknown }).id === "string" &&
+  typeof (v as { at?: unknown }).at === "number";
 
 function ProviderIcon({ provider }: { provider: IconProvider }) {
   if (provider === "kick") {
@@ -75,9 +91,18 @@ function providerLabel(provider: PlayerProvider): string {
   return provider === "kick" ? "Kick" : "YouTube";
 }
 
-export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
+export default function StreamBox({
+  sidebarOpen,
+  phone,
+  covered,
+}: {
+  sidebarOpen: boolean;
+  phone: boolean;
+  covered: boolean;
+}) {
+  const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<StreamPayload>({ live: false });
-  const [mini, setMini] = useState(false);
+  const [mini, setMini] = usePref("streamMini", false, isBool);
   const [muted, setMuted] = useState(true);
   const [volOpen, setVolOpen] = useState(false);
   const [volume, setVolume] = useState<number>(() => {
@@ -100,13 +125,11 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
       return "kick";
     }
   });
-  const [off, setOff] = useState(() => {
-    try {
-      return sessionStorage.getItem(KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const [shut, setShut] = usePref("streamOff", none, isOff);
+  const [now, setNow] = useState(0);
+
+  const startedAt = info.started || info.kick?.started || info.youtube?.started;
+  const off = shut.id === show(info) && (!!startedAt || now - shut.at < HOLD);
 
   useEffect(() => {
     let alive = true;
@@ -118,12 +141,7 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
         .then((data) => {
           if (!alive) return;
           setInfo(data);
-          if (data.live) {
-            try {
-              sessionStorage.removeItem(KEY);
-            } catch {}
-            setOff(false);
-          }
+          setNow(Date.now());
         })
         .catch(() => {
           if (alive) setInfo({ live: false });
@@ -243,27 +261,37 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
     } catch {}
   };
 
-  const close = () => {
-    setOff(true);
-    try {
-      sessionStorage.setItem(KEY, "1");
-    } catch {}
-  };
+  const close = () => setShut({ id: show(info), at: Date.now() });
 
-  if (!info.live || !activeStream || off) return null;
+  if (!info.live || !activeStream || !baseEmbedUrl || off) return null;
+  if (phone && covered) return null;
 
-  const isMini = mini || !reachable;
+  const title = activeStream.title || info.title || info.channel || tr("Стрим клана");
+
+  if (phone && !open) {
+    return (
+      <button
+        type="button"
+        className="stream-pill"
+        aria-label={tr("Открыть стрим")}
+        onClick={() => setOpen(true)}
+      >
+        <span className="stream-live">LIVE</span>
+        <span className="stream-title">{title}</span>
+      </button>
+    );
+  }
+
+  const isMini = phone ? !reachable : mini || !reachable;
 
   return (
     <aside
-      className={`stream-box${sidebarOpen ? " shifted" : ""}${isMini ? " mini" : ""}`}
+      className={`stream-box${phone ? " phone" : ""}${sidebarOpen ? " shifted" : ""}${isMini ? " mini" : ""}`}
       aria-label={tr("Стрим")}
     >
       <div className="stream-head">
         <span className="stream-live">LIVE</span>
-        <span className="stream-title">
-          {activeStream.title || info.title || tr("Стрим клана")}
-        </span>
+        <span className="stream-title">{title}</span>
         {canSwitch && activeProvider && (
           <div
             className="stream-menu-wrap"
@@ -433,14 +461,25 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
             </a>
           </div>
         </div>
-        {reachable && (
+        {phone ? (
           <button
             type="button"
-            title={mini ? tr("Развернуть") : tr("Свернуть")}
-            onClick={() => setMini((v) => !v)}
+            title={tr("Свернуть")}
+            aria-label={tr("Свернуть")}
+            onClick={() => setOpen(false)}
           >
-            {mini ? "▢" : "—"}
+            —
           </button>
+        ) : (
+          reachable && (
+            <button
+              type="button"
+              title={mini ? tr("Развернуть") : tr("Свернуть")}
+              onClick={() => setMini((v) => !v)}
+            >
+              {mini ? "▢" : "—"}
+            </button>
+          )
         )}
         <button
           type="button"
@@ -457,7 +496,7 @@ export default function StreamBox({ sidebarOpen }: { sidebarOpen: boolean }) {
             ref={iframeRef}
             key={iframeSrc}
             src={iframeSrc}
-            title={activeStream.title || info.title || tr("Стрим")}
+            title={title}
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
           />

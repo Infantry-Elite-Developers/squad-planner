@@ -2,8 +2,10 @@ import { Fragment, useMemo } from "react";
 import { Circle, Marker, Polygon, Polyline } from "react-leaflet";
 import { divIcon, type LatLngExpression } from "leaflet";
 import type { CapturePoint, Layer } from "../data/types";
+import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
-import { activePts, allPts, posNums, possibleLanes } from "../map/lanes";
+import { allPts } from "../map/lanes";
+import { randomized, solve } from "../map/solver";
 import { outline, type Zones } from "../map/zones";
 
 type Props = {
@@ -11,6 +13,7 @@ type Props = {
   layer: Layer;
   picked: number[];
   us: 0 | 1 | null;
+  teams?: Teams;
   onToggle: (i: number) => void;
   onUs: (us: 0 | 1) => void;
   zones?: Zones;
@@ -23,14 +26,28 @@ const flagIcon = (num: string, name: string, cls: string) =>
     iconSize: [26, 26],
   });
 
-const mainIcon = (cls: string, text: string) =>
-  divIcon({
+const mainIcon = (cls: string, faction: string) => {
+  const tag = faction || "Main Base";
+  const badge = faction
+    ? `<img src="/factions/${faction}.webp" alt="${faction}" onerror="this.style.display='none';this.nextElementSibling.style.display=''" /><span style="display:none">M</span>`
+    : `<span>M</span>`;
+  return divIcon({
     className: "flag-icon",
-    html: `<div class="mainpt ${cls}"><span class="sq">M</span><span class="nm">${text}</span></div>`,
-    iconSize: [30, 30],
+    html: `<div class="mainpt ${cls}${faction ? " fl" : ""}"><span class="sq">${badge}</span><span class="nm">${tag}</span></div>`,
+    iconSize: faction ? [52, 28] : [36, 36],
   });
+};
 
-export default function CurPoints({ points, layer, picked, us, onToggle, onUs, zones }: Props) {
+export default function CurPoints({
+  points,
+  layer,
+  picked,
+  us,
+  onToggle,
+  onUs,
+  zones,
+  teams,
+}: Props) {
   const shapes = useMemo(
     () =>
       new Map(
@@ -40,36 +57,71 @@ export default function CurPoints({ points, layer, picked, us, onToggle, onUs, z
       ),
     [zones, layer],
   );
-  const lanes = possibleLanes(layer, picked);
-  const act = activePts(lanes, picked);
-  const nums = us === null ? null : posNums(lanes, act, us);
+  const bases = useMemo(
+    () =>
+      ([0, 1] as const).map((i) => {
+        const safe = zones?.[`m${i}:${layer.id}`];
+        const lock = zones?.[`n${i}:${layer.id}`];
+        return {
+          safe: safe ? outline(safe) : null,
+          lock: lock ? outline(lock) : null,
+        };
+      }),
+    [zones, layer],
+  );
   const [m1, m2] = layer.mains;
   const pos = (i: number) => toLatLng(points[i].x, points[i].y);
-  const canPick = layer.mode !== "AAS";
-  const all = !canPick || us === null;
-  const vis = new Set<number>();
+  const rnd = randomized(layer);
+  const side = us ?? 0;
+  const res = useMemo(() => solve(layer, picked, side), [layer, picked, side]);
+  const home = side === 0 ? m1 : m2;
+  const far = side === 0 ? m2 : m1;
+  const chain = [...res.steps]
+    .filter(([id, st]) => !rnd || (res.pinned.has(id) && st.size === 1))
+    .map(([id, st]) => ({ step: Math.min(...st), at: pos(id) }))
+    .sort((a, b) => a.step - b.step);
   const lns: LatLngExpression[][] = [];
-  for (const ln of lanes) {
-    const n = ln.clusters.length;
-    const from = us === 1 ? [...ln.clusters].reverse() : ln.clusters;
-    let done = 0;
-    while (done < n && from[done].some((i) => picked.includes(i))) done++;
-    const depth = all ? n : Math.max(2, done + 1);
-    const ch = ln.clusters.map((cl, k) =>
-      (us === 1 ? n - k : k + 1) <= depth ? cl.filter((i) => act.has(i)) : [],
-    );
-    ch.flat().forEach((i) => vis.add(i));
-    for (const b of ch[0] ?? []) lns.push([toLatLng(...m1), pos(b)]);
-    for (let k = 0; k < ch.length - 1; ++k)
-      for (const a of ch[k]) for (const b of ch[k + 1]) lns.push([pos(a), pos(b)]);
-    for (const a of ch[ch.length - 1] ?? []) lns.push([pos(a), toLatLng(...m2)]);
+  if (chain.length) {
+    const full = [{ step: 0, at: toLatLng(...home) }, ...chain];
+    if (chain.some((c) => c.step === res.last))
+      full.push({ step: res.last + 1, at: toLatLng(...far) });
+    let run: LatLngExpression[] = [];
+    full.forEach((c, k) => {
+      if (k && c.step !== full[k - 1].step + 1) {
+        if (run.length > 1) lns.push(run);
+        run = [];
+      }
+      run.push(c.at);
+    });
+    if (run.length > 1) lns.push(run);
   }
-  const near = (i: number) => all || vis.has(i) || picked.includes(i);
 
   const mCls = (i: 0 | 1) => (us === null ? "none" : us === i ? "us" : "them");
+  const tint = { none: "#c9ced6", us: "#1e9ce6", them: "#e3343b" };
 
   return (
     <>
+      {bases.map((b, i) => {
+        const color = tint[mCls(i as 0 | 1)];
+        return (
+          <Fragment key={`base${i}`}>
+            {b.lock && (
+              <Polygon
+                positions={b.lock}
+                interactive={false}
+                pathOptions={{ color, weight: 1.5, opacity: 0.8, dashArray: "8 10", fill: false }}
+              />
+            )}
+            {b.safe && (
+              <Polygon
+                positions={b.safe}
+                interactive={false}
+                pathOptions={{ color, weight: 2, opacity: 0.9, fillColor: color, fillOpacity: 0.08 }}
+              />
+            )}
+          </Fragment>
+        );
+      })}
       <Polyline
         positions={lns}
         interactive={false}
@@ -90,19 +142,18 @@ export default function CurPoints({ points, layer, picked, us, onToggle, onUs, z
           lineCap: "round",
         }}
       />
-      {allPts(layer).filter(near).map((idx) => {
+      {[...res.steps].map(([idx, st]) => {
         const p = points[idx];
-        const pk = picked.includes(idx);
-        const on = act.has(idx);
-        const set = nums?.get(idx);
-        const num = set ? [...set].sort((a, b) => a - b).join("/") : "";
-        const cls = pk ? "pk" : on ? (canPick ? "" : "fixed") : "off";
+        const pk = rnd && res.pinned.has(idx);
+        const next = rnd && !pk && st.has(res.next);
+        const num = [...st].sort((a, b) => a - b).join("/");
+        const cls = !rnd ? "fixed" : pk ? "pk" : next ? "next" : "";
         const style = {
           color: pk ? "#ffd24a" : "#ffffff",
           weight: pk ? 2.5 : 1.5,
-          opacity: on ? 0.7 : 0.15,
+          opacity: pk || next || !rnd ? 0.7 : 0.4,
           fillColor: pk ? "#ffd24a" : "#ffffff",
-          fillOpacity: pk ? 0.18 : on ? 0.06 : 0.02,
+          fillOpacity: pk ? 0.18 : next ? 0.08 : 0.04,
         };
         const z = shapes.get(idx);
         return (
@@ -115,19 +166,19 @@ export default function CurPoints({ points, layer, picked, us, onToggle, onUs, z
             <Marker
               position={pos(idx)}
               icon={flagIcon(num, p.name, cls)}
-              eventHandlers={{ click: () => canPick && on && onToggle(idx) }}
+              eventHandlers={{ click: () => rnd && onToggle(idx) }}
             />
           </Fragment>
         );
       })}
       <Marker
         position={toLatLng(...m1)}
-        icon={mainIcon(mCls(0), "Main Base")}
+        icon={mainIcon(mCls(0), teams?.blue.faction ?? "")}
         eventHandlers={{ click: () => onUs(0) }}
       />
       <Marker
         position={toLatLng(...m2)}
-        icon={mainIcon(mCls(1), "Main Base")}
+        icon={mainIcon(mCls(1), teams?.red.faction ?? "")}
         eventHandlers={{ click: () => onUs(1) }}
       />
     </>

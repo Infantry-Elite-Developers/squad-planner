@@ -1,8 +1,10 @@
+import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { request } from "node:http";
-import { H, discord, discordProfile, icon, plan, server } from "./util.ts";
+import { browser } from "../report.ts";
+import { H, discord, discordProfile, edits, icon, plan, sent, server } from "./util.ts";
 
 test("only guild members can log in; clan role unlocks clan scope", async () => {
   const s = await server();
@@ -17,6 +19,10 @@ test("only guild members can log in; clan role unlocks clan scope", async () => 
   assert.equal(noRole.location, "/");
   assert.ok(noRole.sid);
   assert.equal((await me(noRole.sid!)).clan, false);
+  assert.equal(
+    (await s.call(noRole.sid!, "GET", "/api/users")).statusCode,
+    403,
+  );
   assert.equal(
     (await s.call(noRole.sid!, "GET", "/api/tactics?scope=clan")).statusCode,
     403,
@@ -149,7 +155,7 @@ test("an invite waits until the friend accepts it", async () => {
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
   assert.deepEqual(
     (await s.call(a, "POST", `${url}/invites/2`)).json().invited,
-    [{ id: "2", name: "friend" }],
+    [{ id: "2", name: "friend", avatar: null }],
   );
   assert.equal((await s.call(f, "PATCH", url, { name: "x" })).statusCode, 403);
   const [n] = (await s.call(f, "GET", "/api/invites")).json();
@@ -157,7 +163,7 @@ test("an invite waits until the friend accepts it", async () => {
   assert.equal(n.name, "Rush");
   assert.equal(n.by, "author");
   const got = (await s.call(f, "POST", `/api/invites/${t.id}/accept`)).json();
-  assert.deepEqual(got.editors, [{ id: "2", name: "friend" }]);
+  assert.deepEqual(got.editors, [{ id: "2", name: "friend", avatar: null }]);
   assert.deepEqual(got.invited, []);
   assert.deepEqual((await s.call(f, "GET", "/api/invites")).json(), []);
   assert.equal(
@@ -206,7 +212,7 @@ test("an invite link lets a clan member join for a day", async () => {
   assert.equal(l.by, "author");
   assert.deepEqual(
     (await s.call(f, "POST", `/api/links/${token}/accept`)).json().editors,
-    [{ id: "2", name: "friend" }],
+    [{ id: "2", name: "friend", avatar: null }],
   );
   const db = new DatabaseSync(s.file);
   db.exec("update links set expires = 0");
@@ -333,6 +339,244 @@ test("library and personal limits", async () => {
   assert.equal((await post(b)).statusCode, 201);
   assert.equal((await post(b)).statusCode, 507);
   await s.close();
+});
+
+test("storage quota per person: old versions go first, then saving stops", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("v1")])));
+  const s = await server({ limits: { user: one * 4, clan: one * 4 } });
+  const a = await s.user("1", "a");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("v1")]) })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  for (const v of ["v2", "v3", "v4", "v5", "v6"])
+    assert.equal(
+      (await s.call(a, "PATCH", url, { plan: plan([icon(v)]) })).statusCode,
+      200,
+    );
+  const vs = (await s.call(a, "GET", `${url}/versions`)).json();
+  assert.ok(vs.length >= 1 && vs.length < 5);
+  const u = (await s.call(a, "GET", "/api/usage")).json();
+  assert.ok(u.used > 0 && u.used <= u.quota);
+  const big = plan(Array.from({ length: 10 }, (_, i) => icon(`b${i}`)));
+  const r = await s.call(a, "POST", "/api/tactics", { name: "B", plan: big });
+  assert.equal(r.statusCode, 403);
+  assert.equal(r.json().error, "quota");
+  await s.close();
+});
+
+test("clan gets the bigger quota, a full database takes no new tactics", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("x")])));
+  const s = await server({ limits: { user: one, clan: one * 50 } });
+  const clan = await s.user("1", "clan");
+  const guest = await s.user("2", "guest", []);
+  assert.equal((await s.call(clan, "GET", "/api/usage")).json().quota, one * 50);
+  assert.equal((await s.call(guest, "GET", "/api/usage")).json().quota, one);
+  const big = plan([icon("x"), icon("y"), icon("z")]);
+  assert.equal(
+    (await s.call(clan, "POST", "/api/tactics", { name: "C", plan: big })).statusCode,
+    201,
+  );
+  assert.equal(
+    (await s.call(guest, "POST", "/api/tactics", { name: "G", plan: big })).json().error,
+    "quota",
+  );
+  await s.close();
+  const f = await server({ limits: { db: 1 } });
+  const b = await f.user("1", "b");
+  const r = await f.call(b, "POST", "/api/tactics", { name: "F", plan: plan() });
+  assert.equal(r.statusCode, 507);
+  assert.equal(r.json().error, "server full");
+  await f.close();
+});
+
+test("problem reports look like alerts: numbered, by severity, they ping the developers only", async () => {
+  const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT, ping: process.env.REPORT_PING };
+  const s = await server();
+  const a = await s.user("1", "a");
+  delete process.env.REPORT_CHANNEL;
+  delete process.env.REPORT_PING;
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "сломалось" })).statusCode, 503);
+  process.env.REPORT_CHANNEL = "chan";
+  process.env.DISCORD_BOT = "bot-token";
+  sent.length = 0;
+  const r = await s.call(a, "POST", "/api/report", {
+    text: "@everyone точки не ставятся",
+    map: "Al Basrah",
+    layer: "AlBasrah_AAS_v1",
+    build: "#451 · e239a41",
+    share: "abcdefghij",
+    diag: ["экран   390×844 @3 · телефон · тач", "язык    ru · сеть 4g"],
+    errors: ["16:01:02 TypeError: x is undefined (App.tsx:415)"],
+  });
+  assert.equal(r.statusCode, 201);
+  assert.deepEqual(Object.keys(r.json()).sort(), ["id", "key"]);
+  assert.deepEqual(sent[0].body.components?.[0].components.map((c) => c.custom_id), ["sqp:work:1", "sqp:done:1", "sqp:nobug:1"]);
+  const m = sent[0];
+  assert.match(m.url, /\/channels\/chan\/messages$/);
+  assert.equal(m.auth, "Bot bot-token");
+  const devs = ["317212797878403084", "1249111099333414976"];
+  assert.deepEqual(m.body.allowed_mentions, { parse: [], users: devs });
+  assert.equal(m.body.content, `<@${devs[0]}> <@${devs[1]}> Проблема #1 · Мешает работать`);
+  const e = m.body.embeds[0];
+  assert.equal(e.title, "Проблема #1");
+  assert.equal(e.author?.name, "a");
+  assert.equal(e.color, 0xf0a020);
+  assert.equal(e.description, "@everyone точки не ставятся");
+  assert.match(e.footer?.text ?? "", /ID 1 · клан/);
+  const field = (n: string) => e.fields.find((f) => f.name === n)?.value;
+  assert.equal(field("Статус"), "Открыта");
+  assert.equal(field("Карта"), "Al Basrah · AAS v1");
+  assert.equal(field("Сборка"), "#451 · e239a41");
+  assert.match(field("План") ?? "", /#s=abcdefghij/);
+  assert.equal(field("Диагностика"), "```\nэкран   390×844 @3 · телефон · тач\nязык    ru · сеть 4g\n```");
+  assert.match(field("Последние ошибки") ?? "", /TypeError: x is undefined \(App\.tsx:415\)/);
+  process.env.REPORT_PING = "42";
+  sent.length = 0;
+  assert.equal(
+    (await s.call(a, "POST", "/api/report", { text: "всё упало", level: "high" })).statusCode,
+    201,
+  );
+  assert.equal(sent[0].body.content, "<@42> Проблема #2 · Не работает");
+  assert.equal(sent[0].body.embeds[0].color, 0xe5484d);
+  assert.equal(sent[0].body.embeds[0].fields.find((f) => f.name === "Последние ошибки")?.value, "нет");
+  sent.length = 0;
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "гость пишет" })).statusCode, 201);
+  assert.equal(sent[0].body.embeds[0].author?.name, "Гость");
+  assert.match(sent[0].body.embeds[0].footer?.text ?? "", /гость$/);
+  assert.equal((await s.call(a, "POST", "/api/report", { text: "много" })).statusCode, 429);
+  for (const [k, v] of [
+    ["REPORT_CHANNEL", keep.ch],
+    ["DISCORD_BOT", keep.bot],
+    ["REPORT_PING", keep.ping],
+  ] as const)
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  await s.close();
+});
+
+test("tickets: authors follow their status, the bot moves them, guests are limited", async () => {
+  const keep = {
+    ch: process.env.REPORT_CHANNEL,
+    bot: process.env.DISCORD_BOT,
+    hook: process.env.REPORT_HOOK_KEY,
+    ping: process.env.REPORT_PING,
+  };
+  process.env.REPORT_CHANNEL = "chan";
+  process.env.DISCORD_BOT = "bot-token";
+  process.env.REPORT_HOOK_KEY = "hook-secret";
+  delete process.env.REPORT_PING;
+  const s = await server();
+  const a = await s.user("1", "a");
+  sent.length = 0;
+  edits.length = 0;
+  const g = (await s.call(null, "POST", "/api/report", { text: "гость: пропала карта" })).json();
+  const mine = (await s.call(a, "POST", "/api/report", { text: "моё: не грузится" })).json();
+  const check = (sid: string | null, items: object[] = []) =>
+    s.call(sid, "POST", "/api/reports/check", { items }).then((r) => r.json());
+  assert.deepEqual((await check(null, [g])).map((t: { id: number }) => t.id), [g.id]);
+  assert.deepEqual(await check(null, [{ id: g.id, key: "wrong" }]), []);
+  assert.deepEqual(await check(null, [{ id: mine.id, key: "" }]), []);
+  assert.deepEqual((await check(a)).map((t: { id: number; status: string }) => [t.id, t.status]), [[mine.id, "open"]]);
+
+  const hook = (body: object, key = "hook-secret") =>
+    s.app.inject({ method: "POST", url: "/api/reports/hook", payload: body, headers: { "x-bot-key": key } });
+  const dev = "317212797878403084";
+  assert.equal((await hook({ id: g.id, action: "work", by: dev }, "nope")).statusCode, 401);
+  delete process.env.REPORT_HOOK_KEY;
+  const derived = createHmac("sha256", "bot-token").update("squad-planner:report-hook").digest("hex");
+  assert.equal((await hook({ id: g.id, action: "work", by: dev }, "hook-secret")).statusCode, 401);
+  assert.equal((await hook({ id: g.id, action: "open", by: dev }, derived)).statusCode, 200);
+  process.env.REPORT_HOOK_KEY = "hook-secret";
+  assert.equal((await hook({ id: g.id, action: "work", by: "1" })).statusCode, 403);
+  assert.equal((await hook({ id: 999, action: "work", by: dev })).statusCode, 404);
+  assert.equal((await hook({ id: g.id, action: "work", by: dev })).statusCode, 200);
+  assert.equal((await hook({ id: g.id, action: "done", by: dev, reply: "Исправили в #495" })).statusCode, 200);
+  const last = edits[edits.length - 1];
+  assert.match(last.url, /\/channels\/chan\/messages\/m1$/);
+  const card = last.body.embeds[0];
+  assert.equal(card.color, 0x2fbf71);
+  assert.match(card.fields.find((f) => f.name === "Статус")?.value ?? "", /^Готово · <@317212797878403084>/);
+  assert.equal(card.fields.find((f) => f.name === "Ответ разработчика")?.value, "Исправили в #495");
+  assert.deepEqual(last.body.components[0].components.map((c) => c.custom_id), [`sqp:open:${g.id}`]);
+  const [t] = await check(null, [g]);
+  assert.equal(t.status, "done");
+  assert.equal(t.reply, "Исправили в #495");
+
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "второй раз" })).statusCode, 201);
+  assert.equal((await s.call(null, "POST", "/api/report", { text: "третий раз" })).statusCode, 429);
+  for (const [k, v] of [
+    ["REPORT_CHANNEL", keep.ch],
+    ["DISCORD_BOT", keep.bot],
+    ["REPORT_HOOK_KEY", keep.hook],
+    ["REPORT_PING", keep.ping],
+  ] as const)
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  await s.close();
+});
+
+test("ticket panel: only staff see all tickets, filter, search and move them from the site", async () => {
+  const keep = { ch: process.env.REPORT_CHANNEL, bot: process.env.DISCORD_BOT, ping: process.env.REPORT_PING };
+  process.env.REPORT_CHANNEL = "chan";
+  process.env.DISCORD_BOT = "bot-token";
+  delete process.env.REPORT_PING;
+  const s = await server();
+  const dev = await s.user("317212797878403084", "mrklv");
+  const a = await s.user("1", "a");
+  sent.length = 0;
+  edits.length = 0;
+  const one = (await s.call(a, "POST", "/api/report", { text: "карта не грузится", diag: ["экран   390×844"] })).json();
+  const two = (await s.call(a, "POST", "/api/report", { text: "кнопка 100% съехала", level: "low" })).json();
+  assert.equal((await s.call(a, "GET", "/api/me")).json().staff, false);
+  assert.equal((await s.call(dev, "GET", "/api/me")).json().staff, true);
+  assert.equal((await s.call(a, "GET", "/api/reports")).statusCode, 403);
+  assert.equal((await s.call(a, "GET", `/api/reports/${one.id}`)).statusCode, 403);
+  assert.equal((await s.call(a, "POST", `/api/reports/${one.id}/status`, { action: "work" })).statusCode, 403);
+  const all = (await s.call(dev, "GET", "/api/reports")).json();
+  assert.deepEqual(all.map((t: { id: number }) => t.id), [two.id, one.id]);
+  assert.equal(all[0].author, "a");
+  const found = (await s.call(dev, "GET", "/api/reports?q=100%25")).json();
+  assert.deepEqual(found.map((t: { id: number }) => t.id), [two.id]);
+  const full = (await s.call(dev, "GET", `/api/reports/${one.id}`)).json();
+  assert.equal(full.body, "карта не грузится");
+  assert.equal(full.key, undefined);
+  assert.match(full.fields.find((f: { name: string }) => f.name === "Диагностика")?.value ?? "", /390×844/);
+  const moved = await s.call(dev, "POST", `/api/reports/${one.id}/status`, { action: "done", reply: "починили" });
+  assert.equal(moved.statusCode, 200);
+  assert.equal(edits.length, 1);
+  assert.equal(edits[0].body.embeds[0].color, 0x2fbf71);
+  const done = (await s.call(dev, "GET", "/api/reports?status=done")).json();
+  assert.deepEqual(done.map((t: { id: number; byName: string; reply: string }) => [t.id, t.byName, t.reply]), [
+    [one.id, "mrklv", "починили"],
+  ]);
+  assert.equal((await s.call(dev, "POST", "/api/reports/999/status", { action: "work" })).statusCode, 404);
+  for (const [k, v] of [
+    ["REPORT_CHANNEL", keep.ch],
+    ["DISCORD_BOT", keep.bot],
+    ["REPORT_PING", keep.ping],
+  ] as const)
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  await s.close();
+});
+
+test("browser names are short", () => {
+  const ua = {
+    chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    yandex: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36",
+    iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    android: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    firefox: "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0",
+  };
+  assert.equal(browser(ua.chrome), "Chrome 158 · Windows");
+  assert.equal(browser(ua.edge), "Edge 158 · Windows");
+  assert.equal(browser(ua.yandex), "Yandex 25 · Windows");
+  assert.equal(browser(ua.iphone), "Safari 18 · iOS");
+  assert.equal(browser(ua.android), "Chrome 158 · Android");
+  assert.equal(browser(ua.firefox), "Firefox 140 · Linux");
+  assert.equal(browser(""), "?");
 });
 
 test("too many writes in a minute get 429", async () => {

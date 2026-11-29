@@ -10,6 +10,7 @@ export type Tactic = {
   name: string;
   author: string | null;
   by: string | null;
+  pic?: string | null;
   created: number;
   updated: number;
   vis: Vis;
@@ -18,7 +19,12 @@ export type Tactic = {
   invited?: Person[];
 };
 
-export type Person = { id: string; name: string; online?: boolean };
+export type Person = {
+  id: string;
+  name: string;
+  avatar?: string | null;
+  online?: boolean;
+};
 
 export type Version = { id: number; at: number; by: string | null };
 
@@ -29,9 +35,47 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
     body: body && JSON.stringify(body),
   });
   if (r.status === 401) location.reload();
-  if (!r.ok) throw new Error(String(r.status));
+  if (!r.ok) {
+    const e = (await r.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(e?.error === "quota" || e?.error === "author quota" ? e.error : String(r.status));
+  }
   return (r.status === 204 ? null : await r.json()) as T;
 }
+
+export type ReportInfo = {
+  map?: string;
+  layer?: string;
+  build?: string;
+  diag?: string[];
+  errors?: string[];
+};
+export type ReportLevel = "low" | "mid" | "high";
+export const sendReport = (b: ReportInfo & { text: string; share?: string; level: ReportLevel }) =>
+  call<{ id: number; key: string }>("/api/report", "POST", b);
+export type TicketStatus = "open" | "work" | "done" | "nobug";
+export type TicketInfo = {
+  id: number;
+  status: TicketStatus;
+  reply: string | null;
+  at: number;
+  changed: number | null;
+  body: string;
+};
+export const checkReports = (items: { id: number; key: string }[]) =>
+  call<TicketInfo[]>("/api/reports/check", "POST", { items });
+export type TicketRow = TicketInfo & {
+  level: "low" | "mid" | "high";
+  user: string;
+  author: string | null;
+  byName: string | null;
+};
+export type TicketFull = TicketRow & { pic: string | null; fields: { name: string; value: string }[] };
+export const listTickets = (status: string, q: string) =>
+  call<TicketRow[]>(`/api/reports?status=${status}&q=${encodeURIComponent(q)}`);
+export const getTicket = (id: number) => call<TicketFull>(`/api/reports/${id}`);
+export const moveTicket = (id: number, action: TicketStatus, reply?: string) =>
+  call<{ ok: true }>(`/api/reports/${id}/status`, "POST", reply ? { action, reply } : { action });
+export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
 
 export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
 export const listInvites = () => call<Invite[]>("/api/invites");

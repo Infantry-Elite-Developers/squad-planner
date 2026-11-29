@@ -1,6 +1,6 @@
 import { tr } from "../i18n";
-import { useState } from "react";
 import { GROUPS, OBJECTS, SIDES, iconUrl, type Side } from "../objects";
+import { isWords, usePref } from "../prefs";
 
 type Props = {
   side: Side;
@@ -13,7 +13,7 @@ type Props = {
 const PICK = SIDES.filter((s) => s.id === "blue" || s.id === "red");
 
 export default function Palette({ side, selected, recent, onSide, onSelect }: Props) {
-  const [shut, setShut] = useState<string[]>([]);
+  const [shut, setShut] = usePref("groups", [] as string[], isWords);
 
   const tile = (o: (typeof OBJECTS)[number]) => (
     <button

@@ -1,5 +1,6 @@
 import {
   type CSSProperties,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -7,10 +8,11 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { login, type Me } from "../auth";
+import { avatar, login, type Me } from "../auth";
 import { lang, tr } from "../i18n";
 import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
+import { undoText } from "../touch";
 import {
   cancelInvite,
   inviteUser,
@@ -20,6 +22,7 @@ import {
   delTactic,
   editTactic,
   getTactic,
+  getUsage,
   listTactics,
   listTrash,
   listUsers,
@@ -33,8 +36,100 @@ import {
   type Vis,
 } from "../tactics";
 import ConfirmDialog from "./ConfirmDialog";
+import { isBool, oneOf, usePref } from "../prefs";
 import Dropdown from "./Dropdown";
-import { MoreIcon } from "./Icons";
+import {
+  CopyIcon,
+  EyeIcon,
+  GlobeIcon,
+  HistoryIcon,
+  KeyIcon,
+  LinkIcon,
+  LockIcon,
+  LogOutIcon,
+  MapIcon,
+  MoreIcon,
+  PencilIcon,
+  SaveIcon,
+  ShieldIcon,
+  TrashIcon,
+  UsersIcon,
+} from "./Icons";
+
+function Item({
+  icon,
+  label,
+  hint,
+  danger,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  hint?: string;
+  danger?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button className={danger ? "tac-item ic-red" : "tac-item"} onClick={onClick}>
+      {icon}
+      <span>
+        <b>{label}</b>
+        {hint && <small>{hint}</small>}
+      </span>
+    </button>
+  );
+}
+
+const VIS: { id: Vis; icon: ReactNode; name: string; hint: string }[] = [
+  {
+    id: "private",
+    icon: <LockIcon />,
+    name: tr("Только я и редакторы"),
+    hint: tr("Больше её никто не видит"),
+  },
+  {
+    id: "clan",
+    icon: <ShieldIcon />,
+    name: tr("Клан"),
+    hint: tr("Видят все, у кого есть клановая роль"),
+  },
+  {
+    id: "public",
+    icon: <GlobeIcon />,
+    name: tr("Все"),
+    hint: tr("Видят все, кто вошёл на сайт, и могут смотреть онлайн"),
+  },
+];
+
+const visName = (v: Vis) => VIS.find((x) => x.id === v)?.name ?? v;
+const layerName = (id: string) => id.split("_").slice(1).join(" ") || id;
+
+const initials = (name: string) =>
+  name
+    .replace(/^\[[^\]]*\]\s*/, "")
+    .slice(0, 2)
+    .toUpperCase();
+
+function Ava({
+  id,
+  name,
+  pic,
+}: {
+  id: string | null;
+  name: string;
+  pic?: string | null;
+}) {
+  const [bad, setBad] = useState(false);
+  if (!id || bad) return <i className="tac-ava">{initials(name)}</i>;
+  return (
+    <img
+      className="tac-ava"
+      src={avatar({ id, avatar: pic ?? null })}
+      alt=""
+      onError={() => setBad(true)}
+    />
+  );
+}
 
 type Props = {
   me: Me | null;
@@ -56,7 +151,14 @@ const ERR: Record<string, string> = {
   "413": tr("План слишком большой"),
   "429": tr("Слишком часто, подожди минуту"),
   "507": tr("Библиотека заполнена"),
+  quota: tr("Место закончилось: удали старые тактики или ссылки"),
+  "author quota": tr("У автора тактики закончилось место"),
 };
+
+const size = (b: number) =>
+  b < 2 ** 20
+    ? `${Math.max(1, Math.round(b / 1024))} ${tr("КБ")}`
+    : `${(b / 2 ** 20).toFixed(b < 10 * 2 ** 20 ? 1 : 0)} ${tr("МБ")}`;
 
 const date = (t: number) =>
   new Date(t).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", {
@@ -94,8 +196,14 @@ export default function Tactics({
   const [users, setUsers] = useState<Person[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
-  const [scope, setScope] = useState<Scope | "trash">(me ? "mine" : "public");
-  const [all, setAll] = useState(false);
+  const [kept, setKept] = usePref<Scope>("scope", me ? "mine" : "public", oneOf("mine", "clan", "public"));
+  const [bin, setBin] = useState(false);
+  const scope: Scope | "trash" = bin ? "trash" : kept;
+  const setScope = (s: Scope | "trash") => {
+    setBin(s === "trash");
+    if (s !== "trash") setKept(s);
+  };
+  const [all, setAll] = usePref("allMaps", false, isBool);
   const [home, setHome] = useState(true);
   const [hist, setHist] = useState<{
     id: string;
@@ -110,6 +218,19 @@ export default function Tactics({
     : scope === "clan" && !inClan
       ? "mine"
       : scope;
+
+  const [use, setUse] = useState<{ used: number; quota: number } | null>(null);
+  useEffect(() => {
+    if (!me) return;
+    let alive = true;
+    getUsage().then(
+      (u) => alive && setUse(u),
+      () => alive && setUse(null),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [me, tick]);
 
   useEffect(() => {
     if (!me) return;
@@ -165,8 +286,8 @@ export default function Tactics({
   }, [menu]);
 
   useEffect(() => {
-    if (team && me) listUsers().then(setUsers, () => setUsers([]));
-  }, [team, me]);
+    if (team && inClan) listUsers().then(setUsers, () => setUsers([]));
+  }, [team, inClan]);
 
   const run = async (
     job: () => Promise<unknown>,
@@ -248,9 +369,11 @@ export default function Tactics({
     else
       setAsk({
         title: tr("Загрузить тактику?"),
-        text: tr(
-          "Расстановка на этой карте заменится тактикой {name}. Отменить можно через Ctrl+Z.",
-          { name: t.name },
+        text: undoText(
+          tr(
+            "Расстановка на этой карте заменится тактикой {name}. Отменить можно через Ctrl+Z.",
+            { name: t.name },
+          ),
         ),
         confirm: tr("Загрузить"),
         run: go,
@@ -288,14 +411,14 @@ export default function Tactics({
 
   const over = (t: Tactic) =>
     setAsk({
-      title: tr("Обновить тактику?"),
+      title: tr("Сохранить карту в тактику?"),
       text: tr(
-        "В тактику {name} запишется то, что сейчас на карте. Прошлая версия пропадёт.",
+        "В тактику {name} запишется то, что сейчас на карте. Прошлую версию можно вернуть в «Истории версий».",
         {
           name: t.name,
         },
       ),
-      confirm: tr("Обновить"),
+      confirm: tr("Сохранить"),
       run: () =>
         run(
           async () => {
@@ -622,24 +745,30 @@ export default function Tactics({
                     onClick={() => open(t)}
                   >
                     <b>{t.name}</b>
-                    <span className="muted">
-                      {all && <span>{mapName(t.map)}</span>}
-                      <span>{t.layer}</span>
-                      <span>{t.by ?? "?"}</span>
+                    <span className="muted tac-meta">
                       <span>
+                        {all ? `${mapName(t.map)} · ` : ""}
+                        {layerName(t.layer)}
+                      </span>
+                      {t.author !== me?.id && <span>{t.by ?? "?"}</span>}
+                      <span title={when(t.deleted ?? t.updated)}>
                         {t.deleted
-                          ? tr("удалена {d}", { d: date(t.deleted) })
+                          ? tr("Удалена {d}", { d: date(t.deleted) })
                           : date(t.updated)}
                       </span>
-                      {curScope === "mine" && t.vis === "clan" && (
-                        <span>{tr("клан")}</span>
-                      )}
-                      {curScope === "mine" && t.vis === "public" && (
-                        <span>{tr("публичная")}</span>
+                      {curScope === "mine" && t.vis !== "private" && (
+                        <span className="ic" title={visName(t.vis)}>
+                          {t.vis === "clan" ? <ShieldIcon /> : <GlobeIcon />}
+                          {t.vis === "clan" ? tr("Клан") : tr("Публичная")}
+                        </span>
                       )}
                       {t.editors.length > 0 && (
-                        <span>
-                          {tr("редакторов: {n}", { n: t.editors.length })}
+                        <span
+                          className="ic"
+                          title={tr("Редакторов: {n}", { n: t.editors.length })}
+                        >
+                          <UsersIcon />
+                          {t.editors.length}
                         </span>
                       )}
                     </span>
@@ -671,108 +800,106 @@ export default function Tactics({
                       createPortal(
                         <div className="tac-menu" ref={pop}>
                           <span className="tac-menu-name">{t.name}</span>
-                          <span className="tac-menu-sec">{tr("Тактика")}</span>
-                          <button
+                          <span className="tac-menu-meta">
+                            {mapName(t.map)} · {layerName(t.layer)}
+                          </span>
+                          <span className="tac-menu-sec">{tr("Карта")}</span>
+                          <Item
+                            icon={<MapIcon />}
+                            label={tr("Открыть на карте")}
+                            hint={tr("Загрузить к себе, без онлайна")}
                             onClick={() => {
                               setMenu(null);
                               open(t);
                             }}
-                          >
-                            {tr("Открыть на карте")}
-                          </button>
+                          />
                           {(own || editor) && live !== t.id && (
-                            <button onClick={() => online(t)}>
-                              {tr("Редактировать вместе онлайн")}
-                            </button>
+                            <Item
+                              icon={<UsersIcon />}
+                              label={tr("Редактировать вместе онлайн")}
+                              hint={tr("Все в комнате видят правки и курсоры друг друга")}
+                              onClick={() => online(t)}
+                            />
                           )}
                           {!own &&
                             !editor &&
                             t.vis !== "private" &&
                             live !== t.id && (
-                              <button onClick={() => online(t, true)}>
-                                {tr("Смотреть онлайн")}
-                              </button>
+                              <Item
+                                icon={<EyeIcon />}
+                                label={tr("Смотреть онлайн")}
+                                hint={tr("Без правок, изменения автора видны сразу")}
+                                onClick={() => online(t, true)}
+                              />
                             )}
                           {(own || editor) && live !== t.id && !away(t) && (
-                            <button
+                            <Item
+                              icon={<SaveIcon />}
+                              label={tr("Сохранить карту в тактику")}
+                              hint={tr("Записать в неё то, что сейчас на карте")}
                               onClick={() => {
                                 setMenu(null);
                                 over(t);
                               }}
-                            >
-                              {tr("Сохранить сюда текущую карту")}
-                            </button>
+                            />
                           )}
+                          <span className="tac-menu-sec">{tr("Тактика")}</span>
                           {(own || editor) && (
-                            <button
+                            <Item
+                              icon={<PencilIcon />}
+                              label={tr("Переименовать")}
                               onClick={() => {
                                 setMenu(null);
                                 setEdit({ id: t.id, name: t.name });
                               }}
-                            >
-                              {tr("Переименовать")}
-                            </button>
+                            />
                           )}
                           {(own || editor) && (
-                            <button onClick={() => history(t)}>
-                              {tr("История версий")}
-                            </button>
+                            <Item
+                              icon={<HistoryIcon />}
+                              label={tr("История версий")}
+                              hint={tr("Вернуть одну из прошлых версий")}
+                              onClick={() => history(t)}
+                            />
                           )}
+                          <Item
+                            icon={<CopyIcon />}
+                            label={tr("Сделать копию себе")}
+                            hint={tr("Своя копия появится в «Мои»")}
+                            onClick={() => copy(t)}
+                          />
                           {own && (
-                            <>
-                              <span className="tac-menu-sec">
-                                {tr("Доступ")}
-                              </span>
-                              <div className="tac-vis">
-                                <span>{tr("Кто видит")}</span>
-                                <div>
-                                  {(
-                                    [
-                                      ["private", tr("Только я")],
-                                      ...(inClan ? [["clan", tr("Клан")]] : []),
-                                      ["public", tr("Все")],
-                                    ] as [Vis, string][]
-                                  ).map(([v, label]) => (
-                                    <button
-                                      key={v}
-                                      className={t.vis === v ? "on" : ""}
-                                      disabled={t.vis === v}
-                                      onClick={() => setVis(t, v)}
-                                    >
-                                      {label}
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                              <button
-                                onClick={() => {
-                                  setMenu(null);
-                                  setTeam(team === t.id ? null : t.id);
-                                }}
-                              >
-                                {tr("Кто может редактировать")}
-                              </button>
-                            </>
+                            <Item
+                              icon={<KeyIcon />}
+                              label={tr("Доступ и редакторы")}
+                              hint={`${visName(t.vis)} · ${tr("Редакторов: {n}", { n: t.editors.length })}`}
+                              onClick={() => {
+                                setMenu(null);
+                                setTeam(team === t.id ? null : t.id);
+                              }}
+                            />
                           )}
-                          <hr />
-                          <button onClick={() => copy(t)}>
-                            {tr("Сделать копию себе")}
-                          </button>
+                          {(own || editor) && <hr />}
                           {editor && !own && (
-                            <button onClick={() => leave(t)}>
-                              {tr("Выйти из редакторов")}
-                            </button>
+                            <Item
+                              icon={<LogOutIcon />}
+                              label={tr("Выйти из редакторов")}
+                              hint={tr("Менять тактику больше не сможешь")}
+                              danger
+                              onClick={() => leave(t)}
+                            />
                           )}
                           {own && (
-                            <button
-                              className="ic-red"
+                            <Item
+                              icon={<TrashIcon />}
+                              label={tr("Удалить")}
+                              hint={tr("В корзину, там она хранится 30 дней")}
+                              danger
                               onClick={() => {
                                 setMenu(null);
                                 del(t);
                               }}
-                            >
-                              {tr("Удалить")}
-                            </button>
+                            />
                           )}
                         </div>,
                         document.body,
@@ -812,86 +939,117 @@ export default function Tactics({
                   </div>
                 )}
                 {team === t.id && own && (
-                  <div className="tac-team">
+                  <div className="tac-team tac-access">
                     <div className="tac-team-h">
-                      <b>{tr("Редакторы")}</b>
+                      <b>{tr("Доступ к тактике")}</b>
                       <button onClick={() => setTeam(null)}>
                         {tr("Готово")}
                       </button>
                     </div>
-                    {t.editors.length ? (
-                      <ul>
-                        {t.editors.map((e) => (
-                          <li key={e.id}>
-                            <span className="grow">{e.name}</span>
-                            <button
-                              title={tr("Убрать")}
-                              aria-label={tr("Убрать")}
-                              disabled={busy}
-                              onClick={() => kick(t, e.id)}
-                            >
-                              ×
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="muted">
-                        {tr("Пока менять может только автор")}
-                      </p>
-                    )}
-                    {!!t.invited?.length && (
-                      <ul className="tac-wait">
-                        {t.invited.map((e) => (
-                          <li key={e.id}>
-                            <span className="grow">{e.name}</span>
-                            <span className="muted">{tr("ждёт ответа")}</span>
-                            <button
-                              title={tr("Отменить приглашение")}
-                              aria-label={tr("Отменить приглашение")}
-                              disabled={busy}
-                              onClick={() => uninvite(t, e.id)}
-                            >
-                              ×
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <Dropdown
-                      placeholder={tr("Пригласить")}
-                      disabled={busy}
-                      options={users
-                        .filter(
-                          (u) =>
-                            u.id !== t.author &&
-                            !t.editors.some((e) => e.id === u.id) &&
-                            !t.invited?.some((e) => e.id === u.id),
-                        )
-                        .sort((a, b) => Number(!!b.online) - Number(!!a.online))
-                        .map((u) => ({
-                          value: u.id,
-                          label: u.name,
-                          dot: u.online,
-                        }))}
-                      onChange={(id) => invite(t, id)}
-                    />
+                    <span className="tac-sub">{tr("Кто видит")}</span>
+                    <div className="tac-vis-cards">
+                      {VIS.filter((v) => v.id !== "clan" || inClan).map((v) => (
+                        <button
+                          key={v.id}
+                          className={t.vis === v.id ? "on" : ""}
+                          aria-pressed={t.vis === v.id}
+                          disabled={busy || t.vis === v.id}
+                          onClick={() => setVis(t, v.id)}
+                        >
+                          {v.icon}
+                          <span>
+                            <b>{v.name}</b>
+                            <small>{v.hint}</small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    <span className="tac-sub">{tr("Кто может менять")}</span>
+                    <ul className="tac-people">
+                      <li>
+                        <Ava id={t.author} name={t.by ?? "?"} pic={t.pic} />
+                        <span className="grow">{t.by ?? "?"}</span>
+                        <span className="tac-chip">{tr("Автор")}</span>
+                      </li>
+                      {t.editors.map((e) => (
+                        <li key={e.id}>
+                          <Ava id={e.id} name={e.name} pic={e.avatar} />
+                          <span className="grow">{e.name}</span>
+                          <span className="tac-chip">{tr("Редактор")}</span>
+                          <button
+                            title={tr("Убрать из редакторов")}
+                            aria-label={tr("Убрать из редакторов")}
+                            disabled={busy}
+                            onClick={() => kick(t, e.id)}
+                          >
+                            ×
+                          </button>
+                        </li>
+                      ))}
+                      {t.invited?.map((e) => (
+                        <li key={e.id}>
+                          <Ava id={e.id} name={e.name} pic={e.avatar} />
+                          <span className="grow">{e.name}</span>
+                          <span className="tac-chip wait">{tr("Ждёт ответа")}</span>
+                          <button
+                            title={tr("Отменить приглашение")}
+                            aria-label={tr("Отменить приглашение")}
+                            disabled={busy}
+                            onClick={() => uninvite(t, e.id)}
+                          >
+                            ×
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                     <p className="muted">
                       {tr(
-                        "Зелёная точка: сейчас на сайте, приглашение придёт сразу. Остальным оно дождётся входа.",
+                        "Редакторы могут менять тактику и работать над ней вместе онлайн. Удалить её может только автор.",
                       )}
                     </p>
+                    {inClan && (
+                      <>
+                        <Dropdown
+                          placeholder={tr("Пригласить по нику")}
+                          disabled={busy}
+                          options={users
+                            .filter(
+                              (u) =>
+                                u.id !== t.author &&
+                                !t.editors.some((e) => e.id === u.id) &&
+                                !t.invited?.some((e) => e.id === u.id),
+                            )
+                            .sort((a, b) => Number(!!b.online) - Number(!!a.online))
+                            .map((u) => ({
+                              value: u.id,
+                              label: u.name,
+                              dot: u.online,
+                            }))}
+                          onChange={(id) => invite(t, id)}
+                        />
+                        <p className="muted">
+                          {tr(
+                            "Зелёная точка значит, что человек сейчас на сайте и увидит приглашение сразу. Остальные увидят его, когда зайдут.",
+                          )}
+                        </p>
+                      </>
+                    )}
                     <button
                       className="tac-link"
                       disabled={busy}
                       onClick={() => share(t)}
                     >
-                      {tr("Скопировать ссылку-приглашение")}
+                      <LinkIcon />
+                      {tr("Скопировать ссылку")}
                     </button>
                     <p className="muted">
-                      {tr(
-                        "Для тех, кого нет в списке: отправь ссылку в Discord. Работает 24 часа.",
-                      )}
+                      {inClan
+                        ? tr(
+                            "Ссылка-приглашение для тех, кого нет в списке. Работает сутки, её можно кинуть в Discord.",
+                          )
+                        : tr(
+                            "Ссылка-приглашение в редакторы. Отправь её тому, кого хочешь позвать, она работает сутки.",
+                          )}
                     </p>
                   </div>
                 )}
@@ -899,6 +1057,14 @@ export default function Tactics({
             );
           })}
         </ul>
+      )}
+      {me && curScope === "mine" && use && (
+        <p
+          className={use.used > use.quota * 0.9 ? "muted tac-use warn" : "muted tac-use"}
+          title={tr("Тактики, их версии и ссылки «Поделиться». Когда место кончается, сначала удаляются самые старые версии.")}
+        >
+          {tr("Занято {u} из {q}", { u: size(use.used), q: size(use.quota) })}
+        </p>
       )}
       {ask && (
         <ConfirmDialog

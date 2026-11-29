@@ -4,6 +4,7 @@ export type Me = {
   avatar: string | null;
   admin: boolean;
   clan: boolean;
+  staff?: boolean;
 };
 
 const NEXT = "sqp:next";

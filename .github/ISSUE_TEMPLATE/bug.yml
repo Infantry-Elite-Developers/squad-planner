@@ -1,0 +1,54 @@
+name: Баг
+description: Что-то работает не так, как ожидалось
+title: "Баг: "
+labels: ["исправление"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Уязвимости сюда не пиши, для них есть [SECURITY.md](https://github.com/Infantry-Elite-Developers/squad-planner/blob/main/SECURITY.md).
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги
+      description: Что делал, по порядку
+      placeholder: |
+        1. Открыл карту Al Basrah
+        2. Нарисовал маршрут из трёх точек
+        3. Нажал «Готово»
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидал
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что получилось
+      description: Со скриншотом разберёмся быстрее
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Устройство
+      options:
+        - Компьютер
+        - Телефон
+        - Планшет
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Браузер
+      placeholder: Chrome 131, Safari на iPhone, Firefox
+  - type: input
+    id: build
+    attributes:
+      label: Сборка
+      description: Она видна под картой слева внизу, а на телефоне в меню, в разделе «Ещё»
+      placeholder: "#405 · edc202e"

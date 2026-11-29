@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser } from "@playwright/test";
 import { api, count, online, open, place, plan, tactics } from "./util.ts";
 
 test("a guest can draw on the map, but tactics require login", async ({
@@ -96,7 +96,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({
       const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
       return Object.values(s.lines ?? {}).flat()[0] as Line | undefined;
     });
-  await p.click(".tool[title='Маршрут']:visible");
+  await p.click(".tool[aria-label='Маршрут']:visible");
   for (const [x, y] of [
     [480, 330],
     [620, 330],
@@ -150,4 +150,165 @@ test("a short share link opens the same plan for someone else", async ({
   await b.reload();
   await expect(b.locator(".toast")).toHaveText("План загружен из ссылки");
   expect(await count(b)).toBe(1);
+});
+
+test("a problem report opens from the profile menu", async ({ browser }) => {
+  const p = await open(browser, "a");
+  await p.click(".acct-btn");
+  await p.click(".acct-pop button:has-text('Сообщить о проблеме')");
+  await p.fill(".dialog.report textarea", "точка пропала после обновления");
+  await p.screenshot({ path: process.env.SHOT ?? "test-results/report.png" });
+  await p.click(".dialog.report button.primary");
+  await expect(p.getByText("Отправка пока не настроена")).toBeVisible();
+  await expect(p.locator(".dialog.report")).toBeVisible();
+});
+
+test("the tour shows on the first visit, can be skipped and replayed", async ({ browser }) => {
+  const ctx = await browser.newContext({ baseURL: "http://localhost:5180", viewport: { width: 1366, height: 768 } });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await expect(p.locator(".tour-hero")).toBeVisible();
+  await p.click(".tour-hero .tour-skip");
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await p.reload();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".dialog button:has-text('Пройти обучение')");
+  await p.click(".tour-go");
+  await expect(p.locator(".tour-card h3")).toHaveText("Карта");
+  await p.keyboard.press("ArrowRight");
+  await expect(p.locator(".tour-card h3")).toHaveText("Значки");
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".tour")).toHaveCount(0);
+  await ctx.close();
+});
+
+test("a closed stream stays closed until the next broadcast, ui settings survive a reload", async ({ browser }) => {
+  const p = await open(browser, null);
+  let started = "2026-11-29T10:00:00Z";
+  await p.route("**/api/stream", (r) =>
+    r.fulfill({
+      json: {
+        live: true,
+        channel: "pe",
+        title: "PE live",
+        watchUrl: "http://localhost:5180/",
+        embedUrl: "http://localhost:5180/favicon.svg",
+        started,
+      },
+    }),
+  );
+  await p.reload();
+  const box = p.locator(".stream-box");
+  await expect(box).toBeVisible();
+  await box.locator("button[aria-label='Закрыть']").click();
+  await expect(box).toHaveCount(0);
+  await p.reload();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await p.waitForTimeout(1500);
+  expect(await box.count()).toBe(0);
+  started = "2026-11-30T10:00:00Z";
+  await p.reload();
+  await expect(box).toBeVisible();
+  await p.locator(".sidebar .tab", { hasText: "Объекты" }).click();
+  await p.locator(".layers-btn").click();
+  await p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input").uncheck();
+  await p.keyboard.press("Escape");
+  await p.reload();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await expect(p.locator(".sidebar .tab.active")).toContainText("Объекты");
+  await p.locator(".layers-btn").click();
+  await expect(p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input")).not.toBeChecked();
+});
+
+test("a guest reports from the help window and follows the status", async ({ browser }) => {
+  const p = await open(browser, null);
+  let status = "open";
+  await p.route("**/api/report", (r) => r.fulfill({ status: 201, json: { id: 7, key: "k7" } }));
+  await p.route("**/api/reports/check", (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: 7,
+          status,
+          reply: status === "done" ? "Исправили в сборке #495" : null,
+          at: Date.now() - 60000,
+          changed: Date.now(),
+          body: "Пропала точка на Gorodok",
+        },
+      ],
+    }),
+  );
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".keys-help button:has-text('Сообщить о проблеме')");
+  await expect(p.locator(".dialog.report .check")).toHaveCount(0);
+  await p.fill(".dialog.report textarea", "Пропала точка на Gorodok");
+  await p.click(".dialog.report button.primary");
+  await expect(p.getByText("Обращение #7 принято")).toBeVisible();
+  status = "done";
+  await p.reload();
+  await expect(p.getByText("Обращение #7: Готово · Исправили в сборке #495")).toBeVisible();
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".keys-help button:has-text('Мои обращения')");
+  await expect(p.locator(".ticket-list li")).toHaveCount(1);
+  await expect(p.locator(".ticket-st.done")).toHaveText("Готово");
+  await expect(p.locator(".ticket-reply")).toContainText("Исправили в сборке #495");
+});
+
+const now = Date.now();
+const rows = [
+  { id: 9, status: "open", level: "high", body: "После обновления пропали все точки на Gorodok", at: now - 6e5, changed: null, reply: null, user: "5", author: "vepbuyr", byName: null },
+  { id: 8, status: "work", level: "mid", body: "Маршрут не считает время для БМП", at: now - 36e5, changed: now - 18e5, reply: null, user: "", author: null, byName: "mrklv_vn" },
+  { id: 7, status: "done", level: "low", body: "Кнопка «Поделиться» съехала на телефоне", at: now - 864e5, changed: now - 432e5, reply: "Исправили в #495", user: "6", author: "maloy503_", byName: "xreddead" },
+];
+const full = {
+  ...rows[0],
+  pic: null,
+  fields: [
+    { name: "Статус", value: "Открыта" },
+    { name: "Время", value: `<t:${Math.floor((now - 6e5) / 1000)}:f>` },
+    { name: "Важность", value: "Не работает" },
+    { name: "Карта", value: "Gorodok · RAAS v2" },
+    { name: "Сборка", value: "#495 · 2bf9f37" },
+    { name: "Браузер", value: "Chrome 158 · Windows" },
+    { name: "План", value: "[открыть](https://elite.myftp.org/#s=abcdefghij)" },
+    { name: "Диагностика", value: "```\nэкран   1920×951 @1 · ПК\nязык    ru\nсессия  клан · локальный план\nкарта   Перемещение · фаза 1/1 · значков 51, линий 0\nоткрыта 3 мин назад\n```" },
+    { name: "Последние ошибки", value: "```\n16:01:02 TypeError: x is undefined (CurPoints.tsx:88)\n```" },
+  ],
+};
+
+async function panel(browser: Browser, w: number, h: number, phone: boolean) {
+  const first = await open(browser, "a");
+  const cookies = await first.context().cookies();
+  await first.context().close();
+  const ctx = await browser.newContext({ baseURL: "http://localhost:5180", viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone });
+  await ctx.addCookies(cookies);
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.route("**/api/me", async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, json: { ...(await res.json()), staff: true } });
+  });
+  await p.route("**/api/reports?**", (r) => r.fulfill({ json: rows }));
+  await p.route("**/api/reports/9", (r) => r.fulfill({ json: full }));
+  await p.goto("/");
+  await p.locator(".acct-btn").click();
+  await p.locator(".acct-pop button", { hasText: "Тикеты" }).click();
+  await expect(p.locator(".tadmin-list li")).toHaveCount(3);
+  await p.locator(".tadmin-list li button").first().click();
+  await expect(p.locator(".tadmin-title h3")).toContainText("#9");
+  let moved = "";
+  await p.route("**/api/reports/9/status", async (r) => {
+    moved = r.request().postDataJSON().action;
+    await r.fulfill({ json: { ok: true } });
+  });
+  await p.locator(".tadmin-acts .act-work").click();
+  await expect.poll(() => moved).toBe("work");
+  await ctx.close();
+}
+
+test("staff open the ticket panel, read a ticket and take it, on a computer and a phone", async ({ browser }) => {
+  await panel(browser, 1366, 768, false);
+  await panel(browser, 390, 844, true);
 });

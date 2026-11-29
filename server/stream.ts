@@ -4,6 +4,7 @@ type PlatformStream = {
   title: string;
   watchUrl: string;
   embedUrl: string;
+  started?: string;
 };
 
 type StreamState =
@@ -11,6 +12,8 @@ type StreamState =
   | {
       live: true;
       title: string;
+      channel?: string;
+      started?: string;
       kick?: PlatformStream;
       youtube?: PlatformStream;
     };
@@ -62,7 +65,7 @@ async function resolveKick(): Promise<PlatformStream | undefined> {
     data?: Array<{
       slug?: string;
       stream_title?: string;
-      stream?: { is_live?: boolean };
+      stream?: { is_live?: boolean; start_time?: string };
     }>;
   };
   const ch = json.data?.[0];
@@ -72,6 +75,7 @@ async function resolveKick(): Promise<PlatformStream | undefined> {
     title: ch.stream_title || ch.slug || slug,
     watchUrl: `https://kick.com/${slug}`,
     embedUrl: `https://player.kick.com/${slug}?autoplay=true&muted=true`,
+    started: ch.stream.start_time,
   };
 }
 
@@ -140,6 +144,8 @@ async function resolveAll(): Promise<StreamState> {
   return {
     live: true,
     title: kick?.title || youtube?.title || "Стрим клана",
+    channel: kick ? "kick" : "youtube",
+    started: kick?.started || youtube?.started,
     kick,
     youtube,
   };

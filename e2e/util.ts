@@ -12,6 +12,7 @@ const seed = () =>
 export async function open(browser: Browser, user: "a" | "b" | null) {
   const ctx = await browser.newContext({ baseURL: base, viewport: { width: 1366, height: 768 } });
   if (user) await ctx.addCookies([{ name: "sid", value: seed()[user], url: base }]);
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
   const page = await ctx.newPage();
   await page.goto("/");
   return page;

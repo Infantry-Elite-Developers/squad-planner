@@ -2,7 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { avatar, logout, type Me } from "../auth";
 import { tr } from "../i18n";
 
-export default function Account({ me }: { me: Me }) {
+export default function Account({
+  me,
+  onReport,
+  onMine,
+  onTickets,
+}: {
+  me: Me;
+  onReport: () => void;
+  onMine: () => void;
+  onTickets: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -26,8 +36,8 @@ export default function Account({ me }: { me: Me }) {
     <div className="acct" ref={box}>
       <button
         className="acct-btn"
-        title={me.name}
-        aria-label={me.name}
+        title={tr("{name}: профиль и выход", { name: me.name })}
+        aria-label={tr("{name}: профиль и выход", { name: me.name })}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -41,6 +51,32 @@ export default function Account({ me }: { me: Me }) {
           ) : me.clan ? (
             <span>{tr("Клан")}</span>
           ) : null}
+          <button
+            onClick={() => {
+              setOpen(false);
+              onReport();
+            }}
+          >
+            {tr("Сообщить о проблеме")}
+          </button>
+          <button
+            onClick={() => {
+              setOpen(false);
+              onMine();
+            }}
+          >
+            {tr("Мои обращения")}
+          </button>
+          {me.staff && (
+            <button
+              onClick={() => {
+                setOpen(false);
+                onTickets();
+              }}
+            >
+              {tr("Тикеты")}
+            </button>
+          )}
           <button onClick={logout}>{tr("Выйти")}</button>
         </div>
       )}

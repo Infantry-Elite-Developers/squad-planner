@@ -16,7 +16,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
-import { TOUCH } from "../touch";
+import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { FireMode, Zone } from "../cmd";
 import type { Drawing } from "../drawings";
@@ -33,6 +33,10 @@ import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
+import { bindMap } from "../png";
+import { readPref, writePref } from "../prefs";
+import { holdToMenu } from "../hold";
+import PlayableMask from "./PlayableMask";
 import Units from "./Units";
 
 type AnchorProps = {
@@ -101,10 +105,49 @@ function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
   return null;
 }
 
-function Fit({ width, height }: { width: number; height: number }) {
+function Hold() {
+  const map = useMap();
+  useEffect(() => (TOUCH ? holdToMenu(map.getContainer()) : undefined), [map]);
+  return null;
+}
+
+function Capture() {
   const map = useMap();
   useEffect(() => {
-    if (matchMedia("(max-width: 800px)").matches) {
+    bindMap(map);
+    return () => bindMap(null);
+  }, [map]);
+  return null;
+}
+
+type View = [number, number, number];
+const isView = (v: unknown): v is View =>
+  Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && Number.isFinite(n));
+const views = (): Record<string, unknown> => {
+  const v = readPref("views");
+  return v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+};
+
+function Fit({ width, height, id }: { width: number; height: number; id: string }) {
+  const map = useMap();
+  useEffect(() => {
+    const keep = () => {
+      const c = map.getCenter();
+      const v: View = [Math.round(c.lat), Math.round(c.lng), map.getZoom()];
+      writePref("views", { ...views(), [id]: v });
+    };
+    map.on("moveend", keep);
+    return () => {
+      map.off("moveend", keep);
+    };
+  }, [map, id]);
+  useEffect(() => {
+    const seen = views()[id];
+    if (isView(seen)) {
+      map.setView([seen[0], seen[1]], seen[2], { animate: false });
+      return;
+    }
+    if (matchMedia(PHONE).matches) {
       map.setView(
         toLatLng(width / 2, height / 2),
         map.getBoundsZoom(mapBounds(width, height), true),
@@ -117,7 +160,7 @@ function Fit({ width, height }: { width: number; height: number }) {
       paddingTopLeft: [w(".leftbar") + 24, 64],
       paddingBottomRight: [w(".sidebar") + 24, 12],
     });
-  }, [map, width, height]);
+  }, [map, width, height, id]);
   return null;
 }
 
@@ -125,6 +168,7 @@ type Props = {
   imageUrl: string;
   width: number;
   height: number;
+  border?: [number, number][];
   showGrid: boolean;
   objects: Placed[];
   selected: Set<string>;
@@ -238,6 +282,7 @@ function GameMap({
   imageUrl,
   width,
   height,
+  border,
   showGrid,
   objects,
   selected,
@@ -293,6 +338,7 @@ function GameMap({
       zoomDelta={0.5}
       inertia={false}
       doubleClickZoom={false}
+      tapHold={false}
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
@@ -301,9 +347,12 @@ function GameMap({
       bounceAtZoomLimits={false}
     >
       <DragTolerance />
-      <Fit width={width} height={height} />
+      <Fit width={width} height={height} id={imageUrl} />
       <FramePreview frames={frames} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
+      <Capture />
+      <Hold />
+      <PlayableMask width={width} height={height} border={border} />
       {showGrid && <Grid width={width} height={height} />}
       {children}
       {selBar && (

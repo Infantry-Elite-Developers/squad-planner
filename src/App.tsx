@@ -1,5 +1,8 @@
 import { lang, setLang, tr } from "./i18n";
+import { BUILD, BUILD_TAG } from "./build";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -19,14 +22,13 @@ import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import Invites from "./components/Invites";
 import { pathLen, turnPts, type Drawing } from "./drawings";
-import type { MoveClass } from "./speeds";
+import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
-import Credits from "./components/Credits";
 import Layers, { LayersBody } from "./components/Layers";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
@@ -48,6 +50,8 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
+import { advance, click, randomized } from "./map/solver";
+import borders from "./data/borders.json";
 import {
   decodeShare,
   encodeShare,
@@ -72,9 +76,15 @@ import {
 } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
+const Credits = lazy(() => import("./components/Credits"));
+const Report = lazy(() => import("./components/Report"));
+const MyReports = lazy(() => import("./components/MyReports"));
+const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
+const Tour = lazy(() => import("./components/Tour"));
 import { useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
 import {
+  iconUrl,
   objectInfo,
   sideInfo,
   squadColor,
@@ -86,7 +96,16 @@ import {
 import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
-import { TOUCH } from "./touch";
+import { PHONE, TOUCH, undoText } from "./touch";
+import { recent as lastErrors } from "./log";
+import { changed } from "./tickets";
+import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
+
+const isMoves = (v: unknown): v is MoveClass[] =>
+  Array.isArray(v) && v.length > 0 && v.every((m) => MOVES.some((x) => x.id === m));
+const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
+const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
+  !!v && typeof v === "object" && isBool((v as { l: unknown }).l) && isBool((v as { r: unknown }).r);
 import { stop, setMapK } from "./sim";
 import { savePng } from "./png";
 import { Coord, setCursor } from "./cursor";
@@ -185,7 +204,7 @@ const unitLen = (type: string) =>
 const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
-
+const BORDERS = borders as unknown as Record<string, [number, number][]>;
 const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
 
 export default function App({ me }: { me: Me | null }) {
@@ -203,8 +222,8 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
-  const [side, setSide] = useState<Side>("blue");
-  const [mvs, setMvs] = useState<MoveClass[]>(["logi"]);
+  const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
+  const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
@@ -218,10 +237,13 @@ export default function App({ me }: { me: Me | null }) {
       out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= 10);
     return out;
   });
-  const [showGrid, setShowGrid] = useState(true);
+  const [showGrid, setShowGrid] = usePref("grid", true, isBool);
   const [confirming, setConfirming] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [mine, setMine] = useState(false);
+  const [desk, setDesk] = useState(false);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -231,9 +253,9 @@ export default function App({ me }: { me: Me | null }) {
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
     init?.gnames ?? {},
   );
-  const [cmdAbility, setCmdAbility] = useState("arty");
-  const [fireMode, setFireMode] = useState<FireMode>("mortar");
-  const [fireColor, setFireColor] = useState<string | undefined>();
+  const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
+  const [fireMode, setFireMode] = usePref<FireMode>("fireMode", "mortar", oneOf("mortar", "rocket", "sector"));
+  const [fireColor, setFireColor] = usePref<string | undefined>("fireColor", undefined, isColor);
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
     init?.gcols ?? {},
@@ -243,12 +265,20 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
   const [msg, setMsg] = useState<ReactNode>(null);
-  const [showPts, setShowPts] = useState(true);
+  const [showPts, setShowPts] = usePref("points", true, isBool);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
-  const [shut, setShut] = useState({ l: false, r: false });
-  const [rail, setRail] = useState(false);
+  const [popShut, setPopShut] = useState(false);
+  const [shut, setShut] = usePref("panels", { l: false, r: false }, isShut);
+  const [rail, setRail] = usePref("rail", false, isBool);
   const [keys, setKeys] = useState(false);
   const [credits, setCredits] = useState(false);
+  const [tour, setTour] = useState(
+    () => !localStorage.getItem("sqp:tour") && !location.hash,
+  );
+  const endTour = useCallback(() => {
+    localStorage.setItem("sqp:tour", "done");
+    setTour(false);
+  }, []);
   const [hints, setHints] = useState(() => {
     try {
       return localStorage.getItem("sqp:hints") !== "off";
@@ -294,6 +324,7 @@ export default function App({ me }: { me: Me | null }) {
     id?: string;
   } | null>(null);
   const [nextMap, setNextMap] = useState<string | null>(null);
+  const [guestMap, setGuestMap] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const saved = useRef<Record<string, string>>({});
   const mark = useRef<string | null>(null);
@@ -516,6 +547,20 @@ export default function App({ me }: { me: Me | null }) {
   }, []);
 
   useEffect(() => {
+    const names = { open: tr("Открыто"), work: tr("В работе"), done: tr("Готово"), nobug: tr("Не баг") };
+    changed().then(
+      (list) => {
+        const t = list[0];
+        if (t)
+          flash(
+            `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
+          );
+      },
+      () => undefined,
+    );
+  }, [flash]);
+
+  useEffect(() => {
     stop();
     setSquad(null);
   }, [mapId]);
@@ -647,6 +692,8 @@ export default function App({ me }: { me: Me | null }) {
         title
           ? `${map.name} - ${title}${n && ` -${n}`}`
           : `${map.name} ${layerId}${n}`.trim(),
+        map.width,
+        map.height,
       );
       flash(tr("Картинка сохранена"));
     } catch {
@@ -691,9 +738,19 @@ export default function App({ me }: { me: Me | null }) {
   });
   const goMap = (id: string) => {
     if (id === mapId) return;
-    if (me && !room && !blank && saved.current[mapId] !== planSig(snapshot()))
-      setNextMap(id);
-    else chMap(id);
+    if (room) {
+      chMap(id);
+      return;
+    }
+    if (me) {
+      if (!blank && saved.current[mapId] !== planSig(snapshot()))
+        setNextMap(id);
+      else chMap(id);
+    } else if (!blank) {
+      setGuestMap(id);
+    } else {
+      chMap(id);
+    }
   };
   const own = tac?.map === mapId && tac.id ? tac : null;
   const saveGo = async (name: string) => {
@@ -761,26 +818,36 @@ export default function App({ me }: { me: Me | null }) {
     setUs(0);
   };
   const toggle = useCallback(
-    (i: number) =>
-      setPicked((prev) =>
-        prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i],
-      ),
-    [],
+    (i: number) => {
+      if (layer) setPicked((prev) => click(layer, prev, us, i));
+    },
+    [layer, us],
+  );
+  const pickMain = useCallback(
+    (i: 0 | 1) => {
+      if (!layer || !randomized(layer)) return setUs(i);
+      if (layer.mode === "Invasion" && i !== 0) return;
+      setUs(i);
+      setPicked(advance(layer, [], i));
+    },
+    [layer],
   );
   const ptsLayer = useMemo(
     () =>
       showPts && data && layer ? (
         <CurPoints
+          key={`${us}-${deckTeams.blue.faction}-${deckTeams.red.faction}`}
           points={data.points}
           layer={layer}
           picked={picked}
           us={us}
           onToggle={toggle}
-          onUs={setUs}
+          onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
+          teams={deckTeams}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle, caps, mapId],
+    [showPts, data, layer, picked, us, toggle, pickMain, caps, mapId, deckTeams],
   );
 
   const edit = useCallback(
@@ -836,16 +903,21 @@ export default function App({ me }: { me: Me | null }) {
     },
     [side, placeName, squad, edit],
   );
+  const showPing = useCallback((p: Point, color: string) => {
+    const id = crypto.randomUUID();
+    setPings((l) => [...l, { id, color, x: p.x, y: p.y }]);
+    setTimeout(
+      () => setPings((l) => l.filter((x) => x.id !== id)),
+      PING_LIFE,
+    );
+  }, []);
   const ping = useCallback(
     (p: Point) => {
-      const id = crypto.randomUUID();
-      setPings((l) => [...l, { id, color: sideInfo(side).color, ...p }]);
-      setTimeout(
-        () => setPings((l) => l.filter((x) => x.id !== id)),
-        PING_LIFE,
-      );
+      const color = sideInfo(side).color;
+      showPing(p, color);
+      live.aw?.setLocalStateField("ping", { x: p.x, y: p.y, color, ph, t: Date.now() });
     },
-    [side],
+    [side, showPing, live.aw, ph],
   );
   const place = useCallback(
     (p: Point) => {
@@ -1505,11 +1577,16 @@ export default function App({ me }: { me: Me | null }) {
   const chTool = (t: ToolId) => {
     setTool(t);
     setDrawer(null);
-    if (hints && matchMedia("(max-width: 800px)").matches)
-      flash(<HintRows rows={TIPS[t]} />);
+    if (!hints || !matchMedia(PHONE).matches) return;
+    const seen = readPref("tipsSeen");
+    const was = seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
+    const n = typeof was[t] === "number" ? was[t] : 0;
+    if (n >= 2) return;
+    writePref("tipsSeen", { ...was, [t]: n + 1 });
+    flash(<HintRows rows={TIPS[t]} />);
   };
   const flip = (d: "l" | "r") =>
-    matchMedia("(max-width: 800px)").matches
+    matchMedia(PHONE).matches
       ? setDrawer((p) => (p === d ? null : d))
       : setShut((s) => ({ ...s, [d]: !s[d] }));
 
@@ -1579,6 +1656,30 @@ export default function App({ me }: { me: Me | null }) {
         })
       : TOOLS.find((t) => t.id === tool)?.name;
 
+  const diagnose = () => {
+    const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
+      ?.effectiveType;
+    const mins = Math.round(performance.now() / 60000);
+    const who = me ? (me.admin ? "админ" : me.clan ? "клан" : "вошёл") : "гость";
+    const where = room
+      ? `${room.view ? "просмотр" : "онлайн"} «${room.name}», людей ${live.peers.length + 1}`
+      : tac
+        ? `тактика «${tac.name}»`
+        : "локальный план";
+    const at = phs.findIndex((p) => p.id === ph) + 1;
+    const time = (t: number) => new Date(t).toLocaleTimeString("ru-RU");
+    return {
+      diag: [
+        `экран   ${innerWidth}×${innerHeight} @${+devicePixelRatio.toFixed(2)} · ${narrow ? "телефон" : "ПК"}${TOUCH ? " · тач" : ""}`,
+        `язык    ${lang}${net ? ` · сеть ${net}` : ""}${navigator.onLine ? "" : " · офлайн"}`,
+        `сессия  ${who} · ${where}`,
+        `карта   ${TOOLS.find((t) => t.id === tool)?.name ?? tool} · фаза ${at}/${phs.length} · значков ${objects.length}, линий ${draws.length}`,
+        `открыта ${mins < 1 ? "меньше минуты" : `${mins} мин`} назад`,
+      ],
+      errors: lastErrors.slice(-3).map((e) => `${time(e.at)} ${e.text}`),
+    };
+  };
+
   const groupLabel = noKey(
     selGroup && selGroup < 0
       ? tr("Разъединить группу (G)")
@@ -1597,6 +1698,7 @@ export default function App({ me }: { me: Me | null }) {
                   : tr("В новый отряд (G)"),
   );
 
+  const narrow = matchMedia(PHONE).matches;
   const selBar = selAll.size ? (
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
@@ -1647,6 +1749,7 @@ export default function App({ me }: { me: Me | null }) {
         <button
           key={l}
           className={l === lang ? "mv active" : "mv"}
+          title={l === "ru" ? "Русский" : "English"}
           onClick={() => setLang(l)}
         >
           {l.toUpperCase()}
@@ -1725,6 +1828,7 @@ export default function App({ me }: { me: Me | null }) {
               value={mapId}
               options={MAP_OPTIONS}
               extra={`${+(map.width / 1000).toFixed(1)}×${+(map.height / 1000).toFixed(1)} ${tr("км")}`}
+              title={tr("Сменить карту")}
               onChange={goMap}
             />
             <button
@@ -1763,8 +1867,8 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             <button
               className="wide"
-              title={tr("Сохранить картинкой (PNG)")}
-              aria-label={tr("Сохранить картинкой (PNG)")}
+              title={tr("Сохранить картинкой")}
+              aria-label={tr("Сохранить картинкой")}
               onClick={png}
             >
               <ImageDownIcon />
@@ -1781,10 +1885,16 @@ export default function App({ me }: { me: Me | null }) {
             </button>
             {langs}
             {me ? (
-              <Account me={me} />
+              <Account me={me} onReport={() => setReporting(true)} onMine={() => setMine(true)} onTickets={() => setDesk(true)} />
             ) : (
-              <button className="discord-in" onClick={login}>
-                {tr("Войти")}
+              <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
+                <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M19.6 5.3A16.7 16.7 0 0 0 15.5 4l-.5 1a15.5 15.5 0 0 0-6 0l-.5-1a16.7 16.7 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.7a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.9 10.9 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11.4 0l.4.3a10.9 10.9 0 0 1-1.7.8l1.1 1.8a16.8 16.8 0 0 0 5.1-2.6c.4-4.3-.7-8-3-11.4ZM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"
+                  />
+                </svg>
+                <span className="txt">{tr("Войти")}</span>
               </button>
             )}
             <button
@@ -1853,12 +1963,13 @@ export default function App({ me }: { me: Me | null }) {
               </button>
               <button onClick={png}>
                 <ImageDownIcon />
-                {tr("Сохранить картинкой (PNG)")}
+                {tr("Сохранить картинкой")}
               </button>
               <button onClick={() => showHints(!hints)}>
                 {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
               </button>
               {langs}
+              <p className="muted build">{BUILD}</p>
             </section>
           </aside>
           <div
@@ -1869,10 +1980,11 @@ export default function App({ me }: { me: Me | null }) {
           >
             <GameMap
               key={map.id}
-              selBar={selBar}
+              selBar={narrow ? null : selBar}
               imageUrl={map.image}
               width={map.width}
               height={map.height}
+              border={BORDERS[map.id]}
               showGrid={showGrid}
               objects={objects}
               selected={selAll}
@@ -1905,7 +2017,7 @@ export default function App({ me }: { me: Me | null }) {
               onMoveDrawing={moveLine}
             >
               {ptsLayer}
-              {room && live.aw && <Cursors aw={live.aw} ph={ph} />}
+              {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
           {msg && <div className="toast">{msg}</div>}
@@ -1920,9 +2032,41 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="coord-chip">
             <Coord />
+            <span className="build">{BUILD_TAG}</span>
           </div>
           <div className="dock">
-            {settings && <div className="dock-pop">{settings}</div>}
+            {settings && (
+              <div className={popShut ? "dock-pop shut" : "dock-pop"}>
+                <button
+                  className="dock-pop-head"
+                  aria-expanded={!popShut}
+                  onClick={() => setPopShut(!popShut)}
+                >
+                  {TOOLS.find((t) => t.id === tool)?.name}
+                  <i className="chev" />
+                </button>
+                <div className="dock-pop-body">{settings}</div>
+              </div>
+            )}
+            {narrow && selBar}
+            {narrow && tool === "place" && selected && (
+              <div className="place-chip">
+                <img src={iconUrl(selected, side)} alt="" />
+                <span>
+                  <b>{placeName ?? objectInfo(selected).name}</b>
+                  <small>{tr("Тапни по карте, чтобы поставить")}</small>
+                </span>
+                <button
+                  aria-label={tr("Выйти из инструмента")}
+                  onClick={() => {
+                    setSelected(null);
+                    setTool("pan");
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            )}
             {hints && (
               <div className="dock-hint" title={plain(TIPS[tool])}>
                 <span>
@@ -2008,6 +2152,7 @@ export default function App({ me }: { me: Me | null }) {
             onPlace={placeUnit}
             onRemove={remove}
             open={drawer === "r"}
+            onClose={() => setDrawer(null)}
             shut={shut.r}
             editor={
               selGroup && selGroup > 0 ? (
@@ -2029,7 +2174,7 @@ export default function App({ me }: { me: Me | null }) {
               ) : null
             }
           />
-          <StreamBox sidebarOpen={drawer === "r" || !shut.r} />
+          <StreamBox sidebarOpen={drawer === "r" || !shut.r} phone={narrow} covered={drawer !== null} />
           <Layers {...layerProps} />
         </div>
         {nextMap && (
@@ -2052,10 +2197,56 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={() => setNextMap(null)}
           />
         )}
+        {guestMap && (
+          <ConfirmDialog
+            title={tr("План на карте не сохранён")}
+            text={tr(
+              "В гостевом режиме нельзя сохранять тактики. При смене карты текущий план на {map} очистится. Войди через Discord, чтобы сохранять тактики в облако.",
+              { map: map.name },
+            )}
+            confirm={tr("Сбросить и сменить")}
+            onConfirm={() => {
+              clear();
+              chMap(guestMap);
+              setGuestMap(null);
+            }}
+            extra={tr("Войти через Discord")}
+            extraClass="discord"
+            onExtra={login}
+            onCancel={() => setGuestMap(null)}
+          />
+        )}
+        {desk && (
+          <Suspense fallback={null}>
+            <TicketAdmin onClose={() => setDesk(false)} onDone={flash} />
+          </Suspense>
+        )}
+        {mine && (
+          <Suspense fallback={null}>
+            <MyReports
+              onClose={() => setMine(false)}
+              onNew={() => {
+                setMine(false);
+                setReporting(true);
+              }}
+            />
+          </Suspense>
+        )}
+        {reporting && (
+          <Suspense fallback={null}>
+          <Report
+            canShare={!!me}
+            info={() => ({ map: map.name, layer: layerId, build: BUILD_TAG, ...diagnose() })}
+            plan={snapshot}
+            onClose={() => setReporting(false)}
+            onDone={flash}
+          />
+          </Suspense>
+        )}
         {confirming && (
           <ConfirmDialog
             title={tr("Очистить карту?")}
-            text={
+            text={undoText(
               phs.length > 1
                 ? tr(
                     "С карты {map} будут удалены все фазы ({c}) со всеми объектами и линиями. Отменить можно через Ctrl+Z.",
@@ -2064,8 +2255,8 @@ export default function App({ me }: { me: Me | null }) {
                 : tr(
                     "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
                     { map: map.name, o: objects.length, d: draws.length },
-                  )
-            }
+                  ),
+            )}
             confirm={tr("Очистить")}
             onConfirm={clear}
             onCancel={closeConfirm}
@@ -2074,9 +2265,10 @@ export default function App({ me }: { me: Me | null }) {
         {toDelete && (
           <ConfirmDialog
             title={tr("Удалить выделенное?")}
-            text={tr(
-              "Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.",
-              { n: toDelete.length },
+            text={undoText(
+              tr("Будут удалены элементы: {n}. Отменить можно через Ctrl+Z.", {
+                n: toDelete.length,
+              }),
             )}
             confirm={tr("Удалить")}
             onConfirm={() => {
@@ -2092,13 +2284,30 @@ export default function App({ me }: { me: Me | null }) {
             hints={hints}
             onHints={showHints}
             onClose={() => setKeys(false)}
+            onTour={() => {
+              setKeys(false);
+              setTour(true);
+            }}
+            onReport={() => {
+              setKeys(false);
+              setReporting(true);
+            }}
+            onMine={() => {
+              setKeys(false);
+              setMine(true);
+            }}
             onCredits={() => {
               setKeys(false);
               setCredits(true);
             }}
           />
         )}
-        {credits && <Credits onClose={() => setCredits(false)} />}
+        <Suspense fallback={null}>
+          {credits && <Credits onClose={() => setCredits(false)} />}
+          {tour && !notFound && (
+            <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
+          )}
+        </Suspense>
       </div>
       {notFound && <NotFoundView onHome={goHome} />}
     </LabelsCtx.Provider>

@@ -11,16 +11,16 @@ export type ToolId =
   | "fire"
   | "eraser";
 
-export type ToolInfo = { id: ToolId; name: string };
+export type ToolInfo = { id: ToolId; name: string; hint: string };
 
 export const TOOLS: ToolInfo[] = [
-  { id: "pan", name: tr("Перемещение") },
-  { id: "select", name: tr("Выделение") },
-  { id: "arrow", name: tr("Стрелка") },
-  { id: "route", name: tr("Маршрут") },
-  { id: "strike", name: tr("Удар") },
-  { id: "mark", name: tr("Метка") },
-  { id: "cmd", name: tr("Абилки командира") },
-  { id: "fire", name: tr("Зона огня") },
-  { id: "eraser", name: tr("Ластик") },
+  { id: "pan", name: tr("Перемещение"), hint: tr("Двигать карту и значки, выделять отряды") },
+  { id: "select", name: tr("Выделение"), hint: tr("Выделить рамкой значки и линии") },
+  { id: "arrow", name: tr("Стрелка"), hint: tr("Прямая стрелка направления") },
+  { id: "route", name: tr("Маршрут"), hint: tr("Путь отряда по точкам, со временем в пути") },
+  { id: "strike", name: tr("Удар"), hint: tr("Изогнутая стрелка атаки по точкам") },
+  { id: "mark", name: tr("Метка"), hint: tr("Пинг на карте, мигает 3 секунды, в онлайне его видят все") },
+  { id: "cmd", name: tr("Абилки командира"), hint: tr("Зона абилки командира в размерах из игры") },
+  { id: "fire", name: tr("Зона огня"), hint: tr("Зона обстрела: миномёты, ракеты или сектор") },
+  { id: "eraser", name: tr("Ластик"), hint: tr("Удалить значок или линию кликом") },
 ];

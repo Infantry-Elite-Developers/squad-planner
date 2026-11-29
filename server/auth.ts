@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Db, User } from "./db.ts";
+import { isStaff } from "./report.ts";
 
 const API = "https://discord.com/api/v10";
 const WEEK = 7 * 24 * 3600;
@@ -142,7 +143,7 @@ export function auth(app: FastifyInstance, db: Db) {
   app.get(
     "/api/me",
     async (req, reply) =>
-      req.user ?? reply.code(401).send({ error: "login required" }),
+      req.user ? { ...req.user, staff: isStaff(req.user) } : reply.code(401).send({ error: "login required" }),
   );
 
   app.post("/api/auth/logout", async (req, reply) => {

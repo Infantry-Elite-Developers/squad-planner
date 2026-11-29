@@ -2,12 +2,14 @@ import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import { existsSync, statSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { LEADER, TEAM } from "../shared/credits.ts";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth, faces, refreshSession, type Seen } from "./auth.ts";
 import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
+import { reportRoute } from "./report.ts";
 import { streamRoute } from "./stream.ts";
 
 declare module "fastify" {
@@ -76,6 +78,11 @@ const member = {
   },
 };
 
+export type Limits = { user: number; clan: number; db: number };
+const MB = 2 ** 20;
+const mb = (v: string | undefined, d: number) => (Number(v) > 0 ? Number(v) : d) * MB;
+const bytes = (v: unknown) => Buffer.byteLength(JSON.stringify(v));
+
 export async function build(
   file: string,
   logger = true,
@@ -83,14 +90,33 @@ export async function build(
   mine = 200,
   debounce = 2000,
   every = 30000,
+  limits: Partial<Limits> = {},
 ) {
+  const lim: Limits = {
+    user: mb(process.env.QUOTA_MB, 20),
+    clan: mb(process.env.QUOTA_CLAN_MB, 200),
+    db: mb(process.env.DB_MAX_MB, 4096),
+    ...limits,
+  };
   const db = open(file);
+  const disk = () =>
+    [file, `${file}-wal`].reduce((a, f) => a + (existsSync(f) ? statSync(f).size : 0), 0);
+  const full = () => disk() > lim.db;
+  const cap = (user: string) => (db.isClan(user) ? lim.clan : lim.user);
+  const fits = (user: string | null, need: number) =>
+    !user || db.makeRoom(user, need, cap(user));
+  const space = (id: string, me: string, need: number) => {
+    if (full()) return { code: 507, error: "server full" };
+    const a = db.authorOf(id);
+    if (!fits(a, need)) return { code: 403, error: a === me ? "quota" : "author quota" };
+    return null;
+  };
   const app = Fastify({
     logger,
     bodyLimit: 512 * 1024,
     trustProxy: "127.0.0.1",
   });
-  const live = rooms(db, debounce);
+  const live = rooms(db, debounce, (id, need) => !full() && fits(db.authorOf(id), need));
   const timer = setInterval(() => void sweep(live, db), every);
   app.addHook("onClose", async () => {
     clearInterval(timer);
@@ -111,7 +137,7 @@ export async function build(
   await app.register(websocket, { options: { maxPayload: 1024 * 1024 } });
   app.decorateRequest("user", null);
   app.addHook("onRequest", async (req, reply) => {
-    if (!["GET", "HEAD"].includes(req.method) && !sameSite(req))
+    if (!["GET", "HEAD"].includes(req.method) && req.url !== "/api/reports/hook" && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
     if (req.user && req.cookies.sid)
@@ -124,6 +150,9 @@ export async function build(
         "/api/logs",
         "/api/credits",
         "/api/stream",
+        "/api/report",
+        "/api/reports/check",
+        "/api/reports/hook",
       ].includes(req.url) ||
       (req.method === "GET" && req.url.startsWith("/api/share/"));
     if (!req.user && !isOpen)
@@ -231,6 +260,9 @@ export async function build(
         return reply.code(507).send({ error: "library is full" });
       if (db.count(req.user!.id) >= mine)
         return reply.code(403).send({ error: "too many tactics" });
+      if (full()) return reply.code(507).send({ error: "server full" });
+      if (!fits(req.user!.id, bytes(req.body.plan)))
+        return reply.code(403).send({ error: "quota" });
       const t = db.add(req.body.name.trim(), req.body.plan, req.user!.id, v);
       req.log.info(
         { src: "srv", ev: "tactic-add", user: req.user!.id, tactic: t.id },
@@ -258,6 +290,10 @@ export async function build(
       if (deny) return deny;
       if (v === "clan" && !req.user!.clan && !req.user!.admin)
         return reply.code(403).send({ error: "clan only" });
+      if (plan) {
+        const room = space(req.params.id, req.user!.id, bytes(plan));
+        if (room) return reply.code(room.code).send({ error: room.error });
+      }
       if (v !== undefined) {
         db.setVis(req.params.id, v);
         recheck(live, db, req.params.id);
@@ -317,9 +353,11 @@ export async function build(
     });
   });
 
-  app.get("/api/users", async () =>
-    db.users().map((u) => ({ ...u, online: streams.has(u.id) })),
-  );
+  app.get("/api/users", async (req, reply) => {
+    if (!req.user!.clan && !req.user!.admin)
+      return reply.code(403).send({ error: "clan only" });
+    return db.users().map((u) => ({ ...u, online: streams.has(u.id) }));
+  });
 
   app.post<Member>(
     "/api/tactics/:id/invites/:user",
@@ -420,6 +458,13 @@ export async function build(
     faces(db, [LEADER, ...TEAM].map((t) => t.id).filter(Boolean), seen),
   );
 
+  reportRoute(app, db);
+
+  app.get("/api/usage", async (req) => ({
+    used: db.usage(req.user!.id),
+    quota: cap(req.user!.id),
+  }));
+
   app.get("/api/health", async () => ({
     ok: db.ping(),
     rooms: live.getDocumentsCount(),
@@ -482,6 +527,8 @@ export async function build(
         return reply.code(404).send({ error: "not found" });
       const plan = db.version(id, vid);
       if (!plan) return reply.code(404).send({ error: "not found" });
+      const room = space(id, req.user!.id, bytes(plan));
+      if (room) return reply.code(room.code).send({ error: room.error });
       await replace(live, db, id, plan as unknown as Full);
       return db.edit(id, undefined, plan, req.user!.id);
     },
@@ -498,6 +545,9 @@ export async function build(
     async (req, reply) => {
       if (db.shares() >= 50000)
         return reply.code(507).send({ error: "too many links" });
+      if (full()) return reply.code(507).send({ error: "server full" });
+      if (!fits(req.user!.id, bytes(req.body.plan)))
+        return reply.code(403).send({ error: "quota" });
       return { id: db.share(req.body.plan, req.user!.id) };
     },
   );

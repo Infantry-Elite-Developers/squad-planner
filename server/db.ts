@@ -1,6 +1,22 @@
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
+export type Ticket = {
+  id: number;
+  user: string;
+  level: string;
+  body: string;
+  at: number;
+  key: string;
+  status: string;
+  reply: string | null;
+  by: string | null;
+  changed: number | null;
+  msg: string | null;
+  card: string | null;
+};
+export type Brief = Pick<Ticket, "id" | "status" | "reply" | "at" | "changed" | "body">;
+
 export type Plan = { v: 1; m: string; l: string; o: unknown[]; d: unknown[] };
 
 export type Vis = "private" | "clan" | "public";
@@ -12,6 +28,7 @@ export type Tactic = {
   name: string;
   author: string | null;
   by: string | null;
+  pic: string | null;
   vis: Vis;
   created: number;
   updated: number;
@@ -19,7 +36,7 @@ export type Tactic = {
   invited: Person[];
 };
 
-export type Person = { id: string; name: string };
+export type Person = { id: string; name: string; avatar: string | null };
 
 export type Version = { id: number; at: number; by: string | null };
 
@@ -40,7 +57,7 @@ const KEEP = 30;
 const ROOM_SNAP = 10 * 60 * 1000;
 
 const COLS =
-  "t.id, t.map, t.layer, t.name, t.author, u.name as by, t.vis, t.created, t.updated";
+  "t.id, t.map, t.layer, t.name, t.author, u.name as by, u.avatar as pic, t.vis, t.created, t.updated";
 const FROM = "tactics t left join users u on u.id = t.author";
 
 export function open(file: string) {
@@ -58,6 +75,7 @@ export function open(file: string) {
       updated integer not null
     );
     create index if not exists tactics_map on tactics (map, updated desc);
+    create index if not exists tactics_author on tactics (author);
     create table if not exists users (
       id text primary key,
       name text not null,
@@ -76,6 +94,7 @@ export function open(file: string) {
       used integer not null
     );
     create index if not exists shares_used on shares (used);
+    create index if not exists shares_author on shares (author);
     create table if not exists docs (
       tactic text primary key,
       state blob not null
@@ -95,6 +114,13 @@ export function open(file: string) {
       by text not null,
       at integer not null,
       primary key (tactic, user)
+    );
+    create table if not exists reports (
+      id integer primary key autoincrement,
+      user text not null,
+      level text not null,
+      body text not null,
+      at integer not null
     );
     create table if not exists links (
       token text primary key,
@@ -125,6 +151,17 @@ export function open(file: string) {
     );
     db.exec(`update tactics set vis = 'clan' where public = 1`);
   }
+  const rcols = db.prepare("pragma table_info(reports)").all() as { name: string }[];
+  for (const [col, def] of [
+    ["key", "text not null default ''"],
+    ["status", "text not null default 'open'"],
+    ["reply", "text"],
+    ["by", "text"],
+    ["changed", "integer"],
+    ["msg", "text"],
+    ["card", "text"],
+  ])
+    if (!rcols.some((c) => c.name === col)) db.exec(`alter table reports add column ${col} ${def}`);
   const scols = db.prepare("pragma table_info(sessions)").all() as {
     name: string;
   }[];
@@ -179,10 +216,10 @@ export function open(file: string) {
     ),
     del: db.prepare("delete from tactics where id = ?"),
     team: db.prepare(
-      "select e.tactic, u.id, u.name from editors e join tactics t on t.id = e.tactic join users u on u.id = e.user where ? = '' or t.map = ?",
+      "select e.tactic, u.id, u.name, u.avatar from editors e join tactics t on t.id = e.tactic join users u on u.id = e.user where ? = '' or t.map = ?",
     ),
     teamOf: db.prepare(
-      "select u.id, u.name from editors e join users u on u.id = e.user where e.tactic = ?",
+      "select u.id, u.name, u.avatar from editors e join users u on u.id = e.user where e.tactic = ?",
     ),
     isEditor: db.prepare("select 1 from editors where tactic = ? and user = ?"),
     addEditor: db.prepare(
@@ -199,10 +236,10 @@ export function open(file: string) {
     dismiss: db.prepare("delete from invites where tactic = ? and user = ?"),
     hasInvite: db.prepare("select 1 from invites where tactic = ? and user = ?"),
     invited: db.prepare(
-      "select i.tactic, u.id, u.name from invites i join tactics t on t.id = i.tactic join users u on u.id = i.user where ? = '' or t.map = ?",
+      "select i.tactic, u.id, u.name, u.avatar from invites i join tactics t on t.id = i.tactic join users u on u.id = i.user where ? = '' or t.map = ?",
     ),
     invitedOf: db.prepare(
-      "select u.id, u.name from invites i join users u on u.id = i.user where i.tactic = ?",
+      "select u.id, u.name, u.avatar from invites i join users u on u.id = i.user where i.tactic = ?",
     ),
     addLink: db.prepare("insert into links (token, tactic, by, expires) values (?, ?, ?, ?)"),
     link: db.prepare(
@@ -231,6 +268,34 @@ export function open(file: string) {
     map: db.prepare("select map from tactics where id = ?"),
     owner: db.prepare(
       "select author from tactics where id = ? and deleted is null",
+    ),
+    size: db.prepare(
+      `select
+        (select coalesce(sum(length(cast(plan as blob))), 0) from tactics where author = ?) +
+        (select coalesce(sum(length(d.state)), 0) from docs d join tactics t on t.id = d.tactic where t.author = ?) +
+        (select coalesce(sum(length(cast(v.plan as blob))), 0) from versions v join tactics t on t.id = v.tactic where t.author = ?) +
+        (select coalesce(sum(length(cast(plan as blob))), 0) from shares where author = ?) as n`,
+    ),
+    oldest: db.prepare(
+      "select v.id, length(cast(v.plan as blob)) as n from versions v join tactics t on t.id = v.tactic where t.author = ? order by v.id",
+    ),
+    dropVersion: db.prepare("delete from versions where id = ?"),
+    clanOf: db.prepare("select max(clan or admin) as n from sessions where user = ?"),
+    report: db.prepare("insert into reports (user, level, body, at, key) values (?, ?, ?, ?, ?)"),
+    setCard: db.prepare("update reports set msg = ?, card = ? where id = ?"),
+    ticket: db.prepare("select * from reports where id = ?"),
+    fullTicket: db.prepare(
+      "select r.*, u.name as author, u.avatar as pic, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where r.id = ?",
+    ),
+    allTickets: db.prepare(
+      "select r.id, r.status, r.level, substr(r.body, 1, 160) as body, r.at, r.changed, r.reply, r.user, u.name as author, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where (? = 'all' or r.status = ?) and (? = '' or r.body like ? escape '\\') order by r.id desc limit 200",
+    ),
+    setStatus: db.prepare("update reports set status = ?, by = ?, reply = ?, changed = ? where id = ?"),
+    ticketsOf: db.prepare(
+      "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where user = ? order by id desc limit 30",
+    ),
+    ticketBy: db.prepare(
+      "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where id = ? and key = ? and key <> ''",
     ),
     visOf: db.prepare(
       "select vis from tactics where id = ? and deleted is null",
@@ -301,7 +366,7 @@ export function open(file: string) {
       const team = q.team.all(map, map) as (Person & { tactic: string })[];
       const asked = q.invited.all(map, map) as (Person & { tactic: string })[];
       const of = (l: (Person & { tactic: string })[], id: string) =>
-        l.filter((e) => e.tactic === id).map(({ id, name }) => ({ id, name }));
+        l.filter((e) => e.tactic === id).map(({ id, name, avatar }) => ({ id, name, avatar }));
       const rows =
         scope === "public"
           ? q.pub.all(map, map)
@@ -391,9 +456,9 @@ export function open(file: string) {
     map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,
     doc: (id: string) =>
       (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,
-    saveDoc(id: string, state: Uint8Array, plan: Plan, user?: string) {
+    saveDoc(id: string, state: Uint8Array, plan: Plan, user?: string, keep = true) {
       const last = (q.taken.get(id) as { t: number | null }).t ?? 0;
-      if (Date.now() - last > ROOM_SNAP) snap(id);
+      if (keep && Date.now() - last > ROOM_SNAP) snap(id);
       q.saveDoc.run(id, state);
       q.plan.run(
         plan.m,
@@ -425,6 +490,43 @@ export function open(file: string) {
       return r && (JSON.parse(r.plan) as Plan);
     },
     shares: () => n(q.shares.get()),
+    usage: (user: string) => n(q.size.get(user, user, user, user)),
+    report(user: string, level: string, body: string) {
+      const key = randomBytes(9).toString("base64url");
+      return { id: Number(q.report.run(user, level, body, Date.now(), key).lastInsertRowid), key };
+    },
+    setCard: (id: number, msg: string, card: object) => void q.setCard.run(msg, JSON.stringify(card), id),
+    ticket: (id: number) => q.ticket.get(id) as Ticket | undefined,
+    fullTicket: (id: number) =>
+      q.fullTicket.get(id) as (Ticket & { author: string | null; pic: string | null; byName: string | null }) | undefined,
+    allTickets(status: string, text: string) {
+      const like = `%${text.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
+      return q.allTickets.all(status, status, text, like);
+    },
+    setStatus: (id: number, status: string, by: string, reply: string | null) =>
+      void q.setStatus.run(status, by, reply, Date.now(), id),
+    tickets(items: { id: number; key: string }[], user: string | null) {
+      const out = new Map<number, Brief>();
+      if (user) for (const r of q.ticketsOf.all(user) as Brief[]) out.set(r.id, r);
+      for (const it of items) {
+        const r = q.ticketBy.get(it.id, it.key) as Brief | undefined;
+        if (r) out.set(r.id, r);
+      }
+      return [...out.values()].sort((a, b) => b.id - a.id);
+    },
+    isClan: (user: string) => n(q.clanOf.get(user)) === 1,
+    authorOf: (id: string) =>
+      (q.owner.get(id) as { author: string | null } | undefined)?.author ?? null,
+    makeRoom(user: string, need: number, cap: number) {
+      let over = n(q.size.get(user, user, user, user)) + need - cap;
+      if (over <= 0) return true;
+      for (const v of q.oldest.all(user) as { id: number; n: number }[]) {
+        q.dropVersion.run(v.id);
+        over -= v.n;
+        if (over <= 0) return true;
+      }
+      return false;
+    },
     canEdit,
     canView(id: string, u: User | null) {
       const r = q.visOf.get(id) as { vis: Vis } | undefined;
