@@ -111,13 +111,24 @@ export default function TicketAdmin({ onClose, onDone }: { onClose: () => void; 
     if (!full) return;
     setBusy(true);
     try {
-      await moveTicket(full.id, action, reply);
+      await moveTicket(full.id, full.status, action, reply);
       onDone(tr("Обращение #{id}: {status}", { id: full.id, status: STATUS[action] }));
       setAnswer(null);
       setFull(await getTicket(full.id));
       load();
-    } catch {
-      onDone(tr("Не получилось, попробуй ещё раз"));
+    } catch (e) {
+      if ((e as Error).message !== "409") onDone(tr("Не получилось, попробуй ещё раз"));
+      else {
+        const now = await getTicket(full.id).catch(() => null);
+        onDone(
+          tr("Пока ты смотрел, статус уже поменяли: {status}", {
+            status: now ? `${STATUS[now.status]}${now.byName ? ` (${now.byName})` : ""}` : "?",
+          }),
+        );
+        setAnswer(null);
+        if (now) setFull(now);
+        load();
+      }
     } finally {
       setBusy(false);
     }

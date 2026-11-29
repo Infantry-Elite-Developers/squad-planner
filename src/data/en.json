@@ -570,5 +570,6 @@
   "Уведомления": "Notifications",
   "Прочитать все": "Mark all read",
   "Площадка": "Platform",
-  "Громкость": "Volume"
+  "Громкость": "Volume",
+  "Пока ты смотрел, статус уже поменяли: {status}": "Someone changed the status while you were looking: {status}"
 }

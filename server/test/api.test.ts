@@ -486,11 +486,14 @@ test("tickets: authors follow their status, the bot moves them, guests are limit
   delete process.env.REPORT_HOOK_KEY;
   const derived = createHmac("sha256", "bot-token").update("squad-planner:report-hook").digest("hex");
   assert.equal((await hook({ id: g.id, action: "work", by: dev }, "hook-secret")).statusCode, 401);
-  assert.equal((await hook({ id: g.id, action: "open", by: dev }, derived)).statusCode, 200);
+  assert.equal((await hook({ id: g.id, action: "work", by: dev }, derived)).statusCode, 200);
   process.env.REPORT_HOOK_KEY = "hook-secret";
   assert.equal((await hook({ id: g.id, action: "work", by: "1" })).statusCode, 403);
   assert.equal((await hook({ id: 999, action: "work", by: dev })).statusCode, 404);
-  assert.equal((await hook({ id: g.id, action: "work", by: dev })).statusCode, 200);
+  const twice = await hook({ id: g.id, action: "work", by: dev });
+  assert.equal(twice.statusCode, 409);
+  assert.equal(twice.json().status, "work");
+  assert.match(twice.json().message, /уже: В работе \(mrklv_vn\)/);
   assert.equal((await hook({ id: g.id, action: "done", by: dev, reply: "Исправили в #495" })).statusCode, 200);
   const last = edits[edits.length - 1];
   assert.match(last.url, /\/channels\/chan\/messages\/m1$/);
@@ -551,6 +554,29 @@ test("ticket panel: only staff see all tickets, filter, search and move them fro
     [one.id, "mrklv", "починили"],
   ]);
   assert.equal((await s.call(dev, "POST", "/api/reports/999/status", { action: "work" })).statusCode, 404);
+
+  const stale = await s.call(dev, "POST", `/api/reports/${one.id}/status`, { action: "work" });
+  assert.equal(stale.statusCode, 409);
+  assert.equal(stale.json().status, "done");
+  const late = await s.call(dev, "POST", `/api/reports/${two.id}/status`, { action: "work", from: "open" });
+  assert.equal(late.statusCode, 200);
+  const behind = await s.call(dev, "POST", `/api/reports/${two.id}/status`, { action: "nobug", from: "open" });
+  assert.equal(behind.statusCode, 409);
+  assert.equal(behind.json().status, "work");
+  const [x, y] = await Promise.all([
+    s.call(dev, "POST", `/api/reports/${two.id}/status`, { action: "done", from: "work" }),
+    s.call(dev, "POST", `/api/reports/${two.id}/status`, { action: "nobug", from: "work" }),
+  ]);
+  assert.deepEqual([x.statusCode, y.statusCode].sort(), [200, 409]);
+  const winner = x.statusCode === 200 ? "done" : "nobug";
+  assert.equal((await s.call(dev, "GET", `/api/reports/${two.id}`)).json().status, winner);
+  const shown = edits.filter((e) => e.body.components[0].components.some((c) => c.custom_id.endsWith(`:${two.id}`)));
+  assert.deepEqual(
+    shown[shown.length - 1].body.components[0].components.map((c) => c.custom_id),
+    [`sqp:open:${two.id}`],
+  );
+  const reopened = await s.call(dev, "POST", `/api/reports/${one.id}/status`, { action: "open", from: "done" });
+  assert.equal(reopened.statusCode, 200);
   for (const [k, v] of [
     ["REPORT_CHANNEL", keep.ch],
     ["DISCORD_BOT", keep.bot],
