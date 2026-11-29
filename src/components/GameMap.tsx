@@ -34,6 +34,7 @@ import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
 import { bindMap } from "../png";
+import { readPref, writePref } from "../prefs";
 import { holdToMenu } from "../hold";
 import PlayableMask from "./PlayableMask";
 import Units from "./Units";
@@ -119,9 +120,33 @@ function Capture() {
   return null;
 }
 
-function Fit({ width, height }: { width: number; height: number }) {
+type View = [number, number, number];
+const isView = (v: unknown): v is View =>
+  Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && Number.isFinite(n));
+const views = (): Record<string, unknown> => {
+  const v = readPref("views");
+  return v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+};
+
+function Fit({ width, height, id }: { width: number; height: number; id: string }) {
   const map = useMap();
   useEffect(() => {
+    const keep = () => {
+      const c = map.getCenter();
+      const v: View = [Math.round(c.lat), Math.round(c.lng), map.getZoom()];
+      writePref("views", { ...views(), [id]: v });
+    };
+    map.on("moveend", keep);
+    return () => {
+      map.off("moveend", keep);
+    };
+  }, [map, id]);
+  useEffect(() => {
+    const seen = views()[id];
+    if (isView(seen)) {
+      map.setView([seen[0], seen[1]], seen[2], { animate: false });
+      return;
+    }
     if (matchMedia(PHONE).matches) {
       map.setView(
         toLatLng(width / 2, height / 2),
@@ -135,7 +160,7 @@ function Fit({ width, height }: { width: number; height: number }) {
       paddingTopLeft: [w(".leftbar") + 24, 64],
       paddingBottomRight: [w(".sidebar") + 24, 12],
     });
-  }, [map, width, height]);
+  }, [map, width, height, id]);
   return null;
 }
 
@@ -322,7 +347,7 @@ function GameMap({
       bounceAtZoomLimits={false}
     >
       <DragTolerance />
-      <Fit width={width} height={height} />
+      <Fit width={width} height={height} id={imageUrl} />
       <FramePreview frames={frames} />
       <ImageOverlay url={imageUrl} bounds={bnd} />
       <Capture />
