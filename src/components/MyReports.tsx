@@ -25,7 +25,7 @@ export default function MyReports({ onClose, onNew }: { onClose: () => void; onN
 
   useEffect(() => {
     let alive = true;
-    markRead();
+    markRead((n) => !n.desk);
     fetchMine().then(
       (l) => alive && setList(l),
       () => alive && setList("err"),

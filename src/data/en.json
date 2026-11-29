@@ -571,5 +571,8 @@
   "Прочитать все": "Mark all read",
   "Площадка": "Platform",
   "Громкость": "Volume",
+  "Новое обращение #{id} · {level}": "New ticket #{id} · {level}",
+  "Новых обращений: {n}": "New tickets: {n}",
+  "Открытых: {n}": "Open: {n}",
   "Пока ты смотрел, статус уже поменяли: {status}": "Someone changed the status while you were looking: {status}"
 }
