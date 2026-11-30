@@ -15,6 +15,7 @@ type TeamLayerEntry = {
 };
 
 type LayerEntry = {
+  gamemode?: string;
   team1?: TeamLayerEntry;
   team2?: TeamLayerEntry;
 };
@@ -30,19 +31,26 @@ function findLayerEntry(layer: string): LayerEntry | null {
   return hit ? hit[1] : null;
 }
 
-export function getSideEntry(layer: string, side: Side): TeamLayerEntry | null {
+export function getSideEntry(
+  layer: string,
+  side: Side,
+  us: 0 | 1 = 0,
+): TeamLayerEntry | null {
   const entry = findLayerEntry(layer);
   if (!entry) return null;
-  return side === "red" ? (entry.team2 ?? null) : (entry.team1 ?? null);
+  const swap = entry.gamemode === "Invasion" && us === 1;
+  const useTeam2 = side === "red" ? !swap : swap;
+  return useTeam2 ? (entry.team2 ?? null) : (entry.team1 ?? null);
 }
 
 export function isFactionAllowedOnLayer(
   layer: string,
   side: Side,
   faction: string,
+  us: 0 | 1 = 0,
 ): boolean {
   if (!faction) return true;
-  const sideData = getSideEntry(layer, side);
+  const sideData = getSideEntry(layer, side, us);
   if (!sideData?.allowedFactions?.length) return true;
   return sideData.allowedFactions.includes(faction);
 }
@@ -53,9 +61,10 @@ export function isUnitAllowedOnLayer(
   faction: string,
   unitType: string,
   unitId?: string,
+  us: 0 | 1 = 0,
 ): boolean {
   if (!faction || !unitType) return true;
-  const sideData = getSideEntry(layer, side);
+  const sideData = getSideEntry(layer, side, us);
   const fData = sideData?.factions?.[faction];
   if (!fData) return true;
 

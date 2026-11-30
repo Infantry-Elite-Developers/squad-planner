@@ -14,14 +14,17 @@ import {
   type Teams as TeamsState,
 } from "../units";
 import Dropdown from "./Dropdown";
+import { getSideRoleOnLayer } from "../layerRole";
 import {
   isFactionAllowedOnLayer,
   isUnitAllowedOnLayer,
 } from "../layerFactions";
+
 type Props = {
   teams: TeamsState;
   invasion: boolean;
   layer: string;
+  us: 0 | 1;
   onChange: (teams: TeamsState) => void;
   onPlace: (type: string, side: Side, name: string) => void;
 };
@@ -95,26 +98,24 @@ export default function Teams({
   teams,
   invasion,
   layer,
+  us,
   onChange,
   onPlace,
 }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type, layer);
+  const role = getSideRoleOnLayer(layer, tab, us);
+  const def = role === "defense" && !!unit?.def;
+  const deck = def ? unit!.def! : unit;
   const factionAllowed =
-    !team.faction || isFactionAllowedOnLayer(layer, tab, team.faction);
+    !team.faction || isFactionAllowedOnLayer(layer, tab, team.faction, us);
   const typeAllowed =
     !team.faction ||
     !team.type ||
     (!!unit &&
-      isUnitAllowedOnLayer(layer, tab, team.faction, team.type, unit.id));
+      isUnitAllowedOnLayer(layer, tab, team.faction, team.type, unit.id, us));
   const activeFaction = factionAllowed && typeAllowed ? team.faction : "";
-  const activeType = factionAllowed && typeAllowed ? team.type : "";
-  const factions = FACTIONS.filter((f) =>
-    UNIT_TYPES.some((t) => findUnit(f, t, layer)),
-  );
-  const def = invasion && !!team.def && !!unit?.def;
-  const deck = def ? unit!.def! : unit;
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
   const counts = useLabels().used;
   const used = (key: string) => counts[`${tab}|${key}`] ?? 0;
@@ -142,21 +143,26 @@ export default function Teams({
           ...allFactions.map((f) => ({
             value: f,
             label: factionName(f),
-            disabled: !isFactionAllowedOnLayer(layer, tab, f),
+            disabled: !isFactionAllowedOnLayer(layer, tab, f, us),
           })),
         ]}
         placeholder={tr("Фракция")}
-        onChange={(f) =>
+        onChange={(f) => {
+          const ok = (t: string) => {
+            const u = findUnit(f, t, layer);
+            return !!u && isUnitAllowedOnLayer(layer, tab, f, t, u.id, us);
+          };
           set({
             ...team,
             faction: f,
             type: f
-              ? findUnit(f, team.type, layer)
+              ? ok(team.type)
                 ? team.type
-                : (UNIT_TYPES.find((t) => findUnit(f, t, layer)) ?? "")
+                : (UNIT_TYPES.find(ok) ?? "")
               : "",
-          })
-        }
+            def: role === "defense",
+          });
+        }}
       />
       {team.faction ? (
         <div className="unit-types">
@@ -169,6 +175,7 @@ export default function Teams({
               team.faction,
               t,
               u.id,
+              us,
             );
             return (
               <button
@@ -176,7 +183,9 @@ export default function Teams({
                 disabled={!allowed}
                 className={`${t === team.type ? "mv active" : "mv"}${allowed ? "" : " disabled"}`}
                 title={tr(u.name)}
-                onClick={() => allowed && set({ ...team, type: t })}
+                onClick={() =>
+                  allowed && set({ ...team, type: t, def: role === "defense" })
+                }
               >
                 {unitLabel(t, u)}
               </button>
@@ -191,28 +200,6 @@ export default function Teams({
       {unit && deck && (
         <div className="unit">
           <b>{tr(unit.name)}</b>
-          {invasion && (
-            <div className="roles">
-              <button
-                className={def ? "mv" : "mv active"}
-                onClick={() => set({ ...team, def: false })}
-              >
-                {tr("Атака")}
-              </button>
-              <button
-                className={def ? "mv active" : "mv"}
-                disabled={!unit.def}
-                title={
-                  unit.def
-                    ? tr("Оборона в Invasion")
-                    : tr("В обороне не бывает")
-                }
-                onClick={() => set({ ...team, def: true })}
-              >
-                {tr("Оборона")}
-              </button>
-            </div>
-          )}
           <p className="muted tip">
             {tr("Клик по строке: поставить на карту")}
           </p>

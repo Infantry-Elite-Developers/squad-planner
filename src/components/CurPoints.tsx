@@ -110,14 +110,26 @@ export default function CurPoints({
               <Polygon
                 positions={b.lock}
                 interactive={false}
-                pathOptions={{ color, weight: 1.5, opacity: 0.8, dashArray: "8 10", fill: false }}
+                pathOptions={{
+                  color,
+                  weight: 1.5,
+                  opacity: 0.8,
+                  dashArray: "8 10",
+                  fill: false,
+                }}
               />
             )}
             {b.safe && (
               <Polygon
                 positions={b.safe}
                 interactive={false}
-                pathOptions={{ color, weight: 2, opacity: 0.9, fillColor: color, fillOpacity: 0.08 }}
+                pathOptions={{
+                  color,
+                  weight: 2,
+                  opacity: 0.9,
+                  fillColor: color,
+                  fillOpacity: 0.08,
+                }}
               />
             )}
           </Fragment>
@@ -162,7 +174,12 @@ export default function CurPoints({
             {z ? (
               <Polygon positions={z} interactive={false} pathOptions={style} />
             ) : (
-              <Circle center={pos(idx)} radius={p.r} interactive={false} pathOptions={style} />
+              <Circle
+                center={pos(idx)}
+                radius={p.r}
+                interactive={false}
+                pathOptions={style}
+              />
             )}
             <Marker
               position={pos(idx)}
@@ -174,12 +191,18 @@ export default function CurPoints({
       })}
       <Marker
         position={toLatLng(...m1)}
-        icon={mainIcon(mCls(0), teams?.blue.faction ?? "")}
+        icon={mainIcon(
+          mCls(0),
+          (us === 1 ? teams?.red.faction : teams?.blue.faction) ?? "",
+        )}
         eventHandlers={{ click: () => onUs(0) }}
       />
       <Marker
         position={toLatLng(...m2)}
-        icon={mainIcon(mCls(1), teams?.red.faction ?? "")}
+        icon={mainIcon(
+          mCls(1),
+          (us === 1 ? teams?.blue.faction : teams?.red.faction) ?? "",
+        )}
         eventHandlers={{ click: () => onUs(1) }}
       />
     </>

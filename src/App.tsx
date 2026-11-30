@@ -127,6 +127,7 @@ import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
+import { getSideRoleOnLayer } from "./layerRole";
 const EMPTY: Placed[] = [];
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
@@ -593,22 +594,29 @@ export default function App({ me }: { me: Me | null }) {
     if (!layerId) return;
     setTeams((prev) => {
       const sanitize = (t: Team, s: Side): Team => {
-        if (!t.faction)
-          return t.type || t.def ? { faction: "", type: "", def: false } : t;
-        if (!isFactionAllowedOnLayer(layerId, s, t.faction)) {
-          return { faction: "", type: "", def: false };
+        const nextDef = getSideRoleOnLayer(layerId, s, us) === "defense";
+        if (!t.faction) {
+          return t.type || t.def !== nextDef
+            ? { faction: "", type: "", def: nextDef }
+            : t;
         }
-        if (t.type && !isUnitAllowedOnLayer(layerId, s, t.faction, t.type)) {
-          return { faction: "", type: "", def: false };
+        if (!isFactionAllowedOnLayer(layerId, s, t.faction, us)) {
+          return { faction: "", type: "", def: nextDef };
         }
-        return t;
+        if (
+          t.type &&
+          !isUnitAllowedOnLayer(layerId, s, t.faction, t.type, undefined, us)
+        ) {
+          return { faction: "", type: "", def: nextDef };
+        }
+        return t.def === nextDef ? t : { ...t, def: nextDef };
       };
       const nextBlue = sanitize(prev.blue, "blue");
       const nextRed = sanitize(prev.red, "red");
       if (nextBlue === prev.blue && nextRed === prev.red) return prev;
       return { ...prev, blue: nextBlue, red: nextRed };
     });
-  }, [layerId]);
+  }, [layerId, us]);
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
   const flash = useCallback(
@@ -964,12 +972,20 @@ export default function App({ me }: { me: Me | null }) {
   );
   const pickMain = useCallback(
     (i: 0 | 1) => {
-      if (!layer || !randomized(layer)) return setUs(i);
-      if (layer.mode === "Invasion" && i !== 0) return;
+      if (i !== us) {
+        setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
+      }
+      if (!layer) return setUs(i);
+      if (layer.mode === "Invasion") {
+        setUs(i);
+        setPicked(advance(layer, [], i));
+        return;
+      }
+      if (!randomized(layer)) return setUs(i);
       setUs(i);
       setPicked(advance(layer, [], i));
     },
-    [layer],
+    [layer, us],
   );
   const ptsLayer = useMemo(
     () =>
@@ -2303,6 +2319,7 @@ export default function App({ me }: { me: Me | null }) {
             onSelect={select}
             colors={colors}
             layers={<LayersBody {...layerProps} />}
+            us={us}
             tactics={
               <Tactics
                 key={mapId}
