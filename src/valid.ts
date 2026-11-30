@@ -7,14 +7,16 @@ import type { Teams } from "./units";
 
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown) => typeof v === "string" && v.length > 0;
-const opt = (v: unknown, ok: (v: unknown) => boolean) => v === undefined || ok(v);
+const opt = (v: unknown, ok: (v: unknown) => boolean) =>
+  v === undefined || ok(v);
 const int = (v: unknown) => Number.isInteger(v);
 const one = (list: unknown[]) => (v: unknown) => list.includes(v);
 const pt = (p: unknown) => !!p && num((p as Point).x) && num((p as Point).y);
 const side = (v: unknown) => v === "blue" || v === "red";
 const types = OBJECTS.map((o) => o.id);
 const move = one(MOVES.map((m) => m.id));
-const hex = (v: unknown) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
+const hex = (v: unknown) =>
+  typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
 
 export const okObj = (o: unknown): o is Placed => {
   const p = o as Placed;
@@ -31,7 +33,8 @@ export const okObj = (o: unknown): o is Placed => {
   );
 };
 
-const moves = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(move));
+const moves = (v: unknown) =>
+  v === undefined || (Array.isArray(v) && v.every(move));
 const stops = (v: unknown) =>
   !!v &&
   typeof v === "object" &&
@@ -45,13 +48,15 @@ export const okLine = (o: unknown): o is Drawing => {
   return (
     !!d &&
     str(d.id) &&
-    one(["arrow", "route", "strike"])(d.kind) &&
+    one(["arrow", "route", "strike", "brush"])(d.kind) &&
     side(d.side) &&
     opt(d.mv, move) &&
     moves(d.mvs) &&
     opt(d.wait, num) &&
     opt(d.stops, stops) &&
     opt(d.g, int) &&
+    opt(d.color, hex) &&
+    opt(d.width, (v) => num(v) && (v as number) > 0 && (v as number) <= 30) &&
     Array.isArray(d.pts) &&
     d.pts.length >= 2 &&
     d.pts.every(pt)

@@ -252,7 +252,10 @@ export default function App({ me }: { me: Me | null }) {
   const [lines, setLines] = useState<Record<string, Drawing[]>>(() => {
     const out: Record<string, Drawing[]> = {};
     for (const [k, v] of Object.entries(init?.lines ?? {}))
-      out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= 10);
+      out[k] = v.filter(
+        (d) =>
+          d.pts.length > 1 && pathLen(d.pts) >= (d.kind === "brush" ? 3 : 10),
+      );
     return out;
   });
   const [showGrid, setShowGrid] = usePref("grid", true, isBool);
@@ -282,6 +285,12 @@ export default function App({ me }: { me: Me | null }) {
     "fireColor",
     undefined,
     isColor,
+  );
+  const [brushColor, setBrushColor] = usePref("brushColor", "#1e9ce6", isText);
+  const [brushWidth, setBrushWidth] = usePref<number>(
+    "brushWidth",
+    4,
+    (v): v is number => typeof v === "number" && [2, 4, 7, 12].includes(v),
   );
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
@@ -1977,6 +1986,42 @@ export default function App({ me }: { me: Me | null }) {
           ))}
         </span>
       </div>
+    ) : tool === "brush" ? (
+      <div className="fire-pick">
+        {[
+          { w: 2, label: "S" },
+          { w: 4, label: "M" },
+          { w: 7, label: "L" },
+          { w: 12, label: "XL" },
+        ].map(({ w, label }) => (
+          <button
+            key={w}
+            className={w === brushWidth ? "mv active" : "mv"}
+            title={tr("Толщина кисти")}
+            onClick={() => setBrushWidth(w)}
+          >
+            {label}
+          </button>
+        ))}
+        <span className="fire-cols">
+          {[
+            "#e3343b",
+            "#1e9ce6",
+            "#3db04a",
+            "#f5d90a",
+            "#a970ff",
+            "#ffffff",
+          ].map((c) => (
+            <button
+              key={c}
+              className={c === brushColor ? "sqd-col on" : "sqd-col"}
+              style={{ background: c }}
+              title={tr("Цвет кисти")}
+              onClick={() => setBrushColor(c)}
+            />
+          ))}
+        </span>
+      </div>
     ) : null;
 
   return (
@@ -2185,6 +2230,8 @@ export default function App({ me }: { me: Me | null }) {
               pings={pings}
               side={side}
               mvs={mvs}
+              brushColor={brushColor}
+              brushWidth={brushWidth}
               tool={tool}
               onCursor={setCursor}
               onClick={place}
@@ -2299,7 +2346,7 @@ export default function App({ me }: { me: Me | null }) {
                 onRename={renamePhase}
                 onRemove={removePhase}
               />
-              <SimBar drawings={draws} />
+              <SimBar drawings={draws.filter((d) => d.kind !== "brush")} />
               <div>
                 <button
                   className="tool"

@@ -195,8 +195,10 @@ function Line({
     : vx.i < 0
       ? [...base.slice(0, -vx.i), vx.p, ...base.slice(-vx.i)]
       : base.map((p, k) => (k === vx.i ? vx.p : p));
-  const color = tint ?? sideInfo(d.side).color;
+  const color = tint ?? d.color ?? sideInfo(d.side).color;
   const hit = d.kind === "strike";
+  const free = d.kind === "brush";
+  const weight = d.width ?? 3.5;
   const pos = ll(hit ? curve(pts) : pts);
   const n = pts.length;
   const grab = (e: LeafletMouseEvent) => {
@@ -254,7 +256,8 @@ function Line({
     else delete next[i];
     onEdit(d.id, { stops: Object.keys(next).length ? next : undefined });
   };
-  const knobs = (tool === "pan" && on && !tf) || (hit && tool === "strike");
+  const knobs =
+    !free && ((tool === "pan" && on && !tf) || (hit && tool === "strike"));
   const spots = useMemo(
     () => ({
       c: base.map((p) => toLatLng(p.x, p.y)),
@@ -293,7 +296,7 @@ function Line({
             interactive={false}
             pathOptions={{
               color: on ? "#d4a73a" : "#000",
-              weight: on ? 9 : 6,
+              weight: on ? weight + 5.5 : weight + 2.5,
               opacity: on ? 0.8 : 0.35,
               lineCap: "round",
               lineJoin: "round",
@@ -304,7 +307,7 @@ function Line({
             interactive={false}
             pathOptions={{
               color,
-              weight: 3.5,
+              weight,
               opacity: 0.95,
               lineCap: "round",
               lineJoin: "round",
@@ -318,7 +321,7 @@ function Line({
         bubblingMouseEvents={false}
         pathOptions={{
           color: "#000",
-          weight: TOUCH ? 28 : 16,
+          weight: TOUCH ? Math.max(28, weight + 16) : Math.max(16, weight + 10),
           opacity: 0,
           fill: hit,
           fillOpacity: 0,
@@ -336,7 +339,7 @@ function Line({
           contextmenu: () => onRemove(d.id),
         }}
       >
-        {!hit && (
+        {!hit && !free && (
           <Tooltip sticky>
             <EtaTooltip pts={pts} mvs={mvs} stops={d.stops} />
           </Tooltip>
@@ -353,7 +356,7 @@ function Line({
             </div>
           </Popup>
         )}
-        {tool === "pan" && !hit && (
+        {tool === "pan" && !hit && !free && (
           <Popup>
             <div className="line-pop">
               <button
@@ -412,7 +415,7 @@ function Line({
           </Popup>
         )}
       </Hit>
-      {n > 1 && !hit && (
+      {n > 1 && !hit && !free && (
         <>
           <Marker
             position={pos[n - 1]}
@@ -534,24 +537,119 @@ type DrawerProps = {
   tool: ToolId;
   side: Side;
   mvs: MoveClass[];
+  brushColor?: string;
+  brushWidth?: number;
   onDraw: (d: Drawing) => void;
 };
 
-function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
+function Drawer({
+  tool,
+  side,
+  mvs,
+  brushColor,
+  brushWidth,
+  onDraw,
+}: DrawerProps) {
   const map = useMap();
   const [pts, setPts] = useState<Point[]>([]);
   const [cur, setCur] = useState<Point | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   const on = tool === "arrow" || tool === "route" || tool === "strike";
+  const brush = tool === "brush";
   const many = tool === "route" || tool === "strike";
   const { mount, mapK } = useSim();
 
   useEffect(() => {
     setPts([]);
     setCur(null);
-    if (on) map.doubleClickZoom.disable();
+    const el = map.getContainer();
+    if (on || brush) map.doubleClickZoom.disable();
     else map.doubleClickZoom.enable();
-  }, [tool, on, map]);
+    if (brush) {
+      map.dragging.disable();
+      el.style.touchAction = "none";
+    } else {
+      map.dragging.enable();
+      el.style.touchAction = "";
+    }
+    return () => {
+      map.dragging.enable();
+      el.style.touchAction = "";
+    };
+  }, [tool, on, brush, map]);
+
+  useEffect(() => {
+    if (!brush) return;
+    const el = map.getContainer();
+    let active = false;
+    let stroke: Point[] = [];
+
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest(
+          ".leaflet-control, .leaflet-popup, .sel-anchor, .draw-bar",
+        )
+      )
+        return;
+      e.preventDefault();
+      e.stopPropagation();
+      active = true;
+      stroke = [fromLatLng(map.mouseEventToLatLng(e))];
+      setPts(stroke);
+    };
+
+    const move = (e: PointerEvent) => {
+      if (!active) return;
+      const p = fromLatLng(map.mouseEventToLatLng(e));
+      const last = stroke[stroke.length - 1];
+      const step = Math.max(1, 2 / Math.pow(2, map.getZoom()));
+      if (last && Math.hypot(p.x - last.x, p.y - last.y) < step) return;
+      stroke = [...stroke, p];
+      setPts(stroke);
+    };
+
+    const stop = () => {
+      if (!active) return;
+      active = false;
+      suppressNextClick();
+      if (stroke.length >= 2 && pathLen(stroke) >= 3) {
+        onDraw({
+          id: crypto.randomUUID(),
+          kind: "brush",
+          side,
+          mv: mvs[0] ?? "logi",
+          ...(brushColor ? { color: brushColor } : {}),
+          ...(brushWidth ? { width: brushWidth } : {}),
+          pts: stroke,
+        });
+      }
+      stroke = [];
+      setPts([]);
+    };
+
+    const abort = (e: MouseEvent) => {
+      if (!active) return;
+      e.preventDefault();
+      active = false;
+      stroke = [];
+      setPts([]);
+    };
+
+    el.addEventListener("pointerdown", down, true);
+    el.addEventListener("contextmenu", abort, true);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      el.removeEventListener("pointerdown", down, true);
+      el.removeEventListener("contextmenu", abort, true);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, [brush, map, side, mvs, brushColor, brushWidth, onDraw]);
 
   const finish = (list: Point[]) => {
     const clean = list.filter(
@@ -613,6 +711,38 @@ function Drawer({ tool, side, mvs, onDraw }: DrawerProps) {
     DomEvent.disableClickPropagation(bar.current);
     DomEvent.disableScrollPropagation(bar.current);
   }, [shown]);
+
+  if (brush) {
+    if (pts.length < 2) return null;
+    const color = brushColor ?? sideInfo(side).color;
+    const weight = brushWidth ?? 4;
+    return (
+      <>
+        <Polyline
+          positions={ll(pts)}
+          interactive={false}
+          pathOptions={{
+            color: "#000",
+            weight: weight + 2.5,
+            opacity: 0.35,
+            lineCap: "round",
+            lineJoin: "round",
+          }}
+        />
+        <Polyline
+          positions={ll(pts)}
+          interactive={false}
+          pathOptions={{
+            color,
+            weight,
+            opacity: 0.95,
+            lineCap: "round",
+            lineJoin: "round",
+          }}
+        />
+      </>
+    );
+  }
 
   if (!on || !pts.length) return null;
   const all = cur ? [...pts, cur] : pts;
@@ -677,6 +807,8 @@ type Props = {
   tool: ToolId;
   side: Side;
   mvs: MoveClass[];
+  brushColor?: string;
+  brushWidth?: number;
   selected: Set<string>;
   colors: Record<number, string>;
   onDraw: (d: Drawing) => void;
@@ -692,6 +824,8 @@ function Drawings({
   tool,
   side,
   mvs,
+  brushColor,
+  brushWidth,
   selected,
   colors,
   onDraw,
@@ -717,7 +851,14 @@ function Drawings({
           dragIds={dragIds}
         />
       ))}
-      <Drawer tool={tool} side={side} mvs={mvs} onDraw={onDraw} />
+      <Drawer
+        tool={tool}
+        side={side}
+        mvs={mvs}
+        brushColor={brushColor}
+        brushWidth={brushWidth}
+        onDraw={onDraw}
+      />
     </>
   );
 }

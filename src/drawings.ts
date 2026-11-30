@@ -3,7 +3,7 @@ import type { Point } from "./map/coords";
 import type { Side } from "./objects";
 import { accelSec, moveInfo, moveKmh, turnSec, type MoveClass } from "./speeds";
 
-export type DrawKind = "arrow" | "route" | "strike";
+export type DrawKind = "arrow" | "route" | "strike" | "brush";
 export type Drawing = {
   id: string;
   kind: DrawKind;
@@ -14,6 +14,8 @@ export type Drawing = {
   wait?: number;
   stops?: Record<number, number>;
   g?: number;
+  color?: string;
+  width?: number;
 };
 
 export const lineMoves = (d: Pick<Drawing, "mv" | "mvs">): MoveClass[] =>
