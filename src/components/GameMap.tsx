@@ -122,13 +122,23 @@ function Capture() {
 
 type View = [number, number, number];
 const isView = (v: unknown): v is View =>
-  Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && Number.isFinite(n));
+  Array.isArray(v) &&
+  v.length === 3 &&
+  v.every((n) => typeof n === "number" && Number.isFinite(n));
 const views = (): Record<string, unknown> => {
   const v = readPref("views");
   return v && typeof v === "object" ? (v as Record<string, unknown>) : {};
 };
 
-function Fit({ width, height, id }: { width: number; height: number; id: string }) {
+function Fit({
+  width,
+  height,
+  id,
+}: {
+  width: number;
+  height: number;
+  id: string;
+}) {
   const map = useMap();
   useEffect(() => {
     const keep = () => {
@@ -178,6 +188,8 @@ type Props = {
   pings: Ping[];
   side: Side;
   mvs: MoveClass[];
+  brushColor?: string;
+  brushWidth?: number;
   tool: ToolId;
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
@@ -292,6 +304,8 @@ function GameMap({
   pings,
   side,
   mvs,
+  brushColor,
+  brushWidth,
   tool,
   onCursor,
   onClick,
@@ -381,6 +395,8 @@ function GameMap({
         tool={tool}
         side={side}
         mvs={mvs}
+        brushColor={brushColor}
+        brushWidth={brushWidth}
         onDraw={onDraw}
         selected={selected}
         colors={groupColors}
@@ -390,7 +406,11 @@ function GameMap({
         onMove={onMoveDrawing}
         dragIds={dragIds}
       />
-      <Units drawings={drawings.filter((d) => d.kind !== "strike")} />
+      <Units
+        drawings={drawings.filter(
+          (d) => d.kind !== "strike" && d.kind !== "brush",
+        )}
+      />
       <Frames
         objects={objects}
         lines={drawings}
