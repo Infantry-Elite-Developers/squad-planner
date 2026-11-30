@@ -295,7 +295,120 @@ function DragTolerance() {
   }, [map]);
   return null;
 }
+const TYPING = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
+function MapControls() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const keys = new Set<string>();
+    let shift = false;
+    let raf = 0;
+    let prev = 0;
+
+    const step = (now: number) => {
+      const dt = prev ? Math.min((now - prev) / 1000, 0.05) : 0;
+      prev = now;
+      let vx = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
+      let vy = (keys.has("KeyS") ? 1 : 0) - (keys.has("KeyW") ? 1 : 0);
+      if (vx && vy) {
+        vx *= Math.SQRT1_2;
+        vy *= Math.SQRT1_2;
+      }
+      if ((vx || vy) && dt > 0) {
+        const speed = shift ? 1400 : 800;
+        map.panBy([vx * speed * dt, vy * speed * dt], { animate: false });
+      }
+      if (keys.size) raf = requestAnimationFrame(step);
+      else {
+        raf = 0;
+        prev = 0;
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (TYPING.has(t.tagName) || t.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      shift = e.shiftKey;
+      if (
+        e.code !== "KeyW" &&
+        e.code !== "KeyA" &&
+        e.code !== "KeyS" &&
+        e.code !== "KeyD"
+      )
+        return;
+      keys.add(e.code);
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      shift = e.shiftKey;
+      keys.delete(e.code);
+    };
+
+    const clearKeys = () => {
+      keys.clear();
+      shift = false;
+    };
+
+    let panning = false;
+    let lx = 0;
+    let ly = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      panning = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      el.style.cursor = "grabbing";
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!panning) return;
+      const dx = e.clientX - lx;
+      const dy = e.clientY - ly;
+      lx = e.clientX;
+      ly = e.clientY;
+      map.panBy([-dx, -dy], { animate: false });
+    };
+
+    const stopPan = () => {
+      if (!panning) return;
+      panning = false;
+      el.style.cursor = "";
+    };
+
+    const onAuxClick = (e: MouseEvent) => {
+      if (e.button === 1) e.preventDefault();
+    };
+
+    el.addEventListener("pointerdown", onPointerDown, true);
+    el.addEventListener("auxclick", onAuxClick, true);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", stopPan);
+    window.addEventListener("pointercancel", stopPan);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", clearKeys);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      el.style.cursor = "";
+      el.removeEventListener("pointerdown", onPointerDown, true);
+      el.removeEventListener("auxclick", onAuxClick, true);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", stopPan);
+      window.removeEventListener("pointercancel", stopPan);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", clearKeys);
+    };
+  }, [map]);
+  return null;
+}
 function GameMap({
   mapId,
   imageUrl,
@@ -373,6 +486,7 @@ function GameMap({
       bounceAtZoomLimits={false}
     >
       <DragTolerance />
+      <MapControls />
       <Fit width={width} height={height} id={imageUrl} />
       <FramePreview frames={frames} />
       {tile ? (
