@@ -4885,3 +4885,6 @@ i.lvl.high {
   opacity: 0.4;
   cursor: not-allowed;
 }
+.leaflet-image-layer {
+  will-change: transform;
+}
