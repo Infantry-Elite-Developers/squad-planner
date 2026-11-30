@@ -164,6 +164,7 @@
 | Закончить маршрут | двойной клик, <kbd>Enter</kbd> или ПКМ | «Готово» |
 | Убрать последнюю точку | <kbd>Backspace</kbd> | «↶ Точка» |
 | Выйти из инструмента | <kbd>Esc</kbd> | ✕ в панели выделения |
+| Двигать карту | ЛКМ по пустому месту, зажать СКМ или <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> | одним пальцем |
 
 <details>
 <summary><b>Где что находится</b></summary>
@@ -190,6 +191,7 @@
 | Картинка плана | кнопка с картинкой вверху справа | меню, «Ещё» |
 | Подсказки | галочка в окне <kbd>i</kbd> или × на подсказке | меню, «Ещё» |
 | Язык | RU / EN вверху справа | меню, «Ещё» |
+| Кисть | выбрать кисть, толщину и цвет, зажать ЛКМ | выбрать, рисовать от руки |
 
 </details>
 
@@ -279,11 +281,12 @@ npm install
 ```
 
 > [!IMPORTANT]
-> Карт, значков и шрифтов в git нет. Их надо скачать из [Releases](https://github.com/Infantry-Elite-Developers/squad-planner/releases) и распаковать:
+> Карт, значков, шрифтов, флагов и тайлов в git нет. Их надо скачать из [Releases](https://github.com/Infantry-Elite-Developers/squad-planner/releases) и распаковать:
 > - `maps.zip` в `public/maps/`
 > - `markers.zip` в `public/markers/`
 > - `fonts.zip` в `public/fonts/`
-
+> - `factions.zip` в `public/factions/`
+> - `tiles.zip` в `public/tiles/`
 Если нужен только интерфейс, без входа и библиотеки:
 
 ```bash
@@ -358,6 +361,7 @@ ID сервера и ролей видно в Discord после того, ка�
 | `npm run build` | проверка типов и сборка |
 | `npm run units` | обновить деки фракций после патча игры |
 | `npm run zones` | обновить зоны захвата после патча игры |
+| `node tools/build-tiles.mjs` | нарезка тайлов (аналог ручного скачивания) |
 
 На каждый PR и пуш в `main` GitHub Actions прогоняет линтер, типы, сборку, тесты сервера и тесты в браузере. Красный PR не сливаем. Коммиты пишем по [Conventional Commits](https://www.conventionalcommits.org), это `feat:`, `fix:`, `refactor:`, `docs:`, `chore:` и `build:`.
 
