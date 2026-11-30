@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import {
   MapContainer,
   ImageOverlay,
+  TileLayer,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -38,6 +39,10 @@ import { readPref, writePref } from "../prefs";
 import { holdToMenu } from "../hold";
 import PlayableMask from "./PlayableMask";
 import Units from "./Units";
+import tilesMeta from "../data/tiles.json";
+
+const TILES = tilesMeta as Record<string, { minZ: number; maxZ: number }>;
+const TILE_OFFSET = 4;
 
 type AnchorProps = {
   objects: Placed[];
@@ -175,6 +180,7 @@ function Fit({
 }
 
 type Props = {
+  mapId: string;
   imageUrl: string;
   width: number;
   height: number;
@@ -291,6 +297,7 @@ function DragTolerance() {
 }
 
 function GameMap({
+  mapId,
   imageUrl,
   width,
   height,
@@ -331,6 +338,11 @@ function GameMap({
   selBar,
 }: Props) {
   const bnd = mapBounds(width, height);
+  const tile = TILES[mapId];
+  const tbnd: [[number, number], [number, number]] = [
+    [-height + 0.5, 0.5],
+    [-0.5, width - 0.5],
+  ];
   const renderer = useMemo(
     () => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }),
     [],
@@ -356,14 +368,30 @@ function GameMap({
       boxZoom={false}
       attributionControl={false}
       style={{ height: "100%", width: "100%", background: "#0e0f12" }}
-      wheelDebounceTime={100}
-      wheelPxPerZoomLevel={90}
+      wheelDebounceTime={30}
+      wheelPxPerZoomLevel={60}
       bounceAtZoomLimits={false}
     >
       <DragTolerance />
       <Fit width={width} height={height} id={imageUrl} />
       <FramePreview frames={frames} />
-      <ImageOverlay url={imageUrl} bounds={bnd} />
+      {tile ? (
+        <TileLayer
+          url={`/tiles/${mapId}/{z}/{x}/{y}.webp`}
+          tileSize={256}
+          noWrap
+          bounds={tbnd}
+          minZoom={-5}
+          maxZoom={4}
+          minNativeZoom={tile.minZ}
+          maxNativeZoom={tile.maxZ}
+          zoomOffset={TILE_OFFSET}
+          keepBuffer={2}
+          updateWhenZooming={false}
+        />
+      ) : (
+        <ImageOverlay url={imageUrl} bounds={bnd} />
+      )}
       <Capture />
       <Hold />
       <PlayableMask width={width} height={height} border={border} />

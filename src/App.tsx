@@ -2216,6 +2216,7 @@ export default function App({ me }: { me: Me | null }) {
           >
             <GameMap
               key={map.id}
+              mapId={map.id}
               selBar={narrow ? null : selBar}
               imageUrl={map.image}
               width={map.width}
