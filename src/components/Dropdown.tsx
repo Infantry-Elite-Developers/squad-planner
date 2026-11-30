@@ -1,7 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-type Option = { value: string; label: string; dot?: boolean };
+type Option = {
+  value: string;
+  label: string;
+  dot?: boolean;
+  disabled?: boolean;
+};
 
 type Props = {
   value?: string;
@@ -81,8 +86,17 @@ export default function Dropdown({
             {options.map((o) => (
               <button
                 key={o.value}
-                className={o.value === value ? "active" : undefined}
+                disabled={o.disabled}
+                className={
+                  [
+                    o.value === value ? "active" : "",
+                    o.disabled ? "disabled" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
                 onClick={() => {
+                  if (o.disabled) return;
                   setOpen(false);
                   onChange?.(o.value);
                 }}

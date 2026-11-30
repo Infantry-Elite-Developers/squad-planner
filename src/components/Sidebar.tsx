@@ -18,6 +18,7 @@ type Props = {
   onTeams: (teams: TeamsState) => void;
   invasion: boolean;
   layer: string;
+  us: 0 | 1;
   onPlace: (type: string, side: Side, name: string) => void;
   onRemove: (id: string) => void;
   open?: boolean;
@@ -46,6 +47,7 @@ export default function Sidebar({
   onTeams,
   invasion,
   layer,
+  us,
   onPlace,
   onRemove,
   open,
@@ -54,7 +56,11 @@ export default function Sidebar({
   editor,
 }: Props) {
   const grab = useRef<number | null>(null);
-  const [tab, setTab] = usePref<Tab>("tab", "teams", oneOf("teams", "objects", "tactics", "layers"));
+  const [tab, setTab] = usePref<Tab>(
+    "tab",
+    "teams",
+    oneOf("teams", "objects", "tactics", "layers"),
+  );
   const lastId = useRef<string | null>(null);
 
   const pick = (id: string, list: Placed[], e: MouseEvent) => {
@@ -104,10 +110,19 @@ export default function Sidebar({
         ))}
       </div>
       {tab === "teams" && (
-        <Teams teams={teams} invasion={invasion} layer={layer} onChange={onTeams} onPlace={onPlace} />
+        <Teams
+          teams={teams}
+          invasion={invasion}
+          layer={layer}
+          us={us}
+          onChange={onTeams}
+          onPlace={onPlace}
+        />
       )}
       {tab === "layers" && <section className="m-layers">{layers}</section>}
-      <div style={{ display: tab === "tactics" ? "contents" : "none" }}>{tactics}</div>
+      <div style={{ display: tab === "tactics" ? "contents" : "none" }}>
+        {tactics}
+      </div>
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (

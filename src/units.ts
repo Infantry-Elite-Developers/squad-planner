@@ -1,7 +1,8 @@
 import { tr } from "./i18n";
 import data from "./data/units.json";
 import sizes from "./data/sizes.json";
-
+import type { Side } from "./objects";
+import { getSideRoleOnLayer } from "./layerRole";
 export type Vehicle = {
   n: number;
   name: string;
@@ -23,7 +24,12 @@ export type Unit = Deck & {
   not?: string[];
   def?: Deck;
 };
-export type Team = { faction: string; type: string; def?: boolean; layer?: string };
+export type Team = {
+  faction: string;
+  type: string;
+  def?: boolean;
+  layer?: string;
+};
 export type Teams = { blue: Team; red: Team };
 
 export const UNITS = data as unknown as Unit[];
@@ -69,16 +75,26 @@ export const NO_TEAMS: Teams = {
 const SIZES: Record<string, string> = sizes;
 
 const onLayer = (u: Unit, layer = "") =>
-  u.size === SIZES[layer] && !u.not?.includes(layer) && (!u.only || u.only.includes(layer));
+  u.size === SIZES[layer] &&
+  !u.not?.includes(layer) &&
+  (!u.only || u.only.includes(layer));
 
 export const findUnit = (faction: string, type: string, layer?: string) => {
   const id = `${faction}_${type.replace(/\W/g, "")}`;
-  return UNITS.find((u) => (u.id === id || u.id === `${id}_${u.size}`) && onLayer(u, layer));
+  return UNITS.find(
+    (u) => (u.id === id || u.id === `${id}_${u.size}`) && onLayer(u, layer),
+  );
 };
 
 export const unitLabel = (type: string, u: Unit) =>
   tr(
-    UNITS.some((x) => x !== u && x.faction === u.faction && x.size === u.size && x.type === u.type)
+    UNITS.some(
+      (x) =>
+        x !== u &&
+        x.faction === u.faction &&
+        x.size === u.size &&
+        x.type === u.type,
+    )
       ? type
       : u.type,
   );
@@ -133,10 +149,13 @@ export const buildIcon = (name: string) => find(BUILD, name, "deployable_fob");
 
 export type Row = { key: string; label: string; type: string; n: number };
 
-export const deckOf = (t: Team): Deck | null => {
+export const deckOf = (t: Team, side: Side = "blue"): Deck | null => {
   const u = findUnit(t.faction, t.type, t.layer);
   if (!u) return null;
-  return t.def && u.def ? u.def : u;
+  const isDef = t.layer
+    ? getSideRoleOnLayer(t.layer, side) === "defense"
+    : !!t.def;
+  return isDef && u.def ? u.def : u;
 };
 
 export const rowsOf = (deck: Deck): Row[] => [
@@ -160,7 +179,7 @@ export function resolveLabels(items: Item[], teams: Teams) {
   const names: Record<string, string> = {};
   const used: Record<string, number> = {};
   for (const side of ["blue", "red"] as const) {
-    const deck = deckOf(teams[side]);
+    const deck = deckOf(teams[side], side);
     if (!deck) continue;
     const rows = rowsOf(deck);
     const k = (r: Row) => `${side}|${r.key}`;
