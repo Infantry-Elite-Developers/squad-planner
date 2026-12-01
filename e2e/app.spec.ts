@@ -142,13 +142,17 @@ test("a short share link opens the same plan for someone else", async ({
   await a.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await place(a, 520, 420);
   await a.click(".topbar .primary");
-  await expect(a.locator(".toast .toast-body")).toHaveText("Ссылка скопирована");
+  await expect(a.locator(".toast .toast-body")).toHaveText(
+    "Ссылка скопирована",
+  );
   const url = await a.evaluate(() => navigator.clipboard.readText());
   expect(url).toMatch(/#s=[\w-]{10}$/);
   const b = await open(browser, "b");
   await b.goto(url);
   await b.reload();
-  await expect(b.locator(".toast .toast-body")).toHaveText("План загружен из ссылки");
+  await expect(b.locator(".toast .toast-body")).toHaveText(
+    "План загружен из ссылки",
+  );
   expect(await count(b)).toBe(1);
 });
 
@@ -163,8 +167,13 @@ test("a problem report opens from the profile menu", async ({ browser }) => {
   await expect(p.locator(".dialog.report")).toBeVisible();
 });
 
-test("the tour shows on the first visit, can be skipped and replayed", async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: "http://localhost:5180", viewport: { width: 1366, height: 768 } });
+test("the tour shows on the first visit, can be skipped and replayed", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1366, height: 768 },
+  });
   const p = await ctx.newPage();
   await p.goto("/");
   await expect(p.locator(".tour-hero")).toBeVisible();
@@ -184,7 +193,9 @@ test("the tour shows on the first visit, can be skipped and replayed", async ({ 
   await ctx.close();
 });
 
-test("a closed stream stays closed until the next broadcast or the live badge, ui settings survive a reload", async ({ browser }) => {
+test("a closed stream stays closed until the next broadcast or the live badge, ui settings survive a reload", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
   let started = "2026-11-29T10:00:00Z";
   await p.route("**/api/stream", (r) =>
@@ -219,19 +230,28 @@ test("a closed stream stays closed until the next broadcast or the live badge, u
   await expect(box).toBeVisible();
   await p.locator(".sidebar .tab", { hasText: "Объекты" }).click();
   await p.locator(".layers-btn").click();
-  await p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input").uncheck();
+  await p
+    .locator(".layers-pop label", { hasText: "Сетка 300 м" })
+    .locator("input")
+    .uncheck();
   await p.keyboard.press("Escape");
   await p.reload();
   await expect(p.locator(".leaflet-container")).toBeVisible();
   await expect(p.locator(".sidebar .tab.active")).toContainText("Объекты");
   await p.locator(".layers-btn").click();
-  await expect(p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input")).not.toBeChecked();
+  await expect(
+    p.locator(".layers-pop label", { hasText: "Сетка 300 м" }).locator("input"),
+  ).not.toBeChecked();
 });
 
-test("a guest reports from the help window and follows the status", async ({ browser }) => {
+test("a guest reports from the help window and follows the status", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
   let status = "open";
-  await p.route("**/api/report", (r) => r.fulfill({ status: 201, json: { id: 7, key: "k7" } }));
+  await p.route("**/api/report", (r) =>
+    r.fulfill({ status: 201, json: { id: 7, key: "k7" } }),
+  );
   await p.route("**/api/reports/check", (r) =>
     r.fulfill({
       json: [
@@ -243,11 +263,29 @@ test("a guest reports from the help window and follows the status", async ({ bro
           changed: Date.now(),
           body: "Пропала точка на Gorodok",
           log: [
-            { status: "open", name: null, reply: null, at: Date.now() - 60000, via: "site" },
+            {
+              status: "open",
+              name: null,
+              reply: null,
+              at: Date.now() - 60000,
+              via: "site",
+            },
             ...(status === "done"
               ? [
-                  { status: "work", name: "xreddead", reply: null, at: Date.now() - 30000, via: "discord" },
-                  { status: "done", name: "mrklv_vn", reply: "Исправили в сборке #495", at: Date.now(), via: "site" },
+                  {
+                    status: "work",
+                    name: "xreddead",
+                    reply: null,
+                    at: Date.now() - 30000,
+                    via: "discord",
+                  },
+                  {
+                    status: "done",
+                    name: "mrklv_vn",
+                    reply: "Исправили в сборке #495",
+                    at: Date.now(),
+                    via: "site",
+                  },
                 ]
               : []),
           ],
@@ -263,7 +301,9 @@ test("a guest reports from the help window and follows the status", async ({ bro
   await expect(p.getByText("Обращение #7 принято")).toBeVisible();
   status = "done";
   await p.reload();
-  await expect(p.getByText("Обращение #7: Готово · Исправили в сборке #495")).toBeVisible();
+  await expect(
+    p.getByText("Обращение #7: Готово · Исправили в сборке #495"),
+  ).toBeVisible();
   await p.click(".dock-bar button[aria-label='Управление (?)']");
   await p.click(".keys-help button:has-text('Мои обращения')");
   await expect(p.locator(".ticket-list > li")).toHaveCount(1);
@@ -271,19 +311,62 @@ test("a guest reports from the help window and follows the status", async ({ bro
   await expect(p.locator(".tlog li")).toHaveCount(3);
   await expect(p.locator(".tlog .tlog-work")).toContainText("xreddead");
   await expect(p.locator(".tlog .tlog-work em")).toHaveText("Discord");
-  await expect(p.locator(".tlog .tlog-done")).toContainText("Исправили в сборке #495");
+  await expect(p.locator(".tlog .tlog-done")).toContainText(
+    "Исправили в сборке #495",
+  );
 });
 
 const now = Date.now();
 const rows = [
-  { id: 9, status: "open", level: "high", body: "После обновления пропали все точки на Gorodok", at: now - 6e5, changed: null, reply: null, user: "5", author: "vepbuyr", byName: null },
-  { id: 8, status: "work", level: "mid", body: "Маршрут не считает время для БМП", at: now - 36e5, changed: now - 18e5, reply: null, user: "", author: null, byName: "mrklv_vn" },
-  { id: 7, status: "done", level: "low", body: "Кнопка «Поделиться» съехала на телефоне", at: now - 864e5, changed: now - 432e5, reply: "Исправили в #495", user: "6", author: "maloy503_", byName: "xreddead" },
+  {
+    id: 9,
+    status: "open",
+    level: "high",
+    body: "После обновления пропали все точки на Gorodok",
+    at: now - 6e5,
+    changed: null,
+    reply: null,
+    user: "5",
+    author: "vepbuyr",
+    byName: null,
+  },
+  {
+    id: 8,
+    status: "work",
+    level: "mid",
+    body: "Маршрут не считает время для БМП",
+    at: now - 36e5,
+    changed: now - 18e5,
+    reply: null,
+    user: "",
+    author: null,
+    byName: "mrklv_vn",
+  },
+  {
+    id: 7,
+    status: "done",
+    level: "low",
+    body: "Кнопка «Поделиться» съехала на телефоне",
+    at: now - 864e5,
+    changed: now - 432e5,
+    reply: "Исправили в #495",
+    user: "6",
+    author: "maloy503_",
+    byName: "xreddead",
+  },
 ];
 const full = {
   ...rows[0],
   pic: null,
-  log: [{ status: "open", name: "vepbuyr", reply: null, at: now - 6e5, via: "site" }],
+  log: [
+    {
+      status: "open",
+      name: "vepbuyr",
+      reply: null,
+      at: now - 6e5,
+      via: "site",
+    },
+  ],
   fields: [
     { name: "Статус", value: "Открыта" },
     { name: "Время", value: `<t:${Math.floor((now - 6e5) / 1000)}:f>` },
@@ -292,8 +375,15 @@ const full = {
     { name: "Сборка", value: "#495 · 2bf9f37" },
     { name: "Браузер", value: "Chrome 158 · Windows" },
     { name: "План", value: "[открыть](https://elite.myftp.org/#s=abcdefghij)" },
-    { name: "Диагностика", value: "```\nэкран   1920×951 @1 · ПК\nязык    ru\nсессия  клан · локальный план\nкарта   Перемещение · фаза 1/1 · значков 51, линий 0\nоткрыта 3 мин назад\n```" },
-    { name: "Последние ошибки", value: "```\n16:01:02 TypeError: x is undefined (CurPoints.tsx:88)\n```" },
+    {
+      name: "Диагностика",
+      value:
+        "```\nэкран   1920×951 @1 · ПК\nязык    ru\nсессия  клан · локальный план\nкарта   Перемещение · фаза 1/1 · значков 51, линий 0\nоткрыта 3 мин назад\n```",
+    },
+    {
+      name: "Последние ошибки",
+      value: "```\n16:01:02 TypeError: x is undefined (CurPoints.tsx:88)\n```",
+    },
   ],
 };
 
@@ -301,13 +391,21 @@ async function panel(browser: Browser, w: number, h: number, phone: boolean) {
   const first = await open(browser, "a");
   const cookies = await first.context().cookies();
   await first.context().close();
-  const ctx = await browser.newContext({ baseURL: "http://localhost:5180", viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone });
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: w, height: h },
+    hasTouch: phone,
+    isMobile: phone,
+  });
   await ctx.addCookies(cookies);
   await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
   const p = await ctx.newPage();
   await p.route("**/api/me", async (r) => {
     const res = await r.fetch();
-    await r.fulfill({ response: res, json: { ...(await res.json()), staff: true } });
+    await r.fulfill({
+      response: res,
+      json: { ...(await res.json()), staff: true },
+    });
   });
   await p.route("**/api/reports?**", (r) => r.fulfill({ json: rows }));
   await p.route("**/api/reports/9", (r) => r.fulfill({ json: full }));
@@ -317,7 +415,9 @@ async function panel(browser: Browser, w: number, h: number, phone: boolean) {
   await expect(p.locator(".tadmin-list li")).toHaveCount(3);
   await p.locator(".tadmin-list li button").first().click();
   await expect(p.locator(".tadmin-title h3")).toContainText("#9");
-  await expect(p.locator(".tadmin-one .tlog li")).toHaveText(/Создано\s*vepbuyr/);
+  await expect(p.locator(".tadmin-one .tlog li")).toHaveText(
+    /Создано\s*vepbuyr/,
+  );
   let moved = "";
   await p.route("**/api/reports/9/status", async (r) => {
     moved = r.request().postDataJSON().action;
@@ -328,12 +428,16 @@ async function panel(browser: Browser, w: number, h: number, phone: boolean) {
   await ctx.close();
 }
 
-test("staff open the ticket panel, read a ticket and take it, on a computer and a phone", async ({ browser }) => {
+test("staff open the ticket panel, read a ticket and take it, on a computer and a phone", async ({
+  browser,
+}) => {
   await panel(browser, 1366, 768, false);
   await panel(browser, 390, 844, true);
 });
 
-test("staff get a notice about a new ticket and open it from the profile menu", async ({ browser }) => {
+test("staff get a notice about a new ticket and open it from the profile menu", async ({
+  browser,
+}) => {
   const first = await open(browser, "a");
   const cookies = await first.context().cookies();
   await first.context().close();
@@ -346,12 +450,17 @@ test("staff get a notice about a new ticket and open it from the profile menu", 
   const p = await ctx.newPage();
   await p.route("**/api/me", async (r) => {
     const res = await r.fetch();
-    await r.fulfill({ response: res, json: { ...(await res.json()), staff: true } });
+    await r.fulfill({
+      response: res,
+      json: { ...(await res.json()), staff: true },
+    });
   });
   await p.route("**/api/reports?**", (r) => r.fulfill({ json: rows }));
   await p.route("**/api/reports/9", (r) => r.fulfill({ json: full }));
   await p.goto("/");
-  await expect(p.locator(".toast .toast-body")).toContainText("Новое обращение #9");
+  await expect(p.locator(".toast .toast-body")).toContainText(
+    "Новое обращение #9",
+  );
   await expect(p.locator(".acct-btn .badge")).toHaveText("1");
   await p.locator(".acct-btn").click();
   await expect(p.locator(".acct-item .acct-count")).toHaveText("3");
