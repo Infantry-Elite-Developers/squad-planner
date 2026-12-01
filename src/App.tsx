@@ -259,6 +259,8 @@ export default function App({ me }: { me: Me | null }) {
     return out;
   });
   const [showGrid, setShowGrid] = usePref("grid", true, isBool);
+  const [grid100, setGrid100] = usePref("grid100", true, isBool);
+  const [grid33, setGrid33] = usePref("grid33", true, isBool);
   const [confirming, setConfirming] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [toDelete, setToDelete] = useState<string[] | null>(null);
@@ -1974,6 +1976,10 @@ export default function App({ me }: { me: Me | null }) {
   const layerProps = {
     showGrid,
     onShowGrid: setShowGrid,
+    grid100,
+    onGrid100: setGrid100,
+    grid33,
+    onGrid33: setGrid33,
     layerOpts,
     layerId,
     onLayer: chLayer,
@@ -2321,6 +2327,8 @@ export default function App({ me }: { me: Me | null }) {
               height={map.height}
               border={BORDERS[map.id]}
               showGrid={showGrid}
+              grid100={grid100}
+              grid33={grid33}
               objects={objects}
               selected={selAll}
               groupNames={names}

@@ -7,6 +7,10 @@ import { LayersIcon } from "./Icons";
 type Props = {
   showGrid: boolean;
   onShowGrid: (show: boolean) => void;
+  grid100: boolean;
+  onGrid100: (show: boolean) => void;
+  grid33: boolean;
+  onGrid33: (show: boolean) => void;
   layerOpts: { value: string; label: string }[];
   layerId: string;
   onLayer: (id: string) => void;
@@ -20,6 +24,10 @@ type Props = {
 export function LayersBody({
   showGrid,
   onShowGrid,
+  grid100,
+  onGrid100,
+  grid33,
+  onGrid33,
   layerOpts,
   layerId,
   onLayer,
@@ -45,6 +53,24 @@ export function LayersBody({
         />
         {tr("Сетка 300 м")}
       </label>
+      <label className={showGrid ? "check" : "check disabled"}>
+        <input
+          type="checkbox"
+          disabled={!showGrid}
+          checked={showGrid && grid100}
+          onChange={(e) => onGrid100(e.target.checked)}
+        />
+        {tr("Подсетка 100 м")}
+      </label>
+      <label className={showGrid ? "check" : "check disabled"}>
+        <input
+          type="checkbox"
+          disabled={!showGrid}
+          checked={showGrid && grid33}
+          onChange={(e) => onGrid33(e.target.checked)}
+        />
+        {tr("Подсетка 33 м")}
+      </label>
       <label className={layerOpts.length ? "check" : "check disabled"}>
         <input
           type="checkbox"
@@ -62,7 +88,9 @@ export function LayersBody({
         onChange={onLayer}
       />
       {showPts && hint && <p className="muted tip">{hint}</p>}
-      {showPts && canReset && <button onClick={onResetPts}>{tr("Сбросить точки")}</button>}
+      {showPts && canReset && (
+        <button onClick={onResetPts}>{tr("Сбросить точки")}</button>
+      )}
     </>
   );
 }
