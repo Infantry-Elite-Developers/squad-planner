@@ -538,6 +538,8 @@ function GameMap({
         zones={zones}
         tool={tool}
         ability={cmdAbility}
+        width={width}
+        height={height}
         onAdd={onAddZone}
         onRemove={onRemoveZone}
       />
@@ -546,6 +548,8 @@ function GameMap({
         tool={tool}
         mode={fireMode}
         color={fireColor}
+        width={width}
+        height={height}
         onAdd={onAddZone}
         onEdit={onEditZone}
         onRemove={onRemoveZone}
@@ -557,6 +561,8 @@ function GameMap({
         mvs={mvs}
         brushColor={brushColor}
         brushWidth={brushWidth}
+        width={width}
+        height={height}
         onDraw={onDraw}
         selected={selected}
         colors={groupColors}

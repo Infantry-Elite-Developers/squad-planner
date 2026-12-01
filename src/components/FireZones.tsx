@@ -20,8 +20,13 @@ const CORNERS = 8;
 const SMOOTH = 6;
 const HATCH = 22;
 const ll = (p: Point) => toLatLng(p.x, p.y);
+const fit = (p: Point, w: number, h: number): Point => ({
+  x: Math.min(Math.max(p.x, 0), w - 1),
+  y: Math.min(Math.max(p.y, 0), h - 1),
+});
 const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
-const deg = (a: Point, b: Point) => (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+const deg = (a: Point, b: Point) =>
+  (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
 const at = (a: Point, r: number, d: number) => ({
   x: a.x + r * Math.cos((d * Math.PI) / 180),
   y: a.y + r * Math.sin((d * Math.PI) / 180),
@@ -68,7 +73,11 @@ function smooth(pts: Point[]) {
       const t2 = t * t;
       const t3 = t2 * t;
       const f = (a: number, b: number, c: number, d: number) =>
-        0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+        0.5 *
+        (2 * b +
+          (c - a) * t +
+          (2 * a - 5 * b + 4 * c - d) * t2 +
+          (3 * b - a - 3 * c + d) * t3);
       out.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
     }
   }
@@ -76,16 +85,24 @@ function smooth(pts: Point[]) {
 }
 
 function hatch(poly: Point[], k = 1) {
-  const rot = (p: Point, s: number) => ({ x: (p.x + s * p.y) / Math.SQRT2, y: (p.y - s * p.x) / Math.SQRT2 });
+  const rot = (p: Point, s: number) => ({
+    x: (p.x + s * p.y) / Math.SQRT2,
+    y: (p.y - s * p.x) / Math.SQRT2,
+  });
   const r = poly.map((p) => rot(p, k));
   const ys = r.map((p) => p.y);
   const lines: Point[][] = [];
-  for (let y = Math.ceil(Math.min(...ys) / HATCH) * HATCH; y < Math.max(...ys); y += HATCH) {
+  for (
+    let y = Math.ceil(Math.min(...ys) / HATCH) * HATCH;
+    y < Math.max(...ys);
+    y += HATCH
+  ) {
     const xs: number[] = [];
     for (let i = 0; i < r.length; ++i) {
       const a = r[i];
       const b = r[(i + 1) % r.length];
-      if (a.y <= y !== b.y <= y) xs.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
+      if (a.y <= y !== b.y <= y)
+        xs.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
     }
     xs.sort((m, n) => m - n);
     for (let i = 0; i + 1 < xs.length; i += 2)
@@ -100,11 +117,14 @@ function sector(z: FireZone) {
   const r = dist(z.a, z.b);
   const d = deg(z.a, z.b);
   const w = half(z);
-  const arc = Array.from({ length: ARC + 1 }, (_, i) => at(z.a, r, d - w + (2 * w * i) / ARC));
+  const arc = Array.from({ length: ARC + 1 }, (_, i) =>
+    at(z.a, r, d - w + (2 * w * i) / ARC),
+  );
   return [z.a, ...arc];
 }
 
-const span = (pts: Point[]) => Math.max(...pts.flatMap((p) => pts.map((q) => dist(p, q))));
+const span = (pts: Point[]) =>
+  Math.max(...pts.flatMap((p) => pts.map((q) => dist(p, q))));
 
 const labels = new Map<string, DivIcon>();
 const label = (s: string, cls = "", c?: string) => {
@@ -127,12 +147,22 @@ const mid = divIcon({ className: "fire-knob mid", iconSize: [11, 11] });
 type ShapeProps = {
   z: FireZone;
   tool: ToolId;
+  width: number;
+  height: number;
   preview?: boolean;
   onEdit?: (z: FireZone) => void;
   onRemove?: (id: string) => void;
 };
 
-function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
+function Shape({
+  z: saved,
+  tool,
+  width,
+  height,
+  preview,
+  onEdit,
+  onRemove,
+}: ShapeProps) {
   const [drag, setDrag] = useState<FireZone | null>(null);
   const z = drag ?? saved;
   const rocket = z.kind === "fire" && z.v === "rocket";
@@ -141,7 +171,13 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
     if (saved.kind === "sector") {
       const r = dist(saved.a, saved.b);
       const d = deg(saved.a, saved.b);
-      return { c: ll(saved.a), b: ll(saved.b), w: ll(at(saved.a, r, d + half(saved))), p: [], m: [] };
+      return {
+        c: ll(saved.a),
+        b: ll(saved.b),
+        w: ll(at(saved.a, r, d + half(saved))),
+        p: [],
+        m: [],
+      };
     }
     const pts = corners(saved);
     return {
@@ -187,10 +223,11 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
       zIndexOffset={1000}
       bubblingMouseEvents={false}
       eventHandlers={{
-        drag: (e) => setDrag(move(fromLatLng(e.target.getLatLng()))),
+        drag: (e) =>
+          setDrag(move(fit(fromLatLng(e.target.getLatLng()), width, height))),
         dragend: (e) => {
           suppressNextClick();
-          onEdit!(move(fromLatLng(e.target.getLatLng())));
+          onEdit!(move(fit(fromLatLng(e.target.getLatLng()), width, height)));
           setDrag(null);
         },
         contextmenu: () => {
@@ -204,14 +241,23 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
   if (z.kind === "sector") {
     const r = dist(z.a, z.b);
     const d = deg(z.a, z.b);
-    const shift = (p: Point) => ({
+    const shift = (p: Point) => {
+      const dx = p.x - saved.a.x;
+      const dy = p.y - saved.a.y;
+      return {
+        ...saved,
+        a: fit(p, width, height),
+        b: fit({ x: saved.b.x + dx, y: saved.b.y + dy }, width, height),
+      };
+    };
+    const reach = (p: Point) => ({
       ...saved,
-      a: p,
-      b: { x: p.x + saved.b.x - saved.a.x, y: p.y + saved.b.y - saved.a.y },
+      b: fit(clamp(saved.a, p), width, height),
     });
-    const reach = (p: Point) => ({ ...saved, b: clamp(saved.a, p) });
     const widen = (p: Point) => {
-      const w = Math.abs(((deg(saved.a, p) - deg(saved.a, saved.b) + 540) % 360) - 180);
+      const w = Math.abs(
+        ((deg(saved.a, p) - deg(saved.a, saved.b) + 540) % 360) - 180,
+      );
       return { ...saved, w: Math.round(Math.min(Math.max(w, 2), 90)) };
     };
     return (
@@ -240,43 +286,80 @@ function Shape({ z: saved, tool, preview, onEdit, onRemove }: ShapeProps) {
   const base = corners(saved);
   const corner = (i: number) => (p: Point) => ({
     ...saved,
-    pts: tidy(base.map((q, k) => (k === i ? p : q))),
+    pts: tidy(base.map((q, k) => (k === i ? p : q))).map((q) =>
+      fit(q, width, height),
+    ),
   });
   const insert = (i: number) => (p: Point) => ({
     ...saved,
-    pts: tidy([...base.slice(0, i + 1), p, ...base.slice(i + 1)]),
+    pts: tidy([...base.slice(0, i + 1), p, ...base.slice(i + 1)]).map((q) =>
+      fit(q, width, height),
+    ),
   });
   const remove = (i: number) => () =>
     base.length > 3 ? { ...saved, pts: base.filter((_, k) => k !== i) } : null;
   const move = (p: Point) => {
     const o = center(base);
-    return { ...saved, pts: base.map((q) => ({ x: q.x + p.x - o.x, y: q.y + p.y - o.y })) };
+    return {
+      ...saved,
+      pts: base.map((q) =>
+        fit({ x: q.x + p.x - o.x, y: q.y + p.y - o.y }, width, height),
+      ),
+    };
   };
   return (
     <>
-      <Polygon positions={shape.map(ll)} pathOptions={opts} interactive={!preview} eventHandlers={on} />
+      <Polygon
+        positions={shape.map(ll)}
+        pathOptions={opts}
+        interactive={!preview}
+        eventHandlers={on}
+      />
       <Polyline
-        positions={[...hatch(shape), ...(rocket ? hatch(shape, -1) : [])].map((l) => l.map(ll))}
-        pathOptions={{ color: tone, weight: 1.5, opacity: preview ? 0.5 : 0.85 }}
+        positions={[...hatch(shape), ...(rocket ? hatch(shape, -1) : [])].map(
+          (l) => l.map(ll),
+        )}
+        pathOptions={{
+          color: tone,
+          weight: 1.5,
+          opacity: preview ? 0.5 : 0.85,
+        }}
         interactive={false}
       />
       <Marker
         position={ll(top)}
         icon={label(
-          tr(rocket ? "Ракеты {d} м" : "Миномёты {d} м", { d: Math.round(span(shape)) }),
+          tr(rocket ? "Ракеты {d} м" : "Миномёты {d} м", {
+            d: Math.round(span(shape)),
+          }),
           rocket ? "up rocket" : "up",
           z.c,
         )}
         interactive={false}
       />
       {edit && handle("c", spots.c, move)}
-      {edit && spots.p.map((p, i) => handle(`p${i}`, p, corner(i), knob, remove(i)))}
-      {edit && base.length < MAX_PTS && spots.m.map((p, i) => handle(`m${i}`, p, insert(i), mid))}
+      {edit &&
+        spots.p.map((p, i) => handle(`p${i}`, p, corner(i), knob, remove(i)))}
+      {edit &&
+        base.length < MAX_PTS &&
+        spots.m.map((p, i) => handle(`m${i}`, p, insert(i), mid))}
     </>
   );
 }
 
-function Maker({ mode, color, onAdd }: { mode: FireMode; color?: string; onAdd: (z: Zone) => void }) {
+function Maker({
+  mode,
+  color,
+  width,
+  height,
+  onAdd,
+}: {
+  mode: FireMode;
+  color?: string;
+  width: number;
+  height: number;
+  onAdd: (z: Zone) => void;
+}) {
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
   const [cur, setCur] = useState<Point | null>(null);
@@ -289,16 +372,24 @@ function Maker({ mode, color, onAdd }: { mode: FireMode; color?: string; onAdd: 
   }, [map]);
 
   const make = (a: Point, p: Point, id: string): FireZone => {
-    const b = clamp(a, p);
+    const b = fit(clamp(a, p), width, height);
     const c = color ? { c: color } : {};
     return mode === "sector"
       ? { id, kind: "sector", a, b, w: HALF, ...c }
-      : { id, kind: "fire", v: mode, a, b, pts: circle(a, dist(a, b)), ...c };
+      : {
+          id,
+          kind: "fire",
+          v: mode,
+          a,
+          b,
+          pts: circle(a, dist(a, b)).map((q) => fit(q, width, height)),
+          ...c,
+        };
   };
 
   useMapEvents({
     click(e) {
-      const p = fromLatLng(e.latlng);
+      const p = fit(fromLatLng(e.latlng), width, height);
       if (!a) {
         setA(p);
         setCur(p);
@@ -309,7 +400,7 @@ function Maker({ mode, color, onAdd }: { mode: FireMode; color?: string; onAdd: 
       setCur(null);
     },
     mousemove(e) {
-      if (a) setCur(fromLatLng(e.latlng));
+      if (a) setCur(fit(fromLatLng(e.latlng), width, height));
     },
     contextmenu() {
       setA(null);
@@ -318,7 +409,15 @@ function Maker({ mode, color, onAdd }: { mode: FireMode; color?: string; onAdd: 
   });
 
   if (!a || !cur) return null;
-  return <Shape z={make(a, cur, "new")} tool="fire" preview />;
+  return (
+    <Shape
+      z={make(a, cur, "new")}
+      tool="fire"
+      width={width}
+      height={height}
+      preview
+    />
+  );
 }
 
 type Props = {
@@ -326,18 +425,47 @@ type Props = {
   tool: ToolId;
   mode: FireMode;
   color?: string;
+  width: number;
+  height: number;
   onAdd: (z: Zone) => void;
   onEdit: (z: Zone) => void;
   onRemove: (id: string) => void;
 };
 
-export default function FireZones({ zones, tool, mode, color, onAdd, onEdit, onRemove }: Props) {
+export default function FireZones({
+  zones,
+  tool,
+  mode,
+  color,
+  width,
+  height,
+  onAdd,
+  onEdit,
+  onRemove,
+}: Props) {
   return (
     <>
       {zones.filter(isFire).map((z) => (
-        <Shape key={z.id} z={z} tool={tool} onEdit={onEdit} onRemove={onRemove} />
+        <Shape
+          key={z.id}
+          z={z}
+          tool={tool}
+          width={width}
+          height={height}
+          onEdit={onEdit}
+          onRemove={onRemove}
+        />
       ))}
-      {tool === "fire" && <Maker key={mode} mode={mode} color={color} onAdd={onAdd} />}
+      {tool === "fire" && (
+        <Maker
+          key={mode}
+          mode={mode}
+          color={color}
+          width={width}
+          height={height}
+          onAdd={onAdd}
+        />
+      )}
     </>
   );
 }

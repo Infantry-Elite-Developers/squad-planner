@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Circle, Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
+import {
+  Circle,
+  Marker,
+  Polygon,
+  Polyline,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import { divIcon, type DivIcon, type LeafletEventHandlerFnMap } from "leaflet";
 import {
   BUFFER,
@@ -20,7 +27,10 @@ import type { ToolId } from "../tools";
 
 const RED = "#e3343b";
 const ll = (p: Point) => toLatLng(p.x, p.y);
-
+const fit = (p: Point, w: number, h: number): Point => ({
+  x: Math.min(Math.max(p.x, 0), w - 1),
+  y: Math.min(Math.max(p.y, 0), h - 1),
+});
 const labels = new Map<string, DivIcon>();
 const label = (z: CmdZone, pos: "top" | "below" | "") => {
   const text = zoneLabel(z);
@@ -88,11 +98,21 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
   return (
     <>
       {z.kind === "arty" && (
-        <Circle center={ll(z.a)} radius={r + BUFFER} pathOptions={halo} interactive={false} />
+        <Circle
+          center={ll(z.a)}
+          radius={r + BUFFER}
+          pathOptions={halo}
+          interactive={false}
+        />
       )}
       {z.kind === "carpet" && (
         <Polygon
-          positions={stripCorners(z.a, z.b, CARPET_WIDTH + 2 * BUFFER, BUFFER).map(ll)}
+          positions={stripCorners(
+            z.a,
+            z.b,
+            CARPET_WIDTH + 2 * BUFFER,
+            BUFFER,
+          ).map(ll)}
           pathOptions={halo}
           interactive={false}
         />
@@ -134,7 +154,17 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
   );
 }
 
-function Maker({ ability, onAdd }: { ability: string; onAdd: (z: Zone) => void }) {
+function Maker({
+  ability,
+  width,
+  height,
+  onAdd,
+}: {
+  ability: string;
+  width: number;
+  height: number;
+  onAdd: (z: Zone) => void;
+}) {
   const { kind } = abilityInfo(ability);
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
@@ -149,18 +179,24 @@ function Maker({ ability, onAdd }: { ability: string; onAdd: (z: Zone) => void }
 
   useMapEvents({
     click(e) {
-      const p = fromLatLng(e.latlng);
+      const p = fit(fromLatLng(e.latlng), width, height);
       if (!a) {
         setA(p);
         setCur(p);
         return;
       }
-      onAdd({ id: crypto.randomUUID(), kind, v: ability, a, b: clampEnd(kind, a, p) });
+      onAdd({
+        id: crypto.randomUUID(),
+        kind,
+        v: ability,
+        a,
+        b: fit(clampEnd(kind, a, p), width, height),
+      });
       setA(null);
       setCur(null);
     },
     mousemove(e) {
-      if (a) setCur(fromLatLng(e.latlng));
+      if (a) setCur(fit(fromLatLng(e.latlng), width, height));
     },
     contextmenu() {
       setA(null);
@@ -170,7 +206,17 @@ function Maker({ ability, onAdd }: { ability: string; onAdd: (z: Zone) => void }
 
   if (!a || !cur) return null;
   return (
-    <Shape z={{ id: "new", kind, v: ability, a, b: clampEnd(kind, a, cur) }} preview tool="cmd" />
+    <Shape
+      z={{
+        id: "new",
+        kind,
+        v: ability,
+        a,
+        b: fit(clampEnd(kind, a, cur), width, height),
+      }}
+      preview
+      tool="cmd"
+    />
   );
 }
 
@@ -178,11 +224,21 @@ type Props = {
   zones: Zone[];
   tool: ToolId;
   ability: string;
+  width: number;
+  height: number;
   onAdd: (z: Zone) => void;
   onRemove: (id: string) => void;
 };
 
-export default function CmdZones({ zones, tool, ability, onAdd, onRemove }: Props) {
+export default function CmdZones({
+  zones,
+  tool,
+  ability,
+  width,
+  height,
+  onAdd,
+  onRemove,
+}: Props) {
   return (
     <>
       {zones
@@ -190,7 +246,15 @@ export default function CmdZones({ zones, tool, ability, onAdd, onRemove }: Prop
         .map((z) => (
           <Shape key={z.id} z={z} tool={tool} onRemove={onRemove} />
         ))}
-      {tool === "cmd" && ability && <Maker key={ability} ability={ability} onAdd={onAdd} />}
+      {tool === "cmd" && ability && (
+        <Maker
+          key={ability}
+          ability={ability}
+          width={width}
+          height={height}
+          onAdd={onAdd}
+        />
+      )}
     </>
   );
 }

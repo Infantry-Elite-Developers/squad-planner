@@ -29,7 +29,10 @@ import { TOUCH } from "../touch";
 import { toggleMove } from "./LineSpeed";
 import { useSim } from "../sim";
 import { curve, strike } from "../strike";
-
+const clamp = (p: Point, w: number, h: number): Point => ({
+  x: Math.min(Math.max(p.x, 0), w - 1),
+  y: Math.min(Math.max(p.y, 0), h - 1),
+});
 const ll = (pts: Point[]) => pts.map((p) => toLatLng(p.x, p.y));
 
 const headIcon = (a: Point, b: Point, color: string) => {
@@ -139,6 +142,8 @@ type LineProps = {
   d: Drawing;
   tool: ToolId;
   on: boolean;
+  width: number;
+  height: number;
   onRemove: (id: string) => void;
   onEdit: (id: string, patch: Partial<Drawing>) => void;
   onSelect: (ids: string[], add: boolean) => void;
@@ -151,6 +156,8 @@ function Line({
   d,
   tool,
   on,
+  width,
+  height,
   onRemove,
   onEdit,
   onSelect,
@@ -239,7 +246,10 @@ function Line({
       endPreview(map);
       if (!moved) return;
       suppressNextClick();
-      if (rot) onEdit(d.id, { pts: xform(d.pts, cur) });
+      if (rot)
+        onEdit(d.id, {
+          pts: xform(d.pts, cur).map((q) => clamp(q, width, height)),
+        });
       else onMove(d.id, cur.dx, cur.dy);
     };
     window.addEventListener("mousemove", move);
@@ -456,12 +466,18 @@ function Line({
             title={tr("Тянуть: изогнуть")}
             eventHandlers={{
               drag: (e) =>
-                setVx({ i: -1 - i, p: fromLatLng(e.target.getLatLng()) }),
+                setVx({
+                  i: -1 - i,
+                  p: clamp(fromLatLng(e.target.getLatLng()), width, height),
+                }),
               dragend: (e) => {
                 suppressNextClick();
                 setVx(null);
                 onEdit(d.id, {
-                  pts: bend(i + 1, fromLatLng(e.target.getLatLng())),
+                  pts: bend(
+                    i + 1,
+                    clamp(fromLatLng(e.target.getLatLng()), width, height),
+                  ),
                 });
               },
             }}
@@ -485,14 +501,22 @@ function Line({
                   : tr("Тянуть: растянуть или повернуть")
               }
               eventHandlers={{
-                drag: (e) => setVx({ i, p: fromLatLng(e.target.getLatLng()) }),
+                drag: (e) =>
+                  setVx({
+                    i,
+                    p: clamp(fromLatLng(e.target.getLatLng()), width, height),
+                  }),
                 contextmenu: () => {
                   if (hit && d.pts.length > 2)
                     onEdit(d.id, { pts: d.pts.filter((_, k) => k !== i) });
                 },
                 dragend: (e) => {
                   suppressNextClick();
-                  const q = fromLatLng(e.target.getLatLng());
+                  const q = clamp(
+                    fromLatLng(e.target.getLatLng()),
+                    width,
+                    height,
+                  );
                   setVx(null);
                   onEdit(d.id, { pts: d.pts.map((x, k) => (k === i ? q : x)) });
                 },
@@ -539,6 +563,8 @@ type DrawerProps = {
   mvs: MoveClass[];
   brushColor?: string;
   brushWidth?: number;
+  width: number;
+  height: number;
   onDraw: (d: Drawing) => void;
 };
 
@@ -548,6 +574,8 @@ function Drawer({
   mvs,
   brushColor,
   brushWidth,
+  width,
+  height,
   onDraw,
 }: DrawerProps) {
   const map = useMap();
@@ -596,13 +624,13 @@ function Drawer({
       e.preventDefault();
       e.stopPropagation();
       active = true;
-      stroke = [fromLatLng(map.mouseEventToLatLng(e))];
+      stroke = [clamp(fromLatLng(map.mouseEventToLatLng(e)), width, height)];
       setPts(stroke);
     };
 
     const move = (e: PointerEvent) => {
       if (!active) return;
-      const p = fromLatLng(map.mouseEventToLatLng(e));
+      const p = clamp(fromLatLng(map.mouseEventToLatLng(e)), width, height);
       const last = stroke[stroke.length - 1];
       const step = Math.max(1, 2 / Math.pow(2, map.getZoom()));
       if (last && Math.hypot(p.x - last.x, p.y - last.y) < step) return;
@@ -649,7 +677,7 @@ function Drawer({
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
     };
-  }, [brush, map, side, mvs, brushColor, brushWidth, onDraw]);
+  }, [brush, map, side, mvs, brushColor, brushWidth, width, height, onDraw]);
 
   const finish = (list: Point[]) => {
     const clean = list.filter(
@@ -677,7 +705,7 @@ function Drawer({
   useMapEvents({
     click(e) {
       if (!on) return;
-      const p = fromLatLng(e.latlng);
+      const p = clamp(fromLatLng(e.latlng), width, height);
       if (tool === "arrow") {
         if (pts.length) finish([pts[0], p]);
         else setPts([p]);
@@ -691,7 +719,7 @@ function Drawer({
       else setPts([]);
     },
     mousemove(e) {
-      if (on && pts.length) setCur(fromLatLng(e.latlng));
+      if (on && pts.length) setCur(clamp(fromLatLng(e.latlng), width, height));
     },
   });
 
@@ -809,6 +837,8 @@ type Props = {
   mvs: MoveClass[];
   brushColor?: string;
   brushWidth?: number;
+  width: number;
+  height: number;
   selected: Set<string>;
   colors: Record<number, string>;
   onDraw: (d: Drawing) => void;
@@ -826,6 +856,8 @@ function Drawings({
   mvs,
   brushColor,
   brushWidth,
+  width,
+  height,
   selected,
   colors,
   onDraw,
@@ -843,6 +875,8 @@ function Drawings({
           d={d}
           tool={tool}
           on={selected.has(d.id)}
+          width={width}
+          height={height}
           tint={d.g ? colors[d.g] : undefined}
           onRemove={onRemove}
           onEdit={onEdit}
@@ -857,6 +891,8 @@ function Drawings({
         mvs={mvs}
         brushColor={brushColor}
         brushWidth={brushWidth}
+        width={width}
+        height={height}
         onDraw={onDraw}
       />
     </>
