@@ -3106,7 +3106,7 @@ body:has(.acct-pop) .toast {
 }
 .tac-menu-name {
   max-width: 260px;
-  padding: 6px 10px 2px;
+  padding: 6px 36px 2px 10px;
   overflow: hidden;
   font-weight: var(--sp-fw-semibold);
   text-overflow: ellipsis;
@@ -3135,7 +3135,22 @@ body:has(.acct-pop) .toast {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tac-menu .tac-item {
+.tac-menu .tac-menu-help {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--sp-text-3);
+}
+.tac-menu .tac-menu-help:hover {
+  color: var(--sp-brand-ink);
+}
+.tac-menu .tac-item,
+.tac-guide .tac-item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -3393,6 +3408,74 @@ img.tac-ava {
 }
 .tac-scope .tac-all {
   margin-left: auto;
+}
+.tac-scope .tac-help {
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  color: var(--sp-text-3);
+}
+.tac-scope .tac-help:hover {
+  color: var(--sp-brand-ink);
+}
+.tac-guide-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: var(--sp-fs-13);
+  color: var(--sp-text-2);
+  background: transparent;
+  border-color: transparent;
+}
+.tac-guide-link:hover {
+  color: var(--sp-brand-ink);
+  background: var(--sp-bg-hover);
+}
+.tac-guide {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  box-sizing: border-box;
+}
+.tac-guide-body {
+  min-height: 0;
+  margin: 0 -10px 14px;
+  padding: 0 10px;
+  overflow-y: auto;
+}
+.tac-guide-body > p {
+  margin-bottom: 12px;
+}
+.tac-guide-flow {
+  margin-bottom: 4px;
+  padding: 10px 12px;
+  font-size: var(--sp-fs-13);
+  background: var(--sp-brand-soft);
+  border: 1px solid var(--sp-brand-line);
+  border-radius: var(--sp-radius-md);
+}
+.tac-guide-flow b {
+  color: var(--sp-brand-ink);
+}
+.tac-guide-flow ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.4;
+  color: var(--sp-text-2);
+}
+.tac-guide section {
+  display: flex;
+  flex-direction: column;
+}
+.tac-guide .tac-item {
+  max-width: none;
+  font-size: var(--sp-fs-13);
 }
 .tac-scope {
   align-items: center;

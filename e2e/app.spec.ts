@@ -186,6 +186,29 @@ test("a short share link opens the same plan for someone else", async ({
   expect(await count(b)).toBe(1);
 });
 
+test("the tactics guide opens from the tactic menu, the list header and for guests", async ({ browser }) => {
+  const a = await open(browser, "a");
+  await api(a, "POST", "/api/tactics", { name: "E2E guide", plan: plan() });
+  await a.reload();
+  await tactics(a);
+  await a.locator(".tac-list > li", { hasText: "E2E guide" }).locator(".tac-more > button").click();
+  await a.locator(".tac-menu-help").click();
+  const guide = a.locator(".tac-guide");
+  await expect(guide).toBeVisible();
+  await expect(a.locator(".tac-menu")).toHaveCount(0);
+  await expect(guide.locator(".tac-item")).toHaveCount(10);
+  await guide.getByRole("button", { name: "Понятно" }).click();
+  await expect(guide).toHaveCount(0);
+  await a.locator(".tac-scope .tac-help").click();
+  await expect(guide).toBeVisible();
+  await a.keyboard.press("Escape");
+  await expect(guide).toHaveCount(0);
+  const g = await open(browser, null);
+  await g.click(".sidebar .tab:has-text('Тактики')");
+  await g.locator(".tac-guide-link").click();
+  await expect(g.locator(".tac-guide")).toBeVisible();
+});
+
 test("a problem report opens from the profile menu", async ({ browser }) => {
   const p = await open(browser, "a");
   await p.click(".acct-btn");
