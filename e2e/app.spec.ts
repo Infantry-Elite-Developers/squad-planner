@@ -155,7 +155,7 @@ test("a long brush stroke stays small enough to save many of them", async ({ bro
   await p.locator("button.tool[aria-label='Кисть']:visible").click();
   await p.mouse.move(300, 300);
   await p.mouse.down();
-  for (let i = 0; i <= 400; i++) await p.mouse.move(300 + i * 2, 300 + Math.sin(i / 15) * 120);
+  for (let i = 1; i <= 40; i++) await p.mouse.move(300 + i * 20, 300 + Math.sin(i / 1.5) * 120, { steps: 10 });
   await p.mouse.up();
   await p.keyboard.press("Escape");
   const size = () =>
