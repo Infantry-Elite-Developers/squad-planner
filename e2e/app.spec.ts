@@ -1,6 +1,10 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { api, count, online, open, place, plan, tactics } from "./util.ts";
 
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((c) => c.close()));
+});
+
 test("a guest can draw on the map, but tactics require login", async ({
   browser,
 }) => {
@@ -155,7 +159,7 @@ test("a long brush stroke stays small enough to save many of them", async ({ bro
   await p.locator("button.tool[aria-label='Кисть']:visible").click();
   await p.mouse.move(300, 300);
   await p.mouse.down();
-  for (let i = 0; i <= 400; i++) await p.mouse.move(300 + i * 2, 300 + Math.sin(i / 15) * 120);
+  for (let i = 1; i <= 24; i++) await p.mouse.move(300 + i * 30, 300 + Math.sin(i / 1.2) * 120, { steps: 5 });
   await p.mouse.up();
   await p.keyboard.press("Escape");
   const size = () =>
@@ -166,7 +170,7 @@ test("a long brush stroke stays small enough to save many of them", async ({ bro
     });
   await expect.poll(size).toBeGreaterThan(0);
   console.log("brush stroke bytes:", await size());
-  expect(await size()).toBeLessThan(5000);
+  expect(await size()).toBeLessThan(3000);
 });
 
 test("a short share link opens the same plan for someone else", async ({
