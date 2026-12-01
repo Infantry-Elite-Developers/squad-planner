@@ -236,7 +236,10 @@ type Props = {
   onRemoveDrawing: (id: string) => void;
   onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
   onMoveDrawing: (id: string, dx: number, dy: number) => void;
-  onErase: (hits: { objs: string[]; lines: string[]; zones: string[] }) => void;
+  onErase: (
+    hits: { objs: string[]; lines: string[]; zones: string[] },
+    more: boolean,
+  ) => void;
   children?: ReactNode;
   selBar?: ReactNode;
 };
@@ -462,7 +465,10 @@ type EraserProps = {
   objects: Placed[];
   drawings: Drawing[];
   zones: Zone[];
-  onErase: (hits: { objs: string[]; lines: string[]; zones: string[] }) => void;
+  onErase: (
+    hits: { objs: string[]; lines: string[]; zones: string[] },
+    more: boolean,
+  ) => void;
 };
 
 function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
@@ -476,6 +482,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
     map.dragging.disable();
     el.style.touchAction = "none";
     let active = false;
+    let more = false;
     let prev: Point | null = null;
     const pointers = new Set<number>();
 
@@ -553,7 +560,8 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
         .map((z) => z.id);
 
       if (hitObjs.length || hitLines.length || hitZones.length) {
-        drop({ objs: hitObjs, lines: hitLines, zones: hitZones });
+        drop({ objs: hitObjs, lines: hitLines, zones: hitZones }, more);
+        more = true;
       }
     };
 
@@ -574,6 +582,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
       e.preventDefault();
       e.stopPropagation();
       active = true;
+      more = false;
       prev = null;
       map.touchZoom.disable();
       sweep(fromLatLng(map.mouseEventToLatLng(e)));

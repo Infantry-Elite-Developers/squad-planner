@@ -1677,8 +1677,11 @@ export default function App({ me }: { me: Me | null }) {
     [mapId],
   );
   const eraseAt = useCallback(
-    (hits: { objs: string[]; lines: string[]; zones: string[] }) => {
-      hist.soft();
+    (
+      hits: { objs: string[]; lines: string[]; zones: string[] },
+      more: boolean,
+    ) => {
+      if (more) hist.join();
       if (hits.objs.length || hits.lines.length) {
         const oSet = new Set(hits.objs);
         const lSet = new Set(hits.lines);
