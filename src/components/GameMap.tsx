@@ -208,6 +208,8 @@ type Props = {
   groupColors: Record<number, string>;
   drawings: Drawing[];
   pings: Ping[];
+  grid100: boolean;
+  grid33: boolean;
   side: Side;
   mvs: MoveClass[];
   brushColor?: string;
@@ -621,6 +623,8 @@ function GameMap({
   groupColors,
   drawings,
   pings,
+  grid100,
+  grid33,
   side,
   mvs,
   brushColor,
@@ -723,7 +727,9 @@ function GameMap({
       <Capture />
       <Hold />
       <PlayableMask width={width} height={height} border={border} />
-      {showGrid && <Grid width={width} height={height} />}
+      {showGrid && (
+        <Grid grid100={grid100} grid33={grid33} height={height} width={width} />
+      )}
       {children}
       {selBar && (
         <SelAnchor
