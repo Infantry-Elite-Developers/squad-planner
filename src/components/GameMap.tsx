@@ -48,6 +48,7 @@ type AnchorProps = {
   objects: Placed[];
   drawings: Drawing[];
   selected: Set<string>;
+  below: boolean;
   children: ReactNode;
 };
 
@@ -57,7 +58,13 @@ const stop = (el: HTMLDivElement | null) => {
   DomEvent.disableScrollPropagation(el);
 };
 
-function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
+function SelAnchor({
+  objects,
+  drawings,
+  selected,
+  below,
+  children,
+}: AnchorProps) {
   const map = useMap();
   const [, tick] = useReducer((n: number) => n + 1, 0);
   const [off, setOff] = useState({ dx: 0, dy: 0 });
@@ -80,17 +87,19 @@ function SelAnchor({ objects, drawings, selected, children }: AnchorProps) {
   ];
   if (!pts.length) return null;
   const xs = pts.map((p) => p.x);
-  const top = Math.min(...pts.map((p) => p.y));
+  const ys = pts.map((p) => p.y);
+  const y = below ? Math.max(...ys) : Math.min(...ys);
   const c = map.latLngToContainerPoint(
-    toLatLng((Math.min(...xs) + Math.max(...xs)) / 2 + off.dx, top + off.dy),
+    toLatLng((Math.min(...xs) + Math.max(...xs)) / 2 + off.dx, y + off.dy),
   );
   const size = map.getSize();
   const left = Math.min(Math.max(c.x, 140), size.x - 140);
+  const top = below ? Math.min(c.y + 24, size.y - 96) : Math.max(c.y - 24, 120);
   return createPortal(
     <div
       ref={stop}
-      className="sel-anchor"
-      style={{ left, top: Math.max(c.y - 24, 120) }}
+      className={below ? "sel-anchor below" : "sel-anchor"}
+      style={{ left, top }}
     >
       {children}
     </div>,
@@ -461,6 +470,10 @@ function GameMap({
     [],
   );
   const frames = useRef(new Map<string, Frame>());
+  const selBelow =
+    tool === "pan" &&
+    selected.size === 1 &&
+    drawings.some((d) => selected.has(d.id) && d.kind !== "brush");
   return (
     <MapContainer
       crs={CRS.Simple}
@@ -512,7 +525,12 @@ function GameMap({
       {showGrid && <Grid width={width} height={height} />}
       {children}
       {selBar && (
-        <SelAnchor objects={objects} drawings={drawings} selected={selected}>
+        <SelAnchor
+          objects={objects}
+          drawings={drawings}
+          selected={selected}
+          below={selBelow}
+        >
           {selBar}
         </SelAnchor>
       )}
