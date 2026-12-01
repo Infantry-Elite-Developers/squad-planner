@@ -1654,6 +1654,27 @@ export default function App({ me }: { me: Me | null }) {
       })),
     [mapId],
   );
+  const eraseAt = useCallback(
+    (hits: { objs: string[]; lines: string[]; zones: string[] }) => {
+      if (hits.objs.length || hits.lines.length) {
+        const oSet = new Set(hits.objs);
+        const lSet = new Set(hits.lines);
+        setBoth(
+          objsRef.current.filter((o) => !oSet.has(o.id)),
+          drawsRef.current.filter((d) => !lSet.has(d.id)),
+        );
+        setSel((prev) => prev.filter((id) => !oSet.has(id) && !lSet.has(id)));
+      }
+      if (hits.zones.length) {
+        const zSet = new Set(hits.zones);
+        setZones((p) => ({
+          ...p,
+          [mapId]: (p[mapId] ?? []).filter((z) => !zSet.has(z.id)),
+        }));
+      }
+    },
+    [setBoth, mapId],
+  );
   const addLine = useCallback(
     (d: Drawing) =>
       editLines((list) => [
@@ -2262,6 +2283,7 @@ export default function App({ me }: { me: Me | null }) {
               onRemoveDrawing={remove}
               onEditDrawing={editLine}
               onMoveDrawing={moveLine}
+              onErase={eraseAt}
             >
               {ptsLayer}
               {room && live.aw && (
