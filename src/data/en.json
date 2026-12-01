@@ -588,5 +588,21 @@
   "Открыто снова": "Reopened",
   "Взято в работу": "Taken on",
   "Идёт стрим, показать": "The stream is live, show it",
-  "Показать стрим": "Show the stream"
+  "Показать стрим": "Show the stream",
+  "Как работают тактики": "How tactics work",
+  "Всё, что на карте, это твой черновик: он хранится только у тебя в браузере. Тактика это план, сохранённый на сайте, его видят те, кому ты открыл доступ.": "Everything on the map is your draft: it is stored only in your browser. A tactic is a plan saved on the site, seen by those you gave access to.",
+  "Как готовить план вместе": "Planning together",
+  "Расставь план на карте и сохрани его: впиши название в Тактиках и нажми Сохранить.": "Set up the plan on the map and save it: type a name in Tactics and press Save.",
+  "В Доступе и редакторах открой тактику клану или позови редакторов.": "In Access and editors, open the tactic to the clan or invite editors.",
+  "Все жмут Редактировать вместе онлайн: правите одну тактику, всё сохраняется само.": "Everyone presses Edit together online: you all edit one tactic and it saves by itself.",
+  "Копия тактики ложится к тебе на карту. Дальше правишь черновик, а тактика не меняется, пока не нажмёшь Сохранить карту в тактику.": "A copy of the tactic lands on your map. From there you edit your draft, and the tactic stays the same until you press Save the map into the tactic.",
+  "Открывает саму тактику. Все в комнате видят правки и курсоры друг друга, всё сохраняется само. Есть у автора и редакторов.": "Opens the tactic itself. Everyone in the room sees each other's edits and cursors, and it saves by itself. Available to the author and editors.",
+  "Как онлайн, только без правок: видно, как автор меняет план. Для тактик клана и публичных.": "Like online, but without editing: you watch the author change the plan. For clan and public tactics.",
+  "Записывает в тактику то, что сейчас у тебя на карте. Прошлая версия остаётся в Истории версий.": "Writes what is on your map now into the tactic. The previous version stays in Version history.",
+  "Новое название видят все, у кого есть доступ.": "Everyone with access sees the new name.",
+  "Последние 30 версий: перед каждым сохранением и раз в 10 минут в онлайне. Любую можно вернуть, текущая тоже останется в истории.": "The last 30 versions: one before every save and one every 10 minutes online. Any of them can be restored, the current one stays in the history too.",
+  "Своя копия появится в Мои. Правь как хочешь, оригинал не меняется.": "Your own copy appears in Mine. Edit it as you like, the original stays the same.",
+  "Кто видит: только ты и редакторы, клан или все, кто вошёл на сайт. Кто может менять: позови редактора по нику или ссылкой, она работает сутки.": "Who sees it: only you and editors, the clan, or everyone logged in. Who can change it: invite an editor by name or with a link that works for a day.",
+  "Если тебя позвали редактором, а тактика больше не нужна. Менять её ты больше не сможешь.": "If you were invited as an editor and no longer need the tactic. You will not be able to change it anymore.",
+  "Тактика уходит в Корзину и хранится там 30 дней, оттуда её можно восстановить.": "The tactic goes to the Trash and stays there for 30 days, you can restore it from there."
 }

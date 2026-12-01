@@ -26,6 +26,13 @@ export const InfoIcon = () => (
   </Svg>
 );
 
+export const HelpIcon = () => (
+  <Svg>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3M12 17h.01" />
+  </Svg>
+);
+
 export const LayersIcon = () => (
   <Svg>
     <path d="M12 3l9 5-9 5-9-5 9-5z" />
