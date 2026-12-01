@@ -621,7 +621,7 @@
   animation: cr-rise 0.6s 2.4s both;
 }
 
-@media (max-height: 720px) and (min-width: 561px) {
+@media (max-height: 820px) and (min-width: 561px) {
   .cr-body {
     padding: 14px 0 10px;
   }
