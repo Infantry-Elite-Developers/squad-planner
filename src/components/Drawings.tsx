@@ -9,7 +9,13 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import { divIcon, DomEvent, type LeafletMouseEvent } from "leaflet";
+import {
+  divIcon,
+  DomEvent,
+  LineUtil,
+  point,
+  type LeafletMouseEvent,
+} from "leaflet";
 import { suppressNextClick } from "../dom";
 import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
@@ -662,6 +668,14 @@ function Drawer({
       map.touchZoom.enable();
       suppressNextClick();
       if (stroke.length >= 2 && pathLen(stroke) >= 3) {
+        const tol = 1 / Math.pow(2, map.getZoom());
+        const pts = LineUtil.simplify(
+          stroke.map((q) => point(q.x, q.y)),
+          tol,
+        ).map((q) => ({
+          x: Math.round(q.x * 10) / 10,
+          y: Math.round(q.y * 10) / 10,
+        }));
         onDraw({
           id: crypto.randomUUID(),
           kind: "brush",
@@ -669,7 +683,7 @@ function Drawer({
           mv: mvs[0] ?? "logi",
           ...(brushColor ? { color: brushColor } : {}),
           ...(brushWidth ? { width: brushWidth } : {}),
-          pts: stroke,
+          pts,
         });
       }
       stroke = [];

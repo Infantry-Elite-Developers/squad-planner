@@ -149,11 +149,15 @@ export const buildIcon = (name: string) => find(BUILD, name, "deployable_fob");
 
 export type Row = { key: string; label: string; type: string; n: number };
 
-export const deckOf = (t: Team, side: Side = "blue"): Deck | null => {
+export const deckOf = (
+  t: Team,
+  side: Side = "blue",
+  us: 0 | 1 = 0,
+): Deck | null => {
   const u = findUnit(t.faction, t.type, t.layer);
   if (!u) return null;
   const isDef = t.layer
-    ? getSideRoleOnLayer(t.layer, side) === "defense"
+    ? getSideRoleOnLayer(t.layer, side, us) === "defense"
     : !!t.def;
   return isDef && u.def ? u.def : u;
 };
@@ -175,11 +179,11 @@ export const rowsOf = (deck: Deck): Row[] => [
 
 type Item = { id: string; type: string; side: string; name?: string };
 
-export function resolveLabels(items: Item[], teams: Teams) {
+export function resolveLabels(items: Item[], teams: Teams, us: 0 | 1 = 0) {
   const names: Record<string, string> = {};
   const used: Record<string, number> = {};
   for (const side of ["blue", "red"] as const) {
-    const deck = deckOf(teams[side], side);
+    const deck = deckOf(teams[side], side, us);
     if (!deck) continue;
     const rows = rowsOf(deck);
     const k = (r: Row) => `${side}|${r.key}`;

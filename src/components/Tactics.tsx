@@ -38,10 +38,12 @@ import {
 import ConfirmDialog from "./ConfirmDialog";
 import { isBool, oneOf, usePref } from "../prefs";
 import Dropdown from "./Dropdown";
+import TacticsGuide from "./TacticsGuide";
 import {
   CopyIcon,
   EyeIcon,
   GlobeIcon,
+  HelpIcon,
   HistoryIcon,
   KeyIcon,
   LinkIcon,
@@ -193,6 +195,7 @@ export default function Tactics({
   const [edit, setEdit] = useState<{ id: string; name: string } | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [team, setTeam] = useState<string | null>(null);
+  const [guide, setGuide] = useState(false);
   const [users, setUsers] = useState<Person[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
@@ -594,6 +597,11 @@ export default function Tactics({
             {tr("Войти через Discord")}
           </button>
         </div>
+        <button className="tac-guide-link" onClick={() => setGuide(true)}>
+          <HelpIcon />
+          {tr("Как работают тактики")}
+        </button>
+      {guide && <TacticsGuide onClose={() => setGuide(false)} />}
       </section>
     );
   if (me && home)
@@ -617,6 +625,11 @@ export default function Tactics({
             </button>
           ))}
         </div>
+        <button className="tac-guide-link" onClick={() => setGuide(true)}>
+          <HelpIcon />
+          {tr("Как работают тактики")}
+        </button>
+      {guide && <TacticsGuide onClose={() => setGuide(false)} />}
       </section>
     );
 
@@ -651,6 +664,14 @@ export default function Tactics({
         >
           {all ? "✓ " : ""}
           {tr("Все карты")}
+        </button>
+        <button
+          className="mv tac-help"
+          title={tr("Как работают тактики")}
+          aria-label={tr("Как работают тактики")}
+          onClick={() => setGuide(true)}
+        >
+          <HelpIcon />
         </button>
       </div>
       {me && curScope !== "trash" && (
@@ -800,6 +821,17 @@ export default function Tactics({
                       createPortal(
                         <div className="tac-menu" ref={pop}>
                           <span className="tac-menu-name">{t.name}</span>
+                          <button
+                            className="tac-menu-help"
+                            title={tr("Как работают тактики")}
+                            aria-label={tr("Как работают тактики")}
+                            onClick={() => {
+                              setMenu(null);
+                              setGuide(true);
+                            }}
+                          >
+                            <HelpIcon />
+                          </button>
                           <span className="tac-menu-meta">
                             {mapName(t.map)} · {layerName(t.layer)}
                           </span>
@@ -1078,6 +1110,7 @@ export default function Tactics({
           onCancel={close}
         />
       )}
+      {guide && <TacticsGuide onClose={() => setGuide(false)} />}
     </section>
   );
 }

@@ -1,6 +1,10 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { api, count, online, open, place, plan, tactics } from "./util.ts";
 
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((c) => c.close()));
+});
+
 test("a guest can draw on the map, but tactics require login", async ({
   browser,
 }) => {
@@ -32,6 +36,24 @@ test("save a tactic, change the map, load it back, undo the load", async ({
   await p.mouse.click(1200, 700);
   await p.keyboard.press("Control+z");
   await expect.poll(() => count(p)).toBe(2);
+});
+
+test("one eraser swipe over several objects is undone with one ctrl+z, even a slow one", async ({ browser }) => {
+  const p = await open(browser, null);
+  for (let x = 460; x <= 700; x += 60) await place(p, x, 420);
+  expect(await count(p)).toBe(5);
+  await p.locator("button.tool[aria-label='Ластик']:visible").click();
+  await p.mouse.move(420, 420);
+  await p.mouse.down();
+  for (let x = 460; x <= 700; x += 60) {
+    await p.mouse.move(x, 420, { steps: 6 });
+    await p.waitForTimeout(700);
+  }
+  await p.mouse.up();
+  await expect.poll(() => count(p)).toBe(0);
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Control+z");
+  await expect.poll(() => count(p)).toBe(5);
 });
 
 test("two people edit online and see each other's cursor", async ({
@@ -135,6 +157,25 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
+test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator("button.tool[aria-label='Кисть']:visible").click();
+  await p.mouse.move(300, 300);
+  await p.mouse.down();
+  for (let i = 1; i <= 24; i++) await p.mouse.move(300 + i * 30, 300 + Math.sin(i / 1.2) * 120, { steps: 5 });
+  await p.mouse.up();
+  await p.keyboard.press("Escape");
+  const size = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      const all = Object.values((s.lines ?? {}) as Record<string, { pts: unknown[] }[]>).flat();
+      return all.length ? JSON.stringify(all[0]).length : 0;
+    });
+  await expect.poll(size).toBeGreaterThan(0);
+  console.log("brush stroke bytes:", await size());
+  expect(await size()).toBeLessThan(3000);
+});
+
 test("a short share link opens the same plan for someone else", async ({
   browser,
 }) => {
@@ -154,6 +195,29 @@ test("a short share link opens the same plan for someone else", async ({
     "План загружен из ссылки",
   );
   expect(await count(b)).toBe(1);
+});
+
+test("the tactics guide opens from the tactic menu, the list header and for guests", async ({ browser }) => {
+  const a = await open(browser, "a");
+  await api(a, "POST", "/api/tactics", { name: "E2E guide", plan: plan() });
+  await a.reload();
+  await tactics(a);
+  await a.locator(".tac-list > li", { hasText: "E2E guide" }).locator(".tac-more > button").click();
+  await a.locator(".tac-menu-help").click();
+  const guide = a.locator(".tac-guide");
+  await expect(guide).toBeVisible();
+  await expect(a.locator(".tac-menu")).toHaveCount(0);
+  await expect(guide.locator(".tac-item")).toHaveCount(10);
+  await guide.getByRole("button", { name: "Понятно" }).click();
+  await expect(guide).toHaveCount(0);
+  await a.locator(".tac-scope .tac-help").click();
+  await expect(guide).toBeVisible();
+  await a.keyboard.press("Escape");
+  await expect(guide).toHaveCount(0);
+  const g = await open(browser, null);
+  await g.click(".sidebar .tab:has-text('Тактики')");
+  await g.locator(".tac-guide-link").click();
+  await expect(g.locator(".tac-guide")).toBeVisible();
 });
 
 test("a problem report opens from the profile menu", async ({ browser }) => {
@@ -468,4 +532,40 @@ test("staff get a notice about a new ticket and open it from the profile menu", 
   await expect(p.locator(".tadmin-title h3")).toContainText("#9");
   await expect(p.locator(".acct-btn .badge")).toHaveCount(0);
   await ctx.close();
+});
+
+const invasion = (map: string, layer: string) => ({
+  mapId: map,
+  layerId: layer,
+  us: 1,
+  picked: [],
+  plans: {},
+  lines: {},
+  teams: {
+    blue: { faction: "ADF", type: "Combined Arms", def: true },
+    red: { faction: "", type: "" },
+  },
+});
+
+test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({ browser }) => {
+  const p = await open(browser, null, invasion("albasrah", "AlBasrah_Invasion_v1"));
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  const row = p.locator(".unit li.pick", { hasText: "ASLAV" });
+  await row.click();
+  await p.mouse.click(700, 420);
+  await p.keyboard.press("Escape");
+  expect(await count(p)).toBe(1);
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(row.locator(".unit-n")).toHaveText(/^1\//);
+});
+
+test("on invasion as the second team a layer switch keeps a faction the layer allows", async ({ browser }) => {
+  const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(p.locator(".unit")).toBeVisible();
+  await p.locator("button.layers-btn").click();
+  await p.locator(".layers-pop button.dropdown", { hasText: "Sanxian_Invasion_v3" }).click();
+  await p.locator(".menu button", { hasText: /^Sanxian_Invasion_v1$/ }).click();
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(p.locator(".unit")).toBeVisible();
 });

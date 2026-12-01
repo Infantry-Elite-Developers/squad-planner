@@ -19,7 +19,7 @@ export default defineConfig({
       env: { PORT: "8790", SQP_DB: "e2e/e2e.db" },
     },
     {
-      command: "npx vite --port 5180 --strictPort",
+      command: `${ci ? "" : "npx vite build && "}npx vite preview --port 5180 --strictPort`,
       url: "http://localhost:5180",
       env: { API_URL: "http://127.0.0.1:8790" },
     },

@@ -43,24 +43,3 @@ export function getSideRoleOnLayer(
   const attackerSide: Side = us === 0 ? "blue" : "red";
   return side === attackerSide ? "attack" : "defense";
 }
-
-export function getAttackerVerticalPos(
-  layerId: string,
-  us: 0 | 1 = 0,
-): "top" | "bottom" | null {
-  const layer = getLayerInfo(layerId);
-  if (
-    !layer ||
-    layer.mode !== "Invasion" ||
-    !layer.mains ||
-    layer.mains.length < 2
-  ) {
-    return null;
-  }
-  const attackerIdx = us === 0 ? 0 : 1;
-  const defenderIdx = us === 0 ? 1 : 0;
-  const [, y0] = layer.mains[attackerIdx];
-  const [, y1] = layer.mains[defenderIdx];
-  if (y0 === y1) return null;
-  return y0 < y1 ? "top" : "bottom";
-}

@@ -9,10 +9,16 @@ const seed = () =>
     execFileSync(process.execPath, ["e2e/seed.ts"], { encoding: "utf8" }).trim().split("\n").pop()!,
   ));
 
-export async function open(browser: Browser, user: "a" | "b" | null) {
+export async function open(browser: Browser, user: "a" | "b" | null, state?: object) {
   const ctx = await browser.newContext({ baseURL: base, viewport: { width: 1366, height: 768 } });
   if (user) await ctx.addCookies([{ name: "sid", value: seed()[user], url: base }]);
-  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  await ctx.addInitScript((s) => {
+    localStorage.setItem("sqp:tour", "done");
+    if (s && !sessionStorage.getItem("sqp:seeded")) {
+      localStorage.setItem("sqp:v1", JSON.stringify(s));
+      sessionStorage.setItem("sqp:seeded", "1");
+    }
+  }, state ?? null);
   const page = await ctx.newPage();
   await page.goto("/");
   return page;
