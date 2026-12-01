@@ -90,16 +90,23 @@ function SubGrid({
   return (
     <>
       {lines100.length > 0 && (
-        <Polyline
-          positions={lines100}
-          pathOptions={{ color: "#000", weight: 1, opacity: 0.28 }}
-          interactive={false}
-        />
+        <>
+          <Polyline
+            positions={lines100}
+            pathOptions={{ color: "#fff", weight: 2, opacity: 0.22 }}
+            interactive={false}
+          />
+          <Polyline
+            positions={lines100}
+            pathOptions={{ color: "#000", weight: 1, opacity: 0.42 }}
+            interactive={false}
+          />
+        </>
       )}
       {lines33.length > 0 && (
         <Polyline
           positions={lines33}
-          pathOptions={{ color: "#fff", weight: 1, opacity: 0.26 }}
+          pathOptions={{ color: "#fff", weight: 1, opacity: 0.3 }}
           interactive={false}
         />
       )}
