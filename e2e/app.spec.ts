@@ -360,3 +360,39 @@ test("staff get a notice about a new ticket and open it from the profile menu", 
   await expect(p.locator(".acct-btn .badge")).toHaveCount(0);
   await ctx.close();
 });
+
+const invasion = (map: string, layer: string) => ({
+  mapId: map,
+  layerId: layer,
+  us: 1,
+  picked: [],
+  plans: {},
+  lines: {},
+  teams: {
+    blue: { faction: "ADF", type: "Combined Arms", def: true },
+    red: { faction: "", type: "" },
+  },
+});
+
+test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({ browser }) => {
+  const p = await open(browser, null, invasion("albasrah", "AlBasrah_Invasion_v1"));
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  const row = p.locator(".unit li.pick", { hasText: "ASLAV" });
+  await row.click();
+  await p.mouse.click(700, 420);
+  await p.keyboard.press("Escape");
+  expect(await count(p)).toBe(1);
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(row.locator(".unit-n")).toHaveText(/^1\//);
+});
+
+test("on invasion as the second team a layer switch keeps a faction the layer allows", async ({ browser }) => {
+  const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(p.locator(".unit")).toBeVisible();
+  await p.locator("button.layers-btn").click();
+  await p.locator(".layers-pop button.dropdown", { hasText: "Sanxian_Invasion_v3" }).click();
+  await p.locator(".menu button", { hasText: /^Sanxian_Invasion_v1$/ }).click();
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(p.locator(".unit")).toBeVisible();
+});
