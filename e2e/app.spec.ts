@@ -1,6 +1,10 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { api, count, online, open, place, plan, tactics } from "./util.ts";
 
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((c) => c.close()));
+});
+
 test("a guest can draw on the map, but tactics require login", async ({
   browser,
 }) => {
