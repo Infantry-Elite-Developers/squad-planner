@@ -85,7 +85,7 @@ const stitchTiles = (map: LMap, el: HTMLElement, W: number, H: number) => {
   return c;
 };
 
-const fallbackComposite = (
+const renderDirectCanvas = (
   el: HTMLElement,
   stitched: HTMLCanvasElement | null,
   W: number,
@@ -98,15 +98,67 @@ const fallbackComposite = (
   if (!ctx) return null;
   ctx.fillStyle = "#0e0f12";
   ctx.fillRect(0, 0, W, H);
-  const base = el.getBoundingClientRect();
+  const box = el.querySelector(".leaflet-container") ?? el;
+  const base = box.getBoundingClientRect();
+
   if (stitched) ctx.drawImage(stitched, 0, 0);
-  for (const c of el.querySelectorAll("canvas")) {
+
+  for (const c of box.querySelectorAll("canvas")) {
     if (c === stitched || !c.width || !c.height) continue;
     const r = c.getBoundingClientRect();
     if (r.width > 0 && r.height > 0) {
       ctx.drawImage(c, r.left - base.left, r.top - base.top, r.width, r.height);
     }
   }
+
+  for (const img of box.querySelectorAll<HTMLImageElement>(
+    ".leaflet-marker-pane img",
+  )) {
+    if (!img.complete || !img.naturalWidth) continue;
+    const r = img.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    const wrap = img.closest<HTMLElement>("[style*='rotate']");
+    const rot = wrap?.style.transform.match(/rotate\(([-\d.]+)deg\)/);
+    const deg = rot ? Number(rot[1]) : 0;
+    if (deg) {
+      ctx.save();
+      ctx.translate(
+        r.left - base.left + r.width / 2,
+        r.top - base.top + r.height / 2,
+      );
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.drawImage(img, -r.width / 2, -r.height / 2, r.width, r.height);
+      ctx.restore();
+    } else {
+      ctx.drawImage(
+        img,
+        r.left - base.left,
+        r.top - base.top,
+        r.width,
+        r.height,
+      );
+    }
+  }
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const lbl of box.querySelectorAll<HTMLElement>(
+    ".grid-label, .cap-lbl, .obj-lbl",
+  )) {
+    const text = lbl.textContent?.trim();
+    if (!text) continue;
+    const r = lbl.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    const x = r.left - base.left + r.width / 2;
+    const y = r.top - base.top + r.height / 2;
+    ctx.font = "600 11px system-ui, sans-serif";
+    ctx.strokeStyle = "rgba(0,0,0,0.85)";
+    ctx.lineWidth = 3;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(text, x, y);
+  }
+
   return out;
 };
 
@@ -130,7 +182,7 @@ export async function savePng(
     "position:fixed;inset:0;z-index:9999;background:#0e0f12;display:grid;place-items:center;color:#e6e8ec;font:500 15px/1.4 system-ui,sans-serif;cursor:wait";
   curtain.textContent = `${tr("Сохранение")}…`;
   document.body.appendChild(curtain);
-  el.style.cssText += `;position:fixed;left:0;top:0;z-index:1;width:${W}px;height:${H}px;flex:none`;
+  el.style.cssText += `;position:fixed;left:0;top:0;z-index:1;width:${W}px;height:${H}px;max-width:none;max-height:none;flex:none`;
   let blob: Blob | null = null;
   let stitched: HTMLCanvasElement | null = null;
   try {
@@ -143,22 +195,26 @@ export async function savePng(
     await frame();
     stitched = stitchTiles(map, el, W, H);
     let out: HTMLCanvasElement | null = null;
-    try {
-      const { toCanvas } = await import("html-to-image");
-      out = await toCanvas(el, {
-        pixelRatio: 1,
-        width: W,
-        height: H,
-        backgroundColor: "#0e0f12",
-        skipAutoScale: true,
-        cacheBust: false,
-        fontEmbedCSS: "",
-        filter: keep,
-        style: { position: "relative", left: "0", top: "0" },
-      });
-    } catch (err) {
-      console.error("[savePng] toCanvas failed, using canvas fallback:", err);
-      out = fallbackComposite(el, stitched, W, H);
+    if (TOUCH) {
+      out = renderDirectCanvas(el, stitched, W, H);
+    } else {
+      try {
+        const { toCanvas } = await import("html-to-image");
+        out = await toCanvas(el, {
+          pixelRatio: 1,
+          width: W,
+          height: H,
+          backgroundColor: "#0e0f12",
+          skipAutoScale: true,
+          cacheBust: false,
+          fontEmbedCSS: "",
+          filter: keep,
+          style: { position: "relative", left: "0", top: "0" },
+        });
+      } catch (err) {
+        console.error("[savePng] toCanvas failed, using direct canvas:", err);
+        out = renderDirectCanvas(el, stitched, W, H);
+      }
     }
     if (out) {
       blob = await new Promise<Blob | null>((r) =>
