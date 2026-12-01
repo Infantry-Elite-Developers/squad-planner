@@ -18,8 +18,12 @@ export const bindMap = (m: LMap | null) => {
   current = m;
 };
 
-const keep = (n: Node) =>
-  !(n instanceof HTMLElement && SKIP.some((c) => n.classList.contains(c)));
+const keep = (n: Node) => {
+  if (!(n instanceof HTMLElement)) return true;
+  if (SKIP.some((c) => n.classList.contains(c))) return false;
+  if (n instanceof HTMLCanvasElement && (!n.width || !n.height)) return false;
+  return true;
+};
 
 const frame = () =>
   new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -81,6 +85,31 @@ const stitchTiles = (map: LMap, el: HTMLElement, W: number, H: number) => {
   return c;
 };
 
+const fallbackComposite = (
+  el: HTMLElement,
+  stitched: HTMLCanvasElement | null,
+  W: number,
+  H: number,
+) => {
+  const out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  const ctx = out.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#0e0f12";
+  ctx.fillRect(0, 0, W, H);
+  const base = el.getBoundingClientRect();
+  if (stitched) ctx.drawImage(stitched, 0, 0);
+  for (const c of el.querySelectorAll("canvas")) {
+    if (c === stitched || !c.width || !c.height) continue;
+    const r = c.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      ctx.drawImage(c, r.left - base.left, r.top - base.top, r.width, r.height);
+    }
+  }
+  return out;
+};
+
 export async function savePng(
   el: HTMLElement,
   name: string,
@@ -113,21 +142,29 @@ export async function savePng(
     await waitTiles(map);
     await frame();
     stitched = stitchTiles(map, el, W, H);
-    const { toCanvas } = await import("html-to-image");
-    const out = await toCanvas(el, {
-      pixelRatio: 1,
-      width: W,
-      height: H,
-      backgroundColor: "#0e0f12",
-      skipAutoScale: true,
-      cacheBust: false,
-      fontEmbedCSS: "",
-      filter: keep,
-      style: { position: "relative", left: "0", top: "0" },
-    });
-    blob = await new Promise<Blob | null>((r) =>
-      out.toBlob(r, "image/jpeg", 0.9),
-    );
+    let out: HTMLCanvasElement | null = null;
+    try {
+      const { toCanvas } = await import("html-to-image");
+      out = await toCanvas(el, {
+        pixelRatio: 1,
+        width: W,
+        height: H,
+        backgroundColor: "#0e0f12",
+        skipAutoScale: true,
+        cacheBust: false,
+        fontEmbedCSS: "",
+        filter: keep,
+        style: { position: "relative", left: "0", top: "0" },
+      });
+    } catch (err) {
+      console.error("[savePng] toCanvas failed, using canvas fallback:", err);
+      out = fallbackComposite(el, stitched, W, H);
+    }
+    if (out) {
+      blob = await new Promise<Blob | null>((r) =>
+        out!.toBlob(r, "image/jpeg", 0.9),
+      );
+    }
   } finally {
     stitched?.remove();
     if (style === null) el.removeAttribute("style");
@@ -151,6 +188,8 @@ export async function savePng(
   const a = document.createElement("a");
   a.href = url;
   a.download = `${name}.jpg`;
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
