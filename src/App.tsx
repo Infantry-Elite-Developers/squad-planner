@@ -2176,7 +2176,6 @@ export default function App({ me }: { me: Me | null }) {
               <TrashIcon />
             </button>
             <button
-              className="wide"
               title={tr("Сохранить картинкой")}
               aria-label={tr("Сохранить картинкой")}
               onClick={png}
