@@ -13,6 +13,73 @@ import "../credits.css";
 
 const GLYPHS = "ABCDEFGHKLMNPRSTVXZ0123456789#/<>[]";
 const SWEEP = 7;
+const GAP = 28;
+
+type Contact = { x: number; y: number; vx: number; vy: number; at: number };
+
+const scan = (root: HTMLElement) => {
+  const w = innerWidth;
+  const h = innerHeight;
+  const cx = w / 2;
+  const cy = h * 0.42;
+  const reach = Math.max(w, h) * 0.6;
+  const top = root.scrollTop;
+  const lift = root.scrollHeight - root.clientHeight;
+  const busy = [
+    ...root.querySelectorAll(
+      ".cr-kicker, .cr-title, .cr-sub, .cr-team > *, .cr-foot, .cr-close",
+    ),
+  ].map((e) => {
+    const r = e.getBoundingClientRect();
+    return {
+      left: r.left,
+      right: r.right,
+      top: r.top + top - lift,
+      bottom: r.bottom + top,
+    };
+  });
+  const free = (x: number, y: number) =>
+    x > 16 &&
+    x < w - 96 &&
+    y > 44 &&
+    y < h - 20 &&
+    Math.hypot(x - cx, y - cy) < reach &&
+    busy.every(
+      (r) =>
+        x + 80 + GAP < r.left ||
+        x - 12 - GAP > r.right ||
+        y + 12 + GAP < r.top ||
+        y - 34 - GAP > r.bottom,
+    );
+  const angle = (c: Contact) =>
+    ((Math.atan2(c.x - cx, cy - c.y) * 180) / Math.PI + 360) % 360;
+  const list: Contact[] = [];
+  for (let k = 0; k < 600 && list.length < 7; k++) {
+    const x = Math.random() * w;
+    const y = Math.random() * h;
+    if (!free(x, y)) continue;
+    if (list.some((c) => Math.hypot(c.x - x, c.y - y) < 110)) continue;
+    const dir = Math.random() * Math.PI * 2;
+    const v = 5 + Math.random() * 9;
+    list.push({
+      x,
+      y,
+      vx: Math.cos(dir) * v,
+      vy: Math.sin(dir) * v,
+      at: -1e9,
+    });
+  }
+  return { list, free, angle };
+};
+
+const paint = (el: HTMLElement | null | undefined, c: Contact) => {
+  if (!el) return;
+  el.style.left = `${c.x}px`;
+  el.style.top = `${c.y}px`;
+  el.classList.remove("hit");
+  void el.offsetWidth;
+  el.classList.add("hit");
+};
 
 function Scramble({ text, delay }: { text: string; delay: number }) {
   const [out, setOut] = useState("");
@@ -177,20 +244,59 @@ export default function Credits({ onClose }: { onClose: () => void }) {
       })) as CSSProperties[],
     [],
   );
-  const blips = useMemo(
-    () =>
-      Array.from({ length: 7 }, () => {
-        const a = Math.random() * 360;
-        const r = 10 + Math.random() * 32;
-        const rad = (a * Math.PI) / 180;
-        return {
-          left: `calc(50% + ${r * Math.sin(rad)}vmax)`,
-          top: `calc(42% - ${r * Math.cos(rad)}vmax)`,
-          animationDelay: `${(a / 360) * SWEEP}s`,
-        };
-      }) as CSSProperties[],
-    [],
-  );
+  const [blips, setBlips] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const dots = useRef<(HTMLElement | null)[]>([]);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const spin = el.querySelector(".cr-radar")?.getAnimations()[0];
+    const t0 = performance.now();
+    const clock = () =>
+      (spin ? Number(spin.currentTime) : performance.now() - t0) / 1000;
+    let radar: ReturnType<typeof scan> | null = null;
+    let prev = -1;
+    let raf = 0;
+    const place = () => {
+      radar = scan(el);
+      setBlips(radar.list.length);
+    };
+    const tick = () => {
+      const t = clock();
+      const deg = ((t % SWEEP) / SWEEP) * 360;
+      if (radar && prev >= 0) {
+        radar.list.forEach((c, i) => {
+          const a = radar!.angle(c);
+          const hit =
+            prev <= deg ? a > prev && a <= deg : a > prev || a <= deg;
+          if (!hit || t - c.at < SWEEP / 2) return;
+          if (c.at > 0) {
+            const x = c.x + c.vx;
+            const y = c.y + c.vy;
+            if (radar!.free(x, y)) Object.assign(c, { x, y });
+            else Object.assign(c, { vx: -c.vx, vy: -c.vy });
+          }
+          c.at = t;
+          paint(dots.current[i], c);
+        });
+      }
+      prev = deg;
+      raf = requestAnimationFrame(tick);
+    };
+    let live = true;
+    const settle = el
+      .getAnimations({ subtree: true })
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .map((a) => a.finished);
+    void Promise.allSettled(settle).then(() => live && place());
+    raf = requestAnimationFrame(tick);
+    window.addEventListener("resize", place);
+    return () => {
+      live = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", place);
+    };
+  }, []);
 
   useEffect(() => {
     fetch("/api/credits")
@@ -212,6 +318,7 @@ export default function Credits({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div
+      ref={root}
       className={out ? "credits out" : "credits"}
       role="dialog"
       aria-modal="true"
@@ -220,8 +327,15 @@ export default function Credits({ onClose }: { onClose: () => void }) {
       <div className="cr-bg">
         <div className="cr-radar" />
         <div className="cr-blips">
-          {blips.map((s, i) => (
-            <i key={i} style={s} />
+          {Array.from({ length: blips }, (_, i) => (
+            <i
+              key={i}
+              ref={(e) => {
+                dots.current[i] = e;
+              }}
+            >
+              <b>[{tr("ЧСВ")}]</b>
+            </i>
           ))}
         </div>
         <div className="cr-floor" />
