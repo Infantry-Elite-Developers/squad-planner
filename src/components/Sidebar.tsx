@@ -16,7 +16,6 @@ type Props = {
   tactics?: ReactNode;
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
-  invasion: boolean;
   layer: string;
   us: 0 | 1;
   onPlace: (type: string, side: Side, name: string) => void;
@@ -45,7 +44,6 @@ export default function Sidebar({
   tactics,
   teams,
   onTeams,
-  invasion,
   layer,
   us,
   onPlace,
@@ -112,7 +110,6 @@ export default function Sidebar({
       {tab === "teams" && (
         <Teams
           teams={teams}
-          invasion={invasion}
           layer={layer}
           us={us}
           onChange={onTeams}

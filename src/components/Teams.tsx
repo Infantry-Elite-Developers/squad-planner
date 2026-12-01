@@ -22,7 +22,6 @@ import {
 
 type Props = {
   teams: TeamsState;
-  invasion: boolean;
   layer: string;
   us: 0 | 1;
   onChange: (teams: TeamsState) => void;
@@ -96,7 +95,6 @@ function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
 
 export default function Teams({
   teams,
-  invasion,
   layer,
   us,
   onChange,
