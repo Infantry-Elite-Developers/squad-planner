@@ -44,20 +44,6 @@ export const fmtLen = (m: number) =>
     ? `${(m / 1000).toFixed(2)} ${tr("км")}`
     : `${Math.round(m)} ${tr("м")}`;
 
-export const pointAt = (pts: Point[], dist: number) => {
-  for (let i = 1; i < pts.length; ++i) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    const l = Math.hypot(b.x - a.x, b.y - a.y);
-    if (dist <= l || i === pts.length - 1) {
-      const k = l ? Math.min(dist / l, 1) : 0;
-      const deg = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90;
-      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, deg };
-    }
-    dist -= l;
-  }
-  return { ...pts[0], deg: 0 };
-};
 const turnAngle = (a: Point, b: Point, c: Point) => {
   const x1 = b.x - a.x;
   const y1 = b.y - a.y;
@@ -159,8 +145,6 @@ export const arriveAt = (d: Drawing, mount: boolean, mv: MoveClass, mapK = 1) =>
 
 export const endAt = (d: Drawing, mount: boolean, mapK = 1) =>
   Math.max(...lineMoves(d).map((mv) => arriveAt(d, mount, mv, mapK)));
-
-export const linePts = (list: Drawing[]) => list.flatMap((d) => d.pts);
 
 export const turnPts = (pts: Point[], deg: number) => {
   const xs = pts.map((p) => p.x);

@@ -2489,7 +2489,6 @@ export default function App({ me }: { me: Me | null }) {
             }
             teams={teams}
             onTeams={setTeams}
-            invasion={invasion}
             layer={layerId}
             onPlace={placeUnit}
             onRemove={remove}
