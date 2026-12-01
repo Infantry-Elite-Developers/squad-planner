@@ -2294,6 +2294,9 @@ button:focus-visible {
   z-index: 1000;
   transform: translate(-50%, -100%);
 }
+.sel-anchor.below {
+  transform: translate(-50%, 0);
+}
 .dock > .sel-bar {
   position: static;
   align-self: center;
