@@ -611,6 +611,15 @@ function Drawer({
     const el = map.getContainer();
     let active = false;
     let stroke: Point[] = [];
+    const pointers = new Set<number>();
+
+    const cancelStroke = () => {
+      if (!active) return;
+      active = false;
+      stroke = [];
+      setPts([]);
+      map.touchZoom.enable();
+    };
 
     const down = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -621,15 +630,23 @@ function Drawer({
         )
       )
         return;
+      if (e.pointerType !== "mouse") {
+        pointers.add(e.pointerId);
+        if (pointers.size > 1) {
+          cancelStroke();
+          return;
+        }
+      }
       e.preventDefault();
       e.stopPropagation();
       active = true;
+      map.touchZoom.disable();
       stroke = [clamp(fromLatLng(map.mouseEventToLatLng(e)), width, height)];
       setPts(stroke);
     };
 
     const move = (e: PointerEvent) => {
-      if (!active) return;
+      if (!active || pointers.size > 1) return;
       const p = clamp(fromLatLng(map.mouseEventToLatLng(e)), width, height);
       const last = stroke[stroke.length - 1];
       const step = Math.max(1, 2 / Math.pow(2, map.getZoom()));
@@ -638,9 +655,11 @@ function Drawer({
       setPts(stroke);
     };
 
-    const stop = () => {
+    const stop = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") pointers.delete(e.pointerId);
       if (!active) return;
       active = false;
+      map.touchZoom.enable();
       suppressNextClick();
       if (stroke.length >= 2 && pathLen(stroke) >= 3) {
         onDraw({
@@ -660,9 +679,7 @@ function Drawer({
     const abort = (e: MouseEvent) => {
       if (!active) return;
       e.preventDefault();
-      active = false;
-      stroke = [];
-      setPts([]);
+      cancelStroke();
     };
 
     el.addEventListener("pointerdown", down, true);
@@ -671,6 +688,7 @@ function Drawer({
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
     return () => {
+      map.touchZoom.enable();
       el.removeEventListener("pointerdown", down, true);
       el.removeEventListener("contextmenu", abort, true);
       window.removeEventListener("pointermove", move);

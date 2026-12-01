@@ -474,6 +474,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
     el.style.touchAction = "none";
     let active = false;
     let prev: Point | null = null;
+    const pointers = new Set<number>();
 
     const sweep = (p: Point) => {
       const {
@@ -558,21 +559,33 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
       const target = e.target as HTMLElement | null;
       if (target?.closest(".leaflet-control, .leaflet-popup, .sel-anchor"))
         return;
+      if (e.pointerType !== "mouse") {
+        pointers.add(e.pointerId);
+        if (pointers.size > 1) {
+          active = false;
+          prev = null;
+          map.touchZoom.enable();
+          return;
+        }
+      }
       e.preventDefault();
       e.stopPropagation();
       active = true;
       prev = null;
+      map.touchZoom.disable();
       sweep(fromLatLng(map.mouseEventToLatLng(e)));
     };
 
     const move = (e: PointerEvent) => {
-      if (!active) return;
+      if (!active || pointers.size > 1) return;
       sweep(fromLatLng(map.mouseEventToLatLng(e)));
     };
 
-    const stop = () => {
+    const stop = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") pointers.delete(e.pointerId);
       active = false;
       prev = null;
+      map.touchZoom.enable();
     };
 
     el.addEventListener("pointerdown", down, true);
@@ -581,6 +594,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
     window.addEventListener("pointercancel", stop);
     return () => {
       map.dragging.enable();
+      map.touchZoom.enable();
       el.style.touchAction = "";
       el.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointermove", move);
