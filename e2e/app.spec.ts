@@ -34,6 +34,21 @@ test("save a tactic, change the map, load it back, undo the load", async ({
   await expect.poll(() => count(p)).toBe(2);
 });
 
+test("one eraser swipe over several objects is undone with one ctrl+z", async ({ browser }) => {
+  const p = await open(browser, null);
+  for (let x = 460; x <= 700; x += 60) await place(p, x, 420);
+  expect(await count(p)).toBe(5);
+  await p.locator("button.tool[aria-label='Ластик']:visible").click();
+  await p.mouse.move(420, 420);
+  await p.mouse.down();
+  await p.mouse.move(740, 420, { steps: 40 });
+  await p.mouse.up();
+  await expect.poll(() => count(p)).toBe(0);
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Control+z");
+  await expect.poll(() => count(p)).toBe(5);
+});
+
 test("two people edit online and see each other's cursor", async ({
   browser,
 }) => {
