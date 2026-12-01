@@ -1597,7 +1597,15 @@ export default function App({ me }: { me: Me | null }) {
     });
     editLines((list) =>
       list.map((d) =>
-        selLn.has(d.id) ? { ...d, pts: turnPts(d.pts, deg) } : d,
+        selLn.has(d.id)
+          ? {
+              ...d,
+              pts: turnPts(d.pts, deg).map((p) => ({
+                x: clamp(p.x, map.width),
+                y: clamp(p.y, map.height),
+              })),
+            }
+          : d,
       ),
     );
   };
