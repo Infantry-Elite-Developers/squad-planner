@@ -219,13 +219,13 @@ test("a closed stream stays closed until the next broadcast or the live badge, u
   await expect(box).toBeVisible();
   await p.locator(".sidebar .tab", { hasText: "Объекты" }).click();
   await p.locator(".layers-btn").click();
-  await p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input").uncheck();
+  await p.locator(".layers-pop label", { hasText: "Сетка 300 м" }).locator("input").uncheck();
   await p.keyboard.press("Escape");
   await p.reload();
   await expect(p.locator(".leaflet-container")).toBeVisible();
   await expect(p.locator(".sidebar .tab.active")).toContainText("Объекты");
   await p.locator(".layers-btn").click();
-  await expect(p.locator(".layers-pop label", { hasText: "Сетка" }).locator("input")).not.toBeChecked();
+  await expect(p.locator(".layers-pop label", { hasText: "Сетка 300 м" }).locator("input")).not.toBeChecked();
 });
 
 test("a guest reports from the help window and follows the status", async ({ browser }) => {
