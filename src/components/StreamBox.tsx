@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { tr } from "../i18n";
-import { isBool, usePref } from "../prefs";
+import { usePref } from "../prefs";
 
 type PlatformStream = {
   title: string;
@@ -102,11 +102,10 @@ export default function StreamBox({
   phone: boolean;
   covered: boolean;
 }) {
-  const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<StreamPayload>({ live: false });
-  const [mini, setMini] = usePref("streamMini", false, isBool);
   const [muted, setMuted] = useState(true);
   const [volOpen, setVolOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [volume, setVolume] = useState<number>(() => {
     try {
       const saved = Number(localStorage.getItem(VOLUME_KEY));
@@ -292,7 +291,8 @@ export default function StreamBox({
       </button>
     );
 
-  const title = activeStream.title || info.title || info.channel || tr("Стрим клана");
+  const title =
+    activeStream.title || info.title || info.channel || tr("Стрим клана");
 
   if (phone && !open) {
     return (
@@ -308,11 +308,9 @@ export default function StreamBox({
     );
   }
 
-  const isMini = phone ? !reachable : mini || !reachable;
-
   return (
     <aside
-      className={`stream-box${phone ? " phone" : ""}${sidebarOpen ? " shifted" : ""}${isMini ? " mini" : ""}`}
+      className={`stream-box${phone ? " phone" : ""}${sidebarOpen ? " shifted" : ""}`}
       aria-label={tr("Стрим")}
     >
       <div className="stream-head">
@@ -487,26 +485,6 @@ export default function StreamBox({
             </a>
           </div>
         </div>
-        {phone ? (
-          <button
-            type="button"
-            title={tr("Свернуть")}
-            aria-label={tr("Свернуть")}
-            onClick={() => setOpen(false)}
-          >
-            —
-          </button>
-        ) : (
-          reachable && (
-            <button
-              type="button"
-              title={mini ? tr("Развернуть") : tr("Свернуть")}
-              onClick={() => setMini((v) => !v)}
-            >
-              {mini ? "▢" : "—"}
-            </button>
-          )
-        )}
         <button
           type="button"
           title={tr("Закрыть")}
@@ -516,7 +494,7 @@ export default function StreamBox({
           ✕
         </button>
       </div>
-      {!isMini && (
+      {reachable && (
         <div className="stream-frame">
           <iframe
             ref={iframeRef}
