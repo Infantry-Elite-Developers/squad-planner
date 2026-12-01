@@ -574,15 +574,22 @@ export default function App({ me }: { me: Me | null }) {
     return { blue: t(teams.blue), red: t(teams.red) };
   }, [teams, invasion, layerId]);
   const fitTeamsToLayer = useCallback(
-    (nextLayer: string, prevTeams: Teams): Teams => {
+    (nextLayer: string, prevTeams: Teams, us: 0 | 1): Teams => {
       const fixSide = (t: Team, side: Side): Team => {
         if (!t.faction) return { ...t, faction: "", type: "", def: false };
-        if (!isFactionAllowedOnLayer(nextLayer, side, t.faction)) {
+        if (!isFactionAllowedOnLayer(nextLayer, side, t.faction, us)) {
           return { ...t, faction: "", type: "", def: false };
         }
         if (
           t.type &&
-          !isUnitAllowedOnLayer(nextLayer, side, t.faction, t.type)
+          !isUnitAllowedOnLayer(
+            nextLayer,
+            side,
+            t.faction,
+            t.type,
+            undefined,
+            us,
+          )
         ) {
           return { ...t, faction: "", type: "", def: false };
         }
@@ -596,8 +603,8 @@ export default function App({ me }: { me: Me | null }) {
     [],
   );
   const labels = useMemo(
-    () => resolveLabels(objects, deckTeams),
-    [objects, deckTeams],
+    () => resolveLabels(objects, deckTeams, us),
+    [objects, deckTeams, us],
   );
   useEffect(() => {
     if (!layerId) return;
@@ -959,7 +966,7 @@ export default function App({ me }: { me: Me | null }) {
     setRoom(null);
     setMapId(id);
     setLayerId(firstLayer(id));
-    setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev));
+    setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev, 0));
     setPicked([]);
     setUs(0);
     setSel([]);
@@ -967,7 +974,7 @@ export default function App({ me }: { me: Me | null }) {
   const chLayer = (id: string) => {
     setLayerId(id);
     setPicked([]);
-    setTeams((prev) => fitTeamsToLayer(id, prev));
+    setTeams((prev) => fitTeamsToLayer(id, prev, us));
   };
   const resetPts = () => {
     setPicked([]);
