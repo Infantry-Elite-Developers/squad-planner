@@ -135,6 +135,25 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
+test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator("button.tool[aria-label='Кисть']:visible").click();
+  await p.mouse.move(300, 300);
+  await p.mouse.down();
+  for (let i = 0; i <= 400; i++) await p.mouse.move(300 + i * 2, 300 + Math.sin(i / 15) * 120);
+  await p.mouse.up();
+  await p.keyboard.press("Escape");
+  const size = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      const all = Object.values((s.lines ?? {}) as Record<string, { pts: unknown[] }[]>).flat();
+      return all.length ? JSON.stringify(all[0]).length : 0;
+    });
+  await expect.poll(size).toBeGreaterThan(0);
+  console.log("brush stroke bytes:", await size());
+  expect(await size()).toBeLessThan(5000);
+});
+
 test("a short share link opens the same plan for someone else", async ({
   browser,
 }) => {
