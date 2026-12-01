@@ -718,7 +718,7 @@ function GameMap({
           minNativeZoom={tile.minZ}
           maxNativeZoom={tile.maxZ}
           zoomOffset={TILE_OFFSET}
-          keepBuffer={2}
+          keepBuffer={4}
           updateWhenZooming={false}
         />
       ) : (

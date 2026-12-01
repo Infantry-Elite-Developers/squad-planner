@@ -81,8 +81,8 @@ function SubGrid({
       }
     };
 
-    if (grid100 && pxPer300 >= 54) fill(lines100, STEP / 3, 3);
-    if (grid33 && pxPer300 >= 162) fill(lines33, STEP / 9, grid100 ? 3 : 9);
+    if (grid100 && pxPer300 >= 84) fill(lines100, STEP / 3, 3);
+    if (grid33 && pxPer300 >= 220) fill(lines33, STEP / 9, grid100 ? 3 : 9);
 
     return { lines100, lines33 };
   }, [box, width, height, grid100, grid33]);
@@ -90,23 +90,16 @@ function SubGrid({
   return (
     <>
       {lines100.length > 0 && (
-        <>
-          <Polyline
-            positions={lines100}
-            pathOptions={{ color: "#fff", weight: 2, opacity: 0.22 }}
-            interactive={false}
-          />
-          <Polyline
-            positions={lines100}
-            pathOptions={{ color: "#000", weight: 1, opacity: 0.42 }}
-            interactive={false}
-          />
-        </>
+        <Polyline
+          positions={lines100}
+          pathOptions={{ color: "#000", weight: 1.1, opacity: 0.38 }}
+          interactive={false}
+        />
       )}
       {lines33.length > 0 && (
         <Polyline
           positions={lines33}
-          pathOptions={{ color: "#fff", weight: 1, opacity: 0.3 }}
+          pathOptions={{ color: "#fff", weight: 1, opacity: 0.24 }}
           interactive={false}
         />
       )}
