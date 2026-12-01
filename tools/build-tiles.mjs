@@ -54,7 +54,7 @@ const buildMap = async (m) => {
 
   const maxZ = Math.max(
     MIN_Z,
-    Math.min(MAX_Z, Math.floor(Math.log2(meta.width / m.width) + 0.25)),
+    Math.min(MAX_Z, Math.floor(Math.log2(meta.width / m.width) + 0.65)),
   );
   const out = path.join("public", "tiles", m.id);
   await fs.rm(out, { recursive: true, force: true });
@@ -101,7 +101,7 @@ const buildMap = async (m) => {
               width: TILE,
               height: TILE,
             })
-            .webp({ quality: 82 })
+            .webp({ quality: 92, smartSubsample: true, effort: 5 })
             .toFile(file),
         );
       }

@@ -5,7 +5,7 @@
   },
   "anvil": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 1
   },
   "black_coast": {
     "minZ": -4,
@@ -17,7 +17,7 @@
   },
   "fallujah": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 1
   },
   "fools_road": {
     "minZ": -4,
@@ -49,7 +49,7 @@
   },
   "kokan": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 1
   },
   "lashkar": {
     "minZ": -4,
@@ -69,11 +69,11 @@
   },
   "mutaha": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 1
   },
   "narva": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 1
   },
   "pacificprovinggrounds": {
     "minZ": -4,
@@ -89,7 +89,7 @@
   },
   "sumari": {
     "minZ": -4,
-    "maxZ": 1
+    "maxZ": 2
   },
   "tallil_outskirts": {
     "minZ": -4,
@@ -97,6 +97,6 @@
   },
   "yehorivka": {
     "minZ": -4,
-    "maxZ": -1
+    "maxZ": 0
   }
 }
