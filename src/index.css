@@ -4891,3 +4891,14 @@ i.lvl.high {
 .leaflet-image-layer {
   will-change: transform;
 }
+@media (pointer: coarse) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+  .fire-knob {
+    width: 22px !important;
+    height: 22px !important;
+    margin-left: -11px !important;
+    margin-top: -11px !important;
+  }
+}

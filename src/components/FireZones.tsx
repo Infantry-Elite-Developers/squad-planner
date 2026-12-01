@@ -350,12 +350,16 @@ function Shape({
 function Maker({
   mode,
   color,
+  size,
+  angle,
   width,
   height,
   onAdd,
 }: {
   mode: FireMode;
   color?: string;
+  size: number;
+  angle: number;
   width: number;
   height: number;
   onAdd: (z: Zone) => void;
@@ -371,11 +375,20 @@ function Maker({
     };
   }, [map]);
 
+  const reach = (start: Point, to: Point) => {
+    if (size > 0) {
+      const r = mode === "sector" ? size : size / 2;
+      const d = dist(start, to);
+      return fit(at(start, r, d ? deg(start, to) : 0), width, height);
+    }
+    return fit(clamp(start, to), width, height);
+  };
+
   const make = (a: Point, p: Point, id: string): FireZone => {
-    const b = fit(clamp(a, p), width, height);
+    const b = reach(a, p);
     const c = color ? { c: color } : {};
     return mode === "sector"
-      ? { id, kind: "sector", a, b, w: HALF, ...c }
+      ? { id, kind: "sector", a, b, w: angle, ...c }
       : {
           id,
           kind: "fire",
@@ -390,6 +403,10 @@ function Maker({
   useMapEvents({
     click(e) {
       const p = fit(fromLatLng(e.latlng), width, height);
+      if (mode !== "sector" && size > 0) {
+        onAdd(make(p, p, crypto.randomUUID()));
+        return;
+      }
       if (!a) {
         setA(p);
         setCur(p);
@@ -425,6 +442,8 @@ type Props = {
   tool: ToolId;
   mode: FireMode;
   color?: string;
+  size: number;
+  angle: number;
   width: number;
   height: number;
   onAdd: (z: Zone) => void;
@@ -437,6 +456,8 @@ export default function FireZones({
   tool,
   mode,
   color,
+  size,
+  angle,
   width,
   height,
   onAdd,
@@ -461,6 +482,8 @@ export default function FireZones({
           key={mode}
           mode={mode}
           color={color}
+          size={size}
+          angle={angle}
           width={width}
           height={height}
           onAdd={onAdd}

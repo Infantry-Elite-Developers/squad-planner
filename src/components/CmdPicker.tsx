@@ -7,17 +7,33 @@ import {
   abilityInfo,
   cmdInfo,
   cmdSides,
+  isCircle,
+  type CmdKind,
 } from "../cmd";
 import { sideInfo } from "../objects";
 import type { Teams } from "../units";
 
-type Props = { pick: string; teams: Teams; onChange: (pick: string) => void };
+type Props = {
+  pick: string;
+  teams: Teams;
+  size: number;
+  onChange: (pick: string) => void;
+  onSize: (size: number) => void;
+};
 
 const KINDS = [
   { name: "Артиллерия", kinds: ["arty", "carpet", "mortar"] },
   { name: "Авиаудары", kinds: ["plane"] },
   { name: "Разведка БПЛА", kinds: ["uav"] },
 ];
+
+const sizeSteps = (kind: CmdKind) => {
+  const { min, max } = cmdInfo(kind);
+  if (min === max) return [min];
+  const mid1 = Math.round((min + (max - min) / 3) / 5) * 5;
+  const mid2 = Math.round((min + ((max - min) * 2) / 3) / 5) * 5;
+  return [...new Set([min, mid1, mid2, max])];
+};
 
 const grouped = (ids: string[], f: (id: string) => ReactNode) =>
   KINDS.map((g) => {
@@ -30,14 +46,30 @@ const grouped = (ids: string[], f: (id: string) => ReactNode) =>
     ) : null;
   });
 
-export default function CmdPicker({ pick, teams, onChange }: Props) {
+export default function CmdPicker({
+  pick,
+  teams,
+  size,
+  onChange,
+  onSize,
+}: Props) {
   const sides = cmdSides(teams);
   const ability = pick.split(":").pop()!;
+  const info = ability ? cmdInfo(abilityInfo(ability).kind) : null;
+  const steps = info ? sizeSteps(info.id) : [];
+  const fixed = info ? info.min === info.max : false;
+  const activeSize = fixed && info ? info.min : size;
   const btn = (id: string, key = id) => (
     <button
       key={key}
       className={key === pick ? "mv cmd-btn active" : "mv cmd-btn"}
-      onClick={() => onChange(key)}
+      onClick={() => {
+        onChange(key);
+        const k = abilityInfo(id).kind;
+        const c = cmdInfo(k);
+        if (c.min === c.max) onSize(c.min);
+        else if (size && (size < c.min || size > c.max)) onSize(0);
+      }}
     >
       <img src={abilityIcon(id)} alt="" />
       {abilityInfo(id).name}
@@ -77,10 +109,34 @@ export default function CmdPicker({ pick, teams, onChange }: Props) {
           </p>
         </>
       )}
-      {ability && (
-        <p className="muted" style={{ marginTop: 6 }}>
-          {cmdInfo(abilityInfo(ability).kind).hint}
-        </p>
+      {info && (
+        <>
+          <div className="cmd-g">
+            {isCircle(info.id) ? tr("Диаметр") : tr("Длина")}
+          </div>
+          <div className="fire-pick">
+            {!fixed && (
+              <button
+                className={activeSize === 0 ? "mv active" : "mv"}
+                onClick={() => onSize(0)}
+              >
+                {tr("Авто")}
+              </button>
+            )}
+            {steps.map((v) => (
+              <button
+                key={v}
+                className={activeSize === v ? "mv active" : "mv"}
+                onClick={() => onSize(v)}
+              >
+                {v} {tr("м")}
+              </button>
+            ))}
+          </div>
+          <p className="muted" style={{ marginTop: 6 }}>
+            {info.hint}
+          </p>
+        </>
       )}
     </section>
   );
