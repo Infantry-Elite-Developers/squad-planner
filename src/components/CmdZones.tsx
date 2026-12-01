@@ -12,6 +12,7 @@ import {
   BUFFER,
   CARPET_WIDTH,
   clampEnd,
+  cmdInfo,
   abilityIcon,
   abilityInfo,
   isCircle,
@@ -156,16 +157,21 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
 
 function Maker({
   ability,
+  size,
   width,
   height,
   onAdd,
 }: {
   ability: string;
+  size: number;
   width: number;
   height: number;
   onAdd: (z: Zone) => void;
 }) {
   const { kind } = abilityInfo(ability);
+  const info = cmdInfo(kind);
+  const circle = isCircle(kind);
+  const fixedSize = info.min === info.max ? info.min : size;
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
   const [cur, setCur] = useState<Point | null>(null);
@@ -177,9 +183,34 @@ function Maker({
     };
   }, [map]);
 
+  const endOf = (start: Point, to: Point) => {
+    if (fixedSize > 0) {
+      const r = fixedSize / (circle ? 2 : 1);
+      const d = Math.hypot(to.x - start.x, to.y - start.y);
+      const raw = d
+        ? {
+            x: start.x + ((to.x - start.x) * r) / d,
+            y: start.y + ((to.y - start.y) * r) / d,
+          }
+        : { x: start.x + r, y: start.y };
+      return fit(raw, width, height);
+    }
+    return fit(clampEnd(kind, start, to), width, height);
+  };
+
   useMapEvents({
     click(e) {
       const p = fit(fromLatLng(e.latlng), width, height);
+      if (circle && fixedSize > 0) {
+        onAdd({
+          id: crypto.randomUUID(),
+          kind,
+          v: ability,
+          a: p,
+          b: endOf(p, p),
+        });
+        return;
+      }
       if (!a) {
         setA(p);
         setCur(p);
@@ -190,7 +221,7 @@ function Maker({
         kind,
         v: ability,
         a,
-        b: fit(clampEnd(kind, a, p), width, height),
+        b: endOf(a, p),
       });
       setA(null);
       setCur(null);
@@ -212,7 +243,7 @@ function Maker({
         kind,
         v: ability,
         a,
-        b: fit(clampEnd(kind, a, cur), width, height),
+        b: endOf(a, cur),
       }}
       preview
       tool="cmd"
@@ -224,6 +255,7 @@ type Props = {
   zones: Zone[];
   tool: ToolId;
   ability: string;
+  size: number;
   width: number;
   height: number;
   onAdd: (z: Zone) => void;
@@ -234,6 +266,7 @@ export default function CmdZones({
   zones,
   tool,
   ability,
+  size,
   width,
   height,
   onAdd,
@@ -250,6 +283,7 @@ export default function CmdZones({
         <Maker
           key={ability}
           ability={ability}
+          size={size}
           width={width}
           height={height}
           onAdd={onAdd}

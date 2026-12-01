@@ -4127,8 +4127,50 @@ img.tac-ava {
 }
 
 @media (pointer: coarse) and (max-height: 500px) {
+  .topbar {
+    padding: 4px 6px;
+  }
+  .isl > button {
+    width: 36px;
+    height: 36px;
+  }
+  .topbar .dropdown {
+    height: 36px;
+  }
+  .acct-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .leftbar {
+    width: min(320px, 46vw);
+  }
+  .sidebar {
+    top: 0;
+    left: auto;
+    right: 0;
+    bottom: 0;
+    width: min(340px, 52vw);
+    height: auto;
+    border-radius: 0;
+    transform: translateX(100%);
+  }
+  .sidebar.open {
+    transform: none;
+  }
+  .dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 16px);
+    align-items: center;
+  }
   .dock-bar {
     flex-wrap: nowrap;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+    border: 1px solid var(--sp-border-strong);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: var(--sp-shadow-island);
   }
   .dock-bar > section:has(.tools) {
     flex: 0 1 auto;
@@ -4136,11 +4178,41 @@ img.tac-ava {
   .dock .phases {
     flex: 0 1 auto;
   }
-  .dock-pop {
-    max-height: 46dvh;
+  .dock .sim-bar input[type="range"] {
+    width: 80px;
   }
-  .sidebar {
-    height: 82dvh;
+  .dock .tool,
+  .dock .sim-play,
+  .dock .sim-bar > button:not(.sim-play),
+  .dock .ph-n,
+  .dock .ph-add,
+  .dock .ph-x {
+    min-height: 36px;
+    height: 36px;
+  }
+  .dock .tool {
+    width: 36px;
+  }
+  .dock-pop {
+    width: min(440px, calc(100vw - 24px));
+    max-height: 52dvh;
+    margin: 0;
+  }
+  .place-chip {
+    margin: 0;
+    padding: 4px 6px 4px 8px;
+  }
+  .place-chip button {
+    width: 34px;
+    height: 34px;
+  }
+  .stream-box.phone {
+    top: 48px;
+    max-width: 260px;
+  }
+  .stream-pill,
+  .stream-back {
+    top: 48px;
   }
 }
 
@@ -4890,4 +4962,15 @@ i.lvl.high {
 }
 .leaflet-image-layer {
   will-change: transform;
+}
+@media (pointer: coarse) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+  .fire-knob {
+    width: 22px !important;
+    height: 22px !important;
+    margin-left: -11px !important;
+    margin-top: -11px !important;
+  }
 }

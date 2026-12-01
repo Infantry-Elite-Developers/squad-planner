@@ -1,5 +1,6 @@
 import type { Map as LMap } from "leaflet";
 import { tr } from "./i18n";
+import { TOUCH } from "./touch";
 
 const SKIP = [
   "sim-bar",
@@ -10,7 +11,7 @@ const SKIP = [
   "leaflet-tile",
 ];
 const PAD = 24;
-const TARGET = 2200;
+const TARGET = TOUCH ? 1200 : 2200;
 
 let current: LMap | null = null;
 export const bindMap = (m: LMap | null) => {
@@ -23,7 +24,7 @@ const keep = (n: Node) =>
 const frame = () =>
   new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-const waitTiles = async (map: LMap, timeoutMs = 3000) => {
+const waitTiles = async (map: LMap, timeoutMs = 8000) => {
   const pane = map.getPane("tilePane");
   if (!pane) return;
   const imgs = [...pane.querySelectorAll("img")];
@@ -100,7 +101,7 @@ export async function savePng(
     "position:fixed;inset:0;z-index:9999;background:#0e0f12;display:grid;place-items:center;color:#e6e8ec;font:500 15px/1.4 system-ui,sans-serif;cursor:wait";
   curtain.textContent = `${tr("Сохранение")}…`;
   document.body.appendChild(curtain);
-  el.style.cssText += `;position:fixed;left:0;top:0;z-index:-1;width:${W}px;height:${H}px;flex:none`;
+  el.style.cssText += `;position:fixed;left:0;top:0;z-index:1;width:${W}px;height:${H}px;flex:none`;
   let blob: Blob | null = null;
   let stitched: HTMLCanvasElement | null = null;
   try {
@@ -110,6 +111,7 @@ export async function savePng(
     map.setView([-h / 2, w / 2], z, { animate: false });
     await frame();
     await waitTiles(map);
+    await frame();
     stitched = stitchTiles(map, el, W, H);
     const { toCanvas } = await import("html-to-image");
     const out = await toCanvas(el, {
@@ -136,9 +138,19 @@ export async function savePng(
     curtain.remove();
   }
   if (!blob) throw new Error("empty image");
+  const file = new File([blob], `${name}.jpg`, { type: "image/jpeg" });
+  if (TOUCH && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: name });
+      return;
+    } catch (e) {
+      if ((e as DOMException)?.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = `${name}.jpg`;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
