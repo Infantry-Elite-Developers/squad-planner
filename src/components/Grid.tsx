@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { Polyline, Marker, useMap } from "react-leaflet";
 import { divIcon } from "leaflet";
 import type { LatLngExpression } from "leaflet";
@@ -12,6 +12,8 @@ type Props = {
   grid33?: boolean;
 };
 
+type ViewBox = { x0: number; y0: number; x1: number; y1: number; zoom: number };
+
 function SubGrid({
   width,
   height,
@@ -24,95 +26,85 @@ function SubGrid({
   grid33: boolean;
 }) {
   const map = useMap();
-  const ref = useRef<HTMLCanvasElement | null>(null);
+  const [box, setBox] = useState<ViewBox>(() => ({
+    x0: 0,
+    y0: 0,
+    x1: width,
+    y1: height,
+    zoom: map.getZoom(),
+  }));
 
   useEffect(() => {
-    const pane = map.getPane("overlayPane");
-    if (!pane) return;
-    const c = document.createElement("canvas");
-    c.style.cssText =
-      "position:absolute;left:0;top:0;pointer-events:none;z-index:200";
-    pane.appendChild(c);
-    ref.current = c;
-
-    const draw = () => {
-      const sz = map.getSize();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (c.width !== sz.x * dpr || c.height !== sz.y * dpr) {
-        c.width = sz.x * dpr;
-        c.height = sz.y * dpr;
-        c.style.width = `${sz.x}px`;
-        c.style.height = `${sz.y}px`;
-      }
-      const tl = map.containerPointToLayerPoint([0, 0]);
-      c.style.transform = `translate3d(${tl.x}px,${tl.y}px,0)`;
-      const ctx = c.getContext("2d");
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, sz.x, sz.y);
-
-      const b = map.getBounds();
+    const sync = () => {
+      const b = map.getBounds().pad(0.6);
       const a = fromLatLng(b.getNorthWest());
       const d = fromLatLng(b.getSouthEast());
-      const x0 = Math.max(0, Math.min(a.x, d.x));
-      const x1 = Math.min(width, Math.max(a.x, d.x));
-      const y0 = Math.max(0, Math.min(a.y, d.y));
-      const y1 = Math.min(height, Math.max(a.y, d.y));
-      if (x1 <= x0 || y1 <= y0) return;
-
-      const pxPer300 = STEP * 2 ** map.getZoom();
-      const p0 = map.latLngToContainerPoint(toLatLng(x0, y0));
-      const p1 = map.latLngToContainerPoint(toLatLng(x1, y1));
-      const left = Math.min(p0.x, p1.x);
-      const right = Math.max(p0.x, p1.x);
-      const top = Math.min(p0.y, p1.y);
-      const bottom = Math.max(p0.y, p1.y);
-
-      const renderLevel = (step: number, skipEvery: number, style: string) => {
-        ctx.beginPath();
-        ctx.strokeStyle = style;
-        ctx.lineWidth = 1;
-        const i0 = Math.ceil(x0 / step);
-        const i1 = Math.floor(x1 / step);
-        for (let i = i0; i <= i1; i++) {
-          if (i % skipEvery === 0) continue;
-          const px =
-            Math.round(map.latLngToContainerPoint(toLatLng(i * step, 0)).x) +
-            0.5;
-          ctx.moveTo(px, top);
-          ctx.lineTo(px, bottom);
-        }
-        const j0 = Math.ceil(y0 / step);
-        const j1 = Math.floor(y1 / step);
-        for (let j = j0; j <= j1; j++) {
-          if (j % skipEvery === 0) continue;
-          const py =
-            Math.round(map.latLngToContainerPoint(toLatLng(0, j * step)).y) +
-            0.5;
-          ctx.moveTo(left, py);
-          ctx.lineTo(right, py);
-        }
-        ctx.stroke();
-      };
-
-      if (grid100 && pxPer300 >= 54) {
-        renderLevel(STEP / 3, 3, "rgba(0, 0, 0, 0.28)");
-      }
-      if (grid33 && pxPer300 >= 162) {
-        renderLevel(STEP / 9, grid100 ? 3 : 9, "rgba(255, 255, 255, 0.26)");
-      }
+      setBox({
+        x0: Math.max(0, Math.min(a.x, d.x)),
+        x1: Math.min(width, Math.max(a.x, d.x)),
+        y0: Math.max(0, Math.min(a.y, d.y)),
+        y1: Math.min(height, Math.max(a.y, d.y)),
+        zoom: map.getZoom(),
+      });
     };
-
-    draw();
-    map.on("move zoom viewreset resize", draw);
+    sync();
+    map.on("moveend zoomend viewreset resize", sync);
     return () => {
-      map.off("move zoom viewreset resize", draw);
-      c.remove();
-      ref.current = null;
+      map.off("moveend zoomend viewreset resize", sync);
     };
-  }, [map, width, height, grid100, grid33]);
+  }, [map, width, height]);
 
-  return null;
+  const { lines100, lines33 } = useMemo(() => {
+    const pxPer300 = STEP * 2 ** box.zoom;
+    const lines100: LatLngExpression[][] = [];
+    const lines33: LatLngExpression[][] = [];
+
+    const fill = (
+      out: LatLngExpression[][],
+      step: number,
+      skipEvery: number,
+    ) => {
+      if (box.x1 <= box.x0 || box.y1 <= box.y0) return;
+      const i0 = Math.max(1, Math.ceil(box.x0 / step));
+      const i1 = Math.min(Math.floor(width / step), Math.floor(box.x1 / step));
+      for (let i = i0; i <= i1; i++) {
+        if (i % skipEvery === 0) continue;
+        const x = i * step;
+        out.push([toLatLng(x, box.y0), toLatLng(x, box.y1)]);
+      }
+      const j0 = Math.max(1, Math.ceil(box.y0 / step));
+      const j1 = Math.min(Math.floor(height / step), Math.floor(box.y1 / step));
+      for (let j = j0; j <= j1; j++) {
+        if (j % skipEvery === 0) continue;
+        const y = j * step;
+        out.push([toLatLng(box.x0, y), toLatLng(box.x1, y)]);
+      }
+    };
+
+    if (grid100 && pxPer300 >= 54) fill(lines100, STEP / 3, 3);
+    if (grid33 && pxPer300 >= 162) fill(lines33, STEP / 9, grid100 ? 3 : 9);
+
+    return { lines100, lines33 };
+  }, [box, width, height, grid100, grid33]);
+
+  return (
+    <>
+      {lines100.length > 0 && (
+        <Polyline
+          positions={lines100}
+          pathOptions={{ color: "#000", weight: 1, opacity: 0.28 }}
+          interactive={false}
+        />
+      )}
+      {lines33.length > 0 && (
+        <Polyline
+          positions={lines33}
+          pathOptions={{ color: "#fff", weight: 1, opacity: 0.26 }}
+          interactive={false}
+        />
+      )}
+    </>
+  );
 }
 
 function Grid({ width, height, grid100, grid33 }: Props) {
