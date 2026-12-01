@@ -1678,6 +1678,7 @@ export default function App({ me }: { me: Me | null }) {
   );
   const eraseAt = useCallback(
     (hits: { objs: string[]; lines: string[]; zones: string[] }) => {
+      hist.soft();
       if (hits.objs.length || hits.lines.length) {
         const oSet = new Set(hits.objs);
         const lSet = new Set(hits.lines);
@@ -1695,7 +1696,7 @@ export default function App({ me }: { me: Me | null }) {
         }));
       }
     },
-    [setBoth, mapId],
+    [setBoth, mapId, hist],
   );
   const addLine = useCallback(
     (d: Drawing) =>
