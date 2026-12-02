@@ -68,6 +68,23 @@ test("one eraser swipe over several objects is undone with one ctrl+z, even a sl
   await expect.poll(() => count(p)).toBe(5);
 });
 
+test("a tactic saved from an empty map can be edited online from scratch", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a");
+  expect(await count(p)).toBe(0);
+  await tactics(p);
+  await p.fill(".tac-save input", "E2E empty");
+  await p.click(".tac-save button");
+  await expect(
+    p.locator(".tac-open b", { hasText: "E2E empty" }),
+  ).toBeVisible();
+  await online(p, "E2E empty", "Редактировать вместе онлайн");
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await place(p, 520, 420);
+  await expect.poll(() => count(p)).toBe(1);
+});
+
 test("two people edit online and see each other's cursor", async ({
   browser,
 }) => {
