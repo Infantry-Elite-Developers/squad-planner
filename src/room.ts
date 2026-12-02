@@ -65,6 +65,7 @@ export type Hooks = {
   lost: (n: number, ids: string[]) => void;
   peers: (p: Peer[]) => void;
   status: (s: Status) => void;
+  synced: () => void;
 };
 
 export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks }) {
@@ -100,6 +101,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     name: id,
     document: doc,
     onSynced: () => {
+      cb.current.synced();
       if (ready) return;
       const snap = read(doc);
       mirror = flatten(snap);

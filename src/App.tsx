@@ -81,7 +81,7 @@ const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
 const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
 const Tour = lazy(() => import("./components/Tour"));
-import { useLive, type Change, type Room } from "./live";
+import { readRoom, saveRoom, useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
 import {
   iconUrl,
@@ -101,6 +101,7 @@ import { recent as lastErrors } from "./log";
 import { changed, desk as fetchDesk } from "./tickets";
 import { addNotice, useNotices } from "./notices";
 import Toast, { type ToastItem, type ToastKind } from "./components/Toast";
+import UpdateBar from "./components/UpdateBar";
 
 const BAD =
   /^(Не удалось|Не получилось|Ошибка|Слишком часто|Сайт недоступен|Отправка пока|Нет прав|Could not|Failed|Error|Too often|No rights)/i;
@@ -372,7 +373,10 @@ export default function App({ me }: { me: Me | null }) {
   const blank =
     !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
-  const [room, setRoom] = useState<Room | null>(null);
+  const [room, setRoom] = useState<Room | null>(() =>
+    me ? readRoom() : null,
+  );
+  useEffect(() => saveRoom(room), [room]);
   const [tac, setTac] = useState<{
     map: string;
     name: string;
@@ -2371,6 +2375,7 @@ export default function App({ me }: { me: Me | null }) {
               )}
             </GameMap>
           </div>
+          <UpdateBar />
           {toast && <Toast key={toast.key} t={toast} onClose={closeToast} />}
           {me && (
             <Invites

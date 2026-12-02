@@ -3393,6 +3393,63 @@ img.tac-ava {
   }
 }
 
+.update-bar {
+  position: absolute;
+  z-index: 1300;
+  top: 64px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid var(--sp-brand);
+  border-radius: 12px;
+  background: rgba(18, 21, 26, 0.94);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  color: var(--sp-text);
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+.update-bar span {
+  color: var(--sp-text-2);
+}
+.update-bar button,
+.update-bar button:hover:not(:disabled) {
+  height: var(--sp-h-control-sm);
+  margin-left: 4px;
+  padding: 0 14px;
+  border-color: var(--sp-primary-bg);
+  background: var(--sp-primary-bg);
+  color: var(--sp-primary-fg);
+  font-weight: var(--sp-fw-semibold);
+}
+.update-bar button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.main:has(.update-bar) .toast {
+  top: 116px;
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .update-bar {
+    top: 56px;
+  }
+  .update-bar span {
+    display: none;
+  }
+  .update-bar button,
+  .update-bar button:hover:not(:disabled) {
+    height: 40px;
+  }
+  .main:has(.update-bar) .toast {
+    top: 112px;
+  }
+}
+
 .tac-back {
   margin-right: 4px;
   padding: 4px 10px;

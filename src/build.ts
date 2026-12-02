@@ -9,3 +9,5 @@ export const BUILD = sha
   : tr("Сборка dev");
 
 export const BUILD_TAG = sha ? `#${n} · ${sha}` : "dev";
+
+export const SHA = sha;
