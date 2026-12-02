@@ -697,8 +697,7 @@ export default function Tactics({
           <button
             type="submit"
             className="primary"
-            disabled={busy || empty || !name.trim()}
-            title={empty ? tr("На карте пока ничего нет") : undefined}
+            disabled={busy || !name.trim()}
           >
             {tr("Сохранить")}
           </button>
