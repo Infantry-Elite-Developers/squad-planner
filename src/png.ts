@@ -85,6 +85,36 @@ const stitchTiles = (map: LMap, el: HTMLElement, W: number, H: number) => {
   return c;
 };
 
+const drawBox = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  bg: string,
+  borderW: number,
+  borderColor: string,
+) => {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+  if (bg) {
+    ctx.fillStyle = bg;
+    ctx.fill();
+  }
+  if (borderW > 0 && borderColor) {
+    ctx.lineWidth = borderW;
+    ctx.strokeStyle = borderColor;
+    ctx.stroke();
+  }
+};
+
 const renderDirectCanvas = (
   el: HTMLElement,
   stitched: HTMLCanvasElement | null,
@@ -111,8 +141,53 @@ const renderDirectCanvas = (
     }
   }
 
+  for (const pane of box.querySelectorAll(
+    ".leaflet-marker-pane, .leaflet-tooltip-pane",
+  )) {
+    for (const node of pane.querySelectorAll<HTMLElement>("*")) {
+      const cs = getComputedStyle(node);
+      if (
+        cs.display === "none" ||
+        cs.visibility === "hidden" ||
+        Number(cs.opacity) === 0
+      )
+        continue;
+      const bg =
+        cs.backgroundColor &&
+        cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+        cs.backgroundColor !== "transparent"
+          ? cs.backgroundColor
+          : "";
+      const bw = parseFloat(cs.borderTopWidth) || 0;
+      const bc =
+        bw > 0 &&
+        cs.borderTopStyle !== "none" &&
+        cs.borderTopColor !== "rgba(0, 0, 0, 0)"
+          ? cs.borderTopColor
+          : "";
+      if (!bg && !bc) continue;
+      const r = node.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+      ctx.save();
+      ctx.globalAlpha = Number(cs.opacity) || 1;
+      drawBox(
+        ctx,
+        r.left - base.left,
+        r.top - base.top,
+        r.width,
+        r.height,
+        rad,
+        bg,
+        bw,
+        bc,
+      );
+      ctx.restore();
+    }
+  }
+
   for (const img of box.querySelectorAll<HTMLImageElement>(
-    ".leaflet-marker-pane img",
+    ".leaflet-marker-pane img, .leaflet-tooltip-pane img",
   )) {
     if (!img.complete || !img.naturalWidth) continue;
     const r = img.getBoundingClientRect();
