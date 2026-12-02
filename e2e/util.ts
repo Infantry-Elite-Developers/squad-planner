@@ -4,6 +4,9 @@ import type { Browser, Page } from "@playwright/test";
 const base = "http://localhost:5180";
 let sids: { a: string; b: string } | null = null;
 
+export const uniq = (name: string) =>
+  `${name} ${Math.random().toString(36).slice(2, 6)}`;
+
 const seed = () =>
   (sids ??= JSON.parse(
     execFileSync(process.execPath, ["e2e/seed.ts"], { encoding: "utf8" }).trim().split("\n").pop()!,
