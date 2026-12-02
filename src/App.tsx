@@ -328,7 +328,7 @@ export default function App({ me }: { me: Me | null }) {
   const [keys, setKeys] = useState(false);
   const [credits, setCredits] = useState(false);
   const [tour, setTour] = useState(
-    () => !localStorage.getItem("sqp:tour") && !location.hash,
+    () => !me && !localStorage.getItem("sqp:tour") && !location.hash,
   );
   const endTour = useCallback(() => {
     localStorage.setItem("sqp:tour", "done");
