@@ -231,7 +231,7 @@ test("a short share link opens the same plan for someone else", async ({
 test("saving an empty map into a tactic asks to clear it", async ({
   browser,
 }) => {
-  const name = `E2E clear ${Math.random().toString(36).slice(2, 6)}`;
+  const name = uniq("E2E clear");
   const a = await open(browser, "a");
   const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
   await a.reload();
