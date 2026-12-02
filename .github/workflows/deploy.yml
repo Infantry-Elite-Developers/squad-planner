@@ -37,7 +37,7 @@ jobs:
               git reset --hard "$1" &&
               npm ci &&
               npm run build &&
-              rsync -a --delete dist/ /var/www/squad-planner/ &&
+              rsync -a --delete --exclude='tiles/' dist/ /var/www/squad-planner/ &&
               systemctl restart squad-planner &&
               healthy
             }
