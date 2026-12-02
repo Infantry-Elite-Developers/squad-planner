@@ -152,6 +152,32 @@ const renderDirectCanvas = async (
         Number(cs.opacity) === 0
       )
         continue;
+      if (node.parentElement?.classList.contains("arrow-head")) {
+        const blw = parseFloat(cs.borderLeftWidth) || 0;
+        const btw = parseFloat(cs.borderTopWidth) || 0;
+        const bbw = parseFloat(cs.borderBottomWidth) || 0;
+        const blc = cs.borderLeftColor;
+        if (blw > 0 && blc && blc !== "rgba(0, 0, 0, 0)") {
+          const r = node.getBoundingClientRect();
+          const cx = r.left - base.left + r.width / 2;
+          const cy = r.top - base.top + r.height / 2;
+          const rot = node.style.transform.match(/rotate\(([-\d.]+)deg\)/);
+          const deg = rot ? Number(rot[1]) : 0;
+          ctx.save();
+          ctx.globalAlpha = Number(cs.opacity) || 1;
+          ctx.translate(cx, cy);
+          ctx.rotate((deg * Math.PI) / 180);
+          ctx.beginPath();
+          ctx.moveTo(-blw / 2, -btw);
+          ctx.lineTo(blw / 2, 0);
+          ctx.lineTo(-blw / 2, bbw);
+          ctx.closePath();
+          ctx.fillStyle = blc;
+          ctx.fill();
+          ctx.restore();
+        }
+        continue;
+      }
       const bg =
         cs.backgroundColor &&
         cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
