@@ -3,8 +3,34 @@ import type { Awareness } from "y-protocols/awareness";
 import type { Snap } from "../shared/doc.ts";
 import type { Me } from "./auth";
 import type { Conn, Hooks } from "./room";
+import { checkUpdate } from "./update";
 
 export type Room = { id: string; name: string; map: string; view?: boolean };
+
+const ROOM = "sqp:room";
+
+export function readRoom(): Room | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(ROOM) ?? "null");
+    return r &&
+      typeof r.id === "string" &&
+      typeof r.name === "string" &&
+      typeof r.map === "string"
+      ? { id: r.id, name: r.name, map: r.map, view: !!r.view }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRoom(r: Room | null) {
+  try {
+    if (r) sessionStorage.setItem(ROOM, JSON.stringify(r));
+    else sessionStorage.removeItem(ROOM);
+  } catch {
+    return;
+  }
+}
 export type Change = { name: string; key: string; v: unknown };
 export type Peer = { id: string; name: string; avatar: string | null };
 export type Status = "wait" | "on" | "off";
@@ -47,6 +73,7 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
     lost,
     peers: setPeers,
     status: setStatus,
+    synced: checkUpdate,
   });
   useLayoutEffect(() => {
     Object.assign(cb.current, { full, patch, fail, closed, lost });
@@ -58,12 +85,14 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
     if (!id || !me) return;
     let gone = false;
     let c: Conn | null = null;
-    import("./room").then(({ connect }) => {
-      if (gone) return;
-      c = connect(id, me, view, cb);
-      conn.current = c;
-      setAw(c.aw);
-    });
+    import("./room")
+      .then(({ connect }) => {
+        if (gone) return;
+        c = connect(id, me, view, cb);
+        conn.current = c;
+        setAw(c.aw);
+      })
+      .catch(checkUpdate);
     return () => {
       gone = true;
       c?.destroy();

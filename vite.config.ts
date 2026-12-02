@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { execSync } from 'node:child_process'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 
 const git = (args: string) => {
   try {
@@ -10,9 +10,21 @@ const git = (args: string) => {
   }
 }
 
+const version = (): Plugin => ({
+  name: 'version',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'version.json',
+      source: JSON.stringify({ sha: git('rev-parse --short HEAD') }),
+    })
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  plugins: [react()],
+  plugins: [react(), version()],
   define: {
     __BUILD__: JSON.stringify(
       command === 'build'
