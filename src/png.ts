@@ -226,13 +226,30 @@ const renderDirectCanvas = async (
       continue;
     const r = svg.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) continue;
+    const w = parseFloat(cs.width) || r.width;
+    const h = parseFloat(cs.height) || r.height;
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    if (!clone.getAttribute("width"))
-      clone.setAttribute("width", String(r.width));
-    if (!clone.getAttribute("height"))
-      clone.setAttribute("height", String(r.height));
+    clone.setAttribute("width", String(w));
+    clone.setAttribute("height", String(h));
     if (cs.color) clone.style.color = cs.color;
+    const origShapes = svg.querySelectorAll(
+      "path, polygon, polyline, rect, circle, ellipse, line",
+    );
+    const cloneShapes = clone.querySelectorAll(
+      "path, polygon, polyline, rect, circle, ellipse, line",
+    );
+    origShapes.forEach((el, idx) => {
+      const scs = getComputedStyle(el);
+      const target = cloneShapes[idx] as SVGElement | undefined;
+      if (!target) return;
+      if (scs.fill && scs.fill !== "none")
+        target.setAttribute("fill", scs.fill);
+      if (scs.stroke && scs.stroke !== "none") {
+        target.setAttribute("stroke", scs.stroke);
+        target.setAttribute("stroke-width", scs.strokeWidth);
+      }
+    });
     const xml = new XMLSerializer().serializeToString(clone);
     const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
     const img = await new Promise<HTMLImageElement | null>((res) => {
@@ -253,15 +270,9 @@ const renderDirectCanvas = async (
         r.top - base.top + r.height / 2,
       );
       ctx.rotate((deg * Math.PI) / 180);
-      ctx.drawImage(img, -r.width / 2, -r.height / 2, r.width, r.height);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
     } else {
-      ctx.drawImage(
-        img,
-        r.left - base.left,
-        r.top - base.top,
-        r.width,
-        r.height,
-      );
+      ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
     }
     ctx.restore();
   }
@@ -289,11 +300,25 @@ const renderDirectCanvas = async (
       if (r.width <= 0 || r.height <= 0) continue;
       const x = r.left - base.left + r.width / 2;
       const y = r.top - base.top + r.height / 2;
+      const hasBg = (() => {
+        for (
+          let cur: HTMLElement | null = parent, i = 0;
+          cur && i < 3;
+          cur = cur.parentElement, i++
+        ) {
+          const bg = getComputedStyle(cur).backgroundColor;
+          if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent")
+            return true;
+        }
+        return false;
+      })();
       ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      ctx.lineWidth = 3;
-      ctx.lineJoin = "round";
-      ctx.strokeText(text, x, y);
+      if (!hasBg) {
+        ctx.strokeStyle = "rgba(0,0,0,0.85)";
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = "round";
+        ctx.strokeText(text, x, y);
+      }
       ctx.fillStyle = cs.color || "#ffffff";
       ctx.fillText(text, x, y);
     }
