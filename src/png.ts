@@ -85,6 +85,28 @@ const stitchTiles = (map: LMap, el: HTMLElement, W: number, H: number) => {
   return c;
 };
 
+const isColor = (c: string) =>
+  !!c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
+
+const getAngle = (el: Element, stopAt: Element) => {
+  let rad = 0;
+  for (
+    let cur: Element | null = el;
+    cur && cur !== stopAt;
+    cur = cur.parentElement
+  ) {
+    const t = getComputedStyle(cur).transform;
+    if (!t || t === "none") continue;
+    try {
+      const m = new DOMMatrix(t);
+      if (m.b !== 0 || m.a !== 1) rad += Math.atan2(m.b, m.a);
+    } catch {
+      /* ignore invalid matrix */
+    }
+  }
+  return rad;
+};
+
 const drawBox = (
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -95,6 +117,7 @@ const drawBox = (
   bg: string,
   borderW: number,
   borderColor: string,
+  borderStyle: string,
 ) => {
   const rad = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -111,8 +134,59 @@ const drawBox = (
   if (borderW > 0 && borderColor) {
     ctx.lineWidth = borderW;
     ctx.strokeStyle = borderColor;
+    if (borderStyle === "dashed") ctx.setLineDash([6, 4]);
+    else if (borderStyle === "dotted") ctx.setLineDash([2, 3]);
     ctx.stroke();
+    ctx.setLineDash([]);
   }
+};
+
+const drawBorderTriangle = (
+  ctx: CanvasRenderingContext2D,
+  cs: CSSStyleDeclaration,
+  cx: number,
+  cy: number,
+  rad: number,
+) => {
+  const blw = parseFloat(cs.borderLeftWidth) || 0;
+  const brw = parseFloat(cs.borderRightWidth) || 0;
+  const btw = parseFloat(cs.borderTopWidth) || 0;
+  const bbw = parseFloat(cs.borderBottomWidth) || 0;
+  const sides = [
+    { w: blw, c: cs.borderLeftColor, dir: "r" as const },
+    { w: brw, c: cs.borderRightColor, dir: "l" as const },
+    { w: btw, c: cs.borderTopColor, dir: "d" as const },
+    { w: bbw, c: cs.borderBottomColor, dir: "u" as const },
+  ].filter((s) => s.w > 0 && isColor(s.c));
+  if (sides.length !== 1) return false;
+  const s = sides[0];
+  ctx.save();
+  ctx.globalAlpha = Number(cs.opacity) || 1;
+  ctx.translate(cx, cy);
+  if (rad) ctx.rotate(rad);
+  ctx.beginPath();
+  if (s.dir === "r") {
+    ctx.moveTo(-blw / 2, -btw);
+    ctx.lineTo(blw / 2, 0);
+    ctx.lineTo(-blw / 2, bbw);
+  } else if (s.dir === "l") {
+    ctx.moveTo(brw / 2, -btw);
+    ctx.lineTo(-brw / 2, 0);
+    ctx.lineTo(brw / 2, bbw);
+  } else if (s.dir === "d") {
+    ctx.moveTo(-blw, -btw / 2);
+    ctx.lineTo(brw, -btw / 2);
+    ctx.lineTo(0, btw / 2);
+  } else {
+    ctx.moveTo(-blw, bbw / 2);
+    ctx.lineTo(brw, bbw / 2);
+    ctx.lineTo(0, -bbw / 2);
+  }
+  ctx.closePath();
+  ctx.fillStyle = s.c;
+  ctx.fill();
+  ctx.restore();
+  return true;
 };
 
 const renderDirectCanvas = async (
@@ -152,130 +226,163 @@ const renderDirectCanvas = async (
         Number(cs.opacity) === 0
       )
         continue;
-      const bg =
-        cs.backgroundColor &&
-        cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
-        cs.backgroundColor !== "transparent"
-          ? cs.backgroundColor
-          : "";
+      const r = node.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      const cx = r.left - base.left + r.width / 2;
+      const cy = r.top - base.top + r.height / 2;
+      const rad = getAngle(node, pane);
+
+      if (node.clientWidth === 0 && node.clientHeight === 0) {
+        if (drawBorderTriangle(ctx, cs, cx, cy, rad)) continue;
+      }
+
+      const bg = isColor(cs.backgroundColor) ? cs.backgroundColor : "";
       const bw = parseFloat(cs.borderTopWidth) || 0;
       const bc =
-        bw > 0 &&
-        cs.borderTopStyle !== "none" &&
-        cs.borderTopColor !== "rgba(0, 0, 0, 0)"
+        bw > 0 && cs.borderTopStyle !== "none" && isColor(cs.borderTopColor)
           ? cs.borderTopColor
           : "";
       if (!bg && !bc) continue;
-      const r = node.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+
+      const w = Math.abs(rad) > 0.001 ? node.offsetWidth || r.width : r.width;
+      const h =
+        Math.abs(rad) > 0.001 ? node.offsetHeight || r.height : r.height;
+      const corner = parseFloat(cs.borderTopLeftRadius) || 0;
       ctx.save();
       ctx.globalAlpha = Number(cs.opacity) || 1;
-      drawBox(
-        ctx,
-        r.left - base.left,
-        r.top - base.top,
-        r.width,
-        r.height,
-        rad,
-        bg,
-        bw,
-        bc,
-      );
+      if (Math.abs(rad) > 0.001) {
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+        drawBox(
+          ctx,
+          -w / 2,
+          -h / 2,
+          w,
+          h,
+          corner,
+          bg,
+          bw,
+          bc,
+          cs.borderTopStyle,
+        );
+      } else {
+        drawBox(
+          ctx,
+          r.left - base.left,
+          r.top - base.top,
+          w,
+          h,
+          corner,
+          bg,
+          bw,
+          bc,
+          cs.borderTopStyle,
+        );
+      }
       ctx.restore();
     }
   }
 
-  for (const img of box.querySelectorAll<HTMLImageElement>(
-    ".leaflet-marker-pane img, .leaflet-tooltip-pane img",
+  for (const pane of box.querySelectorAll(
+    ".leaflet-marker-pane, .leaflet-tooltip-pane",
   )) {
-    if (!img.complete || !img.naturalWidth) continue;
-    const r = img.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) continue;
-    const wrap = img.closest<HTMLElement>("[style*='rotate']");
-    const rot = wrap?.style.transform.match(/rotate\(([-\d.]+)deg\)/);
-    const deg = rot ? Number(rot[1]) : 0;
-    if (deg) {
+    for (const img of pane.querySelectorAll<HTMLImageElement>("img")) {
+      if (!img.complete || !img.naturalWidth) continue;
+      const cs = getComputedStyle(img);
+      if (
+        cs.display === "none" ||
+        cs.visibility === "hidden" ||
+        Number(cs.opacity) === 0
+      )
+        continue;
+      const r = img.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      const rad = getAngle(img, pane);
+      const w =
+        Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
+      const h =
+        Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
       ctx.save();
-      ctx.translate(
-        r.left - base.left + r.width / 2,
-        r.top - base.top + r.height / 2,
-      );
-      ctx.rotate((deg * Math.PI) / 180);
-      ctx.drawImage(img, -r.width / 2, -r.height / 2, r.width, r.height);
-      ctx.restore();
-    } else {
-      ctx.drawImage(
-        img,
-        r.left - base.left,
-        r.top - base.top,
-        r.width,
-        r.height,
-      );
-    }
-  }
-  for (const svg of box.querySelectorAll<SVGSVGElement>(
-    ".leaflet-marker-pane svg, .leaflet-tooltip-pane svg",
-  )) {
-    const cs = getComputedStyle(svg);
-    if (
-      cs.display === "none" ||
-      cs.visibility === "hidden" ||
-      Number(cs.opacity) === 0
-    )
-      continue;
-    const r = svg.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) continue;
-    const w = parseFloat(cs.width) || r.width;
-    const h = parseFloat(cs.height) || r.height;
-    const clone = svg.cloneNode(true) as SVGSVGElement;
-    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    clone.setAttribute("width", String(w));
-    clone.setAttribute("height", String(h));
-    if (cs.color) clone.style.color = cs.color;
-    const origShapes = svg.querySelectorAll(
-      "path, polygon, polyline, rect, circle, ellipse, line",
-    );
-    const cloneShapes = clone.querySelectorAll(
-      "path, polygon, polyline, rect, circle, ellipse, line",
-    );
-    origShapes.forEach((el, idx) => {
-      const scs = getComputedStyle(el);
-      const target = cloneShapes[idx] as SVGElement | undefined;
-      if (!target) return;
-      if (scs.fill && scs.fill !== "none")
-        target.setAttribute("fill", scs.fill);
-      if (scs.stroke && scs.stroke !== "none") {
-        target.setAttribute("stroke", scs.stroke);
-        target.setAttribute("stroke-width", scs.strokeWidth);
+      ctx.globalAlpha = Number(cs.opacity) || 1;
+      if (Math.abs(rad) > 0.001) {
+        ctx.translate(
+          r.left - base.left + r.width / 2,
+          r.top - base.top + r.height / 2,
+        );
+        ctx.rotate(rad);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      } else {
+        ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
       }
-    });
-    const xml = new XMLSerializer().serializeToString(clone);
-    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
-    const img = await new Promise<HTMLImageElement | null>((res) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = () => res(null);
-      i.src = url;
-    });
-    if (!img) continue;
-    const wrap = svg.closest<HTMLElement>("[style*='rotate']");
-    const rot = wrap?.style.transform.match(/rotate\(([-\d.]+)deg\)/);
-    const deg = rot ? Number(rot[1]) : 0;
-    ctx.save();
-    ctx.globalAlpha = Number(cs.opacity) || 1;
-    if (deg) {
-      ctx.translate(
-        r.left - base.left + r.width / 2,
-        r.top - base.top + r.height / 2,
-      );
-      ctx.rotate((deg * Math.PI) / 180);
-      ctx.drawImage(img, -w / 2, -h / 2, w, h);
-    } else {
-      ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
+      ctx.restore();
     }
-    ctx.restore();
   }
+
+  for (const pane of box.querySelectorAll(
+    ".leaflet-overlay-pane, .leaflet-marker-pane, .leaflet-tooltip-pane",
+  )) {
+    for (const svg of pane.querySelectorAll<SVGSVGElement>("svg")) {
+      const cs = getComputedStyle(svg);
+      if (
+        cs.display === "none" ||
+        cs.visibility === "hidden" ||
+        Number(cs.opacity) === 0
+      )
+        continue;
+      const r = svg.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      const rad = getAngle(svg, pane);
+      const w =
+        Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
+      const h =
+        Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
+      const clone = svg.cloneNode(true) as SVGSVGElement;
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("width", String(w));
+      clone.setAttribute("height", String(h));
+      if (cs.color) clone.style.color = cs.color;
+      const origShapes = svg.querySelectorAll(
+        "path, polygon, polyline, rect, circle, ellipse, line",
+      );
+      const cloneShapes = clone.querySelectorAll(
+        "path, polygon, polyline, rect, circle, ellipse, line",
+      );
+      origShapes.forEach((shape, idx) => {
+        const scs = getComputedStyle(shape);
+        const target = cloneShapes[idx] as SVGElement | undefined;
+        if (!target) return;
+        if (scs.fill && scs.fill !== "none")
+          target.setAttribute("fill", scs.fill);
+        if (scs.stroke && scs.stroke !== "none") {
+          target.setAttribute("stroke", scs.stroke);
+          target.setAttribute("stroke-width", scs.strokeWidth);
+        }
+      });
+      const xml = new XMLSerializer().serializeToString(clone);
+      const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+      const img = await new Promise<HTMLImageElement | null>((res) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => res(null);
+        i.src = url;
+      });
+      if (!img) continue;
+      ctx.save();
+      ctx.globalAlpha = Number(cs.opacity) || 1;
+      if (Math.abs(rad) > 0.001) {
+        ctx.translate(
+          r.left - base.left + r.width / 2,
+          r.top - base.top + r.height / 2,
+        );
+        ctx.rotate(rad);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      } else {
+        ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
+      }
+      ctx.restore();
+    }
+  }
+
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const range = document.createRange();
@@ -306,9 +413,7 @@ const renderDirectCanvas = async (
           cur && i < 3;
           cur = cur.parentElement, i++
         ) {
-          const bg = getComputedStyle(cur).backgroundColor;
-          if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent")
-            return true;
+          if (isColor(getComputedStyle(cur).backgroundColor)) return true;
         }
         return false;
       })();
