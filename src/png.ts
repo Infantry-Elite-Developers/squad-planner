@@ -142,21 +142,36 @@ const renderDirectCanvas = (
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const lbl of box.querySelectorAll<HTMLElement>(
-    ".grid-label, .cap-lbl, .obj-lbl",
+  const range = document.createRange();
+  for (const pane of box.querySelectorAll(
+    ".leaflet-marker-pane, .leaflet-tooltip-pane",
   )) {
-    const text = lbl.textContent?.trim();
-    if (!text) continue;
-    const r = lbl.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) continue;
-    const x = r.left - base.left + r.width / 2;
-    const y = r.top - base.top + r.height / 2;
-    ctx.font = "600 11px system-ui, sans-serif";
-    ctx.strokeStyle = "rgba(0,0,0,0.85)";
-    ctx.lineWidth = 3;
-    ctx.strokeText(text, x, y);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(text, x, y);
+    const walker = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const text = node.nodeValue?.trim();
+      const parent = node.parentElement;
+      if (!text || !parent) continue;
+      const cs = getComputedStyle(parent);
+      if (
+        cs.display === "none" ||
+        cs.visibility === "hidden" ||
+        Number(cs.opacity) === 0
+      )
+        continue;
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      const x = r.left - base.left + r.width / 2;
+      const y = r.top - base.top + r.height / 2;
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      ctx.strokeStyle = "rgba(0,0,0,0.85)";
+      ctx.lineWidth = 3;
+      ctx.lineJoin = "round";
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = cs.color || "#ffffff";
+      ctx.fillText(text, x, y);
+    }
   }
 
   return out;
