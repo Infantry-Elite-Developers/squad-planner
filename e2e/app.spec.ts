@@ -223,6 +223,28 @@ test("a short share link opens the same plan for someone else", async ({
   expect(await count(b)).toBe(1);
 });
 
+test("saving an empty map into a tactic asks to clear it", async ({
+  browser,
+}) => {
+  const name = `E2E clear ${Math.random().toString(36).slice(2, 6)}`;
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await a.reload();
+  await tactics(a);
+  expect(await count(a)).toBe(0);
+  await online(a, name, "Сохранить карту в тактику");
+  const ask = a.locator(".dialog");
+  await expect(ask.locator("h2")).toHaveText("Очистить тактику?");
+  await expect(ask.locator("p")).toContainText("станет пустой");
+  await ask.locator("button", { hasText: "Очистить" }).click();
+  await expect
+    .poll(async () => {
+      const r = (await api(a, "GET", `/api/tactics/${t.id}`)) as unknown;
+      return (r as { plan: { o: unknown[] } }).plan.o.length;
+    })
+    .toBe(0);
+});
+
 test("the tactics guide opens from the tactic menu, the list header and for guests", async ({
   browser,
 }) => {
