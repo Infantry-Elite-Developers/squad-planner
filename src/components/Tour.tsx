@@ -1,10 +1,21 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import "../tour.css";
 import { LinkIcon, MapIcon, UsersIcon } from "./Icons";
 
-type Step = { at: () => Element | null | undefined; title: string; text: string };
+type Step = {
+  at: () => Element | null | undefined;
+  title: string;
+  text: string;
+};
 type Box = { top: number; left: number; width: number; height: number };
 
 const PAD = 8;
@@ -12,58 +23,85 @@ const GAP = 14;
 
 const q = (s: string) => () => document.querySelector(s);
 const tab = (name: string) => () =>
-  [...document.querySelectorAll(".sidebar .tab")].find((e) => e.textContent?.includes(name));
+  [...document.querySelectorAll(".sidebar .tab")].find((e) =>
+    e.textContent?.includes(name),
+  );
 
 function steps(phone: boolean): Step[] {
   const map = {
     at: q(".topbar .dropdown"),
     title: tr("Карта"),
-    text: tr("Здесь выбираешь карту. Слой с точками захвата и зоны мейнов настраиваются в «Слоях»."),
+    text: tr(
+      "Здесь выбираешь карту. Слой с точками захвата и зоны мейнов настраиваются в «Слоях».",
+    ),
+  };
+  const auth = {
+    at: q(".topbar .discord-in, .topbar .account"),
+    title: tr("Вход через Discord"),
+    text: tr(
+      "Лучше сразу войти через Discord — так ты получишь доступ к сохранению, загрузке и совместному редактированию тактик в облаке.",
+    ),
   };
   const share = {
     at: q(".topbar button.primary"),
     title: tr("Поделиться"),
-    text: tr("Одна кнопка, и у тебя ссылка на план. Её можно кинуть в Discord, по ней откроется то же самое."),
+    text: tr(
+      "Одна кнопка, и у тебя ссылка на план. Её можно кинуть в Discord, по ней откроется то же самое.",
+    ),
   };
   const phases = {
     at: q(".dock-bar .phases"),
     title: tr("Фазы"),
-    text: tr("Разбей план на этапы: у каждой фазы своя расстановка. «+» копирует текущую фазу."),
+    text: tr(
+      "Разбей план на этапы: у каждой фазы своя расстановка. «+» копирует текущую фазу.",
+    ),
   };
   if (phone)
     return [
+      auth,
       map,
       {
         at: q(".topbar .isl button"),
         title: tr("Значки"),
-        text: tr("Тут постройки, пехота и техника. Выбери значок и тапни по карте."),
+        text: tr(
+          "Тут постройки, пехота и техника. Выбери значок и тапни по карте.",
+        ),
       },
       {
         at: q(".dock .tools"),
         title: tr("Рисование"),
-        text: tr("Стрелки, маршруты, удары, метки и зоны огня, полоску можно листать. Долгое нажатие на значок или линию удаляет его."),
+        text: tr(
+          "Стрелки, маршруты, удары, метки и зоны огня, полоску можно листать. Долгое нажатие на значок или линию удаляет его.",
+        ),
       },
       phases,
       share,
     ];
   return [
+    auth,
     map,
     {
       at: q(".leftbar"),
       title: tr("Значки"),
-      text: tr("Постройки, пехота и техника. Кликни значок, потом место на карте. Значки собираются в отряды."),
+      text: tr(
+        "Постройки, пехота и техника. Кликни значок, потом место на карте. Значки собираются в отряды.",
+      ),
     },
     {
       at: q(".dock-bar .tools"),
       title: tr("Рисование"),
-      text: tr("Стрелки, маршруты со временем в пути, удары, метки и зоны огня. Наведи на кнопку, чтобы узнать, что она делает."),
+      text: tr(
+        "Стрелки, маршруты со временем в пути, удары, метки и зоны огня. Наведи на кнопку, чтобы узнать, что она делает.",
+      ),
     },
     phases,
     share,
     {
       at: tab(tr("Тактики")),
       title: tr("Тактики"),
-      text: tr("Сохраняй планы в библиотеку и правь их вместе с командой онлайн: все видят правки и курсоры друг друга."),
+      text: tr(
+        "Сохраняй планы в библиотеку и правь их вместе с командой онлайн: все видят правки и курсоры друг друга.",
+      ),
     },
   ];
 }
@@ -71,11 +109,21 @@ function steps(phone: boolean): Step[] {
 function rectOf(el: Element | null | undefined): Box | null {
   if (!el) return null;
   const r = el.getBoundingClientRect();
-  if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight) return null;
-  return { top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 };
+  if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight)
+    return null;
+  return {
+    top: r.top - PAD,
+    left: r.left - PAD,
+    width: r.width + PAD * 2,
+    height: r.height + PAD * 2,
+  };
 }
 
-function place(hole: Box | null, card: { w: number; h: number }, phone: boolean) {
+function place(
+  hole: Box | null,
+  card: { w: number; h: number },
+  phone: boolean,
+) {
   const vw = innerWidth;
   const vh = innerHeight;
   const clampX = (x: number) => Math.max(12, Math.min(vw - card.w - 12, x));
@@ -83,18 +131,33 @@ function place(hole: Box | null, card: { w: number; h: number }, phone: boolean)
   if (!hole) return { left: (vw - card.w) / 2, top: (vh - card.h) / 2 };
   if (phone) {
     const low = hole.top + hole.height / 2 > vh / 2;
-    return { left: clampX((vw - card.w) / 2), top: low ? 12 : vh - card.h - 12 };
+    return {
+      left: clampX((vw - card.w) / 2),
+      top: low ? 12 : vh - card.h - 12,
+    };
   }
   const cx = hole.left + hole.width / 2 - card.w / 2;
-  if (hole.top + hole.height + GAP + card.h < vh) return { left: clampX(cx), top: hole.top + hole.height + GAP };
-  if (hole.top - GAP - card.h > 0) return { left: clampX(cx), top: hole.top - GAP - card.h };
+  if (hole.top + hole.height + GAP + card.h < vh)
+    return { left: clampX(cx), top: hole.top + hole.height + GAP };
+  if (hole.top - GAP - card.h > 0)
+    return { left: clampX(cx), top: hole.top - GAP - card.h };
   const cy = clampY(hole.top + hole.height / 2 - card.h / 2);
-  if (hole.left + hole.width + GAP + card.w < vw) return { left: hole.left + hole.width + GAP, top: cy };
-  if (hole.left - GAP - card.w > 0) return { left: hole.left - GAP - card.w, top: cy };
+  if (hole.left + hole.width + GAP + card.w < vw)
+    return { left: hole.left + hole.width + GAP, top: cy };
+  if (hole.left - GAP - card.w > 0)
+    return { left: hole.left - GAP - card.w, top: cy };
   return { left: clampX(cx), top: vh - card.h - 12 };
 }
 
-function Hero({ title, text, children }: { title: ReactNode; text: string; children: ReactNode }) {
+function Hero({
+  title,
+  text,
+  children,
+}: {
+  title: ReactNode;
+  text: string;
+  children: ReactNode;
+}) {
   return (
     <div className="tour-hero" role="dialog" aria-modal="true">
       <div className="tour-glow" />
@@ -106,7 +169,13 @@ function Hero({ title, text, children }: { title: ReactNode; text: string; child
   );
 }
 
-export default function Tour({ phone, onClose }: { phone: boolean; onClose: () => void }) {
+export default function Tour({
+  phone,
+  onClose,
+}: {
+  phone: boolean;
+  onClose: () => void;
+}) {
   const [list] = useState(() => steps(phone));
   const [i, setI] = useState(-1);
   const [hole, setHole] = useState<Box | null>(null);
@@ -128,7 +197,10 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
     return () => removeEventListener("resize", measure);
   }, [measure]);
 
-  const next = useCallback(() => (i >= last ? onClose() : setI(i + 1)), [i, last, onClose]);
+  const next = useCallback(
+    () => (i >= last ? onClose() : setI(i + 1)),
+    [i, last, onClose],
+  );
   const back = useCallback(() => setI(Math.max(-1, i - 1)), [i]);
 
   useEffect(() => {
@@ -150,7 +222,14 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
     <div className="tour">
       <div
         className={hole ? "tour-hole" : "tour-hole none"}
-        style={hole ?? { top: innerHeight / 2, left: innerWidth / 2, width: 0, height: 0 }}
+        style={
+          hole ?? {
+            top: innerHeight / 2,
+            left: innerWidth / 2,
+            width: 0,
+            height: 0,
+          }
+        }
       />
       {i === -1 && (
         <Hero
@@ -159,7 +238,9 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
               Squad Planner <b>[PE]</b>
             </>
           }
-          text={tr("Планировщик тактик для Squad: расставляй отряды, рисуй маршруты и разбирай план с командой.")}
+          text={tr(
+            "Планировщик тактик для Squad: расставляй отряды, рисуй маршруты и разбирай план с командой.",
+          )}
         >
           <div className="tour-feats">
             <span>
@@ -186,7 +267,12 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
         </Hero>
       )}
       {i === last && (
-        <Hero title={tr("Готово")} text={tr("Тур можно пройти ещё раз в окне ⓘ внизу экрана. Удачной игры!")}>
+        <Hero
+          title={tr("Готово")}
+          text={tr(
+            "Тур можно пройти ещё раз в окне ⓘ внизу экрана. Удачной игры!",
+          )}
+        >
           <div className="tour-actions">
             <button className="tour-go" autoFocus onClick={onClose}>
               {tr("Начать планировать")}
@@ -195,7 +281,14 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
         </Hero>
       )}
       {step && (
-        <div key={i} ref={card} className="tour-card" role="dialog" aria-modal="true" style={pos}>
+        <div
+          key={i}
+          ref={card}
+          className="tour-card"
+          role="dialog"
+          aria-modal="true"
+          style={pos}
+        >
           <div className="tour-bar">
             <i style={{ width: `${((i + 1) / last) * 100}%` }} />
           </div>
@@ -203,7 +296,12 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
             <span className="tour-n">
               {i + 1} / {last}
             </span>
-            <button className="tour-x" title={tr("Пропустить тур")} aria-label={tr("Пропустить тур")} onClick={onClose}>
+            <button
+              className="tour-x"
+              title={tr("Пропустить тур")}
+              aria-label={tr("Пропустить тур")}
+              onClick={onClose}
+            >
               ×
             </button>
           </div>
