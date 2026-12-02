@@ -1,5 +1,14 @@
 import { expect, test, type Browser } from "@playwright/test";
-import { api, count, online, open, place, plan, tactics } from "./util.ts";
+import {
+  api,
+  count,
+  online,
+  open,
+  place,
+  plan,
+  tactics,
+  uniq,
+} from "./util.ts";
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
@@ -22,15 +31,16 @@ test("a guest can draw on the map, but tactics require login", async ({
 test("save a tactic, change the map, load it back, undo the load", async ({
   browser,
 }) => {
+  const name = uniq("E2E save");
   const p = await open(browser, "a");
   await place(p, 520, 420);
   await tactics(p);
-  await p.fill(".tac-save input", "E2E save");
+  await p.fill(".tac-save input", name);
   await p.press(".tac-save input", "Enter");
-  await expect(p.locator(".tac-open b", { hasText: "E2E save" })).toBeVisible();
+  await expect(p.locator(".tac-open b", { hasText: name })).toBeVisible();
   await place(p, 600, 480);
   expect(await count(p)).toBe(2);
-  await p.locator(".tac-open", { hasText: "E2E save" }).click();
+  await p.locator(".tac-open", { hasText: name }).click();
   await p.locator(".dialog .dialog-actions button").last().click();
   await expect.poll(() => count(p)).toBe(1);
   await p.mouse.click(1200, 700);
@@ -61,15 +71,14 @@ test("one eraser swipe over several objects is undone with one ctrl+z, even a sl
 test("a tactic saved from an empty map can be edited online from scratch", async ({
   browser,
 }) => {
+  const name = uniq("E2E empty");
   const p = await open(browser, "a");
   expect(await count(p)).toBe(0);
   await tactics(p);
-  await p.fill(".tac-save input", "E2E empty");
+  await p.fill(".tac-save input", name);
   await p.click(".tac-save button");
-  await expect(
-    p.locator(".tac-open b", { hasText: "E2E empty" }),
-  ).toBeVisible();
-  await online(p, "E2E empty", "Редактировать вместе онлайн");
+  await expect(p.locator(".tac-open b", { hasText: name })).toBeVisible();
+  await online(p, name, "Редактировать вместе онлайн");
   await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
   await place(p, 520, 420);
   await expect.poll(() => count(p)).toBe(1);
@@ -78,17 +87,15 @@ test("a tactic saved from an empty map can be edited online from scratch", async
 test("two people edit online and see each other's cursor", async ({
   browser,
 }) => {
+  const name = uniq("E2E live");
   const a = await open(browser, "a");
-  const t = (await api(a, "POST", "/api/tactics", {
-    name: "E2E live",
-    plan: plan(),
-  }))!;
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
   await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
   const b = await open(browser, "b");
   for (const p of [a, b]) {
     await p.reload();
     await tactics(p);
-    await online(p, "E2E live", "Редактировать вместе онлайн");
+    await online(p, name, "Редактировать вместе онлайн");
     await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
   }
   await place(a, 600, 480);
@@ -100,18 +107,16 @@ test("two people edit online and see each other's cursor", async ({
 test("a published tactic can be watched online but not changed", async ({
   browser,
 }) => {
+  const name = uniq("E2E watch");
   const a = await open(browser, "a");
-  const t = (await api(a, "POST", "/api/tactics", {
-    name: "E2E watch",
-    plan: plan(),
-  }))!;
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
   await api(a, "PATCH", `/api/tactics/${t.id}`, { vis: "public" });
   await a.reload();
   await tactics(a);
-  await online(a, "E2E watch", "Редактировать вместе онлайн");
+  await online(a, name, "Редактировать вместе онлайн");
   const b = await open(browser, "b");
   await tactics(b, "Публичные");
-  await online(b, "E2E watch", "Смотреть онлайн");
+  await online(b, name, "Смотреть онлайн");
   await expect(b.locator(".live-bar .live-txt")).toHaveText(
     "Онлайн, только просмотр",
   );
@@ -226,12 +231,13 @@ test("a short share link opens the same plan for someone else", async ({
 test("the tactics guide opens from the tactic menu, the list header and for guests", async ({
   browser,
 }) => {
+  const name = uniq("E2E guide");
   const a = await open(browser, "a");
-  await api(a, "POST", "/api/tactics", { name: "E2E guide", plan: plan() });
+  await api(a, "POST", "/api/tactics", { name, plan: plan() });
   await a.reload();
   await tactics(a);
   await a
-    .locator(".tac-list > li", { hasText: "E2E guide" })
+    .locator(".tac-list > li", { hasText: name })
     .locator(".tac-more > button")
     .click();
   await a.locator(".tac-menu-help").click();
