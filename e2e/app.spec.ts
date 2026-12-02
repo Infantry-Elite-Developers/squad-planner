@@ -38,7 +38,9 @@ test("save a tactic, change the map, load it back, undo the load", async ({
   await expect.poll(() => count(p)).toBe(2);
 });
 
-test("one eraser swipe over several objects is undone with one ctrl+z, even a slow one", async ({ browser }) => {
+test("one eraser swipe over several objects is undone with one ctrl+z, even a slow one", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
   for (let x = 460; x <= 700; x += 60) await place(p, x, 420);
   expect(await count(p)).toBe(5);
@@ -157,18 +159,25 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
-test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
+test("a long brush stroke stays small enough to save many of them", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();
   await p.mouse.move(300, 300);
   await p.mouse.down();
-  for (let i = 1; i <= 24; i++) await p.mouse.move(300 + i * 30, 300 + Math.sin(i / 1.2) * 120, { steps: 5 });
+  for (let i = 1; i <= 24; i++)
+    await p.mouse.move(300 + i * 30, 300 + Math.sin(i / 1.2) * 120, {
+      steps: 5,
+    });
   await p.mouse.up();
   await p.keyboard.press("Escape");
   const size = () =>
     p.evaluate(() => {
       const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
-      const all = Object.values((s.lines ?? {}) as Record<string, { pts: unknown[] }[]>).flat();
+      const all = Object.values(
+        (s.lines ?? {}) as Record<string, { pts: unknown[] }[]>,
+      ).flat();
       return all.length ? JSON.stringify(all[0]).length : 0;
     });
   await expect.poll(size).toBeGreaterThan(0);
@@ -197,12 +206,17 @@ test("a short share link opens the same plan for someone else", async ({
   expect(await count(b)).toBe(1);
 });
 
-test("the tactics guide opens from the tactic menu, the list header and for guests", async ({ browser }) => {
+test("the tactics guide opens from the tactic menu, the list header and for guests", async ({
+  browser,
+}) => {
   const a = await open(browser, "a");
   await api(a, "POST", "/api/tactics", { name: "E2E guide", plan: plan() });
   await a.reload();
   await tactics(a);
-  await a.locator(".tac-list > li", { hasText: "E2E guide" }).locator(".tac-more > button").click();
+  await a
+    .locator(".tac-list > li", { hasText: "E2E guide" })
+    .locator(".tac-more > button")
+    .click();
   await a.locator(".tac-menu-help").click();
   const guide = a.locator(".tac-guide");
   await expect(guide).toBeVisible();
@@ -249,9 +263,9 @@ test("the tour shows on the first visit, can be skipped and replayed", async ({
   await p.click(".dock-bar button[aria-label='Управление (?)']");
   await p.click(".dialog button:has-text('Пройти обучение')");
   await p.click(".tour-go");
-  await expect(p.locator(".tour-card h3")).toHaveText("Карта");
+  await expect(p.locator(".tour-card h3")).toHaveText("Вход через Discord");
   await p.keyboard.press("ArrowRight");
-  await expect(p.locator(".tour-card h3")).toHaveText("Значки");
+  await expect(p.locator(".tour-card h3")).toHaveText("Карта");
   await p.keyboard.press("Escape");
   await expect(p.locator(".tour")).toHaveCount(0);
   await ctx.close();
@@ -547,8 +561,14 @@ const invasion = (map: string, layer: string) => ({
   },
 });
 
-test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({ browser }) => {
-  const p = await open(browser, null, invasion("albasrah", "AlBasrah_Invasion_v1"));
+test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({
+  browser,
+}) => {
+  const p = await open(
+    browser,
+    null,
+    invasion("albasrah", "AlBasrah_Invasion_v1"),
+  );
   await p.click(".sidebar .tab:has-text('Фракции')");
   const row = p.locator(".unit li.pick", { hasText: "ASLAV" });
   await row.click();
@@ -559,12 +579,20 @@ test("on invasion as the second team a placed defense vehicle is counted in the 
   await expect(row.locator(".unit-n")).toHaveText(/^1\//);
 });
 
-test("on invasion as the second team a layer switch keeps a faction the layer allows", async ({ browser }) => {
-  const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
+test("on invasion as the second team a layer switch keeps a faction the layer allows", async ({
+  browser,
+}) => {
+  const p = await open(
+    browser,
+    null,
+    invasion("sanxian", "Sanxian_Invasion_v3"),
+  );
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
   await p.locator("button.layers-btn").click();
-  await p.locator(".layers-pop button.dropdown", { hasText: "Sanxian_Invasion_v3" }).click();
+  await p
+    .locator(".layers-pop button.dropdown", { hasText: "Sanxian_Invasion_v3" })
+    .click();
   await p.locator(".menu button", { hasText: /^Sanxian_Invasion_v1$/ }).click();
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
