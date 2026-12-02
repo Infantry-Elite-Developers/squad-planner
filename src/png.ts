@@ -115,7 +115,7 @@ const drawBox = (
   }
 };
 
-const renderDirectCanvas = (
+const renderDirectCanvas = async (
   el: HTMLElement,
   stitched: HTMLCanvasElement | null,
   W: number,
@@ -214,7 +214,57 @@ const renderDirectCanvas = (
       );
     }
   }
-
+  for (const svg of box.querySelectorAll<SVGSVGElement>(
+    ".leaflet-marker-pane svg, .leaflet-tooltip-pane svg",
+  )) {
+    const cs = getComputedStyle(svg);
+    if (
+      cs.display === "none" ||
+      cs.visibility === "hidden" ||
+      Number(cs.opacity) === 0
+    )
+      continue;
+    const r = svg.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    if (!clone.getAttribute("width"))
+      clone.setAttribute("width", String(r.width));
+    if (!clone.getAttribute("height"))
+      clone.setAttribute("height", String(r.height));
+    if (cs.color) clone.style.color = cs.color;
+    const xml = new XMLSerializer().serializeToString(clone);
+    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+    const img = await new Promise<HTMLImageElement | null>((res) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => res(null);
+      i.src = url;
+    });
+    if (!img) continue;
+    const wrap = svg.closest<HTMLElement>("[style*='rotate']");
+    const rot = wrap?.style.transform.match(/rotate\(([-\d.]+)deg\)/);
+    const deg = rot ? Number(rot[1]) : 0;
+    ctx.save();
+    ctx.globalAlpha = Number(cs.opacity) || 1;
+    if (deg) {
+      ctx.translate(
+        r.left - base.left + r.width / 2,
+        r.top - base.top + r.height / 2,
+      );
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.drawImage(img, -r.width / 2, -r.height / 2, r.width, r.height);
+    } else {
+      ctx.drawImage(
+        img,
+        r.left - base.left,
+        r.top - base.top,
+        r.width,
+        r.height,
+      );
+    }
+    ctx.restore();
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const range = document.createRange();
@@ -286,7 +336,7 @@ export async function savePng(
     stitched = stitchTiles(map, el, W, H);
     let out: HTMLCanvasElement | null = null;
     if (TOUCH) {
-      out = renderDirectCanvas(el, stitched, W, H);
+      out = await renderDirectCanvas(el, stitched, W, H);
     } else {
       try {
         const { toCanvas } = await import("html-to-image");
@@ -303,7 +353,7 @@ export async function savePng(
         });
       } catch (err) {
         console.error("[savePng] toCanvas failed, using direct canvas:", err);
-        out = renderDirectCanvas(el, stitched, W, H);
+        out = await renderDirectCanvas(el, stitched, W, H);
       }
     }
     if (out) {
