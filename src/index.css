@@ -103,12 +103,33 @@
 :root {
   color-scheme: dark;
   accent-color: var(--sp-brand);
+  --sp-cursor: default;
+  --sp-cursor-link: pointer;
 }
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --sp-cursor: url("/cursor.svg") 4 2, default;
+    --sp-cursor-link: url("/cursor-link.svg") 4 2, pointer;
+  }
+  html {
+    cursor: var(--sp-cursor);
+  }
+  a[href],
+  .stage .leaflet-interactive {
+    cursor: var(--sp-cursor-link);
+  }
+  .stage .leaflet-grab {
+    cursor: var(--sp-cursor);
+  }
+  .leaflet-dragging .stage .leaflet-grab {
+    cursor: grabbing;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -430,11 +451,11 @@ textarea {
   padding: 4px 10px;
 }
 button {
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 button:disabled {
   opacity: 0.5;
-  cursor: default;
+  cursor: var(--sp-cursor);
 }
 button:focus-visible {
   outline: 2px solid var(--sp-brand);
@@ -898,7 +919,7 @@ button:focus-visible {
   padding: 0;
 }
 .placed-h {
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
   user-select: none;
 }
 .placed-h:hover {
@@ -911,7 +932,7 @@ button:focus-visible {
   margin: 0 -6px;
   padding: 3px 6px;
   border-radius: var(--sp-radius-sm);
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
   user-select: none;
 }
 .placed li:hover {
@@ -947,11 +968,11 @@ button:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 3px 0;
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 .check.disabled {
   opacity: 0.5;
-  cursor: default;
+  cursor: var(--sp-cursor);
 }
 .muted {
   color: var(--sp-text-3);
@@ -1006,7 +1027,7 @@ button:focus-visible {
     700 12px system-ui,
     sans-serif;
   box-shadow: 0 1px 4px #000a;
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 .flag.pk .num {
   background: #ffd24a;
@@ -1023,7 +1044,7 @@ button:focus-visible {
   opacity: 0.3;
 }
 .flag.off .num {
-  cursor: default;
+  cursor: var(--sp-cursor);
 }
 .flag.off .nm {
   display: none;
@@ -1059,7 +1080,7 @@ button:focus-visible {
     sans-serif;
   color: #fff;
   box-shadow: 0 1px 4px #000a;
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 .mainpt.none .sq {
   background: #6b7280;
@@ -1085,7 +1106,7 @@ button:focus-visible {
     sans-serif;
   color: #fff;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
   transition:
     transform var(--sp-dur) var(--sp-ease),
     box-shadow var(--sp-dur) var(--sp-ease);
@@ -1126,7 +1147,7 @@ button:focus-visible {
   letter-spacing: 0.04em;
 }
 .flag.fixed .num {
-  cursor: default;
+  cursor: var(--sp-cursor);
 }
 
 .arrow-head {
@@ -1562,7 +1583,7 @@ button:focus-visible {
   border: 1px solid var(--sp-border);
   border-radius: var(--sp-radius-md);
   background: var(--sp-bg-raised);
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
   transition:
     border-color 0.15s,
     background 0.15s;
@@ -3220,7 +3241,7 @@ body:has(.acct-pop) .toast {
   background: var(--sp-brand-soft);
   border-color: var(--sp-brand-line);
   opacity: 1;
-  cursor: default;
+  cursor: var(--sp-cursor);
 }
 .tac-vis-cards button.on > .icon,
 .tac-vis-cards button.on b {
@@ -3630,7 +3651,7 @@ img.tac-ava {
 .sqd-step input[type="range"] {
   width: 100%;
   margin: 0;
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 .sqd-tabs {
   display: flex;
@@ -3651,7 +3672,7 @@ img.tac-ava {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 .sqd-check input {
   margin: 0;
@@ -3880,7 +3901,7 @@ img.tac-ava {
   font-size: var(--sp-fs-12);
   font-weight: var(--sp-fw-semibold);
   border-radius: var(--sp-radius-pill);
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 .stream-menu-wrap {
   position: relative;
@@ -3986,7 +4007,7 @@ img.tac-ava {
   text-decoration: none;
   text-align: left;
   box-sizing: border-box;
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
 }
 
 .stream-head .stream-provider-option svg,
@@ -4037,7 +4058,7 @@ img.tac-ava {
   height: 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.22);
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
   touch-action: none;
 }
 
@@ -4662,7 +4683,7 @@ i.lvl.high {
   line-height: 1.4;
   text-align: left;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--sp-cursor-link);
   animation: toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .toast.ok {
