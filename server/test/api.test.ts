@@ -331,6 +331,22 @@ test("bad input is rejected", async () => {
   await s.close();
 });
 
+test("the whole library limit comes from TACTICS_MAX", async () => {
+  process.env.TACTICS_MAX = "1";
+  const s = await server({ mine: 5 }).finally(
+    () => delete process.env.TACTICS_MAX,
+  );
+  try {
+    const a = await s.user("1", "a");
+    const post = () =>
+      s.call(a, "POST", "/api/tactics", { name: "x", plan: plan() });
+    assert.equal((await post()).statusCode, 201);
+    assert.equal((await post()).statusCode, 507);
+  } finally {
+    await s.close();
+  }
+});
+
 test("library and personal limits", async () => {
   const s = await server({ max: 3, mine: 2 });
   const a = await s.user("1", "a");

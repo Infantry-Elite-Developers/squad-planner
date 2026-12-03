@@ -80,13 +80,14 @@ const member = {
 
 export type Limits = { user: number; clan: number; db: number };
 const MB = 2 ** 20;
-const mb = (v: string | undefined, d: number) => (Number(v) > 0 ? Number(v) : d) * MB;
+const num = (v: string | undefined, d: number) => (Number(v) > 0 ? Number(v) : d);
+const mb = (v: string | undefined, d: number) => num(v, d) * MB;
 const bytes = (v: unknown) => Buffer.byteLength(JSON.stringify(v));
 
 export async function build(
   file: string,
   logger = true,
-  max = 5000,
+  max = num(process.env.TACTICS_MAX, 50000),
   mine = 200,
   debounce = 2000,
   every = 30000,
