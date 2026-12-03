@@ -41,7 +41,7 @@ import Frames from "./Frames";
 import Grid from "./Grid";
 import Objects from "./Objects";
 import Pings, { type Ping } from "./Pings";
-import { bindMap } from "../png";
+import { bindMap } from "../exportImage";
 import { readPref, writePref } from "../prefs";
 import { holdToMenu } from "../hold";
 import PlayableMask from "./PlayableMask";

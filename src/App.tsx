@@ -121,7 +121,7 @@ const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   isBool((v as { l: unknown }).l) &&
   isBool((v as { r: unknown }).r);
 import { stop, setMapK } from "./sim";
-import { savePng } from "./png";
+import { savePng } from "./exportImage.ts";
 import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
 import { useHistory } from "./history";
