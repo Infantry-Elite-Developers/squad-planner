@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { avatar, logout, type Me } from "../auth";
-import { lang, tr } from "../i18n";
+import { locale, tr } from "../i18n";
 import { markRead, useNotices } from "../notices";
 import { FlagIcon, InboxIcon, LogOutIcon, ShieldIcon } from "./Icons";
 
 const when = (t: number) =>
-  new Date(t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", {
+  new Date(t).toLocaleString(locale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",

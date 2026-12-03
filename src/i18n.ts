@@ -1,13 +1,16 @@
 import en from "./data/en.json";
 import ru from "./data/ru.json";
+import uk from "./data/uk.json";
 
-export type Lang = "ru" | "en";
+export type Lang = "ru" | "en" | "uk";
 
 const KEY = "sqp:lang";
 
 const read = (): Lang => {
   try {
-    return localStorage.getItem(KEY) === "en" ? "en" : "ru";
+    const l = localStorage.getItem(KEY);
+    if (l === "en" || l === "uk" || l === "ru") return l;
+    return navigator.language.toLowerCase().startsWith("uk") ? "uk" : "ru";
   } catch {
     return "ru";
   }
@@ -15,7 +18,10 @@ const read = (): Lang => {
 
 export const lang = read();
 document.documentElement.lang = lang;
-const dict: Record<string, string> = lang === "en" ? en : ru;
+const dicts: Record<Lang, Record<string, string>> = { ru, en, uk };
+const dict = dicts[lang];
+
+export const locale = { ru: "ru-RU", en: "en-GB", uk: "uk-UA" }[lang];
 
 export const tr = (s: string, vars: Record<string, string | number> = {}) => {
   let out = dict[s] ?? s;

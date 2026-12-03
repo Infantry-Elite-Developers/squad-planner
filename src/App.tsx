@@ -130,6 +130,11 @@ import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
 import { getSideRoleOnLayer } from "./layerRole";
 const EMPTY: Placed[] = [];
+const LANGS = [
+  ["ru", "RU", "Русский"],
+  ["uk", "UA", "Українська"],
+  ["en", "EN", "English"],
+] as const;
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const upsert = <T extends { id: string }>(
@@ -1996,14 +2001,14 @@ export default function App({ me }: { me: Me | null }) {
 
   const langs = (
     <div className="lang">
-      {(["ru", "en"] as const).map((l) => (
+      {LANGS.map(([l, label, name]) => (
         <button
           key={l}
           className={l === lang ? "mv active" : "mv"}
-          title={l === "ru" ? "Русский" : "English"}
+          title={name}
           onClick={() => setLang(l)}
         >
-          {l.toUpperCase()}
+          {label}
         </button>
       ))}
     </div>

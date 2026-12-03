@@ -1,4 +1,4 @@
-import { lang, tr } from "../i18n";
+import { locale, tr } from "../i18n";
 import type { TicketEvent } from "../tactics";
 
 const WHAT = {
@@ -9,7 +9,7 @@ const WHAT = {
 };
 
 const when = (t: number) =>
-  new Date(t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", {
+  new Date(t).toLocaleString(locale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",
