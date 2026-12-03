@@ -25,3 +25,20 @@ test("every interface string has an english translation", () => {
       if (!(JSON.parse(`"${m[1]}"`) in en)) missing.add(m[1]);
   assert.deepEqual([...missing], []);
 });
+
+test("translations keep every placeholder of the original string", () => {
+  const vars = (s: string) =>
+    [...s.matchAll(/\{(\w+)\}/g)]
+      .map((m) => m[1])
+      .sort()
+      .join();
+  const bad: string[] = [];
+  for (const name of ["en", "uk"]) {
+    const dict = JSON.parse(
+      readFileSync(new URL(`src/data/${name}.json`, root), "utf8"),
+    ) as Record<string, string>;
+    for (const [k, v] of Object.entries(dict))
+      if (vars(k) !== vars(v)) bad.push(`${name}: ${k}`);
+  }
+  assert.deepEqual(bad, []);
+});

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { lang, tr } from "../i18n";
+import { locale, tr } from "../i18n";
 import type { TicketInfo } from "../tactics";
 import { markRead } from "../notices";
 import { fetchMine } from "../tickets";
@@ -14,7 +14,7 @@ const NAMES = {
 };
 
 const when = (t: number) =>
-  new Date(t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", {
+  new Date(t).toLocaleString(locale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",
