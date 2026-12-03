@@ -426,7 +426,12 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
     layer: "AlBasrah_AAS_v1",
     build: "#451 · e239a41",
     share: "abcdefghij",
-    diag: ["экран   390×844 @3 · телефон · тач", "язык    ru · сеть 4g"],
+    diag: ["где       свой черновик, без тактики", "экран     390×844 @3 · телефон · тач"],
+    trail: [
+      ...Array.from({ length: 18 }, (_, i) => `  -${60 - i}с  нажал «кнопка ${i}» ${"x".repeat(60)}`),
+      "    -2с  нажал «Сохранить»",
+      "    -1с  ✖ POST /api/tactics → 507 library is full",
+    ],
     errors: ["16:01:02 TypeError: x is undefined (App.tsx:415)"],
   });
   assert.equal(r.statusCode, 201);
@@ -449,7 +454,11 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
   assert.equal(field("Карта"), "Al Basrah · AAS v1");
   assert.equal(field("Сборка"), "#451 · e239a41");
   assert.match(field("План") ?? "", /#s=abcdefghij/);
-  assert.equal(field("Диагностика"), "```\nэкран   390×844 @3 · телефон · тач\nязык    ru · сеть 4g\n```");
+  assert.equal(field("Обстановка"), "```\nгде       свой черновик, без тактики\nэкран     390×844 @3 · телефон · тач\n```");
+  const before = field("Что было до отправки") ?? "";
+  assert.ok(before.length <= 1010);
+  assert.match(before, /✖ POST \/api\/tactics → 507 library is full\n```$/);
+  assert.doesNotMatch(before, /кнопка 0»/);
   assert.match(field("Последние ошибки") ?? "", /TypeError: x is undefined \(App\.tsx:415\)/);
   process.env.REPORT_PING = "42";
   sent.length = 0;
@@ -458,8 +467,11 @@ test("problem reports look like alerts: numbered, by severity, they ping the dev
     201,
   );
   assert.equal(sent[0].body.content, "<@42> Проблема #2 · Не работает");
+  assert.equal(
+    sent[0].body.embeds[0].fields.some((f) => f.name === "Последние ошибки"),
+    false,
+  );
   assert.equal(sent[0].body.embeds[0].color, 0xe5484d);
-  assert.equal(sent[0].body.embeds[0].fields.find((f) => f.name === "Последние ошибки")?.value, "нет");
   sent.length = 0;
   assert.equal((await s.call(null, "POST", "/api/report", { text: "гость пишет" })).statusCode, 201);
   assert.equal(sent[0].body.embeds[0].author?.name, "Гость");
@@ -573,7 +585,7 @@ test("ticket panel: only staff see all tickets, filter, search and move them fro
   const full = (await s.call(dev, "GET", `/api/reports/${one.id}`)).json();
   assert.equal(full.body, "карта не грузится");
   assert.equal(full.key, undefined);
-  assert.match(full.fields.find((f: { name: string }) => f.name === "Диагностика")?.value ?? "", /390×844/);
+  assert.match(full.fields.find((f: { name: string }) => f.name === "Обстановка")?.value ?? "", /390×844/);
   const moved = await s.call(dev, "POST", `/api/reports/${one.id}/status`, { action: "done", reply: "починили" });
   assert.equal(moved.statusCode, 200);
   assert.equal(edits.length, 1);

@@ -97,7 +97,7 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import { PHONE, TOUCH, undoText } from "./touch";
-import { recent as lastErrors } from "./log";
+import { trail, useTrail } from "./trail";
 import { changed, desk as fetchDesk } from "./tickets";
 import { addNotice, useNotices } from "./notices";
 import Toast, { type ToastItem, type ToastKind } from "./components/Toast";
@@ -130,6 +130,7 @@ import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
 import { getSideRoleOnLayer } from "./layerRole";
 const EMPTY: Placed[] = [];
+const LINK = { on: "связь есть", off: "связи нет", wait: "подключается" };
 const LANGS = [
   ["ru", "RU", "Русский"],
   ["en", "EN", "English"],
@@ -573,6 +574,22 @@ export default function App({ me }: { me: Me | null }) {
     [sel, draws],
   );
   const selAll = useMemo(() => new Set([...selIds, ...selLn]), [selIds, selLn]);
+  const toolName =
+    tool === "place" && selected
+      ? `ставит «${placeName ?? objectInfo(selected).name}»`
+      : (TOOLS.find((t) => t.id === tool)?.name ?? tool);
+  const phaseAt = `${phs.findIndex((p) => p.id === ph) + 1}/${phs.length}`;
+  useTrail({
+    карта: `${map.name} · ${layerId}`,
+    инструмент: toolName,
+    фаза: phaseAt,
+    значков: objects.length,
+    линий: draws.length,
+    зон: zoneList.length,
+    фракции: `${teams.blue.faction || "нет"} против ${teams.red.faction || "нет"}`,
+    онлайн: room ? `${room.view ? "смотрит" : "правит"} «${room.name}»` : "нет",
+    связь: room ? LINK[live.status] : "нет",
+  });
   const namesRef = useRef(names);
   namesRef.current = names;
   const keep = () => new Set(Object.keys(namesRef.current).map(Number));
@@ -1902,9 +1919,6 @@ export default function App({ me }: { me: Me | null }) {
       : TOOLS.find((t) => t.id === tool)?.name;
 
   const diagnose = () => {
-    const net = (
-      navigator as Navigator & { connection?: { effectiveType?: string } }
-    ).connection?.effectiveType;
     const mins = Math.round(performance.now() / 60000);
     const who = me
       ? me.admin
@@ -1914,21 +1928,27 @@ export default function App({ me }: { me: Me | null }) {
           : "вошёл"
       : "гость";
     const where = room
-      ? `${room.view ? "просмотр" : "онлайн"} «${room.name}», людей ${live.peers.length + 1}`
+      ? `${room.view ? "смотрит" : "правит"} онлайн «${room.name}», людей ${live.peers.length + 1}, ${LINK[live.status]}`
       : tac
-        ? `тактика «${tac.name}»`
-        : "локальный план";
-    const at = phs.findIndex((p) => p.id === ph) + 1;
-    const time = (t: number) => new Date(t).toLocaleTimeString("ru-RU");
+        ? `тактика «${tac.name}», не онлайн`
+        : "свой черновик, без тактики";
+    const side = (t: Team) =>
+      t.faction ? `${t.faction}${t.type ? ` ${t.type}` : ""}` : "—";
+    const sides =
+      teams.blue.faction || teams.red.faction
+        ? `свои ${side(teams.blue)} · противник ${side(teams.red)}`
+        : "не выбраны";
     return {
       diag: [
-        `экран   ${innerWidth}×${innerHeight} @${+devicePixelRatio.toFixed(2)} · ${narrow ? "телефон" : "ПК"}${TOUCH ? " · тач" : ""}`,
-        `язык    ${lang}${net ? ` · сеть ${net}` : ""}${navigator.onLine ? "" : " · офлайн"}`,
-        `сессия  ${who} · ${where}`,
-        `карта   ${TOOLS.find((t) => t.id === tool)?.name ?? tool} · фаза ${at}/${phs.length} · значков ${objects.length}, линий ${draws.length}`,
-        `открыта ${mins < 1 ? "меньше минуты" : `${mins} мин`} назад`,
+        `где       ${where}`,
+        `кто       ${who}`,
+        `фракции   ${sides} · мы команда ${us + 1}`,
+        `на карте  ${toolName} · фаза ${phaseAt} · значков ${objects.length}, линий ${draws.length}, зон ${zoneList.length}, выделено ${selAll.size}`,
+        `экран     ${innerWidth}×${innerHeight} @${+devicePixelRatio.toFixed(2)} · ${narrow ? "телефон" : "ПК"}${TOUCH ? " · тач" : ""}`,
+        `язык      ${lang}${navigator.onLine ? "" : " · офлайн"}`,
+        `открыт    ${mins < 1 ? "меньше минуты" : `${mins} мин`} назад`,
       ],
-      errors: lastErrors.slice(-3).map((e) => `${time(e.at)} ${e.text}`),
+      trail: trail(),
     };
   };
 

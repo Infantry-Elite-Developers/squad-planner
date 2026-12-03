@@ -1,4 +1,5 @@
 import type { Shared } from "./save";
+import { note } from "./trail";
 
 export type Vis = "private" | "clan" | "public";
 export type Scope = "mine" | "clan" | "public";
@@ -29,16 +30,22 @@ export type Person = {
 export type Version = { id: number; at: number; by: string | null };
 
 async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
+  const what = `${method} ${url.split("?")[0]}`;
   const r = await fetch(url, {
     method,
     headers: body ? { "content-type": "application/json" } : undefined,
     body: body && JSON.stringify(body),
+  }).catch((e: unknown) => {
+    note(`✖ ${what} → нет ответа`);
+    throw e;
   });
   if (r.status === 401) location.reload();
   if (!r.ok) {
     const e = (await r.json().catch(() => null)) as { error?: string } | null;
+    note(`✖ ${what} → ${r.status}${e?.error ? ` ${e.error}` : ""}`);
     throw new Error(e?.error === "quota" || e?.error === "author quota" ? e.error : String(r.status));
   }
+  if (method !== "GET") note(`${what} → ${r.status}`);
   return (r.status === 204 ? null : await r.json()) as T;
 }
 
@@ -47,7 +54,7 @@ export type ReportInfo = {
   layer?: string;
   build?: string;
   diag?: string[];
-  errors?: string[];
+  trail?: string[];
 };
 export type ReportLevel = "low" | "mid" | "high";
 export const sendReport = (b: ReportInfo & { text: string; share?: string; level: ReportLevel }) =>
