@@ -1,102 +1,102 @@
 {
   "albasrah": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "anvil": {
-    "minZ": 0,
-    "maxZ": 5
+    "minZ": -4,
+    "maxZ": 1
   },
   "black_coast": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "chora": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "fallujah": {
-    "minZ": 0,
-    "maxZ": 5
+    "minZ": -4,
+    "maxZ": 1
   },
   "fools_road": {
-    "minZ": 0,
-    "maxZ": 3
+    "minZ": -4,
+    "maxZ": -1
   },
   "goosebay": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "gorodok": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "harju": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "jensens_range": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "kamdesh": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "kohat": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "kokan": {
-    "minZ": 0,
-    "maxZ": 5
+    "minZ": -4,
+    "maxZ": 1
   },
   "lashkar": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "logar_valley": {
-    "minZ": 0,
-    "maxZ": 5
+    "minZ": -4,
+    "maxZ": 1
   },
   "manicouagan": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "mestia": {
-    "minZ": 0,
-    "maxZ": 5
+    "minZ": -4,
+    "maxZ": 1
   },
   "mutaha": {
-    "minZ": 0,
-    "maxZ": 5
+    "minZ": -4,
+    "maxZ": 1
   },
   "narva": {
-    "minZ": 0,
-    "maxZ": 5
+    "minZ": -4,
+    "maxZ": 1
   },
   "pacificprovinggrounds": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "sanxian": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "skorpo": {
-    "minZ": 0,
-    "maxZ": 3
+    "minZ": -4,
+    "maxZ": -1
   },
   "sumari": {
-    "minZ": 0,
-    "maxZ": 6
+    "minZ": -4,
+    "maxZ": 2
   },
   "tallil_outskirts": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   },
   "yehorivka": {
-    "minZ": 0,
-    "maxZ": 4
+    "minZ": -4,
+    "maxZ": 0
   }
 }
