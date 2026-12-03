@@ -132,8 +132,8 @@ import { getSideRoleOnLayer } from "./layerRole";
 const EMPTY: Placed[] = [];
 const LANGS = [
   ["ru", "RU", "Русский"],
-  ["uk", "UA", "Українська"],
   ["en", "EN", "English"],
+  ["uk", "UA", "Українська"],
 ] as const;
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
