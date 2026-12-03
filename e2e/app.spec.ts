@@ -1,7 +1,9 @@
 import {
+  devices,
   expect,
   test,
   type Browser,
+  type Locator,
   type WebSocketRoute,
 } from "@playwright/test";
 import {
@@ -17,6 +19,30 @@ import {
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
+});
+
+test("a computer gets the chevron cursor, gold over buttons, a phone keeps the usual one", async ({
+  browser,
+}) => {
+  const cursor = (l: Locator) =>
+    l.first().evaluate((e) => getComputedStyle(e).cursor);
+  const undo = ".topbar button[aria-label='Отменить (Ctrl+Z)']";
+  const pc = await open(browser, null);
+  await expect
+    .poll(() => cursor(pc.locator(".leaflet-container")))
+    .toContain("/cursor.svg");
+  expect(await cursor(pc.locator(undo))).toContain("/cursor-link.svg");
+  const ctx = await browser.newContext({
+    ...devices["Pixel 7"],
+    baseURL: "http://localhost:5180",
+  });
+  const phone = await ctx.newPage();
+  await phone.goto("/");
+  await phone.locator(".leaflet-container").waitFor();
+  expect(await cursor(phone.locator(".leaflet-container"))).not.toContain(
+    ".svg",
+  );
+  expect(await cursor(phone.locator(undo))).toBe("pointer");
 });
 
 test("a guest can draw on the map, but tactics require login", async ({

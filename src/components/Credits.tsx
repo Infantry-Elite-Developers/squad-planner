@@ -164,7 +164,7 @@ function Card({
         ))}
         <div
           className="cr-frame"
-          style={p.github ? { cursor: "pointer" } : undefined}
+          style={p.github ? { cursor: "var(--sp-cursor-link)" } : undefined}
           title={p.github ? `GitHub: ${name}` : undefined}
         >
           <i className="cr-ring" />
