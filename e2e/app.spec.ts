@@ -440,6 +440,33 @@ test("a closed stream stays closed until the next broadcast or the live badge, u
   ).not.toBeChecked();
 });
 
+test("a report tells what the player did before sending it, failed requests included", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  let tries = 0;
+  let body: { diag?: string[]; trail?: string[] } = {};
+  await p.route("**/api/report", (r) => {
+    tries++;
+    if (tries === 1) return r.fulfill({ status: 500, json: { error: "boom" } });
+    body = r.request().postDataJSON();
+    return r.fulfill({ status: 201, json: { id: 9, key: "k9" } });
+  });
+  await place(p, 520, 420);
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await p.click(".keys-help button:has-text('Сообщить о проблеме')");
+  await p.fill(".dialog.report textarea", "Тактика не сохраняется");
+  await p.click(".dialog.report button.primary");
+  await expect.poll(() => tries).toBe(1);
+  await p.click(".dialog.report button.primary");
+  await expect(p.getByText("Обращение #9 принято")).toBeVisible();
+  const trail = (body.trail ?? []).join("\n");
+  expect(trail).toContain("значков: 0 → 1");
+  expect(trail).toContain("нажал «Управление (?)»");
+  expect(trail).toContain("✖ POST /api/report → 500 boom");
+  expect((body.diag ?? []).join("\n")).toContain("свой черновик, без тактики");
+});
+
 test("a guest reports from the help window and follows the status", async ({
   browser,
 }) => {

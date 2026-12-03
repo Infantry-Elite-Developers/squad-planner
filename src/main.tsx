@@ -4,9 +4,11 @@ import './index.css'
 import Gate from './Gate.tsx'
 import Crash from './components/Crash.tsx'
 import { watch } from './log.ts'
+import { track } from './trail.ts'
 import 'leaflet/dist/leaflet.css'
 
 watch()
+track()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -13,11 +13,18 @@ type Body = {
   build?: string;
   share?: string;
   diag?: string[];
+  trail?: string[];
   errors?: string[];
 };
 
 const code = (lines: string[]) =>
   "```\n" + lines.join("\n").replace(/`/g, "ˋ").slice(0, 1000) + "\n```";
+
+const tail = (lines: string[]) => {
+  const out = lines.map((l) => l.replace(/`/g, "ˋ"));
+  while (out.length > 1 && out.join("\n").length > 1000) out.shift();
+  return "```\n" + out.join("\n").slice(-1000) + "\n```";
+};
 
 const BROWSERS: [RegExp, string][] = [
   [/YaBrowser\/(\d+)/, "Yandex"],
@@ -139,6 +146,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
             build: text(60),
             share: { type: "string", pattern: "^[A-Za-z0-9_-]{10}$" },
             diag: { type: "array", maxItems: 8, items: { type: "string", maxLength: 200 } },
+            trail: { type: "array", maxItems: 20, items: { type: "string", maxLength: 160 } },
             errors: { type: "array", maxItems: 3, items: { type: "string", maxLength: 300 } },
           },
         },
@@ -155,7 +163,7 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         if (guests.length >= GUEST_HOUR) return reply.code(429).send({ error: "busy" });
         guests.push(now);
       }
-      const { text: body, map, layer, build, share, diag = [], errors = [] } = req.body;
+      const { text: body, map, layer, build, share, diag = [], trail = [], errors = [] } = req.body;
       const level: Level = req.body.level ?? "mid";
       const lv = LEVELS[level];
       const { id, key } = db.report(u?.id ?? "", level, body);
@@ -178,8 +186,9 @@ export function reportRoute(app: FastifyInstance, db: Db) {
           value: site ? `[открыть](${site}/#s=${share})` : `#s=${share}`,
           inline: false,
         },
-        diag.length > 0 && { name: "Диагностика", value: code(diag), inline: false },
-        { name: "Последние ошибки", value: errors.length ? code(errors) : "нет", inline: false },
+        trail.length > 0 && { name: "Что было до отправки", value: tail(trail), inline: false },
+        diag.length > 0 && { name: "Обстановка", value: code(diag), inline: false },
+        errors.length > 0 && { name: "Последние ошибки", value: code(errors), inline: false },
       ].filter(Boolean) as Card["fields"];
       const avatar = u?.avatar
         ? `${CDN}/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}`
