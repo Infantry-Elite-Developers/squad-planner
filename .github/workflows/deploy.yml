@@ -53,14 +53,16 @@ jobs:
             db=$(grep -E '^SQP_DB=.' .env 2>/dev/null | cut -d= -f2- || true)
             db=$(printf '%s' "$db" | tr -d "\"'\r")
             db=${db:-server/sqp.db}
-            if [ -f "$db" ]; then
+            if [ -f "$db" ]; then (
+              umask 077
               mkdir -p backups
+              chmod 700 backups
               snap="backups/pre-deploy-$(date +%F-%H%M%S).db"
               node -e 'new (require("node:sqlite").DatabaseSync)(process.argv[1]).exec(`VACUUM INTO '"'"'${process.argv[2]}'"'"'`)' "$db" "$snap"
               gzip -f "$snap"
               ls -1t backups/pre-deploy-*.db.gz | tail -n +6 | xargs -r rm --
               echo "snapshot $snap.gz"
-            fi
+            ); fi
             if release "$target"; then
               echo "deployed $(git rev-parse --short HEAD)"
             else
