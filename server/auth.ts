@@ -6,7 +6,8 @@ import { isStaff } from "./report.ts";
 const API = "https://discord.com/api/v10";
 const WEEK = 7 * 24 * 3600;
 const ROLE_TTL = 60 * 1000;
-const roleChecks = new Map<string, Promise<User | null>>();
+type RoleCheck = User | null | "unavailable";
+const roleChecks = new Map<string, Promise<RoleCheck>>();
 
 type DiscordUser = {
   id: string;
@@ -158,7 +159,7 @@ export async function refreshSession(
   db: Db,
   sid: string,
   user: User,
-): Promise<User | null> {
+): Promise<RoleCheck> {
   const meta = db.sessionMeta(sid);
   const now = Date.now();
   if (!meta?.token) return null;
@@ -174,7 +175,7 @@ export async function refreshSession(
   }
 }
 
-async function checkRoles(db: Db, sid: string, user: User, token: string): Promise<User | null> {
+async function checkRoles(db: Db, sid: string, user: User, token: string): Promise<RoleCheck> {
   let admin = list(env.DISCORD_ADMINS).includes(user.id);
   let clan = admin;
   let inGuild = admin;
@@ -201,10 +202,10 @@ async function checkRoles(db: Db, sid: string, user: User, token: string): Promi
           admin = true;
         if (admin || inClan(roles)) clan = true;
       } else if (res.status !== 404) {
-        return null;
+        return "unavailable";
       }
     } catch {
-      return null;
+      return "unavailable";
     }
   }
   if (env.DISCORD_GUILD && !inGuild) {
