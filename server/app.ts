@@ -7,7 +7,7 @@ import type { ServerResponse } from "node:http";
 import { LEADER, TEAM } from "../shared/credits.ts";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth, faces, refreshSession, type Seen } from "./auth.ts";
-import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
+import { kick, recheck, replace, rooms, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 import { reportRoute } from "./report.ts";
 import { streamRoute } from "./stream.ts";
@@ -129,11 +129,11 @@ export async function build(
   });
   const roomFits = (id: string, growth: number) =>
     disk() + Math.max(0, growth) <= lim.db && fits(db.authorOf(id), growth);
-  const live = rooms(db, debounce, roomFits);
+  const { live, stop } = rooms(db, debounce, roomFits);
   const timer = setInterval(() => void sweep(live, db), every);
   app.addHook("onClose", async () => {
     clearInterval(timer);
-    storeAll(live, db, roomFits);
+    stop();
     db.close();
   });
   await app.register(cookie);
@@ -629,8 +629,21 @@ export async function build(
     },
   );
 
+  const editors = new Map<string, { sockets: number; messages: number; bytes: number; at: number }>();
+  const messageBurst = 240;
+  const byteBurst = 8 * MB;
+  let editorSockets = 0;
   app.get("/api/collab", { websocket: true }, (socket, req) => {
     if (!req.user || !sameSite(req)) return socket.close(4401, "unauthorized");
+    const user = req.user.id;
+    const budget = editors.get(user) ?? {
+      sockets: 0, messages: messageBurst, bytes: byteBurst, at: performance.now(),
+    };
+    if (budget.sockets >= 8 || editorSockets >= 512)
+      return socket.close(1013, "too many editor connections");
+    editors.set(user, budget);
+    budget.sockets++;
+    editorSockets++;
     const conn = live.handleConnection(
       socket,
       new Request("http://localhost/api/collab"),
@@ -639,10 +652,24 @@ export async function build(
         sid: req.cookies.sid,
       },
     );
-    socket.on("message", (d: Buffer) => conn.handleMessage(new Uint8Array(d)));
-    socket.on("close", (code: number, reason: Buffer) =>
-      conn.handleClose({ code, reason: reason.toString() } as CloseEvent),
-    );
+    socket.on("message", (d: Buffer) => {
+      if (socket.readyState !== socket.OPEN) return;
+      const now = performance.now();
+      const seconds = (now - budget.at) / 1000;
+      budget.at = now;
+      budget.messages = Math.min(messageBurst, budget.messages + seconds * 120);
+      budget.bytes = Math.min(byteBurst, budget.bytes + seconds * 4 * MB);
+      if (budget.messages < 1 || budget.bytes < d.byteLength)
+        return socket.close(1013, "editor traffic limit");
+      budget.messages--;
+      budget.bytes -= d.byteLength;
+      conn.handleMessage(new Uint8Array(d));
+    });
+    socket.once("close", (code: number, reason: Buffer) => {
+      editorSockets--;
+      if (--budget.sockets === 0) editors.delete(user);
+      conn.handleClose({ code, reason: reason.toString() } as CloseEvent);
+    });
     socket.on("pong", () => conn.touch());
   });
 
