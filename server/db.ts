@@ -270,6 +270,9 @@ export function open(file: string) {
     hasUser: db.prepare("select 1 from users where id = ?"),
     person: db.prepare("select name, avatar from users where id = ?"),
     doc: db.prepare("select state from docs where tactic = ?"),
+    docSize: db.prepare(
+      "select length(cast(plan as blob)) as plan, coalesce((select length(state) from docs where tactic = tactics.id), 0) as state from tactics where id = ?",
+    ),
     saveDoc: db.prepare(
       "insert into docs (tactic, state) values (?, ?) on conflict (tactic) do update set state = excluded.state",
     ),
@@ -476,18 +479,26 @@ export function open(file: string) {
     map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,
     doc: (id: string) =>
       (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,
-    saveDoc(id: string, state: Uint8Array, plan: Plan, user?: string, keep = true) {
-      const last = (q.taken.get(id) as { t: number | null }).t ?? 0;
-      if (keep && Date.now() - last > ROOM_SNAP) snap(id);
-      q.saveDoc.run(id, state);
-      q.plan.run(
-        plan.m,
-        plan.l,
-        JSON.stringify(plan),
-        Date.now(),
-        user ?? null,
-        id,
-      );
+    saveDoc(id: string, state: Uint8Array, plan: Plan, user: string | undefined, fits: (growth: number) => boolean) {
+      const json = JSON.stringify(plan);
+      db.exec("begin immediate");
+      try {
+        const old = q.docSize.get(id) as { plan: number; state: number };
+        const growth = Buffer.byteLength(json) + state.byteLength - old.plan - old.state;
+        if (!fits(growth)) {
+          db.exec("rollback");
+          return false;
+        }
+        const last = (q.taken.get(id) as { t: number | null }).t ?? 0;
+        if (Date.now() - last > ROOM_SNAP && fits(growth + old.plan)) snap(id);
+        q.saveDoc.run(id, state);
+        q.plan.run(plan.m, plan.l, json, Date.now(), user ?? null, id);
+        db.exec("commit");
+        return true;
+      } catch (err) {
+        db.exec("rollback");
+        throw err;
+      }
     },
     dropDoc: (id: string) => void q.dropDoc.run(id),
     share(plan: Plan, author: string) {

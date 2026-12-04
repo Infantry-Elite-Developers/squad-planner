@@ -9,8 +9,30 @@ import WebSocket from "ws";
 import * as Y from "yjs";
 import { read, write } from "../../shared/doc.ts";
 import { icon, plan, server } from "./util.ts";
+import { open, type Plan } from "../db.ts";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+test("room saves count document bytes and only charge for growth", () => {
+  const db = open(":memory:");
+  try {
+    db.saveUser({ id: "1", name: "author", avatar: null });
+    const original: Plan = { v: 1, m: "map", l: "layer", o: [], d: [] };
+    const { id } = db.add("Room", original, "1");
+    const cap = db.usage("1") + 32;
+    const fits = (growth: number) => db.makeRoom("1", growth, cap);
+    const state = new Uint8Array(32);
+    assert.equal(db.saveDoc(id, state, original, "1", fits), true);
+    const changed = { ...original, o: ["updated"] };
+    assert.equal(db.saveDoc(id, new Uint8Array(64), changed, "1", fits), false);
+    assert.deepEqual(db.get(id)?.plan, original);
+    assert.deepEqual(db.doc(id), state);
+    assert.equal(db.saveDoc(id, new Uint8Array(4), changed, "1", fits), true);
+    assert.ok(db.usage("1") <= cap);
+  } finally {
+    db.close();
+  }
+});
 
 async function room(
   port: number,
@@ -43,6 +65,32 @@ async function room(
   setTimeout(() => done("timeout"), 3000);
   return { doc, prov, ws, result: await result };
 }
+
+test("a full room closes with a quota warning and keeps the saved tactic", async () => {
+  const s = await server({ debounce: 40, limits: { clan: 8192 } });
+  await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const port = (s.app.server.address() as { port: number }).port;
+  const sid = await s.user("1", "author");
+  const original = plan([icon("saved")]);
+  const tactic = (await s.call(sid, "POST", "/api/tactics", { name: "Room", plan: original })).json();
+  const r = await room(port, sid, tactic.id, true);
+  try {
+    assert.equal(r.result, "synced");
+    const closed = new Promise<string>((resolve) =>
+      r.prov.configuration.onClose = ({ event }) => resolve(event.reason),
+    );
+    const next = read(r.doc);
+    next.objs["0"].push(icon("x".repeat(9000)));
+    write(r.doc, next);
+    assert.equal(await Promise.race([closed, wait(3000).then(() => "timeout")]), "quota");
+    const saved = (await s.call(sid, "GET", `/api/tactics/${tactic.id}`)).json();
+    assert.deepEqual(saved.plan, original);
+  } finally {
+    r.prov.destroy();
+    r.ws.destroy();
+    await s.close();
+  }
+});
 
 test("live rooms", async (t) => {
   const s = await server({ debounce: 60000, every: 100 });

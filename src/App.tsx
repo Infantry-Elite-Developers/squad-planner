@@ -555,6 +555,10 @@ export default function App({ me }: { me: Me | null }) {
     lost: (n, ids) => lostRef.current(n, ids),
     closed: (why) => {
       setRoom(null);
+      if (why === "quota") {
+        flash(tr("Недостаточно места. Последние правки не сохранены на сервере"));
+        return;
+      }
       flash(
         why === "deleted"
           ? tr("Тактику удалили, онлайн закрыт")

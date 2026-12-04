@@ -37,7 +37,9 @@ export function rooms(
       }
     },
     async onStoreDocument({ documentName, document, lastContext }) {
-      store(db, documentName, document, lastContext?.user?.id, room);
+      if (!store(db, documentName, document, room, lastContext?.user?.id))
+        for (const conn of document.connections.keys())
+          conn.close({ code: 4409, reason: "quota" } as CloseEvent);
     },
   });
 }
@@ -46,17 +48,17 @@ function store(
   db: Db,
   id: string,
   doc: Y.Doc,
+  room: (id: string, need: number) => boolean,
   user?: string,
-  room: (id: string, need: number) => boolean = () => true,
 ) {
   const map = db.map(id);
-  if (!map) return;
+  if (!map) return true;
   const plan = toPlan(map, read(doc));
-  db.saveDoc(id, Y.encodeStateAsUpdate(doc), plan, user, room(id, Buffer.byteLength(JSON.stringify(plan))));
+  return db.saveDoc(id, Y.encodeStateAsUpdate(doc), plan, user, (growth) => room(id, growth));
 }
 
-export const storeAll = (r: Rooms, db: Db) =>
-  r.documents.forEach((d, id) => store(db, id, d));
+export const storeAll = (r: Rooms, db: Db, room: (id: string, need: number) => boolean) =>
+  r.documents.forEach((d, id) => store(db, id, d, room));
 
 export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
   if (!r.documents.has(id)) return db.dropDoc(id);
