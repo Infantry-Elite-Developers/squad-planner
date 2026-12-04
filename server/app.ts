@@ -117,11 +117,13 @@ export async function build(
     bodyLimit: 512 * 1024,
     trustProxy: "127.0.0.1",
   });
-  const live = rooms(db, debounce, (id, need) => !full() && fits(db.authorOf(id), need));
+  const roomFits = (id: string, growth: number) =>
+    disk() + Math.max(0, growth) <= lim.db && fits(db.authorOf(id), growth);
+  const live = rooms(db, debounce, roomFits);
   const timer = setInterval(() => void sweep(live, db), every);
   app.addHook("onClose", async () => {
     clearInterval(timer);
-    storeAll(live, db);
+    storeAll(live, db, roomFits);
     db.close();
   });
   await app.register(cookie);
