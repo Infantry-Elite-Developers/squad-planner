@@ -143,8 +143,10 @@ export async function build(
     if (!["GET", "HEAD"].includes(req.method) && req.url !== "/api/reports/hook" && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
-    if (req.user && req.cookies.sid)
-      req.user = await refreshSession(db, req.cookies.sid, req.user);
+    const checked = req.user && req.cookies.sid
+      ? await refreshSession(db, req.cookies.sid, req.user)
+      : null;
+    req.user = checked === "unavailable" ? null : checked;
     const isOpen =
       req.url.startsWith("/api/auth/") ||
       [
@@ -158,6 +160,8 @@ export async function build(
         "/api/reports/hook",
       ].includes(req.url) ||
       (req.method === "GET" && req.url.startsWith("/api/share/"));
+    if (checked === "unavailable" && (!isOpen || req.url === "/api/me"))
+      return reply.code(503).send({ error: "discord unavailable" });
     if (!req.user && !isOpen)
       return reply.code(401).send({ error: "login required" });
   });

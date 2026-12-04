@@ -6,6 +6,8 @@ import { isStaff } from "./report.ts";
 const API = "https://discord.com/api/v10";
 const WEEK = 7 * 24 * 3600;
 const ROLE_TTL = 60 * 1000;
+type RoleCheck = User | null | "unavailable";
+const roleChecks = new Map<string, Promise<RoleCheck>>();
 
 type DiscordUser = {
   id: string;
@@ -157,11 +159,23 @@ export async function refreshSession(
   db: Db,
   sid: string,
   user: User,
-): Promise<User | null> {
+): Promise<RoleCheck> {
   const meta = db.sessionMeta(sid);
   const now = Date.now();
-  if (!meta || !meta.token || now - meta.checked < ROLE_TTL) return user;
-  db.touchCheck(sid, now);
+  if (!meta?.token) return null;
+  if (now - meta.checked < ROLE_TTL) return user;
+  const pending = roleChecks.get(sid);
+  if (pending) return pending;
+  const check = checkRoles(db, sid, user, meta.token);
+  roleChecks.set(sid, check);
+  try {
+    return await check;
+  } finally {
+    roleChecks.delete(sid);
+  }
+}
+
+async function checkRoles(db: Db, sid: string, user: User, token: string): Promise<RoleCheck> {
   let admin = list(env.DISCORD_ADMINS).includes(user.id);
   let clan = admin;
   let inGuild = admin;
@@ -170,7 +184,8 @@ export async function refreshSession(
       const res = await fetch(
         `${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`,
         {
-          headers: { authorization: `Bearer ${meta.token}` },
+          headers: { authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(5000),
         },
       );
       if (res.status === 401) {
@@ -187,17 +202,17 @@ export async function refreshSession(
           admin = true;
         if (admin || inClan(roles)) clan = true;
       } else if (res.status !== 404) {
-        return user;
+        return "unavailable";
       }
     } catch {
-      return user;
+      return "unavailable";
     }
   }
   if (env.DISCORD_GUILD && !inGuild) {
     db.logout(sid);
     return null;
   }
-  db.setRoles(sid, admin, clan, now);
+  db.setRoles(sid, admin, clan, Date.now());
   return { ...user, admin, clan };
 }
 

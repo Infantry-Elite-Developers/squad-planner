@@ -75,7 +75,8 @@ export async function sweep(r: Rooms, db: Db) {
       if (!sid) continue;
       if (!fresh.has(sid)) {
         const u = db.session(sid);
-        fresh.set(sid, u ? await refreshSession(db, sid, u) : null);
+        const checked = u ? await refreshSession(db, sid, u) : null;
+        fresh.set(sid, checked === "unavailable" ? null : checked);
       }
       const u = fresh.get(sid);
       if (u) conn.context.user = u;
