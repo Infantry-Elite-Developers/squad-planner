@@ -10,6 +10,26 @@ import { open } from "../db.ts";
 import { browser } from "../report.ts";
 import { H, discord, discordProfile, edits, icon, plan, sent, server } from "./util.ts";
 
+test("login requires a discord guild and clan access requires a configured role", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const { DISCORD_GUILD, DISCORD_ROLE } = process.env;
+  try {
+    delete process.env.DISCORD_GUILD;
+    assert.equal((await s.app.inject("/api/auth/login")).statusCode, 503);
+    assert.equal((await s.app.inject("/api/auth/callback")).statusCode, 503);
+    process.env.DISCORD_GUILD = DISCORD_GUILD!;
+    process.env.DISCORD_ROLE = " , ";
+    const sid = await s.user("1", "player");
+    const me = await s.call(sid, "GET", "/api/me");
+    assert.equal(me.statusCode, 200);
+    assert.equal(me.json().clan, false);
+  } finally {
+    process.env.DISCORD_GUILD = DISCORD_GUILD!;
+    process.env.DISCORD_ROLE = DISCORD_ROLE!;
+  }
+});
+
 test("only guild members can log in; clan role unlocks clan scope", async () => {
   const s = await server();
   const me = async (sid: string) =>
