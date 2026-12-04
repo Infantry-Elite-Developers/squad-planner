@@ -3,6 +3,7 @@ import {
   HocuspocusProviderWebsocket,
 } from "@hocuspocus/provider";
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import WebSocket from "ws";
@@ -12,6 +13,31 @@ import { icon, plan, server } from "./util.ts";
 import { open, type Plan } from "../db.ts";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+test("online editor limits connections per account and frees a slot on close", async (t) => {
+  const s = await server();
+  const origin = await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const first = await s.user("1", "author");
+  const second = await s.user("1", "author");
+  const sockets: WebSocket[] = [];
+  t.after(async () => {
+    sockets.forEach((socket) => socket.terminate());
+    await s.close();
+  });
+  const connect = (sid: string) => {
+    const socket = new WebSocket(origin.replace(/^http/, "ws") + "/api/collab", {
+      headers: { cookie: `sid=${sid}`, origin },
+    });
+    sockets.push(socket);
+    return socket;
+  };
+  for (let i = 0; i < 8; i++) await once(connect(first), "open");
+  assert.equal((await once(connect(second), "close"))[0], 1013);
+  const closed = once(sockets[0], "close");
+  sockets[0].close();
+  await closed;
+  await once(connect(second), "open");
+});
 
 test("room saves count document bytes and only charge for growth", () => {
   const db = open(":memory:");
