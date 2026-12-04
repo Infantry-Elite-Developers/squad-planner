@@ -86,6 +86,11 @@ export function open(file: string) {
       user text not null,
       primary key (tactic, user)
     );
+    create table if not exists revoked_editors (
+      tactic text not null,
+      user text not null,
+      primary key (tactic, user)
+    );
     create table if not exists shares (
       id text primary key,
       plan text not null,
@@ -243,6 +248,10 @@ export function open(file: string) {
     ),
     delEditor: db.prepare("delete from editors where tactic = ? and user = ?"),
     dropTeam: db.prepare("delete from editors where tactic = ?"),
+    revokeEditor: db.prepare("insert or ignore into revoked_editors (tactic, user) values (?, ?)"),
+    clearEditorRevocation: db.prepare("delete from revoked_editors where tactic = ? and user = ?"),
+    isRevokedEditor: db.prepare("select 1 from revoked_editors where tactic = ? and user = ?"),
+    dropRevokedEditors: db.prepare("delete from revoked_editors where tactic = ?"),
     invite: db.prepare(
       "insert into invites (tactic, user, by, at) values (?, ?, ?, ?) on conflict (tactic, user) do update set by = excluded.by, at = excluded.at",
     ),
@@ -366,6 +375,7 @@ export function open(file: string) {
   };
   const purge = (id: string) => {
     q.dropTeam.run(id);
+    q.dropRevokedEditors.run(id);
     q.dropInvites.run(id);
     q.dropLinks.run(id);
     q.dropDoc.run(id);
@@ -455,8 +465,15 @@ export function open(file: string) {
       return r && (JSON.parse(r.plan) as Plan);
     },
     isEditor: (id: string, user: string) => !!q.isEditor.get(id, user),
-    addEditor: (id: string, user: string) => void q.addEditor.run(id, user),
-    delEditor: (id: string, user: string) => void q.delEditor.run(id, user),
+    isRevokedEditor: (id: string, user: string) => !!q.isRevokedEditor.get(id, user),
+    addEditor(id: string, user: string) {
+      q.addEditor.run(id, user);
+      q.clearEditorRevocation.run(id, user);
+    },
+    delEditor(id: string, user: string) {
+      q.revokeEditor.run(id, user);
+      q.delEditor.run(id, user);
+    },
     invite: (id: string, user: string, by: string) => void q.invite.run(id, user, by, Date.now()),
     invites: (user: string) => q.invites.all(user) as unknown as Invite[],
     hasInvite: (id: string, user: string) => !!q.hasInvite.get(id, user),

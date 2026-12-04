@@ -231,6 +231,22 @@ test("an invite waits until the friend accepts it", async () => {
   await s.close();
 });
 
+test("editor revocations are scoped to one player and cleared by a direct grant", () => {
+  const db = open(":memory:");
+  try {
+    db.addEditor("tactic", "2");
+    db.delEditor("tactic", "2");
+    assert.equal(db.isEditor("tactic", "2"), false);
+    assert.equal(db.isRevokedEditor("tactic", "2"), true);
+    assert.equal(db.isRevokedEditor("tactic", "3"), false);
+    db.addEditor("tactic", "2");
+    assert.equal(db.isEditor("tactic", "2"), true);
+    assert.equal(db.isRevokedEditor("tactic", "2"), false);
+  } finally {
+    db.close();
+  }
+});
+
 test("an invite link lets a clan member join for a day", async () => {
   const s = await server();
   const a = await s.user("1", "author");

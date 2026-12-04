@@ -431,12 +431,16 @@ export async function build(
     required: ["token"],
     properties: { token: { type: "string", pattern: "^[A-Za-z0-9_-]{24}$" } },
   };
+  const inviteLink = (token: string, user: string) => {
+    const link = db.link(token);
+    return link && !db.isRevokedEditor(link.id, user) ? link : undefined;
+  };
 
   app.get<{ Params: { token: string } }>(
     "/api/links/:token",
     { schema: { params: token } },
     async (req, reply) =>
-      db.link(req.params.token) ??
+      inviteLink(req.params.token, req.user!.id) ??
       reply.code(404).send({ error: "link expired" }),
   );
 
@@ -444,7 +448,7 @@ export async function build(
     "/api/links/:token/accept",
     { config: writes, schema: { params: token } },
     async (req, reply) => {
-      const l = db.link(req.params.token);
+      const l = inviteLink(req.params.token, req.user!.id);
       if (!l) return reply.code(404).send({ error: "link expired" });
       if (db.owner(l.id) !== req.user!.id) {
         db.addEditor(l.id, req.user!.id);
