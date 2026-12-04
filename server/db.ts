@@ -333,7 +333,6 @@ export function open(file: string) {
       "insert into sessions (id, user, admin, clan, token, checked, expires) values (?, ?, ?, ?, ?, ?, ?)",
     ),
     sessionMeta: db.prepare("select token, checked from sessions where id = ?"),
-    touchCheck: db.prepare("update sessions set checked = ? where id = ?"),
     setRoles: db.prepare(
       "update sessions set admin = ?, clan = ?, checked = ? where id = ?",
     ),
@@ -594,7 +593,6 @@ export function open(file: string) {
       q.sessionMeta.get(sid) as
         | { token: string | null; checked: number }
         | undefined,
-    touchCheck: (sid: string, at: number) => void q.touchCheck.run(at, sid),
     setRoles: (sid: string, admin: boolean, clan: boolean, at: number) =>
       void q.setRoles.run(admin ? 1 : 0, clan ? 1 : 0, at, sid),
     session(sid: string): User | undefined {
