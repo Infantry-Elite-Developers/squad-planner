@@ -1,7 +1,7 @@
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
-import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import Fastify, { type FastifyLoggerOptions, type FastifyReply, type FastifyRequest } from "fastify";
 import { existsSync, statSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { LEADER, TEAM } from "../shared/credits.ts";
@@ -86,7 +86,7 @@ const bytes = (v: unknown) => Buffer.byteLength(JSON.stringify(v));
 
 export async function build(
   file: string,
-  logger = true,
+  logger: boolean | Pick<FastifyLoggerOptions, "stream"> = true,
   max = num(process.env.TACTICS_MAX, 50000),
   mine = 200,
   debounce = 2000,
@@ -113,7 +113,17 @@ export async function build(
     return null;
   };
   const app = Fastify({
-    logger,
+    logger: logger === false ? false : {
+      ...(logger === true ? {} : logger),
+      serializers: {
+        req: (req: FastifyRequest) => ({
+          method: req.method,
+          url: req.routeOptions.url,
+          host: req.host,
+          remoteAddress: req.ip,
+        }),
+      },
+    },
     bodyLimit: 512 * 1024,
     trustProxy: "127.0.0.1",
   });
