@@ -7,6 +7,7 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { open } from "../db.ts";
+import { build } from "../app.ts";
 import { browser } from "../report.ts";
 import { H, discord, discordProfile, edits, icon, plan, sent, server } from "./util.ts";
 
@@ -28,6 +29,19 @@ test("login requires a discord guild and clan access requires a configured role"
     process.env.DISCORD_GUILD = DISCORD_GUILD!;
     process.env.DISCORD_ROLE = DISCORD_ROLE!;
   }
+});
+
+test("request logs record route templates without private url values", async (t) => {
+  let logs = "";
+  const app = await build(":memory:", {
+    stream: { write: (line) => { logs += line; } },
+  });
+  t.after(() => app.close());
+  await app.inject("/api/auth/callback?code=private-code&state=private-state");
+  await app.inject("/api/links/private-invite");
+  assert.match(logs, /"url":"\/api\/auth\/callback"/);
+  assert.match(logs, /"url":"\/api\/links\/:token"/);
+  assert.doesNotMatch(logs, /private-code|private-state|private-invite/);
 });
 
 test("only guild members can log in; clan role unlocks clan scope", async () => {
