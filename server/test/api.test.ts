@@ -259,6 +259,26 @@ test("invites reach people online at once", async () => {
   await s.close();
 });
 
+test("event streams share a connection limit across sessions of one user", async () => {
+  const s = await server();
+  const url = await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const first = await s.user("1", "author");
+  const second = await s.user("1", "author");
+  const other = await s.user("2", "friend");
+  const controller = new AbortController();
+  const open = (sid: string) => fetch(url + "/api/events", {
+    headers: { cookie: `sid=${sid}` }, signal: controller.signal,
+  });
+  try {
+    for (let i = 0; i < 8; i++) assert.equal((await open(first)).status, 200);
+    assert.equal((await open(second)).status, 429);
+    assert.equal((await open(other)).status, 200);
+  } finally {
+    controller.abort();
+    await s.close();
+  }
+});
+
 test("authors, editors and strangers", async () => {
   const s = await server();
   const a = await s.user("1", "author");

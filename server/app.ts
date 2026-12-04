@@ -325,6 +325,7 @@ export async function build(
   );
 
   const streams = new Map<string, Set<ServerResponse>>();
+  let streamCount = 0;
   const push = (user: string, ev: string) =>
     streams.get(user)?.forEach((r) => r.write(`event: ${ev}\ndata: {}\n\n`));
   app.addHook("preClose", async () => {
@@ -334,6 +335,9 @@ export async function build(
 
   app.get("/api/events", { config: { rateLimit: false } }, (req, reply) => {
     const id = req.user!.id;
+    const set = streams.get(id) ?? new Set<ServerResponse>();
+    if (set.size >= 8 || streamCount >= 1024)
+      return reply.header("Retry-After", "30").code(429).send({ error: "too many event streams" });
     const r = reply.raw;
     reply.hijack();
     r.writeHead(200, {
@@ -343,11 +347,12 @@ export async function build(
       "x-accel-buffering": "no",
     });
     r.write(": hi\n\n");
-    const set = streams.get(id) ?? new Set<ServerResponse>();
+    streamCount++;
     set.add(r);
     streams.set(id, set);
     const beat = setInterval(() => r.write(": ping\n\n"), 25000);
-    req.raw.on("close", () => {
+    r.once("close", () => {
+      streamCount--;
       clearInterval(beat);
       set.delete(r);
       if (!set.size) streams.delete(id);
