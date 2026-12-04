@@ -39,7 +39,7 @@ const list = (v?: string) =>
     .filter(Boolean);
 const inClan = (roles: string[]) => {
   const need = list(env.DISCORD_ROLE);
-  return !need.length || need.some((r) => roles.includes(r));
+  return need.some((r) => roles.includes(r));
 };
 const site = () => env.PUBLIC_URL ?? "http://localhost:5173";
 const back = () => `${site()}/api/auth/callback`;
@@ -52,6 +52,7 @@ const cookie = (path: string, maxAge: number) => ({
 });
 
 export function auth(app: FastifyInstance, db: Db) {
+  const configured = () => env.DISCORD_ID && env.DISCORD_SECRET && env.DISCORD_GUILD?.trim();
   const names = list(env.DISCORD_ADMINS).filter((a) => !/^\d+$/.test(a));
   if (names.length)
     app.log.warn(
@@ -59,15 +60,15 @@ export function auth(app: FastifyInstance, db: Db) {
       "DISCORD_ADMINS takes only Discord user IDs, these entries are ignored",
     );
   app.get("/api/auth/login", async (_req, reply) => {
-    if (!env.DISCORD_ID || !env.DISCORD_SECRET)
+    if (!configured())
       return reply.code(503).send({ error: "login is not configured" });
     const state = randomBytes(16).toString("base64url");
     reply.setCookie("state", state, cookie("/api/auth", 600));
     const q = new URLSearchParams({
-      client_id: env.DISCORD_ID,
+      client_id: env.DISCORD_ID!,
       redirect_uri: back(),
       response_type: "code",
-      scope: env.DISCORD_GUILD ? "identify guilds.members.read" : "identify",
+      scope: "identify guilds.members.read",
       prompt: "none",
       state,
     });
@@ -77,6 +78,8 @@ export function auth(app: FastifyInstance, db: Db) {
   app.get<{ Querystring: { code?: string; state?: string } }>(
     "/api/auth/callback",
     async (req, reply) => {
+      if (!configured())
+        return reply.code(503).send({ error: "login is not configured" });
       const { code, state } = req.query;
       reply.clearCookie("state", { path: "/api/auth" });
       if (!code || !state || state !== req.cookies.state)
@@ -164,6 +167,7 @@ export async function refreshSession(
   const now = Date.now();
   if (!meta?.token) return null;
   if (now - meta.checked < ROLE_TTL) return user;
+  if (!env.DISCORD_GUILD?.trim()) return "unavailable";
   const pending = roleChecks.get(sid);
   if (pending) return pending;
   const check = checkRoles(db, sid, user, meta.token);
