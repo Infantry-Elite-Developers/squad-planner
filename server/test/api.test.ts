@@ -84,6 +84,24 @@ test("admins come from a role or an id, never a username", async () => {
   await s.close();
 });
 
+test("discord errors block expired roles until a successful check", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const sid = await s.user("1", "player", ["boss-role"]);
+  const db = new DatabaseSync(s.file);
+  db.exec("update sessions set checked = 0");
+  db.close();
+  const endpoint = () => s.call(sid, "GET", "/api/users");
+  const mock = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 429 }));
+  assert.equal((await endpoint()).statusCode, 503);
+  mock.mock.mockImplementation(async () => { throw new Error("offline"); });
+  assert.equal((await endpoint()).statusCode, 503);
+  mock.mock.restore();
+  discord({ nick: null, roles: [], user: { id: "1", username: "player", global_name: "player", avatar: null } });
+  assert.equal((await endpoint()).statusCode, 403);
+  assert.equal((await s.call(sid, "GET", "/api/me")).json().admin, false);
+});
+
 test("losing the clan role drops clan access; leaving the guild ends the session", async () => {
   const s = await server();
   const expire = () => {
