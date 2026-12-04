@@ -5,6 +5,6 @@ const db = open(
 );
 const week = Date.now() + 7 * 864e5;
 const sid = (id: string, name: string) =>
-  db.login({ id, name, avatar: null }, false, true, week);
+  db.login({ id, name, avatar: null }, false, true, week, "test-token");
 console.log(JSON.stringify({ a: sid("1", "Alpha"), b: sid("2", "Bravo") }));
 db.close();
