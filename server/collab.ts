@@ -11,8 +11,9 @@ export function rooms(
   db: Db,
   debounce = 2000,
   room: (id: string, need: number) => boolean = () => true,
-): Rooms {
-  return new Hocuspocus<Ctx>({
+) {
+  let stopping = false;
+  const live = new Hocuspocus<Ctx>({
     quiet: true,
     debounce,
     maxDebounce: debounce * 5,
@@ -37,11 +38,22 @@ export function rooms(
       }
     },
     async onStoreDocument({ documentName, document, lastContext }) {
+      if (stopping) return;
       if (!store(db, documentName, document, room, lastContext?.user?.id))
         for (const conn of document.connections.keys())
           conn.close({ code: 4409, reason: "quota" } as CloseEvent);
     },
   });
+  return {
+    live,
+    stop() {
+      stopping = true;
+      live.documents.forEach((doc, id) => {
+        if (!doc.isLoading) store(db, id, doc, room);
+      });
+      live.flushPendingStores();
+    },
+  };
 }
 
 function store(
@@ -56,9 +68,6 @@ function store(
   const plan = toPlan(map, read(doc));
   return db.saveDoc(id, Y.encodeStateAsUpdate(doc), plan, user, (growth) => room(id, growth));
 }
-
-export const storeAll = (r: Rooms, db: Db, room: (id: string, need: number) => boolean) =>
-  r.documents.forEach((d, id) => store(db, id, d, room));
 
 export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
   if (!r.documents.has(id)) return db.dropDoc(id);

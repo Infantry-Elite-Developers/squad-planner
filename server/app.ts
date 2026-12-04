@@ -7,7 +7,7 @@ import type { ServerResponse } from "node:http";
 import { LEADER, TEAM } from "../shared/credits.ts";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth, faces, refreshSession, type Seen } from "./auth.ts";
-import { kick, recheck, replace, rooms, storeAll, sweep } from "./collab.ts";
+import { kick, recheck, replace, rooms, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 import { reportRoute } from "./report.ts";
 import { streamRoute } from "./stream.ts";
@@ -129,11 +129,11 @@ export async function build(
   });
   const roomFits = (id: string, growth: number) =>
     disk() + Math.max(0, growth) <= lim.db && fits(db.authorOf(id), growth);
-  const live = rooms(db, debounce, roomFits);
+  const { live, stop } = rooms(db, debounce, roomFits);
   const timer = setInterval(() => void sweep(live, db), every);
   app.addHook("onClose", async () => {
     clearInterval(timer);
-    storeAll(live, db, roomFits);
+    stop();
     db.close();
   });
   await app.register(cookie);
