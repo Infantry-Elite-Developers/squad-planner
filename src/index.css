@@ -3667,6 +3667,11 @@ img.tac-ava {
   opacity: 1;
   border-color: currentColor;
 }
+.sqd-act > button:not(.sqd-tabs button) {
+  width: 100%;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
 .sqd-check {
   display: flex;
   align-items: center;

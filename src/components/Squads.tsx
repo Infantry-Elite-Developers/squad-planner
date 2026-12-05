@@ -212,19 +212,19 @@ export default function Squads({
                     className={form === "line" ? "active" : undefined}
                     onClick={() => setForm("line")}
                   >
-                    {tr("Цепь")}
+                    {tr("Стрелковая цепь")}
                   </button>
                   <button
                     className={form === "carousel" ? "active" : undefined}
                     onClick={() => setForm("carousel")}
                   >
-                    {tr("Карусель")}
+                    {tr("Огневая карусель")}
                   </button>
                   <button
                     className={form === "spear" ? "active" : undefined}
                     onClick={() => setForm("spear")}
                   >
-                    {tr("Стрела")}
+                    {tr("Бронестрела")}
                   </button>
                 </div>
                 {form === "line" && (
@@ -241,7 +241,7 @@ export default function Squads({
                       }
                       onClick={() => onLineUp(active, lineStep)}
                     >
-                      {tr("Стрелковая цепь")}
+                      {tr("Создать построение")}
                     </button>
                     <label className="sqd-step">
                       <span>
@@ -281,7 +281,7 @@ export default function Squads({
                         onLineUp(active, carStep, bendAfter, bendDir)
                       }
                     >
-                      {tr("Огневая карусель")}
+                      {tr("Создать построение")}
                     </button>
                     <label className="sqd-step">
                       <span>
@@ -364,7 +364,7 @@ export default function Squads({
                       }
                       onClick={() => onSpearhead(active, spearStep, spearSort)}
                     >
-                      {tr("Бронестрела")}
+                      {tr("Создать построение")}
                     </button>
                     <label className="sqd-step">
                       <span>
