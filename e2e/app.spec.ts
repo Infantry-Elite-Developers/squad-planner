@@ -45,6 +45,54 @@ test("a computer gets the chevron cursor, gold over buttons, a phone keeps the u
   expect(await cursor(phone.locator(undo))).toBe("pointer");
 });
 
+test("the move cursor shows over a route, not over grid lines", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const canvas = p.locator(".leaflet-overlay-pane canvas");
+  const hover = async (x: number, y: number) => {
+    await p.waitForTimeout(40);
+    await p.mouse.move(x, y);
+    return canvas.evaluate((e) => getComputedStyle(e).cursor);
+  };
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const labels = () =>
+    p.locator(".grid-label", { hasText: /^[A-Z]$/ }).evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return r.x + r.width / 2;
+      }),
+    );
+  let cols: number[] = [];
+  await expect
+    .poll(
+      async () => {
+        const prev = JSON.stringify(cols);
+        cols = await labels();
+        return cols.length > 1 && JSON.stringify(cols) === prev;
+      },
+      { intervals: [400] },
+    )
+    .toBe(true);
+  const x = Math.round(
+    cols
+      .slice(1)
+      .map((c, i) => (c + cols[i]) / 2)
+      .reduce((a, b) => (Math.abs(b - cx) < Math.abs(a - cx) ? b : a)),
+  );
+  for (let dx = -4; dx <= 4; dx++)
+    expect(await hover(x + dx, cy)).not.toBe("move");
+
+  await p.click(".tool[aria-label='Маршрут']:visible");
+  await p.mouse.click(cx - 120, cy + 60);
+  await p.mouse.click(cx + 120, cy + 60);
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Escape");
+  expect(await hover(cx + 30, cy + 60)).toBe("move");
+});
+
 test("a guest can draw on the map, but tactics require login", async ({
   browser,
 }) => {
