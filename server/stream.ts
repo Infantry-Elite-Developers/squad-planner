@@ -16,12 +16,16 @@ type StreamState =
       started?: string;
       kick?: PlatformStream;
       youtube?: PlatformStream;
+      twitch?: PlatformStream;
     };
 
 const CACHE_TTL = 60 * 1000;
 let cache: { exp: number; data: StreamState } | null = null;
 let kickToken = "";
 let kickTokenExp = 0;
+let twitchToken = "";
+let twitchTokenExp = 0;
+let cacheParent = "";
 
 async function getKickToken(): Promise<string> {
   if (kickToken && Date.now() < kickTokenExp) return kickToken;
@@ -127,8 +131,40 @@ async function resolveYouTube(): Promise<PlatformStream | undefined> {
   };
 }
 
-async function resolveAll(): Promise<StreamState> {
-  const [kick, youtube] = await Promise.all([
+async function resolveTwitch(parent: string): Promise<PlatformStream | undefined> {
+  const channel = process.env.TWITCH_CHANNEL?.trim().toLowerCase();
+  const clientId = process.env.TWITCH_CLIENT_ID?.trim();
+  const secret = process.env.TWITCH_CLIENT_SECRET?.trim();
+  if (!channel || !clientId || !secret) return undefined;
+  const tokenUrl = new URL("https://id.twitch.tv/oauth2/token");
+  tokenUrl.searchParams.set("client_id", clientId);
+  tokenUrl.searchParams.set("client_secret", secret);
+  tokenUrl.searchParams.set("grant_type", "client_credentials");
+  if (!twitchToken || Date.now() >= twitchTokenExp) {
+    const tokenRes = await fetch(tokenUrl, { method: "POST", signal: AbortSignal.timeout(4000) });
+    if (!tokenRes.ok) return undefined;
+    const token = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
+    if (!token.access_token) return undefined;
+    twitchToken = token.access_token;
+    twitchTokenExp = Date.now() + Math.max(60, (token.expires_in ?? 3600) - 60) * 1000;
+  }
+  const apiUrl = new URL("https://api.twitch.tv/helix/streams");
+  apiUrl.searchParams.set("user_login", channel);
+  const res = await fetch(apiUrl, { headers: { "client-id": clientId, authorization: `Bearer ${twitchToken}` }, signal: AbortSignal.timeout(4000) });
+  if (!res.ok) return undefined;
+  const json = (await res.json()) as { data?: Array<{ title?: string; user_name?: string; started_at?: string }> };
+  const stream = json.data?.[0];
+  if (!stream) return undefined;
+  const embed = new URL("https://player.twitch.tv/");
+  embed.searchParams.set("channel", channel);
+  embed.searchParams.set("parent", parent);
+  embed.searchParams.set("autoplay", "true");
+  embed.searchParams.set("muted", "true");
+  return { title: stream.title || stream.user_name || channel, watchUrl: `https://www.twitch.tv/${channel}`, embedUrl: embed.toString(), started: stream.started_at };
+}
+
+async function resolveAll(parent: string): Promise<StreamState> {
+  const [kick, youtube, twitch] = await Promise.all([
     resolveKick().catch((e) => {
       console.error("Kick error:", e);
       return undefined;
@@ -137,24 +173,31 @@ async function resolveAll(): Promise<StreamState> {
       console.error("YT error:", e);
       return undefined;
     }),
+    resolveTwitch(parent).catch((e) => {
+      console.error("Twitch error:", e);
+      return undefined;
+    }),
   ]);
 
-  if (!kick && !youtube) return { live: false };
+  if (!kick && !youtube && !twitch) return { live: false };
 
   return {
     live: true,
-    title: kick?.title || youtube?.title || "Стрим клана",
-    channel: kick ? "kick" : "youtube",
-    started: kick?.started || youtube?.started,
+    title: kick?.title || youtube?.title || twitch?.title || "Стрим клана",
+    channel: kick ? "kick" : youtube ? "youtube" : "twitch",
+    started: kick?.started || youtube?.started || twitch?.started,
     kick,
     youtube,
+    twitch,
   };
 }
 
 export function streamRoute(app: FastifyInstance) {
-  app.get("/api/stream", async () => {
-    if (cache && Date.now() < cache.exp) return cache.data;
-    const data = await resolveAll();
+  app.get("/api/stream", async (request) => {
+    const parent = process.env.TWITCH_PARENT?.trim() || request.hostname || "localhost";
+    if (cache && cacheParent === parent && Date.now() < cache.exp) return cache.data;
+    const data = await resolveAll(parent);
+    cacheParent = parent;
     cache = { exp: Date.now() + CACHE_TTL, data };
     return data;
   });
