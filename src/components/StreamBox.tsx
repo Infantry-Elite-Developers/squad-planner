@@ -18,9 +18,10 @@ type StreamPayload = {
   embedUrl?: string;
   kick?: PlatformStream;
   youtube?: PlatformStream;
+  twitch?: PlatformStream;
 };
 
-type PlayerProvider = "kick" | "youtube";
+type PlayerProvider = "kick" | "youtube" | "twitch";
 type IconProvider = PlayerProvider | "twitch";
 
 type ShutState = { id: string; at: number };
@@ -28,7 +29,7 @@ type ShutState = { id: string; at: number };
 const HOLD = 12 * 3600 * 1000;
 const PROVIDER_KEY = "sqp:stream-provider";
 const VOLUME_KEY = "sqp:stream-volume";
-const PROVIDERS: PlayerProvider[] = ["kick", "youtube"];
+const PROVIDERS: PlayerProvider[] = ["kick", "youtube", "twitch"];
 const none: ShutState = { id: "", at: 0 };
 
 const show = (i: StreamPayload) =>
@@ -90,7 +91,7 @@ function ProviderIcon({ provider }: { provider: IconProvider }) {
 }
 
 function providerLabel(provider: PlayerProvider): string {
-  return provider === "kick" ? "Kick" : "YouTube";
+  return provider === "kick" ? "Kick" : provider === "twitch" ? "Twitch" : "YouTube";
 }
 
 export default function StreamBox({
@@ -121,7 +122,7 @@ export default function StreamBox({
   const [provider, setProvider] = useState<PlayerProvider>(() => {
     try {
       const saved = localStorage.getItem(PROVIDER_KEY);
-      return saved === "youtube" || saved === "kick" ? saved : "kick";
+      return saved === "youtube" || saved === "kick" || saved === "twitch" ? saved : "kick";
     } catch {
       return "kick";
     }
@@ -172,7 +173,7 @@ export default function StreamBox({
 
   const availableProviders = useMemo(
     () => PROVIDERS.filter((p) => Boolean(info[p])),
-    [info.kick, info.youtube],
+    [info.kick, info.youtube, info.twitch],
   );
 
   const activeProvider: PlayerProvider | null = useMemo(() => {
@@ -476,7 +477,7 @@ export default function StreamBox({
               <span>YouTube</span>
             </a>
             <a
-              href="https://www.twitch.tv/skatmaysquad"
+              href={info.twitch?.watchUrl || "https://www.twitch.tv/skatmaysquad"}
               target="_blank"
               rel="noreferrer"
             >
