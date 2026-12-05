@@ -138,6 +138,7 @@ function Grid({ width, height, grid100, grid33 }: Props) {
       <Polyline
         positions={lines}
         pathOptions={{ color: "#000", weight: 1.4, opacity: 0.5 }}
+        interactive={false}
       />
       {Array.from({ length: cols }, (_, i) => (
         <Marker
