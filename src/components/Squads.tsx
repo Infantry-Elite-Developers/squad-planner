@@ -241,7 +241,7 @@ export default function Squads({
                       }
                       onClick={() => onLineUp(active, lineStep)}
                     >
-                      {tr("Стрелковая цепь")}
+                      {tr("Создать построение")}
                     </button>
                     <label className="sqd-step">
                       <span>
@@ -281,7 +281,7 @@ export default function Squads({
                         onLineUp(active, carStep, bendAfter, bendDir)
                       }
                     >
-                      {tr("Огневая карусель")}
+                      {tr("Создать построение")}
                     </button>
                     <label className="sqd-step">
                       <span>
@@ -364,7 +364,7 @@ export default function Squads({
                       }
                       onClick={() => onSpearhead(active, spearStep, spearSort)}
                     >
-                      {tr("Бронестрела")}
+                      {tr("Создать построение")}
                     </button>
                     <label className="sqd-step">
                       <span>
