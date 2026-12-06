@@ -3843,8 +3843,8 @@ img.tac-ava {
   .stream-pill .stream-live {
     animation: live-dot 2s ease-in-out infinite;
   }
-  .stream-box.phone .stream-head button,
-  .stream-box.phone .stream-head a {
+  .stream-box.phone .stream-head > button,
+  .stream-box.phone .stream-head .stream-menu-wrap > button {
     width: 36px;
     height: 36px;
   }
