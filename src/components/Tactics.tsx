@@ -52,6 +52,7 @@ import {
   MapIcon,
   MoreIcon,
   PencilIcon,
+  PlusIcon,
   SaveIcon,
   ShieldIcon,
   TrashIcon,
@@ -137,8 +138,10 @@ type Props = {
   me: Me | null;
   map: string;
   empty: boolean;
+  cur: string | null;
   snapshot: () => Shared;
   onLoad: (s: Shared) => boolean;
+  onNew: () => void;
   onName: (map: string, name: string, id: string) => void;
   flash: (text: string) => void;
   live: string | null;
@@ -180,8 +183,10 @@ export default function Tactics({
   me,
   map,
   empty,
+  cur,
   snapshot,
   onLoad,
+  onNew,
   onName,
   flash,
   live,
@@ -191,7 +196,6 @@ export default function Tactics({
   const [list, setList] = useState<Tactic[] | "err" | null>(null);
   const [tick, setTick] = useState(0);
   const [name, setName] = useState("");
-  const [cur, setCur] = useState<string | null>(null);
   const [edit, setEdit] = useState<{ id: string; name: string } | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [team, setTeam] = useState<string | null>(null);
@@ -331,7 +335,6 @@ export default function Tactics({
     run(
       async () => {
         const t = await addTactic(n, snapshot(), v);
-        setCur(t.id);
         onName(map, n, t.id);
         setName("");
       },
@@ -349,7 +352,6 @@ export default function Tactics({
         async () => {
           if (!onLoad((await getTactic(t.id)).plan)) throw new Error("bad");
           onName(t.map, t.name, t.id);
-          setCur(t.id);
         },
         tr("Загружено: {name}", { name: t.name }),
         notYours,
@@ -398,14 +400,10 @@ export default function Tactics({
     run(
       async () => {
         const plan = (await getTactic(t.id)).plan;
-        setCur(
-          (
-            await addTactic(
-              `${t.name} (${tr("копия")})`.slice(0, 80),
-              plan,
-              "private",
-            )
-          ).id,
+        await addTactic(
+          `${t.name} (${tr("копия")})`.slice(0, 80),
+          plan,
+          "private",
         );
       },
       tr("Копия сохранена в твои тактики"),
@@ -687,6 +685,16 @@ export default function Tactics({
             save();
           }}
         >
+          <button
+            type="button"
+            className="tac-new"
+            title={tr("Новая тактика")}
+            aria-label={tr("Новая тактика")}
+            disabled={busy}
+            onClick={onNew}
+          >
+            <PlusIcon />
+          </button>
           <input
             value={name}
             maxLength={80}

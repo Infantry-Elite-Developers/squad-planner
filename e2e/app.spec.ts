@@ -4,6 +4,7 @@ import {
   test,
   type Browser,
   type Locator,
+  type Page,
   type WebSocketRoute,
 } from "@playwright/test";
 import {
@@ -155,7 +156,7 @@ test("a tactic saved from an empty map can be edited online from scratch", async
   expect(await count(p)).toBe(0);
   await tactics(p);
   await p.fill(".tac-save input", name);
-  await p.click(".tac-save button");
+  await p.click(".tac-save button[type=submit]");
   await expect(p.locator(".tac-open b", { hasText: name })).toBeVisible();
   await online(p, name, "Редактировать вместе онлайн");
   await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
@@ -371,6 +372,81 @@ test("saving an empty map into a tactic asks to clear it", async ({
     .toBe(0);
 });
 
+const objs = async (p: Page, id: string) =>
+  (
+    (await api(p, "GET", `/api/tactics/${id}`)) as unknown as {
+      plan: { o: unknown[] };
+    }
+  ).plan.o.length;
+
+test("the plus starts a new tactic on a clean map, the open one stays as it was", async ({
+  browser,
+}) => {
+  const old = uniq("E2E open");
+  const name = uniq("E2E new");
+  const p = await open(browser, "a");
+  const t = (await api(p, "POST", "/api/tactics", { name: old, plan: plan() }))!;
+  await tactics(p);
+  await p.locator(".tac-open", { hasText: old }).click();
+  await expect.poll(() => count(p)).toBe(1);
+  await expect(p.locator(".tac-list > li.active")).toContainText(old);
+  await place(p, 520, 420);
+  await p.click(".tac-new");
+  const ask = p.locator(".dialog.save-ask");
+  await expect(ask.locator("p")).toContainText(old);
+  await expect(ask.locator("input")).toHaveCount(0);
+  await ask.locator("button", { hasText: "Не сохранять" }).click();
+  await expect.poll(() => count(p)).toBe(0);
+  await expect(p.locator(".tac-list > li.active")).toHaveCount(0);
+  await place(p, 600, 480);
+  await p.fill(".tac-save input", name);
+  await p.press(".tac-save input", "Enter");
+  await expect(p.locator(".tac-list > li.active")).toContainText(name);
+  expect(await objs(p, t.id)).toBe(1);
+  const mine = (await api(
+    p,
+    "GET",
+    "/api/tactics?map=albasrah&scope=mine",
+  )) as unknown as { id: string; name: string }[];
+  expect(await objs(p, mine.find((x) => x.name === name)!.id)).toBe(1);
+});
+
+test("after clearing the map a new plan is not saved over the tactic that was open", async ({
+  browser,
+}) => {
+  const name = uniq("E2E cleared");
+  const p = await open(browser, "b");
+  await api(p, "POST", "/api/tactics", { name, plan: plan() });
+  await tactics(p);
+  await p.locator(".tac-open", { hasText: name }).click();
+  await expect.poll(() => count(p)).toBe(1);
+  await p.locator("button[aria-label='Очистить карту']:visible").click();
+  await p.locator(".dialog button", { hasText: "Очистить" }).click();
+  await expect.poll(() => count(p)).toBe(0);
+  await expect(p.locator(".tac-list > li.active")).toHaveCount(0);
+  await place(p, 520, 420);
+  await p.click(".tac-new");
+  await expect(p.locator(".dialog.save-ask input")).toBeVisible();
+});
+
+test("the plus in an online tactic leaves the room and keeps the tactic", async ({
+  browser,
+}) => {
+  const name = uniq("E2E live plus");
+  const p = await open(browser, "b");
+  await api(p, "POST", "/api/tactics", { name, plan: plan() });
+  await tactics(p);
+  await online(p, name, "Редактировать вместе онлайн");
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await expect.poll(() => count(p)).toBe(1);
+  await p.click(".tac-new");
+  await expect(p.locator(".live-bar")).toHaveCount(0);
+  await expect.poll(() => count(p)).toBe(0);
+  await online(p, name, "Редактировать вместе онлайн");
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await expect.poll(() => count(p)).toBe(1);
+});
+
 test("the tactics guide opens from the tactic menu, the list header and for guests", async ({
   browser,
 }) => {
@@ -387,7 +463,7 @@ test("the tactics guide opens from the tactic menu, the list header and for gues
   const guide = a.locator(".tac-guide");
   await expect(guide).toBeVisible();
   await expect(a.locator(".tac-menu")).toHaveCount(0);
-  await expect(guide.locator(".tac-item")).toHaveCount(10);
+  await expect(guide.locator(".tac-item")).toHaveCount(11);
   await guide.getByRole("button", { name: "Понятно" }).click();
   await expect(guide).toHaveCount(0);
   await a.locator(".tac-scope .tac-help").click();

@@ -9,6 +9,7 @@ import {
   LogOutIcon,
   MapIcon,
   PencilIcon,
+  PlusIcon,
   SaveIcon,
   TrashIcon,
   UsersIcon,
@@ -20,6 +21,13 @@ const rows = (): { title: string; list: Row[] }[] => [
   {
     title: tr("Карта"),
     list: [
+      {
+        icon: <PlusIcon />,
+        label: tr("Новая тактика"),
+        text: tr(
+          "Очищает карту под новый план. Если на карте есть несохранённое, сначала спросит, сохранить ли его. Нарисуй план, впиши название и нажми Сохранить.",
+        ),
+      },
       {
         icon: <MapIcon />,
         label: tr("Открыть на карте"),

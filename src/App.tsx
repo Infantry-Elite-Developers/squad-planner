@@ -388,7 +388,7 @@ export default function App({ me }: { me: Me | null }) {
     name: string;
     id?: string;
   } | null>(null);
-  const [nextMap, setNextMap] = useState<string | null>(null);
+  const [pend, setPend] = useState<{ to: string | null } | null>(null);
   const [guestMap, setGuestMap] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const saved = useRef<Record<string, string>>({});
@@ -944,6 +944,7 @@ export default function App({ me }: { me: Me | null }) {
     saved.current[mapId] = planSig(snapshot());
     mark.current = null;
   });
+  const unsaved = () => !blank && saved.current[mapId] !== planSig(snapshot());
   const goMap = (id: string) => {
     if (id === mapId) return;
     if (room) {
@@ -951,8 +952,7 @@ export default function App({ me }: { me: Me | null }) {
       return;
     }
     if (me) {
-      if (!blank && saved.current[mapId] !== planSig(snapshot()))
-        setNextMap(id);
+      if (unsaved()) setPend({ to: id });
       else chMap(id);
     } else if (!blank) {
       setGuestMap(id);
@@ -960,9 +960,21 @@ export default function App({ me }: { me: Me | null }) {
       chMap(id);
     }
   };
+  const fresh = () => {
+    clear();
+    flash(tr("Чистая карта: нарисуй план, впиши название и нажми Сохранить"));
+  };
+  const newTactic = () => {
+    if (room) setRoom(null);
+    else if (unsaved()) {
+      setPend({ to: null });
+      return;
+    }
+    fresh();
+  };
   const own = tac?.map === mapId && tac.id ? tac : null;
   const saveGo = async (name: string) => {
-    if (!nextMap) return;
+    if (!pend) return;
     setSaving(true);
     try {
       if (own) await editTactic(own.id!, { plan: snapshot() });
@@ -974,8 +986,9 @@ export default function App({ me }: { me: Me | null }) {
         });
       saved.current[mapId] = planSig(snapshot());
       flash(tr("Тактика сохранена"));
-      chMap(nextMap);
-      setNextMap(null);
+      if (pend.to) chMap(pend.to);
+      else clear();
+      setPend(null);
     } catch {
       flash(tr("Не получилось сохранить, попробуй ещё раз"));
     } finally {
@@ -983,10 +996,12 @@ export default function App({ me }: { me: Me | null }) {
     }
   };
   const dropGo = () => {
-    if (!nextMap) return;
-    clear();
-    chMap(nextMap);
-    setNextMap(null);
+    if (!pend) return;
+    if (pend.to) {
+      clear();
+      chMap(pend.to);
+    } else fresh();
+    setPend(null);
   };
 
   const share = async () => {
@@ -1761,6 +1776,7 @@ export default function App({ me }: { me: Me | null }) {
     setGnames((p) => ({ ...p, [mapId]: {} }));
     setGcols((p) => ({ ...p, [mapId]: {} }));
     setZones((p) => ({ ...p, [mapId]: [] }));
+    setTac((t) => (t?.map === mapId ? null : t));
     setSquad(null);
     setSel([]);
     setConfirming(false);
@@ -2518,8 +2534,10 @@ export default function App({ me }: { me: Me | null }) {
                 me={me}
                 map={mapId}
                 empty={blank}
+                cur={own?.id ?? null}
                 snapshot={snapshot}
                 onLoad={apply}
+                onNew={newTactic}
                 onName={(m, name, id) => {
                   setTac({ map: m, name, id });
                   mark.current = m;
@@ -2567,7 +2585,7 @@ export default function App({ me }: { me: Me | null }) {
           />
           <Layers {...layerProps} />
         </div>
-        {nextMap && (
+        {pend && (
           <SaveDialog
             text={
               own
@@ -2584,7 +2602,7 @@ export default function App({ me }: { me: Me | null }) {
             busy={saving}
             onSave={saveGo}
             onDrop={dropGo}
-            onCancel={() => setNextMap(null)}
+            onCancel={() => setPend(null)}
           />
         )}
         {guestMap && (

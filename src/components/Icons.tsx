@@ -128,6 +128,12 @@ export const SaveIcon = () => (
   </Svg>
 );
 
+export const PlusIcon = () => (
+  <Svg>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+
 export const PencilIcon = () => (
   <Svg>
     <path d="M4 20h4L19 9l-4-4L4 16z" />
