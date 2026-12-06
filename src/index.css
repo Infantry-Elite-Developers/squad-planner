@@ -3008,11 +3008,18 @@ body:has(.acct-pop) .toast {
 }
 .tac-save {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 .tac-save input {
   flex: 1;
   min-width: 0;
+}
+.tac-save .tac-new {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  padding: 0;
 }
 .tac-use {
   margin: 8px 0 0;
@@ -3327,6 +3334,9 @@ img.tac-ava {
   .tac-save input,
   .tac-save button {
     min-height: 44px;
+  }
+  .tac-save .tac-new {
+    min-width: 44px;
   }
 }
 
