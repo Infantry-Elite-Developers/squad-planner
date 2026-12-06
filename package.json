@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "overlay:build": "npm run build && electron desktop/main.cjs",
+    "overlay:dev": "vite --host 127.0.0.1",
+    "overlay:package": "npm run build && electron-builder --win nsis",
     "server": "node --env-file-if-exists=.env --watch server/index.ts",
     "test": "node --test server/test/*.test.ts",
     "e2e": "playwright test",
@@ -45,6 +48,8 @@
     "sharp": "^0.35.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
+    "electron": "^40.2.0",
+    "electron-builder": "^26.0.12",
     "ws": "^8.23.0"
   }
 }

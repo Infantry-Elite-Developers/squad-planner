@@ -38,6 +38,10 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     rolldownOptions: {
+      input: {
+        main: "index.html",
+        overlay: "overlay.html",
+      },
       output: {
         codeSplitting: {
           groups: [

@@ -238,8 +238,16 @@ export default function App({ me }: { me: Me | null }) {
     setNotFound(false);
   };
   const [init] = useState(loadLocal);
+  const query = new URLSearchParams(window.location.search);
+  const queryMap = query.get("map");
+  const initialMap = hasMap(queryMap ?? undefined)
+    ? queryMap!
+    : hasMap(init?.mapId)
+      ? init!.mapId
+      : MAPS[0].id;
+  const queryLayer = query.get("layer") ?? undefined;
   const [mapId, setMapId] = useState(
-    hasMap(init?.mapId) ? init!.mapId : MAPS[0].id,
+    initialMap,
   );
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
@@ -276,7 +284,7 @@ export default function App({ me }: { me: Me | null }) {
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
   const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
-    init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
+    queryLayer ?? (initialMap === init?.mapId ? init?.layerId : undefined) ?? firstLayer(initialMap),
   );
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);

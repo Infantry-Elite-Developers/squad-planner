@@ -1,0 +1,61 @@
+const { app, BrowserWindow, globalShortcut, ipcMain, Menu, shell, Tray } = require("electron");
+const path = require("node:path");
+
+let windowRef;
+let tray;
+let clickThrough = false;
+
+function toggleWindow() {
+  if (!windowRef) return;
+  if (windowRef.isVisible()) windowRef.hide();
+  else windowRef.showInactive();
+}
+
+function toggleClickThrough() {
+  clickThrough = !clickThrough;
+  windowRef?.setIgnoreMouseEvents(clickThrough, { forward: true });
+}
+
+function createWindow() {
+  windowRef = new BrowserWindow({
+    width: 430,
+    height: 720,
+    minWidth: 360,
+    minHeight: 520,
+    frame: false,
+    resizable: true,
+    alwaysOnTop: true,
+    show: true,
+    backgroundColor: "#11141b",
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  windowRef.setAlwaysOnTop(true, "floating");
+  windowRef.loadFile(path.join(__dirname, "..", "dist", "overlay.html"));
+  windowRef.on("closed", () => { windowRef = undefined; });
+}
+
+app.whenReady().then(() => {
+  createWindow();
+  tray = new Tray(path.join(__dirname, "..", "public", "icon-192.png"));
+  tray.setToolTip("Squad Planner Overlay");
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: "Show / hide overlay", click: toggleWindow },
+    { label: "Click-through", type: "checkbox", checked: false, click: toggleClickThrough },
+    { type: "separator" },
+    { label: "Quit", click: () => app.quit() },
+  ]));
+  globalShortcut.register("CommandOrControl+Shift+O", toggleWindow);
+  globalShortcut.register("CommandOrControl+Shift+P", toggleClickThrough);
+});
+
+ipcMain.on("overlay-hide", () => windowRef?.hide());
+ipcMain.on("overlay-click-through", toggleClickThrough);
+ipcMain.on("overlay-open-external", (_event, url) => {
+  if (typeof url === "string" && /^https:\/\//.test(url)) shell.openExternal(url);
+});
+
+app.on("will-quit", () => globalShortcut.unregisterAll());
