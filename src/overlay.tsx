@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MAPS, mapsInfo } from "./map/maps";
 import { click, solve } from "./map/solver";
@@ -19,16 +19,39 @@ declare global {
 
 const SITE = "https://elite.myftp.org";
 const firstMap = MAPS[0].id;
+const STORAGE_KEY = "sqp:overlay-state";
+
+type OverlayState = {
+  mapId: string;
+  layerId: string;
+  picked: number[];
+  side: 0 | 1;
+};
+
+function readState(): Partial<OverlayState> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) as Partial<OverlayState> : {};
+  } catch {
+    return {};
+  }
+}
 
 function layerName(layer: Layer) {
   return layer.id.replaceAll("_", " ");
 }
 
 function Overlay() {
-  const [mapId, setMapId] = useState(firstMap);
-  const [layerId, setLayerId] = useState(mapsInfo[firstMap].layers[0].id);
-  const [picked, setPicked] = useState<number[]>([]);
-  const [side, setSide] = useState<0 | 1>(0);
+  const saved = useMemo(readState, []);
+  const savedMap = typeof saved.mapId === "string" && mapsInfo[saved.mapId] ? saved.mapId : firstMap;
+  const savedLayers = mapsInfo[savedMap].layers;
+  const savedLayer = typeof saved.layerId === "string" && savedLayers.some((item) => item.id === saved.layerId)
+    ? saved.layerId
+    : savedLayers[0].id;
+  const [mapId, setMapId] = useState(savedMap);
+  const [layerId, setLayerId] = useState(savedLayer);
+  const [picked, setPicked] = useState<number[]>(Array.isArray(saved.picked) ? saved.picked : []);
+  const [side, setSide] = useState<0 | 1>(saved.side === 1 ? 1 : 0);
   const map = MAPS.find((item) => item.id === mapId) ?? MAPS[0];
   const data = mapsInfo[mapId];
   const layers = data?.layers ?? [];
@@ -44,6 +67,10 @@ function Overlay() {
           .map(([id]) => id),
       )
     : new Set<number>();
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mapId, layerId, picked, side }));
+  }, [mapId, layerId, picked, side]);
 
   const changeMap = (id: string) => {
     const next = mapsInfo[id]?.layers[0]?.id ?? "";
