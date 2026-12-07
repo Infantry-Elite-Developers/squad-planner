@@ -34,7 +34,8 @@ function createWindow() {
     },
   });
   windowRef.setAlwaysOnTop(true, "floating");
-  windowRef.loadFile(path.join(__dirname, "..", "dist", "overlay.html"));
+  if (process.env.SQP_OVERLAY_URL) windowRef.loadURL(`${process.env.SQP_OVERLAY_URL}/overlay.html`);
+  else windowRef.loadFile(path.join(__dirname, "..", "dist", "overlay.html"));
   windowRef.on("closed", () => { windowRef = undefined; });
 }
 
