@@ -49,11 +49,7 @@ export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
         ×{rate}
       </button>
       {RATES.map((r) => (
-        <button
-          key={r}
-          className={r === rate ? "sim-r on" : "sim-r"}
-          onClick={() => setRate(r)}
-        >
+        <button key={r} className={r === rate ? "sim-r on" : "sim-r"} onClick={() => setRate(r)}>
           ×{r}
         </button>
       ))}

@@ -46,11 +46,7 @@ export function LayersBody({
     <>
       <h3>{tr("Слои")}</h3>
       <label className="check">
-        <input
-          type="checkbox"
-          checked={showGrid}
-          onChange={(e) => onShowGrid(e.target.checked)}
-        />
+        <input type="checkbox" checked={showGrid} onChange={(e) => onShowGrid(e.target.checked)} />
         {tr("Сетка 300 м")}
       </label>
       <label className={showGrid ? "check" : "check disabled"}>
@@ -88,9 +84,7 @@ export function LayersBody({
         onChange={onLayer}
       />
       {showPts && hint && <p className="muted tip">{hint}</p>}
-      {showPts && canReset && (
-        <button onClick={onResetPts}>{tr("Сбросить точки")}</button>
-      )}
+      {showPts && canReset && <button onClick={onResetPts}>{tr("Сбросить точки")}</button>}
     </>
   );
 }

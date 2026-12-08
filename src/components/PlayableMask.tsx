@@ -10,21 +10,13 @@ type Props = {
 
 export default function PlayableMask({ width, height, border }: Props) {
   const hole = useMemo(
-    () =>
-      border && border.length >= 3
-        ? border.map(([x, y]) => toLatLng(x, y))
-        : null,
+    () => (border && border.length >= 3 ? border.map(([x, y]) => toLatLng(x, y)) : null),
     [border],
   );
   const mask = useMemo(() => {
     if (!hole) return null;
     return [
-      [
-        toLatLng(0, 0),
-        toLatLng(width, 0),
-        toLatLng(width, height),
-        toLatLng(0, height),
-      ],
+      [toLatLng(0, 0), toLatLng(width, 0), toLatLng(width, height), toLatLng(0, height)],
       hole,
     ];
   }, [width, height, hole]);

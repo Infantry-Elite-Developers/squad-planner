@@ -46,13 +46,7 @@ const grouped = (ids: string[], f: (id: string) => ReactNode) =>
     ) : null;
   });
 
-export default function CmdPicker({
-  pick,
-  teams,
-  size,
-  onChange,
-  onSize,
-}: Props) {
+export default function CmdPicker({ pick, teams, size, onChange, onSize }: Props) {
   const sides = cmdSides(teams);
   const ability = pick.split(":").pop()!;
   const info = ability ? cmdInfo(abilityInfo(ability).kind) : null;
@@ -89,9 +83,7 @@ export default function CmdPicker({
               {ids.length ? (
                 grouped(ids, (id) => btn(id, `${s}:${id}`))
               ) : (
-                <p className="muted">
-                  {tr("Нет данных по абилкам этой фракции")}
-                </p>
+                <p className="muted">{tr("Нет данных по абилкам этой фракции")}</p>
               )}
             </div>
           );
@@ -103,23 +95,16 @@ export default function CmdPicker({
             (id) => btn(id),
           )}
           <p className="muted tip" style={{ marginTop: 6 }}>
-            {tr(
-              "Выбери фракции на вкладке Фракции, чтобы оставить только их абилки",
-            )}
+            {tr("Выбери фракции на вкладке Фракции, чтобы оставить только их абилки")}
           </p>
         </>
       )}
       {info && (
         <>
-          <div className="cmd-g">
-            {isCircle(info.id) ? tr("Диаметр") : tr("Длина")}
-          </div>
+          <div className="cmd-g">{isCircle(info.id) ? tr("Диаметр") : tr("Длина")}</div>
           <div className="fire-pick">
             {!fixed && (
-              <button
-                className={activeSize === 0 ? "mv active" : "mv"}
-                onClick={() => onSize(0)}
-              >
+              <button className={activeSize === 0 ? "mv active" : "mv"} onClick={() => onSize(0)}>
                 {tr("Авто")}
               </button>
             )}

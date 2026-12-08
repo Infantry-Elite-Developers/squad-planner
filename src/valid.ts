@@ -7,16 +7,14 @@ import type { Teams } from "./units";
 
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown) => typeof v === "string" && v.length > 0;
-const opt = (v: unknown, ok: (v: unknown) => boolean) =>
-  v === undefined || ok(v);
+const opt = (v: unknown, ok: (v: unknown) => boolean) => v === undefined || ok(v);
 const int = (v: unknown) => Number.isInteger(v);
 const one = (list: unknown[]) => (v: unknown) => list.includes(v);
 const pt = (p: unknown) => !!p && num((p as Point).x) && num((p as Point).y);
 const side = (v: unknown) => v === "blue" || v === "red";
 const types = OBJECTS.map((o) => o.id);
 const move = one(MOVES.map((m) => m.id));
-const hex = (v: unknown) =>
-  typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
+const hex = (v: unknown) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
 
 export const okObj = (o: unknown): o is Placed => {
   const p = o as Placed;
@@ -33,15 +31,12 @@ export const okObj = (o: unknown): o is Placed => {
   );
 };
 
-const moves = (v: unknown) =>
-  v === undefined || (Array.isArray(v) && v.every(move));
+const moves = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(move));
 const stops = (v: unknown) =>
   !!v &&
   typeof v === "object" &&
   !Array.isArray(v) &&
-  Object.entries(v).every(
-    ([k, s]) => /^[1-9]\d{0,4}$/.test(k) && num(s) && (s as number) >= 0,
-  );
+  Object.entries(v).every(([k, s]) => /^[1-9]\d{0,4}$/.test(k) && num(s) && (s as number) >= 0);
 
 export const okLine = (o: unknown): o is Drawing => {
   const d = o as Drawing;
@@ -81,13 +76,7 @@ export const okZone = (o: unknown): o is Zone => {
 
 export const okTeams = (t: unknown): t is Teams => {
   const x = t as Teams;
-  return (
-    !!x &&
-    typeof x.blue === "object" &&
-    !!x.blue &&
-    typeof x.red === "object" &&
-    !!x.red
-  );
+  return !!x && typeof x.blue === "object" && !!x.blue && typeof x.red === "object" && !!x.red;
 };
 
 export const only = <T>(list: unknown, ok: (o: unknown) => o is T): T[] =>
@@ -95,9 +84,7 @@ export const only = <T>(list: unknown, ok: (o: unknown) => o is T): T[] =>
 
 export const texts = (rec: unknown): Record<string, string> =>
   rec && typeof rec === "object"
-    ? Object.fromEntries(
-        Object.entries(rec).filter(([, v]) => typeof v === "string"),
-      )
+    ? Object.fromEntries(Object.entries(rec).filter(([, v]) => typeof v === "string"))
     : {};
 
 export const nums = (list: unknown): number[] =>

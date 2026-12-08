@@ -1,21 +1,7 @@
 import { tr } from "../i18n";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Marker,
-  Polygon,
-  Polyline,
-  Popup,
-  Tooltip,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
-import {
-  divIcon,
-  DomEvent,
-  LineUtil,
-  point,
-  type LeafletMouseEvent,
-} from "leaflet";
+import { Marker, Polygon, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { divIcon, DomEvent, LineUtil, point, type LeafletMouseEvent } from "leaflet";
 import { suppressNextClick } from "../dom";
 import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
@@ -62,8 +48,7 @@ const etaText = (
   stops?: Record<number, number>,
 ) => {
   const rows = mvs.map(
-    (m) =>
-      `${moveInfo(m).short} ${fmtTime(routeEta(pts, m, mount, mapK, stops))}`,
+    (m) => `${moveInfo(m).short} ${fmtTime(routeEta(pts, m, mount, mapK, stops))}`,
   );
   if (wait) {
     if (rows.length === 1) rows[0] += ` · ${tr("старт")} +${fmtTime(wait)}`;
@@ -90,9 +75,7 @@ function EtaLabel({
     () => textIcon("draw-eta", etaText(pts, mvs, wait, mount, mapK, stops)),
     [pts, mvs, wait, mount, mapK, stops],
   );
-  return (
-    <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />
-  );
+  return <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />;
 }
 
 function EtaTooltip({
@@ -200,8 +183,7 @@ function Line({
     [map, d.id, d.pts],
   );
   const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
-  const moved =
-    tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
+  const moved = tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
   const base = moved ? xform(d.pts, moved) : d.pts;
   const pts = !vx
     ? base
@@ -226,11 +208,7 @@ function Line({
     let cur: Tf = { dx: 0, dy: 0, a: 0 };
     let moved = false;
     const move = (ev: MouseEvent) => {
-      if (
-        !moved &&
-        Math.hypot(ev.clientX - ev0.clientX, ev.clientY - ev0.clientY) < 4
-      )
-        return;
+      if (!moved && Math.hypot(ev.clientX - ev0.clientX, ev.clientY - ev0.clientY) < 4) return;
       moved = true;
       const p = fromLatLng(map.mouseEventToLatLng(ev));
       cur = rot
@@ -241,8 +219,7 @@ function Line({
           }
         : { dx: p.x - s.x, dy: p.y - s.y, a: 0 };
       setTf(cur);
-      if (!rot)
-        preview(map, { ids: dragIds(d.id), src: d.id, dx: cur.dx, dy: cur.dy });
+      if (!rot) preview(map, { ids: dragIds(d.id), src: d.id, dx: cur.dx, dy: cur.dy });
     };
     const up = () => {
       window.removeEventListener("mousemove", move);
@@ -263,8 +240,7 @@ function Line({
   };
   const mvs = lineMoves(d);
   const wait = d.wait ?? 0;
-  const setWait = (w: number) =>
-    onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
+  const setWait = (w: number) => onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
   const setStop = (i: number, sec: number) => {
     const v = Math.max(0, Math.round(sec) || 0);
     const next = { ...(d.stops ?? {}) };
@@ -272,24 +248,17 @@ function Line({
     else delete next[i];
     onEdit(d.id, { stops: Object.keys(next).length ? next : undefined });
   };
-  const knobs =
-    !free && ((tool === "pan" && on && !tf) || (hit && tool === "strike"));
+  const knobs = !free && ((tool === "pan" && on && !tf) || (hit && tool === "strike"));
   const spots = useMemo(
     () => ({
       c: base.map((p) => toLatLng(p.x, p.y)),
-      m: base
-        .slice(1)
-        .map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
+      m: base.slice(1).map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
     }),
     [base],
   );
   const body = hit ? ll(strike(pts)) : [];
   const Hit = hit ? Polygon : Polyline;
-  const bend = (i: number, q: Point) => [
-    ...d.pts.slice(0, i),
-    q,
-    ...d.pts.slice(i),
-  ];
+  const bend = (i: number, q: Point) => [...d.pts.slice(0, i), q, ...d.pts.slice(i)];
   return (
     <>
       {hit && (
@@ -363,10 +332,7 @@ function Line({
         {tool === "pan" && hit && (
           <Popup>
             <div className="line-pop">
-              <button
-                className="flip"
-                onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}
-              >
+              <button className="flip" onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}>
                 ⇄ {tr("Развернуть направление")}
               </button>
             </div>
@@ -408,11 +374,7 @@ function Line({
               <b>{tr("Задержка старта")}</b>
               <div className="waits">
                 {WAITS.map((w) => (
-                  <button
-                    key={w}
-                    className={w === wait ? "on" : ""}
-                    onClick={() => setWait(w)}
-                  >
+                  <button key={w} className={w === wait ? "on" : ""} onClick={() => setWait(w)}>
                     {w ? `${w} ${tr("с")}` : tr("нет")}
                   </button>
                 ))}
@@ -438,13 +400,7 @@ function Line({
             icon={headIcon(pts[n - 2], pts[n - 1], color)}
             interactive={false}
           />
-          <EtaLabel
-            p={pts[n - 1]}
-            pts={pts}
-            mvs={mvs}
-            wait={wait}
-            stops={d.stops}
-          />
+          <EtaLabel p={pts[n - 1]} pts={pts} mvs={mvs} wait={wait} stops={d.stops} />
           {d.kind === "route" &&
             pts.map((p, i) => {
               const s = i > 0 && i < n - 1 ? (d.stops?.[i] ?? 0) : 0;
@@ -480,10 +436,7 @@ function Line({
                 suppressNextClick();
                 setVx(null);
                 onEdit(d.id, {
-                  pts: bend(
-                    i + 1,
-                    clamp(fromLatLng(e.target.getLatLng()), width, height),
-                  ),
+                  pts: bend(i + 1, clamp(fromLatLng(e.target.getLatLng()), width, height)),
                 });
               },
             }}
@@ -518,11 +471,7 @@ function Line({
                 },
                 dragend: (e) => {
                   suppressNextClick();
-                  const q = clamp(
-                    fromLatLng(e.target.getLatLng()),
-                    width,
-                    height,
-                  );
+                  const q = clamp(fromLatLng(e.target.getLatLng()), width, height);
                   setVx(null);
                   onEdit(d.id, { pts: d.pts.map((x, k) => (k === i ? q : x)) });
                 },
@@ -574,16 +523,7 @@ type DrawerProps = {
   onDraw: (d: Drawing) => void;
 };
 
-function Drawer({
-  tool,
-  side,
-  mvs,
-  brushColor,
-  brushWidth,
-  width,
-  height,
-  onDraw,
-}: DrawerProps) {
+function Drawer({ tool, side, mvs, brushColor, brushWidth, width, height, onDraw }: DrawerProps) {
   const map = useMap();
   const [pts, setPts] = useState<Point[]>([]);
   const [cur, setCur] = useState<Point | null>(null);
@@ -630,12 +570,7 @@ function Drawer({
     const down = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       const target = e.target as HTMLElement | null;
-      if (
-        target?.closest(
-          ".leaflet-control, .leaflet-popup, .sel-anchor, .draw-bar",
-        )
-      )
-        return;
+      if (target?.closest(".leaflet-control, .leaflet-popup, .sel-anchor, .draw-bar")) return;
       if (e.pointerType !== "mouse") {
         pointers.add(e.pointerId);
         if (pointers.size > 1) {
@@ -713,8 +648,7 @@ function Drawer({
 
   const finish = (list: Point[]) => {
     const clean = list.filter(
-      (p, i) =>
-        i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
+      (p, i) => i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
     );
     if (clean.length >= 2 && pathLen(clean) >= 10)
       onDraw({
@@ -848,11 +782,7 @@ function Drawer({
       <div ref={bar} className="draw-bar">
         <button onClick={undo}>↶ {tr("Точка")}</button>
         {many && (
-          <button
-            className="ok"
-            disabled={pts.length < 2}
-            onClick={() => finish(pts)}
-          >
+          <button className="ok" disabled={pts.length < 2} onClick={() => finish(pts)}>
             ✓ {tr("Готово")}
           </button>
         )}

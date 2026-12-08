@@ -46,7 +46,12 @@ export default function MyReports({ onClose, onNew }: { onClose: () => void; onN
 
   return createPortal(
     <div className="backdrop" onMouseDown={onClose}>
-      <div className="dialog tickets" role="dialog" aria-modal="true" onMouseDown={(e) => e.stopPropagation()}>
+      <div
+        className="dialog tickets"
+        role="dialog"
+        aria-modal="true"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         <h2>{tr("Мои обращения")}</h2>
         {list === null ? (
           <p>{tr("Загрузка...")}</p>

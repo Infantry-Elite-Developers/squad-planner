@@ -24,7 +24,11 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
     if (tool === "select") map.dragging.disable();
     const down = (e: PointerEvent) => {
       if (!e.isPrimary || e.button !== 0 || (tool === "pan" && !e.ctrlKey)) return;
-      if ((e.target as Element).closest(".leaflet-marker-icon, .leaflet-control, .leaflet-interactive, button, input"))
+      if (
+        (e.target as Element).closest(
+          ".leaflet-marker-icon, .leaflet-control, .leaflet-interactive, button, input",
+        )
+      )
         return;
       e.stopPropagation();
       e.preventDefault();
@@ -64,10 +68,7 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
   if (!box) return null;
   return (
     <Rectangle
-      bounds={latLngBounds(
-        toLatLng(box[0].x, box[0].y),
-        toLatLng(box[1].x, box[1].y),
-      )}
+      bounds={latLngBounds(toLatLng(box[0].x, box[0].y), toLatLng(box[1].x, box[1].y))}
       interactive={false}
       pathOptions={{ color: "#d4a73a", weight: 1, dashArray: "4 4", fillOpacity: 0.08 }}
     />

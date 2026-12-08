@@ -58,12 +58,7 @@ function Units({ drawings }: { drawings: Drawing[] }) {
         <Marker
           key={`${d.id}:${mv}`}
           position={toLatLng(p.x, p.y)}
-          icon={unitIcon(
-            iconUrl(UNIT[mv], d.side),
-            mv === "inf" ? 0 : p.deg,
-            p.done,
-            cd || p.wait,
-          )}
+          icon={unitIcon(iconUrl(UNIT[mv], d.side), mv === "inf" ? 0 : p.deg, p.done, cd || p.wait)}
           interactive={false}
           zIndexOffset={1000 - i}
         />

@@ -86,7 +86,8 @@ export function advance(layer: Layer, picked: number[], us: 0 | 1): number[] {
 
 export function click(layer: Layer, picked: number[], us: 0 | 1, id: number): number[] {
   const s = solve(layer, picked, us);
-  if (!s.pinned.has(id)) return s.steps.get(id)?.size ? advance(layer, [...picked, id], us) : picked;
+  if (!s.pinned.has(id))
+    return s.steps.get(id)?.size ? advance(layer, [...picked, id], us) : picked;
   const depth = (p: number) => s.pinned.get(p) ?? Infinity;
   const at = depth(id);
   return picked.filter((p) => s.pinned.has(p) && depth(p) < at);

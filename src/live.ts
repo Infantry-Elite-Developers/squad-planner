@@ -12,10 +12,7 @@ const ROOM = "sqp:room";
 export function readRoom(): Room | null {
   try {
     const r = JSON.parse(sessionStorage.getItem(ROOM) ?? "null");
-    return r &&
-      typeof r.id === "string" &&
-      typeof r.name === "string" &&
-      typeof r.map === "string"
+    return r && typeof r.id === "string" && typeof r.name === "string" && typeof r.map === "string"
       ? { id: r.id, name: r.name, map: r.map, view: !!r.view }
       : null;
   } catch {

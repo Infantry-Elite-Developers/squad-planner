@@ -25,17 +25,11 @@ const MAP = layerFactions as Record<string, LayerEntry>;
 function findLayerEntry(layer: string): LayerEntry | null {
   if (!layer) return null;
   if (MAP[layer]) return MAP[layer];
-  const hit = Object.entries(MAP).find(
-    ([k]) => k.toLowerCase() === layer.toLowerCase(),
-  );
+  const hit = Object.entries(MAP).find(([k]) => k.toLowerCase() === layer.toLowerCase());
   return hit ? hit[1] : null;
 }
 
-export function getSideEntry(
-  layer: string,
-  side: Side,
-  us: 0 | 1 = 0,
-): TeamLayerEntry | null {
+export function getSideEntry(layer: string, side: Side, us: 0 | 1 = 0): TeamLayerEntry | null {
   const entry = findLayerEntry(layer);
   if (!entry) return null;
   const swap = entry.gamemode === "Invasion" && us === 1;
@@ -93,9 +87,7 @@ export function isUnitAllowedOnLayer(
 
   if (
     units.some(
-      (u) =>
-        u.toLowerCase().endsWith(`_${compactType}`) ||
-        u.toLowerCase().endsWith(compactType),
+      (u) => u.toLowerCase().endsWith(`_${compactType}`) || u.toLowerCase().endsWith(compactType),
     )
   ) {
     return true;

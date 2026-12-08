@@ -24,34 +24,20 @@ const ago = (ms: number) => {
 };
 
 export const trail = (now = Date.now()) =>
-  items.map(
-    (e) =>
-      `${ago(now - e.at).padStart(7)}  ${e.text}${e.n > 1 ? ` ×${e.n}` : ""}`,
-  );
+  items.map((e) => `${ago(now - e.at).padStart(7)}  ${e.text}${e.n > 1 ? ` ×${e.n}` : ""}`);
 
 const label = (el: Element) =>
-  (
-    el.getAttribute("aria-label") ||
-    el.getAttribute("title") ||
-    (el as HTMLElement).innerText ||
-    ""
-  )
+  (el.getAttribute("aria-label") || el.getAttribute("title") || (el as HTMLElement).innerText || "")
     .split("\n")[0]
     .slice(0, 50);
 
 const editable = (t: EventTarget | null) =>
-  t instanceof HTMLElement &&
-  (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-const CLICKABLE =
-  "button, a, [role=button], summary, input[type=checkbox], input[type=radio]";
+const CLICKABLE = "button, a, [role=button], summary, input[type=checkbox], input[type=radio]";
 
 export function track() {
-  note(
-    /^#[sp]=/.test(location.hash)
-      ? "открыл сайт по ссылке на план"
-      : "открыл сайт",
-  );
+  note(/^#[sp]=/.test(location.hash) ? "открыл сайт по ссылке на план" : "открыл сайт");
   addEventListener(
     "click",
     (e) => {
@@ -64,17 +50,11 @@ export function track() {
   addEventListener(
     "keydown",
     (e) => {
-      if (e.repeat || ["Control", "Shift", "Alt", "Meta"].includes(e.key))
-        return;
+      if (e.repeat || ["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
       const combo = e.ctrlKey || e.metaKey || e.altKey;
       const plain = e.key !== "Enter" && e.key !== "Escape";
       if (editable(e.target) && !combo && plain) return;
-      const key =
-        e.key === " "
-          ? "Space"
-          : e.key.length === 1
-            ? e.key.toUpperCase()
-            : e.key;
+      const key = e.key === " " ? "Space" : e.key.length === 1 ? e.key.toUpperCase() : e.key;
       const mods = [
         e.ctrlKey && "Ctrl",
         e.metaKey && "Cmd",
@@ -93,7 +73,6 @@ export function useTrail(state: Record<string, string | number>) {
     const p = prev.current;
     prev.current = state;
     if (!p) return;
-    for (const [k, v] of Object.entries(state))
-      if (p[k] !== v) note(`${k}: ${p[k]} → ${v}`);
+    for (const [k, v] of Object.entries(state)) if (p[k] !== v) note(`${k}: ${p[k]} → ${v}`);
   });
 }

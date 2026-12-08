@@ -33,9 +33,7 @@ export default function ToolIcon({ id }: { id: ToolId }) {
     >
       <path
         d={PATHS[id]}
-        strokeDasharray={
-          id === "route" || id === "select" ? "2.5 2.5" : undefined
-        }
+        strokeDasharray={id === "route" || id === "select" ? "2.5 2.5" : undefined}
       />
     </svg>
   );

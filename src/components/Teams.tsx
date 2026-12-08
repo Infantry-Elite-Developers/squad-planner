@@ -15,10 +15,7 @@ import {
 } from "../units";
 import Dropdown from "./Dropdown";
 import { getSideRoleOnLayer } from "../layerRole";
-import {
-  isFactionAllowedOnLayer,
-  isUnitAllowedOnLayer,
-} from "../layerFactions";
+import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "../layerFactions";
 
 type Props = {
   teams: TeamsState;
@@ -53,9 +50,7 @@ function Stats({ v }: { v: Veh }) {
         </span>
       )}
       {!!v.delay && (
-        <span className="stat-delay">
-          {tr("Появится на {d}-й минуте", { d: v.delay })}
-        </span>
+        <span className="stat-delay">{tr("Появится на {d}-й минуте", { d: v.delay })}</span>
       )}
     </>
   );
@@ -83,9 +78,7 @@ function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
       <span className="grow">
         <span className="pick-top">
           <span className="pick-name">{label ?? name}</span>
-          <span className={used ? "unit-n on" : "unit-n"}>
-            {used ? `${used}/${n}` : `×${n}`}
-          </span>
+          <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
         </span>
         {veh && <Stats v={veh} />}
       </span>
@@ -93,33 +86,23 @@ function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
   );
 }
 
-export default function Teams({
-  teams,
-  layer,
-  us,
-  onChange,
-  onPlace,
-}: Props) {
+export default function Teams({ teams, layer, us, onChange, onPlace }: Props) {
   const [tab, setTab] = useState<keyof TeamsState>("blue");
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type, layer);
   const role = getSideRoleOnLayer(layer, tab, us);
   const def = role === "defense" && !!unit?.def;
   const deck = def ? unit!.def! : unit;
-  const factionAllowed =
-    !team.faction || isFactionAllowedOnLayer(layer, tab, team.faction, us);
+  const factionAllowed = !team.faction || isFactionAllowedOnLayer(layer, tab, team.faction, us);
   const typeAllowed =
     !team.faction ||
     !team.type ||
-    (!!unit &&
-      isUnitAllowedOnLayer(layer, tab, team.faction, team.type, unit.id, us));
+    (!!unit && isUnitAllowedOnLayer(layer, tab, team.faction, team.type, unit.id, us));
   const activeFaction = factionAllowed && typeAllowed ? team.faction : "";
   const set = (t: Team) => onChange({ ...teams, [tab]: t });
   const counts = useLabels().used;
   const used = (key: string) => counts[`${tab}|${key}`] ?? 0;
-  const allFactions = FACTIONS.filter((f) =>
-    UNIT_TYPES.some((t) => findUnit(f, t, layer)),
-  );
+  const allFactions = FACTIONS.filter((f) => UNIT_TYPES.some((t) => findUnit(f, t, layer)));
   return (
     <section>
       <div className="sides">
@@ -153,11 +136,7 @@ export default function Teams({
           set({
             ...team,
             faction: f,
-            type: f
-              ? ok(team.type)
-                ? team.type
-                : (UNIT_TYPES.find(ok) ?? "")
-              : "",
+            type: f ? (ok(team.type) ? team.type : (UNIT_TYPES.find(ok) ?? "")) : "",
             def: role === "defense",
           });
         }}
@@ -167,23 +146,14 @@ export default function Teams({
           {UNIT_TYPES.map((t) => {
             const u = findUnit(team.faction, t, layer);
             if (!u) return null;
-            const allowed = isUnitAllowedOnLayer(
-              layer,
-              tab,
-              team.faction,
-              t,
-              u.id,
-              us,
-            );
+            const allowed = isUnitAllowedOnLayer(layer, tab, team.faction, t, u.id, us);
             return (
               <button
                 key={t}
                 disabled={!allowed}
                 className={`${t === team.type ? "mv active" : "mv"}${allowed ? "" : " disabled"}`}
                 title={tr(u.name)}
-                onClick={() =>
-                  allowed && set({ ...team, type: t, def: role === "defense" })
-                }
+                onClick={() => allowed && set({ ...team, type: t, def: role === "defense" })}
               >
                 {unitLabel(t, u)}
               </button>
@@ -198,9 +168,7 @@ export default function Teams({
       {unit && deck && (
         <div className="unit">
           <b>{tr(unit.name)}</b>
-          <p className="muted tip">
-            {tr("Клик по строке: поставить на карту")}
-          </p>
+          <p className="muted tip">{tr("Клик по строке: поставить на карту")}</p>
           <h4>{tr("Техника")}</h4>
           <ul>
             {deck.vehicles.map((v, i) => (

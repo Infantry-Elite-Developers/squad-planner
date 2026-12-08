@@ -14,9 +14,7 @@ type RawMap = {
 };
 
 const BY_ID = new Map<string, RawLayer>();
-for (const m of Object.values(
-  layersData as unknown as Record<string, RawMap>,
-)) {
+for (const m of Object.values(layersData as unknown as Record<string, RawMap>)) {
   for (const l of m.layers ?? []) {
     BY_ID.set(l.id.toLowerCase(), l);
   }
@@ -27,11 +25,7 @@ export function getLayerInfo(layerId: string): RawLayer | null {
   return BY_ID.get(layerId.toLowerCase()) ?? null;
 }
 
-export function getSideRoleOnLayer(
-  layerId: string,
-  side: Side,
-  us: 0 | 1 = 0,
-): SideRole {
+export function getSideRoleOnLayer(layerId: string, side: Side, us: 0 | 1 = 0): SideRole {
   const layer = getLayerInfo(layerId);
   if (!layer || layer.mode !== "Invasion") return "attack";
 

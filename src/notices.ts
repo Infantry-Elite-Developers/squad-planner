@@ -1,6 +1,13 @@
 import { useSyncExternalStore } from "react";
 
-export type Notice = { id: string; text: string; at: number; read: boolean; ticket?: number; desk?: boolean };
+export type Notice = {
+  id: string;
+  text: string;
+  at: number;
+  read: boolean;
+  ticket?: number;
+  desk?: boolean;
+};
 
 const KEY = "sqp:notices";
 const subs = new Set<() => void>();
@@ -10,7 +17,9 @@ function load(): Notice[] {
   if (cache) return cache;
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    cache = Array.isArray(v) ? v.filter((n) => typeof n?.id === "string" && typeof n?.text === "string") : [];
+    cache = Array.isArray(v)
+      ? v.filter((n) => typeof n?.id === "string" && typeof n?.text === "string")
+      : [];
   } catch {
     cache = [];
   }

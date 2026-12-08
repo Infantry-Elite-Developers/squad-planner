@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import "../tour.css";
@@ -23,9 +16,7 @@ const GAP = 14;
 
 const q = (s: string) => () => document.querySelector(s);
 const tab = (name: string) => () =>
-  [...document.querySelectorAll(".sidebar .tab")].find((e) =>
-    e.textContent?.includes(name),
-  );
+  [...document.querySelectorAll(".sidebar .tab")].find((e) => e.textContent?.includes(name));
 
 function steps(phone: boolean): Step[] {
   const map = {
@@ -52,9 +43,7 @@ function steps(phone: boolean): Step[] {
   const phases = {
     at: q(".dock-bar .phases"),
     title: tr("Фазы"),
-    text: tr(
-      "Разбей план на этапы: у каждой фазы своя расстановка. «+» копирует текущую фазу.",
-    ),
+    text: tr("Разбей план на этапы: у каждой фазы своя расстановка. «+» копирует текущую фазу."),
   };
   if (phone)
     return [
@@ -63,9 +52,7 @@ function steps(phone: boolean): Step[] {
       {
         at: q(".topbar .isl button"),
         title: tr("Значки"),
-        text: tr(
-          "Тут постройки, пехота и техника. Выбери значок и тапни по карте.",
-        ),
+        text: tr("Тут постройки, пехота и техника. Выбери значок и тапни по карте."),
       },
       {
         at: q(".dock .tools"),
@@ -109,8 +96,7 @@ function steps(phone: boolean): Step[] {
 function rectOf(el: Element | null | undefined): Box | null {
   if (!el) return null;
   const r = el.getBoundingClientRect();
-  if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight)
-    return null;
+  if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight) return null;
   return {
     top: r.top - PAD,
     left: r.left - PAD,
@@ -119,11 +105,7 @@ function rectOf(el: Element | null | undefined): Box | null {
   };
 }
 
-function place(
-  hole: Box | null,
-  card: { w: number; h: number },
-  phone: boolean,
-) {
+function place(hole: Box | null, card: { w: number; h: number }, phone: boolean) {
   const vw = innerWidth;
   const vh = innerHeight;
   const clampX = (x: number) => Math.max(12, Math.min(vw - card.w - 12, x));
@@ -139,25 +121,15 @@ function place(
   const cx = hole.left + hole.width / 2 - card.w / 2;
   if (hole.top + hole.height + GAP + card.h < vh)
     return { left: clampX(cx), top: hole.top + hole.height + GAP };
-  if (hole.top - GAP - card.h > 0)
-    return { left: clampX(cx), top: hole.top - GAP - card.h };
+  if (hole.top - GAP - card.h > 0) return { left: clampX(cx), top: hole.top - GAP - card.h };
   const cy = clampY(hole.top + hole.height / 2 - card.h / 2);
   if (hole.left + hole.width + GAP + card.w < vw)
     return { left: hole.left + hole.width + GAP, top: cy };
-  if (hole.left - GAP - card.w > 0)
-    return { left: hole.left - GAP - card.w, top: cy };
+  if (hole.left - GAP - card.w > 0) return { left: hole.left - GAP - card.w, top: cy };
   return { left: clampX(cx), top: vh - card.h - 12 };
 }
 
-function Hero({
-  title,
-  text,
-  children,
-}: {
-  title: ReactNode;
-  text: string;
-  children: ReactNode;
-}) {
+function Hero({ title, text, children }: { title: ReactNode; text: string; children: ReactNode }) {
   return (
     <div className="tour-hero" role="dialog" aria-modal="true">
       <div className="tour-glow" />
@@ -169,13 +141,7 @@ function Hero({
   );
 }
 
-export default function Tour({
-  phone,
-  onClose,
-}: {
-  phone: boolean;
-  onClose: () => void;
-}) {
+export default function Tour({ phone, onClose }: { phone: boolean; onClose: () => void }) {
   const [list] = useState(() => steps(phone));
   const [i, setI] = useState(-1);
   const [hole, setHole] = useState<Box | null>(null);
@@ -197,10 +163,7 @@ export default function Tour({
     return () => removeEventListener("resize", measure);
   }, [measure]);
 
-  const next = useCallback(
-    () => (i >= last ? onClose() : setI(i + 1)),
-    [i, last, onClose],
-  );
+  const next = useCallback(() => (i >= last ? onClose() : setI(i + 1)), [i, last, onClose]);
   const back = useCallback(() => setI(Math.max(-1, i - 1)), [i]);
 
   useEffect(() => {
@@ -269,9 +232,7 @@ export default function Tour({
       {i === last && (
         <Hero
           title={tr("Готово")}
-          text={tr(
-            "Тур можно пройти ещё раз в окне ⓘ внизу экрана. Удачной игры!",
-          )}
+          text={tr("Тур можно пройти ещё раз в окне ⓘ внизу экрана. Удачной игры!")}
         >
           <div className="tour-actions">
             <button className="tour-go" autoFocus onClick={onClose}>
@@ -281,14 +242,7 @@ export default function Tour({
         </Hero>
       )}
       {step && (
-        <div
-          key={i}
-          ref={card}
-          className="tour-card"
-          role="dialog"
-          aria-modal="true"
-          style={pos}
-        >
+        <div key={i} ref={card} className="tour-card" role="dialog" aria-modal="true" style={pos}>
           <div className="tour-bar">
             <i style={{ width: `${((i + 1) / last) * 100}%` }} />
           </div>

@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { tr } from "../i18n";
 import type { Drawing } from "../drawings";
-import {
-  SQUAD_COLORS,
-  type Placed,
-  objectInfo,
-  isGroundVehicle,
-} from "../objects";
+import { SQUAD_COLORS, type Placed, objectInfo, isGroundVehicle } from "../objects";
 
 type Props = {
   nums: number[];
@@ -21,19 +16,8 @@ type Props = {
   onColor: (n: number, color: string) => void;
   onRemove: (n: number) => void;
   onSelect: (n: number) => void;
-  onLineUp: (
-    n: number,
-    step: number,
-    bendAfter?: number,
-    bendDir?: 1 | -1,
-    soft?: boolean,
-  ) => void;
-  onSpearhead: (
-    n: number,
-    step: number,
-    byClass?: boolean,
-    soft?: boolean,
-  ) => void;
+  onLineUp: (n: number, step: number, bendAfter?: number, bendDir?: 1 | -1, soft?: boolean) => void;
+  onSpearhead: (n: number, step: number, byClass?: boolean, soft?: boolean) => void;
 };
 
 const Cross = () => (
@@ -68,13 +52,10 @@ export default function Squads({
   const [spearSort, setSpearSort] = useState(true);
 
   const count = (n: number) =>
-    objects.filter((o) => o.g === n).length +
-    lines.filter((d) => d.g === n).length;
+    objects.filter((o) => o.g === n).length + lines.filter((d) => d.g === n).length;
 
   const infCount = active
-    ? objects.filter(
-        (o) => o.g === active && objectInfo(o.type).group === "infantry",
-      ).length
+    ? objects.filter((o) => o.g === active && objectInfo(o.type).group === "infantry").length
     : 0;
   const vehCount = active
     ? objects.filter((o) => o.g === active && isGroundVehicle(o.type)).length
@@ -95,11 +76,7 @@ export default function Squads({
   return (
     <section>
       <div className="sqd-head">
-        <button
-          className="sqd-chip"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
+        <button className="sqd-chip" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span
             className={active ? "sqd-n" : "sqd-n none"}
             style={{ background: active ? colors[active] : undefined }}
@@ -107,9 +84,7 @@ export default function Squads({
             {active || <Cross />}
           </span>
           <span className="grow">
-            {active
-              ? names[active] || tr("Отряд {n}", { n: active })
-              : tr("Без отряда")}
+            {active ? names[active] || tr("Отряд {n}", { n: active }) : tr("Без отряда")}
           </span>
           {active ? <span className="muted">{count(active)}</span> : null}
           <svg className={open ? "up" : undefined} viewBox="0 0 10 6">
@@ -117,11 +92,7 @@ export default function Squads({
           </svg>
         </button>
         {active ? (
-          <button
-            className="sqd-out"
-            title={tr("Без отряда (Esc)")}
-            onClick={() => onActive(null)}
-          >
+          <button className="sqd-out" title={tr("Без отряда (Esc)")} onClick={() => onActive(null)}>
             <Cross />
           </button>
         ) : null}
@@ -143,27 +114,17 @@ export default function Squads({
               <button
                 key={n}
                 className={n === active ? "sqd active" : "sqd"}
-                title={
-                  n === active
-                    ? tr("Снять выбор отряда")
-                    : tr("Ставить за этот отряд")
-                }
+                title={n === active ? tr("Снять выбор отряда") : tr("Ставить за этот отряд")}
                 onClick={() => onActive(n === active ? null : n)}
               >
                 <span className="sqd-n" style={{ background: colors[n] }}>
                   {n}
                 </span>
-                <span className="grow">
-                  {names[n] || tr("Отряд {n}", { n })}
-                </span>
+                <span className="grow">{names[n] || tr("Отряд {n}", { n })}</span>
                 <span className="muted">{count(n)}</span>
               </button>
             ))}
-            <button
-              className="sqd add"
-              disabled={nums.length >= 9}
-              onClick={onAdd}
-            >
+            <button className="sqd add" disabled={nums.length >= 9} onClick={onAdd}>
               {tr("+ Отряд")}
             </button>
           </div>
@@ -176,10 +137,7 @@ export default function Squads({
                   placeholder={tr("Отряд {n}", { n: active })}
                   onChange={(e) => onRename(active, e.target.value)}
                 />
-                <button
-                  title={tr("Выделить отряд на карте")}
-                  onClick={() => onSelect(active)}
-                >
+                <button title={tr("Выделить отряд на карте")} onClick={() => onSelect(active)}>
                   ◎
                 </button>
                 <button
@@ -234,10 +192,7 @@ export default function Squads({
                       title={
                         infCount < 2
                           ? tr("Нужно минимум 2 пехотинца в отряде")
-                          : tr(
-                              "Выстроить пехоту отряда в линию с шагом {n} м",
-                              { n: lineStep },
-                            )
+                          : tr("Выстроить пехоту отряда в линию с шагом {n} м", { n: lineStep })
                       }
                       onClick={() => onLineUp(active, lineStep)}
                     >
@@ -272,14 +227,9 @@ export default function Squads({
                       title={
                         infCount < 2
                           ? tr("Нужно минимум 2 пехотинца в отряде")
-                          : tr(
-                              "Выстроить пехоту в огневую карусель с шагом {n} м",
-                              { n: carStep },
-                            )
+                          : tr("Выстроить пехоту в огневую карусель с шагом {n} м", { n: carStep })
                       }
-                      onClick={() =>
-                        onLineUp(active, carStep, bendAfter, bendDir)
-                      }
+                      onClick={() => onLineUp(active, carStep, bendAfter, bendDir)}
                     >
                       {tr("Создать построение")}
                     </button>
@@ -306,11 +256,7 @@ export default function Squads({
                     <label className="sqd-step">
                       <span>
                         {tr("Изгиб 90°")}{" "}
-                        <b>
-                          {bendAfter
-                            ? tr("после {n}-го", { n: bendAfter })
-                            : tr("нет")}
-                        </b>
+                        <b>{bendAfter ? tr("после {n}-го", { n: bendAfter }) : tr("нет")}</b>
                       </span>
                       <input
                         type="range"
@@ -357,10 +303,9 @@ export default function Squads({
                       title={
                         !canSpear
                           ? tr("Нужна минимум 1 техника и ещё хотя бы 1 юнит")
-                          : tr(
-                              "Выстроить технику колонной с шагом {n} м, пехоту позади",
-                              { n: spearStep },
-                            )
+                          : tr("Выстроить технику колонной с шагом {n} м, пехоту позади", {
+                              n: spearStep,
+                            })
                       }
                       onClick={() => onSpearhead(active, spearStep, spearSort)}
                     >

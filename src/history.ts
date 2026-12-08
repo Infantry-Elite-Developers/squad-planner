@@ -6,7 +6,16 @@ const LIMIT = 100;
 export function useHistory<T extends object>(state: T, restore: (s: T) => void) {
   const rs = useRef(restore);
   rs.current = restore;
-  const h = useRef({ past: [] as T[], future: [] as T[], prev: null as T | null, last: 0, skip: false, soft: false, wasSoft: false, join: false });
+  const h = useRef({
+    past: [] as T[],
+    future: [] as T[],
+    prev: null as T | null,
+    last: 0,
+    skip: false,
+    soft: false,
+    wasSoft: false,
+    join: false,
+  });
   const snap = useMemo(() => state, Object.values(state));
 
   useEffect(() => {
@@ -27,19 +36,16 @@ export function useHistory<T extends object>(state: T, restore: (s: T) => void) 
     s.prev = snap;
   }, [snap]);
 
-  const go = useCallback(
-    (from: T[], to: T[]) => {
-      const s = h.current;
-      const next = from.pop();
-      if (!next || !s.prev) return false;
-      to.push(s.prev);
-      s.skip = true;
-      s.wasSoft = false;
-      rs.current(next);
-      return true;
-    },
-    [],
-  );
+  const go = useCallback((from: T[], to: T[]) => {
+    const s = h.current;
+    const next = from.pop();
+    if (!next || !s.prev) return false;
+    to.push(s.prev);
+    s.skip = true;
+    s.wasSoft = false;
+    rs.current(next);
+    return true;
+  }, []);
 
   return useMemo(
     () => ({

@@ -176,22 +176,16 @@ export const cmdSides = (teams: Teams) =>
 export function cmdChoices(teams: Teams) {
   const sides = cmdSides(teams);
   if (!sides.length) return ABILITIES.map((a) => a.id);
-  return sides.flatMap((s) =>
-    (FACTION_CMD[teams[s].faction] ?? []).map((id) => `${s}:${id}`),
-  );
+  return sides.flatMap((s) => (FACTION_CMD[teams[s].faction] ?? []).map((id) => `${s}:${id}`));
 }
 
-export const abilityInfo = (id: string) =>
-  ABILITIES.find((a) => a.id === id) ?? ABILITIES[0];
+export const abilityInfo = (id: string) => ABILITIES.find((a) => a.id === id) ?? ABILITIES[0];
 export const zoneAbility = (z: Pick<CmdZone, "kind" | "v">) =>
-  ABILITIES.find((a) => a.id === z.v) ??
-  ABILITIES.find((a) => a.kind === z.kind)!;
-export const abilityIcon = (id: string) =>
-  `/markers/cmd/${abilityInfo(id).icon}.webp`;
+  ABILITIES.find((a) => a.id === z.v) ?? ABILITIES.find((a) => a.kind === z.kind)!;
+export const abilityIcon = (id: string) => `/markers/cmd/${abilityInfo(id).icon}.webp`;
 
 export const cmdInfo = (k: CmdKind) => CMD.find((c) => c.id === k)!;
-export const isCircle = (k: CmdKind) =>
-  k === "arty" || k === "uav" || k === "mortar";
+export const isCircle = (k: CmdKind) => k === "arty" || k === "uav" || k === "mortar";
 
 const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 
@@ -202,8 +196,7 @@ export function clampEnd(kind: CmdKind, a: Point, b: Point): Point {
   const { min, max } = cmdInfo(kind);
   const k = isCircle(kind) ? 2 : 1;
   const d = dist(a, b);
-  const want =
-    Math.min(Math.max(Math.round((d * k) / STEP) * STEP, min), max) / k;
+  const want = Math.min(Math.max(Math.round((d * k) / STEP) * STEP, min), max) / k;
   if (!d) return { x: a.x + want, y: a.y };
   return {
     x: a.x + ((b.x - a.x) * want) / d,
@@ -211,12 +204,7 @@ export function clampEnd(kind: CmdKind, a: Point, b: Point): Point {
   };
 }
 
-export function stripCorners(
-  a: Point,
-  b: Point,
-  width: number,
-  pad = 0,
-): Point[] {
+export function stripCorners(a: Point, b: Point, width: number, pad = 0): Point[] {
   const d = dist(a, b) || 1;
   const ux = (b.x - a.x) / d;
   const uy = (b.y - a.y) / d;

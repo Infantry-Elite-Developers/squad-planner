@@ -25,8 +25,7 @@ const keep = (n: Node) => {
   return true;
 };
 
-const frame = () =>
-  new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
 const waitTiles = async (map: LMap, timeoutMs = 8000) => {
   const pane = map.getPane("tilePane");
@@ -49,9 +48,7 @@ const waitTiles = async (map: LMap, timeoutMs = 8000) => {
   }
   await Promise.all(
     [...pane.querySelectorAll("img")].map((img) =>
-      img.complete && img.naturalWidth
-        ? img.decode().catch(() => undefined)
-        : Promise.resolve(),
+      img.complete && img.naturalWidth ? img.decode().catch(() => undefined) : Promise.resolve(),
     ),
   );
 };
@@ -73,28 +70,17 @@ const stitchTiles = (map: LMap, el: HTMLElement, W: number, H: number) => {
     if (!img.complete || !img.naturalWidth) continue;
     const r = img.getBoundingClientRect();
     if (r.width > 0 && r.height > 0)
-      ctx.drawImage(
-        img,
-        r.left - base.left,
-        r.top - base.top,
-        r.width,
-        r.height,
-      );
+      ctx.drawImage(img, r.left - base.left, r.top - base.top, r.width, r.height);
   }
   box.prepend(c);
   return c;
 };
 
-const isColor = (c: string) =>
-  !!c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
+const isColor = (c: string) => !!c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
 
 const getAngle = (el: Element, stopAt: Element) => {
   let rad = 0;
-  for (
-    let cur: Element | null = el;
-    cur && cur !== stopAt;
-    cur = cur.parentElement
-  ) {
+  for (let cur: Element | null = el; cur && cur !== stopAt; cur = cur.parentElement) {
     const t = getComputedStyle(cur).transform;
     if (!t || t === "none") continue;
     try {
@@ -215,17 +201,10 @@ const renderDirectCanvas = async (
     }
   }
 
-  for (const pane of box.querySelectorAll(
-    ".leaflet-marker-pane, .leaflet-tooltip-pane",
-  )) {
+  for (const pane of box.querySelectorAll(".leaflet-marker-pane, .leaflet-tooltip-pane")) {
     for (const node of pane.querySelectorAll<HTMLElement>("*")) {
       const cs = getComputedStyle(node);
-      if (
-        cs.display === "none" ||
-        cs.visibility === "hidden" ||
-        Number(cs.opacity) === 0
-      )
-        continue;
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
       const r = node.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
       const cx = r.left - base.left + r.width / 2;
@@ -245,26 +224,14 @@ const renderDirectCanvas = async (
       if (!bg && !bc) continue;
 
       const w = Math.abs(rad) > 0.001 ? node.offsetWidth || r.width : r.width;
-      const h =
-        Math.abs(rad) > 0.001 ? node.offsetHeight || r.height : r.height;
+      const h = Math.abs(rad) > 0.001 ? node.offsetHeight || r.height : r.height;
       const corner = parseFloat(cs.borderTopLeftRadius) || 0;
       ctx.save();
       ctx.globalAlpha = Number(cs.opacity) || 1;
       if (Math.abs(rad) > 0.001) {
         ctx.translate(cx, cy);
         ctx.rotate(rad);
-        drawBox(
-          ctx,
-          -w / 2,
-          -h / 2,
-          w,
-          h,
-          corner,
-          bg,
-          bw,
-          bc,
-          cs.borderTopStyle,
-        );
+        drawBox(ctx, -w / 2, -h / 2, w, h, corner, bg, bw, bc, cs.borderTopStyle);
       } else {
         drawBox(
           ctx,
@@ -283,32 +250,20 @@ const renderDirectCanvas = async (
     }
   }
 
-  for (const pane of box.querySelectorAll(
-    ".leaflet-marker-pane, .leaflet-tooltip-pane",
-  )) {
+  for (const pane of box.querySelectorAll(".leaflet-marker-pane, .leaflet-tooltip-pane")) {
     for (const img of pane.querySelectorAll<HTMLImageElement>("img")) {
       if (!img.complete || !img.naturalWidth) continue;
       const cs = getComputedStyle(img);
-      if (
-        cs.display === "none" ||
-        cs.visibility === "hidden" ||
-        Number(cs.opacity) === 0
-      )
-        continue;
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
       const r = img.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
       const rad = getAngle(img, pane);
-      const w =
-        Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
-      const h =
-        Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
+      const w = Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
+      const h = Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
       ctx.save();
       ctx.globalAlpha = Number(cs.opacity) || 1;
       if (Math.abs(rad) > 0.001) {
-        ctx.translate(
-          r.left - base.left + r.width / 2,
-          r.top - base.top + r.height / 2,
-        );
+        ctx.translate(r.left - base.left + r.width / 2, r.top - base.top + r.height / 2);
         ctx.rotate(rad);
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
       } else {
@@ -323,19 +278,12 @@ const renderDirectCanvas = async (
   )) {
     for (const svg of pane.querySelectorAll<SVGSVGElement>("svg")) {
       const cs = getComputedStyle(svg);
-      if (
-        cs.display === "none" ||
-        cs.visibility === "hidden" ||
-        Number(cs.opacity) === 0
-      )
-        continue;
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
       const r = svg.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
       const rad = getAngle(svg, pane);
-      const w =
-        Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
-      const h =
-        Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
+      const w = Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
+      const h = Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
       const clone = svg.cloneNode(true) as SVGSVGElement;
       clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
       clone.setAttribute("width", String(w));
@@ -351,8 +299,7 @@ const renderDirectCanvas = async (
         const scs = getComputedStyle(shape);
         const target = cloneShapes[idx] as SVGElement | undefined;
         if (!target) return;
-        if (scs.fill && scs.fill !== "none")
-          target.setAttribute("fill", scs.fill);
+        if (scs.fill && scs.fill !== "none") target.setAttribute("fill", scs.fill);
         if (scs.stroke && scs.stroke !== "none") {
           target.setAttribute("stroke", scs.stroke);
           target.setAttribute("stroke-width", scs.strokeWidth);
@@ -370,10 +317,7 @@ const renderDirectCanvas = async (
       ctx.save();
       ctx.globalAlpha = Number(cs.opacity) || 1;
       if (Math.abs(rad) > 0.001) {
-        ctx.translate(
-          r.left - base.left + r.width / 2,
-          r.top - base.top + r.height / 2,
-        );
+        ctx.translate(r.left - base.left + r.width / 2, r.top - base.top + r.height / 2);
         ctx.rotate(rad);
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
       } else {
@@ -386,9 +330,7 @@ const renderDirectCanvas = async (
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const range = document.createRange();
-  for (const pane of box.querySelectorAll(
-    ".leaflet-marker-pane, .leaflet-tooltip-pane",
-  )) {
+  for (const pane of box.querySelectorAll(".leaflet-marker-pane, .leaflet-tooltip-pane")) {
     const walker = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
     let node: Node | null;
     while ((node = walker.nextNode())) {
@@ -396,12 +338,7 @@ const renderDirectCanvas = async (
       const parent = node.parentElement;
       if (!text || !parent) continue;
       const cs = getComputedStyle(parent);
-      if (
-        cs.display === "none" ||
-        cs.visibility === "hidden" ||
-        Number(cs.opacity) === 0
-      )
-        continue;
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
       range.selectNodeContents(node);
       const r = range.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
@@ -432,12 +369,7 @@ const renderDirectCanvas = async (
   return out;
 };
 
-export async function savePng(
-  el: HTMLElement,
-  name: string,
-  w: number,
-  h: number,
-) {
+export async function savePng(el: HTMLElement, name: string, w: number, h: number) {
   const map = current;
   if (!map) throw new Error("no map");
   const center = map.getCenter();
@@ -487,9 +419,7 @@ export async function savePng(
       }
     }
     if (out) {
-      blob = await new Promise<Blob | null>((r) =>
-        out!.toBlob(r, "image/jpeg", 0.9),
-      );
+      blob = await new Promise<Blob | null>((r) => out!.toBlob(r, "image/jpeg", 0.9));
     }
   } finally {
     stitched?.remove();

@@ -1,15 +1,6 @@
 import { tr } from "./i18n";
 export type MoveClass =
-  | "inf"
-  | "logi"
-  | "truck"
-  | "jeep"
-  | "moto"
-  | "wheel"
-  | "track"
-  | "tank"
-  | "heli"
-  | "boat";
+  "inf" | "logi" | "truck" | "jeep" | "moto" | "wheel" | "track" | "tank" | "heli" | "boat";
 
 export type MoveInfo = {
   id: MoveClass;
@@ -55,8 +46,7 @@ export const MOVES: MoveInfo[] = [
   { id: "heli", name: tr("Вертолёт"), short: tr("Верт"), kmh: 180, start: 45 },
   { id: "boat", name: tr("Лодка"), short: tr("Лодка"), kmh: 40, start: 10 },
 ];
-export const moveInfo = (id: MoveClass) =>
-  MOVES.find((m) => m.id === id) ?? MOVES[1];
+export const moveInfo = (id: MoveClass) => MOVES.find((m) => m.id === id) ?? MOVES[1];
 const NO_TERRAIN_PENALTY = new Set<MoveClass>(["inf", "heli", "boat"]);
 export const moveKmh = (id: MoveClass, mapK = 1) => {
   const m = moveInfo(id);

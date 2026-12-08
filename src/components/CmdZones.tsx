@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  Circle,
-  Marker,
-  Polygon,
-  Polyline,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
+import { Circle, Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, type DivIcon, type LeafletEventHandlerFnMap } from "leaflet";
 import {
   BUFFER,
@@ -99,21 +92,11 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
   return (
     <>
       {z.kind === "arty" && (
-        <Circle
-          center={ll(z.a)}
-          radius={r + BUFFER}
-          pathOptions={halo}
-          interactive={false}
-        />
+        <Circle center={ll(z.a)} radius={r + BUFFER} pathOptions={halo} interactive={false} />
       )}
       {z.kind === "carpet" && (
         <Polygon
-          positions={stripCorners(
-            z.a,
-            z.b,
-            CARPET_WIDTH + 2 * BUFFER,
-            BUFFER,
-          ).map(ll)}
+          positions={stripCorners(z.a, z.b, CARPET_WIDTH + 2 * BUFFER, BUFFER).map(ll)}
           pathOptions={halo}
           interactive={false}
         />

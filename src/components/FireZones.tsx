@@ -25,8 +25,7 @@ const fit = (p: Point, w: number, h: number): Point => ({
   y: Math.min(Math.max(p.y, 0), h - 1),
 });
 const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
-const deg = (a: Point, b: Point) =>
-  (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+const deg = (a: Point, b: Point) => (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
 const at = (a: Point, r: number, d: number) => ({
   x: a.x + r * Math.cos((d * Math.PI) / 180),
   y: a.y + r * Math.sin((d * Math.PI) / 180),
@@ -44,8 +43,7 @@ function tidy(pts: Point[]) {
   const c = center(near);
   const kept = near.sort((p, q) => deg(c, p) - deg(c, q));
   const out: Point[] = [];
-  for (const p of kept)
-    if (!out.length || dist(out[out.length - 1], p) >= MIN_GAP) out.push(p);
+  for (const p of kept) if (!out.length || dist(out[out.length - 1], p) >= MIN_GAP) out.push(p);
   if (out.length > 3 && dist(out[0], out[out.length - 1]) < MIN_GAP) out.pop();
   return out.length >= 3 ? out : kept;
 }
@@ -74,10 +72,7 @@ function smooth(pts: Point[]) {
       const t3 = t2 * t;
       const f = (a: number, b: number, c: number, d: number) =>
         0.5 *
-        (2 * b +
-          (c - a) * t +
-          (2 * a - 5 * b + 4 * c - d) * t2 +
-          (3 * b - a - 3 * c + d) * t3);
+        (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
       out.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
     }
   }
@@ -92,17 +87,12 @@ function hatch(poly: Point[], k = 1) {
   const r = poly.map((p) => rot(p, k));
   const ys = r.map((p) => p.y);
   const lines: Point[][] = [];
-  for (
-    let y = Math.ceil(Math.min(...ys) / HATCH) * HATCH;
-    y < Math.max(...ys);
-    y += HATCH
-  ) {
+  for (let y = Math.ceil(Math.min(...ys) / HATCH) * HATCH; y < Math.max(...ys); y += HATCH) {
     const xs: number[] = [];
     for (let i = 0; i < r.length; ++i) {
       const a = r[i];
       const b = r[(i + 1) % r.length];
-      if (a.y <= y !== b.y <= y)
-        xs.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
+      if (a.y <= y !== b.y <= y) xs.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
     }
     xs.sort((m, n) => m - n);
     for (let i = 0; i + 1 < xs.length; i += 2)
@@ -117,14 +107,11 @@ function sector(z: FireZone) {
   const r = dist(z.a, z.b);
   const d = deg(z.a, z.b);
   const w = half(z);
-  const arc = Array.from({ length: ARC + 1 }, (_, i) =>
-    at(z.a, r, d - w + (2 * w * i) / ARC),
-  );
+  const arc = Array.from({ length: ARC + 1 }, (_, i) => at(z.a, r, d - w + (2 * w * i) / ARC));
   return [z.a, ...arc];
 }
 
-const span = (pts: Point[]) =>
-  Math.max(...pts.flatMap((p) => pts.map((q) => dist(p, q))));
+const span = (pts: Point[]) => Math.max(...pts.flatMap((p) => pts.map((q) => dist(p, q))));
 
 const labels = new Map<string, DivIcon>();
 const label = (s: string, cls = "", c?: string) => {
@@ -154,15 +141,7 @@ type ShapeProps = {
   onRemove?: (id: string) => void;
 };
 
-function Shape({
-  z: saved,
-  tool,
-  width,
-  height,
-  preview,
-  onEdit,
-  onRemove,
-}: ShapeProps) {
+function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: ShapeProps) {
   const [drag, setDrag] = useState<FireZone | null>(null);
   const z = drag ?? saved;
   const rocket = z.kind === "fire" && z.v === "rocket";
@@ -223,8 +202,7 @@ function Shape({
       zIndexOffset={1000}
       bubblingMouseEvents={false}
       eventHandlers={{
-        drag: (e) =>
-          setDrag(move(fit(fromLatLng(e.target.getLatLng()), width, height))),
+        drag: (e) => setDrag(move(fit(fromLatLng(e.target.getLatLng()), width, height))),
         dragend: (e) => {
           suppressNextClick();
           onEdit!(move(fit(fromLatLng(e.target.getLatLng()), width, height)));
@@ -255,9 +233,7 @@ function Shape({
       b: fit(clamp(saved.a, p), width, height),
     });
     const widen = (p: Point) => {
-      const w = Math.abs(
-        ((deg(saved.a, p) - deg(saved.a, saved.b) + 540) % 360) - 180,
-      );
+      const w = Math.abs(((deg(saved.a, p) - deg(saved.a, saved.b) + 540) % 360) - 180);
       return { ...saved, w: Math.round(Math.min(Math.max(w, 2), 90)) };
     };
     return (
@@ -286,15 +262,11 @@ function Shape({
   const base = corners(saved);
   const corner = (i: number) => (p: Point) => ({
     ...saved,
-    pts: tidy(base.map((q, k) => (k === i ? p : q))).map((q) =>
-      fit(q, width, height),
-    ),
+    pts: tidy(base.map((q, k) => (k === i ? p : q))).map((q) => fit(q, width, height)),
   });
   const insert = (i: number) => (p: Point) => ({
     ...saved,
-    pts: tidy([...base.slice(0, i + 1), p, ...base.slice(i + 1)]).map((q) =>
-      fit(q, width, height),
-    ),
+    pts: tidy([...base.slice(0, i + 1), p, ...base.slice(i + 1)]).map((q) => fit(q, width, height)),
   });
   const remove = (i: number) => () =>
     base.length > 3 ? { ...saved, pts: base.filter((_, k) => k !== i) } : null;
@@ -302,9 +274,7 @@ function Shape({
     const o = center(base);
     return {
       ...saved,
-      pts: base.map((q) =>
-        fit({ x: q.x + p.x - o.x, y: q.y + p.y - o.y }, width, height),
-      ),
+      pts: base.map((q) => fit({ x: q.x + p.x - o.x, y: q.y + p.y - o.y }, width, height)),
     };
   };
   return (
@@ -316,9 +286,7 @@ function Shape({
         eventHandlers={on}
       />
       <Polyline
-        positions={[...hatch(shape), ...(rocket ? hatch(shape, -1) : [])].map(
-          (l) => l.map(ll),
-        )}
+        positions={[...hatch(shape), ...(rocket ? hatch(shape, -1) : [])].map((l) => l.map(ll))}
         pathOptions={{
           color: tone,
           weight: 1.5,
@@ -338,11 +306,8 @@ function Shape({
         interactive={false}
       />
       {edit && handle("c", spots.c, move)}
-      {edit &&
-        spots.p.map((p, i) => handle(`p${i}`, p, corner(i), knob, remove(i)))}
-      {edit &&
-        base.length < MAX_PTS &&
-        spots.m.map((p, i) => handle(`m${i}`, p, insert(i), mid))}
+      {edit && spots.p.map((p, i) => handle(`p${i}`, p, corner(i), knob, remove(i)))}
+      {edit && base.length < MAX_PTS && spots.m.map((p, i) => handle(`m${i}`, p, insert(i), mid))}
     </>
   );
 }
@@ -426,15 +391,7 @@ function Maker({
   });
 
   if (!a || !cur) return null;
-  return (
-    <Shape
-      z={make(a, cur, "new")}
-      tool="fire"
-      width={width}
-      height={height}
-      preview
-    />
-  );
+  return <Shape z={make(a, cur, "new")} tool="fire" width={width} height={height} preview />;
 }
 
 type Props = {

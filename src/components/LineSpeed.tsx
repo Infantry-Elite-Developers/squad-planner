@@ -4,8 +4,7 @@ import { MOVES, type MoveClass } from "../speeds";
 type Props = { mvs: MoveClass[]; onChange: (mvs: MoveClass[]) => void };
 
 export function toggleMove(list: MoveClass[], id: MoveClass): MoveClass[] {
-  if (list.includes(id))
-    return list.length > 1 ? list.filter((x) => x !== id) : list;
+  if (list.includes(id)) return list.length > 1 ? list.filter((x) => x !== id) : list;
   return [...list, id];
 }
 

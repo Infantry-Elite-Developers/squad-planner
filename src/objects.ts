@@ -129,9 +129,7 @@ export const SQUAD_COLORS = [
 export const squadColor = (n: number, custom: Record<number, string>) =>
   custom[n] ?? SQUAD_COLORS[(n - 1) % SQUAD_COLORS.length];
 export const groupColor = (members: Placed[]) =>
-  members.every((m) => m.side === members[0].side)
-    ? sideInfo(members[0].side).color
-    : MIXED_COLOR;
+  members.every((m) => m.side === members[0].side) ? sideInfo(members[0].side).color : MIXED_COLOR;
 
 type Grouped = { g?: number };
 
@@ -145,9 +143,6 @@ export function tidyGroups<T extends Grouped>(
   for (const o of [...list, ...other])
     if (o.g && enemy(o) === o.g < 0) n.set(o.g, (n.get(o.g) ?? 0) + 1);
   const lone = (o: T) =>
-    !!o.g &&
-    (enemy(o) !== o.g < 0 || (!keep.has(o.g) && (n.get(o.g) ?? 0) < 2));
-  return list.some(lone)
-    ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o))
-    : list;
+    !!o.g && (enemy(o) !== o.g < 0 || (!keep.has(o.g) && (n.get(o.g) ?? 0) < 2));
+  return list.some(lone) ? list.map((o) => (lone(o) ? { ...o, g: undefined } : o)) : list;
 }

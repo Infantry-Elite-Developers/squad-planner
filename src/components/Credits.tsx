@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { LEADER, TEAM, type Person } from "../../shared/credits";
 import { tr } from "../i18n";
@@ -26,9 +19,7 @@ const scan = (root: HTMLElement) => {
   const top = root.scrollTop;
   const lift = root.scrollHeight - root.clientHeight;
   const busy = [
-    ...root.querySelectorAll(
-      ".cr-kicker, .cr-title, .cr-sub, .cr-team > *, .cr-foot, .cr-close",
-    ),
+    ...root.querySelectorAll(".cr-kicker, .cr-title, .cr-sub, .cr-team > *, .cr-foot, .cr-close"),
   ].map((e) => {
     const r = e.getBoundingClientRect();
     return {
@@ -51,8 +42,7 @@ const scan = (root: HTMLElement) => {
         y + 12 + GAP < r.top ||
         y - 34 - GAP > r.bottom,
     );
-  const angle = (c: Contact) =>
-    ((Math.atan2(c.x - cx, cy - c.y) * 180) / Math.PI + 360) % 360;
+  const angle = (c: Contact) => ((Math.atan2(c.x - cx, cy - c.y) * 180) / Math.PI + 360) % 360;
   const list: Contact[] = [];
   for (let k = 0; k < 600 && list.length < 7; k++) {
     const x = Math.random() * w;
@@ -93,11 +83,7 @@ function Scramble({ text, delay }: { text: string; delay: number }) {
         k < 0
           ? ""
           : [...text]
-              .map((c, i) =>
-                i < n || c === " "
-                  ? c
-                  : GLYPHS[(Math.random() * GLYPHS.length) | 0],
-              )
+              .map((c, i) => (i < n || c === " " ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
               .join(""),
       );
       if (n < text.length) raf = requestAnimationFrame(step);
@@ -120,17 +106,7 @@ const ICONS = {
 };
 const LABELS = { youtube: "YouTube", twitch: "Twitch", discord: "Discord" };
 
-function Card({
-  p,
-  i,
-  face,
-  lead,
-}: {
-  p: Person;
-  i: number;
-  face?: Face;
-  lead?: boolean;
-}) {
+function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const tilt = (e: PointerEvent) => {
     const el = ref.current!;
@@ -149,10 +125,7 @@ function Card({
   const src = face?.avatar && `${face.avatar}?size=256`;
   const name = p.name;
   return (
-    <div
-      className={lead ? "cr-slot lead" : "cr-slot"}
-      style={{ "--i": i } as CSSProperties}
-    >
+    <div className={lead ? "cr-slot lead" : "cr-slot"} style={{ "--i": i } as CSSProperties}>
       <div
         className={lead ? "cr-card cr-lead" : "cr-card"}
         ref={ref}
@@ -169,11 +142,7 @@ function Card({
         >
           <i className="cr-ring" />
           <i className="cr-ring b" />
-          {src ? (
-            <img src={src} alt="" />
-          ) : (
-            <b className="cr-ini">{name.slice(0, 2)}</b>
-          )}
+          {src ? <img src={src} alt="" /> : <b className="cr-ini">{name.slice(0, 2)}</b>}
           {p.github && (
             <a
               href={p.github}
@@ -190,9 +159,7 @@ function Card({
           )}
         </div>
         <div className="cr-info">
-          <div className="cr-label">
-            {lead ? tr("Командование") : tr("Разработка")}
-          </div>
+          <div className="cr-label">{lead ? tr("Командование") : tr("Разработка")}</div>
           <div className="cr-name">
             <Scramble text={name} delay={1100 + i * 160} />
           </div>
@@ -252,8 +219,7 @@ export default function Credits({ onClose }: { onClose: () => void }) {
     if (!el) return;
     const spin = el.querySelector(".cr-radar")?.getAnimations()[0];
     const t0 = performance.now();
-    const clock = () =>
-      (spin ? Number(spin.currentTime) : performance.now() - t0) / 1000;
+    const clock = () => (spin ? Number(spin.currentTime) : performance.now() - t0) / 1000;
     let radar: ReturnType<typeof scan> | null = null;
     let prev = -1;
     let raf = 0;
@@ -267,8 +233,7 @@ export default function Credits({ onClose }: { onClose: () => void }) {
       if (radar && prev >= 0) {
         radar.list.forEach((c, i) => {
           const a = radar!.angle(c);
-          const hit =
-            prev <= deg ? a > prev && a <= deg : a > prev || a <= deg;
+          const hit = prev <= deg ? a > prev && a <= deg : a > prev || a <= deg;
           if (!hit || t - c.at < SWEEP / 2) return;
           if (c.at > 0) {
             const x = c.x + c.vx;
@@ -352,27 +317,16 @@ export default function Credits({ onClose }: { onClose: () => void }) {
       <div className="cr-body" onMouseDown={(e) => e.stopPropagation()}>
         <div className="cr-kicker">Squad Planner</div>
         <h1 className="cr-title">
-          <span className="cr-tag">[PE]</span>{" "}
-          <Scramble text={tr("Пех Элита")} delay={350} />
+          <span className="cr-tag">[PE]</span> <Scramble text={tr("Пех Элита")} delay={350} />
         </h1>
         <div className="cr-sub">{tr("Кто это сделал")}</div>
         <div className="cr-team">
           {TEAM.slice(0, half).map((p, i) => (
-            <Card
-              key={p.name}
-              p={p}
-              i={i + 1}
-              face={p.id ? faces[p.id] : undefined}
-            />
+            <Card key={p.name} p={p} i={i + 1} face={p.id ? faces[p.id] : undefined} />
           ))}
           <Card p={LEADER} i={0} face={faces[LEADER.id]} lead />
           {TEAM.slice(half).map((p, i) => (
-            <Card
-              key={p.name}
-              p={p}
-              i={half + i + 1}
-              face={p.id ? faces[p.id] : undefined}
-            />
+            <Card key={p.name} p={p} i={half + i + 1} face={p.id ? faces[p.id] : undefined} />
           ))}
         </div>
         <div className="cr-foot">[PE] 2026</div>

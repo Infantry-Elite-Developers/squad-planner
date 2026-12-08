@@ -166,7 +166,11 @@ export default function TicketAdmin({
           <section className="tadmin-list">
             <div className="tadmin-filters">
               {FILTERS.map((f) => (
-                <button key={f.id} className={f.id === filter ? "mv active" : "mv"} onClick={() => setFilter(f.id)}>
+                <button
+                  key={f.id}
+                  className={f.id === filter ? "mv active" : "mv"}
+                  onClick={() => setFilter(f.id)}
+                >
                   {f.name}
                 </button>
               ))}
@@ -187,7 +191,10 @@ export default function TicketAdmin({
               <ul>
                 {list.map((t) => (
                   <li key={t.id}>
-                    <button className={t.id === open ? "on" : undefined} onClick={() => setOpen(t.id)}>
+                    <button
+                      className={t.id === open ? "on" : undefined}
+                      onClick={() => setOpen(t.id)}
+                    >
                       <span className="tadmin-row">
                         <i className={`lvl ${t.level}`} />
                         <b>#{t.id}</b>
@@ -224,7 +231,9 @@ export default function TicketAdmin({
                 ) : (
                   <p className="muted">
                     {full.author ?? tr("Гость")} · {when(full.at)} · {LEVEL[full.level]}
-                    {full.byName && full.changed ? ` · ${STATUS[full.status]}: ${full.byName}, ${when(full.changed)}` : ""}
+                    {full.byName && full.changed
+                      ? ` · ${STATUS[full.status]}: ${full.byName}, ${when(full.changed)}`
+                      : ""}
                   </p>
                 )}
                 <p className="tadmin-desc">{full.body}</p>
@@ -241,7 +250,10 @@ export default function TicketAdmin({
                   {full.fields
                     .filter((f) => !HIDE.has(f.name))
                     .map((f) => (
-                      <div key={f.name} className={/^```/.test(f.value.trim()) ? "wide" : undefined}>
+                      <div
+                        key={f.name}
+                        className={/^```/.test(f.value.trim()) ? "wide" : undefined}
+                      >
                         <dt>{f.name}</dt>
                         <dd>
                           <Value text={f.value} />
@@ -260,7 +272,11 @@ export default function TicketAdmin({
                     />
                     <div className="dialog-actions">
                       <button onClick={() => setAnswer(null)}>{tr("Отмена")}</button>
-                      <button className="primary" disabled={busy} onClick={() => act("done", answer.trim())}>
+                      <button
+                        className="primary"
+                        disabled={busy}
+                        onClick={() => act("done", answer.trim())}
+                      >
                         {tr("Закрыть как готово")}
                       </button>
                     </div>

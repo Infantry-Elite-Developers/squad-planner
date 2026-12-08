@@ -16,7 +16,8 @@ export function curve(pts: Point[]): Point[] {
       const t2 = t * t;
       const t3 = t2 * t;
       const f = (a: number, b: number, c: number, d: number) =>
-        0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+        0.5 *
+        (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
       out.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
     }
   }
@@ -26,7 +27,8 @@ export function curve(pts: Point[]): Point[] {
 export function strike(pts: Point[]): Point[] {
   const c = curve(pts);
   const acc = [0];
-  for (let i = 1; i < c.length; ++i) acc.push(acc[i - 1] + Math.hypot(c[i].x - c[i - 1].x, c[i].y - c[i - 1].y));
+  for (let i = 1; i < c.length; ++i)
+    acc.push(acc[i - 1] + Math.hypot(c[i].x - c[i - 1].x, c[i].y - c[i - 1].y));
   const len = acc[acc.length - 1];
   if (len < 1) return [];
   const head = clamp(len * 0.2, 25, 200);
