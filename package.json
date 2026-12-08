@@ -15,7 +15,9 @@
     "maps:convert": "node tools/convert-maps.js",
     "zones": "node tools/zones.ts",
     "load": "node tools/load.ts",
-    "units": "node tools/units.ts"
+    "units": "node tools/units.ts",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\""
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
@@ -42,6 +44,7 @@
     "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.95.0",
+    "prettier": "^3.10.2",
     "sharp": "^0.35.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
