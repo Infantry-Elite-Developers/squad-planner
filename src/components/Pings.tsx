@@ -10,7 +10,10 @@ export const PING_LIFE = 3000;
 const icons = new Map<string, ReturnType<typeof divIcon>>();
 const icon = (color: string) => {
   if (!icons.has(color))
-    icons.set(color, divIcon({ className: "ping", html: `<i style="--c:${color}"></i>`, iconSize: [26, 26] }));
+    icons.set(
+      color,
+      divIcon({ className: "ping", html: `<i style="--c:${color}"></i>`, iconSize: [26, 26] }),
+    );
   return icons.get(color)!;
 };
 

@@ -174,12 +174,7 @@ export default function CurPoints({
             {z ? (
               <Polygon positions={z} interactive={false} pathOptions={style} />
             ) : (
-              <Circle
-                center={pos(idx)}
-                radius={p.r}
-                interactive={false}
-                pathOptions={style}
-              />
+              <Circle center={pos(idx)} radius={p.r} interactive={false} pathOptions={style} />
             )}
             <Marker
               position={pos(idx)}
@@ -191,18 +186,12 @@ export default function CurPoints({
       })}
       <Marker
         position={toLatLng(...m1)}
-        icon={mainIcon(
-          mCls(0),
-          (us === 1 ? teams?.red.faction : teams?.blue.faction) ?? "",
-        )}
+        icon={mainIcon(mCls(0), (us === 1 ? teams?.red.faction : teams?.blue.faction) ?? "")}
         eventHandlers={{ click: () => onUs(0) }}
       />
       <Marker
         position={toLatLng(...m2)}
-        icon={mainIcon(
-          mCls(1),
-          (us === 1 ? teams?.blue.faction : teams?.red.faction) ?? "",
-        )}
+        icon={mainIcon(mCls(1), (us === 1 ? teams?.blue.faction : teams?.red.faction) ?? "")}
         eventHandlers={{ click: () => onUs(1) }}
       />
     </>

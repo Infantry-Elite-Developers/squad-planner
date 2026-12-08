@@ -34,7 +34,10 @@ export default function Toast({ t, onClose }: { t: ToastItem; onClose: () => voi
       </button>
       <span
         className="toast-bar"
-        style={{ animationDuration: `${t.ms}ms`, animationPlayState: paused ? "paused" : "running" }}
+        style={{
+          animationDuration: `${t.ms}ms`,
+          animationPlayState: paused ? "paused" : "running",
+        }}
       />
     </div>
   );

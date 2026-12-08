@@ -20,10 +20,7 @@ export type Drawing = {
 
 export const lineMoves = (d: Pick<Drawing, "mv" | "mvs">): MoveClass[] =>
   d.mvs?.length ? d.mvs : [d.mv ?? "logi"];
-export const flipStops = (
-  stops: Record<number, number> | undefined,
-  n: number,
-) => {
+export const flipStops = (stops: Record<number, number> | undefined, n: number) => {
   if (!stops) return undefined;
   const next: Record<number, number> = {};
   for (const [k, v] of Object.entries(stops)) {
@@ -40,9 +37,7 @@ export const pathLen = (pts: Point[]) => {
 };
 
 export const fmtLen = (m: number) =>
-  m >= 1000
-    ? `${(m / 1000).toFixed(2)} ${tr("км")}`
-    : `${Math.round(m)} ${tr("м")}`;
+  m >= 1000 ? `${(m / 1000).toFixed(2)} ${tr("км")}` : `${Math.round(m)} ${tr("м")}`;
 
 const turnAngle = (a: Point, b: Point, c: Point) => {
   const x1 = b.x - a.x;
@@ -134,11 +129,8 @@ export const posAtTime = (
   }
   return { x: pts[n - 1].x, y: pts[n - 1].y, deg: 0, done: true, wait: 0 };
 };
-export const startAt = (
-  d: Drawing,
-  mount: boolean,
-  mv: MoveClass = d.mv ?? "logi",
-) => (d.wait ?? 0) + (mount ? moveInfo(mv).start : 0);
+export const startAt = (d: Drawing, mount: boolean, mv: MoveClass = d.mv ?? "logi") =>
+  (d.wait ?? 0) + (mount ? moveInfo(mv).start : 0);
 
 export const arriveAt = (d: Drawing, mount: boolean, mv: MoveClass, mapK = 1) =>
   startAt(d, mount, mv) + travelTime(d.pts, mv, mapK, d.stops);

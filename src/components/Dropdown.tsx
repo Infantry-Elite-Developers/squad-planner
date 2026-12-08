@@ -88,10 +88,7 @@ export default function Dropdown({
                 key={o.value}
                 disabled={o.disabled}
                 className={
-                  [
-                    o.value === value ? "active" : "",
-                    o.disabled ? "disabled" : "",
-                  ]
+                  [o.value === value ? "active" : "", o.disabled ? "disabled" : ""]
                     .filter(Boolean)
                     .join(" ") || undefined
                 }

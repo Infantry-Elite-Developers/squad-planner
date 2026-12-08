@@ -52,28 +52,12 @@ import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
 import { advance, click, randomized } from "./map/solver";
 import borders from "./data/borders.json";
-import {
-  decodeShare,
-  encodeShare,
-  loadLocal,
-  saveLocal,
-  type Shared,
-} from "./save";
+import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
 import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
 import { addShare, addTactic, editTactic, getShare } from "./tactics";
-import {
-  hexes,
-  nums,
-  okColor,
-  okLine,
-  okObj,
-  okTeams,
-  okZone,
-  only,
-  texts,
-} from "./valid";
+import { hexes, nums, okColor, okLine, okObj, okTeams, okZone, only, texts } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 const Credits = lazy(() => import("./components/Credits"));
@@ -110,11 +94,8 @@ const GOOD =
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
-  Array.isArray(v) &&
-  v.length > 0 &&
-  v.every((m) => MOVES.some((x) => x.id === m));
-const isColor = (v: unknown): v is string | undefined =>
-  v === undefined || typeof v === "string";
+  Array.isArray(v) && v.length > 0 && v.every((m) => MOVES.some((x) => x.id === m));
+const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
 const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   !!v &&
   typeof v === "object" &&
@@ -138,11 +119,7 @@ const LANGS = [
 ] as const;
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
-const upsert = <T extends { id: string }>(
-  list: T[] | undefined,
-  id: string,
-  v: T | undefined,
-) => {
+const upsert = <T extends { id: string }>(list: T[] | undefined, id: string, v: T | undefined) => {
   const l = list ?? [];
   const i = l.findIndex((x) => x.id === id);
   if (!v) return i < 0 ? l : l.filter((_, j) => j !== i);
@@ -220,8 +197,7 @@ const UNIT_WIDTH: Record<string, number> = {
   map_motorcycle: 1,
 };
 const unitWidth = (type: string) => UNIT_WIDTH[type] ?? 2.8;
-const unitLen = (type: string) =>
-  UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
+const unitLen = (type: string) => UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
 const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
@@ -238,31 +214,20 @@ export default function App({ me }: { me: Me | null }) {
     setNotFound(false);
   };
   const [init] = useState(loadLocal);
-  const [mapId, setMapId] = useState(
-    hasMap(init?.mapId) ? init!.mapId : MAPS[0].id,
-  );
+  const [mapId, setMapId] = useState(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id);
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
-  const [side, setSide] = usePref<Side>(
-    "side",
-    "blue",
-    oneOf("blue", "green", "red", "orange"),
-  );
+  const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
   const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
   const [squad, setSquad] = useState<number | null>(null);
-  const [plans, setPlans] = useState<Record<string, Placed[]>>(
-    init?.plans ?? {},
-  );
+  const [plans, setPlans] = useState<Record<string, Placed[]>>(init?.plans ?? {});
   const [lines, setLines] = useState<Record<string, Drawing[]>>(() => {
     const out: Record<string, Drawing[]> = {};
     for (const [k, v] of Object.entries(init?.lines ?? {}))
-      out[k] = v.filter(
-        (d) =>
-          d.pts.length > 1 && pathLen(d.pts) >= (d.kind === "brush" ? 3 : 10),
-      );
+      out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= (d.kind === "brush" ? 3 : 10));
     return out;
   });
   const [showGrid, setShowGrid] = usePref("grid", true, isBool);
@@ -281,20 +246,14 @@ export default function App({ me }: { me: Me | null }) {
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
-  const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
-    init?.gnames ?? {},
-  );
+  const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
   const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
   const [fireMode, setFireMode] = usePref<FireMode>(
     "fireMode",
     "mortar",
     oneOf("mortar", "rocket", "sector"),
   );
-  const [fireColor, setFireColor] = usePref<string | undefined>(
-    "fireColor",
-    undefined,
-    isColor,
-  );
+  const [fireColor, setFireColor] = usePref<string | undefined>("fireColor", undefined, isColor);
   const [cmdSize, setCmdSize] = usePref<number>(
     "cmdSize",
     0,
@@ -317,12 +276,8 @@ export default function App({ me }: { me: Me | null }) {
     (v): v is number => typeof v === "number" && [2, 4, 7, 12].includes(v),
   );
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
-  const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
-    init?.gcols ?? {},
-  );
-  const [phases, setPhases] = useState<Record<string, Phase[]>>(
-    init?.phases ?? {},
-  );
+  const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(init?.gcols ?? {});
+  const [phases, setPhases] = useState<Record<string, Phase[]>>(init?.phases ?? {});
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
   const [toast, setToast] = useState<ToastItem | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -371,17 +326,12 @@ export default function App({ me }: { me: Me | null }) {
   const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
   const cmdKeys = cmdChoices(teams);
-  const cmdPick = cmdKeys.includes(cmdAbility)
-    ? cmdAbility
-    : (cmdKeys[0] ?? "");
+  const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
-  const blank =
-    !objects.length && !draws.length && !zoneList.length && phs.length < 2;
+  const blank = !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
-  const [room, setRoom] = useState<Room | null>(() =>
-    me ? readRoom() : null,
-  );
+  const [room, setRoom] = useState<Room | null>(() => (me ? readRoom() : null));
   useEffect(() => saveRoom(room), [room]);
   const [tac, setTac] = useState<{
     map: string;
@@ -417,20 +367,7 @@ export default function App({ me }: { me: Me | null }) {
             } as Snap,
           }
         : null,
-    [
-      room,
-      mapId,
-      layerId,
-      us,
-      picked,
-      teams,
-      phs,
-      plans,
-      lines,
-      names,
-      gcols,
-      zoneList,
-    ],
+    [room, mapId, layerId, us, picked, teams, phs, plans, lines, names, gcols, zoneList],
   );
   const full = (s: Snap) => {
     const m = room!.map;
@@ -441,16 +378,12 @@ export default function App({ me }: { me: Me | null }) {
     setPhases((p) => ({ ...p, [m]: s.phases }));
     setPlans((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach(
-        (f) => (o[planKey(m, f.id)] = only(s.objs[f.id], okObj)),
-      );
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.objs[f.id], okObj)));
       return o;
     });
     setLines((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach(
-        (f) => (o[planKey(m, f.id)] = only(s.lines[f.id], okLine)),
-      );
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.lines[f.id], okLine)));
       return o;
     });
     setGnames((p) => ({ ...p, [m]: texts(s.gn) }));
@@ -471,9 +404,7 @@ export default function App({ me }: { me: Me | null }) {
       gc: okColor,
     };
     const cs = all.map((c) =>
-      c.v !== undefined && ok[c.name] && !ok[c.name](c.v)
-        ? { ...c, v: undefined }
-        : c,
+      c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
     );
     const by = (n: string) => cs.filter((c) => c.name === n);
     const items = <T extends { id: string }>(
@@ -521,10 +452,7 @@ export default function App({ me }: { me: Me | null }) {
     if (z.length)
       setZones((p) => ({
         ...p,
-        [m]: z.reduce(
-          (l, { key, v }) => upsert(l, key, v as Zone | undefined),
-          p[m] ?? [],
-        ),
+        [m]: z.reduce((l, { key, v }) => upsert(l, key, v as Zone | undefined), p[m] ?? []),
       }));
     const f = by("phases");
     if (f.length)
@@ -620,56 +548,35 @@ export default function App({ me }: { me: Me | null }) {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
     return { blue: t(teams.blue), red: t(teams.red) };
   }, [teams, invasion, layerId]);
-  const fitTeamsToLayer = useCallback(
-    (nextLayer: string, prevTeams: Teams, us: 0 | 1): Teams => {
-      const fixSide = (t: Team, side: Side): Team => {
-        if (!t.faction) return { ...t, faction: "", type: "", def: false };
-        if (!isFactionAllowedOnLayer(nextLayer, side, t.faction, us)) {
-          return { ...t, faction: "", type: "", def: false };
-        }
-        if (
-          t.type &&
-          !isUnitAllowedOnLayer(
-            nextLayer,
-            side,
-            t.faction,
-            t.type,
-            undefined,
-            us,
-          )
-        ) {
-          return { ...t, faction: "", type: "", def: false };
-        }
-        return t;
-      };
-      return {
-        blue: fixSide(prevTeams.blue, "blue"),
-        red: fixSide(prevTeams.red, "red"),
-      };
-    },
-    [],
-  );
-  const labels = useMemo(
-    () => resolveLabels(objects, deckTeams, us),
-    [objects, deckTeams, us],
-  );
+  const fitTeamsToLayer = useCallback((nextLayer: string, prevTeams: Teams, us: 0 | 1): Teams => {
+    const fixSide = (t: Team, side: Side): Team => {
+      if (!t.faction) return { ...t, faction: "", type: "", def: false };
+      if (!isFactionAllowedOnLayer(nextLayer, side, t.faction, us)) {
+        return { ...t, faction: "", type: "", def: false };
+      }
+      if (t.type && !isUnitAllowedOnLayer(nextLayer, side, t.faction, t.type, undefined, us)) {
+        return { ...t, faction: "", type: "", def: false };
+      }
+      return t;
+    };
+    return {
+      blue: fixSide(prevTeams.blue, "blue"),
+      red: fixSide(prevTeams.red, "red"),
+    };
+  }, []);
+  const labels = useMemo(() => resolveLabels(objects, deckTeams, us), [objects, deckTeams, us]);
   useEffect(() => {
     if (!layerId) return;
     setTeams((prev) => {
       const sanitize = (t: Team, s: Side): Team => {
         const nextDef = getSideRoleOnLayer(layerId, s, us) === "defense";
         if (!t.faction) {
-          return t.type || t.def !== nextDef
-            ? { faction: "", type: "", def: nextDef }
-            : t;
+          return t.type || t.def !== nextDef ? { faction: "", type: "", def: nextDef } : t;
         }
         if (!isFactionAllowedOnLayer(layerId, s, t.faction, us)) {
           return { faction: "", type: "", def: nextDef };
         }
-        if (
-          t.type &&
-          !isUnitAllowedOnLayer(layerId, s, t.faction, t.type, undefined, us)
-        ) {
+        if (t.type && !isUnitAllowedOnLayer(layerId, s, t.faction, t.type, undefined, us)) {
           return { faction: "", type: "", def: nextDef };
         }
         return t.def === nextDef ? t : { ...t, def: nextDef };
@@ -682,19 +589,16 @@ export default function App({ me }: { me: Me | null }) {
   }, [layerId, us]);
   const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
 
-  const flash = useCallback(
-    (text: ReactNode, want?: ToastKind, ms?: number) => {
-      const s = typeof text === "string" ? text : "";
-      const kind = want ?? (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
-      setToast({
-        key: Date.now(),
-        body: text,
-        kind,
-        ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)),
-      });
-    },
-    [],
-  );
+  const flash = useCallback((text: ReactNode, want?: ToastKind, ms?: number) => {
+    const s = typeof text === "string" ? text : "";
+    const kind = want ?? (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
+    setToast({
+      key: Date.now(),
+      body: text,
+      kind,
+      ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)),
+    });
+  }, []);
 
   useEffect(() => {
     const names = {
@@ -736,14 +640,10 @@ export default function App({ me }: { me: Me | null }) {
             const body = t.body.replace(/\s+/g, " ").trim();
             return `${tr("Новое обращение #{id} · {level}", { id: t.id, level: levels[t.level] ?? t.level })}: ${body.length > 90 ? `${body.slice(0, 90)}…` : body}`;
           });
-          fresh.forEach((t, i) =>
-            addNotice({ text: texts[i], ticket: t.id, desk: true }),
-          );
+          fresh.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id, desk: true }));
           if (texts.length && !quiet)
             flash(
-              texts.length === 1
-                ? texts[0]
-                : tr("Новых обращений: {n}", { n: texts.length }),
+              texts.length === 1 ? texts[0] : tr("Новых обращений: {n}", { n: texts.length }),
               "info",
               9000,
             );
@@ -778,18 +678,15 @@ export default function App({ me }: { me: Me | null }) {
     setSel([]);
   }, [pk]);
 
-  const hist = useHistory(
-    { plans, lines, gnames, gcols, zones, phases },
-    (s) => {
-      setZones(s.zones);
-      setPhases(s.phases);
-      setGcols(s.gcols);
-      setPlans(s.plans);
-      setLines(s.lines);
-      setGnames(s.gnames);
-      setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
-    },
-  );
+  const hist = useHistory({ plans, lines, gnames, gcols, zones, phases }, (s) => {
+    setZones(s.zones);
+    setPhases(s.phases);
+    setGcols(s.gcols);
+    setPlans(s.plans);
+    setLines(s.lines);
+    setGnames(s.gnames);
+    setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
+  });
   const inRoom = !!room;
   const { undo: liveUndo, redo: liveRedo } = live;
   const undo = useCallback(() => {
@@ -814,20 +711,7 @@ export default function App({ me }: { me: Me | null }) {
       phases,
       phase: curPh,
     });
-  }, [
-    mapId,
-    layerId,
-    us,
-    picked,
-    plans,
-    lines,
-    teams,
-    gnames,
-    gcols,
-    zones,
-    phases,
-    curPh,
-  ]);
+  }, [mapId, layerId, us, picked, plans, lines, teams, gnames, gcols, zones, phases, curPh]);
 
   const apply = useCallback((s: Shared) => {
     if (!s || !hasMap(s.m)) return false;
@@ -836,9 +720,7 @@ export default function App({ me }: { me: Me | null }) {
     setLayerId(typeof s.l === "string" ? s.l : firstLayer(s.m));
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
-    const fs = (
-      Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]
-    ).map((f) => ({
+    const fs = (Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]).map((f) => ({
       n: typeof f?.n === "string" ? f.n : "",
       o: only(f?.o, okObj),
       d: only(f?.d, okLine),
@@ -877,14 +759,8 @@ export default function App({ me }: { me: Me | null }) {
           () => null,
         );
     load.then((s) => {
-      history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search,
-      );
-      flash(
-        s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"),
-      );
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
     });
   }, [flash, apply]);
 
@@ -892,14 +768,11 @@ export default function App({ me }: { me: Me | null }) {
   const png = async () => {
     if (!stage.current) return;
     try {
-      const title =
-        room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
+      const title = room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
       const n = phs.length > 1 ? ` ${phaseName(phs, ph)}` : "";
       await savePng(
         stage.current,
-        title
-          ? `${map.name} - ${title}${n && ` -${n}`}`
-          : `${map.name} ${layerId}${n}`.trim(),
+        title ? `${map.name} - ${title}${n && ` -${n}`}` : `${map.name} ${layerId}${n}`.trim(),
         map.width,
         map.height,
       );
@@ -1013,9 +886,7 @@ export default function App({ me }: { me: Me | null }) {
           () => null,
         )
       : null;
-    const url = short
-      ? `${base}#s=${short}`
-      : `${base}#p=${await encodeShare(plan)}`;
+    const url = short ? `${base}#s=${short}` : `${base}#p=${await encodeShare(plan)}`;
     try {
       await navigator.clipboard.writeText(url);
       flash(tr("Ссылка скопирована"));
@@ -1080,18 +951,7 @@ export default function App({ me }: { me: Me | null }) {
           teams={deckTeams}
         />
       ) : null,
-    [
-      showPts,
-      data,
-      layer,
-      picked,
-      us,
-      toggle,
-      pickMain,
-      caps,
-      mapId,
-      deckTeams,
-    ],
+    [showPts, data, layer, picked, us, toggle, pickMain, caps, mapId, deckTeams],
   );
 
   const edit = useCallback(
@@ -1128,9 +988,7 @@ export default function App({ me }: { me: Me | null }) {
       const k = keep();
       if (also) k.add(also);
       const now = new Set([...objs, ...lns].map((o) => o.g));
-      const was = new Set(
-        [...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0),
-      );
+      const was = new Set([...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0));
       forget([...was].filter((g) => g > 0 && !now.has(g) && g !== squad));
       setPlans((p) => ({ ...p, [pk]: tidyGroups(objs, lns, k) }));
       setLines((p) => ({ ...p, [pk]: tidyGroups(lns, objs, k) }));
@@ -1170,9 +1028,7 @@ export default function App({ me }: { me: Me | null }) {
     (p: Point) => {
       if (tool === "place" && selected) {
         add(selected, p);
-        setRecent((r) =>
-          [selected, ...r.filter((x) => x !== selected)].slice(0, 6),
-        );
+        setRecent((r) => [selected, ...r.filter((x) => x !== selected)].slice(0, 6));
       } else if (tool === "mark") ping(p);
       else if (tool === "pan") setSel([]);
     },
@@ -1196,9 +1052,7 @@ export default function App({ me }: { me: Me | null }) {
       const cx = (x: number) => Math.min(Math.max(x, 0), map.width - 1);
       const cy = (y: number) => Math.min(Math.max(y, 0), map.height - 1);
       edit((list) =>
-        list.map((o) =>
-          ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o,
-        ),
+        list.map((o) => (ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o)),
       );
       editLines((list) =>
         list.map((d) =>
@@ -1214,9 +1068,7 @@ export default function App({ me }: { me: Me | null }) {
     [edit, editLines, map.width, map.height],
   );
   const linesFor = useCallback((ids: string[]) => {
-    const gs = new Set(
-      objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g),
-    );
+    const gs = new Set(objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g));
     const all = ids.every((id) => selRef.current.has(id));
     return drawsRef.current
       .filter((d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)))
@@ -1233,8 +1085,7 @@ export default function App({ me }: { me: Me | null }) {
         : new Set([id]);
   }, []);
   const moveGroup = useCallback(
-    (ids: string[], dx: number, dy: number) =>
-      shift(new Set([...ids, ...linesFor(ids)]), dx, dy),
+    (ids: string[], dx: number, dy: number) => shift(new Set([...ids, ...linesFor(ids)]), dx, dy),
     [shift, linesFor],
   );
   const moveLine = useCallback(
@@ -1244,12 +1095,8 @@ export default function App({ me }: { me: Me | null }) {
   const dragIds = useCallback(
     (id: string) => {
       if (drawsRef.current.some((d) => d.id === id)) return [...lineSet(id)];
-      const sel = objsRef.current
-        .filter((o) => selRef.current.has(o.id))
-        .map((o) => o.id);
-      return selRef.current.has(id) && selRef.current.size > 1
-        ? [...sel, ...linesFor(sel)]
-        : [id];
+      const sel = objsRef.current.filter((o) => selRef.current.has(o.id)).map((o) => o.id);
+      return selRef.current.has(id) && selRef.current.size > 1 ? [...sel, ...linesFor(sel)] : [id];
     },
     [linesFor, lineSet],
   );
@@ -1261,24 +1108,18 @@ export default function App({ me }: { me: Me | null }) {
     }
     if (add && ids.length === 1) {
       const id = ids[0];
-      setSel((prev) =>
-        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-      );
+      setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
       return;
     }
     const items = [...objsRef.current, ...drawsRef.current];
     const gs = new Set(items.filter((o) => ids.includes(o.id)).map((o) => o.g));
-    const full = items
-      .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
-      .map((o) => o.id);
+    const full = items.filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g))).map((o) => o.id);
     setSel((prev) => (add ? [...new Set([...prev, ...full])] : full));
   }, []);
   const selGroup = useMemo(() => {
     const g = [...objects, ...draws].find((o) => selAll.has(o.id))?.g;
     if (!g) return null;
-    const n =
-      objects.filter((o) => o.g === g).length +
-      draws.filter((d) => d.g === g).length;
+    const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
     return n === selAll.size ? g : null;
   }, [objects, draws, selAll]);
   const editNames = useCallback(
@@ -1291,25 +1132,20 @@ export default function App({ me }: { me: Me | null }) {
     [mapId],
   );
   const redSel =
-    selAll.size > 0 &&
-    [...objects, ...draws].every((o) => !selAll.has(o.id) || o.side === "red");
+    selAll.size > 0 && [...objects, ...draws].every((o) => !selAll.has(o.id) || o.side === "red");
   const selSquads = useMemo(
     () =>
       [
         ...new Set(
           [...objects, ...draws]
-            .filter(
-              (o) => selAll.has(o.id) && o.side !== "red" && (o.g ?? 0) > 0,
-            )
+            .filter((o) => selAll.has(o.id) && o.side !== "red" && (o.g ?? 0) > 0)
             .map((o) => o.g!),
         ),
       ].sort((a, b) => a - b),
     [objects, draws, selAll],
   );
   const leave = useMemo(() => {
-    const own = [...objects, ...draws].filter(
-      (o) => selAll.has(o.id) && o.side !== "red",
-    );
+    const own = [...objects, ...draws].filter((o) => selAll.has(o.id) && o.side !== "red");
     const to = squad ?? selSquads[0];
     return to && own.length && own.every((o) => o.g === to) ? to : 0;
   }, [objects, draws, selAll, squad, selSquads]);
@@ -1332,8 +1168,7 @@ export default function App({ me }: { me: Me | null }) {
       claim(e, [...selAll]);
       return;
     }
-    const ok = (o: { id: string; side: Side }) =>
-      selAll.has(o.id) && o.side !== "red";
+    const ok = (o: { id: string; side: Side }) => selAll.has(o.id) && o.side !== "red";
     if (![...objects, ...draws].some(ok)) return;
     if (leave) {
       const out = <T extends { id: string; side: Side; g?: number }>(o: T) =>
@@ -1382,9 +1217,7 @@ export default function App({ me }: { me: Me | null }) {
     const mine = new Set(ids);
     const all = [...objects, ...draws];
     if (!all.some((o) => mine.has(o.id) && o.g === n)) return;
-    const taken = new Set(
-      all.filter((o) => o.g && !mine.has(o.id)).map((o) => o.g!),
-    );
+    const taken = new Set(all.filter((o) => o.g && !mine.has(o.id)).map((o) => o.g!));
     let m = n < 0 ? Math.min(0, ...taken) - 1 : 1;
     if (n > 0) while (taken.has(m) || m in names) m++;
     if (m > 9) return flash(tr("Максимум 9 отрядов"));
@@ -1410,10 +1243,7 @@ export default function App({ me }: { me: Me | null }) {
     lostRef.current = relocate;
   });
   const squadNums = [
-    ...new Set([
-      ...Object.keys(names).map(Number),
-      ...[...objects, ...draws].map((o) => o.g ?? 0),
-    ]),
+    ...new Set([...Object.keys(names).map(Number), ...[...objects, ...draws].map((o) => o.g ?? 0)]),
   ]
     .filter((n) => n > 0)
     .sort((a, b) => a - b);
@@ -1421,8 +1251,7 @@ export default function App({ me }: { me: Me | null }) {
   const numsKey = squadNums.join(",");
   const colors = useMemo(() => {
     const out: Record<number, string> = {};
-    for (const n of numsKey.split(",").filter(Boolean).map(Number))
-      out[n] = squadColor(n, custom);
+    for (const n of numsKey.split(",").filter(Boolean).map(Number)) out[n] = squadColor(n, custom);
     return out;
   }, [numsKey, custom]);
   const setColor = (n: number, c: string) => {
@@ -1437,24 +1266,15 @@ export default function App({ me }: { me: Me | null }) {
     setSquad(n);
   };
   const removeSquad = (n: number) => {
-    const out = <T extends { g?: number }>(o: T) =>
-      o.g === n ? { ...o, g: undefined } : o;
+    const out = <T extends { g?: number }>(o: T) => (o.g === n ? { ...o, g: undefined } : o);
     forget([n]);
     setBoth(objects.map(out), draws.map(out));
     setSquad(null);
   };
   const selectSquad = (n: number) =>
     setSel([...objects, ...draws].filter((o) => o.g === n).map((o) => o.id));
-  const lineUpSquad = (
-    n: number,
-    step = 15,
-    bendAfter = 0,
-    bendDir: 1 | -1 = 1,
-    soft = false,
-  ) => {
-    const inf = objects.filter(
-      (o) => o.g === n && objectInfo(o.type).group === "infantry",
-    );
+  const lineUpSquad = (n: number, step = 15, bendAfter = 0, bendDir: 1 | -1 = 1, soft = false) => {
+    const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
     if (inf.length < 2) {
       if (!soft) flash(tr("В отряде нужно минимум 2 пехотинца"));
       return;
@@ -1492,10 +1312,7 @@ export default function App({ me }: { me: Me | null }) {
     const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
     const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
     const pos = new Map(
-      ordered.map((o, i) => [
-        o.id,
-        { x: cx + centered[i].x, y: cy + centered[i].y },
-      ]),
+      ordered.map((o, i) => [o.id, { x: cx + centered[i].x, y: cy + centered[i].y }]),
     );
     if (soft) hist.soft();
     edit((list) =>
@@ -1508,9 +1325,7 @@ export default function App({ me }: { me: Me | null }) {
   };
   const spearheadSquad = (n: number, step = 20, soft = false) => {
     const veh = objects.filter((o) => o.g === n && isGroundVehicle(o.type));
-    const inf = objects.filter(
-      (o) => o.g === n && objectInfo(o.type).group === "infantry",
-    );
+    const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
     const all = [...veh, ...inf];
     if (veh.length < 1 || all.length < 2) {
       if (!soft) {
@@ -1539,19 +1354,16 @@ export default function App({ me }: { me: Me | null }) {
     let across = 0;
     const vehPos = orderedVeh.map((o, i) => {
       if (i > 0) {
-        across +=
-          (unitWidth(orderedVeh[i - 1].type) + unitWidth(o.type)) / 2 + step;
+        across += (unitWidth(orderedVeh[i - 1].type) + unitWidth(o.type)) / 2 + step;
       }
       return { o, across };
     });
 
-    const rel: { id: string; x: number; y: number }[] = vehPos.map(
-      ({ o, across: a }) => ({
-        id: o.id,
-        x: a * rx,
-        y: a * ry,
-      }),
-    );
+    const rel: { id: string; x: number; y: number }[] = vehPos.map(({ o, across: a }) => ({
+      id: o.id,
+      x: a * rx,
+      y: a * ry,
+    }));
 
     const orderedInf = [...inf].sort((a, b) => proj(a) - proj(b));
     const buckets: Placed[][] = orderedVeh.map(() => []);
@@ -1593,9 +1405,7 @@ export default function App({ me }: { me: Me | null }) {
     const maxY = Math.max(...centered.map((p) => p.y));
     const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
     const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
-    const pos = new Map(
-      centered.map((p) => [p.id, { x: cx + p.x, y: cy + p.y }]),
-    );
+    const pos = new Map(centered.map((p) => [p.id, { x: cx + p.x, y: cy + p.y }]));
 
     if (soft) hist.soft();
     edit((list) =>
@@ -1609,8 +1419,7 @@ export default function App({ me }: { me: Me | null }) {
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
-    const re = <T extends { g?: number }>(o: T) =>
-      o.g === from ? { ...o, g: to } : o;
+    const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
     editNames((m) => {
       if (m[from]) m[to] = m[from];
       else delete m[to];
@@ -1633,8 +1442,7 @@ export default function App({ me }: { me: Me | null }) {
     setSel((p) => p.filter((x) => x !== id));
   };
   const rotate = useCallback(
-    (id: string, deg: number) =>
-      update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
+    (id: string, deg: number) => update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
     [update],
   );
   const setAngle = useCallback(
@@ -1699,8 +1507,7 @@ export default function App({ me }: { me: Me | null }) {
     [removeMany],
   );
   const removeObj = useCallback(
-    (id: string) =>
-      selAll.has(id) && selAll.size > 1 ? askRemove([...selAll]) : remove(id),
+    (id: string) => (selAll.has(id) && selAll.size > 1 ? askRemove([...selAll]) : remove(id)),
     [selAll, askRemove, remove],
   );
   const addZone = useCallback(
@@ -1724,10 +1531,7 @@ export default function App({ me }: { me: Me | null }) {
     [mapId],
   );
   const eraseAt = useCallback(
-    (
-      hits: { objs: string[]; lines: string[]; zones: string[] },
-      more: boolean,
-    ) => {
+    (hits: { objs: string[]; lines: string[]; zones: string[] }, more: boolean) => {
       if (more) hist.join();
       if (hits.objs.length || hits.lines.length) {
         const oSet = new Set(hits.objs);
@@ -1750,17 +1554,12 @@ export default function App({ me }: { me: Me | null }) {
   );
   const addLine = useCallback(
     (d: Drawing) =>
-      editLines((list) => [
-        ...list,
-        squad && d.side !== "red" ? { ...d, g: squad } : d,
-      ]),
+      editLines((list) => [...list, squad && d.side !== "red" ? { ...d, g: squad } : d]),
     [editLines, squad],
   );
   const editLine = useCallback(
     (id: string, patch: Partial<Drawing>) =>
-      editLines((list) =>
-        list.map((d) => (d.id === id ? { ...d, ...patch } : d)),
-      ),
+      editLines((list) => list.map((d) => (d.id === id ? { ...d, ...patch } : d))),
     [editLines],
   );
   const hover = useCallback((id: string | null) => {
@@ -1860,8 +1659,7 @@ export default function App({ me }: { me: Me | null }) {
     setDrawer(null);
     if (!hints || !matchMedia(PHONE).matches) return;
     const seen = readPref("tipsSeen");
-    const was =
-      seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
+    const was = seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
     const n = typeof was[t] === "number" ? was[t] : 0;
     if (n >= 2) return;
     writePref("tipsSeen", { ...was, [t]: n + 1 });
@@ -1883,13 +1681,11 @@ export default function App({ me }: { me: Me | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         const typing = e.target instanceof HTMLInputElement;
-        if (!typing && !selRef.current.size && toolRef.current === "pan")
-          setSquad(null);
+        if (!typing && !selRef.current.size && toolRef.current === "pan") setSquad(null);
         setTool("pan");
         setSel([]);
       }
-      if (e.key === "?" && !(e.target instanceof HTMLInputElement))
-        setKeys(true);
+      if (e.key === "?" && !(e.target instanceof HTMLInputElement)) setKeys(true);
     };
     const onContextMenu = (e: MouseEvent) => {
       if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
@@ -1940,20 +1736,13 @@ export default function App({ me }: { me: Me | null }) {
 
   const diagnose = () => {
     const mins = Math.round(performance.now() / 60000);
-    const who = me
-      ? me.admin
-        ? "админ"
-        : me.clan
-          ? "клан"
-          : "вошёл"
-      : "гость";
+    const who = me ? (me.admin ? "админ" : me.clan ? "клан" : "вошёл") : "гость";
     const where = room
       ? `${room.view ? "смотрит" : "правит"} онлайн «${room.name}», людей ${live.peers.length + 1}, ${LINK[live.status]}`
       : tac
         ? `тактика «${tac.name}», не онлайн`
         : "свой черновик, без тактики";
-    const side = (t: Team) =>
-      t.faction ? `${t.faction}${t.type ? ` ${t.type}` : ""}` : "—";
+    const side = (t: Team) => (t.faction ? `${t.faction}${t.type ? ` ${t.type}` : ""}` : "—");
     const sides =
       teams.blue.faction || teams.red.faction
         ? `свои ${side(teams.blue)} · противник ${side(teams.red)}`
@@ -2077,28 +1866,16 @@ export default function App({ me }: { me: Me | null }) {
                 setFireSize(0);
               }}
             >
-              {k === "mortar"
-                ? tr("Миномёты")
-                : k === "rocket"
-                  ? tr("Ракеты")
-                  : tr("Сектор")}
+              {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
             </button>
           ))}
           <span className="fire-cols">
-            {[
-              undefined,
-              "#e3343b",
-              "#1e9ce6",
-              "#3db04a",
-              "#f5d90a",
-              "#a970ff",
-            ].map((c) => (
+            {[undefined, "#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff"].map((c) => (
               <button
                 key={c ?? "auto"}
                 className={c === fireColor ? "sqd-col on" : "sqd-col"}
                 style={{
-                  background:
-                    c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)",
+                  background: c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)",
                 }}
                 title={c ? tr("Цвет новой зоны") : tr("Цвет по умолчанию")}
                 onClick={() => setFireColor(c)}
@@ -2110,10 +1887,7 @@ export default function App({ me }: { me: Me | null }) {
           <span className="muted" style={{ fontSize: 12 }}>
             {fireMode === "sector" ? tr("Дальность") : tr("Диаметр")}:
           </span>
-          {(fireMode === "sector"
-            ? [0, 150, 300, 600, 1000]
-            : [0, 50, 100, 200, 300]
-          ).map((v) => (
+          {(fireMode === "sector" ? [0, 150, 300, 600, 1000] : [0, 50, 100, 200, 300]).map((v) => (
             <button
               key={v}
               className={fireSize === v ? "mv active" : "mv"}
@@ -2158,14 +1932,7 @@ export default function App({ me }: { me: Me | null }) {
           </button>
         ))}
         <span className="fire-cols">
-          {[
-            "#e3343b",
-            "#1e9ce6",
-            "#3db04a",
-            "#f5d90a",
-            "#a970ff",
-            "#ffffff",
-          ].map((c) => (
+          {["#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff", "#ffffff"].map((c) => (
             <button
               key={c}
               className={c === brushColor ? "sqd-col on" : "sqd-col"}
@@ -2190,11 +1957,7 @@ export default function App({ me }: { me: Me | null }) {
             >
               <MenuIcon />
             </button>
-            <button
-              className="logo"
-              title={tr("Авторы")}
-              onClick={() => setCredits(true)}
-            >
+            <button className="logo" title={tr("Авторы")} onClick={() => setCredits(true)}>
               <i className="radar-ic" />
               <span className="logo-txt">
                 Squad Planner <b>[PE]</b>
@@ -2248,11 +2011,7 @@ export default function App({ me }: { me: Me | null }) {
             >
               <ImageDownIcon />
             </button>
-            <button
-              className="primary"
-              title={tr("Поделиться")}
-              onClick={share}
-            >
+            <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
                 <LinkIcon />
               </span>
@@ -2268,16 +2027,8 @@ export default function App({ me }: { me: Me | null }) {
                 onTickets={(id) => setDesk({ id })}
               />
             ) : (
-              <button
-                className="discord-in"
-                title={tr("Войти через Discord")}
-                onClick={login}
-              >
-                <svg
-                  className="discord-ic"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
+              <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
+                <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     fill="currentColor"
                     d="M19.6 5.3A16.7 16.7 0 0 0 15.5 4l-.5 1a15.5 15.5 0 0 0-6 0l-.5-1a16.7 16.7 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.7a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.9 10.9 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11.4 0l.4.3a10.9 10.9 0 0 1-1.7.8l1.1 1.8a16.8 16.8 0 0 0 5.1-2.6c.4-4.3-.7-8-3-11.4ZM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"
@@ -2342,11 +2093,7 @@ export default function App({ me }: { me: Me | null }) {
             />
             <section className="m-more">
               <h3>{tr("Ещё")}</h3>
-              <button
-                className="ic-red"
-                disabled={blank}
-                onClick={() => setConfirming(true)}
-              >
+              <button className="ic-red" disabled={blank} onClick={() => setConfirming(true)}>
                 <TrashIcon />
                 {tr("Очистить карту")}
               </button>
@@ -2415,9 +2162,7 @@ export default function App({ me }: { me: Me | null }) {
               onErase={eraseAt}
             >
               {ptsLayer}
-              {room && live.aw && (
-                <Cursors aw={live.aw} ph={ph} onPing={showPing} />
-              )}
+              {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
           <UpdateBar />
@@ -2487,9 +2232,7 @@ export default function App({ me }: { me: Me | null }) {
                     flash(
                       TOUCH
                         ? tr("Подсказки скрыты. Вернуть: значок i внизу")
-                        : tr(
-                            "Подсказки скрыты. Вернуть: значок i внизу или клавиша ?",
-                          ),
+                        : tr("Подсказки скрыты. Вернуть: значок i внизу или клавиша ?"),
                     );
                   }}
                 >
@@ -2589,14 +2332,13 @@ export default function App({ me }: { me: Me | null }) {
           <SaveDialog
             text={
               own
-                ? tr(
-                    "На карте {map} есть изменения, которых нет в тактике {name}.",
-                    { map: map.name, name: own.name },
-                  )
-                : tr(
-                    "План на карте {map} не сохранён. Не сохранишь, карта очистится.",
-                    { map: map.name },
-                  )
+                ? tr("На карте {map} есть изменения, которых нет в тактике {name}.", {
+                    map: map.name,
+                    name: own.name,
+                  })
+                : tr("План на карте {map} не сохранён. Не сохранишь, карта очистится.", {
+                    map: map.name,
+                  })
             }
             named={!!own}
             busy={saving}
@@ -2728,10 +2470,7 @@ export default function App({ me }: { me: Me | null }) {
         <Suspense fallback={null}>
           {credits && <Credits onClose={() => setCredits(false)} />}
           {tour && !notFound && (
-            <Tour
-              phone={TOUCH || matchMedia(PHONE).matches}
-              onClose={endTour}
-            />
+            <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
           )}
         </Suspense>
       </div>

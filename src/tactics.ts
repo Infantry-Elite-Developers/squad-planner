@@ -43,7 +43,9 @@ async function call<T>(url: string, method = "GET", body?: object): Promise<T> {
   if (!r.ok) {
     const e = (await r.json().catch(() => null)) as { error?: string } | null;
     note(`✖ ${what} → ${r.status}${e?.error ? ` ${e.error}` : ""}`);
-    throw new Error(e?.error === "quota" || e?.error === "author quota" ? e.error : String(r.status));
+    throw new Error(
+      e?.error === "quota" || e?.error === "author quota" ? e.error : String(r.status),
+    );
   }
   if (method !== "GET") note(`${what} → ${r.status}`);
   return (r.status === 204 ? null : await r.json()) as T;
@@ -60,7 +62,13 @@ export type ReportLevel = "low" | "mid" | "high";
 export const sendReport = (b: ReportInfo & { text: string; share?: string; level: ReportLevel }) =>
   call<{ id: number; key: string }>("/api/report", "POST", b);
 export type TicketStatus = "open" | "work" | "done" | "nobug";
-export type TicketEvent = { status: TicketStatus; name: string | null; reply: string | null; at: number; via: string };
+export type TicketEvent = {
+  status: TicketStatus;
+  name: string | null;
+  reply: string | null;
+  at: number;
+  via: string;
+};
 export type TicketInfo = {
   id: number;
   status: TicketStatus;
@@ -78,15 +86,29 @@ export type TicketRow = TicketInfo & {
   author: string | null;
   byName: string | null;
 };
-export type TicketFull = TicketRow & { pic: string | null; fields: { name: string; value: string }[] };
+export type TicketFull = TicketRow & {
+  pic: string | null;
+  fields: { name: string; value: string }[];
+};
 export const listTickets = (status: string, q: string) =>
   call<TicketRow[]>(`/api/reports?status=${status}&q=${encodeURIComponent(q)}`);
 export const getTicket = (id: number) => call<TicketFull>(`/api/reports/${id}`);
 export const moveTicket = (id: number, from: TicketStatus, action: TicketStatus, reply?: string) =>
-  call<{ ok: true }>(`/api/reports/${id}/status`, "POST", reply ? { action, from, reply } : { action, from });
+  call<{ ok: true }>(
+    `/api/reports/${id}/status`,
+    "POST",
+    reply ? { action, from, reply } : { action, from },
+  );
 export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
 
-export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
+export type Invite = {
+  id: string;
+  name: string;
+  map: string;
+  layer: string;
+  by: string;
+  at: number;
+};
 export const listInvites = () => call<Invite[]>("/api/invites");
 export const dismissInvite = (id: string) => call<null>(`/api/invites/${id}`, "DELETE");
 export const acceptInvite = (id: string) => call<Tactic>(`/api/invites/${id}/accept`, "POST");
@@ -101,30 +123,22 @@ export const acceptLink = (token: string) => call<Tactic>(`/api/links/${token}/a
 
 export const listTactics = (map: string, scope: Scope) =>
   call<Tactic[]>(`/api/tactics?map=${encodeURIComponent(map)}&scope=${scope}`);
-export const getTactic = (id: string) =>
-  call<Tactic & { plan: Shared }>(`/api/tactics/${id}`);
+export const getTactic = (id: string) => call<Tactic & { plan: Shared }>(`/api/tactics/${id}`);
 export const addTactic = (name: string, plan: Shared, vis?: Vis) =>
   call<Tactic>("/api/tactics", "POST", { name, plan, vis });
-export const editTactic = (
-  id: string,
-  patch: { name?: string; plan?: Shared; vis?: Vis },
-) => call<Tactic>(`/api/tactics/${id}`, "PATCH", patch);
-export const delTactic = (id: string) =>
-  call<null>(`/api/tactics/${id}`, "DELETE");
+export const editTactic = (id: string, patch: { name?: string; plan?: Shared; vis?: Vis }) =>
+  call<Tactic>(`/api/tactics/${id}`, "PATCH", patch);
+export const delTactic = (id: string) => call<null>(`/api/tactics/${id}`, "DELETE");
 export const listUsers = () => call<Person[]>("/api/users");
-export const addShare = (plan: Shared) =>
-  call<{ id: string }>("/api/share", "POST", { plan });
-export const getShare = (id: string) =>
-  call<{ plan: Shared }>(`/api/share/${id}`);
+export const addShare = (plan: Shared) => call<{ id: string }>("/api/share", "POST", { plan });
+export const getShare = (id: string) => call<{ plan: Shared }>(`/api/share/${id}`);
 export const addEditor = (id: string, user: string) =>
   call<Tactic>(`/api/tactics/${id}/editors/${user}`, "PUT");
 export const delEditor = (id: string, user: string) =>
   call<Tactic>(`/api/tactics/${id}/editors/${user}`, "DELETE");
 export const listTrash = (map: string) =>
   call<Tactic[]>(`/api/trash?map=${encodeURIComponent(map)}`);
-export const restoreTactic = (id: string) =>
-  call<Tactic>(`/api/tactics/${id}/restore`, "POST");
-export const listVersions = (id: string) =>
-  call<Version[]>(`/api/tactics/${id}/versions`);
+export const restoreTactic = (id: string) => call<Tactic>(`/api/tactics/${id}/restore`, "POST");
+export const listVersions = (id: string) => call<Version[]>(`/api/tactics/${id}/versions`);
 export const restoreVersion = (id: string, vid: number) =>
   call<Tactic>(`/api/tactics/${id}/versions/${vid}/restore`, "POST");

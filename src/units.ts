@@ -65,8 +65,7 @@ const FACTION_NAMES: Record<string, string> = {
   WPMC: "Western Private Military Contractors",
 };
 
-export const factionName = (f: string) =>
-  FACTION_NAMES[f] ? `${tr(FACTION_NAMES[f])} (${f})` : f;
+export const factionName = (f: string) => (FACTION_NAMES[f] ? `${tr(FACTION_NAMES[f])} (${f})` : f);
 export const NO_TEAMS: Teams = {
   blue: { faction: "", type: "" },
   red: { faction: "", type: "" },
@@ -75,26 +74,16 @@ export const NO_TEAMS: Teams = {
 const SIZES: Record<string, string> = sizes;
 
 const onLayer = (u: Unit, layer = "") =>
-  u.size === SIZES[layer] &&
-  !u.not?.includes(layer) &&
-  (!u.only || u.only.includes(layer));
+  u.size === SIZES[layer] && !u.not?.includes(layer) && (!u.only || u.only.includes(layer));
 
 export const findUnit = (faction: string, type: string, layer?: string) => {
   const id = `${faction}_${type.replace(/\W/g, "")}`;
-  return UNITS.find(
-    (u) => (u.id === id || u.id === `${id}_${u.size}`) && onLayer(u, layer),
-  );
+  return UNITS.find((u) => (u.id === id || u.id === `${id}_${u.size}`) && onLayer(u, layer));
 };
 
 export const unitLabel = (type: string, u: Unit) =>
   tr(
-    UNITS.some(
-      (x) =>
-        x !== u &&
-        x.faction === u.faction &&
-        x.size === u.size &&
-        x.type === u.type,
-    )
+    UNITS.some((x) => x !== u && x.faction === u.faction && x.size === u.size && x.type === u.type)
       ? type
       : u.type,
   );
@@ -103,10 +92,7 @@ const VEH: [RegExp, string][] = [
   [/RHIB Logi|boat logi/i, "T_map_boat_logistics"],
   [/RHIB|boat/i, "T_map_boat_openturret"],
   [/CAS/, "T_map_helicopter_lightcas"],
-  [
-    /Mi-?8|UH-?60|UH-?1|MRH90|SA330|CH146|\bZ-8[GJ]|Loach|Raven/i,
-    "map_transporthelo",
-  ],
+  [/Mi-?8|UH-?60|UH-?1|MRH90|SA330|CH146|\bZ-8[GJ]|Loach|Raven/i, "map_transporthelo"],
   [/Quad|Minsk|Bike/i, "map_motorcycle"],
   [/(MTLB|M113\w*|AAVC|BTR-DG|ZSD\w*) Logi/i, "T_map_trackedapc_logistics"],
   [/(Technical|LUVW|Safir|Modern Technical) Logi/i, "map_jeep_logistics"],
@@ -117,10 +103,7 @@ const VEH: [RegExp, string][] = [
   [/BM-?21|Grad|UB32|Mortar/i, "map_jeep_artillery"],
   [/MTLB ZU23|ZSL10 AA/i, "map_antiair"],
   [/ZU-?23/i, "map_truck_antiair"],
-  [
-    /M1A\d|T-?72|T-?90|T-?62|T-?64|Leopard|FV4034|ZTZ|M60T|ZTD05|Sprut|MGS/i,
-    "map_tank",
-  ],
+  [/M1A\d|T-?72|T-?90|T-?62|T-?64|Leopard|FV4034|ZTZ|M60T|ZTD05|Sprut|MGS/i, "map_tank"],
   [/TOW|Kornet|HJ8|Spandrel|SPG9/i, "map_jeep_antitank"],
   [/BMP-?3|M2A3|FV510|ZBD|BMD-?4/i, "map_trackedheavyifv"],
   [/BMP|BMD|ACV-15 IFV|FV107|TLAV|M7A3/i, "map_trackedifv"],
@@ -149,16 +132,10 @@ export const buildIcon = (name: string) => find(BUILD, name, "deployable_fob");
 
 export type Row = { key: string; label: string; type: string; n: number };
 
-export const deckOf = (
-  t: Team,
-  side: Side = "blue",
-  us: 0 | 1 = 0,
-): Deck | null => {
+export const deckOf = (t: Team, side: Side = "blue", us: 0 | 1 = 0): Deck | null => {
   const u = findUnit(t.faction, t.type, t.layer);
   if (!u) return null;
-  const isDef = t.layer
-    ? getSideRoleOnLayer(t.layer, side, us) === "defense"
-    : !!t.def;
+  const isDef = t.layer ? getSideRoleOnLayer(t.layer, side, us) === "defense" : !!t.def;
   return isDef && u.def ? u.def : u;
 };
 
@@ -201,10 +178,7 @@ export function resolveLabels(items: Item[], teams: Teams, us: 0 | 1 = 0) {
     for (const o of rest) {
       const cand = rows.filter((x) => x.type === o.type);
       if (!cand.length) continue;
-      take(
-        cand.find((x) => (used[k(x)] ?? 0) < x.n) ?? cand[cand.length - 1],
-        o.id,
-      );
+      take(cand.find((x) => (used[k(x)] ?? 0) < x.n) ?? cand[cand.length - 1], o.id);
     }
   }
   return { names, used };

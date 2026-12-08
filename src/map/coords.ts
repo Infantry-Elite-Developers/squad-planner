@@ -1,8 +1,4 @@
-import {
-  type LatLng,
-  type LatLngBoundsExpression,
-  type LatLngExpression,
-} from "leaflet";
+import { type LatLng, type LatLngBoundsExpression, type LatLngExpression } from "leaflet";
 
 export type Point = { x: number; y: number };
 

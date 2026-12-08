@@ -30,7 +30,13 @@ export function holdToMenu(box: HTMLElement) {
     last = Date.now();
     eat = last;
     target.dispatchEvent(
-      new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 }),
+      new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        button: 2,
+      }),
     );
   };
 
@@ -43,7 +49,8 @@ export function holdToMenu(box: HTMLElement) {
     ring.className = "hold-ring";
     ring.style.left = `${t.clientX}px`;
     ring.style.top = `${t.clientY}px`;
-    ring.innerHTML = '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><circle cx="28" cy="28" r="24"/></svg>';
+    ring.innerHTML =
+      '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><circle cx="28" cy="28" r="24"/></svg>';
     document.body.append(ring);
     timer = window.setTimeout(fire, HOLD);
   };
@@ -51,7 +58,8 @@ export function holdToMenu(box: HTMLElement) {
   const move = (e: TouchEvent) => {
     if (!start) return;
     const t = e.touches[0];
-    if (e.touches.length !== 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > SLOP) stop();
+    if (e.touches.length !== 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > SLOP)
+      stop();
   };
 
   const quiet = (e: Event) => {

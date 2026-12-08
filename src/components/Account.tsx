@@ -38,9 +38,7 @@ export default function Account({
     if (!open) return;
     const out = (e: Event) => {
       if (
-        e instanceof KeyboardEvent
-          ? e.key === "Escape"
-          : !box.current?.contains(e.target as Node)
+        e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)
       )
         setOpen(false);
     };

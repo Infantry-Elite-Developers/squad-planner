@@ -9,24 +9,11 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import {
-  MapContainer,
-  ImageOverlay,
-  TileLayer,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
+import { MapContainer, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
 import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
-import {
-  CARPET_WIDTH,
-  isCircle,
-  isFire,
-  stripCorners,
-  type FireMode,
-  type Zone,
-} from "../cmd";
+import { CARPET_WIDTH, isCircle, isFire, stripCorners, type FireMode, type Zone } from "../cmd";
 import type { Drawing } from "../drawings";
 import { shiftFrames, type Frame } from "../frames";
 import { onPreview } from "../drag";
@@ -65,13 +52,7 @@ const stop = (el: HTMLDivElement | null) => {
   DomEvent.disableScrollPropagation(el);
 };
 
-function SelAnchor({
-  objects,
-  drawings,
-  selected,
-  below,
-  children,
-}: AnchorProps) {
+function SelAnchor({ objects, drawings, selected, below, children }: AnchorProps) {
   const map = useMap();
   const [, tick] = useReducer((n: number) => n + 1, 0);
   const [off, setOff] = useState({ dx: 0, dy: 0 });
@@ -81,10 +62,7 @@ function SelAnchor({
       onPreview(
         map,
         ({ ids, dx, dy, by }) =>
-          !by &&
-          setOff(
-            ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 },
-          ),
+          !by && setOff(ids.some((id) => selected.has(id)) ? { dx, dy } : { dx: 0, dy: 0 }),
       ),
     [map, selected],
   );
@@ -103,11 +81,7 @@ function SelAnchor({
   const left = Math.min(Math.max(c.x, 140), size.x - 140);
   const top = below ? Math.min(c.y + 24, size.y - 96) : Math.max(c.y - 24, 120);
   return createPortal(
-    <div
-      ref={stop}
-      className={below ? "sel-anchor below" : "sel-anchor"}
-      style={{ left, top }}
-    >
+    <div ref={stop} className={below ? "sel-anchor below" : "sel-anchor"} style={{ left, top }}>
       {children}
     </div>,
     map.getContainer(),
@@ -117,10 +91,7 @@ function SelAnchor({
 function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
   const map = useMap();
   useEffect(
-    () =>
-      onPreview(map, ({ ids, dx, dy }) =>
-        shiftFrames(frames.current, new Set(ids), dx, dy),
-      ),
+    () => onPreview(map, ({ ids, dx, dy }) => shiftFrames(frames.current, new Set(ids), dx, dy)),
     [map, frames],
   );
   return null;
@@ -143,23 +114,13 @@ function Capture() {
 
 type View = [number, number, number];
 const isView = (v: unknown): v is View =>
-  Array.isArray(v) &&
-  v.length === 3 &&
-  v.every((n) => typeof n === "number" && Number.isFinite(n));
+  Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && Number.isFinite(n));
 const views = (): Record<string, unknown> => {
   const v = readPref("views");
   return v && typeof v === "object" ? (v as Record<string, unknown>) : {};
 };
 
-function Fit({
-  width,
-  height,
-  id,
-}: {
-  width: number;
-  height: number;
-  id: string;
-}) {
+function Fit({ width, height, id }: { width: number; height: number; id: string }) {
   const map = useMap();
   useEffect(() => {
     const keep = () => {
@@ -185,8 +146,7 @@ function Fit({
       );
       return;
     }
-    const w = (s: string) =>
-      document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
+    const w = (s: string) => document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
     map.fitBounds(mapBounds(width, height), {
       paddingTopLeft: [w(".leftbar") + 24, 64],
       paddingBottomRight: [w(".sidebar") + 24, 12],
@@ -238,10 +198,7 @@ type Props = {
   onRemoveDrawing: (id: string) => void;
   onEditDrawing: (id: string, patch: Partial<Drawing>) => void;
   onMoveDrawing: (id: string, dx: number, dy: number) => void;
-  onErase: (
-    hits: { objs: string[]; lines: string[]; zones: string[] },
-    more: boolean,
-  ) => void;
+  onErase: (hits: { objs: string[]; lines: string[]; zones: string[] }, more: boolean) => void;
   children?: ReactNode;
   selBar?: ReactNode;
 };
@@ -249,8 +206,7 @@ type Props = {
 type EventsProps = Pick<Props, "width" | "height" | "onCursor" | "onClick">;
 
 function MapEvents({ width, height, onCursor, onClick }: EventsProps) {
-  const inside = (p: Point) =>
-    p.x >= 0 && p.y >= 0 && p.x < width && p.y < height;
+  const inside = (p: Point) => p.x >= 0 && p.y >= 0 && p.x < width && p.y < height;
   useMapEvents({
     mousemove(e) {
       const p = fromLatLng(e.latlng);
@@ -356,13 +312,7 @@ function MapControls() {
       if (t && (TYPING.has(t.tagName) || t.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       shift = e.shiftKey;
-      if (
-        e.code !== "KeyW" &&
-        e.code !== "KeyA" &&
-        e.code !== "KeyS" &&
-        e.code !== "KeyD"
-      )
-        return;
+      if (e.code !== "KeyW" && e.code !== "KeyA" && e.code !== "KeyS" && e.code !== "KeyD") return;
       keys.add(e.code);
       if (!raf) raf = requestAnimationFrame(step);
     };
@@ -439,10 +389,7 @@ function segDist(p: Point, a: Point, b: Point) {
   const dy = b.y - a.y;
   const l2 = dx * dx + dy * dy;
   if (!l2) return Math.hypot(p.x - a.x, p.y - a.y);
-  const t = Math.min(
-    1,
-    Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2),
-  );
+  const t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
@@ -453,11 +400,7 @@ function inPoly(p: Point, poly: Point[]) {
     const yi = poly[i].y;
     const xj = poly[j].x;
     const yj = poly[j].y;
-    if (
-      yi > p.y !== yj > p.y &&
-      p.x < ((xj - xi) * (p.y - yi)) / (yj - yi) + xi
-    )
-      inside = !inside;
+    if (yi > p.y !== yj > p.y && p.x < ((xj - xi) * (p.y - yi)) / (yj - yi) + xi) inside = !inside;
   }
   return inside;
 }
@@ -467,10 +410,7 @@ type EraserProps = {
   objects: Placed[];
   drawings: Drawing[];
   zones: Zone[];
-  onErase: (
-    hits: { objs: string[]; lines: string[]; zones: string[] },
-    more: boolean,
-  ) => void;
+  onErase: (hits: { objs: string[]; lines: string[]; zones: string[] }, more: boolean) => void;
 };
 
 function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
@@ -489,12 +429,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
     const pointers = new Set<number>();
 
     const sweep = (p: Point) => {
-      const {
-        objects: objs,
-        drawings: lns,
-        zones: zns,
-        onErase: drop,
-      } = state.current;
+      const { objects: objs, drawings: lns, zones: zns, onErase: drop } = state.current;
       const scale = Math.pow(2, map.getZoom());
       const rObj = 18 / scale;
       const rLine = 12 / scale;
@@ -502,9 +437,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
       prev = p;
 
       const hitObjs = objs
-        .filter((o) =>
-          pts.some((q) => Math.hypot(o.x - q.x, o.y - q.y) <= rObj),
-        )
+        .filter((o) => pts.some((q) => Math.hypot(o.x - q.x, o.y - q.y) <= rObj))
         .map((o) => o.id);
 
       const hitLines = lns
@@ -512,10 +445,8 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
           const hitR = rLine + (d.width ?? 3.5) / 2;
           for (const q of pts) {
             for (let i = 0; i < d.pts.length; i++) {
-              if (Math.hypot(d.pts[i].x - q.x, d.pts[i].y - q.y) <= hitR)
-                return true;
-              if (i > 0 && segDist(q, d.pts[i - 1], d.pts[i]) <= hitR)
-                return true;
+              if (Math.hypot(d.pts[i].x - q.x, d.pts[i].y - q.y) <= hitR) return true;
+              if (i > 0 && segDist(q, d.pts[i - 1], d.pts[i]) <= hitR) return true;
             }
           }
           return false;
@@ -528,20 +459,15 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
             if (isFire(z)) {
               if (z.kind === "sector") {
                 const r = Math.hypot(z.b.x - z.a.x, z.b.y - z.a.y);
-                if (Math.hypot(q.x - z.a.x, q.y - z.a.y) > r + rLine)
-                  return false;
+                if (Math.hypot(q.x - z.a.x, q.y - z.a.y) > r + rLine) return false;
                 const d0 = Math.atan2(z.b.y - z.a.y, z.b.x - z.a.x);
                 const d1 = Math.atan2(q.y - z.a.y, q.x - z.a.x);
-                const diff = Math.abs(
-                  ((((d1 - d0) * 180) / Math.PI + 540) % 360) - 180,
-                );
+                const diff = Math.abs(((((d1 - d0) * 180) / Math.PI + 540) % 360) - 180);
                 return diff <= (z.w ?? 20) + 4;
               }
               const poly = z.pts ?? [];
               if (poly.length >= 3 && inPoly(q, poly)) return true;
-              return poly.some(
-                (v, i) => segDist(q, v, poly[(i + 1) % poly.length]) <= rLine,
-              );
+              return poly.some((v, i) => segDist(q, v, poly[(i + 1) % poly.length]) <= rLine);
             }
             if (isCircle(z.kind)) {
               const r = Math.hypot(z.b.x - z.a.x, z.b.y - z.a.y);
@@ -551,9 +477,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
               const poly = stripCorners(z.a, z.b, CARPET_WIDTH);
               return (
                 inPoly(q, poly) ||
-                poly.some(
-                  (v, i) => segDist(q, v, poly[(i + 1) % poly.length]) <= rLine,
-                )
+                poly.some((v, i) => segDist(q, v, poly[(i + 1) % poly.length]) <= rLine)
               );
             }
             return segDist(q, z.a, z.b) <= rLine + 4;
@@ -570,8 +494,7 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
     const down = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest(".leaflet-control, .leaflet-popup, .sel-anchor"))
-        return;
+      if (target?.closest(".leaflet-control, .leaflet-popup, .sel-anchor")) return;
       if (e.pointerType !== "mouse") {
         pointers.add(e.pointerId);
         if (pointers.size > 1) {
@@ -672,10 +595,7 @@ function GameMap({
     [-height + 0.5, 0.5],
     [-0.5, width - 0.5],
   ];
-  const renderer = useMemo(
-    () => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }),
-    [],
-  );
+  const renderer = useMemo(() => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }), []);
   const frames = useRef(new Map<string, Frame>());
   const selBelow =
     tool === "pan" &&
@@ -707,13 +627,7 @@ function GameMap({
     >
       <DragTolerance />
       <MapControls />
-      <Eraser
-        tool={tool}
-        objects={objects}
-        drawings={drawings}
-        zones={zones}
-        onErase={onErase}
-      />
+      <Eraser tool={tool} objects={objects} drawings={drawings} zones={zones} onErase={onErase} />
       <Fit width={width} height={height} id={imageUrl} />
       <FramePreview frames={frames} />
       {tile ? (
@@ -736,17 +650,10 @@ function GameMap({
       <Capture />
       <Hold />
       <PlayableMask width={width} height={height} border={border} />
-      {showGrid && (
-        <Grid grid100={grid100} grid33={grid33} height={height} width={width} />
-      )}
+      {showGrid && <Grid grid100={grid100} grid33={grid33} height={height} width={width} />}
       {children}
       {selBar && (
-        <SelAnchor
-          objects={objects}
-          drawings={drawings}
-          selected={selected}
-          below={selBelow}
-        >
+        <SelAnchor objects={objects} drawings={drawings} selected={selected} below={selBelow}>
           {selBar}
         </SelAnchor>
       )}
@@ -791,11 +698,7 @@ function GameMap({
         onMove={onMoveDrawing}
         dragIds={dragIds}
       />
-      <Units
-        drawings={drawings.filter(
-          (d) => d.kind !== "strike" && d.kind !== "brush",
-        )}
-      />
+      <Units drawings={drawings.filter((d) => d.kind !== "strike" && d.kind !== "brush")} />
       <Frames
         objects={objects}
         lines={drawings}
@@ -818,18 +721,8 @@ function GameMap({
         onHover={onHover}
       />
       <Pings pings={pings} />
-      <BoxSelect
-        tool={tool}
-        objects={objects}
-        lines={drawings}
-        onSelect={onSelect}
-      />
-      <MapEvents
-        width={width}
-        height={height}
-        onCursor={onCursor}
-        onClick={onClick}
-      />
+      <BoxSelect tool={tool} objects={objects} lines={drawings} onSelect={onSelect} />
+      <MapEvents width={width} height={height} onCursor={onCursor} onClick={onClick} />
     </MapContainer>
   );
 }

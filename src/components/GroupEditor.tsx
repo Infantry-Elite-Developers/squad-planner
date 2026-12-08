@@ -2,12 +2,7 @@ import { tr } from "../i18n";
 import { fmtLen, pathLen, type Drawing } from "../drawings";
 import { gridRef } from "../map/grid";
 import { Name } from "../labels";
-import {
-  MIXED_COLOR,
-  groupColor,
-  iconUrl,
-  type Placed,
-} from "../objects";
+import { MIXED_COLOR, groupColor, iconUrl, type Placed } from "../objects";
 
 type Props = {
   num: number;
@@ -67,12 +62,16 @@ export default function GroupEditor({
           </button>
         ))}
       </div>
-      <h4>{tr("Состав")} ({members.length + lines.length})</h4>
+      <h4>
+        {tr("Состав")} ({members.length + lines.length})
+      </h4>
       <ul className="placed">
         {members.map((o) => (
           <li key={o.id}>
             <img src={iconUrl(o.type, o.side)} alt="" />
-            <span className="grow"><Name o={o} /></span>
+            <span className="grow">
+              <Name o={o} />
+            </span>
             <span className="muted">{gridRef(o.x, o.y)}</span>
             <button title={tr("Убрать из группы")} onClick={() => onDrop(o.id)}>
               ×
@@ -82,7 +81,13 @@ export default function GroupEditor({
         {lines.map((d) => (
           <li key={d.id}>
             <span className="ge-line">{d.kind === "route" ? "⤳" : "➝"}</span>
-            <span className="grow">{d.kind === "arrow" ? tr("Стрелка") : d.kind === "strike" ? tr("Удар") : tr("Маршрут")}</span>
+            <span className="grow">
+              {d.kind === "arrow"
+                ? tr("Стрелка")
+                : d.kind === "strike"
+                  ? tr("Удар")
+                  : tr("Маршрут")}
+            </span>
             <span className="muted">{fmtLen(pathLen(d.pts))}</span>
             <button title={tr("Убрать из группы")} onClick={() => onDrop(d.id)}>
               ×

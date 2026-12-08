@@ -20,7 +20,16 @@ type Props = {
   onCredits: () => void;
 };
 
-export default function KeysDialog({ sections, hints, onHints, onClose, onTour, onReport, onMine, onCredits }: Props) {
+export default function KeysDialog({
+  sections,
+  hints,
+  onHints,
+  onClose,
+  onTour,
+  onReport,
+  onMine,
+  onCredits,
+}: Props) {
   const unread = useNotices().filter((n) => !n.read).length;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

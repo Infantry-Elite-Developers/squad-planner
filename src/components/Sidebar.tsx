@@ -79,9 +79,7 @@ export default function Sidebar({
   };
 
   return (
-    <aside
-      className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}
-    >
+    <aside className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}>
       <button
         className="sheet-grip"
         aria-label={tr("Закрыть")}
@@ -108,27 +106,17 @@ export default function Sidebar({
         ))}
       </div>
       {tab === "teams" && (
-        <Teams
-          teams={teams}
-          layer={layer}
-          us={us}
-          onChange={onTeams}
-          onPlace={onPlace}
-        />
+        <Teams teams={teams} layer={layer} us={us} onChange={onTeams} onPlace={onPlace} />
       )}
       {tab === "layers" && <section className="m-layers">{layers}</section>}
-      <div style={{ display: tab === "tactics" ? "contents" : "none" }}>
-        {tactics}
-      </div>
+      <div style={{ display: tab === "tactics" ? "contents" : "none" }}>{tactics}</div>
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (
             <p className="muted">{tr("Пока ничего нет")}</p>
           ) : (
             (["blue", "red"] as const).map((s) => {
-              const list = objects.filter(
-                (o) => (o.side === "red") === (s === "red"),
-              );
+              const list = objects.filter((o) => (o.side === "red") === (s === "red"));
               if (!list.length) return null;
               return (
                 <div key={s}>
@@ -142,8 +130,7 @@ export default function Sidebar({
                       )
                     }
                   >
-                    {sideInfo(s).name}{" "}
-                    <span className="muted">{list.length}</span>
+                    {sideInfo(s).name} <span className="muted">{list.length}</span>
                   </h4>
                   <ul className="placed">
                     {list.map((o) => (
@@ -157,10 +144,7 @@ export default function Sidebar({
                           <Name o={o} />
                         </span>
                         {o.g && o.g > 0 ? (
-                          <span
-                            className="sqd-n"
-                            style={{ background: colors[o.g] }}
-                          >
+                          <span className="sqd-n" style={{ background: colors[o.g] }}>
                             {o.g}
                           </span>
                         ) : null}
