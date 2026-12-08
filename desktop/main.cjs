@@ -23,10 +23,12 @@ function createWindow() {
     minWidth: 360,
     minHeight: 520,
     frame: false,
+    transparent: true,
+    skipTaskbar: true,
     resizable: true,
     alwaysOnTop: true,
     show: true,
-    backgroundColor: "#11141b",
+    backgroundColor: "#00000000",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,

@@ -135,6 +135,7 @@ function Overlay() {
           const step = result?.pinned.get(id) ?? result?.steps.get(id)?.values().next().value;
           const selected = picked.includes(id);
           const next = available.has(id);
+          if (!selected && !next) return null;
           return (
             <button
               key={point.name}
