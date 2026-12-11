@@ -102,9 +102,7 @@ function Overlay() {
       <header className="overlay-titlebar">
         <strong>Squad Planner</strong>
         <span>RAAS overlay</span>
-        <div className="overlay-actions">
-          <button type="button" onClick={() => window.overlay?.toggleClickThrough()} title={text.pass}>◌</button>
-          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>×</button>
+        <div className="overlay-actions">          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>×</button>
         </div>
       </header>
       <section className="overlay-controls">
@@ -133,7 +131,7 @@ function Overlay() {
         <span>{text.next} {result?.next ?? 1}</span>
         <span>{picked.length} {text.selected}</span>
       </section>
-      <select value={language} onChange={(event) => { setLanguage(event.target.value as "en" | "ru"); localStorage.setItem("sqp:overlay-language", event.target.value); }} aria-label="Language"><option value="en">EN</option><option value="ru">RU</option></select>
+      <div className="overlay-language" role="group" aria-label="Language"><button type="button" className={language === "en" ? "active" : ""} onClick={() => { setLanguage("en"); localStorage.setItem("sqp:overlay-language", "en"); }}>EN</button><button type="button" className={language === "ru" ? "active" : ""} onClick={() => { setLanguage("ru"); localStorage.setItem("sqp:overlay-language", "ru"); }}>RU</button></div>
       <section className="overlay-map" style={{ backgroundImage: `url(${SITE}${map.image})` }}>
         {data.points.map((point, id) => {
           const step = result?.pinned.get(id) ?? result?.steps.get(id)?.values().next().value;
