@@ -18,7 +18,8 @@ declare global {
 }
 
 const SITE = "https://elite.myftp.org";
-const firstMap = MAPS[0].id;
+const RAAS_MAPS = MAPS.filter((item) => mapsInfo[item.id]?.layers.some((layer) => layer.mode === "RAAS"));
+const firstMap = RAAS_MAPS[0].id;
 const STORAGE_KEY = "sqp:overlay-state";
 const COPY = { en: { map: "Map", layer: "Layer", direction: "Direction", next: "Next", selected: "selected", reset: "Reset", open: "Open layer", hide: "Hide", pass: "Click-through" }, ru: { map: "Карта", layer: "Слой", direction: "Направление", next: "Следующая", selected: "выбрано", reset: "Сбросить", open: "Открыть слой", hide: "Скрыть", pass: "Сквозные клики" } } as const;
 
@@ -55,7 +56,7 @@ function Overlay() {
   const [layerId, setLayerId] = useState(savedLayer);
   const [picked, setPicked] = useState<number[]>(Array.isArray(saved.picked) ? saved.picked : []);
   const [side, setSide] = useState<0 | 1>(saved.side === 1 ? 1 : 0);
-  const map = MAPS.find((item) => item.id === mapId) ?? MAPS[0];
+  const map = RAAS_MAPS.find((item) => item.id === mapId) ?? RAAS_MAPS[0];
   const data = mapsInfo[mapId];
   const layers = data?.layers.filter((item) => item.mode === "RAAS") ?? [];
   const layer = layers.find((item) => item.id === layerId) ?? layers[0];
@@ -109,7 +110,7 @@ function Overlay() {
         <label>
           {text.map}
           <select value={mapId} onChange={(event) => changeMap(event.target.value)}>
-            {MAPS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            {RAAS_MAPS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <label>

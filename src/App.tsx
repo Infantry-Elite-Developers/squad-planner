@@ -246,6 +246,9 @@ export default function App({ me }: { me: Me | null }) {
       ? init!.mapId
       : MAPS[0].id;
   const queryLayer = query.get("layer") ?? undefined;
+  const validQueryLayer = queryLayer && mapsInfo[initialMap]?.layers.some((layer) => layer.id === queryLayer)
+    ? queryLayer
+    : undefined;
   const [mapId, setMapId] = useState(
     initialMap,
   );
@@ -284,7 +287,7 @@ export default function App({ me }: { me: Me | null }) {
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
   const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
-    queryLayer ?? (initialMap === init?.mapId ? init?.layerId : undefined) ?? firstLayer(initialMap),
+    validQueryLayer ?? (initialMap === init?.mapId ? init?.layerId : undefined) ?? firstLayer(initialMap),
   );
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
