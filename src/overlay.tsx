@@ -47,7 +47,7 @@ function Overlay() {
   const text = COPY[language];
   const saved = useMemo(readState, []);
   const savedMap = typeof saved.mapId === "string" && mapsInfo[saved.mapId] ? saved.mapId : firstMap;
-  const savedLayers = mapsInfo[savedMap].layers;
+  const savedLayers = mapsInfo[savedMap].layers.filter((item) => item.mode === "RAAS");
   const savedLayer = typeof saved.layerId === "string" && savedLayers.some((item) => item.id === saved.layerId)
     ? saved.layerId
     : savedLayers[0].id;
@@ -57,7 +57,7 @@ function Overlay() {
   const [side, setSide] = useState<0 | 1>(saved.side === 1 ? 1 : 0);
   const map = MAPS.find((item) => item.id === mapId) ?? MAPS[0];
   const data = mapsInfo[mapId];
-  const layers = data?.layers ?? [];
+  const layers = data?.layers.filter((item) => item.mode === "RAAS") ?? [];
   const layer = layers.find((item) => item.id === layerId) ?? layers[0];
   const result = useMemo(
     () => (layer ? solve(layer, picked, side) : null),
@@ -76,7 +76,7 @@ function Overlay() {
   }, [mapId, layerId, picked, side]);
 
   const changeMap = (id: string) => {
-    const next = mapsInfo[id]?.layers[0]?.id ?? "";
+    const next = mapsInfo[id]?.layers.find((item) => item.mode === "RAAS")?.id ?? "";
     setMapId(id);
     setLayerId(next);
     setPicked([]);
@@ -115,7 +115,7 @@ function Overlay() {
         <label>
           {text.layer}
           <select value={layerId} onChange={(event) => changeLayer(event.target.value)}>
-            {layers.filter((item) => item.mode === "RAAS").map((item) => <option key={item.id} value={item.id}>{layerName(item)}</option>)}
+            {layers.map((item) => <option key={item.id} value={item.id}>{layerName(item)}</option>)}
           </select>
         </label>
         <label>
@@ -134,7 +134,8 @@ function Overlay() {
       <div className="overlay-language" role="group" aria-label="Language"><button type="button" className={language === "en" ? "active" : ""} onClick={() => { setLanguage("en"); localStorage.setItem("sqp:overlay-language", "en"); }}>EN</button><button type="button" className={language === "ru" ? "active" : ""} onClick={() => { setLanguage("ru"); localStorage.setItem("sqp:overlay-language", "ru"); }}>RU</button></div>
       <section className="overlay-map" style={{ backgroundImage: `url(${SITE}${map.image})` }}>
         {data.points.map((point, id) => {
-          const step = result?.pinned.get(id) ?? result?.steps.get(id)?.values().next().value;
+          const pointSteps = result?.steps.get(id);
+          const step = result?.pinned.get(id) ?? (pointSteps ? [...pointSteps].sort((a, b) => a - b).join("/") : undefined);
           const selected = picked.includes(id);
           const next = available.has(id);
           if (!selected && !next) return null;
