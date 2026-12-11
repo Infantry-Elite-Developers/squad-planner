@@ -20,6 +20,7 @@ declare global {
 const SITE = "https://elite.myftp.org";
 const firstMap = MAPS[0].id;
 const STORAGE_KEY = "sqp:overlay-state";
+const COPY = { en: { map: "Map", layer: "Layer", direction: "Direction", next: "Next", selected: "selected", reset: "Reset", open: "Open layer", hide: "Hide", pass: "Click-through" }, ru: { map: "Карта", layer: "Слой", direction: "Направление", next: "Следующая", selected: "выбрано", reset: "Сбросить", open: "Открыть слой", hide: "Скрыть", pass: "Сквозные клики" } } as const;
 
 type OverlayState = {
   mapId: string;
@@ -42,6 +43,8 @@ function layerName(layer: Layer) {
 }
 
 function Overlay() {
+  const [language, setLanguage] = useState<"en" | "ru">(() => localStorage.getItem("sqp:overlay-language") === "ru" ? "ru" : "en");
+  const text = COPY[language];
   const saved = useMemo(readState, []);
   const savedMap = typeof saved.mapId === "string" && mapsInfo[saved.mapId] ? saved.mapId : firstMap;
   const savedLayers = mapsInfo[savedMap].layers;
@@ -100,8 +103,8 @@ function Overlay() {
         <strong>Squad Planner</strong>
         <span>RAAS overlay</span>
         <div className="overlay-actions">
-          <button type="button" onClick={() => window.overlay?.toggleClickThrough()} title="Toggle click-through">◌</button>
-          <button type="button" onClick={() => window.overlay?.hide()} title="Hide overlay">×</button>
+          <button type="button" onClick={() => window.overlay?.toggleClickThrough()} title={text.pass}>◌</button>
+          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>×</button>
         </div>
       </header>
       <section className="overlay-controls">
@@ -127,9 +130,10 @@ function Overlay() {
       </section>
       <section className="overlay-status">
         <span>{layer?.mode ?? ""}</span>
-        <span>Next point {result?.next ?? 1}</span>
-        <span>{picked.length} selected</span>
+        <span>{text.next} {result?.next ?? 1}</span>
+        <span>{picked.length} {text.selected}</span>
       </section>
+      <select value={language} onChange={(event) => { setLanguage(event.target.value as "en" | "ru"); localStorage.setItem("sqp:overlay-language", event.target.value); }} aria-label="Language"><option value="en">EN</option><option value="ru">RU</option></select>
       <section className="overlay-map" style={{ backgroundImage: `url(${SITE}${map.image})` }}>
         {data.points.map((point, id) => {
           const step = result?.pinned.get(id) ?? result?.steps.get(id)?.values().next().value;
@@ -145,14 +149,14 @@ function Overlay() {
               onClick={() => choosePoint(id)}
               title={point.name}
             >
-              <span>{step ?? ""}</span>
+              <span className="overlay-point-number">{step ?? ""}</span><span className="overlay-point-name">{point.name}</span>
             </button>
           );
         })}
       </section>
       <footer className="overlay-footer">
-        <button type="button" onClick={() => setPicked([])}>Reset</button>
-        <button type="button" className="primary" onClick={openLayer}>Open layer on site</button>
+        <button type="button" onClick={() => setPicked([])}>{text.reset}</button>
+        <button type="button" className="primary" onClick={openLayer}>{text.open}</button>
         <small>Ctrl+Shift+O show/hide</small>
       </footer>
     </main>
