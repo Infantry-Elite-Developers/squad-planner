@@ -107,19 +107,19 @@ function Overlay() {
       </header>
       <section className="overlay-controls">
         <label>
-          Map
+          {text.map}
           <select value={mapId} onChange={(event) => changeMap(event.target.value)}>
             {MAPS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <label>
-          Layer
+          {text.layer}
           <select value={layerId} onChange={(event) => changeLayer(event.target.value)}>
             {layers.filter((item) => item.mode === "RAAS").map((item) => <option key={item.id} value={item.id}>{layerName(item)}</option>)}
           </select>
         </label>
         <label>
-          Direction
+          {text.direction}
           <select value={side} onChange={(event) => { setSide(Number(event.target.value) as 0 | 1); setPicked([]); }}>
             <option value="0">Main →</option>
             <option value="1">← Main</option>
