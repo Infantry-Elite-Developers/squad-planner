@@ -3,8 +3,8 @@
 body { margin: 0; min-width: 320px; background: #11141b; }
 button, select { font: inherit; }
 button { color: inherit; cursor: pointer; }
-.overlay-shell { width: 100%; min-height: 100vh; padding: 7px; background: rgba(17, 20, 27, .96); border: 1px solid rgba(139, 154, 177, .35); border-radius: 10px; }
-.overlay-titlebar { display: flex; align-items: center; gap: 8px; padding: 4px 2px 10px; user-select: none; -webkit-app-region: drag; }
+.overlay-shell { width: 100%; min-height: 100vh; padding: 5px; background: rgba(17, 20, 27, .96); border: 1px solid rgba(139, 154, 177, .35); border-radius: 10px; }
+.overlay-titlebar { display: flex; align-items: center; gap: 6px; padding: 3px 2px 6px; user-select: none; -webkit-app-region: drag; }
 .overlay-titlebar strong { font-size: 13px; }
 .overlay-titlebar span { color: #8f99ab; font-size: 11px; }
 .overlay-actions { display: flex; gap: 4px; margin-left: auto; -webkit-app-region: no-drag; }
