@@ -115,7 +115,7 @@ function Overlay() {
         <label>
           Layer
           <select value={layerId} onChange={(event) => changeLayer(event.target.value)}>
-            {layers.map((item) => <option key={item.id} value={item.id}>{layerName(item)}</option>)}
+            {layers.filter((item) => item.mode === "RAAS").map((item) => <option key={item.id} value={item.id}>{layerName(item)}</option>)}
           </select>
         </label>
         <label>

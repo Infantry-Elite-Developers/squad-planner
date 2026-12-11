@@ -17,9 +17,9 @@ button { color: inherit; cursor: pointer; }
 .overlay-status span:first-child { color: #d7a84d; font-weight: 700; }
 .overlay-map { position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid #3b4658; border-radius: 8px; background-color: #222936; background-position: center; background-size: cover; }
 .overlay-map::after { position: absolute; inset: 0; background: linear-gradient(rgba(7, 9, 12, .12), rgba(7, 9, 12, .35)); content: ""; pointer-events: none; }
-.overlay-point { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: 3px; width: max-content; min-width: 22px; height: 22px; transform: translate(-50%, -50%); border: 2px solid #cad1dc; border-radius: 12px; background: rgba(20, 25, 33, .85); padding: 0; }
+.overlay-point { position: absolute; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 22px; min-width: 22px; height: 22px; transform: translate(-50%, -50%); border: 2px solid #cad1dc; border-radius: 12px; background: rgba(20, 25, 33, .85); padding: 0; }
 .overlay-point-number { font-size: 9px; font-weight: 800; }
-.overlay-point-name { max-width: 96px; overflow: hidden; color: #fff; text-shadow: 0 1px 3px #000; font-size: 8px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.overlay-point-name { position: absolute; top: 21px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 130px; overflow: hidden; color: #fff; text-shadow: 0 1px 3px #000; font-size: 8px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .overlay-point.next { border-color: #e6b64c; box-shadow: 0 0 0 4px rgba(230, 182, 76, .25); }
 .overlay-point.selected { border-color: #6de0a5; background: #24744d; }
 .overlay-footer { display: flex; align-items: center; gap: 6px; padding-top: 9px; }
