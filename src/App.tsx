@@ -239,6 +239,7 @@ export default function App({ me }: { me: Me | null }) {
   };
   const [init] = useState(loadLocal);
   const query = new URLSearchParams(window.location.search);
+  const ephemeral = query.get("overlay") === "1";
   const queryMap = query.get("map");
   const initialMap = hasMap(queryMap ?? undefined)
     ? queryMap!
@@ -811,6 +812,7 @@ export default function App({ me }: { me: Me | null }) {
   }, [hist, flash, inRoom, liveRedo]);
 
   useEffect(() => {
+    if (ephemeral) return;
     saveLocal({
       mapId,
       layerId,
@@ -826,6 +828,7 @@ export default function App({ me }: { me: Me | null }) {
       phase: curPh,
     });
   }, [
+    ephemeral,
     mapId,
     layerId,
     us,

@@ -97,7 +97,7 @@ function Overlay() {
   const openLayer = async () => {
     if (!layer) return;
     const code = await encodeShare({ v: 1, m: mapId, l: layer.id, u: side, p: picked, o: [], d: [] });
-    window.overlay?.openExternal(`${SITE}/#p=${code}`);
+    window.overlay?.openExternal(`${SITE}/?overlay=1#p=${code}`);
   };
 
   return (
