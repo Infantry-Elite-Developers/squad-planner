@@ -5026,3 +5026,5 @@ i.lvl.high {
     margin-top: -11px !important;
   }
 }
+
+.overlay-download { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid var(--sp-brand-line); border-radius: 6px; color: var(--sp-text); font-size: 11px; text-decoration: none; } .overlay-download:hover { background: var(--sp-bg-hover); }
