@@ -2214,6 +2214,7 @@ export default function App({ me }: { me: Me | null }) {
                 Squad Planner <b>[PE]</b>
               </span>
             </button>
+            <a className="overlay-download" href="https://github.com/Infantry-Elite-Developers/squad-planner/releases/latest" target="_blank" rel="noreferrer">Overlay</a>
             <Dropdown
               value={mapId}
               options={MAP_OPTIONS}
