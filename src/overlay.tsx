@@ -118,7 +118,7 @@ function Overlay() {
       <header className="overlay-titlebar">
         <strong>Squad Planner</strong>
         <span>RAAS overlay</span>
-        <div className="overlay-actions"><button type="button" onClick={() => setSettings(true)} title="Settings">⚙</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>×</button>
+        <div className="overlay-actions"><button type="button" onClick={() => setSettings(true)} title="Settings">⚙</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>{text.hide}</button>
         </div>
       </header>
       <section className="overlay-controls">
