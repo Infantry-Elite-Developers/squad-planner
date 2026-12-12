@@ -10,6 +10,8 @@ type OverlayBridge = {
   hide: () => void;
   toggleClickThrough: () => void;
   openExternal: (url: string) => void;
+  setAutostart: (enabled: boolean) => void;
+  setHotkey: (value: string) => void;
 };
 
 declare global {
@@ -57,6 +59,9 @@ function Overlay() {
   const [layerId, setLayerId] = useState(savedLayer);
   const [picked, setPicked] = useState<number[]>(Array.isArray(saved.picked) ? saved.picked : []);
   const [side, setSide] = useState<0 | 1>(saved.side === 1 ? 1 : 0);
+  const [settings, setSettings] = useState(false);
+  const [autostart, setAutostart] = useState(() => localStorage.getItem("sqp:overlay-autostart") === "1");
+  const [hotkey, setHotkey] = useState(() => localStorage.getItem("sqp:overlay-hotkey") ?? "CommandOrControl+Shift+O");
   const map = RAAS_MAPS.find((item) => item.id === mapId) ?? RAAS_MAPS[0];
   const data = mapsInfo[mapId];
   const layers = data?.layers.filter((item) => item.mode === "RAAS") ?? [];
@@ -100,12 +105,20 @@ function Overlay() {
     window.overlay?.openExternal(`${SITE}/?overlay=1#p=${code}`);
   };
 
+  const saveSettings = () => {
+    localStorage.setItem("sqp:overlay-autostart", autostart ? "1" : "0");
+    localStorage.setItem("sqp:overlay-hotkey", hotkey);
+    window.overlay?.setAutostart(autostart);
+    window.overlay?.setHotkey(hotkey);
+    setSettings(false);
+  };
+
   return (
     <main className="overlay-shell">
       <header className="overlay-titlebar">
         <strong>Squad Planner</strong>
         <span>RAAS overlay</span>
-        <div className="overlay-actions">          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>×</button>
+        <div className="overlay-actions"><button type="button" onClick={() => setSettings(true)} title="Settings">⚙</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>×</button>
         </div>
       </header>
       <section className="overlay-controls">
@@ -161,6 +174,7 @@ function Overlay() {
         <button type="button" className="primary" onClick={openLayer}>{text.open}</button>
         <small>Ctrl+Shift+O show/hide</small>
       </footer>
+      {settings && <div className="overlay-settings"><strong>Settings</strong><label><input type="checkbox" checked={autostart} onChange={(event) => setAutostart(event.target.checked)} /> Start with Squad</label><label>Hotkey<input value={hotkey} onChange={(event) => setHotkey(event.target.value)} /></label><button type="button" onClick={saveSettings}>Save</button></div>}
     </main>
   );
 }

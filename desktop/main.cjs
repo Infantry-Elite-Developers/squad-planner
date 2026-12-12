@@ -4,6 +4,7 @@ const path = require("node:path");
 let windowRef;
 let tray;
 let clickThrough = false;
+let hotkey = "CommandOrControl+Shift+O";
 
 function toggleWindow() {
   if (!windowRef) return;
@@ -51,12 +52,18 @@ app.whenReady().then(() => {
     { type: "separator" },
     { label: "Quit", click: () => app.quit() },
   ]));
-  globalShortcut.register("CommandOrControl+Shift+O", toggleWindow);
+  globalShortcut.register(hotkey, toggleWindow);
   globalShortcut.register("CommandOrControl+Shift+P", toggleClickThrough);
 });
 
 ipcMain.on("overlay-hide", () => windowRef?.hide());
 ipcMain.on("overlay-click-through", toggleClickThrough);
+ipcMain.on("overlay-set-autostart", (_event, enabled) => app.setLoginItemSettings({ openAtLogin: Boolean(enabled) }));
+ipcMain.on("overlay-set-hotkey", (_event, value) => {
+  if (typeof value !== "string" || !value.trim()) return;
+  globalShortcut.unregister(hotkey);
+  if (globalShortcut.register(value, toggleWindow)) hotkey = value;
+});
 ipcMain.on("overlay-open-external", (_event, url) => {
   if (typeof url === "string" && /^https:\/\//.test(url)) shell.openExternal(url);
 });
