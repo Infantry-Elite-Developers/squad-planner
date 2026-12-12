@@ -99,6 +99,7 @@
 - Абилки командира в настоящем размере
 - Зоны миномётного и ракетного обстрела
 - Сектора огня
+- Калькулятор миномёта и арты с учётом высот: разброс по рельефу (сколько снарядов упадёт у цели, сколько упрётся в склон или перелетит), блокнот целей с графиком полёта, хард режим со своими скоростью, гравитацией и разбросом
 
 </td>
 <td valign="top">
@@ -287,6 +288,7 @@ npm install
 > - `fonts.zip` в `public/fonts/`
 > - `factions.zip` в `public/factions/`
 > - `tiles.zip` в `public/tiles/`
+> - `heights.zip` в `public/heights/`
 Если нужен только интерфейс, без входа и библиотеки:
 
 ```bash
@@ -363,6 +365,7 @@ ID сервера и ролей видно в Discord после того, ка�
 | `npm run build` | проверка типов и сборка |
 | `npm run units` | обновить деки фракций после патча игры |
 | `npm run zones` | обновить зоны захвата после патча игры |
+| `npm run heights` | скачать карты высот для калькулятора |
 | `node tools/build-tiles.mjs` | нарезка тайлов (аналог ручного скачивания) |
 
 Перед коммитом можно включить локальный хук `git config core.hooksPath .githooks` (проверяет форматирование и линтер), а на каждый PR и пуш в `main` GitHub Actions прогоняет линтер, типы, сборку, тесты сервера и тесты в браузере. Красный PR не сливаем. Коммиты пишем по [Conventional Commits](https://www.conventionalcommits.org), это `feat:`, `fix:`, `refactor:`, `docs:`, `chore:` и `build:`.
@@ -382,6 +385,13 @@ ID сервера и ролей видно в Discord после того, ка�
 <summary><b>Зоны захвата</b></summary>
 
 Лежат в `src/data/zones/`, по файлу на карту. После патча игры обновляются командой `npm run zones`, а для отдельных карт так: `npm run zones -- gorodok narva`. Скрипт делает один запрос в 1,5 секунды и кэширует ответы в `node_modules/.cache/zones/`, так что если надо скачать заново, удали кэш. Точки без данных рисуются кругом.
+
+</details>
+
+<details>
+<summary><b>Карты высот</b></summary>
+
+Нужны калькулятору, чтобы учитывать, насколько цель выше или ниже орудия. Лежат в `public/heights/`, по файлу на карту, в git их нет, как и самих карт. Скачиваются командой `npm run heights`, для отдельных карт так: `npm run heights -- gorodok narva`. Скрипт берёт высоту через каждые 2 м и жмёт файл, выходит от 0,1 до 1,6 МБ на карту и около 24 МБ на все. Исходники кэшируются в `node_modules/.cache/heights/`. Если файла для карты нет, калькулятор считает без высот и пишет об этом.
 
 </details>
 
@@ -417,7 +427,7 @@ ID сервера и ролей видно в Discord после того, ка�
 
 ### Авторы данных
 
-Карты и значки © Offworld Industries, данные слоёв с squadmaps.com, зоны захвата точек и зоны мейнов из [SquadCalc](https://squadcalc.app) (sh4rkman) и [SquadPipeline](https://github.com/yobaNGE/squad-map-data-CUE4Parse) (yobaNGE).
+Карты и значки © Offworld Industries, данные слоёв с squadmaps.com, зоны захвата точек, зоны мейнов, карты высот, баллистика и данные орудий из [SquadCalc](https://squadcalc.app) (sh4rkman, MIT) и [SquadPipeline](https://github.com/yobaNGE/squad-map-data-CUE4Parse) (yobaNGE).
 
 <div align="center">
 <br>

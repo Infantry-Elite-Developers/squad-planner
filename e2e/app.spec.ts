@@ -7,16 +7,7 @@ import {
   type Page,
   type WebSocketRoute,
 } from "@playwright/test";
-import {
-  api,
-  count,
-  online,
-  open,
-  place,
-  plan,
-  tactics,
-  uniq,
-} from "./util.ts";
+import { api, count, online, open, place, plan, tactics, uniq } from "./util.ts";
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
@@ -25,13 +16,10 @@ test.afterEach(async ({ browser }) => {
 test("a computer gets the chevron cursor, gold over buttons, a phone keeps the usual one", async ({
   browser,
 }) => {
-  const cursor = (l: Locator) =>
-    l.first().evaluate((e) => getComputedStyle(e).cursor);
+  const cursor = (l: Locator) => l.first().evaluate((e) => getComputedStyle(e).cursor);
   const undo = ".topbar button[aria-label='Отменить (Ctrl+Z)']";
   const pc = await open(browser, null);
-  await expect
-    .poll(() => cursor(pc.locator(".leaflet-container")))
-    .toContain("/cursor.svg");
+  await expect.poll(() => cursor(pc.locator(".leaflet-container"))).toContain("/cursor.svg");
   expect(await cursor(pc.locator(undo))).toContain("/cursor-link.svg");
   const ctx = await browser.newContext({
     ...devices["Pixel 7"],
@@ -40,15 +28,11 @@ test("a computer gets the chevron cursor, gold over buttons, a phone keeps the u
   const phone = await ctx.newPage();
   await phone.goto("/");
   await phone.locator(".leaflet-container").waitFor();
-  expect(await cursor(phone.locator(".leaflet-container"))).not.toContain(
-    ".svg",
-  );
+  expect(await cursor(phone.locator(".leaflet-container"))).not.toContain(".svg");
   expect(await cursor(phone.locator(undo))).toBe("pointer");
 });
 
-test("the move cursor shows over a route, not over grid lines", async ({
-  browser,
-}) => {
+test("the move cursor shows over a route, not over grid lines", async ({ browser }) => {
   const p = await open(browser, null);
   const canvas = p.locator(".leaflet-overlay-pane canvas");
   const hover = async (x: number, y: number) => {
@@ -83,8 +67,7 @@ test("the move cursor shows over a route, not over grid lines", async ({
       .map((c, i) => (c + cols[i]) / 2)
       .reduce((a, b) => (Math.abs(b - cx) < Math.abs(a - cx) ? b : a)),
   );
-  for (let dx = -4; dx <= 4; dx++)
-    expect(await hover(x + dx, cy)).not.toBe("move");
+  for (let dx = -4; dx <= 4; dx++) expect(await hover(x + dx, cy)).not.toBe("move");
 
   await p.click(".tool[aria-label='Маршрут']:visible");
   await p.mouse.click(cx - 120, cy + 60);
@@ -94,9 +77,7 @@ test("the move cursor shows over a route, not over grid lines", async ({
   expect(await hover(cx + 30, cy + 60)).toBe("move");
 });
 
-test("a guest can draw on the map, but tactics require login", async ({
-  browser,
-}) => {
+test("a guest can draw on the map, but tactics require login", async ({ browser }) => {
   const p = await open(browser, null);
   await expect(p.locator(".leaflet-container")).toBeVisible();
   await expect(p.locator(".topbar .discord-in")).toBeVisible();
@@ -108,9 +89,7 @@ test("a guest can draw on the map, but tactics require login", async ({
   await expect(p.locator(".tac-list")).toHaveCount(0);
 });
 
-test("save a tactic, change the map, load it back, undo the load", async ({
-  browser,
-}) => {
+test("save a tactic, change the map, load it back, undo the load", async ({ browser }) => {
   const name = uniq("E2E save");
   const p = await open(browser, "a");
   await place(p, 520, 420);
@@ -148,9 +127,7 @@ test("one eraser swipe over several objects is undone with one ctrl+z, even a sl
   await expect.poll(() => count(p)).toBe(5);
 });
 
-test("a tactic saved from an empty map can be edited online from scratch", async ({
-  browser,
-}) => {
+test("a tactic saved from an empty map can be edited online from scratch", async ({ browser }) => {
   const name = uniq("E2E empty");
   const p = await open(browser, "a");
   expect(await count(p)).toBe(0);
@@ -164,9 +141,7 @@ test("a tactic saved from an empty map can be edited online from scratch", async
   await expect.poll(() => count(p)).toBe(1);
 });
 
-test("two people edit online and see each other's cursor", async ({
-  browser,
-}) => {
+test("two people edit online and see each other's cursor", async ({ browser }) => {
   const name = uniq("E2E live");
   const a = await open(browser, "a");
   const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
@@ -184,9 +159,7 @@ test("two people edit online and see each other's cursor", async ({
   await expect(a.locator(".peer-cursor span")).toHaveText("Bravo");
 });
 
-test("a published tactic can be watched online but not changed", async ({
-  browser,
-}) => {
+test("a published tactic can be watched online but not changed", async ({ browser }) => {
   const name = uniq("E2E watch");
   const a = await open(browser, "a");
   const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
@@ -197,9 +170,7 @@ test("a published tactic can be watched online but not changed", async ({
   const b = await open(browser, "b");
   await tactics(b, "Публичные");
   await online(b, name, "Смотреть онлайн");
-  await expect(b.locator(".live-bar .live-txt")).toHaveText(
-    "Онлайн, только просмотр",
-  );
+  await expect(b.locator(".live-bar .live-txt")).toHaveText("Онлайн, только просмотр");
   await place(a, 600, 480);
   await expect.poll(() => count(b)).toBe(2);
   await place(b, 450, 560);
@@ -228,14 +199,10 @@ test("after a deploy an online editor keeps the drawing, gets the update bar and
     await online(p, name, "Редактировать вместе онлайн");
     await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
   }
-  await a.route("**/version.json", (r) =>
-    r.fulfill({ json: { sha: "next" } }),
-  );
+  await a.route("**/version.json", (r) => r.fulfill({ json: { sha: "next" } }));
   down = true;
   await Promise.all(socks.map((s) => s.close()));
-  await expect(a.locator(".live-bar .live-txt")).toHaveText(
-    "Нет связи, переподключаюсь...",
-  );
+  await expect(a.locator(".live-bar .live-txt")).toHaveText("Нет связи, переподключаюсь...");
   await place(a, 600, 480);
   await expect(a.locator(".update-bar")).toHaveCount(0);
   down = false;
@@ -249,9 +216,7 @@ test("after a deploy an online editor keeps the drawing, gets the update bar and
   await expect(a.locator(".update-bar")).toHaveCount(0);
 });
 
-test("route vehicle buttons change the vehicle, flip carries stops", async ({
-  browser,
-}) => {
+test("route vehicle buttons change the vehicle, flip carries stops", async ({ browser }) => {
   type Line = {
     pts: { x: number; y: number }[];
     mv?: string;
@@ -290,22 +255,16 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({
   const pop = p.locator(".leaflet-popup", { hasText: "Техника" });
   await p.mouse.click(550, 330);
   await pop.locator(".mv-list button[title='Танк']").click();
-  await expect
-    .poll(async () => (await route())?.mvs)
-    .toEqual(expect.arrayContaining(["tank"]));
+  await expect.poll(async () => (await route())?.mvs).toEqual(expect.arrayContaining(["tank"]));
   expect((await route())!.pts).toEqual(drawn);
 
   await p.mouse.click(550, 330);
   await pop.locator(".flip").click();
-  await expect
-    .poll(async () => (await route())?.pts)
-    .toEqual([...drawn].reverse());
+  await expect.poll(async () => (await route())?.pts).toEqual([...drawn].reverse());
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
-test("a long brush stroke stays small enough to save many of them", async ({
-  browser,
-}) => {
+test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();
   await p.mouse.move(300, 300);
@@ -319,9 +278,7 @@ test("a long brush stroke stays small enough to save many of them", async ({
   const size = () =>
     p.evaluate(() => {
       const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
-      const all = Object.values(
-        (s.lines ?? {}) as Record<string, { pts: unknown[] }[]>,
-      ).flat();
+      const all = Object.values((s.lines ?? {}) as Record<string, { pts: unknown[] }[]>).flat();
       return all.length ? JSON.stringify(all[0]).length : 0;
     });
   await expect.poll(size).toBeGreaterThan(0);
@@ -329,30 +286,22 @@ test("a long brush stroke stays small enough to save many of them", async ({
   expect(await size()).toBeLessThan(3000);
 });
 
-test("a short share link opens the same plan for someone else", async ({
-  browser,
-}) => {
+test("a short share link opens the same plan for someone else", async ({ browser }) => {
   const a = await open(browser, "a");
   await a.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await place(a, 520, 420);
   await a.click(".topbar .primary");
-  await expect(a.locator(".toast .toast-body")).toHaveText(
-    "Ссылка скопирована",
-  );
+  await expect(a.locator(".toast .toast-body")).toHaveText("Ссылка скопирована");
   const url = await a.evaluate(() => navigator.clipboard.readText());
   expect(url).toMatch(/#s=[\w-]{10}$/);
   const b = await open(browser, "b");
   await b.goto(url);
   await b.reload();
-  await expect(b.locator(".toast .toast-body")).toHaveText(
-    "План загружен из ссылки",
-  );
+  await expect(b.locator(".toast .toast-body")).toHaveText("План загружен из ссылки");
   expect(await count(b)).toBe(1);
 });
 
-test("saving an empty map into a tactic asks to clear it", async ({
-  browser,
-}) => {
+test("saving an empty map into a tactic asks to clear it", async ({ browser }) => {
   const name = uniq("E2E clear");
   const a = await open(browser, "a");
   const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
@@ -403,11 +352,10 @@ test("the plus starts a new tactic on a clean map, the open one stays as it was"
   await p.press(".tac-save input", "Enter");
   await expect(p.locator(".tac-list > li.active")).toContainText(name);
   expect(await objs(p, t.id)).toBe(1);
-  const mine = (await api(
-    p,
-    "GET",
-    "/api/tactics?map=albasrah&scope=mine",
-  )) as unknown as { id: string; name: string }[];
+  const mine = (await api(p, "GET", "/api/tactics?map=albasrah&scope=mine")) as unknown as {
+    id: string;
+    name: string;
+  }[];
   expect(await objs(p, mine.find((x) => x.name === name)!.id)).toBe(1);
 });
 
@@ -429,9 +377,7 @@ test("after clearing the map a new plan is not saved over the tactic that was op
   await expect(p.locator(".dialog.save-ask input")).toBeVisible();
 });
 
-test("the plus in an online tactic leaves the room and keeps the tactic", async ({
-  browser,
-}) => {
+test("the plus in an online tactic leaves the room and keeps the tactic", async ({ browser }) => {
   const name = uniq("E2E live plus");
   const p = await open(browser, "b");
   await api(p, "POST", "/api/tactics", { name, plan: plan() });
@@ -455,10 +401,7 @@ test("the tactics guide opens from the tactic menu, the list header and for gues
   await api(a, "POST", "/api/tactics", { name, plan: plan() });
   await a.reload();
   await tactics(a);
-  await a
-    .locator(".tac-list > li", { hasText: name })
-    .locator(".tac-more > button")
-    .click();
+  await a.locator(".tac-list > li", { hasText: name }).locator(".tac-more > button").click();
   await a.locator(".tac-menu-help").click();
   const guide = a.locator(".tac-guide");
   await expect(guide).toBeVisible();
@@ -487,9 +430,7 @@ test("a problem report opens from the profile menu", async ({ browser }) => {
   await expect(p.locator(".dialog.report")).toBeVisible();
 });
 
-test("the tour shows on the first visit, can be skipped and replayed", async ({
-  browser,
-}) => {
+test("the tour shows on the first visit, can be skipped and replayed", async ({ browser }) => {
   const ctx = await browser.newContext({
     baseURL: "http://localhost:5180",
     viewport: { width: 1366, height: 768 },
@@ -550,10 +491,7 @@ test("a closed stream stays closed until the next broadcast or the live badge, u
   await expect(box).toBeVisible();
   await p.locator(".sidebar .tab", { hasText: "Объекты" }).click();
   await p.locator(".layers-btn").click();
-  await p
-    .locator(".layers-pop label", { hasText: "Сетка 300 м" })
-    .locator("input")
-    .uncheck();
+  await p.locator(".layers-pop label", { hasText: "Сетка 300 м" }).locator("input").uncheck();
   await p.keyboard.press("Escape");
   await p.reload();
   await expect(p.locator(".leaflet-container")).toBeVisible();
@@ -591,14 +529,10 @@ test("a report tells what the player did before sending it, failed requests incl
   expect((body.diag ?? []).join("\n")).toContain("свой черновик, без тактики");
 });
 
-test("a guest reports from the help window and follows the status", async ({
-  browser,
-}) => {
+test("a guest reports from the help window and follows the status", async ({ browser }) => {
   const p = await open(browser, null);
   let status = "open";
-  await p.route("**/api/report", (r) =>
-    r.fulfill({ status: 201, json: { id: 7, key: "k7" } }),
-  );
+  await p.route("**/api/report", (r) => r.fulfill({ status: 201, json: { id: 7, key: "k7" } }));
   await p.route("**/api/reports/check", (r) =>
     r.fulfill({
       json: [
@@ -648,9 +582,7 @@ test("a guest reports from the help window and follows the status", async ({
   await expect(p.getByText("Обращение #7 принято")).toBeVisible();
   status = "done";
   await p.reload();
-  await expect(
-    p.getByText("Обращение #7: Готово · Исправили в сборке #495"),
-  ).toBeVisible();
+  await expect(p.getByText("Обращение #7: Готово · Исправили в сборке #495")).toBeVisible();
   await p.click(".dock-bar button[aria-label='Управление (?)']");
   await p.click(".keys-help button:has-text('Мои обращения')");
   await expect(p.locator(".ticket-list > li")).toHaveCount(1);
@@ -658,9 +590,7 @@ test("a guest reports from the help window and follows the status", async ({
   await expect(p.locator(".tlog li")).toHaveCount(3);
   await expect(p.locator(".tlog .tlog-work")).toContainText("xreddead");
   await expect(p.locator(".tlog .tlog-work em")).toHaveText("Discord");
-  await expect(p.locator(".tlog .tlog-done")).toContainText(
-    "Исправили в сборке #495",
-  );
+  await expect(p.locator(".tlog .tlog-done")).toContainText("Исправили в сборке #495");
 });
 
 const now = Date.now();
@@ -762,9 +692,7 @@ async function panel(browser: Browser, w: number, h: number, phone: boolean) {
   await expect(p.locator(".tadmin-list li")).toHaveCount(3);
   await p.locator(".tadmin-list li button").first().click();
   await expect(p.locator(".tadmin-title h3")).toContainText("#9");
-  await expect(p.locator(".tadmin-one .tlog li")).toHaveText(
-    /Создано\s*vepbuyr/,
-  );
+  await expect(p.locator(".tadmin-one .tlog li")).toHaveText(/Создано\s*vepbuyr/);
   let moved = "";
   await p.route("**/api/reports/9/status", async (r) => {
     moved = r.request().postDataJSON().action;
@@ -805,9 +733,7 @@ test("staff get a notice about a new ticket and open it from the profile menu", 
   await p.route("**/api/reports?**", (r) => r.fulfill({ json: rows }));
   await p.route("**/api/reports/9", (r) => r.fulfill({ json: full }));
   await p.goto("/");
-  await expect(p.locator(".toast .toast-body")).toContainText(
-    "Новое обращение #9",
-  );
+  await expect(p.locator(".toast .toast-body")).toContainText("Новое обращение #9");
   await expect(p.locator(".acct-btn .badge")).toHaveText("1");
   await p.locator(".acct-btn").click();
   await expect(p.locator(".acct-item .acct-count")).toHaveText("3");
@@ -833,11 +759,7 @@ const invasion = (map: string, layer: string) => ({
 test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({
   browser,
 }) => {
-  const p = await open(
-    browser,
-    null,
-    invasion("albasrah", "AlBasrah_Invasion_v1"),
-  );
+  const p = await open(browser, null, invasion("albasrah", "AlBasrah_Invasion_v1"));
   await p.click(".sidebar .tab:has-text('Фракции')");
   const row = p.locator(".unit li.pick", { hasText: "ASLAV" });
   await row.click();
@@ -851,18 +773,114 @@ test("on invasion as the second team a placed defense vehicle is counted in the 
 test("on invasion as the second team a layer switch keeps a faction the layer allows", async ({
   browser,
 }) => {
-  const p = await open(
-    browser,
-    null,
-    invasion("sanxian", "Sanxian_Invasion_v3"),
-  );
+  const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
   await p.locator("button.layers-btn").click();
-  await p
-    .locator(".layers-pop button.dropdown", { hasText: "Sanxian_Invasion_v3" })
-    .click();
+  await p.locator(".layers-pop button.dropdown", { hasText: "Sanxian_Invasion_v3" }).click();
   await p.locator(".menu button", { hasText: /^Sanxian_Invasion_v1$/ }).click();
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
+});
+
+test("the calculator aims from the mortar, a target on an icon gets a name that survives a reload", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await place(p, 700, 420);
+  const calc = ".dock-bar button[aria-label='Калькулятор']";
+  await p.click(calc);
+  await expect(p.locator(".calc-tab")).toBeVisible();
+  await expect(p.locator(".calc-book")).not.toHaveClass(/open/);
+  await p.mouse.click(600, 420);
+  await expect(p.locator(".calc-gun")).toBeVisible();
+  await p.mouse.click(700, 420);
+  await expect(p.locator(".calc-mark")).toHaveCount(1);
+  await expect(p.locator(".calc-label .cl-aim")).toHaveText(/^\d{3,4}$/);
+  await expect(p.locator(".calc-tab b")).toHaveText("1");
+  await p.locator(".calc-mark").click();
+  const name = p.locator(".calc-book.open .calc-list input");
+  await expect(name).toBeFocused();
+  await p.keyboard.type("HAB у моста");
+  await p.keyboard.press("Enter");
+  await expect(p.locator(".calc-label .cl-name")).toHaveText("HAB у моста");
+  await expect(p.locator(".calc-list .calc-nums b")).toHaveText(/^\d{3,4}$/);
+  await p.reload();
+  await p.click(calc);
+  await expect(p.locator(".calc-label .cl-name")).toHaveText("HAB у моста");
+  await p.locator(".calc-mark").click({ button: "right" });
+  await expect(p.locator(".calc-mark")).toHaveCount(0);
+  await expect(p.locator(".calc-gun")).toBeVisible();
+  expect(await count(p)).toBe(1);
+  await p.click(".dock-pop .calc-what");
+  await expect(p.locator(".dock-pop .calc-legend li")).toHaveCount(10);
+  await p.click(".dock-bar button[aria-label='Управление (?)']");
+  await expect(p.locator(".keys .calc-legend li")).toHaveCount(10);
+});
+
+test("each hell cannon target keeps its own trajectory, flipped on the map or in the notebook", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.click(".dock-bar button[aria-label='Калькулятор']");
+  await p.click(".dock-pop .calc-cur");
+  await p.click(".dock-pop .calc-guns button:has-text('Адская пушка')");
+  await p.mouse.click(600, 420);
+  await p.mouse.click(700, 420);
+  await p.mouse.click(600, 340);
+  const marks = p.locator(".calc-mark");
+  await expect(marks).toHaveCount(2);
+  const onMap = p.locator(".calc-label .calc-flip");
+  await expect(onMap.nth(0)).not.toHaveClass(/low/);
+  await p.click(".calc-tab");
+  const aims = p.locator(".calc-list .calc-nums b");
+  const flips = p.locator(".calc-list .calc-flip");
+  const [a1, a2] = await aims.allInnerTexts();
+  await flips.nth(0).click();
+  await expect(flips.nth(0)).toHaveClass(/low/);
+  await expect(aims.nth(0)).not.toHaveText(a1);
+  await expect(aims.nth(1)).toHaveText(a2);
+  await p.click(".calc-book .calc-x");
+  await onMap.nth(1).click();
+  await expect(marks).toHaveCount(2);
+  await p.click(".calc-tab");
+  await expect(flips.nth(1)).toHaveClass(/low/);
+  await expect(aims.nth(1)).not.toHaveText(a2);
+  await expect(p.locator(".calc-label.off")).toHaveCount(
+    (await aims.nth(1).innerText()) === "Не достать" ? 1 : 0,
+  );
+  await p.mouse.click(520, 420);
+  await expect(flips).toHaveCount(3);
+  await expect(flips.nth(2)).not.toHaveClass(/low/);
+  await p.locator(".calc-list .calc-more").first().click();
+  await expect(p.locator(".calc-fly .fly-arc")).toHaveCount(1);
+  await expect(p.locator(".calc-fly p").first()).toHaveText(/\d+ м/);
+  await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(1);
+  await p.getByRole("button", { name: "У цели", exact: true }).click();
+  await expect(p.locator(".calc-fly .fly-ang")).toHaveText(/падает под \d+°/);
+  await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(0);
+  await p.getByRole("button", { name: "Весь полёт", exact: true }).click();
+  await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(1);
+});
+
+test("hard mode aims with the speed and gravity typed in by hand", async ({ browser }) => {
+  const p = await open(browser, null);
+  const calc = ".dock-bar button[aria-label='Калькулятор']";
+  await p.click(calc);
+  await p.mouse.click(600, 420);
+  await p.mouse.click(700, 420);
+  const aim = p.locator(".calc-label .cl-aim");
+  await expect(aim).toHaveText(/^\d{3,4}$/);
+  const mortar = await aim.innerText();
+  await p.click(".dock-pop .calc-cur");
+  await p.click(".dock-pop .calc-guns button:has-text('Хард режим')");
+  await expect(p.locator(".calc-gun svg")).toBeVisible();
+  await p.click(".dock-pop .calc-units button:has-text('Мили')");
+  await expect(aim).toHaveText(mortar);
+  await p.locator(".dock-pop").getByLabel("Гравитация, ×").fill("1.5");
+  await expect(aim).not.toHaveText(mortar);
+  await p.reload();
+  await p.click(calc);
+  await expect(p.locator(".dock-pop .calc-cur")).toHaveText("Хард режим");
+  await expect(p.locator(".dock-pop").getByLabel("Гравитация, ×")).toHaveValue("1.5");
 });

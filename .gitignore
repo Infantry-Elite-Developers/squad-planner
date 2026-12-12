@@ -34,6 +34,7 @@ public/markers/
 public/fonts/
 public/factions/
 public/tiles/
+public/heights/
 server/*.db*
 e2e/e2e.db*
 test-results/
