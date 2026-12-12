@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MAPS, mapsInfo } from "./map/maps";
 import { click, solve } from "./map/solver";
+import { encodeShare } from "./save";
 import type { Layer } from "./data/types";
 import "./overlay.css";
 
@@ -93,9 +94,10 @@ function Overlay() {
     setPicked((current) => click(layer, current, side, id));
   };
 
-  const openLayer = () => {
-    const query = new URLSearchParams({ map: mapId, layer: layerId });
-    window.overlay?.openExternal(`${SITE}/?${query}`);
+  const openLayer = async () => {
+    if (!layer) return;
+    const code = await encodeShare({ v: 1, m: mapId, l: layer.id, u: side, p: picked, o: [], d: [] });
+    window.overlay?.openExternal(`${SITE}/#p=${code}`);
   };
 
   return (
