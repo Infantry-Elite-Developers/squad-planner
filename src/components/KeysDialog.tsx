@@ -4,6 +4,7 @@ import { tr } from "../i18n";
 import { useNotices } from "../notices";
 import type { Hint } from "../hints";
 import type { ToolId } from "../tools";
+import CalcLegend from "./CalcLegend";
 import { HintRows } from "./Keys";
 import ToolIcon from "./ToolIcon";
 
@@ -60,6 +61,7 @@ export default function KeysDialog({
                 {s.title}
               </h3>
               <HintRows rows={s.rows} />
+              {s.id === "calc" && <CalcLegend />}
             </section>
           ))}
         </div>

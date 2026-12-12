@@ -5015,3 +5015,668 @@ i.lvl.high {
     margin-top: -11px !important;
   }
 }
+
+:root {
+  --sp-calc: #ff4fd8;
+  --sp-calc-line: color-mix(in srgb, var(--sp-calc) 45%, transparent);
+  --sp-calc-halo: rgba(12, 14, 17, 0.85);
+}
+.stage[data-tool="calc"] .leaflet-interactive:not(.calc-ui) {
+  pointer-events: none;
+}
+.leaflet-marker-icon.calc-gun {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--sp-calc);
+  border-radius: 50%;
+  background: rgba(12, 14, 17, 0.88);
+  box-shadow:
+    0 0 0 3px rgba(12, 14, 17, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+}
+.calc-gun img,
+.calc-gun svg {
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.calc-mark {
+  box-sizing: border-box;
+  border: 2px solid var(--sp-calc);
+  border-radius: 3px;
+  background: rgba(12, 14, 17, 0.25);
+  box-shadow:
+    0 0 0 1.5px var(--sp-calc-halo),
+    inset 0 0 0 1.5px var(--sp-calc-halo);
+  cursor: grab;
+}
+.calc-mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--sp-calc);
+  box-shadow: 0 0 0 1.5px var(--sp-calc-halo);
+}
+.calc-mark i {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--sp-calc);
+  box-shadow: 0 0 0 1.5px var(--sp-calc-halo);
+  color: var(--sp-text-on-light);
+  font: 700 10px/16px var(--sp-font);
+  font-style: normal;
+  text-align: center;
+}
+.calc-mark.hot {
+  box-shadow:
+    0 0 0 1.5px var(--sp-calc-halo),
+    0 0 0 5px var(--sp-calc-line),
+    0 0 16px var(--sp-calc);
+}
+.calc-mark.off {
+  border-color: var(--sp-danger-ink);
+}
+.calc-mark.off::after,
+.calc-mark.off i {
+  background: var(--sp-danger);
+  color: #fff;
+}
+.stage .leaflet-tooltip.calc-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 3px 7px 4px;
+  background: rgba(12, 14, 17, 0.84);
+  border: 1px solid var(--sp-calc-line);
+  border-radius: var(--sp-radius-sm);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  line-height: 1.15;
+}
+.leaflet-tooltip.calc-label::before {
+  display: none;
+}
+.calc-label.off {
+  border-color: rgba(229, 72, 77, 0.55);
+}
+.cl-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+}
+.cl-aim {
+  font: 700 17px var(--sp-font-mono);
+  color: var(--sp-calc);
+}
+.arc-ic {
+  flex: none;
+  vertical-align: -1px;
+}
+.calc-flip {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 30px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border-color: var(--sp-calc-line);
+  color: var(--sp-calc);
+}
+.calc-flip:hover {
+  background: var(--sp-bg-hover);
+  border-color: var(--sp-calc);
+}
+.cl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calc-label .calc-flip {
+  width: 26px;
+  height: 20px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.gun-pic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--sp-calc);
+}
+.gun-pic svg {
+  width: 100%;
+  height: 100%;
+}
+.calc-own {
+  display: grid;
+  gap: 6px;
+}
+.calc-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.calc-field input {
+  width: 96px;
+  font-family: var(--sp-font-mono);
+}
+.calc-units {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.calc-units .mv {
+  flex: 1;
+}
+.calc-arcs {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.calc-arcs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.calc-arcs .arc-ic {
+  color: var(--sp-calc);
+}
+.calc-label.off .cl-aim {
+  font: 600 12px var(--sp-font);
+  color: var(--sp-danger-ink);
+}
+.cl-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sp-danger-ink);
+}
+.calc-pct {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 6px;
+  font-size: 12px;
+  color: var(--sp-danger-ink);
+}
+.cl-sub {
+  font: 500 11px var(--sp-font-mono);
+  color: var(--sp-text-2);
+}
+.calc-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.calc-cur {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--sp-h-control);
+  padding: 3px 10px 3px 6px;
+  text-align: left;
+  font-weight: 600;
+}
+.calc-cur img,
+.calc-cur .gun-pic {
+  width: 22px;
+  height: 22px;
+}
+.calc-cur span {
+  flex: 1;
+}
+.calc-what {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--sp-text-2);
+  font-size: 12px;
+}
+.calc-what:hover {
+  color: var(--sp-text);
+}
+.calc-what .chev,
+.calc-cur .chev {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 2px solid var(--sp-text-3);
+  border-bottom: 2px solid var(--sp-text-3);
+  transform: rotate(45deg);
+}
+.calc-what[aria-expanded="true"] .chev,
+.calc-cur[aria-expanded="true"] .chev {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+.calc-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--sp-text-2);
+}
+.calc-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calc-legend svg {
+  flex: none;
+  padding: 2px 4px;
+  background: var(--sp-bg-app);
+  border-radius: var(--sp-radius-xs);
+}
+.keys .calc-legend {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.calc-guns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.calc-guns .mv {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--sp-h-control);
+  padding: 3px 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: left;
+}
+.calc-guns img,
+.calc-guns .gun-pic {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.calc-note {
+  margin: 0;
+  font-size: 12px;
+}
+.calc-open,
+.calc-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calc-open {
+  justify-content: center;
+}
+.calc-open b,
+.calc-tab b {
+  min-width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--sp-brand);
+  color: var(--sp-text-on-light);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.calc-tab {
+  position: absolute;
+  z-index: 1120;
+  top: 50%;
+  right: calc(var(--sp-w-inspector) + 12px);
+  flex-direction: column;
+  padding: 10px 6px;
+  transform: translateY(-50%);
+  background: var(--sp-bg-panel-glass);
+  backdrop-filter: var(--sp-blur);
+  border: 1px solid var(--sp-border-strong);
+  border-right: 0;
+  border-radius: var(--sp-radius-md) 0 0 var(--sp-radius-md);
+  box-shadow: var(--sp-shadow-island);
+  color: var(--sp-brand-ink);
+}
+.calc-tab span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.calc-tab:hover {
+  background: var(--sp-bg-hover);
+}
+.sidebar.shut ~ .calc-tab {
+  right: 0;
+}
+.calc-tab.gone {
+  display: none;
+}
+.calc-book {
+  position: absolute;
+  z-index: 1130;
+  top: 64px;
+  right: 12px;
+  width: var(--sp-w-inspector);
+  max-height: calc(100% - 76px);
+  box-sizing: border-box;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  background: var(--sp-bg-panel);
+  border-radius: var(--sp-radius-lg);
+  box-shadow: var(--sp-shadow-pop);
+  font-size: 13px;
+  transform: translateX(calc(100% + 16px));
+  visibility: hidden;
+  transition:
+    transform var(--sp-dur) var(--sp-ease),
+    visibility 0s linear var(--sp-dur);
+}
+.calc-book.open {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--sp-dur) var(--sp-ease);
+}
+.calc-book header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calc-book h3 {
+  margin: 0;
+  font-size: var(--sp-fs-11);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sp-text-3);
+}
+.calc-book p {
+  margin: 0;
+}
+.calc-x,
+.calc-del {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--sp-text-3);
+  font-size: 18px;
+}
+.calc-x:hover,
+.calc-del:hover {
+  background: var(--sp-bg-hover);
+  color: var(--sp-text);
+}
+.calc-gun-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.calc-gun-row img,
+.calc-gun-row .gun-pic {
+  width: 28px;
+  height: 28px;
+}
+.calc-gun-row span {
+  display: flex;
+  flex-direction: column;
+}
+.calc-gun-row small {
+  font-size: 11px;
+  color: var(--sp-text-3);
+}
+.calc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calc-list li {
+  display: grid;
+  grid-template-columns: 22px 1fr 28px;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 6px;
+  background: var(--sp-bg-raised);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-md);
+}
+.calc-list li:hover,
+.calc-list li:focus-within {
+  border-color: var(--sp-brand-line);
+}
+.calc-n {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid var(--sp-calc);
+  border-radius: 3px;
+  color: var(--sp-calc);
+  font-size: 11px;
+  font-weight: 700;
+}
+.calc-list input {
+  min-width: 0;
+  height: 28px;
+  padding: 2px 6px;
+  background: transparent;
+  border-color: transparent;
+  font-weight: 600;
+}
+.calc-list input:hover,
+.calc-list input:focus {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-bg-app);
+}
+.calc-nums {
+  grid-column: 2 / 4;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-left: 6px;
+  font: 500 12px var(--sp-font-mono);
+  color: var(--sp-text-2);
+}
+.calc-nums span {
+  white-space: nowrap;
+}
+.calc-more {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 26px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--sp-text-3);
+}
+.calc-more:hover {
+  background: var(--sp-bg-hover);
+  color: var(--sp-text);
+}
+.calc-more .chev {
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.calc-more.open .chev {
+  transform: translateY(2px) rotate(-135deg);
+}
+.calc-fly {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+.calc-fly svg {
+  width: 100%;
+  height: auto;
+  background: var(--sp-bg-app);
+  border-radius: var(--sp-radius-sm);
+}
+.fly-ground {
+  fill: var(--sp-bg-hover);
+  stroke: var(--sp-text-3);
+  stroke-width: 1;
+}
+.fly-axis {
+  stroke: var(--sp-text-3);
+  stroke-width: 1;
+}
+.fly-txt {
+  fill: var(--sp-text-2);
+  font: 500 10px var(--sp-font-mono);
+  paint-order: stroke;
+  stroke: var(--sp-bg-app);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.fly-ang,
+.fly-peak {
+  fill: var(--sp-calc);
+}
+.fly-modes {
+  display: flex;
+  gap: 4px;
+}
+.fly-modes .mv {
+  flex: 1;
+  min-height: 0;
+  font-size: 12px;
+}
+.fly-tall {
+  justify-self: start;
+  min-height: 0;
+  padding: 2px 8px;
+  background: transparent;
+  font-size: 12px;
+}
+.fly-arc {
+  fill: none;
+  stroke: var(--sp-calc);
+  stroke-width: 2;
+}
+.fly-past {
+  opacity: 0.35;
+}
+.fly-edge {
+  fill: none;
+  stroke: var(--sp-calc);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+.fly-hit {
+  stroke: var(--sp-danger-ink);
+  stroke-width: 2;
+}
+.fly-gun {
+  fill: var(--sp-calc);
+}
+.fly-goal {
+  fill: none;
+  stroke: var(--sp-calc);
+  stroke-width: 2;
+}
+.calc-fly p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sp-text-2);
+}
+.calc-fly .fly-warn {
+  color: var(--sp-danger-ink);
+}
+.calc-nums b {
+  min-width: 52px;
+  white-space: nowrap;
+  font-size: 18px;
+  color: var(--sp-calc);
+}
+.calc-nums.off b {
+  font: 600 13px var(--sp-font);
+  color: var(--sp-danger-ink);
+}
+.calc-clear {
+  align-self: flex-start;
+  background: transparent;
+  color: var(--sp-danger-ink);
+}
+.calc-clear.sure {
+  border-color: var(--sp-danger);
+  background: var(--sp-enemy-soft);
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .calc-tab {
+    right: 0;
+    top: 45%;
+  }
+  .calc-book {
+    z-index: 1160;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(320px, 88vw);
+    max-height: none;
+    border-radius: 0;
+  }
+  .calc-guns .mv {
+    min-height: 40px;
+  }
+  .calc-list input,
+  .calc-x,
+  .calc-del {
+    height: 40px;
+  }
+  .calc-x,
+  .calc-del {
+    width: 40px;
+  }
+  .calc-list li {
+    grid-template-columns: 22px 1fr 40px;
+  }
+}
+@media (pointer: coarse) {
+  .calc-label .calc-flip {
+    width: 34px;
+    height: 28px;
+  }
+}
