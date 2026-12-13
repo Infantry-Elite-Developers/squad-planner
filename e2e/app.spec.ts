@@ -810,6 +810,7 @@ test("decks show the game vehicle icons, a small map vdv deck opens with its tur
   await expect(
     p.locator(".leaflet-marker-pane img[src*='T_map_trackedapc_noturret']"),
   ).toBeVisible();
+});
 test("the calculator aims from the mortar, a target on an icon gets a name that survives a reload", async ({
   browser,
 }) => {
