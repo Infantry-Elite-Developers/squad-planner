@@ -122,6 +122,7 @@ const BUILD: [RegExp, string][] = [
   [/SPG|Field Gun/i, "deployable_anti_tank_gun"],
   [/UB32/i, "deployable_ub32rockets"],
   [/Hell/i, "deployable_hellcannon"],
+  [/Repair/i, "deployable_repairstation"],
 ];
 
 const find = (rules: [RegExp, string][], name: string, def: string) =>

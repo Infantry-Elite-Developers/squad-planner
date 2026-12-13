@@ -21,7 +21,7 @@ type SqUnit = {
 };
 type Build = { n: number; name: string };
 type Deck = { vehicles: Veh[]; perks: string[]; fob: Build[] };
-type Old = Deck & { faction: string; type: string; name: string; size?: string; def?: Deck };
+type Old = Deck & { id: string; faction: string; type: string; name: string; size?: string; def?: Deck };
 
 const root = new URL("../", import.meta.url);
 const cache = new URL("node_modules/.cache/zones/", root);
@@ -106,7 +106,9 @@ const where = (key: string, size: string) => {
 };
 
 const old = JSON.parse(readFileSync(file, "utf8")) as Old[];
-const fobOf = (faction: string, name: string, suffix: string) => {
+const fobOf = (id: string, faction: string, name: string, suffix: string) => {
+  const same = old.find((o) => o.id === id);
+  if (same) return same;
   const mine = old.filter((o) => o.faction === faction && !o.size);
   return mine.find((o) => o.name === name) ?? mine.find((o) => o.type.replace(/\W/g, "") === suffix);
 };
@@ -131,10 +133,11 @@ for (const [key, u] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
   const r = ROLES[role];
   if (!r) continue;
   const suffix = rest.join("_");
-  const prev = fobOf(faction, u.displayName, suffix);
+  const id = [faction, suffix, r.size].filter(Boolean).join("_");
+  const prev = fobOf(id, faction, u.displayName, suffix);
   const d = r.def && units.get(`${faction}_${r.def}_${suffix}`);
   out.push({
-    id: [faction, suffix, r.size].filter(Boolean).join("_"),
+    id,
     faction,
     type: u.type,
     name: u.displayName,

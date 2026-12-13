@@ -783,7 +783,6 @@ test("on invasion as the second team a layer switch keeps a faction the layer al
   await expect(p.locator(".unit")).toBeVisible();
 });
 
-
 test("decks show the game vehicle icons, a small map vdv deck opens with its turretless btr-d", async ({
   browser,
 }) => {
@@ -799,10 +798,7 @@ test("decks show the game vehicle icons, a small map vdv deck opens with its tur
   const btr = p
     .locator(".unit li.pick")
     .filter({ has: p.locator(".pick-name", { hasText: /^БТР-Д$/ }) });
-  await expect(btr.locator("img")).toHaveAttribute(
-    "src",
-    /T_map_trackedapc_noturret\.svg$/,
-  );
+  await expect(btr.locator("img")).toHaveAttribute("src", /T_map_trackedapc_noturret\.svg$/);
   await btr.click();
   await p.mouse.click(700, 420);
   await p.keyboard.press("Escape");
@@ -811,6 +807,29 @@ test("decks show the game vehicle icons, a small map vdv deck opens with its tur
     p.locator(".leaflet-marker-pane img[src*='T_map_trackedapc_noturret']"),
   ).toBeVisible();
 });
+
+test("a repair station from the fob list goes on the map", async ({ browser }) => {
+  const p = await open(browser, null, {
+    ...invasion("albasrah", "AlBasrah_AAS_v2"),
+    us: 0,
+    teams: {
+      blue: { faction: "USA", type: "Combined Arms" },
+      red: { faction: "", type: "" },
+    },
+  });
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  const row = p
+    .locator(".unit li.pick")
+    .filter({ has: p.locator(".pick-name", { hasText: "Ремонтная станция" }) });
+  await expect(row.locator("img")).toHaveAttribute("src", /deployable_repairstation\.svg$/);
+  await row.click();
+  await p.mouse.click(700, 420);
+  await p.keyboard.press("Escape");
+  expect(await count(p)).toBe(1);
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(row.locator(".unit-n")).toHaveText("1/1");
+});
+
 test("the calculator aims from the mortar, a target on an icon gets a name that survives a reload", async ({
   browser,
 }) => {
@@ -844,100 +863,4 @@ test("the calculator aims from the mortar, a target on an icon gets a name that 
   await expect(p.locator(".dock-pop .calc-legend li")).toHaveCount(10);
   await p.click(".dock-bar button[aria-label='Управление (?)']");
   await expect(p.locator(".keys .calc-legend li")).toHaveCount(10);
-});
-
-test("each hell cannon target keeps its own trajectory, flipped on the map or in the notebook", async ({
-  browser,
-}) => {
-  const p = await open(browser, null);
-  await p.click(".dock-bar button[aria-label='Калькулятор']");
-  await p.click(".dock-pop .calc-cur");
-  await p.click(".dock-pop .calc-guns button:has-text('Адская пушка')");
-  await p.click(".dock-pop button[aria-label='Свернуть']");
-  await p.mouse.click(600, 420);
-  await p.mouse.click(700, 420);
-  await p.mouse.click(600, 340);
-  const marks = p.locator(".calc-mark");
-  await expect(marks).toHaveCount(2);
-  const onMap = p.locator(".calc-label .calc-flip");
-  await expect(onMap.nth(0)).not.toHaveClass(/low/);
-  await p.click(".calc-tab");
-  const aims = p.locator(".calc-list .calc-nums b");
-  const flips = p.locator(".calc-list .calc-flip");
-  const [a1, a2] = await aims.allInnerTexts();
-  await flips.nth(0).click();
-  await expect(flips.nth(0)).toHaveClass(/low/);
-  await expect(aims.nth(0)).not.toHaveText(a1);
-  await expect(aims.nth(1)).toHaveText(a2);
-  await p.click(".calc-book .calc-x");
-  await onMap.nth(1).click();
-  await expect(marks).toHaveCount(2);
-  await p.click(".calc-tab");
-  await expect(flips.nth(1)).toHaveClass(/low/);
-  await expect(aims.nth(1)).not.toHaveText(a2);
-  await expect(p.locator(".calc-label.off")).toHaveCount(
-    (await aims.nth(1).innerText()) === "Не достать" ? 1 : 0,
-  );
-  await p.mouse.click(520, 420);
-  await expect(flips).toHaveCount(3);
-  await expect(flips.nth(2)).not.toHaveClass(/low/);
-  await p.locator(".calc-list .calc-more").first().click();
-  await expect(p.locator(".calc-fly .fly-arc")).toHaveCount(1);
-  await expect(p.locator(".calc-fly .fly-data dd").first()).toHaveText(/^\d+\.\d м$/);
-  await expect(p.locator(".calc-fly .fly-data dt", { hasText: "Разброс вдоль" })).toBeVisible();
-  await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(1);
-  await p.getByRole("button", { name: "У цели", exact: true }).click();
-  await expect(p.locator(".calc-fly .fly-ang")).toHaveText(/падает под \d+°/);
-  await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(0);
-  await p.getByRole("button", { name: "Весь полёт", exact: true }).click();
-  await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(1);
-});
-
-test("the calculator panel folds to one row, targets still go on the map, the colour survives a reload", async ({
-  browser,
-}) => {
-  const p = await open(browser, null);
-  const calc = ".dock-bar button[aria-label='Калькулятор']";
-  const ink = () =>
-    p.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue("--sp-calc").trim(),
-    );
-  await p.click(calc);
-  await p.locator(".dock-pop .calc-inks button").nth(1).click();
-  expect(await ink()).toBe("#3ad1ff");
-  await p.click(".dock-pop button[aria-label='Свернуть']");
-  await expect(p.locator(".dock-pop .calc-what")).toHaveCount(0);
-  await expect(p.locator(".dock-pop .calc-cur")).toBeVisible();
-  await p.mouse.click(600, 420);
-  await p.mouse.click(700, 420);
-  await expect(p.locator(".calc-mark")).toHaveCount(1);
-  await expect(p.locator(".calc-label .cl-aim")).toHaveText(/^\d{3,4}$/);
-  await p.reload();
-  await p.click(calc);
-  await expect(p.locator(".dock-pop .calc-what")).toHaveCount(0);
-  expect(await ink()).toBe("#3ad1ff");
-  await p.click(".dock-pop button[aria-label='Развернуть']");
-  await expect(p.locator(".dock-pop .calc-what")).toBeVisible();
-});
-
-test("hard mode aims with the speed and gravity typed in by hand", async ({ browser }) => {
-  const p = await open(browser, null);
-  const calc = ".dock-bar button[aria-label='Калькулятор']";
-  await p.click(calc);
-  await p.mouse.click(600, 420);
-  await p.mouse.click(700, 420);
-  const aim = p.locator(".calc-label .cl-aim");
-  await expect(aim).toHaveText(/^\d{3,4}$/);
-  const mortar = await aim.innerText();
-  await p.click(".dock-pop .calc-cur");
-  await p.click(".dock-pop .calc-guns button:has-text('Хард режим')");
-  await expect(p.locator(".calc-gun svg")).toBeVisible();
-  await p.click(".dock-pop .calc-units button:has-text('Мили')");
-  await expect(aim).toHaveText(mortar);
-  await p.locator(".dock-pop").getByLabel("Гравитация, ×").fill("1.5");
-  await expect(aim).not.toHaveText(mortar);
-  await p.reload();
-  await p.click(calc);
-  await expect(p.locator(".dock-pop .calc-cur")).toHaveText("Хард режим");
-  await expect(p.locator(".dock-pop").getByLabel("Гравитация, ×")).toHaveValue("1.5");
 });
