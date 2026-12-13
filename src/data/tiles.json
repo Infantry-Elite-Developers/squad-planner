@@ -75,6 +75,10 @@
     "minZ": -4,
     "maxZ": 1
   },
+  "oskil_river": {
+    "minZ": -4,
+    "maxZ": 0
+  },
   "pacificprovinggrounds": {
     "minZ": -4,
     "maxZ": 0

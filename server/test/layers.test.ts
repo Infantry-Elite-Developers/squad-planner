@@ -6,7 +6,9 @@ type Team = { allowedFactions: string[] };
 
 const root = new URL("../../", import.meta.url);
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, root), "utf8"));
-const maps = read("src/data/layers.json") as Record<string, { layers: { id: string }[] }>;
+type Layer = { id: string; lanes: { clusters: number[][] }[] };
+const maps = read("src/data/layers.json") as Record<string, { points: unknown[]; layers: Layer[] }>;
+const tiles = read("src/data/tiles.json") as Record<string, unknown>;
 const factions = read("src/data/layer_factions.json") as Record<
   string,
   { team1: Team; team2: Team }
@@ -27,4 +29,48 @@ test("goose bay invasion v2 attackers are chinese only", () => {
   assert.deepEqual(goose.team1.allowedFactions, ["PLAAGF", "PLANMC"]);
   assert.ok(goose.team2.allowedFactions.includes("CAF"));
   assert.ok(!goose.team2.allowedFactions.includes("PLA"));
+});
+
+const PATCH = [
+  "AlBasrah_AAS_v1",
+  "BlackCoast_Invasion_v4_CL",
+  "Tallil_Invasion_v2_CL",
+  "Skorpo_RAAS_v2_CL",
+  "OskilRiver_AAS_v1",
+  "OskilRiver_AAS_v2",
+  "OskilRiver_RAAS_v1",
+  "OskilRiver_RAAS_v2",
+];
+
+test("oskil river and the layers from the current patch are on the list", () => {
+  const ids = Object.values(maps).flatMap((m) => m.layers.map((l) => l.id));
+  assert.deepEqual(
+    PATCH.filter((id) => !ids.includes(id)),
+    [],
+  );
+  assert.equal(maps.oskil_river.layers.length, 4);
+  assert.deepEqual(
+    Object.keys(maps).filter((m) => !tiles[m]),
+    [],
+  );
+});
+
+test("every lane of a new layer goes through points with a capture zone", () => {
+  const bad = Object.entries(maps).flatMap(([map, m]) => {
+    const zones = read(`src/data/zones/${map}.json`) as Record<string, unknown>;
+    return m.layers
+      .filter((l) => PATCH.includes(l.id))
+      .flatMap((l) =>
+        l.lanes.flatMap((lane) => lane.clusters.flat().map((i) => [l.id, i] as const)),
+      )
+      .filter(([, i]) => !m.points[i] || !zones[i]);
+  });
+  assert.deepEqual(bad, []);
+});
+
+test("a layer draws its own capture zone, not the one of a point nearby", () => {
+  const zones = read("src/data/zones/albasrah.json") as Record<string, { b?: number[] }[]>;
+  const terminal = zones["AlBasrah_Invasion_v1:9"];
+  assert.ok(terminal?.[0].b);
+  assert.deepEqual(terminal[0].b.slice(2, 4), [60, 20]);
 });

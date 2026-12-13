@@ -49,7 +49,15 @@ const maps = JSON.parse(
   readFileSync(new URL("src/data/layers.json", root), "utf8"),
 ) as Record<
   string,
-  { points: Point[]; layers: { id: string; mode: string; mains: [number, number][] }[] }
+  {
+    points: Point[];
+    layers: {
+      id: string;
+      mode: string;
+      mains: [number, number][];
+      lanes: { clusters: number[][] }[];
+    }[];
+  }
 >;
 const out = new URL("src/data/zones/", root);
 const bordersFile = new URL("src/data/borders.json", root);
@@ -176,20 +184,27 @@ for (const [map, data] of Object.entries(maps)) {
     const all = Object.values(L.objectives).flatMap((v) =>
       "points" in v ? v.points : [v],
     );
+    const used = new Set(l.lanes.flatMap((lane) => lane.clusters.flat()));
     for (const o of all) {
       if (!o.objects?.length || (o.objectName ?? "").includes("Main")) continue;
       const x = m(o.location_x - c0.location_x);
       const y = m(o.location_y - c0.location_y);
-      let best = -1;
-      let dist = Infinity;
-      data.points.forEach((p, i) => {
-        const d = Math.hypot(p.x - x, p.y - y);
-        const named = norm(p.name) === norm(o.name);
-        if ((named ? d < NEAR : d < NEAR / 3) && d < dist) {
-          best = i;
-          dist = d;
-        }
-      });
+      const pick = (mine: boolean) => {
+        let best = -1;
+        let dist = Infinity;
+        data.points.forEach((p, i) => {
+          if (mine && !used.has(i)) return;
+          const d = Math.hypot(p.x - x, p.y - y);
+          const named = norm(p.name) === norm(o.name);
+          if ((named ? d < NEAR : d < NEAR / 3) && d < dist) {
+            best = i;
+            dist = d;
+          }
+        });
+        return best;
+      };
+      const own = pick(true);
+      const best = own < 0 ? pick(false) : own;
       if (best < 0 || found[`${l.id}:${best}`]) continue;
       const shapes = o.objects
         .map((z) => shape(z, c0))
