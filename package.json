@@ -14,6 +14,8 @@
     "maps:list": "node tools/list-maps.js",
     "maps:convert": "node tools/convert-maps.js",
     "zones": "node tools/zones.ts",
+    "factions": "node tools/factions.ts",
+    "heights": "node tools/heights.ts",
     "load": "node tools/load.ts",
     "units": "node tools/units.ts",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
