@@ -6,9 +6,13 @@ type Team = { allowedFactions: string[] };
 
 const root = new URL("../../", import.meta.url);
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, root), "utf8"));
+<<<<<<< HEAD
 type Layer = { id: string; lanes: { clusters: number[][] }[] };
 const maps = read("src/data/layers.json") as Record<string, { points: unknown[]; layers: Layer[] }>;
 const tiles = read("src/data/tiles.json") as Record<string, unknown>;
+=======
+const maps = read("src/data/layers.json") as Record<string, { layers: { id: string }[] }>;
+>>>>>>> origin/main
 const factions = read("src/data/layer_factions.json") as Record<
   string,
   { team1: Team; team2: Team }
@@ -30,6 +34,7 @@ test("goose bay invasion v2 attackers are chinese only", () => {
   assert.ok(goose.team2.allowedFactions.includes("CAF"));
   assert.ok(!goose.team2.allowedFactions.includes("PLA"));
 });
+<<<<<<< HEAD
 
 const PATCH = [
   "AlBasrah_AAS_v1",
@@ -74,3 +79,5 @@ test("a layer draws its own capture zone, not the one of a point nearby", () => 
   assert.ok(terminal?.[0].b);
   assert.deepEqual(terminal[0].b.slice(2, 4), [60, 20]);
 });
+=======
+>>>>>>> origin/main

@@ -28,8 +28,8 @@ export const MOVES: MoveInfo[] = [
   },
   {
     id: "jeep",
-    name: tr("Джип / MRAP"),
-    short: tr("Джип"),
+    name: tr("МРАП"),
+    short: tr("МРАП"),
     kmh: 60,
     start: 10,
   },

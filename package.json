@@ -16,6 +16,7 @@
     "zones": "node tools/zones.ts",
     "factions": "node tools/factions.ts",
     "layers": "node tools/layers.ts",
+    "heights": "node tools/heights.ts",
     "load": "node tools/load.ts",
     "units": "node tools/units.ts",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
