@@ -55,17 +55,6 @@ const PERKS: Record<string, string> = {
   NoUB32: "No UB32 Technicals",
   "HellCannon+": "Extra Hell Cannon",
 };
-const ICON: Record<string, string> = {
-  T_map_apc_open_turret: "map_apc",
-  T_map_helicopter_scout: "T_map_helicopter_lightcas",
-  T_map_jeep_antiair: "map_truck_antiair",
-  T_map_mgs: "map_ifv",
-  T_map_trackedrecon: "map_trackedifv",
-  T_map_truck_artillery: "map_jeep_artillery",
-  T_map_wheeledrecon: "map_ifv",
-  map_jeep_turret: "map_jeep",
-  map_trackedjeep: "map_trackedapc",
-};
 
 const API = "https://squadcalc.app/api/get/layer?name=";
 const VERSION = process.env.SQC_VERSION ?? "46.2.0";
@@ -127,7 +116,7 @@ const deck = (u: SqUnit, fob: Build[]): Deck => ({
     n: v.count,
     name: v.type,
     ...(v.delay > 0 ? { delay: v.delay } : {}),
-    icon: ICON[v.icon] ?? v.icon,
+    icon: v.icon,
     tickets: v.ticketValue,
     respawn: v.respawnTime,
     seats: v.icon === "map_tank" ? TANK_SEATS : v.passengerSeats + v.driverSeats,

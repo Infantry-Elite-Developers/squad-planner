@@ -866,3 +866,31 @@ test("on invasion as the second team a layer switch keeps a faction the layer al
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
 });
+
+test("decks show the game vehicle icons, a small map vdv deck opens with its turretless btr-d", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, {
+    ...invasion("sumari", "Sumari_AAS_v1"),
+    us: 0,
+    teams: {
+      blue: { faction: "VDV", type: "Combined Arms" },
+      red: { faction: "", type: "" },
+    },
+  });
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  const btr = p
+    .locator(".unit li.pick")
+    .filter({ has: p.locator(".pick-name", { hasText: /^БТР-Д$/ }) });
+  await expect(btr.locator("img")).toHaveAttribute(
+    "src",
+    /T_map_trackedapc_noturret\.svg$/,
+  );
+  await btr.click();
+  await p.mouse.click(700, 420);
+  await p.keyboard.press("Escape");
+  expect(await count(p)).toBe(1);
+  await expect(
+    p.locator(".leaflet-marker-pane img[src*='T_map_trackedapc_noturret']"),
+  ).toBeVisible();
+});
