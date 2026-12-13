@@ -863,6 +863,33 @@ test("each hell cannon target keeps its own trajectory, flipped on the map or in
   await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(1);
 });
 
+test("the calculator panel folds to one row, targets still go on the map, the colour survives a reload", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const calc = ".dock-bar button[aria-label='Калькулятор']";
+  const ink = () =>
+    p.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--sp-calc").trim(),
+    );
+  await p.click(calc);
+  await p.locator(".dock-pop .calc-inks button").nth(1).click();
+  expect(await ink()).toBe("#3ad1ff");
+  await p.click(".dock-pop button[aria-label='Свернуть']");
+  await expect(p.locator(".dock-pop .calc-what")).toHaveCount(0);
+  await expect(p.locator(".dock-pop .calc-cur")).toBeVisible();
+  await p.mouse.click(600, 420);
+  await p.mouse.click(700, 420);
+  await expect(p.locator(".calc-mark")).toHaveCount(1);
+  await expect(p.locator(".calc-label .cl-aim")).toHaveText(/^\d{3,4}$/);
+  await p.reload();
+  await p.click(calc);
+  await expect(p.locator(".dock-pop .calc-what")).toHaveCount(0);
+  expect(await ink()).toBe("#3ad1ff");
+  await p.click(".dock-pop button[aria-label='Развернуть']");
+  await expect(p.locator(".dock-pop .calc-what")).toBeVisible();
+});
+
 test("hard mode aims with the speed and gravity typed in by hand", async ({ browser }) => {
   const p = await open(browser, null);
   const calc = ".dock-bar button[aria-label='Калькулятор']";

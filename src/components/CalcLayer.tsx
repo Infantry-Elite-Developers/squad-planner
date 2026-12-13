@@ -16,10 +16,14 @@ import { ArcIcon } from "./Icons";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 
-const INK = "#ff4fd8";
 const RED = "#ff6b66";
 const HALO = "#0c0e11";
-const DASH: PathOptions = { color: INK, weight: 2, dashArray: "8 6", fillOpacity: 0 };
+const dash = (ink: string): PathOptions => ({
+  color: ink,
+  weight: 2,
+  dashArray: "8 6",
+  fillOpacity: 0,
+});
 const ll = (p: Point) => toLatLng(p.x, p.y);
 const fit = (p: Point, w: number, h: number): Point => ({
   x: Math.min(Math.max(p.x, 0), w),
@@ -64,7 +68,7 @@ function Dots({ pts }: { pts: Point[] }) {
 
 const hits = (f: Fall[]) => f.filter((p) => p.ok);
 
-function Spread({ f }: { f: Falls }) {
+function Spread({ f, ink }: { f: Falls; ink: string }) {
   const outer = hits(f.outer);
   const inner = hits(f.inner);
   return (
@@ -72,12 +76,12 @@ function Spread({ f }: { f: Falls }) {
       {outer.length > 2 && (
         <Line
           pts={outer}
-          o={{ color: INK, weight: 1.5, fillColor: INK, fillOpacity: 0.15 }}
+          o={{ color: ink, weight: 1.5, fillColor: ink, fillOpacity: 0.15 }}
           closed
         />
       )}
       {inner.length > 2 && (
-        <Line pts={inner} o={{ color: INK, weight: 1, fillColor: INK, fillOpacity: 0.3 }} closed />
+        <Line pts={inner} o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }} closed />
       )}
       <Dots pts={f.cloud.filter((p) => !p.ok)} />
     </>
@@ -107,7 +111,7 @@ const gunIcon = (src: string) =>
       className: "calc-ui calc-gun",
       html: src
         ? `<img src="/markers/default/${src}.svg" alt="">`
-        : `<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"><path d="M10 1.5v4M10 14.5v4M1.5 10h4M14.5 10h4M4.5 10a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0"/></svg>`,
+        : `<svg viewBox="0 0 20 20" width="22" height="22" fill="none" style="stroke:var(--sp-calc)" stroke-width="1.8" stroke-linecap="round"><path d="M10 1.5v4M10 14.5v4M1.5 10h4M14.5 10h4M4.5 10a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0"/></svg>`,
       iconSize: [34, 34],
     }),
   );
@@ -198,13 +202,15 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
   const far = reach(calc.weapon);
   const r100 = s0.dmg ? blast(s0, 100) : 0;
   const r25 = s0.dmg ? blast(s0, 25) : 0;
+  const ink = calc.ink;
+  const dashed = dash(ink);
 
   return (
     <>
       {gun && (
         <>
-          <Ring center={gun} radius={far} o={{ ...DASH, fillColor: INK, fillOpacity: 0.03 }} />
-          {s0.min > 0 && <Ring center={gun} radius={s0.min} o={{ ...DASH, color: RED }} />}
+          <Ring center={gun} radius={far} o={{ ...dashed, fillColor: ink, fillOpacity: 0.03 }} />
+          {s0.min > 0 && <Ring center={gun} radius={s0.min} o={{ ...dashed, color: RED }} />}
         </>
       )}
       {calc.marks.map((m) => {
@@ -215,18 +221,18 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
         return (
           <Fragment key={m.id}>
             {gun && (
-              <Line pts={[gun, p]} o={{ color: ok ? INK : RED, weight: 2, dashArray: "6 6" }} />
+              <Line pts={[gun, p]} o={{ color: ok ? ink : RED, weight: 2, dashArray: "6 6" }} />
             )}
             {ok && (
               <>
                 {f ? (
-                  <Spread f={f} />
+                  <Spread f={f} ink={ink} />
                 ) : (
                   s0.moa > 0 && (
                     <>
                       <Line
                         pts={ellipse(p, s.bearing, s.across / 2, s.along / 2)}
-                        o={{ color: INK, weight: 1.5, fillColor: INK, fillOpacity: 0.15 }}
+                        o={{ color: ink, weight: 1.5, fillColor: ink, fillOpacity: 0.15 }}
                         closed
                       />
                       <Line
@@ -236,7 +242,7 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
                           (s.across / 2) * Math.SQRT1_2,
                           (s.along / 2) * Math.SQRT1_2,
                         )}
-                        o={{ color: INK, weight: 1, fillColor: INK, fillOpacity: 0.3 }}
+                        o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
                         closed
                       />
                     </>
@@ -248,14 +254,14 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
                       pts={
                         f ? f.hurt : ellipse(p, s.bearing, s.across / 2 + r100, s.along / 2 + r100)
                       }
-                      o={{ ...DASH, weight: 1.5 }}
+                      o={{ ...dashed, weight: 1.5 }}
                       closed
                     />
                     <Line
                       pts={
                         f ? f.graze : ellipse(p, s.bearing, s.across / 2 + r25, s.along / 2 + r25)
                       }
-                      o={{ ...DASH, weight: 1, dashArray: "3 6" }}
+                      o={{ ...dashed, weight: 1, dashArray: "3 6" }}
                       closed
                     />
                   </>

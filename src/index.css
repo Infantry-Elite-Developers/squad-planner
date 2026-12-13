@@ -5237,6 +5237,46 @@ i.lvl.high {
   text-align: left;
   font-weight: 600;
 }
+.calc-top {
+  display: flex;
+  gap: 6px;
+}
+.calc-top .calc-cur {
+  flex: 1;
+  min-width: 0;
+}
+.calc-fold {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--sp-h-control);
+  padding: 0;
+}
+.calc-fold svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+.calc-fold[aria-expanded="false"] svg {
+  transform: rotate(180deg);
+}
+.dock-pop.calc.fold {
+  width: 260px;
+}
+.calc-inks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.calc-inks .muted {
+  margin-right: auto;
+}
 .calc-cur img,
 .calc-cur .gun-pic {
   width: 22px;
@@ -5645,6 +5685,19 @@ i.lvl.high {
   background: var(--sp-enemy-soft);
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .dock-pop.calc {
+    padding-top: 10px;
+  }
+  .dock-pop.calc.fold {
+    width: auto;
+  }
+  .calc-fold {
+    width: 40px;
+  }
+  .calc-inks .sqd-col {
+    width: 28px;
+    height: 28px;
+  }
   .calc-tab {
     right: 0;
     top: 45%;

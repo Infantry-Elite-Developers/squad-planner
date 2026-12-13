@@ -2206,15 +2206,25 @@ export default function App({ me }: { me: Me | null }) {
           </div>
           <div className="dock">
             {settings && (
-              <div className={popShut ? "dock-pop shut" : "dock-pop"}>
-                <button
-                  className="dock-pop-head"
-                  aria-expanded={!popShut}
-                  onClick={() => setPopShut(!popShut)}
-                >
-                  {TOOLS.find((t) => t.id === tool)?.name}
-                  <i className="chev" />
-                </button>
+              <div
+                className={
+                  tool === "calc"
+                    ? `dock-pop calc${calc.fold ? " fold" : ""}`
+                    : popShut
+                      ? "dock-pop shut"
+                      : "dock-pop"
+                }
+              >
+                {tool !== "calc" && (
+                  <button
+                    className="dock-pop-head"
+                    aria-expanded={!popShut}
+                    onClick={() => setPopShut(!popShut)}
+                  >
+                    {TOOLS.find((t) => t.id === tool)?.name}
+                    <i className="chev" />
+                  </button>
+                )}
                 <div className="dock-pop-body">{settings}</div>
               </div>
             )}

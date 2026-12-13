@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   CLOUD,
   OWN,
@@ -55,6 +55,10 @@ const isOwn = (v: unknown): v is Own =>
   num((v as Own).moa) &&
   (v as Own).moa >= 0 &&
   ((v as Own).unit === "deg" || (v as Own).unit === "mil");
+
+export const INKS = ["#ff4fd8", "#3ad1ff", "#b4ff39", "#ffd83d", "#ffffff"];
+const isInk = (v: unknown): v is string => typeof v === "string" && INKS.includes(v);
+const isBool = (v: unknown): v is boolean => typeof v === "boolean";
 
 const EMPTY: Book = { w: null, t: [] };
 export const NAME_MAX = 40;
@@ -119,9 +123,15 @@ export function useCalc(mapId: string, width: number, height: number, on: boolea
   const [books, setBooks] = usePref<Record<string, Book>>("calc", {}, isBooks);
   const [gun, setGun] = usePref("calcGun", "mortar", isGun);
   const [mine, setOwn] = usePref("calcOwn", OWN, isOwn);
+  const [ink, setInk] = usePref("calcInk", INKS[0], isInk);
+  const [fold, setFold] = usePref("calcFold", false, isBool);
   const heights = useHeights(mapId, on);
   const book = books[mapId] ?? EMPTY;
   const w = useMemo(() => (gun === "own" ? own(mine) : weapon(gun)), [gun, mine]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--sp-calc", ink);
+  }, [ink]);
 
   const edit = useCallback(
     (f: (b: Book) => Book) => setBooks((all) => ({ ...all, [mapId]: f(all[mapId] ?? EMPTY) })),
@@ -183,6 +193,10 @@ export function useCalc(mapId: string, width: number, height: number, on: boolea
     weapon: w,
     own: mine,
     setOwn,
+    ink,
+    setInk,
+    fold,
+    setFold,
     heights,
     gun: book.w,
     marks: book.t,
