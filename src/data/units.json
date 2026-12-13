@@ -60,7 +60,14 @@
         "seats": 12
       },
       { "n": 4, "name": "PMV Mag58", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 11 },
-      { "n": 1, "name": "PMV RWS M2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 10 },
+      {
+        "n": 1,
+        "name": "PMV RWS M2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 10
+      },
       {
         "n": 2,
         "name": "M1151 TOW",
@@ -158,7 +165,14 @@
         "seats": 12
       },
       { "n": 2, "name": "PMV Mag58", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 11 },
-      { "n": 1, "name": "PMV RWS M2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 10 },
+      {
+        "n": 1,
+        "name": "PMV RWS M2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 10
+      },
       { "n": 2, "name": "ASLAV", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10 },
       {
         "n": 1,
@@ -248,7 +262,7 @@
         {
           "n": 1,
           "name": "PMV RWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -427,7 +441,7 @@
         {
           "n": 1,
           "name": "PMV RWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -518,7 +532,14 @@
         "seats": 12
       },
       { "n": 2, "name": "PMV Mag58", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 11 },
-      { "n": 1, "name": "PMV RWS M2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 10 },
+      {
+        "n": 1,
+        "name": "PMV RWS M2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 10
+      },
       { "n": 1, "name": "ASLAV", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 10 }
     ],
     "perks": ["-1 Mortar available per FOB"],
@@ -558,7 +579,7 @@
         {
           "n": 1,
           "name": "PMV RWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -665,7 +686,14 @@
         "respawn": 6,
         "seats": 9
       },
-      { "n": 1, "name": "BRDM-2L1", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 8 },
+      {
+        "n": 1,
+        "name": "BRDM-2L1",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 8
+      },
       {
         "n": 2,
         "name": "Technical Kornet",
@@ -678,7 +706,7 @@
         "n": 1,
         "name": "KrAZ-6322 BM-21 Grad",
         "delay": 10,
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -878,7 +906,7 @@
         "n": 1,
         "name": "KrAZ-6322 BM-21 Grad",
         "delay": 10,
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -1045,7 +1073,14 @@
         "respawn": 6,
         "seats": 9
       },
-      { "n": 1, "name": "BRDM-2L1", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 8 },
+      {
+        "n": 1,
+        "name": "BRDM-2L1",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 8
+      },
       {
         "n": 1,
         "name": "BMP-1TS",
@@ -1059,7 +1094,7 @@
         "n": 1,
         "name": "KrAZ-6322 BM-21 Grad",
         "delay": 10,
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -1142,7 +1177,14 @@
           "respawn": 6,
           "seats": 9
         },
-        { "n": 1, "name": "BRDM-2L1", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 8 },
+        {
+          "n": 1,
+          "name": "BRDM-2L1",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 8
+        },
         {
           "n": 1,
           "name": "BMP-1TS",
@@ -1260,7 +1302,14 @@
         "respawn": 6,
         "seats": 9
       },
-      { "n": 2, "name": "BRDM-2L1", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 8 },
+      {
+        "n": 2,
+        "name": "BRDM-2L1",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 8
+      },
       {
         "n": 2,
         "name": "Technical Kornet",
@@ -1272,7 +1321,7 @@
       {
         "n": 1,
         "name": "KrAZ-6322 BM-21 Grad",
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -1377,7 +1426,14 @@
           "respawn": 6,
           "seats": 9
         },
-        { "n": 2, "name": "BRDM-2L1", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 8 },
+        {
+          "n": 2,
+          "name": "BRDM-2L1",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 8
+        },
         {
           "n": 2,
           "name": "Technical Kornet",
@@ -1490,7 +1546,7 @@
         "n": 1,
         "name": "KrAZ-6322 BM-21 Grad",
         "delay": 10,
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -1671,7 +1727,7 @@
         "n": 1,
         "name": "KrAZ-6322 BM-21 Grad",
         "delay": 10,
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -1865,7 +1921,7 @@
       {
         "n": 2,
         "name": "KrAZ-6322 BM-21 Grad",
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -1962,7 +2018,7 @@
           "n": 1,
           "name": "KrAZ-6322 BM-21 Grad",
           "delay": 10,
-          "icon": "map_jeep_artillery",
+          "icon": "T_map_truck_artillery",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -2221,7 +2277,14 @@
         "seats": 12
       },
       { "n": 4, "name": "LPPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
-      { "n": 1, "name": "LPPV RWS", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 1,
+        "name": "LPPV RWS",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 6
+      },
       {
         "n": 2,
         "name": "M1151 TOW",
@@ -2233,7 +2296,7 @@
       {
         "n": 2,
         "name": "FV107",
-        "icon": "map_trackedifv",
+        "icon": "T_map_trackedrecon",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -2321,7 +2384,7 @@
       {
         "n": 2,
         "name": "FV432 L11A1",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -2337,7 +2400,7 @@
       {
         "n": 2,
         "name": "FV107",
-        "icon": "map_trackedifv",
+        "icon": "T_map_trackedrecon",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -2414,7 +2477,7 @@
         {
           "n": 2,
           "name": "FV432 L11A1",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -2431,7 +2494,7 @@
           "n": 2,
           "name": "FV107",
           "delay": 15,
-          "icon": "map_trackedifv",
+          "icon": "T_map_trackedrecon",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -2512,7 +2575,14 @@
         "seats": 12
       },
       { "n": 1, "name": "LPPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
-      { "n": 1, "name": "LPPV RWS", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 1,
+        "name": "LPPV RWS",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 6
+      },
       {
         "n": 1,
         "name": "FV510",
@@ -2607,7 +2677,14 @@
           "seats": 12
         },
         { "n": 1, "name": "LPPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
-        { "n": 1, "name": "LPPV RWS", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 1,
+          "name": "LPPV RWS",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 1,
           "name": "FV510",
@@ -2719,7 +2796,7 @@
       {
         "n": 2,
         "name": "FV107",
-        "icon": "map_trackedifv",
+        "icon": "T_map_trackedrecon",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -2838,7 +2915,7 @@
           "n": 2,
           "name": "FV107",
           "delay": 15,
-          "icon": "map_trackedifv",
+          "icon": "T_map_trackedrecon",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -2940,7 +3017,7 @@
       {
         "n": 2,
         "name": "FV432 L11A1",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -2956,7 +3033,7 @@
       {
         "n": 2,
         "name": "FV107",
-        "icon": "map_trackedifv",
+        "icon": "T_map_trackedrecon",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -3038,7 +3115,7 @@
         {
           "n": 2,
           "name": "FV432 L11A1",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -3054,7 +3131,7 @@
         {
           "n": 2,
           "name": "FV107",
-          "icon": "map_trackedifv",
+          "icon": "T_map_trackedrecon",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -3141,7 +3218,14 @@
         "seats": 12
       },
       { "n": 2, "name": "LPPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
-      { "n": 1, "name": "LPPV RWS", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 1,
+        "name": "LPPV RWS",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 6
+      },
       {
         "n": 1,
         "name": "FV510 UA",
@@ -3178,7 +3262,14 @@
           "seats": 12
         },
         { "n": 2, "name": "LPPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
-        { "n": 1, "name": "LPPV RWS", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 1,
+          "name": "LPPV RWS",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 1,
           "name": "FV510 UA",
@@ -3289,7 +3380,7 @@
         "seats": 4
       },
       { "n": 4, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-      { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      { "n": 1, "name": "TAPV", "icon": "map_jeep_turret", "tickets": 5, "respawn": 6, "seats": 6 },
       {
         "n": 2,
         "name": "M1151 TOW",
@@ -3394,7 +3485,14 @@
         "respawn": 6,
         "seats": 11
       },
-      { "n": 1, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4 },
+      {
+        "n": 1,
+        "name": "Coyote",
+        "icon": "T_map_wheeledrecon",
+        "tickets": 10,
+        "respawn": 10,
+        "seats": 4
+      },
       {
         "n": 2,
         "name": "Leopard 2A6M CAN",
@@ -3476,7 +3574,7 @@
           "n": 1,
           "name": "Coyote",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_wheeledrecon",
           "tickets": 10,
           "respawn": 10,
           "seats": 4
@@ -3557,7 +3655,7 @@
         "seats": 14
       },
       { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-      { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      { "n": 1, "name": "TAPV", "icon": "map_jeep_turret", "tickets": 5, "respawn": 6, "seats": 6 },
       { "n": 2, "name": "LAV 6", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 13 },
       {
         "n": 1,
@@ -3637,7 +3735,14 @@
           "seats": 14
         },
         { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-        { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 1,
+          "name": "TAPV",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 2,
           "name": "LAV 6",
@@ -3721,7 +3826,7 @@
         "respawn": 3,
         "seats": 14
       },
-      { "n": 2, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      { "n": 2, "name": "TAPV", "icon": "map_jeep_turret", "tickets": 5, "respawn": 6, "seats": 6 },
       { "n": 3, "name": "LAV 6", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 13 },
       {
         "n": 1,
@@ -3801,7 +3906,14 @@
           "respawn": 3,
           "seats": 14
         },
-        { "n": 2, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 2,
+          "name": "TAPV",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 2,
           "name": "LAV 6",
@@ -3895,8 +4007,15 @@
         "seats": 4
       },
       { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-      { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
-      { "n": 3, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4 },
+      { "n": 1, "name": "TAPV", "icon": "map_jeep_turret", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 3,
+        "name": "Coyote",
+        "icon": "T_map_wheeledrecon",
+        "tickets": 10,
+        "respawn": 10,
+        "seats": 4
+      },
       {
         "n": 1,
         "name": "Leopard 2A6M CAN",
@@ -3984,12 +4103,19 @@
           "seats": 4
         },
         { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-        { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 1,
+          "name": "TAPV",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 2,
           "name": "Coyote",
           "delay": 10,
-          "icon": "map_ifv",
+          "icon": "T_map_wheeledrecon",
           "tickets": 10,
           "respawn": 10,
           "seats": 4
@@ -4070,7 +4196,7 @@
         "seats": 14
       },
       { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-      { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      { "n": 1, "name": "TAPV", "icon": "map_jeep_turret", "tickets": 5, "respawn": 6, "seats": 6 },
       {
         "n": 1,
         "name": "LAV III C6 RWS",
@@ -4087,7 +4213,14 @@
         "respawn": 6,
         "seats": 11
       },
-      { "n": 1, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4 },
+      {
+        "n": 1,
+        "name": "Coyote",
+        "icon": "T_map_wheeledrecon",
+        "tickets": 10,
+        "respawn": 10,
+        "seats": 4
+      },
       {
         "n": 1,
         "name": "CH-146",
@@ -4162,7 +4295,14 @@
           "seats": 14
         },
         { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-        { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 1,
+          "name": "TAPV",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 1,
           "name": "LAV III C6 RWS",
@@ -4183,7 +4323,7 @@
           "n": 1,
           "name": "Coyote",
           "delay": 10,
-          "icon": "map_ifv",
+          "icon": "T_map_wheeledrecon",
           "tickets": 10,
           "respawn": 10,
           "seats": 4
@@ -4261,7 +4401,7 @@
         "seats": 14
       },
       { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-      { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      { "n": 1, "name": "TAPV", "icon": "map_jeep_turret", "tickets": 5, "respawn": 6, "seats": 6 },
       { "n": 1, "name": "LAV 6", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 13 }
     ],
     "perks": ["-1 Mortar available per FOB"],
@@ -4291,7 +4431,14 @@
           "seats": 14
         },
         { "n": 2, "name": "LUVW C6", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-        { "n": 1, "name": "TAPV", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 1,
+          "name": "TAPV",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 1,
           "name": "LAV 6",
@@ -4409,13 +4556,20 @@
       {
         "n": 2,
         "name": "M113A3",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 13
       },
       { "n": 2, "name": "M1151 TOW", "icon": "map_jeep", "tickets": 5, "respawn": 10, "seats": 7 },
-      { "n": 2, "name": "Coyote", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 4 },
+      {
+        "n": 2,
+        "name": "Coyote",
+        "icon": "T_map_wheeledrecon",
+        "tickets": 10,
+        "respawn": 10,
+        "seats": 4
+      },
       {
         "n": 1,
         "name": "RHIB M240",
@@ -4492,7 +4646,7 @@
         {
           "n": 2,
           "name": "M113A3",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 13
@@ -4510,7 +4664,7 @@
           "n": 2,
           "name": "Coyote",
           "delay": 10,
-          "icon": "map_ifv",
+          "icon": "T_map_wheeledrecon",
           "tickets": 10,
           "respawn": 10,
           "seats": 4
@@ -4616,7 +4770,7 @@
       {
         "n": 1,
         "name": "BRDM-2 UB-32",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 10,
         "respawn": 6,
         "seats": 5
@@ -4986,7 +5140,7 @@
       {
         "n": 1,
         "name": "BRDM-2 UB-32",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 10,
         "respawn": 6,
         "seats": 5
@@ -5103,7 +5257,7 @@
         {
           "n": 2,
           "name": "BRDM-2 UB-32",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 10,
           "respawn": 6,
           "seats": 5
@@ -5259,7 +5413,7 @@
       {
         "n": 2,
         "name": "BRDM-2 UB-32",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 10,
         "respawn": 6,
         "seats": 5
@@ -5368,7 +5522,7 @@
         {
           "n": 2,
           "name": "BRDM-2 UB-32",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 10,
           "respawn": 6,
           "seats": 5
@@ -5747,7 +5901,7 @@
       {
         "n": 2,
         "name": "BRDM-2 UB-32",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 10,
         "respawn": 6,
         "seats": 5
@@ -5852,7 +6006,7 @@
         {
           "n": 2,
           "name": "BRDM-2 UB-32",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 10,
           "respawn": 6,
           "seats": 5
@@ -5959,7 +6113,7 @@
       {
         "n": 1,
         "name": "BRDM-2 UB-32",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 10,
         "respawn": 6,
         "seats": 5
@@ -6018,7 +6172,7 @@
         {
           "n": 1,
           "name": "BRDM-2 UB-32",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 10,
           "respawn": 6,
           "seats": 5
@@ -6181,7 +6335,7 @@
       {
         "n": 1,
         "name": "Ural-375D BM-21 Grad",
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -6288,7 +6442,7 @@
           "n": 1,
           "name": "Ural-375D BM-21 Grad",
           "delay": 10,
-          "icon": "map_jeep_artillery",
+          "icon": "T_map_truck_artillery",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -6453,7 +6607,7 @@
       {
         "n": 1,
         "name": "Ural-375D BM-21 Grad",
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -6584,7 +6738,7 @@
           "n": 1,
           "name": "Ural-375D BM-21 Grad",
           "delay": 10,
-          "icon": "map_jeep_artillery",
+          "icon": "T_map_truck_artillery",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -6756,7 +6910,7 @@
       {
         "n": 1,
         "name": "Ural-375D BM-21 Grad",
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -6897,7 +7051,7 @@
           "n": 1,
           "name": "Ural-375D BM-21 Grad",
           "delay": 10,
-          "icon": "map_jeep_artillery",
+          "icon": "T_map_truck_artillery",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -7048,7 +7202,7 @@
         "n": 1,
         "name": "Ural-375D BM-21 Grad",
         "delay": 10,
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -7154,7 +7308,7 @@
           "n": 1,
           "name": "Ural-375D BM-21 Grad",
           "delay": 10,
-          "icon": "map_jeep_artillery",
+          "icon": "T_map_truck_artillery",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -7282,7 +7436,14 @@
         "respawn": 3,
         "seats": 5
       },
-      { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 2,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 2,
         "name": "Technical Kornet",
@@ -7304,7 +7465,7 @@
         "n": 1,
         "name": "Ural-375D BM-21 Grad",
         "delay": 10,
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -7388,7 +7549,14 @@
           "respawn": 3,
           "seats": 5
         },
-        { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 2,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         {
           "n": 2,
           "name": "Technical Kornet",
@@ -7411,7 +7579,7 @@
           "n": 1,
           "name": "Ural-375D BM-21 Grad",
           "delay": 10,
-          "icon": "map_jeep_artillery",
+          "icon": "T_map_truck_artillery",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -7567,7 +7735,7 @@
       {
         "n": 2,
         "name": "Ural-375D BM-21 Grad",
-        "icon": "map_jeep_artillery",
+        "icon": "T_map_truck_artillery",
         "tickets": 5,
         "respawn": 10,
         "seats": 3
@@ -7694,7 +7862,7 @@
           "n": 2,
           "name": "Ural-375D BM-21 Grad",
           "delay": 10,
-          "icon": "map_jeep_artillery",
+          "icon": "T_map_truck_artillery",
           "tickets": 5,
           "respawn": 10,
           "seats": 3
@@ -8283,7 +8451,14 @@
         "respawn": 6,
         "seats": 5
       },
-      { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 1,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 1,
         "name": "MT-LB PKT",
@@ -8421,7 +8596,14 @@
           "respawn": 6,
           "seats": 5
         },
-        { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 1,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         {
           "n": 1,
           "name": "MT-LB PKT",
@@ -8625,7 +8807,14 @@
         "respawn": 6,
         "seats": 5
       },
-      { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 2,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 1,
         "name": "Technical UB-32",
@@ -8775,7 +8964,14 @@
           "respawn": 6,
           "seats": 5
         },
-        { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 2,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         {
           "n": 1,
           "name": "Technical UB-32",
@@ -9197,7 +9393,14 @@
         "respawn": 6,
         "seats": 5
       },
-      { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 2,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 1,
         "name": "Technical UB-32",
@@ -9217,7 +9420,7 @@
       {
         "n": 2,
         "name": "Technical ZU-23-2",
-        "icon": "map_truck_antiair",
+        "icon": "T_map_jeep_antiair",
         "tickets": 5,
         "respawn": 6,
         "seats": 3
@@ -9335,7 +9538,14 @@
           "respawn": 6,
           "seats": 5
         },
-        { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 2,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         {
           "n": 1,
           "name": "Technical UB-32",
@@ -9355,7 +9565,7 @@
         {
           "n": 2,
           "name": "Technical ZU-23-2",
-          "icon": "map_truck_antiair",
+          "icon": "T_map_jeep_antiair",
           "tickets": 5,
           "respawn": 6,
           "seats": 3
@@ -9770,7 +9980,14 @@
         "respawn": 6,
         "seats": 5
       },
-      { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 1,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 1,
         "name": "MT-LB PKT",
@@ -9845,7 +10062,14 @@
           "respawn": 6,
           "seats": 5
         },
-        { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 1,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         {
           "n": 1,
           "name": "MT-LB PKT",
@@ -10032,7 +10256,7 @@
       {
         "n": 1,
         "name": "CSK131 QJC88 RWS",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 6
@@ -10136,7 +10360,7 @@
       {
         "n": 1,
         "name": "ZSD89 QJZ89",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 15
@@ -10144,7 +10368,7 @@
       {
         "n": 1,
         "name": "ZSD89 QLZ87",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 15
@@ -10229,7 +10453,7 @@
         {
           "n": 1,
           "name": "ZSD89 QJZ89",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 15
@@ -10237,7 +10461,7 @@
         {
           "n": 1,
           "name": "ZSD89 QLZ87",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 15
@@ -11076,7 +11300,14 @@
         "respawn": 6,
         "seats": 7
       },
-      { "n": 2, "name": "ZSL10 QJZ89", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 9 },
+      {
+        "n": 2,
+        "name": "ZSL10 QJZ89",
+        "icon": "T_map_apc_open_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 9
+      },
       { "n": 1, "name": "ZBL08", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10 },
       {
         "n": 1,
@@ -11186,7 +11417,7 @@
         {
           "n": 2,
           "name": "ZSL10 QJZ89",
-          "icon": "map_apc",
+          "icon": "T_map_apc_open_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 9
@@ -11283,7 +11514,7 @@
       {
         "n": 1,
         "name": "CSK131 QJC88 RWS",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 6
@@ -11334,7 +11565,7 @@
         {
           "n": 1,
           "name": "CSK131 QJC88 RWS",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 6
@@ -11424,7 +11655,7 @@
       {
         "n": 2,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -11432,7 +11663,7 @@
       {
         "n": 1,
         "name": "ZSD89 QLZ87",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 15
@@ -11453,7 +11684,7 @@
         "respawn": 15,
         "seats": 11
       },
-      { "n": 3, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 },
+      { "n": 3, "name": "ZTD05", "icon": "T_map_mgs", "tickets": 10, "respawn": 15, "seats": 3 },
       {
         "n": 2,
         "name": "Lynx8x8 QJZ89",
@@ -11546,7 +11777,7 @@
       {
         "n": 1,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -11554,7 +11785,7 @@
       {
         "n": 1,
         "name": "ZSD89 QLZ87",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 15
@@ -11563,7 +11794,7 @@
         "n": 2,
         "name": "ZTD05",
         "delay": 10,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -11632,7 +11863,7 @@
         {
           "n": 1,
           "name": "ZSD05",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -11640,7 +11871,7 @@
         {
           "n": 1,
           "name": "ZSD89 QLZ87",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 15
@@ -11649,7 +11880,7 @@
           "n": 2,
           "name": "ZTD05",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -11732,7 +11963,7 @@
       {
         "n": 1,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -11740,7 +11971,7 @@
       {
         "n": 1,
         "name": "ZSD89 QJZ89",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 15
@@ -11753,7 +11984,7 @@
         "respawn": 15,
         "seats": 11
       },
-      { "n": 1, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 },
+      { "n": 1, "name": "ZTD05", "icon": "T_map_mgs", "tickets": 10, "respawn": 15, "seats": 3 },
       {
         "n": 1,
         "name": "ZTZ99A",
@@ -11842,7 +12073,7 @@
         {
           "n": 1,
           "name": "ZSD05",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -11850,7 +12081,7 @@
         {
           "n": 1,
           "name": "ZSD89 QJZ89",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 15
@@ -11868,7 +12099,7 @@
           "n": 1,
           "name": "ZTD05",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -11952,7 +12183,7 @@
       {
         "n": 1,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -11960,7 +12191,7 @@
       {
         "n": 1,
         "name": "ZSD89 QLZ87",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 15
@@ -11981,7 +12212,7 @@
         "respawn": 15,
         "seats": 11
       },
-      { "n": 1, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 },
+      { "n": 1, "name": "ZTD05", "icon": "T_map_mgs", "tickets": 10, "respawn": 15, "seats": 3 },
       {
         "n": 1,
         "name": "ZTZ99A",
@@ -12063,7 +12294,7 @@
         {
           "n": 1,
           "name": "ZSD05",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -12071,7 +12302,7 @@
         {
           "n": 1,
           "name": "ZSD89 QLZ87",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 15
@@ -12098,7 +12329,7 @@
           "n": 1,
           "name": "ZTD05",
           "delay": 10,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -12190,7 +12421,7 @@
       {
         "n": 2,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -12241,7 +12472,7 @@
         {
           "n": 2,
           "name": "ZSD05",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -12360,7 +12591,7 @@
       {
         "n": 1,
         "name": "CSK131 QJC88 RWS",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 6
@@ -12377,7 +12608,7 @@
         "n": 2,
         "name": "ZTD05",
         "delay": 20,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -12462,7 +12693,7 @@
       {
         "n": 2,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -12475,7 +12706,7 @@
         "respawn": 15,
         "seats": 11
       },
-      { "n": 3, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 },
+      { "n": 3, "name": "ZTD05", "icon": "T_map_mgs", "tickets": 10, "respawn": 15, "seats": 3 },
       {
         "n": 2,
         "name": "Z-8J",
@@ -12545,7 +12776,7 @@
         "n": 3,
         "name": "ZSD05",
         "delay": 6,
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -12570,7 +12801,7 @@
         "n": 4,
         "name": "ZTD05",
         "delay": 10,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -12630,7 +12861,7 @@
           "n": 3,
           "name": "ZSD05",
           "delay": 6,
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -12656,7 +12887,7 @@
           "n": 3,
           "name": "ZTD05",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -12739,7 +12970,7 @@
       {
         "n": 1,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
@@ -12752,7 +12983,7 @@
         "respawn": 15,
         "seats": 11
       },
-      { "n": 3, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 },
+      { "n": 3, "name": "ZTD05", "icon": "T_map_mgs", "tickets": 10, "respawn": 15, "seats": 3 },
       {
         "n": 1,
         "name": "Z-8J",
@@ -12833,7 +13064,7 @@
         {
           "n": 1,
           "name": "ZSD05",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -12851,7 +13082,7 @@
           "n": 3,
           "name": "ZTD05",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -12943,7 +13174,7 @@
       {
         "n": 2,
         "name": "CSK131 QJC88 RWS",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 6
@@ -12960,7 +13191,7 @@
         "n": 2,
         "name": "ZTD05",
         "delay": 20,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -13052,7 +13283,7 @@
         {
           "n": 1,
           "name": "CSK131 QJC88 RWS",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 6
@@ -13070,7 +13301,7 @@
           "n": 2,
           "name": "ZTD05",
           "delay": 20,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -13143,13 +13374,20 @@
         "respawn": 3,
         "seats": 12
       },
-      { "n": 2, "name": "ZSL10", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 9 },
+      {
+        "n": 2,
+        "name": "ZSL10",
+        "icon": "T_map_apc_open_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 9
+      },
       { "n": 3, "name": "ZBL08", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 10 },
       {
         "n": 2,
         "name": "ZTD05",
         "delay": 15,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -13223,7 +13461,14 @@
           "respawn": 3,
           "seats": 12
         },
-        { "n": 2, "name": "ZSL10", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 9 },
+        {
+          "n": 2,
+          "name": "ZSL10",
+          "icon": "T_map_apc_open_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 9
+        },
         {
           "n": 2,
           "name": "ZBL08",
@@ -13237,7 +13482,7 @@
           "n": 2,
           "name": "ZTD05",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -13320,12 +13565,19 @@
       {
         "n": 2,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
       },
-      { "n": 2, "name": "ZSL10", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 9 },
+      {
+        "n": 2,
+        "name": "ZSL10",
+        "icon": "T_map_apc_open_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 9
+      },
       {
         "n": 1,
         "name": "ZBD05",
@@ -13338,7 +13590,7 @@
         "n": 2,
         "name": "ZTD05",
         "delay": 20,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -13427,12 +13679,19 @@
         {
           "n": 2,
           "name": "ZSD05",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
         },
-        { "n": 2, "name": "ZSL10", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 9 },
+        {
+          "n": 2,
+          "name": "ZSL10",
+          "icon": "T_map_apc_open_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 9
+        },
         {
           "n": 1,
           "name": "ZBD05",
@@ -13446,7 +13705,7 @@
           "n": 2,
           "name": "ZTD05",
           "delay": 20,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -13534,12 +13793,12 @@
       {
         "n": 2,
         "name": "ZSD05",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 10
       },
-      { "n": 1, "name": "ZTD05", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 }
+      { "n": 1, "name": "ZTD05", "icon": "T_map_mgs", "tickets": 10, "respawn": 15, "seats": 3 }
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
@@ -13579,7 +13838,7 @@
         {
           "n": 2,
           "name": "ZSD05",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 10
@@ -13588,7 +13847,7 @@
           "n": 1,
           "name": "ZTD05",
           "delay": 10,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -13636,7 +13895,14 @@
         "respawn": 3,
         "seats": 7
       },
-      { "n": 1, "name": "ZSD05", "icon": "map_trackedapc", "tickets": 5, "respawn": 6, "seats": 10 }
+      {
+        "n": 1,
+        "name": "ZSD05",
+        "icon": "map_trackedjeep",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 10
+      }
     ],
     "perks": [],
     "fob": [
@@ -13662,7 +13928,14 @@
         "respawn": 3,
         "seats": 18
       },
-      { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 2,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       { "n": 2, "name": "BTR-80", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 11 },
       { "n": 2, "name": "BTR-82A", "icon": "map_ifv", "tickets": 10, "respawn": 10, "seats": 11 },
       {
@@ -13945,7 +14218,7 @@
       {
         "n": 1,
         "name": "Tigr-M RWS Kord",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 9
@@ -14047,7 +14320,7 @@
         {
           "n": 1,
           "name": "Tigr-M RWS Kord",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 9
@@ -14156,12 +14429,19 @@
       {
         "n": 2,
         "name": "Tigr-M RWS Kord",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 9
       },
-      { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 1,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 1,
         "name": "BRDM-2 Spandrel",
@@ -14271,12 +14551,19 @@
         {
           "n": 2,
           "name": "Tigr-M RWS Kord",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 9
         },
-        { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 1,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         {
           "n": 1,
           "name": "BRDM-2 Spandrel",
@@ -14643,7 +14930,14 @@
           "respawn": 3,
           "seats": 12
         },
-        { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 2,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         { "n": 1, "name": "BTR-80", "icon": "map_apc", "tickets": 5, "respawn": 6, "seats": 11 },
         {
           "n": 2,
@@ -14730,7 +15024,14 @@
         "seats": 12
       },
       { "n": 2, "name": "Tigr-M Kord", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 8 },
-      { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 1,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 1,
         "name": "MT-LBM 6MA",
@@ -14828,7 +15129,14 @@
           "respawn": 6,
           "seats": 8
         },
-        { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+        {
+          "n": 1,
+          "name": "BRDM-2",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 5
+        },
         {
           "n": 1,
           "name": "MT-LBM 6MA",
@@ -14922,7 +15230,7 @@
       {
         "n": 1,
         "name": "Tigr-M RWS Kord",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 9
@@ -14973,7 +15281,7 @@
         {
           "n": 1,
           "name": "Tigr-M RWS Kord",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 9
@@ -15109,7 +15417,7 @@
       {
         "n": 1,
         "name": "Cobra II M2 RWS",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -15206,7 +15514,7 @@
       {
         "n": 2,
         "name": "ACV-15 MG3",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -15214,7 +15522,7 @@
       {
         "n": 2,
         "name": "ACV-15 M2",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -15299,7 +15607,7 @@
         {
           "n": 2,
           "name": "ACV-15 MG3",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -15307,7 +15615,7 @@
         {
           "n": 1,
           "name": "ACV-15 M2",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -15398,7 +15706,7 @@
       {
         "n": 1,
         "name": "Cobra II M2 RWS",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -15507,7 +15815,7 @@
         {
           "n": 1,
           "name": "Cobra II M2 RWS",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -15607,7 +15915,7 @@
       {
         "n": 1,
         "name": "ACV-15 MG3",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -15615,7 +15923,7 @@
       {
         "n": 1,
         "name": "ACV-15 M2",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -15716,7 +16024,7 @@
         {
           "n": 1,
           "name": "ACV-15 MG3",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -15724,7 +16032,7 @@
         {
           "n": 1,
           "name": "ACV-15 M2",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -16050,7 +16358,7 @@
       {
         "n": 2,
         "name": "ACV-15 M2",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -16163,7 +16471,7 @@
         {
           "n": 2,
           "name": "ACV-15 M2",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -16259,7 +16567,7 @@
       {
         "n": 1,
         "name": "Cobra II M2 RWS",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -16310,7 +16618,7 @@
         {
           "n": 1,
           "name": "Cobra II M2 RWS",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -16429,7 +16737,7 @@
       {
         "n": 1,
         "name": "M1151 CROWS M2",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 4
@@ -16525,7 +16833,7 @@
       {
         "n": 2,
         "name": "M113A3 M2",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 13
@@ -16610,7 +16918,7 @@
         {
           "n": 2,
           "name": "M113A3 M2",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 13
@@ -16703,7 +17011,7 @@
       {
         "n": 1,
         "name": "M-ATV CROWS M2",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 4
@@ -16805,7 +17113,7 @@
         {
           "n": 1,
           "name": "M-ATV CROWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 4
@@ -16917,7 +17225,7 @@
       {
         "n": 2,
         "name": "M-ATV CROWS M2",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 4
@@ -17039,7 +17347,7 @@
         {
           "n": 2,
           "name": "M-ATV CROWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 4
@@ -17137,7 +17445,7 @@
       {
         "n": 2,
         "name": "M113A3 M2",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 13
@@ -17145,7 +17453,7 @@
       {
         "n": 2,
         "name": "M113A3 Mk19",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 13
@@ -17246,7 +17554,7 @@
         {
           "n": 2,
           "name": "M113A3 M2",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 13
@@ -17254,7 +17562,7 @@
         {
           "n": 2,
           "name": "M113A3 Mk19",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 13
@@ -17367,7 +17675,14 @@
         "respawn": 10,
         "seats": 11
       },
-      { "n": 2, "name": "M1128 MGS", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 4 },
+      {
+        "n": 2,
+        "name": "M1128 MGS",
+        "icon": "T_map_mgs",
+        "tickets": 10,
+        "respawn": 15,
+        "seats": 4
+      },
       {
         "n": 1,
         "name": "M1A2",
@@ -17467,7 +17782,7 @@
           "n": 2,
           "name": "M1128 MGS",
           "delay": 10,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 4
@@ -17552,7 +17867,7 @@
       {
         "n": 2,
         "name": "M113A3 Mk19",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 13
@@ -17643,7 +17958,7 @@
         {
           "n": 2,
           "name": "M113A3 Mk19",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 13
@@ -17732,7 +18047,7 @@
       {
         "n": 1,
         "name": "MATV CROWS M2",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 4
@@ -17776,7 +18091,7 @@
         {
           "n": 1,
           "name": "MATV CROWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 4
@@ -18304,7 +18619,7 @@
       {
         "n": 2,
         "name": "MATV CROWS M2",
-        "icon": "map_jeep",
+        "icon": "map_jeep_turret",
         "tickets": 5,
         "respawn": 6,
         "seats": 4
@@ -18402,7 +18717,7 @@
         {
           "n": 2,
           "name": "MATV CROWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 4
@@ -18549,7 +18864,7 @@
         {
           "n": 2,
           "name": "M1151 CROWS M2",
-          "icon": "map_jeep",
+          "icon": "map_jeep_turret",
           "tickets": 5,
           "respawn": 6,
           "seats": 4
@@ -19010,7 +19325,14 @@
         "respawn": 6,
         "seats": 8
       },
-      { "n": 1, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 1,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       {
         "n": 2,
         "name": "BMD-1M",
@@ -19023,7 +19345,7 @@
         "n": 2,
         "name": "Sprut-SDM1",
         "delay": 20,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -19088,7 +19410,7 @@
       {
         "n": 1,
         "name": "BTR-D Kord",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -19096,7 +19418,7 @@
       {
         "n": 1,
         "name": "BTR-D AGS-17",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -19118,8 +19440,22 @@
         "respawn": 15,
         "seats": 8
       },
-      { "n": 2, "name": "Sprut-SDM1", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 },
-      { "n": 2, "name": "BRDM-2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
+      {
+        "n": 2,
+        "name": "Sprut-SDM1",
+        "icon": "T_map_mgs",
+        "tickets": 10,
+        "respawn": 15,
+        "seats": 3
+      },
+      {
+        "n": 2,
+        "name": "BRDM-2",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 5
+      },
       { "n": 1, "name": "T-72B3", "icon": "map_tank", "tickets": 15, "respawn": 20, "seats": 3 },
       {
         "n": 2,
@@ -19196,7 +19532,7 @@
       {
         "n": 2,
         "name": "BTR-D Kord",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -19213,7 +19549,7 @@
         "n": 2,
         "name": "Sprut-SDM1",
         "delay": 10,
-        "icon": "map_ifv",
+        "icon": "T_map_mgs",
         "tickets": 10,
         "respawn": 15,
         "seats": 3
@@ -19291,7 +19627,7 @@
         {
           "n": 1,
           "name": "BTR-D Kord",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -19308,7 +19644,7 @@
           "n": 2,
           "name": "Sprut-SDM1",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -19391,7 +19727,7 @@
       {
         "n": 1,
         "name": "BTR-D Kord",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -19413,7 +19749,14 @@
         "respawn": 15,
         "seats": 8
       },
-      { "n": 1, "name": "Sprut-SDM1", "icon": "map_ifv", "tickets": 10, "respawn": 15, "seats": 3 },
+      {
+        "n": 1,
+        "name": "Sprut-SDM1",
+        "icon": "T_map_mgs",
+        "tickets": 10,
+        "respawn": 15,
+        "seats": 3
+      },
       {
         "n": 1,
         "name": "T-72B3",
@@ -19502,7 +19845,7 @@
         {
           "n": 1,
           "name": "BTR-D Kord",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -19536,7 +19879,7 @@
           "n": 1,
           "name": "Sprut-SDM1",
           "delay": 15,
-          "icon": "map_ifv",
+          "icon": "T_map_mgs",
           "tickets": 10,
           "respawn": 15,
           "seats": 3
@@ -19619,7 +19962,7 @@
       {
         "n": 1,
         "name": "BTR-D Kord",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -19627,7 +19970,7 @@
       {
         "n": 1,
         "name": "BTR-D AGS-17",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -19730,7 +20073,7 @@
         {
           "n": 1,
           "name": "BTR-D Kord",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -19738,7 +20081,7 @@
         {
           "n": 1,
           "name": "BTR-D AGS-17",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -19846,7 +20189,7 @@
       {
         "n": 2,
         "name": "BTR-D Kord",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -19944,7 +20287,7 @@
         {
           "n": 2,
           "name": "BTR-D Kord",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -20057,7 +20400,7 @@
       {
         "n": 1,
         "name": "BTR-D Kord",
-        "icon": "map_trackedapc",
+        "icon": "map_trackedjeep",
         "tickets": 5,
         "respawn": 6,
         "seats": 11
@@ -20116,7 +20459,7 @@
         {
           "n": 1,
           "name": "BTR-D Kord",
-          "icon": "map_trackedapc",
+          "icon": "map_trackedjeep",
           "tickets": 5,
           "respawn": 6,
           "seats": 11
@@ -20271,7 +20614,14 @@
         "respawn": 10,
         "seats": 5
       },
-      { "n": 1, "name": "M1117", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 1,
+        "name": "M1117",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 6
+      },
       {
         "n": 1,
         "name": "M113A3 MSV",
@@ -20283,7 +20633,7 @@
       {
         "n": 1,
         "name": "Loach Scout",
-        "icon": "T_map_helicopter_lightcas",
+        "icon": "T_map_helicopter_scout",
         "tickets": 5,
         "respawn": 4,
         "seats": 4
@@ -20417,7 +20767,14 @@
         "respawn": 10,
         "seats": 5
       },
-      { "n": 2, "name": "M1117", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 2,
+        "name": "M1117",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 6
+      },
       {
         "n": 2,
         "name": "M113A3 M2",
@@ -20565,7 +20922,14 @@
           "respawn": 10,
           "seats": 5
         },
-        { "n": 2, "name": "M1117", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 2,
+          "name": "M1117",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 2,
           "name": "M113A3 M2",
@@ -20709,7 +21073,14 @@
         "respawn": 5,
         "seats": 5
       },
-      { "n": 2, "name": "M1117", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 2,
+        "name": "M1117",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 6
+      },
       {
         "n": 2,
         "name": "M1151 TOW",
@@ -20850,7 +21221,14 @@
           "seats": 10
         },
         { "n": 2, "name": "M1151 M2", "icon": "map_jeep", "tickets": 5, "respawn": 5, "seats": 5 },
-        { "n": 2, "name": "M1117", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 2,
+          "name": "M1117",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 2,
           "name": "M1151 TOW",
@@ -20873,7 +21251,7 @@
           "n": 1,
           "name": "Loach Scout",
           "delay": 6,
-          "icon": "T_map_helicopter_lightcas",
+          "icon": "T_map_helicopter_scout",
           "tickets": 5,
           "respawn": 5,
           "seats": 4
@@ -20993,7 +21371,14 @@
         "seats": 10
       },
       { "n": 2, "name": "M1151 M2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
-      { "n": 1, "name": "M1117", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+      {
+        "n": 1,
+        "name": "M1117",
+        "icon": "map_jeep_turret",
+        "tickets": 5,
+        "respawn": 6,
+        "seats": 6
+      },
       {
         "n": 1,
         "name": "M1151 TOW",
@@ -21059,7 +21444,14 @@
           "seats": 10
         },
         { "n": 2, "name": "M1151 M2", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 5 },
-        { "n": 1, "name": "M1117", "icon": "map_jeep", "tickets": 5, "respawn": 6, "seats": 6 },
+        {
+          "n": 1,
+          "name": "M1117",
+          "icon": "map_jeep_turret",
+          "tickets": 5,
+          "respawn": 6,
+          "seats": 6
+        },
         {
           "n": 1,
           "name": "M1151 TOW",

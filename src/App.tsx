@@ -155,6 +155,15 @@ const ARMOR_RANK: Record<string, number> = {
   map_truck_logistics: 5,
   map_jeep_logistics: 5,
   T_map_trackedapc_logistics: 5,
+  map_jeep_turret: 3,
+  T_map_jeep_antiair: 3,
+  T_map_truck_artillery: 4,
+  T_map_apc_open_turret: 2,
+  T_map_wheeledrecon: 1,
+  map_trackedjeep: 2,
+  T_map_trackedapc_noturret: 2,
+  T_map_trackedrecon: 1,
+  T_map_mgs: 1,
 };
 const UNIT_LEN: Record<string, number> = {
   map_tank: 9,
@@ -177,6 +186,15 @@ const UNIT_LEN: Record<string, number> = {
   map_jeep_logistics: 4.5,
   map_antiair: 5,
   map_motorcycle: 2.5,
+  map_jeep_turret: 4.5,
+  T_map_jeep_antiair: 4.5,
+  T_map_truck_artillery: 7,
+  T_map_apc_open_turret: 7,
+  T_map_wheeledrecon: 7,
+  map_trackedjeep: 7,
+  T_map_trackedapc_noturret: 7,
+  T_map_trackedrecon: 7,
+  T_map_mgs: 7,
 };
 const UNIT_WIDTH: Record<string, number> = {
   map_tank: 3.7,
@@ -199,6 +217,15 @@ const UNIT_WIDTH: Record<string, number> = {
   map_jeep_logistics: 2.2,
   map_antiair: 2.8,
   map_motorcycle: 1,
+  map_jeep_turret: 2.2,
+  T_map_jeep_antiair: 2.2,
+  T_map_truck_artillery: 2.6,
+  T_map_apc_open_turret: 2.8,
+  T_map_wheeledrecon: 3,
+  map_trackedjeep: 3,
+  T_map_trackedapc_noturret: 3,
+  T_map_trackedrecon: 3.2,
+  T_map_mgs: 3,
 };
 const unitWidth = (type: string) => UNIT_WIDTH[type] ?? 2.8;
 const unitLen = (type: string) => UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
