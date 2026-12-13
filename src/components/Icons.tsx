@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import ToolIcon from "./ToolIcon";
 
 function Svg({ children }: { children: ReactNode }) {
   return (
@@ -201,3 +202,35 @@ export const InboxIcon = () => (
     <path d="M6.5 5h11L20 13v6H4v-6z" />
   </Svg>
 );
+
+export const BookIcon = () => (
+  <Svg>
+    <path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z" />
+    <path d="M9 3v18M4 7h4M4 12h4M4 17h4" />
+  </Svg>
+);
+
+export const ArcIcon = ({ high }: { high: boolean }) => (
+  <svg
+    className="arc-ic"
+    viewBox="0 0 18 12"
+    width="18"
+    height="12"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <path d={high ? "M2 11C4-2 14-2 16 11" : "M2 11C7 6 11 6 16 11"} />
+  </svg>
+);
+
+export const GunPic = ({ icon }: { icon: string }) =>
+  icon ? (
+    <img src={`/markers/default/${icon}.svg`} alt="" />
+  ) : (
+    <i className="gun-pic">
+      <ToolIcon id="calc" />
+    </i>
+  );

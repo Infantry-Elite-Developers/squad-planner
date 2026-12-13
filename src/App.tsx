@@ -80,6 +80,10 @@ import {
 import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
+import CalcLayer from "./components/CalcLayer";
+import CalcPicker from "./components/CalcPicker";
+import Notebook from "./components/Notebook";
+import { useCalc } from "./calc";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
 import { changed, desk as fetchDesk } from "./tickets";
@@ -343,6 +347,15 @@ export default function App({ me }: { me: Me | null }) {
   }, [hints]);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
+  const calc = useCalc(map.id, map.width, map.height, tool === "calc");
+  const [book, setBook] = useState(false);
+  const [calcFocus, setCalcFocus] = useState<string | null>(null);
+  const [calcHot, setCalcHot] = useState<string | null>(null);
+  const calcFocused = useCallback(() => setCalcFocus(null), []);
+  const pickMark = (id: string, fresh: boolean) => {
+    if (!fresh) setBook(true);
+    if (!fresh || (book && !TOUCH)) setCalcFocus(id);
+  };
   useEffect(() => {
     setMapK(mapSpeed(map.id));
   }, [map.id]);
@@ -1941,6 +1954,8 @@ export default function App({ me }: { me: Me | null }) {
           </div>
         )}
       </div>
+    ) : tool === "calc" ? (
+      <CalcPicker calc={calc} onBook={() => setBook(true)} />
     ) : tool === "brush" ? (
       <div className="fire-pick">
         {[
@@ -2189,6 +2204,15 @@ export default function App({ me }: { me: Me | null }) {
               onErase={eraseAt}
             >
               {ptsLayer}
+              {tool === "calc" && (
+                <CalcLayer
+                  calc={calc}
+                  width={map.width}
+                  height={map.height}
+                  hot={calcHot}
+                  onPick={pickMark}
+                />
+              )}
               {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
@@ -2209,15 +2233,25 @@ export default function App({ me }: { me: Me | null }) {
           </div>
           <div className="dock">
             {settings && (
-              <div className={popShut ? "dock-pop shut" : "dock-pop"}>
-                <button
-                  className="dock-pop-head"
-                  aria-expanded={!popShut}
-                  onClick={() => setPopShut(!popShut)}
-                >
-                  {TOOLS.find((t) => t.id === tool)?.name}
-                  <i className="chev" />
-                </button>
+              <div
+                className={
+                  tool === "calc"
+                    ? `dock-pop calc${calc.fold ? " fold" : ""}`
+                    : popShut
+                      ? "dock-pop shut"
+                      : "dock-pop"
+                }
+              >
+                {tool !== "calc" && (
+                  <button
+                    className="dock-pop-head"
+                    aria-expanded={!popShut}
+                    onClick={() => setPopShut(!popShut)}
+                  >
+                    {TOOLS.find((t) => t.id === tool)?.name}
+                    <i className="chev" />
+                  </button>
+                )}
                 <div className="dock-pop-body">{settings}</div>
               </div>
             )}
@@ -2354,6 +2388,16 @@ export default function App({ me }: { me: Me | null }) {
             covered={drawer !== null}
           />
           <Layers {...layerProps} />
+          {tool === "calc" && (
+            <Notebook
+              calc={calc}
+              open={book}
+              focus={calcFocus}
+              onOpen={setBook}
+              onFocused={calcFocused}
+              onHot={setCalcHot}
+            />
+          )}
         </div>
         {pend && (
           <SaveDialog

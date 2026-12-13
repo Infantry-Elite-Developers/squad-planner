@@ -10,6 +10,7 @@ const PATHS: Partial<Record<ToolId, string>> = {
   brush: "M14.5 3.5l2 2L7 15l-3.5 1.5L5 13l9.5-9.5zM12.5 5.5l2 2",
   mark: "M10 3l7 7-7 7-7-7z",
   fire: "M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M10 10l5-5M10 10l5 5",
+  calc: "M10 1.5v4M10 14.5v4M1.5 10h4M14.5 10h4M4.5 10a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0M10 10h.01",
   eraser: "M8 17 3 12l8-8 6 6-7 7zM6.5 8.5l5 5M10 17h7",
 };
 

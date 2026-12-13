@@ -11,6 +11,7 @@ export type ToolId =
   | "mark"
   | "cmd"
   | "fire"
+  | "calc"
   | "eraser";
 
 export type ToolInfo = { id: ToolId; name: string; hint: string };
@@ -56,6 +57,11 @@ export const TOOLS: ToolInfo[] = [
     id: "fire",
     name: tr("Зона огня"),
     hint: tr("Зона обстрела: миномёты, ракеты или сектор"),
+  },
+  {
+    id: "calc",
+    name: tr("Калькулятор"),
+    hint: tr("Прицел для миномёта и арты: азимут, дальность и угол с учётом высот"),
   },
   {
     id: "eraser",
