@@ -86,6 +86,9 @@ test("the move cursor shows over a route, not over grid lines", async ({
   for (let dx = -4; dx <= 4; dx++)
     expect(await hover(x + dx, cy)).not.toBe("move");
 
+  await p.locator("button.layers-btn").click();
+  await p.locator(".layers-pop label", { hasText: "Точки захвата" }).click();
+  await p.locator("button.layers-btn").click();
   await p.click(".tool[aria-label='Маршрут']:visible");
   await p.mouse.click(cx - 120, cy + 60);
   await p.mouse.click(cx + 120, cy + 60);
@@ -920,4 +923,24 @@ test("a repair station from the fob list goes on the map", async ({
   expect(await count(p)).toBe(1);
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(row.locator(".unit-n")).toHaveText("1/1");
+});
+
+test("oskil river opens from the map list with its four layers", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const map = p.locator("button.dropdown[title='Сменить карту']");
+  await map.click();
+  await p.locator(".menu button", { hasText: /^Oskil River$/ }).click();
+  await expect(map).toContainText("Oskil River");
+  await p.locator("button.layers-btn").click();
+  await p
+    .locator(".layers-pop button.dropdown", { hasText: "OskilRiver_AAS_v1" })
+    .click();
+  await expect(p.locator(".menu button")).toHaveText([
+    "OskilRiver_AAS_v1",
+    "OskilRiver_AAS_v2",
+    "OskilRiver_RAAS_v1",
+    "OskilRiver_RAAS_v2",
+  ]);
 });

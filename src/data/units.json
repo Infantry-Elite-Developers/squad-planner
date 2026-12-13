@@ -7,6 +7,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -38,6 +39,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -649,6 +651,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "GooseBay_Invasion_v2",
       "Harju_Invasion_v1",
       "Sanxian_Invasion_v1",
@@ -781,7 +784,7 @@
     "faction": "AFU",
     "type": "Mechanized (Amphibious)",
     "name": "35th Marine Brigade",
-    "only": ["BlackCoast_Invasion_v3", "Skorpo_Invasion_v2"],
+    "only": ["BlackCoast_Invasion_v3", "BlackCoast_Invasion_v4_CL", "Skorpo_Invasion_v2"],
     "vehicles": [
       {
         "n": 3,
@@ -2253,6 +2256,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -2273,6 +2277,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -3373,6 +3378,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -3393,6 +3399,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -4768,6 +4775,7 @@
     "type": "Air Assault",
     "name": "55th Airborne Brigade",
     "only": [
+      "AlBasrah_AAS_v1",
       "AlBasrah_AAS_v2",
       "AlBasrah_AAS_v3_CL",
       "AlBasrah_Invasion_v1",
@@ -4926,6 +4934,8 @@
       "Narva_Invasion_v1",
       "Narva_Invasion_v2",
       "Narva_RAAS_v1",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
       "Sanxian_AAS_v1",
       "Sanxian_AAS_v2",
       "Sanxian_AAS_v3",
@@ -4937,7 +4947,8 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1"
+      "Skorpo_RAAS_v1",
+      "Skorpo_RAAS_v2_CL"
     ],
     "vehicles": [
       {
@@ -5153,6 +5164,8 @@
       "Narva_Invasion_v1",
       "Narva_Invasion_v2",
       "Narva_RAAS_v1",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
       "Sanxian_AAS_v1",
       "Sanxian_AAS_v2",
       "Sanxian_AAS_v3",
@@ -5164,7 +5177,8 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1"
+      "Skorpo_RAAS_v1",
+      "Skorpo_RAAS_v2_CL"
     ],
     "vehicles": [
       {
@@ -5420,6 +5434,8 @@
       "Narva_Invasion_v1",
       "Narva_Invasion_v2",
       "Narva_RAAS_v1",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
       "Sanxian_AAS_v1",
       "Sanxian_AAS_v2",
       "Sanxian_AAS_v3",
@@ -5431,7 +5447,8 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1"
+      "Skorpo_RAAS_v1",
+      "Skorpo_RAAS_v2_CL"
     ],
     "vehicles": [
       {
@@ -5676,6 +5693,8 @@
       "Narva_Invasion_v1",
       "Narva_Invasion_v2",
       "Narva_RAAS_v1",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
       "Sanxian_AAS_v1",
       "Sanxian_AAS_v2",
       "Sanxian_AAS_v3",
@@ -5687,7 +5706,8 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1"
+      "Skorpo_RAAS_v1",
+      "Skorpo_RAAS_v2_CL"
     ],
     "vehicles": [
       {
@@ -5919,6 +5939,8 @@
       "Narva_Invasion_v1",
       "Narva_Invasion_v2",
       "Narva_RAAS_v1",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
       "Sanxian_AAS_v1",
       "Sanxian_AAS_v2",
       "Sanxian_AAS_v3",
@@ -5930,7 +5952,8 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1"
+      "Skorpo_RAAS_v1",
+      "Skorpo_RAAS_v2_CL"
     ],
     "vehicles": [
       {
@@ -8176,6 +8199,7 @@
     "type": "Armored",
     "name": "Irregular Armored Squadron",
     "only": [
+      "AlBasrah_AAS_v1",
       "AlBasrah_AAS_v2",
       "AlBasrah_AAS_v3_CL",
       "AlBasrah_Invasion_v1",
@@ -8213,6 +8237,7 @@
       "Mutaha_RAAS_v2",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -8447,6 +8472,7 @@
     "type": "Combined Arms",
     "name": "Irregular Battle Group",
     "only": [
+      "AlBasrah_AAS_v1",
       "AlBasrah_AAS_v2",
       "AlBasrah_AAS_v3_CL",
       "AlBasrah_Invasion_v1",
@@ -8484,6 +8510,7 @@
       "Mutaha_RAAS_v2",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -8781,6 +8808,7 @@
     "type": "Light Infantry",
     "name": "Irregular Light Infantry",
     "only": [
+      "AlBasrah_AAS_v1",
       "AlBasrah_AAS_v2",
       "AlBasrah_AAS_v3_CL",
       "AlBasrah_Invasion_v1",
@@ -8818,6 +8846,7 @@
       "Mutaha_RAAS_v2",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -9135,6 +9164,7 @@
     "type": "Mechanized",
     "name": "Irregular Mechanized Platoon",
     "only": [
+      "AlBasrah_AAS_v1",
       "AlBasrah_AAS_v2",
       "AlBasrah_AAS_v3_CL",
       "AlBasrah_Invasion_v1",
@@ -9172,6 +9202,7 @@
       "Mutaha_RAAS_v2",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -9387,6 +9418,7 @@
     "type": "Motorized",
     "name": "Irregular Motorized Platoon",
     "only": [
+      "AlBasrah_AAS_v1",
       "AlBasrah_AAS_v2",
       "AlBasrah_AAS_v3_CL",
       "AlBasrah_Invasion_v1",
@@ -9424,6 +9456,7 @@
       "Mutaha_RAAS_v2",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -9718,6 +9751,7 @@
     "type": "Support (MLRS)",
     "name": "Irregular Fire Support Group",
     "only": [
+      "AlBasrah_AAS_v1",
       "AlBasrah_AAS_v2",
       "AlBasrah_AAS_v3_CL",
       "AlBasrah_Invasion_v1",
@@ -9755,6 +9789,7 @@
       "Mutaha_RAAS_v2",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -10274,6 +10309,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -10294,6 +10330,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -11741,6 +11778,7 @@
     "name": "14th Amphibious Combined Arms Brigade",
     "only": [
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "GooseBay_Invasion_v2",
       "Sanxian_Invasion_v2",
       "Sanxian_Invasion_v3",
@@ -11871,7 +11909,13 @@
     "faction": "PLAAGF",
     "type": "Armored",
     "name": "9th Heavy Combined Arms Battalion",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -12050,7 +12094,13 @@
     "faction": "PLAAGF",
     "type": "Combined Arms",
     "name": "14th Amphibious Combined Arms Brigade",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -12280,7 +12330,13 @@
     "faction": "PLAAGF",
     "type": "Mechanized (Amphibious + MGS)",
     "name": "4th Medium Combined Arms Battalion",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -12670,8 +12726,11 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "GooseBay_Invasion_v2",
       "Harju_Invasion_v1",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
       "Sanxian_Invasion_v1",
       "Sanxian_Invasion_v2",
       "Sanxian_Invasion_v3",
@@ -12794,6 +12853,7 @@
     "name": "5th Marine Brigade",
     "only": [
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "GooseBay_Invasion_v2",
       "Sanxian_Invasion_v2",
       "Sanxian_Invasion_v3",
@@ -12900,7 +12960,13 @@
     "faction": "PLANMC",
     "type": "Armored",
     "name": "3rd Marine Heavy Battalion",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -13071,7 +13137,13 @@
     "faction": "PLANMC",
     "type": "Combined Arms",
     "name": "5th Marine Brigade",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 1,
@@ -13267,7 +13339,13 @@
     "faction": "PLANMC",
     "type": "Light Infantry",
     "name": "4th Marine Special Combat Battalion",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -13492,7 +13570,13 @@
     "faction": "PLANMC",
     "type": "Mechanized (Wheeled + Amphibious)",
     "name": "7th Marine Medium Battalion",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -13675,7 +13759,13 @@
     "faction": "PLANMC",
     "type": "Support",
     "name": "17th Marine Support Battalion",
-    "not": ["GooseBay_Invasion_v2", "Sanxian_Invasion_v3", "Skorpo_Invasion_v3"],
+    "not": [
+      "GooseBay_Invasion_v2",
+      "OskilRiver_AAS_v1",
+      "OskilRiver_AAS_v2",
+      "Sanxian_Invasion_v3",
+      "Skorpo_Invasion_v3"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -14061,7 +14151,12 @@
     "faction": "RGF",
     "type": "Mechanized (Amphibious)",
     "name": "336th Guards Naval Infantry Brigade",
-    "only": ["BlackCoast_Invasion_v3", "Sanxian_Invasion_v2", "Skorpo_Invasion_v2"],
+    "only": [
+      "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
+      "Sanxian_Invasion_v2",
+      "Skorpo_Invasion_v2"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -15503,6 +15598,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -15534,6 +15630,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -16856,6 +16953,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -16876,6 +16974,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -18335,6 +18434,7 @@
     "only": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Harju_Invasion_v1",
       "Sanxian_Invasion_v1",
       "Sanxian_Invasion_v2",
@@ -19464,6 +19564,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -19484,6 +19585,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],
@@ -19587,7 +19689,12 @@
     "faction": "VDV",
     "type": "Mechanized (Amphibious + MGS)",
     "name": "7th Guards Mountain Air Assault Division",
-    "only": ["BlackCoast_Invasion_v3", "Sanxian_Invasion_v2", "Skorpo_Invasion_v2"],
+    "only": [
+      "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
+      "Sanxian_Invasion_v2",
+      "Skorpo_Invasion_v2"
+    ],
     "vehicles": [
       {
         "n": 3,
@@ -20748,6 +20855,7 @@
     "not": [
       "BlackCoast_Invasion_v1",
       "BlackCoast_Invasion_v3",
+      "BlackCoast_Invasion_v4_CL",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -20768,6 +20876,7 @@
       "Skorpo_Invasion_v3",
       "Tallil_AAS_v1",
       "Tallil_Invasion_v1",
+      "Tallil_Invasion_v2_CL",
       "Tallil_RAAS_v1",
       "Tallil_RAAS_v2"
     ],

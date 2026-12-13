@@ -364,7 +364,8 @@ ID сервера и ролей видно в Discord после того, ка�
 | `npm run units` | обновить деки фракций после патча игры |
 | `npm run zones` | обновить зоны захвата после патча игры |
 | `npm run factions` | обновить фракции на слоях, после `npm run zones` |
-| `node tools/build-tiles.mjs` | нарезка тайлов (аналог ручного скачивания) |
+| `npm run layers` | добавить карте новые слои из игры |
+| `node tools/build-tiles.mjs` | нарезка тайлов (аналог ручного скачивания), для одной карты `node tools/build-tiles.mjs oskil_river` |
 
 Перед коммитом можно включить локальный хук `git config core.hooksPath .githooks` (проверяет форматирование и линтер), а на каждый PR и пуш в `main` GitHub Actions прогоняет линтер, типы, сборку, тесты сервера и тесты в браузере. Красный PR не сливаем. Коммиты пишем по [Conventional Commits](https://www.conventionalcommits.org), это `feat:`, `fix:`, `refactor:`, `docs:`, `chore:` и `build:`.
 
@@ -385,6 +386,15 @@ ID сервера и ролей видно в Discord после того, ка�
 <summary><b>Зоны захвата</b></summary>
 
 Лежат в `src/data/zones/`, по файлу на карту. После патча игры обновляются командой `npm run zones`, а для отдельных карт так: `npm run zones -- gorodok narva`. Скрипт делает один запрос в 1,5 секунды и кэширует ответы в `node_modules/.cache/zones/`, так что если надо скачать заново, удали кэш. Точки без данных рисуются кругом.
+
+</details>
+
+<details>
+<summary><b>Новая карта или слой</b></summary>
+
+Слои, точки и линии лежат в `src/data/layers.json`. Новые слои добавляются так: `npm run layers -- oskil_river OskilRiver_AAS_v1 OskilRiver_RAAS_v1`. Скрипт скачивает слои в тот же кэш, берёт точки, которые на карте уже есть, а новые дописывает. После него `npm run zones -- oskil_river`, `npm run factions` и `npm run units`.
+
+Для новой карты ещё нужны строка в `src/map/maps.ts`, картинка `public/maps/<карта>.webp` и тайлы `node tools/build-tiles.mjs <карта>`. Картинку и тайлы потом кладём в `maps.zip` и `tiles.zip` в Releases.
 
 </details>
 
