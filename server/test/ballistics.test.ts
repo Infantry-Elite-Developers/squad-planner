@@ -188,16 +188,23 @@ test("a wall on the way cuts off part of the spread and those shells land on it"
   assert.ok(lost.every((p) => p.x >= 179 && p.x <= 221));
 });
 
-test("every gun in the list has a map icon file and a faction line", () => {
-  for (const w of WEAPONS) {
-    assert.ok(
-      existsSync(new URL(`../../public/markers/default/${w.icon}.svg`, import.meta.url)),
-      w.id,
-    );
-    assert.ok(w.who.length > 0, w.id);
-  }
+test("every gun in the list has a faction line and its own id", () => {
+  for (const w of WEAPONS) assert.ok(w.who.length > 0, w.id);
   assert.equal(new Set(WEAPONS.map((w) => w.id)).size, WEAPONS.length);
 });
+
+const markers = new URL("../../public/markers/", import.meta.url);
+
+test(
+  "every gun in the list has a map icon file",
+  { skip: !existsSync(markers) && "markers.zip is not unpacked" },
+  () => {
+    const missing = WEAPONS.filter(
+      (w) => !existsSync(new URL(`default/${w.icon}.svg`, markers)),
+    ).map((w) => w.id);
+    assert.deepEqual(missing, []);
+  },
+);
 
 test("bearing counts clockwise from north", () => {
   const m = weapon("mortar");
