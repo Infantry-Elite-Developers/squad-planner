@@ -67,3 +67,10 @@ test("every lane of a new layer goes through points with a capture zone", () => 
   });
   assert.deepEqual(bad, []);
 });
+
+test("a layer draws its own capture zone, not the one of a point nearby", () => {
+  const zones = read("src/data/zones/albasrah.json") as Record<string, { b?: number[] }[]>;
+  const terminal = zones["AlBasrah_Invasion_v1:9"];
+  assert.ok(terminal?.[0].b);
+  assert.deepEqual(terminal[0].b.slice(2, 4), [60, 20]);
+});
