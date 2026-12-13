@@ -4,6 +4,7 @@ import {
   CLOUD,
   WEAPONS,
   aim,
+  blast,
   blocked,
   flight,
   own,
@@ -119,6 +120,22 @@ test("a damage zone wraps every landing point", () => {
   assert.ok(Math.abs(Math.min(...xs) + 10) < 0.5 && Math.abs(Math.max(...xs) - 110) < 0.5);
   assert.ok(Math.abs(Math.min(...ys) + 10) < 0.5 && Math.abs(Math.max(...ys) - 40) < 0.5);
   assert.deepEqual(zone([], 10), []);
+});
+
+test("grad rockets hurt everyone inside their ten meter blast and kill closer in", () => {
+  const g = weapon("grad").shell;
+  assert.ok(Math.abs(blast(g, 25) - 10) < 0.1);
+  assert.ok(Math.abs(blast(g, 30) - 10) < 0.1);
+  assert.ok(Math.abs(blast(g, 100) - 7.45) < 0.1);
+  assert.equal(blast(g, 300), 0);
+  assert.equal(blast(own({ v: 110, gs: 1, moa: 50, unit: "deg" }).shell, 25), 0);
+});
+
+test("grad rockets burn out after twenty seconds, so a short high shot is out of reach", () => {
+  const g = weapon("grad");
+  assert.ok(isNaN(solve(g, at(0, 0), at(800, 0), true).angle));
+  assert.ok(!isNaN(solve(g, at(0, 0), at(900, 0), true).angle));
+  assert.ok(!isNaN(solve(g, at(0, 0), at(800, 0), false).angle));
 });
 
 test("a ridge on the way blocks a low shot but not a high one", () => {

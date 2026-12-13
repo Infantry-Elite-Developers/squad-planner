@@ -3,6 +3,7 @@ export type Shell = {
   min: number;
   moa: number;
   dmg: number;
+  low: number;
   r: [number, number];
   off: number;
   fall: number;
@@ -48,7 +49,8 @@ const shell = (
   r: [number, number],
   off: number,
   fall: number,
-): Shell => ({ v, min, moa, dmg, r, off, fall });
+  low = 0,
+): Shell => ({ v, min, moa, dmg, low, r, off, fall });
 
 const MORTAR = shell(110, 51, 50, 350, [0, 40], 1, 7);
 const ROCKET = shell(300, 0, 300, 115, [5, 18], 0.2, 1);
@@ -67,7 +69,7 @@ export const WEAPONS: Weapon[] = [
     decT: 0,
     lift: 1,
     tilt: 0,
-    life: 100,
+    life: 40,
     shell: MORTAR,
   },
   {
@@ -100,8 +102,8 @@ export const WEAPONS: Weapon[] = [
     decT: 0,
     lift: 1.5,
     tilt: 0,
-    life: 100,
-    shell: shell(95, 0, 100, 125, [1, 50], 2, 1),
+    life: 40,
+    shell: shell(95, 0, 100, 125, [1, 50], 2, 1, 1),
   },
   {
     id: "tech-mortar",
@@ -116,8 +118,8 @@ export const WEAPONS: Weapon[] = [
     decT: 0,
     lift: 2.5,
     tilt: 5,
-    life: 100,
-    shell: { ...MORTAR, off: 0.5 },
+    life: 40,
+    shell: MORTAR,
   },
   {
     id: "tech-ub32",
@@ -149,9 +151,9 @@ export const WEAPONS: Weapon[] = [
     decT: 0,
     lift: 3,
     tilt: 0,
-    life: 100,
+    life: 20,
     salvo: 40,
-    shell: shell(200, 0, 200, 140, [1, 35], 2, 1),
+    shell: shell(200, 0, 200, 250, [2, 10], 2, 1, 30),
   },
   {
     id: "m121",
@@ -166,7 +168,7 @@ export const WEAPONS: Weapon[] = [
     decT: 0,
     lift: 3,
     tilt: 0,
-    life: 100,
+    life: 40,
     shell: shell(142, 340, 40, 400, [0, 40], 1, 7),
   },
   {
@@ -199,7 +201,7 @@ export const WEAPONS: Weapon[] = [
     lift: 3.4,
     tilt: 0.73459689,
     life: 20,
-    shell: shell(190, 0, 15, 115, [1, 15], 1, 1),
+    shell: shell(190, 0, 15, 115, [1, 15], 0.08, 1),
   },
 ];
 
@@ -410,7 +412,9 @@ export function zone(pts: Pt[], r: number) {
 }
 
 export function blast(s: Shell, hit: number) {
-  const r = s.r[1] - Math.pow(hit / s.dmg, 1 / s.fall) * (s.r[1] - s.r[0]);
+  if (!(hit <= s.dmg)) return 0;
+  const k = hit <= s.low ? 0 : Math.pow((hit - s.low) / (s.dmg - s.low), 1 / s.fall);
+  const r = s.r[1] - k * (s.r[1] - s.r[0]);
   return Math.sqrt(Math.max(0, r ** 2 - (s.off - 1.8) ** 2));
 }
 
