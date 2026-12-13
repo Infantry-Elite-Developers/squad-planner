@@ -134,11 +134,12 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -222,7 +223,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -323,7 +325,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -397,11 +400,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -503,7 +506,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -544,10 +548,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -598,7 +604,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -630,10 +637,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -763,11 +768,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
-      { "n": 2, "name": "AGL Tripod" },
-      { "n": 2, "name": "AGL Bunker" },
-      { "n": 1, "name": "ATGM" },
+      { "n": 2, "name": "AGS-17 Tripod" },
+      { "n": 2, "name": "AGS-17 Bunker" },
+      { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -856,11 +862,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
-      { "n": 2, "name": "AGL Tripod" },
-      { "n": 2, "name": "AGL Bunker" },
+      { "n": 2, "name": "AGS-17 Tripod" },
+      { "n": 2, "name": "AGS-17 Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -952,7 +959,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -1038,7 +1046,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -1148,7 +1157,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -1251,7 +1261,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -1375,13 +1386,14 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGS-17 Tripod" },
-      { "n": 2, "name": "AGS-17 Bunker" },
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGS-17 Tripod" },
+      { "n": 2, "name": "AGS-17 Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -1499,7 +1511,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -1600,7 +1613,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -1687,7 +1701,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -1781,7 +1796,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -1867,7 +1883,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -1968,7 +1985,8 @@
       { "n": 2, "name": "AGS-17 Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -2070,7 +2088,8 @@
         { "n": 2, "name": "AGS-17 Bunker" },
         { "n": 2, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -2129,7 +2148,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -2181,7 +2201,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -2220,11 +2241,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -2351,11 +2369,12 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -2441,11 +2460,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -2547,7 +2566,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -2647,7 +2667,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -2750,7 +2771,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -2870,11 +2892,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -3003,7 +3025,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -3099,7 +3122,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -3206,7 +3230,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -3254,10 +3279,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -3301,7 +3328,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -3333,10 +3361,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -3464,11 +3490,12 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -3546,11 +3573,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
+      { "n": 2, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -3644,7 +3671,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -3722,7 +3750,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -3816,7 +3845,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -3890,11 +3920,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
-      { "n": 2, "name": "MG Bunker" },
+      { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -3988,7 +4018,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -4078,11 +4109,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -4185,7 +4216,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -4282,7 +4314,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -4389,7 +4422,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -4423,10 +4457,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -4470,7 +4506,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -4510,10 +4547,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -4620,9 +4655,10 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
-      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "ATGM" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -4719,9 +4755,10 @@
       "fob": [
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
-        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "ATGM" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "ATGM" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -4850,11 +4887,12 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGS-17 Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -4972,11 +5010,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -5079,7 +5117,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -5226,7 +5265,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -5344,7 +5384,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -5484,11 +5525,12 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGS-17 Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGS-17 Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -5598,7 +5640,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -5733,11 +5776,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -5840,7 +5883,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -5983,7 +6027,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -6089,7 +6134,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -6146,10 +6192,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -6208,7 +6256,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -6250,10 +6299,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -6394,10 +6441,11 @@
     ],
     "perks": ["Commander can use vehicles to enable commander abilities"],
     "fob": [
-      { "n": 4, "name": "HMG Tripod" },
+      { "n": 6, "name": "HMG Tripod" },
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 2, "name": "Field Gun" },
       { "n": 1, "name": "UB32" }
@@ -6509,10 +6557,11 @@
       ],
       "perks": ["Commander can use vehicles to enable commander abilities"],
       "fob": [
-        { "n": 4, "name": "HMG Tripod" },
+        { "n": 6, "name": "HMG Tripod" },
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 2, "name": "Field Gun" },
         { "n": 1, "name": "UB32" }
@@ -6673,10 +6722,11 @@
     ],
     "perks": ["Commander can use vehicles to enable commander abilities"],
     "fob": [
-      { "n": 4, "name": "HMG Tripod" },
+      { "n": 6, "name": "HMG Tripod" },
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 2, "name": "Field Gun" },
       { "n": 1, "name": "UB32" }
@@ -6804,10 +6854,11 @@
       ],
       "perks": ["Commander can use vehicles to enable commander abilities"],
       "fob": [
-        { "n": 4, "name": "HMG Tripod" },
+        { "n": 6, "name": "HMG Tripod" },
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 2, "name": "Field Gun" },
         { "n": 1, "name": "UB32" }
@@ -6979,11 +7030,12 @@
       "Commander can use vehicles to enable commander abilities"
     ],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
+      { "n": 4, "name": "HMG Tripod" },
       { "n": 2, "name": "AGS-17 Tripod" },
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 2, "name": "Field Gun" },
       { "n": 1, "name": "UB32" }
@@ -7124,6 +7176,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 2, "name": "Field Gun" },
         { "n": 1, "name": "UB32" }
@@ -7268,10 +7321,11 @@
     ],
     "perks": ["Commander can use vehicles to enable commander abilities"],
     "fob": [
-      { "n": 4, "name": "HMG Tripod" },
+      { "n": 6, "name": "HMG Tripod" },
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 2, "name": "Field Gun" },
       { "n": 1, "name": "UB32" }
@@ -7374,10 +7428,11 @@
       ],
       "perks": ["Commander can use vehicles to enable commander abilities"],
       "fob": [
-        { "n": 4, "name": "HMG Tripod" },
+        { "n": 6, "name": "HMG Tripod" },
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 2, "name": "Field Gun" },
         { "n": 1, "name": "UB32" }
@@ -7531,10 +7586,11 @@
     ],
     "perks": ["Commander can use vehicles to enable commander abilities"],
     "fob": [
-      { "n": 4, "name": "HMG Tripod" },
+      { "n": 6, "name": "HMG Tripod" },
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 2, "name": "Field Gun" },
       { "n": 1, "name": "UB32" }
@@ -7645,10 +7701,11 @@
       ],
       "perks": ["Commander can use vehicles to enable commander abilities"],
       "fob": [
-        { "n": 4, "name": "HMG Tripod" },
+        { "n": 6, "name": "HMG Tripod" },
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 2, "name": "Field Gun" },
         { "n": 1, "name": "UB32" }
@@ -7806,10 +7863,11 @@
       "Commander can use vehicles to enable commander abilities"
     ],
     "fob": [
-      { "n": 4, "name": "HMG Tripod" },
+      { "n": 6, "name": "HMG Tripod" },
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 2, "name": "Field Gun" },
       { "n": 1, "name": "UB32" }
@@ -7936,6 +7994,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 2, "name": "Field Gun" },
         { "n": 1, "name": "UB32" }
@@ -8026,13 +8085,13 @@
       "Commander can use vehicles to enable commander abilities"
     ],
     "fob": [
-      { "n": 4, "name": "HMG Tripod" },
+      { "n": 6, "name": "HMG Tripod" },
       { "n": 3, "name": "SPG" },
-      { "n": 2, "name": "Mortar" },
+      { "n": 1, "name": "Mortar" },
       { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
-      { "n": 2, "name": "Field Gun" },
-      { "n": 1, "name": "UB32" }
+      { "n": 2, "name": "Field Gun" }
     ],
     "def": {
       "vehicles": [
@@ -8101,13 +8160,13 @@
         "Commander can use vehicles to enable commander abilities"
       ],
       "fob": [
-        { "n": 4, "name": "HMG Tripod" },
+        { "n": 6, "name": "HMG Tripod" },
         { "n": 3, "name": "SPG" },
-        { "n": 2, "name": "Mortar" },
+        { "n": 1, "name": "Mortar" },
         { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
-        { "n": 2, "name": "Field Gun" },
-        { "n": 1, "name": "UB32" }
+        { "n": 2, "name": "Field Gun" }
       ]
     }
   },
@@ -8259,6 +8318,7 @@
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 1, "name": "Hell Cannon" }
     ],
@@ -8375,6 +8435,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 1, "name": "Hell Cannon" }
       ]
@@ -8559,6 +8620,7 @@
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 1, "name": "Hell Cannon" }
     ],
@@ -8707,6 +8769,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 1, "name": "Hell Cannon" }
       ]
@@ -8902,6 +8965,7 @@
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 1, "name": "Hell Cannon" }
     ],
@@ -9059,6 +9123,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 1, "name": "Hell Cannon" }
       ]
@@ -9204,6 +9269,7 @@
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 1, "name": "Hell Cannon" }
     ],
@@ -9309,6 +9375,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 1, "name": "Hell Cannon" }
       ]
@@ -9493,6 +9560,7 @@
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 1, "name": "Hell Cannon" }
     ],
@@ -9638,6 +9706,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 1, "name": "Hell Cannon" }
       ]
@@ -9808,8 +9877,9 @@
       { "n": 3, "name": "SPG" },
       { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
-      { "n": 2, "name": "Hell Cannon" }
+      { "n": 1, "name": "Hell Cannon" }
     ],
     "def": {
       "vehicles": [
@@ -9940,6 +10010,7 @@
         { "n": 3, "name": "SPG" },
         { "n": 2, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 2, "name": "Hell Cannon" }
       ]
@@ -10039,8 +10110,9 @@
     "fob": [
       { "n": 4, "name": "HMG Tripod" },
       { "n": 3, "name": "SPG" },
-      { "n": 2, "name": "Mortar" },
+      { "n": 1, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
       { "n": 2, "name": "AA Gun" },
       { "n": 1, "name": "Hell Cannon" }
     ],
@@ -10122,8 +10194,9 @@
       "fob": [
         { "n": 4, "name": "HMG Tripod" },
         { "n": 3, "name": "SPG" },
-        { "n": 2, "name": "Mortar" },
+        { "n": 1, "name": "Mortar" },
         { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" },
         { "n": 2, "name": "AA Gun" },
         { "n": 1, "name": "Hell Cannon" }
       ]
@@ -10189,12 +10262,8 @@
     ],
     "perks": ["SL can place a rally point by right clicking another Rally Point on the map"],
     "fob": [
-      { "n": 4, "name": "HMG Tripod" },
-      { "n": 3, "name": "SPG" },
-      { "n": 2, "name": "Mortar" },
       { "n": 2, "name": "HAB" },
-      { "n": 2, "name": "AA Gun" },
-      { "n": 1, "name": "Hell Cannon" }
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -10353,9 +10422,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -10442,11 +10514,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -10548,7 +10620,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -10657,7 +10730,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -10784,7 +10858,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -10915,9 +10990,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -11059,7 +11137,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -11150,11 +11229,13 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -11265,7 +11346,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -11376,9 +11458,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -11500,7 +11585,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -11555,10 +11641,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -11609,7 +11697,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -11641,10 +11730,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -11769,10 +11856,14 @@
     ],
     "perks": [],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 2, "name": "Mortar" },
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -11852,11 +11943,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -11949,7 +12040,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -12058,7 +12150,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -12177,7 +12270,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -12283,11 +12377,13 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -12407,7 +12503,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -12462,10 +12559,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -12514,10 +12613,12 @@
       ],
       "perks": ["-1 Mortar available per FOB", "No ATGM Emplacements available"],
       "fob": [
+        { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -12557,10 +12658,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -12680,9 +12779,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -12785,9 +12887,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -12866,11 +12971,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -12956,7 +13061,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -13045,11 +13151,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "Mortar" },
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -13148,11 +13254,11 @@
       ],
       "perks": ["No ATGM Emplacements available"],
       "fob": [
-        { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
-        { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "Mortar" },
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -13258,9 +13364,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -13369,9 +13478,12 @@
       "fob": [
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
+        { "n": 2, "name": "AGL Tripod" },
+        { "n": 2, "name": "AGL Bunker" },
         { "n": 2, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -13453,11 +13565,13 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -13551,7 +13665,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -13662,9 +13777,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -13779,7 +13897,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -13830,8 +13949,9 @@
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "Mortar" },
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -13883,8 +14003,9 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
-        { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "Mortar" },
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -13931,11 +14052,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -14020,7 +14138,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -14106,11 +14225,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -14212,7 +14331,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -14305,7 +14425,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -14415,7 +14536,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -14524,11 +14646,13 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGS-17 Bunker" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGS-17 Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
+      { "n": 2, "name": "AA Gun" }
     ],
     "def": {
       "vehicles": [
@@ -14652,7 +14776,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -14752,7 +14877,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -14847,7 +14973,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -14922,11 +15049,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -15021,7 +15148,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -15117,7 +15245,9 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" },
+      { "n": 2, "name": "AA Gun" }
     ],
     "def": {
       "vehicles": [
@@ -15223,7 +15353,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -15271,10 +15402,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -15325,7 +15458,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -15357,10 +15491,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -15506,11 +15638,12 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -15596,11 +15729,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -15693,7 +15826,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -15800,7 +15934,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -15910,7 +16045,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -16014,10 +16150,10 @@
     ],
     "perks": ["No Mortar Emplacements available"],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -16127,7 +16263,8 @@
       "fob": [
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -16231,11 +16368,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -16345,7 +16482,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -16448,7 +16586,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -16553,7 +16692,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -16608,10 +16748,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -16662,7 +16804,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -16701,10 +16844,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -16825,11 +16966,12 @@
       "+2 extra HAT kit roles"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -16907,11 +17049,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -17005,7 +17147,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -17105,7 +17248,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -17209,7 +17353,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -17311,11 +17456,12 @@
       "GMG Emplacements available"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -17436,11 +17582,12 @@
         "+2 extra HAT kit roles"
       ],
       "fob": [
-        { "n": 2, "name": "AGL Tripod" },
         { "n": 2, "name": "HMG Bunker" },
+        { "n": 2, "name": "AGL Tripod" },
         { "n": 2, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -17544,10 +17691,10 @@
     ],
     "perks": ["No Mortar Emplacements available"],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -17657,7 +17804,8 @@
       "fob": [
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -17753,11 +17901,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -17860,7 +18008,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -17949,7 +18098,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -18040,7 +18190,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -18088,10 +18239,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -18133,10 +18286,12 @@
       ],
       "perks": ["No ATGM Emplacements available", "-1 Mortar available per FOB"],
       "fob": [
+        { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -18168,10 +18323,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -18247,7 +18400,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -18318,11 +18472,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -18407,7 +18561,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -18501,7 +18656,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -18603,7 +18759,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -18696,11 +18853,12 @@
       "GMG Emplacements available"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -18777,7 +18935,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -18855,8 +19014,9 @@
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 2, "name": "Mortar" },
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -18951,7 +19111,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -19034,7 +19195,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -19133,7 +19295,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -19183,10 +19346,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -19246,7 +19411,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -19286,10 +19452,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -19410,11 +19574,12 @@
     ],
     "perks": ["+1 extra ATGM Emplacement available per FOB", "+2 extra HAT kit roles"],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGS-17 Tripod" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -19525,10 +19690,12 @@
     ],
     "perks": [],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 2, "name": "Mortar" },
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -19616,11 +19783,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -19722,7 +19889,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -19830,7 +19998,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -19957,7 +20126,8 @@
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -20062,11 +20232,11 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -20184,7 +20354,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -20280,7 +20451,8 @@
       { "n": 2, "name": "HMG Bunker" },
       { "n": 2, "name": "ATGM" },
       { "n": 2, "name": "Mortar" },
-      { "n": 2, "name": "HAB" }
+      { "n": 2, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -20386,7 +20558,8 @@
         { "n": 2, "name": "MG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 2, "name": "Mortar" },
-        { "n": 2, "name": "HAB" }
+        { "n": 2, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -20449,10 +20622,12 @@
     ],
     "perks": ["-1 Mortar available per FOB"],
     "fob": [
+      { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
       { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -20509,10 +20684,12 @@
       ],
       "perks": ["No ATGM Emplacements available", "-1 Mortar available per FOB"],
       "fob": [
+        { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -20559,10 +20736,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "Mortar" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -20730,11 +20905,12 @@
       "Commander can use vehicles to enable commander abilities"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
       { "n": 2, "name": "ATGM" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   },
   {
@@ -20893,7 +21069,8 @@
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -21031,7 +21208,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -21187,12 +21365,13 @@
       "Commander can use vehicles to enable commander abilities"
     ],
     "fob": [
-      { "n": 2, "name": "AGL Tripod" },
-      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 2, "name": "ATGM" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -21343,7 +21522,8 @@
         { "n": 2, "name": "HMG Tripod" },
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "ATGM" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -21422,8 +21602,12 @@
     "fob": [
       { "n": 2, "name": "HMG Tripod" },
       { "n": 2, "name": "HMG Bunker" },
+      { "n": 2, "name": "AGL Tripod" },
+      { "n": 2, "name": "AGL Bunker" },
       { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "Mortar" },
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ],
     "def": {
       "vehicles": [
@@ -21496,7 +21680,8 @@
       "fob": [
         { "n": 2, "name": "HMG Bunker" },
         { "n": 1, "name": "Mortar" },
-        { "n": 1, "name": "HAB" }
+        { "n": 1, "name": "HAB" },
+        { "n": 1, "name": "Repair Station" }
       ]
     }
   },
@@ -21552,10 +21737,8 @@
     ],
     "perks": [],
     "fob": [
-      { "n": 2, "name": "HMG Tripod" },
-      { "n": 2, "name": "HMG Bunker" },
-      { "n": 1, "name": "ATGM" },
-      { "n": 1, "name": "HAB" }
+      { "n": 1, "name": "HAB" },
+      { "n": 1, "name": "Repair Station" }
     ]
   }
 ]

@@ -894,3 +894,30 @@ test("decks show the game vehicle icons, a small map vdv deck opens with its tur
     p.locator(".leaflet-marker-pane img[src*='T_map_trackedapc_noturret']"),
   ).toBeVisible();
 });
+
+test("a repair station from the fob list goes on the map", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, {
+    ...invasion("albasrah", "AlBasrah_AAS_v2"),
+    us: 0,
+    teams: {
+      blue: { faction: "USA", type: "Combined Arms" },
+      red: { faction: "", type: "" },
+    },
+  });
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  const row = p
+    .locator(".unit li.pick")
+    .filter({ has: p.locator(".pick-name", { hasText: "Ремонтная станция" }) });
+  await expect(row.locator("img")).toHaveAttribute(
+    "src",
+    /deployable_repairstation\.svg$/,
+  );
+  await row.click();
+  await p.mouse.click(700, 420);
+  await p.keyboard.press("Escape");
+  expect(await count(p)).toBe(1);
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(row.locator(".unit-n")).toHaveText("1/1");
+});
