@@ -825,6 +825,7 @@ test("each hell cannon target keeps its own trajectory, flipped on the map or in
   await p.click(".dock-bar button[aria-label='Калькулятор']");
   await p.click(".dock-pop .calc-cur");
   await p.click(".dock-pop .calc-guns button:has-text('Адская пушка')");
+  await p.click(".dock-pop button[aria-label='Свернуть']");
   await p.mouse.click(600, 420);
   await p.mouse.click(700, 420);
   await p.mouse.click(600, 340);
