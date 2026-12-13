@@ -854,7 +854,8 @@ test("each hell cannon target keeps its own trajectory, flipped on the map or in
   await expect(flips.nth(2)).not.toHaveClass(/low/);
   await p.locator(".calc-list .calc-more").first().click();
   await expect(p.locator(".calc-fly .fly-arc")).toHaveCount(1);
-  await expect(p.locator(".calc-fly p").first()).toHaveText(/\d+ м/);
+  await expect(p.locator(".calc-fly .fly-data dd").first()).toHaveText(/^\d+\.\d м$/);
+  await expect(p.locator(".calc-fly .fly-data dt", { hasText: "Разброс вдоль" })).toBeVisible();
   await expect(p.locator(".calc-fly .fly-gun")).toHaveCount(1);
   await p.getByRole("button", { name: "У цели", exact: true }).click();
   await expect(p.locator(".calc-fly .fly-ang")).toHaveText(/падает под \d+°/);

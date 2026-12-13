@@ -16,6 +16,7 @@ const NEAR = 110;
 type Props = { calc: Calc; gun: Point; m: Mark; s: Solution };
 
 const deg = (r: number) => (r * 180) / Math.PI;
+const meters = (z: number, d = 1) => `${z.toFixed(d)} ${tr("м")}`;
 
 export default function Flight({ calc, gun, m, s }: Props) {
   const [near, setNear] = useState(false);
@@ -94,7 +95,16 @@ export default function Flight({ calc, gun, m, s }: Props) {
         })
       : [];
 
-  const dh = Math.round(s.dh);
+  const f = calc.falls.get(m.id);
+  const b = (s.bearing * Math.PI) / 180;
+  const land = (f?.outer ?? []).filter((p) => p.ok);
+  const size = (u: Point) => {
+    const d = land.map((p) => (p.x - m.x) * u.x + (p.y - m.y) * u.y);
+    return Math.max(...d) - Math.min(...d);
+  };
+  const wide = land.length > 2 ? size({ x: Math.cos(b), y: Math.sin(b) }) : s.across;
+  const deep = land.length > 2 ? size({ x: Math.sin(b), y: -Math.cos(b) }) : s.along;
+  const z1 = calc.z(m);
   const peak = ok ? air.indexOf(Math.max(...air)) : 0;
   const top = ok ? Math.round(air[peak] - ground0) : 0;
   const launch = deg(s.angle) + calc.weapon.tilt;
@@ -175,14 +185,33 @@ export default function Flight({ calc, gun, m, s }: Props) {
           {tall ? tr("Показать в масштабе 1:1") : tr("Растянуть по высоте")}
         </button>
       )}
-      <p>
-        {tr("Цель {dir} орудия на {dh} м", {
-          dir: dh < 0 ? tr("ниже") : tr("выше"),
-          dh: Math.abs(dh),
-        })}
-        {ok && <> · {tr("подъём до {top} м", { top })}</>}
-        {ok && <> · {got.short}</>}
-      </p>
+      <dl className="fly-data">
+        <dt>{tr("Высота орудия")}</dt>
+        <dd>{meters(ground0)}</dd>
+        <dt>{tr("Высота цели")}</dt>
+        <dd>{meters(z1)}</dd>
+        <dt>{tr("Разница высот")}</dt>
+        <dd>
+          {z1 - ground0 > 0 ? "+" : ""}
+          {meters(z1 - ground0)}
+        </dd>
+        {ok && (
+          <>
+            <dt>{tr("Подъём снаряда")}</dt>
+            <dd>{meters(top, 0)}</dd>
+            {wide > 0 && (
+              <>
+                <dt>{tr("Разброс поперёк")}</dt>
+                <dd>{meters(wide, 0)}</dd>
+                <dt>{tr("Разброс вдоль")}</dt>
+                <dd>{meters(deep, 0)}</dd>
+              </>
+            )}
+            <dt>{tr("У цели")}</dt>
+            <dd>{got.count}</dd>
+          </>
+        )}
+      </dl>
       {hit > 0 && (
         <p className="fly-warn">
           {calc.weapon.both && !calc.arc(m)

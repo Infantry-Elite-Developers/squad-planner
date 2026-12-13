@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import {
   CLOUD,
@@ -185,6 +186,17 @@ test("a wall on the way cuts off part of the spread and those shells land on it"
   const lost = cloud.filter((p) => !p.ok);
   assert.ok(lost.length > 30 && lost.length < 120);
   assert.ok(lost.every((p) => p.x >= 179 && p.x <= 221));
+});
+
+test("every gun in the list has a map icon file and a faction line", () => {
+  for (const w of WEAPONS) {
+    assert.ok(
+      existsSync(new URL(`../../public/markers/default/${w.icon}.svg`, import.meta.url)),
+      w.id,
+    );
+    assert.ok(w.who.length > 0, w.id);
+  }
+  assert.equal(new Set(WEAPONS.map((w) => w.id)).size, WEAPONS.length);
 });
 
 test("bearing counts clockwise from north", () => {

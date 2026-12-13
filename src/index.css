@@ -5340,7 +5340,7 @@ i.lvl.high {
 }
 .calc-guns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px;
 }
 .calc-guns .mv {
@@ -5352,6 +5352,34 @@ i.lvl.high {
   font-size: 12px;
   line-height: 1.2;
   text-align: left;
+}
+.calc-group {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  font-size: var(--sp-fs-11);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sp-text-3);
+}
+.calc-group:first-child {
+  margin-top: 0;
+}
+.calc-guns .mv {
+  min-width: 0;
+}
+.calc-guns .mv span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.calc-guns .mv small {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--sp-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .calc-guns img,
 .calc-guns .gun-pic {
@@ -5613,6 +5641,21 @@ i.lvl.high {
 .fly-ang,
 .fly-peak {
   fill: var(--sp-calc);
+}
+.fly-data {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+.fly-data dt {
+  color: var(--sp-text-2);
+}
+.fly-data dd {
+  margin: 0;
+  font-family: var(--sp-font-mono);
+  text-align: right;
 }
 .fly-modes {
   display: flex;

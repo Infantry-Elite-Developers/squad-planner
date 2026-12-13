@@ -1,11 +1,17 @@
-import { useState } from "react";
-import { WEAPONS, own, reach } from "../ballistics";
+import { Fragment, useState } from "react";
+import { WEAPONS, own, reach, type Group, type Weapon } from "../ballistics";
 import { INKS, arcHint, heightsNote, type Calc } from "../calc";
 import { tr } from "../i18n";
 import CalcLegend from "./CalcLegend";
 import { ArcIcon, BookIcon, GunPic } from "./Icons";
 
 type Props = { calc: Calc; onBook: () => void };
+
+const GROUPS: [Group, string][] = [
+  ["mortar", "Миномёты"],
+  ["rocket", "Ракеты"],
+  ["agl", "Гранатомёты"],
+];
 
 type FieldProps = {
   label: string;
@@ -44,12 +50,28 @@ function Field({ label, value, min, max, step, onSet }: FieldProps) {
   );
 }
 
+function Choice({ g, on, onPick }: { g: Weapon; on: boolean; onPick: (id: string) => void }) {
+  return (
+    <button className={on ? "mv active" : "mv"} onClick={() => onPick(g.id)}>
+      <GunPic icon={g.icon} />
+      <span>
+        {tr(g.name)}
+        {g.who && <small>{g.who}</small>}
+      </span>
+    </button>
+  );
+}
+
 export default function CalcPicker({ calc, onBook }: Props) {
   const w = calc.weapon;
   const [open, setOpen] = useState(false);
   const [legend, setLegend] = useState(false);
   const top = Math.round(reach(w));
   const fold = calc.fold;
+  const pick = (id: string) => {
+    calc.pick(id);
+    setOpen(false);
+  };
   return (
     <div className={fold ? "calc-pick fold" : "calc-pick"}>
       <div className="calc-top">
@@ -75,19 +97,16 @@ export default function CalcPicker({ calc, onBook }: Props) {
       </div>
       {open && (
         <div className="calc-guns">
-          {[...WEAPONS, own(calc.own)].map((g) => (
-            <button
-              key={g.id}
-              className={g.id === w.id ? "mv active" : "mv"}
-              onClick={() => {
-                calc.pick(g.id);
-                setOpen(false);
-              }}
-            >
-              <GunPic icon={g.icon} />
-              <span>{tr(g.name)}</span>
-            </button>
+          {GROUPS.map(([g, title]) => (
+            <Fragment key={g}>
+              <h4 className="calc-group">{tr(title)}</h4>
+              {WEAPONS.filter((x) => x.group === g).map((x) => (
+                <Choice key={x.id} g={x} on={x.id === w.id} onPick={pick} />
+              ))}
+            </Fragment>
           ))}
+          <h4 className="calc-group">{tr("Своё орудие")}</h4>
+          <Choice g={own(calc.own)} on={w.id === "own"} onPick={pick} />
         </div>
       )}
       {!fold && w.id === "own" && (

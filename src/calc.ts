@@ -99,6 +99,7 @@ export function arrival(w: Weapon, f?: Falls) {
   return {
     cut: hit < n,
     short: w.salvo ? tr("у цели {k} из {n}", { k: hit, n }) : tr("у цели {p}%", { p: hit }),
+    count: w.salvo ? tr("{k} из {n}", { k: hit, n }) : `${hit}%`,
     long: lines.filter(Boolean).join(" "),
   };
 }

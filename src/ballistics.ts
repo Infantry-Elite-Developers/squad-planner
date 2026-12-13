@@ -9,9 +9,13 @@ export type Shell = {
   fall: number;
 };
 
+export type Group = "mortar" | "rocket" | "agl" | "own";
+
 export type Weapon = {
   id: string;
+  group: Group;
   name: string;
+  who: string;
   icon: string;
   unit: "mil" | "deg" | "degMin";
   high: boolean;
@@ -52,157 +56,275 @@ const shell = (
   low = 0,
 ): Shell => ({ v, min, moa, dmg, low, r, off, fall });
 
-const MORTAR = shell(110, 51, 50, 350, [0, 40], 1, 7);
-const ROCKET = shell(300, 0, 300, 115, [5, 18], 0.2, 1);
+type Kind = Pick<Weapon, "gs" | "dec" | "decT" | "life" | "shell">;
+
+const kind = (s: Shell, gs: number, life: number, dec = 0, decT = 0): Kind => ({
+  shell: s,
+  gs,
+  life,
+  dec,
+  decT,
+});
+
+const MORTAR = kind(shell(110, 51, 50, 350, [0, 40], 1, 7), 1, 40);
+const S5 = kind(shell(300, 12, 300, 115, [5, 18], 0.2, 1), 2, 20, 50, 2);
+const GRAD = kind(shell(200, 100, 200, 250, [2, 10], 2, 1, 30), 2, 20);
+const HELL = kind(shell(95, 0, 100, 125, [1, 50], 2, 1, 1), 1, 40);
+const M121 = kind(shell(142, 340, 40, 400, [0, 40], 1, 7), 1, 40);
+const MK19 = (v: number, moa: number) =>
+  kind(shell(v, Math.round(v * 0.1315), moa, 115, [1, 15], 0.08, 1), 1, 20);
+const AGS30 = kind(shell(190, 25, 15, 115, [1, 15], 0.08, 1), 1, 20);
+const AGS17 = kind(shell(185, 24, 1.5, 115, [1.5, 18], 0.08, 1), 1.8, 40);
+const QLZ = kind(shell(190, 25, 1.5, 115, [1, 11], 0.08, 1), 1, 20);
+
+type Opts = Partial<Pick<Weapon, "unit" | "high" | "both" | "tilt" | "salvo">>;
+
+const gun = (
+  id: string,
+  group: Group,
+  name: string,
+  who: string,
+  icon: string,
+  k: Kind,
+  limits: [number, number],
+  lift: number,
+  o: Opts = {},
+): Weapon => ({
+  id,
+  group,
+  name,
+  who,
+  icon,
+  unit: "deg",
+  high: false,
+  both: false,
+  limits,
+  lift,
+  tilt: 0,
+  ...k,
+  ...o,
+});
+
+const V = "vehicles/";
+const D = "deployables/";
+const WIDE: [number, number] = [-45, 135];
+const TRIPOD: [number, number] = [-20, 60];
 
 export const WEAPONS: Weapon[] = [
-  {
-    id: "mortar",
-    name: "Миномёт 81 мм",
-    icon: "deployables/deployable_mortars",
-    unit: "mil",
-    high: true,
-    both: false,
-    limits: [45, 88.875],
-    gs: 1,
-    dec: 0,
-    decT: 0,
-    lift: 1,
-    tilt: 0,
-    life: 40,
-    shell: MORTAR,
-  },
-  {
-    id: "ub32",
-    name: "UB-32",
-    icon: "deployables/deployable_ub32rockets",
-    unit: "deg",
-    high: false,
-    both: false,
-    limits: [-25, 35],
-    gs: 2,
-    dec: 50,
-    decT: 2,
-    lift: 1,
-    tilt: 0,
-    life: 20,
+  gun(
+    "mortar",
+    "mortar",
+    "Миномёт 81/82 мм",
+    "M252 · 2B14 · M1937 · L16 · PP-87 · 81mm",
+    D + "deployable_mortars",
+    MORTAR,
+    [45, 88.875],
+    1,
+    { unit: "mil", high: true },
+  ),
+  gun(
+    "tech-mortar",
+    "mortar",
+    "Technical Mortar",
+    "MEI · WPMC",
+    V + "map_jeep_artillery",
+    MORTAR,
+    WIDE,
+    2.5,
+    { high: true, both: true, tilt: 5 },
+  ),
+  gun(
+    "m121",
+    "mortar",
+    "M1064A3 M121",
+    "USA · TLF (M113A2T M121)",
+    V + "T_map_trackedapc_artillery",
+    M121,
+    [-45, 85.3],
+    3,
+    { high: true, both: true },
+  ),
+  gun(
+    "hellcannon",
+    "mortar",
+    "Hell Cannon",
+    "MEI",
+    D + "deployable_hellcannon",
+    HELL,
+    [10, 90],
+    1.5,
+    {
+      high: true,
+      both: true,
+    },
+  ),
+  gun("ub32", "rocket", "UB-32", "IMF", D + "deployable_ub32rockets", S5, [-25, 35], 1, {
     salvo: 32,
-    shell: ROCKET,
-  },
-  {
-    id: "hellcannon",
-    name: "Hell Cannon",
-    icon: "deployables/deployable_hellcannon",
-    unit: "deg",
-    high: true,
+  }),
+  gun(
+    "tech-ub32",
+    "rocket",
+    "Technical UB32",
+    "MEI · IMF",
+    V + "map_jeep_artillery",
+    S5,
+    WIDE,
+    2.5,
+    { both: true, salvo: 32 },
+  ),
+  gun("brdm-ub32", "rocket", "BRDM-2 UB-32", "GFI", V + "map_jeep_turret", S5, [-5, 60], 2.15, {
     both: true,
-    limits: [10, 90],
-    gs: 1,
-    dec: 0,
-    decT: 0,
-    lift: 1.5,
-    tilt: 0,
-    life: 40,
-    shell: shell(95, 0, 100, 125, [1, 50], 2, 1, 1),
-  },
-  {
-    id: "tech-mortar",
-    name: "Техничка с миномётом",
-    icon: "vehicles/map_jeep_artillery",
-    unit: "deg",
-    high: true,
-    both: true,
-    limits: [-45, 135],
-    gs: 1,
-    dec: 0,
-    decT: 0,
-    lift: 2.5,
-    tilt: 5,
-    life: 40,
-    shell: MORTAR,
-  },
-  {
-    id: "tech-ub32",
-    name: "Техничка с UB-32",
-    icon: "vehicles/T_SPA-UB32_Car",
-    unit: "deg",
-    high: false,
-    both: true,
-    limits: [-45, 135],
-    gs: 2,
-    dec: 50,
-    decT: 2,
-    lift: 2.5,
-    tilt: 0,
-    life: 20,
     salvo: 32,
-    shell: ROCKET,
-  },
-  {
-    id: "grad",
-    name: "БМ-21 Град",
-    icon: "vehicles/T_map_truck_artillery",
-    unit: "deg",
-    high: false,
+  }),
+  gun("mtlb-ub32", "rocket", "MTLB 6MA UB-32", "GFI", V + "map_trackedapc", S5, [-5, 60], 2.07, {
     both: true,
-    limits: [-45, 135],
-    gs: 2,
-    dec: 0,
-    decT: 0,
-    lift: 3,
-    tilt: 0,
-    life: 20,
+    salvo: 32,
+  }),
+  gun("grad", "rocket", "BM21 Grad", "AFU · IMF", V + "T_map_truck_artillery", GRAD, WIDE, 3, {
+    both: true,
     salvo: 40,
-    shell: shell(200, 0, 200, 250, [2, 10], 2, 1, 30),
-  },
-  {
-    id: "m121",
-    name: "M1064 M121",
-    icon: "vehicles/T_map_trackedapc_artillery",
-    unit: "deg",
-    high: true,
-    both: true,
-    limits: [-45, 85.3],
-    gs: 1,
-    dec: 0,
-    decT: 0,
-    lift: 3,
-    tilt: 0,
-    life: 40,
-    shell: shell(142, 340, 40, 400, [0, 40], 1, 7),
-  },
-  {
-    id: "mk19",
-    name: "MK19 RWS",
-    icon: "vehicles/map_jeep_turret",
-    unit: "deg",
-    high: false,
-    both: false,
-    limits: [-45, 85.3],
-    gs: 1,
-    dec: 0,
-    decT: 0,
-    lift: 4,
-    tilt: 0.984,
-    life: 20,
-    shell: shell(230, 10, 50, 115, [1, 15], 0.08, 1),
-  },
-  {
-    id: "btr4-ags",
-    name: "БТР-4 с АГС",
-    icon: "vehicles/map_apc",
+  }),
+  gun(
+    "mk19",
+    "agl",
+    "Mk19 / C16 / L134A1",
+    "ADF · BAF · CAF · TLF · USA · USMC · WPMC",
+    D + "deployable_GMG",
+    MK19(235, 1.5),
+    TRIPOD,
+    1,
+  ),
+  gun(
+    "m1151-mk19",
+    "agl",
+    "M1151 Mk19",
+    "USA · USMC",
+    V + "map_jeep",
+    MK19(230, 1.5),
+    [-20, 30],
+    2.22,
+  ),
+  gun(
+    "matv-mk19",
+    "agl",
+    "M-ATV Mk19",
+    "USA · USMC",
+    V + "map_jeep",
+    MK19(230, 1.5),
+    [-20, 30],
+    3.07,
+  ),
+  gun(
+    "m113-mk19",
+    "agl",
+    "M113 Mk19",
+    "USA · TLF",
+    V + "map_trackedjeep",
+    MK19(230, 1.5),
+    [-15, 30],
+    2.56,
+  ),
+  gun(
+    "rhib-mk19",
+    "agl",
+    "RHIB Mk19",
+    "USMC · WPMC",
+    V + "T_map_boat_openturret",
+    MK19(230, 1.5),
+    [-20, 30],
+    1.51,
+  ),
+  gun("m1117", "agl", "M1117", "WPMC", V + "map_jeep_turret", MK19(230, 50), [-15, 30], 2.19),
+  gun("aavp", "agl", "AAVP-7A1", "USMC", V + "map_trackedapc", MK19(230, 50), [-15, 30], 3.01),
+  gun(
+    "pars-mk19",
+    "agl",
+    "PARS III Mk19 RWS",
+    "TLF",
+    V + "map_apc",
+    MK19(230, 50),
+    [-25, 40],
+    2.68,
+  ),
+  gun("tapv", "agl", "TAPV C16", "CAF", V + "map_jeep_turret", MK19(230, 1.5), [-10, 45], 3.08),
+  gun("btr4-ags", "agl", "BTR-4", "AFU", V + "map_ifv", AGS30, [-5, 45], 3.4, {
     unit: "degMin",
-    high: false,
-    both: false,
-    limits: [-45, 135],
-    gs: 1,
-    dec: 0,
-    decT: 0,
-    lift: 3.4,
     tilt: 0.73459689,
-    life: 20,
-    shell: shell(190, 0, 15, 115, [1, 15], 0.08, 1),
-  },
+  }),
+  gun("bmp1ts", "agl", "BMP-1TS", "AFU", V + "map_trackedifv", AGS30, [-5, 45], 2.08),
+  gun("bmp2m", "agl", "BMP-2M", "RGF", V + "map_trackedifv", AGS30, [-5, 74], 2.04),
+  gun(
+    "ags17",
+    "agl",
+    "AGS-17",
+    "AFU · GFI · IMF · MEI · RGF · VDV",
+    D + "deployable_GMG",
+    AGS17,
+    [-13, 85],
+    1,
+    {
+      both: true,
+    },
+  ),
+  gun("tigr-ags", "agl", "Tigr-M AGS-17", "VDV · RGF", V + "map_jeep", AGS17, [-13, 85], 2.58, {
+    both: true,
+  }),
+  gun("btrd-ags", "agl", "BTR-D AGS-17", "VDV", V + "map_trackedjeep", AGS17, [-13, 85], 1.99, {
+    both: true,
+  }),
+  gun("kozak-ags", "agl", "Kozak-2M1 AGS-17", "AFU", V + "map_jeep", AGS17, [-13, 85], 2.91, {
+    both: true,
+  }),
+  gun("tech-ags", "agl", "Technical AGS-17", "MEI · IMF", V + "map_jeep", AGS17, [-13, 85], 2.17, {
+    both: true,
+  }),
+  gun("safir-ags", "agl", "Safir AGS-17", "GFI", V + "map_jeep", AGS17, [-13, 85], 1.87, {
+    both: true,
+  }),
+  gun(
+    "rhib-ags",
+    "agl",
+    "RHIB AGS-17",
+    "VDV · AFU · RGF",
+    V + "T_map_boat_openturret",
+    AGS17,
+    [-13, 85],
+    1.33,
+    { both: true },
+  ),
+  gun("qlz87", "agl", "QLZ-87", "PLA · PLAAGF · PLANMC", D + "deployable_GMG", QLZ, TRIPOD, 1),
+  gun("csk-qlz", "agl", "CSK131 QLZ87", "PLA", V + "map_jeep", QLZ, [-14, 55], 2.28),
+  gun(
+    "lynx-qlz",
+    "agl",
+    "Lynx8x8 QLZ87",
+    "PLA · PLAAGF · PLANMC",
+    V + "map_jeep",
+    QLZ,
+    [-14, 55],
+    1.83,
+  ),
+  gun("zsl92-qlz", "agl", "ZSL92A QLZ87", "PLA · PLAAGF", V + "map_apc", QLZ, [-14, 55], 2.39),
+  gun(
+    "zsd89-qlz",
+    "agl",
+    "ZSD89 QLZ87",
+    "PLA · PLAAGF",
+    V + "map_trackedjeep",
+    QLZ,
+    [-14, 55],
+    1.98,
+  ),
+  gun(
+    "zsl10-qlz",
+    "agl",
+    "ZSL10 QLZ87",
+    "PLA · PLAAGF",
+    V + "T_map_apc_open_turret",
+    QLZ,
+    [-12.5, 67.5],
+    2.53,
+  ),
 ];
 
 export type Own = { v: number; gs: number; moa: number; unit: "deg" | "mil" };
@@ -211,7 +333,9 @@ export const OWN: Own = { v: 110, gs: 1, moa: 50, unit: "deg" };
 
 export const own = (o: Own): Weapon => ({
   id: "own",
+  group: "own",
   name: "Хард режим",
+  who: "",
   icon: "",
   unit: o.unit,
   high: true,
