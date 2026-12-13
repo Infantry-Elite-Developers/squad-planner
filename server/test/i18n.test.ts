@@ -42,3 +42,15 @@ test("translations keep every placeholder of the original string", () => {
   }
   assert.deepEqual(bad, []);
 });
+
+test("russian and ukrainian vehicle names say mrap, not jeep", () => {
+  const sources = [
+    ...files("src/"),
+    new URL("src/data/uk.json", root),
+    new URL("src/data/ru.json", root),
+  ];
+  const jeep = sources.filter((f) =>
+    /джип|джіп/i.test(readFileSync(f, "utf8")),
+  );
+  assert.deepEqual(jeep, []);
+});
