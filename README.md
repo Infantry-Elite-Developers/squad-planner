@@ -438,9 +438,7 @@ ID сервера и ролей видно в Discord после того, ка�
 
 <img src=".github/assets/credits.jpg" alt="Экран «Авторы»" width="100%">
 
-### Авторы данных
-
-Карты и значки © Offworld Industries, данные слоёв с squadmaps.com, зоны захвата точек, зоны мейнов, карты высот, баллистика и данные орудий из [SquadCalc](https://squadcalc.app) (sh4rkman, MIT) и [SquadPipeline](https://github.com/yobaNGE/squad-map-data-CUE4Parse) (yobaNGE).
+Карты, значки и данные слоёв из игры © Offworld Industries.
 
 <div align="center">
 <br>
