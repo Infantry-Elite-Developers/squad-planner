@@ -26,6 +26,7 @@ const MAPS: Record<string, [string, number]> = {
   mestia: ["mestia", 0.493831859],
   mutaha: ["mutaha", 0.112586966],
   narva: ["narva", 0.205154741],
+  oskil_river: ["oskilriver", 0.174550165],
   pacificprovinggrounds: ["pacific", 0.317704444],
   sanxian: ["sanxian", 0.233953671],
   skorpo: ["skorpo", 2.086916336],
