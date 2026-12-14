@@ -50,7 +50,7 @@ jobs:
               echo "already deployed $target or a newer commit"
               exit 0
             fi
-            db=$(grep -E '^SQP_DB=.' .env 2>/dev/null | cut -d= -f2- || true)
+            db=$(grep -hE '^SQP_DB=.' .env /etc/squad-planner.env 2>/dev/null | tail -n1 | cut -d= -f2- || true)
             db=$(printf '%s' "$db" | tr -d "\"'\r")
             db=${db:-server/sqp.db}
             if [ -f "$db" ]; then (
