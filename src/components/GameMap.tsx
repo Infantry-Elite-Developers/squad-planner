@@ -621,7 +621,7 @@ function GameMap({
       tapHold={false}
       boxZoom={false}
       attributionControl={false}
-      style={{ height: "100%", width: "100%", background: "#0e0f12" }}
+      style={{ height: "100%", width: "100%", background: "transparent" }}
       wheelDebounceTime={30}
       wheelPxPerZoomLevel={60}
       bounceAtZoomLimits={false}

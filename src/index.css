@@ -383,6 +383,28 @@ body {
 .stage {
   position: absolute;
   inset: 0;
+  background: #0e0f12;
+}
+.map-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28em;
+  font: 900 clamp(22px, 3vw, 44px) / 1 var(--sp-font);
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  user-select: none;
+}
+.map-mark b {
+  color: #f2f2f2;
+}
+.map-mark span {
+  padding: 0.06em 0.22em 0.1em;
+  border-radius: 0.12em;
+  background: var(--sp-brand);
+  color: #14161a;
 }
 .stage .leaflet-top.leaflet-left {
   top: 54px;
