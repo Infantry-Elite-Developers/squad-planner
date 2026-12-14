@@ -10,6 +10,7 @@ export type Saved = {
   layerId: string;
   us: 0 | 1;
   picked: number[];
+  own?: Record<string, number>;
   plans: Record<string, Placed[]>;
   lines: Record<string, Drawing[]>;
   teams?: Teams;
@@ -62,6 +63,7 @@ export type Shared = {
   gn?: Record<number, string>;
   gc?: Record<number, string>;
   z?: Zone[];
+  hx?: Record<string, number>;
 };
 
 const toB64 = (b: Uint8Array) => {

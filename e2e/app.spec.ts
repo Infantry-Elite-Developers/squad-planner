@@ -876,7 +876,7 @@ test("territory control shows hexes and destruction shows cache zones by phase",
   await expect(p.locator(".layers-pop .tip")).toContainText("Кликай выпавшие точки");
   const before = await tint();
   await pick("Gorodok_TC_v1");
-  await expect(p.locator(".layers-pop .tip")).toContainText("Гексы на старте раунда");
+  await expect(p.locator(".layers-pop .tip")).toContainText("Клик по номеру гекса");
   await expect(p.locator(".flag")).toHaveCount(0);
   await expect
     .poll(async () => {
@@ -888,4 +888,31 @@ test("territory control shows hexes and destruction shows cache zones by phase",
   await expect(p.locator(".layers-pop .tip")).toContainText("Номер зоны: фаза");
   await expect(p.locator(".flag.cache")).toHaveCount(6);
   await expect(p.locator(".flag.cache .num").last()).toHaveText("3");
+});
+
+test("two people online see the same hex owners in territory control", async ({ browser }) => {
+  const name = uniq("E2E hexes");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", {
+    name,
+    plan: { ...plan(), m: "gorodok", l: "Gorodok_TC_v1" },
+  }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.locator("button.dropdown[title='Сменить карту']").click();
+    await p.locator(".menu button", { hasText: /^Gorodok$/ }).click();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+    await p.locator("button.layers-btn").click();
+    await expect(p.locator(".hexcount")).toHaveText("Наши 24Их 26Ничьи 14");
+  }
+  await a.locator(".hexnum", { hasText: /^34$/ }).click();
+  await expect(a.locator(".hexcount")).toHaveText("Наши 25Их 26Ничьи 13");
+  await expect(b.locator(".hexcount")).toHaveText("Наши 25Их 26Ничьи 13");
+  await b.locator(".hexnum", { hasText: /^34$/ }).click();
+  await expect(a.locator(".hexcount")).toHaveText("Наши 24Их 27Ничьи 13");
+  await b.locator(".layers-pop button", { hasText: "Сбросить гексы" }).click();
+  await expect(a.locator(".hexcount")).toHaveText("Наши 24Их 26Ничьи 14");
 });

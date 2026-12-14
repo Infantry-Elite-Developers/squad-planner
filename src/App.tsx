@@ -57,7 +57,19 @@ import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
 import { addShare, addTactic, editTactic, getShare } from "./tactics";
-import { hexes, nums, okColor, okLine, okObj, okTeams, okZone, only, texts } from "./valid";
+import {
+  hexes,
+  nums,
+  okColor,
+  okLine,
+  okObj,
+  okTeam,
+  okTeams,
+  okZone,
+  only,
+  owners,
+  texts,
+} from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 const Credits = lazy(() => import("./components/Credits"));
@@ -275,6 +287,7 @@ export default function App({ me }: { me: Me | null }) {
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
+  const [hexOwn, setHexOwn] = useState<Record<string, number>>(() => owners(init?.own));
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
@@ -404,16 +417,18 @@ export default function App({ me }: { me: Me | null }) {
               gn: names as Record<string, string>,
               gc: gcols[mapId] ?? {},
               z: zoneList,
+              hx: hexOwn,
             } as Snap,
           }
         : null,
-    [room, mapId, layerId, us, picked, teams, phs, plans, lines, names, gcols, zoneList],
+    [room, mapId, layerId, us, picked, hexOwn, teams, phs, plans, lines, names, gcols, zoneList],
   );
   const full = (s: Snap) => {
     const m = room!.map;
     setLayerId(s.l);
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
+    setHexOwn(owners(s.hx));
     setTeams(okTeams(s.t) ? s.t : NO_TEAMS);
     setPhases((p) => ({ ...p, [m]: s.phases }));
     setPlans((p) => {
@@ -442,6 +457,7 @@ export default function App({ me }: { me: Me | null }) {
       z: okZone,
       gn: (v) => typeof v === "string",
       gc: okColor,
+      hx: okTeam,
     };
     const cs = all.map((c) =>
       c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
@@ -482,6 +498,16 @@ export default function App({ me }: { me: Me | null }) {
     items<Drawing>("lines", setLines);
     rec("gn", setGnames);
     rec("gc", setGcols);
+    const hx = by("hx");
+    if (hx.length)
+      setHexOwn((p) => {
+        const o = { ...p };
+        for (const { key, v } of hx) {
+          if (v === undefined) delete o[key];
+          else o[key] = v as number;
+        }
+        return o;
+      });
     for (const { key, v } of by("meta")) {
       if (key === "l") setLayerId(v as string);
       if (key === "u") setUs(v === 1 ? 1 : 0);
@@ -742,6 +768,7 @@ export default function App({ me }: { me: Me | null }) {
       layerId,
       us,
       picked,
+      own: hexOwn,
       plans,
       lines,
       teams,
@@ -751,7 +778,21 @@ export default function App({ me }: { me: Me | null }) {
       phases,
       phase: curPh,
     });
-  }, [mapId, layerId, us, picked, plans, lines, teams, gnames, gcols, zones, phases, curPh]);
+  }, [
+    mapId,
+    layerId,
+    us,
+    picked,
+    hexOwn,
+    plans,
+    lines,
+    teams,
+    gnames,
+    gcols,
+    zones,
+    phases,
+    curPh,
+  ]);
 
   const apply = useCallback((s: Shared) => {
     if (!s || !hasMap(s.m)) return false;
@@ -760,6 +801,7 @@ export default function App({ me }: { me: Me | null }) {
     setLayerId(typeof s.l === "string" ? s.l : firstLayer(s.m));
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
+    setHexOwn(owners(s.hx));
     const fs = (Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]).map((f) => ({
       n: typeof f?.n === "string" ? f.n : "",
       o: only(f?.o, okObj),
@@ -842,6 +884,7 @@ export default function App({ me }: { me: Me | null }) {
     gn: names,
     gc: gcols[mapId],
     z: zoneList,
+    hx: Object.keys(hexOwn).length ? hexOwn : undefined,
   });
 
   const planSig = (s: Shared) =>
@@ -941,16 +984,19 @@ export default function App({ me }: { me: Me | null }) {
     setLayerId(firstLayer(id));
     setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev, 0));
     setPicked([]);
+    setHexOwn({});
     setUs(0);
     setSel([]);
   };
   const chLayer = (id: string) => {
     setLayerId(id);
     setPicked([]);
+    setHexOwn({});
     setTeams((prev) => fitTeamsToLayer(id, prev, us));
   };
   const resetPts = () => {
     setPicked([]);
+    setHexOwn({});
     setUs(0);
   };
   const toggle = useCallback(
@@ -970,6 +1016,29 @@ export default function App({ me }: { me: Me | null }) {
     },
     [layer, us],
   );
+  const flipHex = useCallback(
+    (n: number) => {
+      const cell = layer?.hex?.cells.find((c) => c[3] === n);
+      if (!cell) return;
+      const mine = us + 1;
+      const theirs = 2 - us;
+      setHexOwn((p) => {
+        const cur = p[n] ?? cell[2];
+        const next = cur === mine ? theirs : cur === theirs ? 0 : mine;
+        const o = { ...p };
+        if (next === cell[2]) delete o[n];
+        else o[n] = next;
+        return o;
+      });
+    },
+    [layer, us],
+  );
+  const hexCount = useMemo(() => {
+    if (!layer?.hex) return undefined;
+    const c = [0, 0, 0];
+    for (const cell of layer.hex.cells) c[hexOwn[cell[3]] ?? cell[2]]++;
+    return { ours: c[us + 1], theirs: c[2 - us], none: c[0] };
+  }, [layer, hexOwn, us]);
   const ptsLayer = useMemo(
     () =>
       showPts && data && layer ? (
@@ -979,13 +1048,15 @@ export default function App({ me }: { me: Me | null }) {
           layer={layer}
           picked={picked}
           us={us}
+          own={hexOwn}
+          onHex={flipHex}
           onToggle={toggle}
           onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
           teams={deckTeams}
         />
       ) : null,
-    [showPts, data, layer, picked, us, toggle, pickMain, caps, mapId, deckTeams],
+    [showPts, data, layer, picked, us, hexOwn, flipHex, toggle, pickMain, caps, mapId, deckTeams],
   );
 
   const edit = useCallback(
@@ -1858,8 +1929,9 @@ export default function App({ me }: { me: Me | null }) {
     layer,
     showPts,
     onShowPts: setShowPts,
-    canReset: picked.length > 0,
+    canReset: picked.length > 0 || Object.keys(hexOwn).length > 0,
     onResetPts: resetPts,
+    hexCount,
   };
 
   const langs = (

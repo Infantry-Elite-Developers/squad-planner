@@ -10,36 +10,66 @@ const THEIRS = "#e3343b";
 const NOBODY = "#c9ced6";
 const CACHE = "#f5a524";
 
-export function Hexes({ hex, us }: { hex: NonNullable<Layer["hex"]>; us: 0 | 1 | null }) {
+const hexIcon = (n: number) =>
+  divIcon({ className: "hexnum", html: `<span>${n}</span>`, iconSize: [24, 24] });
+
+type HexProps = {
+  hex: NonNullable<Layer["hex"]>;
+  us: 0 | 1 | null;
+  own?: Record<string, number>;
+  onHex?: (n: number) => void;
+};
+
+export function Hexes({ hex, us, own, onHex }: HexProps) {
+  const rings = useMemo(
+    () =>
+      hex.cells.map(([x, y]) =>
+        Array.from({ length: 6 }, (_, k) =>
+          toLatLng(
+            x + hex.r * Math.cos((k * Math.PI) / 3),
+            y + hex.r * Math.sin((k * Math.PI) / 3),
+          ),
+        ),
+      ),
+    [hex],
+  );
+  const icons = useMemo(() => hex.cells.map((c) => hexIcon(c[3])), [hex]);
   const groups = useMemo(() => {
     const out: LatLngExpression[][][][] = [[], [], []];
-    for (const [x, y, team] of hex.cells) {
-      const ring = Array.from({ length: 6 }, (_, k) =>
-        toLatLng(x + hex.r * Math.cos((k * Math.PI) / 3), y + hex.r * Math.sin((k * Math.PI) / 3)),
-      );
-      out[team]?.push([ring]);
-    }
+    hex.cells.forEach((c, i) => out[own?.[c[3]] ?? c[2]]?.push([rings[i]]));
     return out;
-  }, [hex]);
+  }, [hex, rings, own]);
   const side = us ?? 0;
-  return groups.map((cells, team) => {
-    if (!cells.length) return null;
-    const color = !team ? NOBODY : team - 1 === side ? OURS : THEIRS;
-    return (
-      <Polygon
-        key={team}
-        positions={cells}
-        interactive={false}
-        pathOptions={{
-          color,
-          weight: 1,
-          opacity: 0.7,
-          fillColor: color,
-          fillOpacity: team ? 0.16 : 0.05,
-        }}
-      />
-    );
-  });
+  return (
+    <>
+      {groups.map((cells, team) => {
+        if (!cells.length) return null;
+        const color = !team ? NOBODY : team - 1 === side ? OURS : THEIRS;
+        return (
+          <Polygon
+            key={team}
+            positions={cells}
+            interactive={false}
+            pathOptions={{
+              color,
+              weight: 1,
+              opacity: 0.7,
+              fillColor: color,
+              fillOpacity: team ? 0.16 : 0.05,
+            }}
+          />
+        );
+      })}
+      {hex.cells.map((c, i) => (
+        <Marker
+          key={c[3]}
+          position={toLatLng(c[0], c[1])}
+          icon={icons[i]}
+          eventHandlers={{ click: () => onHex?.(c[3]) }}
+        />
+      ))}
+    </>
+  );
 }
 
 const phaseIcon = (n: number, name: string) =>

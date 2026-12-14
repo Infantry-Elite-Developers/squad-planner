@@ -19,6 +19,7 @@ type Props = {
   onShowPts: (show: boolean) => void;
   canReset: boolean;
   onResetPts: () => void;
+  hexCount?: { ours: number; theirs: number; none: number };
 };
 
 export function LayersBody({
@@ -36,13 +37,14 @@ export function LayersBody({
   onShowPts,
   canReset,
   onResetPts,
+  hexCount,
 }: Props) {
   const hint = !layer
     ? null
     : layer.mode === "AAS"
       ? tr("Клик по мейну: считать номера от него")
       : layer.mode === "TC"
-        ? tr("Гексы на старте раунда. Клик по мейну: какие свои")
+        ? tr("Клик по номеру гекса: свой, чужой, ничей. Клик по мейну: какие свои")
         : layer.mode === "Destruction"
           ? tr("Номер зоны: фаза. Точки внутри: где бывают тайники")
           : tr("Кликай выпавшие точки. Клик по мейну: считать от него");
@@ -87,8 +89,19 @@ export function LayersBody({
         placeholder={tr("Нет данных слоёв")}
         onChange={onLayer}
       />
+      {showPts && hexCount && (
+        <p className="hexcount">
+          <span className="us">{tr("Наши {n}", { n: hexCount.ours })}</span>
+          <span className="them">{tr("Их {n}", { n: hexCount.theirs })}</span>
+          <span>{tr("Ничьи {n}", { n: hexCount.none })}</span>
+        </p>
+      )}
       {showPts && hint && <p className="muted tip">{hint}</p>}
-      {showPts && canReset && <button onClick={onResetPts}>{tr("Сбросить точки")}</button>}
+      {showPts && canReset && (
+        <button onClick={onResetPts}>
+          {hexCount ? tr("Сбросить гексы") : tr("Сбросить точки")}
+        </button>
+      )}
     </>
   );
 }

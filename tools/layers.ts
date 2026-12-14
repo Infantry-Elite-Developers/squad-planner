@@ -12,7 +12,7 @@ type Point = {
 };
 type Cluster = Point & { points?: Point[] };
 type Spot = { location_x: number; location_y: number };
-type Hex = Spot & { initialTeam: string; boxExtent: { location_x: number } };
+type Hex = Spot & { hexNum: number; initialTeam: string; boxExtent: { location_x: number } };
 type Objective = { numberOfCaches: number; splinePoints: Spot[] };
 type Layer = {
   gamemode: string;
@@ -32,7 +32,7 @@ type Entry = {
   mode: string;
   mains: [number, number][];
   lanes: { name: string; clusters: number[][] }[];
-  hex?: { r: number; cells: [number, number, number][] };
+  hex?: { r: number; cells: [number, number, number, number][] };
   phases?: { caches: number; area: [number, number][]; spots: [number, number][] }[][];
 };
 type MapData = { points: { name: string; x: number; y: number; r: number }[]; layers: Entry[] };
@@ -178,6 +178,7 @@ for (const id of ids) {
         dm(h.location_x - x0),
         dm(h.location_y - y0),
         Number(h.initialTeam),
+        h.hexNum,
       ]),
     };
   }
