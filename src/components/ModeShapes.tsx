@@ -52,10 +52,10 @@ export function Hexes({ hex, us, own, onHex }: HexProps) {
             interactive={false}
             pathOptions={{
               color,
-              weight: 1,
-              opacity: 0.7,
+              weight: team ? 2 : 1.5,
+              opacity: team ? 0.95 : 0.6,
               fillColor: color,
-              fillOpacity: team ? 0.16 : 0.05,
+              fillOpacity: team ? 0.45 : 0.14,
             }}
           />
         );

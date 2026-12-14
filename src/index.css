@@ -1156,7 +1156,7 @@ button:focus-visible {
 .hexnum span {
   color: #fff;
   font:
-    700 10px system-ui,
+    700 11px system-ui,
     sans-serif;
   text-shadow:
     0 0 3px #000,
