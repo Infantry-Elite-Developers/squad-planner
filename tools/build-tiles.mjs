@@ -117,11 +117,12 @@ const buildMap = async (m) => {
 const maps = await loadMaps();
 const only = process.argv.slice(2);
 const file = path.join("src", "data", "tiles.json");
-const manifest = only.length ? JSON.parse(await fs.readFile(file, "utf8")) : {};
+const old = JSON.parse(await fs.readFile(file, "utf8").catch(() => "{}"));
+const manifest = only.length ? old : {};
 for (const m of maps) {
   if (only.length && !only.includes(m.id)) continue;
   const info = await buildMap(m);
-  if (info) manifest[m.id] = info;
+  if (info) manifest[m.id] = { ...info, v: (old[m.id]?.v ?? 1) + 1 };
 }
 
 await fs.writeFile(
