@@ -18,3 +18,8 @@ test("tile levels are stored as map zoom, the range the map can actually zoom", 
     .map(([id, t]) => `${id}: ${t.minZ}..${t.maxZ}`);
   assert.deepEqual(bad, []);
 });
+
+test("fool's road has close zoom tiles like the other small maps", () => {
+  const tiles = JSON.parse(read("src/data/tiles.json")) as Record<string, { maxZ: number }>;
+  assert.ok(tiles.fools_road.maxZ >= 1);
+});

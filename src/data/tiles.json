@@ -21,7 +21,7 @@
   },
   "fools_road": {
     "minZ": -4,
-    "maxZ": -1
+    "maxZ": 1
   },
   "goosebay": {
     "minZ": -4,
