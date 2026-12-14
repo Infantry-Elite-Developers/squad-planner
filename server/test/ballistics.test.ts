@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   CLOUD,
@@ -245,4 +245,14 @@ test("a heightmap file decodes and is read between its samples", () => {
   assert.equal(heightAt(m, 50, 0, 100, 100), 10);
   assert.equal(heightAt(m, 25, 50, 100, 100), 15);
   assert.equal(decode(buf.subarray(0, 20)), null);
+});
+
+test("every map on the list gets heights from the heights tool", () => {
+  const read = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  const ids = [...read("src/map/maps.ts").matchAll(/id: "(\w+)"/g)].map((m) => m[1]);
+  const tool = read("tools/heights.ts");
+  assert.deepEqual(
+    ids.filter((id) => !tool.includes(`  ${id}: [`)),
+    [],
+  );
 });
