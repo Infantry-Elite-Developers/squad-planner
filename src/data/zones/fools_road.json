@@ -105,6 +105,10 @@
   "n0:FoolsRoad_AAS_v2": [{ "c": [1599.25, 1672.95, 300] }],
   "m1:FoolsRoad_AAS_v2": [{ "c": [268.31, 187.81, 250] }],
   "n1:FoolsRoad_AAS_v2": [{ "c": [268.31, 187.81, 400] }],
+  "m0:FoolsRoad_Destruction_v1": [{ "c": [1599.25, 1672.95, 150] }],
+  "n0:FoolsRoad_Destruction_v1": [{ "c": [1599.25, 1672.95, 300] }],
+  "m1:FoolsRoad_Destruction_v1": [{ "c": [1503.23, 127.7, 200] }],
+  "n1:FoolsRoad_Destruction_v1": [{ "c": [1503.23, 127.7, 350] }],
   "m0:FoolsRoad_Invasion_v1": [{ "c": [471.46, 1550.51, 146.38] }],
   "n0:FoolsRoad_Invasion_v1": [{ "c": [471.46, 1550.51, 296.38] }],
   "m1:FoolsRoad_Invasion_v1": [{ "c": [1503.23, 127.7, 200] }],
@@ -112,5 +116,9 @@
   "m0:FoolsRoad_RAAS_v1": [{ "c": [471.46, 1550.51, 146.38] }],
   "n0:FoolsRoad_RAAS_v1": [{ "c": [471.46, 1550.51, 296.38] }],
   "m1:FoolsRoad_RAAS_v1": [{ "c": [1503.23, 127.7, 200] }],
-  "n1:FoolsRoad_RAAS_v1": [{ "c": [1503.23, 127.7, 350] }]
+  "n1:FoolsRoad_RAAS_v1": [{ "c": [1503.23, 127.7, 350] }],
+  "m0:FoolsRoad_TC_v1": [{ "c": [1599.25, 1672.95, 150] }],
+  "n0:FoolsRoad_TC_v1": [{ "c": [1599.25, 1672.95, 300] }],
+  "m1:FoolsRoad_TC_v1": [{ "c": [1503.23, 127.7, 200] }],
+  "n1:FoolsRoad_TC_v1": [{ "c": [1503.23, 127.7, 350] }]
 }

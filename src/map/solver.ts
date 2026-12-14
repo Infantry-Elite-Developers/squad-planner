@@ -1,4 +1,4 @@
-import type { Layer } from "../data/types";
+import type { Layer } from "../data/types.ts";
 
 type Con = { id: number; step: number | null };
 export type Solved = {
@@ -8,7 +8,7 @@ export type Solved = {
   last: number;
 };
 
-export const randomized = (layer: Layer) => layer.mode !== "AAS";
+export const randomized = (layer: Layer) => layer.mode === "RAAS" || layer.mode === "Invasion";
 
 function run(routes: number[][][], cons: Con[], fromEnd: boolean) {
   const steps = new Map<number, Set<number>>();

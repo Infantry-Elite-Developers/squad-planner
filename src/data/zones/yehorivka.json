@@ -326,6 +326,10 @@
   "n0:Yehorivka_AAS_v2": [{ "c": [1822.13, 4943.76, 450] }],
   "m1:Yehorivka_AAS_v2": [{ "c": [4957.7, 1059.79, 300] }],
   "n1:Yehorivka_AAS_v2": [{ "c": [4957.7, 1059.79, 450] }],
+  "m0:Yehorivka_Destruction_v1": [{ "c": [1822.13, 4943.76, 300] }],
+  "n0:Yehorivka_Destruction_v1": [{ "c": [1822.13, 4943.76, 450] }],
+  "m1:Yehorivka_Destruction_v1": [{ "c": [4468.18, 2965.57, 300] }],
+  "n1:Yehorivka_Destruction_v1": [{ "c": [4468.18, 2965.57, 450] }],
   "m0:Yehorivka_Invasion_v1": [{ "c": [5682.48, 5423.68, 350] }],
   "n0:Yehorivka_Invasion_v1": [{ "c": [5682.48, 5423.68, 500] }],
   "m1:Yehorivka_Invasion_v1": [{ "c": [3409.98, 952.75, 350] }],
@@ -345,5 +349,13 @@
   "m0:Yehorivka_RAAS_v3_CL": [{ "c": [4835.54, 2508.82, 350] }],
   "n0:Yehorivka_RAAS_v3_CL": [{ "c": [4835.54, 2508.82, 400] }],
   "m1:Yehorivka_RAAS_v3_CL": [{ "c": [1662.73, 3306.15, 350] }],
-  "n1:Yehorivka_RAAS_v3_CL": [{ "c": [1662.73, 3306.15, 500] }]
+  "n1:Yehorivka_RAAS_v3_CL": [{ "c": [1662.73, 3306.15, 500] }],
+  "m0:Yehorivka_TC_v1": [{ "c": [5298.92, 3819.88, 350] }],
+  "n0:Yehorivka_TC_v1": [{ "c": [5298.92, 3819.88, 500] }],
+  "m1:Yehorivka_TC_v1": [{ "c": [1701.22, 3302.44, 350] }],
+  "n1:Yehorivka_TC_v1": [{ "c": [1701.22, 3302.44, 500] }],
+  "m0:Yehorivka_TC_v2": [{ "c": [5298.92, 3819.88, 350] }],
+  "n0:Yehorivka_TC_v2": [{ "c": [5298.92, 3819.88, 500] }],
+  "m1:Yehorivka_TC_v2": [{ "c": [1701.22, 3302.44, 350] }],
+  "n1:Yehorivka_TC_v2": [{ "c": [1701.22, 3302.44, 500] }]
 }

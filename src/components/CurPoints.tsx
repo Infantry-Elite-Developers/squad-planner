@@ -7,6 +7,7 @@ import { toLatLng } from "../map/coords";
 import { allPts } from "../map/lanes";
 import { randomized, solve } from "../map/solver";
 import { outline, type Zones } from "../map/zones";
+import { Caches, Hexes } from "./ModeShapes";
 
 type Props = {
   points: CapturePoint[];
@@ -102,6 +103,8 @@ export default function CurPoints({
 
   return (
     <>
+      {layer.hex && <Hexes hex={layer.hex} us={us} />}
+      {layer.phases && <Caches phases={layer.phases} />}
       {bases.map((b, i) => {
         const color = tint[mCls(i as 0 | 1)];
         return (

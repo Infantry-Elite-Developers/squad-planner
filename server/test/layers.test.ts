@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import type { Layer as GameLayer } from "../../src/data/types.ts";
+import { randomized, solve } from "../../src/map/solver.ts";
 
 type Team = { allowedFactions: string[] };
 
@@ -96,4 +98,55 @@ test("oskil river is 3400 m across and the dam point sits on the dam", () => {
   const points = maps.oskil_river.points as { name: string; x: number; y: number }[];
   const dam = points.find((p) => p.name === "Chervono Oskol Dam");
   assert.deepEqual([dam?.x, dam?.y], [2787, 1911]);
+});
+
+const sizeOf = (map: string) => {
+  const src = readFileSync(new URL("src/map/maps.ts", root), "utf8");
+  return Number(new RegExp(`id: "${map}"[\\s\\S]*?width: (\\d+)`).exec(src)?.[1]);
+};
+const modeLayers = (mode: string) =>
+  Object.entries(maps).flatMap(([map, m]) =>
+    (m.layers as GameLayer[]).filter((l) => l.mode === mode).map((l) => ({ map, l })),
+  );
+
+test("territory control layers show the starting hexes of both teams inside the map", () => {
+  const tc = modeLayers("TC");
+  assert.equal(tc.length, 18);
+  for (const { map, l } of tc) {
+    const size = sizeOf(map);
+    const cells = l.hex?.cells ?? [];
+    assert.ok(l.hex!.r > 50, l.id);
+    assert.ok(cells.some((c) => c[2] === 1) && cells.some((c) => c[2] === 2), l.id);
+    assert.equal(l.mains.length, 2, l.id);
+    assert.deepEqual(
+      cells.filter(([x, y]) => x < 0 || y < 0 || x > size || y > size),
+      [],
+      l.id,
+    );
+  }
+});
+
+test("destruction layers show cache zones by phase with the spots inside", () => {
+  const ds = modeLayers("Destruction");
+  assert.deepEqual(ds.map(({ l }) => l.id).sort(), [
+    "FoolsRoad_Destruction_v1",
+    "Gorodok_Destruction_v1",
+    "Narva_Destruction_v1",
+    "Yehorivka_Destruction_v1",
+  ]);
+  for (const { l } of ds) {
+    assert.ok((l.phases?.length ?? 0) >= 2, l.id);
+    for (const o of l.phases!.flat()) {
+      assert.ok(o.area.length >= 8, l.id);
+      assert.ok(o.spots.length >= o.caches, l.id);
+    }
+  }
+});
+
+test("hexes and cache zones have no points to roll, so clicks on mains only pick a side", () => {
+  for (const mode of ["TC", "Destruction"]) {
+    const { l } = modeLayers(mode)[0];
+    assert.equal(randomized(l), false, mode);
+    assert.equal(solve(l, [], 1).steps.size, 0, mode);
+  }
 });

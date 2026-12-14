@@ -113,7 +113,7 @@ import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
-import { getSideRoleOnLayer } from "./layerRole";
+import { getSideRoleOnLayer, oneSided } from "./layerRole";
 const EMPTY: Placed[] = [];
 const LINK = { on: "связь есть", off: "связи нет", wait: "подключается" };
 const LANGS = [
@@ -583,7 +583,7 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
-  const invasion = layer?.mode === "Invasion";
+  const invasion = oneSided(layer?.mode);
   const deckTeams = useMemo(() => {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
     return { blue: t(teams.blue), red: t(teams.red) };
@@ -964,13 +964,7 @@ export default function App({ me }: { me: Me | null }) {
       if (i !== us) {
         setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
       }
-      if (!layer) return setUs(i);
-      if (layer.mode === "Invasion") {
-        setUs(i);
-        setPicked(advance(layer, [], i));
-        return;
-      }
-      if (!randomized(layer)) return setUs(i);
+      if (!layer || !randomized(layer)) return setUs(i);
       setUs(i);
       setPicked(advance(layer, [], i));
     },
