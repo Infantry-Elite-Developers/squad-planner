@@ -1,4 +1,5 @@
 import layerFactions from "./data/layer_factions.json";
+import { oneSided } from "./layerRole";
 import type { Side } from "./objects";
 
 type FactionLayerEntry = {
@@ -32,7 +33,7 @@ function findLayerEntry(layer: string): LayerEntry | null {
 export function getSideEntry(layer: string, side: Side, us: 0 | 1 = 0): TeamLayerEntry | null {
   const entry = findLayerEntry(layer);
   if (!entry) return null;
-  const swap = entry.gamemode === "Invasion" && us === 1;
+  const swap = oneSided(entry.gamemode) && us === 1;
   const useTeam2 = side === "red" ? !swap : swap;
   return useTeam2 ? (entry.team2 ?? null) : (entry.team1 ?? null);
 }

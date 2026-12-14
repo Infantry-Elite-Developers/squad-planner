@@ -1142,6 +1142,9 @@ button:focus-visible {
 .flag.fixed .num {
   cursor: var(--sp-cursor);
 }
+.flag.cache .num {
+  border-color: #f5a524;
+}
 
 .arrow-head {
   background: none;

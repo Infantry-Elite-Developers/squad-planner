@@ -843,3 +843,25 @@ test("oskil river opens from the map list with its six layers", async ({ browser
   await p.locator(".layers-pop button.dropdown").click();
   await expect(p.locator(".menu button")).toHaveCount(6);
 });
+
+test("territory control shows hexes and destruction shows cache zones by phase", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const map = p.locator("button.dropdown[title='Сменить карту']");
+  await map.click();
+  await p.locator(".menu button", { hasText: /^Gorodok$/ }).click();
+  await p.locator("button.layers-btn").click();
+  const pick = async (id: string) => {
+    await p.locator(".layers-pop button.dropdown").click();
+    await p.locator(".menu button", { hasText: new RegExp(`^${id}$`) }).click();
+  };
+  await pick("Gorodok_TC_v1");
+  await expect(p.locator(".layers-pop .tip")).toContainText("Гексы на старте раунда");
+  await expect(p.locator("path[stroke='#1e9ce6']")).toHaveCount(1);
+  await expect(p.locator("path[stroke='#e3343b']")).toHaveCount(1);
+  await pick("Gorodok_Destruction_v1");
+  await expect(p.locator(".layers-pop .tip")).toContainText("Номер зоны: фаза");
+  await expect(p.locator(".flag.cache")).toHaveCount(6);
+  await expect(p.locator(".flag.cache .num").last()).toHaveText("3");
+});
