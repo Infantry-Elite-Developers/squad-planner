@@ -2375,8 +2375,10 @@ button:focus-visible {
   pointer-events: none;
 }
 .coord-chip .build {
+  max-width: 120px;
   font-size: 11px;
   color: var(--sp-text-3);
+  overflow-wrap: anywhere;
 }
 .m-more .build {
   margin: 4px 0 0;
