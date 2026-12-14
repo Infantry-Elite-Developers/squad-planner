@@ -10,6 +10,11 @@ const git = (args: string) => {
   }
 }
 
+const branch = () => {
+  const name = git('rev-parse --abbrev-ref HEAD')
+  return name === 'HEAD' ? git('rev-parse --short HEAD') : name
+}
+
 const version = (): Plugin => ({
   name: 'version',
   apply: 'build',
@@ -33,7 +38,7 @@ export default defineConfig(({ command }) => ({
             sha: git('rev-parse --short HEAD'),
             date: git('log -1 --format=%cd --date=format:%d.%m.%Y'),
           }
-        : { n: '', sha: '', date: '' },
+        : { n: '', sha: '', date: '', branch: branch() },
     ),
   },
   build: {
