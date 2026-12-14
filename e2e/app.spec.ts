@@ -856,10 +856,34 @@ test("territory control shows hexes and destruction shows cache zones by phase",
     await p.locator(".layers-pop button.dropdown").click();
     await p.locator(".menu button", { hasText: new RegExp(`^${id}$`) }).click();
   };
+  const tint = () =>
+    p.evaluate(() => {
+      let blue = 0;
+      let red = 0;
+      for (const c of document.querySelectorAll<HTMLCanvasElement>(
+        ".leaflet-overlay-pane canvas",
+      )) {
+        const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (!d[i + 3]) continue;
+          if (d[i + 2] > d[i] + 80) blue++;
+          else if (d[i] > d[i + 2] + 80) red++;
+        }
+      }
+      return { blue, red };
+    });
+  await pick("Gorodok_RAAS_v1");
+  await expect(p.locator(".layers-pop .tip")).toContainText("Кликай выпавшие точки");
+  const before = await tint();
   await pick("Gorodok_TC_v1");
   await expect(p.locator(".layers-pop .tip")).toContainText("Гексы на старте раунда");
-  await expect(p.locator("path[stroke='#1e9ce6']")).toHaveCount(1);
-  await expect(p.locator("path[stroke='#e3343b']")).toHaveCount(1);
+  await expect(p.locator(".flag")).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const now = await tint();
+      return Math.min(now.blue - before.blue, now.red - before.red);
+    })
+    .toBeGreaterThan(3000);
   await pick("Gorodok_Destruction_v1");
   await expect(p.locator(".layers-pop .tip")).toContainText("Номер зоны: фаза");
   await expect(p.locator(".flag.cache")).toHaveCount(6);
