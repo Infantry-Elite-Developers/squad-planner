@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Circle,
   CircleMarker,
@@ -8,7 +8,13 @@ import {
   Tooltip,
   useMapEvents,
 } from "react-leaflet";
-import { DomEvent, divIcon, type DivIcon, type PathOptions } from "leaflet";
+import {
+  DomEvent,
+  divIcon,
+  type DivIcon,
+  type Marker as LeafletMarker,
+  type PathOptions,
+} from "leaflet";
 import { aim, blast, reach, type Fall, type Solution } from "../ballistics";
 import { arcHint, arrival, type Calc, type Falls, type Mark } from "../calc";
 import { suppressNextClick } from "../dom";
@@ -188,13 +194,24 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
     if (!live) return calc.shots.get(m.id);
     return calc.fire(gun, drag?.id === m.id ? drag.p : m, calc.arc(m));
   };
+  const [aimed, setAimed] = useState<string | null>(null);
+  const gunRef = useRef<LeafletMarker>(null);
+  const target = calc.marks.find((m) => m.id === (drag?.id ?? hot ?? aimed)) ?? calc.marks.at(-1);
+  const turn = target && shot(target)?.bearing;
+  const tilt = calc.weapon.icon.startsWith("deployables/") ? 45 : 0;
+  useEffect(() => {
+    const img = gunRef.current?.getElement()?.querySelector("img");
+    if (img) img.style.transform = turn === undefined ? "" : `rotate(${turn - tilt}deg)`;
+  }, [turn, tilt, calc.weapon.icon, gun]);
 
   useMapEvents({
     click(e) {
       const p = fromLatLng(e.latlng);
       if (p.x < 0 || p.y < 0 || p.x > width || p.y > height) return;
-      if (!calc.gun) calc.place(p);
-      else onPick(calc.add(p), true);
+      if (!calc.gun) return calc.place(p);
+      const id = calc.add(p);
+      setAimed(id);
+      onPick(id, true);
     },
   });
 
@@ -284,12 +301,16 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
             keyboard={false}
             zIndexOffset={900}
             eventHandlers={{
-              click: () => onPick(m.id, false),
+              click: () => {
+                setAimed(m.id);
+                onPick(m.id, false);
+              },
               drag: (e) =>
                 setDrag({ id: m.id, p: fit(fromLatLng(e.target.getLatLng()), width, height) }),
               dragend: (e) => {
                 suppressNextClick();
                 calc.move(m.id, fit(fromLatLng(e.target.getLatLng()), width, height));
+                setAimed(m.id);
                 setDrag(null);
               },
               contextmenu: () => calc.remove(m.id),
@@ -301,6 +322,7 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
       })}
       {gun && (
         <Marker
+          ref={gunRef}
           position={ll(gun)}
           icon={gunIcon(calc.weapon.icon)}
           draggable

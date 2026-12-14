@@ -933,6 +933,24 @@ test("a click anywhere on a hex changes its owner and a double click does not zo
   expect(await at(34)).toEqual(c);
 });
 
+test("the mortar in the calculator turns toward the chosen target", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator("button.tool[aria-label='Калькулятор']:visible").click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  const gun = p.locator(".calc-gun img");
+  await expect(gun).toHaveCount(1);
+  await expect(gun).not.toHaveAttribute("style", /rotate/);
+  await p.mouse.click(x + 120, y);
+  await expect(gun).toHaveAttribute("style", /rotate\(45deg\)/);
+  await p.mouse.click(x, y - 120);
+  await expect(gun).toHaveAttribute("style", /rotate\(-45deg\)/);
+  await p.locator(".calc-mark", { hasText: /^1$/ }).click();
+  await expect(gun).toHaveAttribute("style", /rotate\(45deg\)/);
+});
+
 test("two people online see the same hex owners in territory control", async ({ browser }) => {
   const name = uniq("E2E hexes");
   const a = await open(browser, "a");
