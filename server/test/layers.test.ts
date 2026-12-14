@@ -118,6 +118,7 @@ test("territory control layers show the starting hexes of both teams inside the 
     assert.ok(l.hex!.r > 50, l.id);
     assert.ok(cells.some((c) => c[2] === 1) && cells.some((c) => c[2] === 2), l.id);
     assert.equal(l.mains.length, 2, l.id);
+    assert.equal(new Set(cells.map((c) => c[3])).size, cells.length, l.id);
     assert.deepEqual(
       cells.filter(([x, y]) => x < 0 || y < 0 || x > size || y > size),
       [],

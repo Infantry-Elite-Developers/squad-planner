@@ -18,7 +18,7 @@ export interface Layer {
   mode: "AAS" | "RAAS" | "Invasion" | "TC" | "Destruction";
   mains: [number, number][];
   lanes: Lane[];
-  hex?: { r: number; cells: [number, number, number][] };
+  hex?: { r: number; cells: [number, number, number, number][] };
   phases?: CacheArea[][];
 }
 export interface MapData {

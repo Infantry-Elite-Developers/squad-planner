@@ -94,3 +94,10 @@ export const hexes = (rec: unknown): Record<string, string> =>
   Object.fromEntries(Object.entries(texts(rec)).filter(([, v]) => hex(v)));
 
 export const okColor = hex;
+
+export const okTeam = (v: unknown): v is number => v === 0 || v === 1 || v === 2;
+
+export const owners = (rec: unknown): Record<string, number> =>
+  rec && typeof rec === "object"
+    ? Object.fromEntries(Object.entries(rec).filter(([, v]) => okTeam(v)))
+    : {};

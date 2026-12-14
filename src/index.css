@@ -1145,6 +1145,37 @@ button:focus-visible {
 .flag.cache .num {
   border-color: #f5a524;
 }
+.hexnum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: var(--sp-cursor-link);
+}
+.hexnum span {
+  color: #fff;
+  font:
+    700 11px system-ui,
+    sans-serif;
+  text-shadow:
+    0 0 3px #000,
+    0 0 2px #000;
+  pointer-events: none;
+}
+.hexcount {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hexcount .us {
+  color: #1e9ce6;
+}
+.hexcount .them {
+  color: #e3343b;
+}
 
 .arrow-head {
   background: none;

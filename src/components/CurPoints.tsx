@@ -14,6 +14,8 @@ type Props = {
   layer: Layer;
   picked: number[];
   us: 0 | 1 | null;
+  own?: Record<string, number>;
+  onHex?: (n: number) => void;
   teams?: Teams;
   onToggle: (i: number) => void;
   onUs: (us: 0 | 1) => void;
@@ -48,6 +50,8 @@ export default function CurPoints({
   onUs,
   zones,
   teams,
+  own,
+  onHex,
 }: Props) {
   const shapes = useMemo(
     () =>
@@ -103,7 +107,7 @@ export default function CurPoints({
 
   return (
     <>
-      {layer.hex && <Hexes hex={layer.hex} us={us} />}
+      {layer.hex && <Hexes hex={layer.hex} us={us} own={own} onHex={onHex} />}
       {layer.phases && <Caches phases={layer.phases} />}
       {bases.map((b, i) => {
         const color = tint[mCls(i as 0 | 1)];
