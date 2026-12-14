@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { tileUrl } from "../../src/map/tiles.ts";
 
 const read = (path: string) =>
   readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -17,4 +18,10 @@ test("tile levels are stored as map zoom, the range the map can actually zoom", 
     .filter(([, t]) => t.minZ < min || t.maxZ > max || t.minZ > t.maxZ)
     .map(([id, t]) => `${id}: ${t.minZ}..${t.maxZ}`);
   assert.deepEqual(bad, []);
+});
+
+test("rebuilt tiles get a new address, so a browser does not show its old copy", () => {
+  const base = "/tiles/gorodok/{z}/{x}/{y}.webp";
+  assert.equal(tileUrl("gorodok", { minZ: -4, maxZ: 0 }), base);
+  assert.equal(tileUrl("gorodok", { minZ: -4, maxZ: 0, v: 2 }), `${base}?v=2`);
 });

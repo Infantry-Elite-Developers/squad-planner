@@ -34,8 +34,9 @@ import { holdToMenu } from "../hold";
 import PlayableMask from "./PlayableMask";
 import Units from "./Units";
 import tilesMeta from "../data/tiles.json";
+import { tileUrl, type TileInfo } from "../map/tiles";
 
-const TILES = tilesMeta as Record<string, { minZ: number; maxZ: number }>;
+const TILES = tilesMeta as Record<string, TileInfo>;
 const TILE_OFFSET = 4;
 
 type AnchorProps = {
@@ -632,7 +633,7 @@ function GameMap({
       <FramePreview frames={frames} />
       {tile ? (
         <TileLayer
-          url={`/tiles/${mapId}/{z}/{x}/{y}.webp`}
+          url={tileUrl(mapId, tile)}
           tileSize={256}
           noWrap
           bounds={tbnd}
