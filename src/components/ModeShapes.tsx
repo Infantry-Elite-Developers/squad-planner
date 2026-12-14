@@ -1,9 +1,9 @@
-import { Fragment, useMemo } from "react";
-import { CircleMarker, Marker, Polygon } from "react-leaflet";
+import { Fragment, useCallback, useEffect, useMemo } from "react";
+import { CircleMarker, Marker, Polygon, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, type LatLngExpression } from "leaflet";
 import type { CacheArea, Layer } from "../data/types";
 import { tr } from "../i18n";
-import { toLatLng } from "../map/coords";
+import { fromLatLng, toLatLng, type Point } from "../map/coords";
 
 const OURS = "#1e9ce6";
 const THEIRS = "#e3343b";
@@ -39,6 +39,32 @@ export function Hexes({ hex, us, own, onHex }: HexProps) {
     hex.cells.forEach((c, i) => out[own?.[c[3]] ?? c[2]]?.push([rings[i]]));
     return out;
   }, [hex, rings, own]);
+  const at = useCallback(
+    (p: Point) => {
+      const h = (hex.r * Math.sqrt(3)) / 2;
+      return hex.cells.find(([x, y]) => {
+        const dy = Math.abs(p.y - y);
+        return dy <= h && Math.sqrt(3) * Math.abs(p.x - x) + dy <= 2 * h;
+      })?.[3];
+    },
+    [hex],
+  );
+  const map = useMap();
+  useMapEvents({
+    click(e) {
+      const n = at(fromLatLng(e.latlng));
+      if (onHex && n !== undefined) onHex(n);
+    },
+  });
+  useEffect(() => {
+    if (!onHex) return;
+    const el = map.getContainer();
+    const stop = (e: MouseEvent) => {
+      if (at(fromLatLng(map.mouseEventToLatLng(e))) !== undefined) e.stopPropagation();
+    };
+    el.addEventListener("dblclick", stop, true);
+    return () => el.removeEventListener("dblclick", stop, true);
+  }, [map, onHex, at]);
   const side = us ?? 0;
   return (
     <>

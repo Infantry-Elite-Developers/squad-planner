@@ -1049,14 +1049,28 @@ export default function App({ me }: { me: Me | null }) {
           picked={picked}
           us={us}
           own={hexOwn}
-          onHex={flipHex}
+          onHex={tool === "pan" ? flipHex : undefined}
           onToggle={toggle}
           onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
           teams={deckTeams}
         />
       ) : null,
-    [showPts, data, layer, picked, us, hexOwn, flipHex, toggle, pickMain, caps, mapId, deckTeams],
+    [
+      showPts,
+      data,
+      layer,
+      picked,
+      us,
+      hexOwn,
+      tool,
+      flipHex,
+      toggle,
+      pickMain,
+      caps,
+      mapId,
+      deckTeams,
+    ],
   );
 
   const edit = useCallback(

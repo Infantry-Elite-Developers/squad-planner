@@ -890,6 +890,49 @@ test("territory control shows hexes and destruction shows cache zones by phase",
   await expect(p.locator(".flag.cache .num").last()).toHaveText("3");
 });
 
+test("a click anywhere on a hex changes its owner and a double click does not zoom", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator("button.dropdown[title='Сменить карту']").click();
+  await p.locator(".menu button", { hasText: /^Gorodok$/ }).click();
+  await p.locator("button.layers-btn").click();
+  await p.locator(".layers-pop button.dropdown").click();
+  await p.locator(".menu button", { hasText: /^Gorodok_TC_v1$/ }).click();
+  const count = p.locator(".hexcount");
+  await expect(count).toHaveText("Наши 24Их 26Ничьи 14");
+  const at = async (n: number) => {
+    const b = (await p.locator(".hexnum", { hasText: new RegExp(`^${n}$`) }).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  let gap = 0;
+  const settle = async () => {
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const [a, b] = [await at(34), await at(35)];
+        gap = Math.hypot(a.x - b.x, a.y - b.y);
+        const still = Math.abs(gap - last) < 0.5;
+        last = gap;
+        return still;
+      })
+      .toBe(true);
+    return at(34);
+  };
+  const start = await settle();
+  await p.mouse.move(start.x, start.y);
+  await p.mouse.wheel(0, -600);
+  await expect.poll(async () => (await settle(), gap)).toBeGreaterThan(100);
+  const c = await at(34);
+  const x = c.x + gap * 0.35;
+  await p.mouse.click(x, c.y);
+  await expect(count).toHaveText("Наши 25Их 26Ничьи 13");
+  await p.mouse.dblclick(x, c.y);
+  await expect(count).toHaveText("Наши 24Их 26Ничьи 14");
+  await p.waitForTimeout(600);
+  expect(await at(34)).toEqual(c);
+});
+
 test("two people online see the same hex owners in territory control", async ({ browser }) => {
   const name = uniq("E2E hexes");
   const a = await open(browser, "a");
