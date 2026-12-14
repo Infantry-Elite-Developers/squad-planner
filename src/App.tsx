@@ -2236,6 +2236,10 @@ export default function App({ me }: { me: Me | null }) {
             data-tool={tool}
             onWheelCapture={onWheel}
           >
+            <div className="map-mark" aria-hidden="true">
+              <b>ПЕХ</b>
+              <span>ЭЛИТА</span>
+            </div>
             <GameMap
               key={map.id}
               mapId={map.id}
