@@ -20,7 +20,7 @@
   <a href="https://github.com/Infantry-Elite-Developers/squad-planner/actions/workflows/deploy.yml"><img alt="Deploy" src="https://github.com/Infantry-Elite-Developers/squad-planner/actions/workflows/deploy.yml/badge.svg"></a>
   <a href="https://elite.myftp.org"><img alt="Сайт" src="https://img.shields.io/website?url=https%3A%2F%2Felite.myftp.org&style=flat-square&label=%D1%81%D0%B0%D0%B9%D1%82&up_message=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D0%B5%D1%82&down_message=%D0%BB%D0%B5%D0%B6%D0%B8%D1%82"></a>
   <img alt="Последний коммит" src="https://img.shields.io/github/last-commit/Infantry-Elite-Developers/squad-planner?style=flat-square&label=%D0%BA%D0%BE%D0%BC%D0%BC%D0%B8%D1%82">
-  <img alt="Язык" src="https://img.shields.io/badge/%D1%8F%D0%B7%D1%8B%D0%BA-RU%20%7C%20EN-d4a73a?style=flat-square">
+  <img alt="Язык" src="https://img.shields.io/badge/%D1%8F%D0%B7%D1%8B%D0%BA-RU%20%7C%20EN%20%7C%20UA-d4a73a?style=flat-square">
 </p>
 
 <p>
@@ -63,6 +63,8 @@
 - Зоны захвата точно как в игре
 - Точки нумеруются от своего мейна, выпавшие точки RAAS и Invasion отмечаются
 - У каждой карты свой коэффициент скорости
+- Territory Control: гексы с номерами, владельца меняешь кликом
+- Destruction: зоны тайников по фазам
 
 </td>
 <td width="33%" valign="top">
@@ -132,9 +134,11 @@
 <td valign="top">
 
 ### Прочее
-- Русский и английский
+- Русский, английский и украинский
 - Отмена и повтор
 - Номер сборки под картой
+- Плеер стрима клана, пока идёт эфир
+- «Сообщить о проблеме» прямо с сайта, ответ приходит туда же
 
 </td>
 </tr>
@@ -191,7 +195,7 @@
 | Поделиться ссылкой | «Поделиться» вверху справа | кнопка со звеньями цепи |
 | Картинка плана | кнопка с картинкой вверху справа | меню, «Ещё» |
 | Подсказки | галочка в окне <kbd>i</kbd> или × на подсказке | меню, «Ещё» |
-| Язык | RU / EN вверху справа | меню, «Ещё» |
+| Язык | RU / EN / UA вверху справа | меню, «Ещё» |
 | Кисть | выбрать кисть, толщину и цвет, зажать ЛКМ | выбрать, рисовать от руки |
 
 </details>
@@ -282,13 +286,14 @@ npm install
 ```
 
 > [!IMPORTANT]
-> Карт, значков, шрифтов, флагов и тайлов в git нет. Их надо скачать из [Releases](https://github.com/Infantry-Elite-Developers/squad-planner/releases) и распаковать:
+> Карт, значков, шрифтов, флагов, тайлов и карт высот в git нет. Их надо скачать из [Releases](https://github.com/Infantry-Elite-Developers/squad-planner/releases), у каждого вида самый свежий релиз. Если там лежат только обновления (`maps-update.zip`, `tiles-all.zip`, отдельные файлы), сначала распаковать полный архив из релиза постарше, а обновления поверх. Куда распаковывать:
 > - `maps.zip` в `public/maps/`
 > - `markers.zip` в `public/markers/`
 > - `fonts.zip` в `public/fonts/`
 > - `factions.zip` в `public/factions/`
 > - `tiles.zip` в `public/tiles/`
 > - `heights.zip` в `public/heights/`
+
 Если нужен только интерфейс, без входа и библиотеки:
 
 ```bash
@@ -328,6 +333,17 @@ ID сервера и ролей видно в Discord после того, ка�
 | `DISCORD_ADMIN` | ID роли админов. Админы могут править и удалять любые тактики |
 | `DISCORD_ADMINS` | ID пользователей через запятую, только числа. Ник можно сменить, и его займёт кто-то другой |
 | `DISCORD_BOT` | Токен бота для ников и аватарок в «Авторах». Без него берутся данные последнего входа |
+| `PUBLIC_URL` | Адрес сайта для ссылок и возврата после входа, по умолчанию `http://localhost:5173` |
+| `TWITCH_CHANNEL`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Канал и ключи Twitch для плеера стрима |
+| `TWITCH_PARENT` | Домен сайта для плеера Twitch, по умолчанию берётся из запроса |
+| `KICK_CHANNEL`, `KICK_CLIENT_ID`, `KICK_CLIENT_SECRET` | То же для Kick |
+| `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID` | То же для YouTube |
+| `REPORT_CHANNEL` | ID канала Discord, куда бот шлёт «Сообщить о проблеме» |
+| `REPORT_PING` | ID людей через запятую, кого бот зовёт в отчёт. По умолчанию разработчики из «Авторов» |
+| `REPORT_HOOK_KEY` | Ключ, с которым бот меняет статус отчёта из Discord. По умолчанию выводится из `DISCORD_BOT` |
+| `QUOTA_MB`, `QUOTA_CLAN_MB` | Сколько МБ тактик с версиями можно человеку без клановой роли и с ней, по умолчанию 20 и 200 |
+| `DB_MAX_MB` | При каком размере базы сервер перестаёт принимать новые записи, по умолчанию 4096 |
+| `TACTICS_MAX` | Сколько тактик всего может быть на сервере, по умолчанию 50 000 |
 | `SQP_DB` | Путь к базе, по умолчанию `server/sqp.db` |
 | `PORT` | Порт сервера, по умолчанию `8787` |
 
@@ -368,9 +384,11 @@ ID сервера и ролей видно в Discord после того, ка�
 | `npm run factions` | обновить фракции на слоях, после `npm run zones` |
 | `npm run layers` | добавить карте новые слои из игры |
 | `npm run heights` | скачать карты высот для калькулятора |
+| `npm run maps:convert` | перегнать миникарты из игры в `public/maps/*.webp` |
+| `npm run load` | нагрузочный тест онлайн-комнат ботами |
 | `node tools/build-tiles.mjs` | нарезка тайлов (аналог ручного скачивания), для одной карты `node tools/build-tiles.mjs oskil_river` |
 
-Перед коммитом можно включить локальный хук `git config core.hooksPath .githooks` (проверяет форматирование и линтер), а на каждый PR и пуш в `main` GitHub Actions прогоняет линтер, типы, сборку, тесты сервера и тесты в браузере. Красный PR не сливаем. Коммиты пишем по [Conventional Commits](https://www.conventionalcommits.org), это `feat:`, `fix:`, `refactor:`, `docs:`, `chore:` и `build:`.
+Перед коммитом можно включить локальный хук `git config core.hooksPath .githooks` (проверяет форматирование и линтер), а на каждый PR и пуш в `main` GitHub Actions прогоняет линтер, типы, сборку, тесты сервера и тесты в браузере. Красный PR не сливаем. Коммиты пишем по [Conventional Commits](https://www.conventionalcommits.org), это `feat:`, `fix:`, `refactor:`, `perf:`, `test:`, `docs:`, `ci:`, `chore:` и `build:`. По типу в заголовке PR сама ставится метка, из меток собираются заметки к релизу.
 
 Как прислать правку, написано в [CONTRIBUTING.md](CONTRIBUTING.md). Если нашёл уязвимость, не пиши её в issue, загляни в [SECURITY.md](SECURITY.md).
 
