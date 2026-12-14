@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { origin } from "./origin.ts";
 
 type Box = {
   extent_x: number;
@@ -175,11 +176,7 @@ for (const [map, data] of Object.entries(maps)) {
       console.log(`  ${l.id}: no data`);
       continue;
     }
-    const [a, b] = L.mapTextureCorners;
-    const c0 = {
-      location_x: Math.min(a.location_x, b.location_x),
-      location_y: Math.min(a.location_y, b.location_y),
-    };
+    const c0 = origin(l.id, L.mapTextureCorners);
     if (!border && (L.border?.length ?? 0) >= 3) border = spline(L.border!, c0);
     const all = Object.values(L.objectives).flatMap((v) =>
       "points" in v ? v.points : [v],
@@ -217,11 +214,7 @@ for (const [map, data] of Object.entries(maps)) {
   for (const l of data.layers) {
     const L = await layer(l.id);
     if (!L || l.mains.length < 2) continue;
-    const [a, b] = L.mapTextureCorners;
-    const c0 = {
-      location_x: Math.min(a.location_x, b.location_x),
-      location_y: Math.min(a.location_y, b.location_y),
-    };
+    const c0 = origin(l.id, L.mapTextureCorners);
     for (const z of L.mapAssets?.protectionZones ?? []) {
       if (z.teamid === "0" || Math.abs(z.objects[0]?.boxExtent?.extent_x ?? 0) < 100) continue;
       const lock = m(Number(z.deployableLockDistance ?? 0));

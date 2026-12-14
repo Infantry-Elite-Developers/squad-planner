@@ -74,3 +74,12 @@ test("a layer draws its own capture zone, not the one of a point nearby", () => 
   assert.ok(terminal?.[0].b);
   assert.deepEqual(terminal[0].b.slice(2, 4), [60, 20]);
 });
+
+test("oskil river is 3400 m across and the dam point sits on the dam", () => {
+  const src = readFileSync(new URL("src/map/maps.ts", root), "utf8");
+  const size = /id: "oskil_river"[\s\S]*?width: (\d+),\s*height: (\d+)/.exec(src);
+  assert.deepEqual([Number(size?.[1]), Number(size?.[2])], [3400, 3400]);
+  const points = maps.oskil_river.points as { name: string; x: number; y: number }[];
+  const dam = points.find((p) => p.name === "Chervono Oskol Dam");
+  assert.deepEqual([dam?.x, dam?.y], [2787, 1911]);
+});
