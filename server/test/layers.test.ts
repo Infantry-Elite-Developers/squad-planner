@@ -40,6 +40,10 @@ const PATCH = [
   "OskilRiver_AAS_v2",
   "OskilRiver_RAAS_v1",
   "OskilRiver_RAAS_v2",
+  "OskilRiver_Invasion_v1",
+  "OskilRiver_Invasion_v2",
+  "Yehorivka_RAAS_v3_CL",
+  "Narva_RAAS_v2_CL",
 ];
 
 test("oskil river and the layers from the current patch are on the list", () => {
@@ -48,7 +52,7 @@ test("oskil river and the layers from the current patch are on the list", () => 
     PATCH.filter((id) => !ids.includes(id)),
     [],
   );
-  assert.equal(maps.oskil_river.layers.length, 4);
+  assert.equal(maps.oskil_river.layers.length, 6);
   assert.deepEqual(
     Object.keys(maps).filter((m) => !tiles[m]),
     [],
@@ -66,6 +70,16 @@ test("every lane of a new layer goes through points with a capture zone", () => 
       .filter(([, i]) => !m.points[i] || !zones[i]);
   });
   assert.deepEqual(bad, []);
+});
+
+test("each layer is written once in the factions file", () => {
+  const text = readFileSync(new URL("src/data/layer_factions.json", root), "utf8");
+  const ids = [...text.matchAll(/^ {2}"(\w+)": \{/gm)].map((m) => m[1]);
+  assert.ok(ids.length > 100);
+  assert.deepEqual(
+    ids.filter((id, i) => ids.indexOf(id) !== i),
+    [],
+  );
 });
 
 test("a layer draws its own capture zone, not the one of a point nearby", () => {
