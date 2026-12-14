@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { format, resolveConfig } from "prettier";
+import { origin } from "./origin.ts";
 
 type Obj = { isSphere: boolean; sphereRadius: string };
 type Point = {
@@ -64,9 +65,7 @@ const data: MapData = (maps[map] ??= { points: [], layers: [] });
 
 for (const id of ids) {
   const L = await load(id);
-  const [a, b] = L.mapTextureCorners;
-  const x0 = Math.min(a.location_x, b.location_x);
-  const y0 = Math.min(a.location_y, b.location_y);
+  const { location_x: x0, location_y: y0 } = origin(id, L.mapTextureCorners);
   const at = (o: Point): [number, number] => [
     Math.round((o.location_x - x0) / 100),
     Math.round((o.location_y - y0) / 100),
