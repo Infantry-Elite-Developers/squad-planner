@@ -5085,6 +5085,10 @@ i.lvl.high {
 .stage[data-tool="calc"] .leaflet-interactive:not(.calc-ui) {
   pointer-events: none;
 }
+.stage[data-tool="calc"] .leaflet-marker-icon:not(.calc-ui),
+.stage[data-tool="calc"] .leaflet-tooltip:not(.calc-label) {
+  filter: opacity(0.45);
+}
 .leaflet-marker-icon.calc-gun {
   display: grid;
   place-items: center;
@@ -5298,37 +5302,6 @@ i.lvl.high {
   text-align: left;
   font-weight: 600;
 }
-.calc-top {
-  display: flex;
-  gap: 6px;
-}
-.calc-top .calc-cur {
-  flex: 1;
-  min-width: 0;
-}
-.calc-fold {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--sp-h-control);
-  padding: 0;
-}
-.calc-fold svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.2s;
-}
-.calc-fold[aria-expanded="false"] svg {
-  transform: rotate(180deg);
-}
-.dock-pop.calc.fold {
-  width: 260px;
-}
 .calc-inks {
   display: flex;
   align-items: center;
@@ -5452,17 +5425,13 @@ i.lvl.high {
   margin: 0;
   font-size: 12px;
 }
-.calc-open,
 .calc-tab {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.calc-open {
-  justify-content: center;
-}
-.calc-open b,
-.calc-tab b {
+.calc-tab b,
+.mode-sw b {
   min-width: 18px;
   height: 18px;
   box-sizing: border-box;
@@ -5566,24 +5535,6 @@ i.lvl.high {
 .calc-del:hover {
   background: var(--sp-bg-hover);
   color: var(--sp-text);
-}
-.calc-gun-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.calc-gun-row img,
-.calc-gun-row .gun-pic {
-  width: 28px;
-  height: 28px;
-}
-.calc-gun-row span {
-  display: flex;
-  flex-direction: column;
-}
-.calc-gun-row small {
-  font-size: 11px;
-  color: var(--sp-text-3);
 }
 .calc-list {
   display: flex;
@@ -5789,31 +5740,24 @@ i.lvl.high {
   background: var(--sp-enemy-soft);
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
-  .dock-pop.calc {
-    padding-top: 10px;
-  }
-  .dock-pop.calc.fold {
-    width: auto;
-  }
-  .calc-fold {
-    width: 40px;
-  }
   .calc-inks .sqd-col {
     width: 28px;
     height: 28px;
   }
   .calc-tab {
-    right: 0;
-    top: 45%;
+    display: none;
   }
   .calc-book {
     z-index: 1160;
-    top: 0;
+    top: auto;
+    left: 0;
     right: 0;
     bottom: 0;
-    width: min(320px, 88vw);
-    max-height: none;
-    border-radius: 0;
+    width: auto;
+    max-height: 72dvh;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    transform: translateY(100%);
   }
   .calc-guns .mv {
     min-height: 40px;
@@ -5835,5 +5779,133 @@ i.lvl.high {
   .calc-label .calc-flip {
     width: 34px;
     height: 28px;
+  }
+}
+.mode-sw {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--sp-bg-app);
+  border-radius: var(--sp-radius-md);
+}
+.mode-sw button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--sp-radius-md) - 2px);
+  color: var(--sp-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mode-sw button:hover {
+  color: var(--sp-text);
+}
+.mode-sw button.on {
+  background: var(--sp-bg-active);
+  color: var(--sp-text);
+}
+.main.mortar > .leftbar,
+.main.mortar > .sidebar,
+.main.mortar .dock-bar > section:has(.tools),
+.main.mortar .dock .phases,
+.main.mortar .dock .sim-bar {
+  display: none;
+}
+.main.mortar .stage .leaflet-top.leaflet-left {
+  left: 2px;
+}
+.calc-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--sp-border);
+}
+.calc-strip {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  margin: 0 8px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: var(--sp-bg-panel);
+  border: 1px solid var(--sp-border-strong);
+  border-radius: 14px;
+  box-shadow: var(--sp-shadow-island);
+  color: var(--sp-text);
+  text-align: left;
+}
+.calc-strip > img,
+.calc-strip > .gun-pic {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.cs-msg {
+  flex: 1;
+  color: var(--sp-text-2);
+  font-size: 14px;
+}
+.cs-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.cs-main b {
+  font: 700 22px/1.1 var(--sp-font-mono);
+}
+.cs-main b.off {
+  font: 600 15px/1.3 var(--sp-font);
+  color: var(--sp-danger-ink);
+}
+.cs-main small {
+  overflow: hidden;
+  font: 500 12px var(--sp-font-mono);
+  color: var(--sp-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calc-strip > .chev {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  border-right: 2px solid var(--sp-text-3);
+  border-bottom: 2px solid var(--sp-text-3);
+  transform: rotate(-135deg);
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .main.mortar > .leftbar,
+  .main.mortar > .sidebar {
+    display: flex;
+  }
+  .main.mortar .stage .leaflet-top.leaflet-left {
+    left: 0;
+  }
+  .dock-bar > section:has(.tools) {
+    order: -1;
+  }
+  .main.mortar .dock-bar::before,
+  .main.mortar .dock-bar::after {
+    display: none;
+  }
+  .mode-sw button {
+    height: 40px;
+  }
+  .main.mortar .mode-sw {
+    flex: 1;
+  }
+  .calc-strip {
+    display: flex;
   }
 }

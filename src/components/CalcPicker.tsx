@@ -3,9 +3,7 @@ import { WEAPONS, own, reach, type Group, type Weapon } from "../ballistics";
 import { INKS, arcHint, heightsNote, type Calc } from "../calc";
 import { tr } from "../i18n";
 import CalcLegend from "./CalcLegend";
-import { ArcIcon, BookIcon, GunPic } from "./Icons";
-
-type Props = { calc: Calc; onBook: () => void };
+import { ArcIcon, GunPic } from "./Icons";
 
 const GROUPS: [Group, string][] = [
   ["mortar", "Миномёты"],
@@ -62,39 +60,21 @@ function Choice({ g, on, onPick }: { g: Weapon; on: boolean; onPick: (id: string
   );
 }
 
-export default function CalcPicker({ calc, onBook }: Props) {
+export function WeaponPick({ calc }: { calc: Calc }) {
   const w = calc.weapon;
   const [open, setOpen] = useState(false);
-  const [legend, setLegend] = useState(false);
   const top = Math.round(reach(w));
-  const fold = calc.fold;
   const pick = (id: string) => {
     calc.pick(id);
     setOpen(false);
   };
   return (
-    <div className={fold ? "calc-pick fold" : "calc-pick"}>
-      <div className="calc-top">
-        <button className="calc-cur" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <GunPic icon={w.icon} />
-          <span>{tr(w.name)}</span>
-          <i className="chev" />
-        </button>
-        <button
-          className="calc-fold"
-          aria-expanded={!fold}
-          title={fold ? tr("Развернуть") : tr("Свернуть")}
-          aria-label={fold ? tr("Развернуть") : tr("Свернуть")}
-          onClick={() => {
-            setOpen(false);
-            calc.setFold(!fold);
-          }}
-        >
-          <svg viewBox="0 0 12 12">
-            <path d="M6 1.5v6.5M3 5l3 3 3-3M2 10.5h8" />
-          </svg>
-        </button>
-      </div>
+    <div className="calc-pick">
+      <button className="calc-cur" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <GunPic icon={w.icon} />
+        <span>{tr(w.name)}</span>
+        <i className="chev" />
+      </button>
       {open && (
         <div className="calc-guns">
           {GROUPS.map(([g, title]) => (
@@ -109,7 +89,7 @@ export default function CalcPicker({ calc, onBook }: Props) {
           <Choice g={own(calc.own)} on={w.id === "own"} onPick={pick} />
         </div>
       )}
-      {!fold && w.id === "own" && (
+      {w.id === "own" && (
         <div className="calc-own">
           <Field
             label={tr("Скорость, м/с")}
@@ -158,7 +138,22 @@ export default function CalcPicker({ calc, onBook }: Props) {
           </div>
         </div>
       )}
-      {!fold && w.both && (
+      <p className="muted calc-note">
+        {w.shell.min > 0
+          ? tr("Дальность {a}–{b} м", { a: w.shell.min, b: top })
+          : tr("Дальность до {b} м", { b: top })}
+        {" · "}
+        {heightsNote(calc)}
+      </p>
+    </div>
+  );
+}
+
+export function CalcExtras({ calc }: { calc: Calc }) {
+  const [legend, setLegend] = useState(false);
+  return (
+    <div className="calc-extras">
+      {calc.weapon.both && (
         <ul className="calc-arcs">
           <li>
             <ArcIcon high />
@@ -168,44 +163,27 @@ export default function CalcPicker({ calc, onBook }: Props) {
             <ArcIcon high={false} />
             {arcHint(false)}
           </li>
-          <li className="muted">{tr("Сменить у цели: нажми дугу на её подписи или в блокноте")}</li>
         </ul>
       )}
-      {!fold && (
-        <>
-          <p className="muted calc-note">
-            {w.shell.min > 0
-              ? tr("Дальность {a}–{b} м", { a: w.shell.min, b: top })
-              : tr("Дальность до {b} м", { b: top })}
-            {" · "}
-            {heightsNote(calc)}
-          </p>
-          <div className="calc-inks">
-            <span className="muted">{tr("Цвет на карте")}</span>
-            {INKS.map((c) => (
-              <button
-                key={c}
-                className={c === calc.ink ? "sqd-col on" : "sqd-col"}
-                style={{ background: c }}
-                title={tr("Цвет на карте")}
-                aria-label={tr("Цвет на карте")}
-                aria-pressed={c === calc.ink}
-                onClick={() => calc.setInk(c)}
-              />
-            ))}
-          </div>
-          <button className="calc-what" aria-expanded={legend} onClick={() => setLegend(!legend)}>
-            {tr("Что значат круги и линии")}
-            <i className="chev" />
-          </button>
-          {legend && <CalcLegend />}
-          <button className="calc-open" onClick={onBook}>
-            <BookIcon />
-            {tr("Миномётный блокнот")}
-            {calc.marks.length > 0 && <b>{calc.marks.length}</b>}
-          </button>
-        </>
-      )}
+      <div className="calc-inks">
+        <span className="muted">{tr("Цвет на карте")}</span>
+        {INKS.map((c) => (
+          <button
+            key={c}
+            className={c === calc.ink ? "sqd-col on" : "sqd-col"}
+            style={{ background: c }}
+            title={tr("Цвет на карте")}
+            aria-label={tr("Цвет на карте")}
+            aria-pressed={c === calc.ink}
+            onClick={() => calc.setInk(c)}
+          />
+        ))}
+      </div>
+      <button className="calc-what" aria-expanded={legend} onClick={() => setLegend(!legend)}>
+        {tr("Что значат круги и линии")}
+        <i className="chev" />
+      </button>
+      {legend && <CalcLegend />}
     </div>
   );
 }

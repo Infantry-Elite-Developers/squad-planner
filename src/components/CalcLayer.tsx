@@ -181,10 +181,12 @@ type Props = {
   width: number;
   height: number;
   hot: string | null;
+  aimed: string | null;
+  onAim: (id: string) => void;
   onPick: (id: string, fresh: boolean) => void;
 };
 
-export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
+export default function CalcLayer({ calc, width, height, hot, aimed, onAim, onPick }: Props) {
   const [gunAt, setGunAt] = useState<Point | null>(null);
   const [drag, setDrag] = useState<{ id: string; p: Point } | null>(null);
   const gun = gunAt ?? calc.gun;
@@ -194,7 +196,6 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
     if (!live) return calc.shots.get(m.id);
     return calc.fire(gun, drag?.id === m.id ? drag.p : m, calc.arc(m));
   };
-  const [aimed, setAimed] = useState<string | null>(null);
   const gunRef = useRef<LeafletMarker>(null);
   const target = calc.marks.find((m) => m.id === (drag?.id ?? hot ?? aimed)) ?? calc.marks.at(-1);
   const turn = target && shot(target)?.bearing;
@@ -210,7 +211,7 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
       if (p.x < 0 || p.y < 0 || p.x > width || p.y > height) return;
       if (!calc.gun) return calc.place(p);
       const id = calc.add(p);
-      setAimed(id);
+      onAim(id);
       onPick(id, true);
     },
   });
@@ -302,7 +303,7 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
             zIndexOffset={900}
             eventHandlers={{
               click: () => {
-                setAimed(m.id);
+                onAim(m.id);
                 onPick(m.id, false);
               },
               drag: (e) =>
@@ -310,7 +311,7 @@ export default function CalcLayer({ calc, width, height, hot, onPick }: Props) {
               dragend: (e) => {
                 suppressNextClick();
                 calc.move(m.id, fit(fromLatLng(e.target.getLatLng()), width, height));
-                setAimed(m.id);
+                onAim(m.id);
                 setDrag(null);
               },
               contextmenu: () => calc.remove(m.id),

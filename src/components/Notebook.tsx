@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { aim } from "../ballistics";
-import { NAME_MAX, arcHint, arrival, heightsNote, type Calc } from "../calc";
+import { NAME_MAX, arcHint, arrival, type Calc } from "../calc";
 import { tr } from "../i18n";
 import { TOUCH } from "../touch";
+import { CalcExtras, WeaponPick } from "./CalcPicker";
 import Flight from "./Flight";
 import { ArcIcon, BookIcon, GunPic } from "./Icons";
 
@@ -55,17 +56,7 @@ export default function Notebook({ calc, open, focus, onOpen, onFocused, onHot }
             ×
           </button>
         </header>
-        <p className="calc-gun-row">
-          <GunPic icon={w.icon} />
-          <span>
-            <b>{tr(w.name)}</b>
-            <small>
-              {w.id === "own" &&
-                `${tr("{v} м/с, гравитация ×{g}", { v: calc.own.v, g: calc.own.gs })} · `}
-              {heightsNote(calc)}
-            </small>
-          </span>
-        </p>
+        <WeaponPick calc={calc} />
         {!calc.gun ? (
           <p className="muted">
             {TOUCH
@@ -164,7 +155,42 @@ export default function Notebook({ calc, open, focus, onOpen, onFocused, onHot }
             {sure ? tr("Точно убрать все цели?") : tr("Убрать все цели")}
           </button>
         )}
+        <CalcExtras calc={calc} />
       </aside>
     </>
+  );
+}
+
+type StripProps = { calc: Calc; sel: string | null; onOpen: () => void };
+
+export function CalcStrip({ calc, sel, onOpen }: StripProps) {
+  const w = calc.weapon;
+  const m = calc.marks.find((t) => t.id === sel) ?? calc.marks.at(-1);
+  const s = m && calc.shots.get(m.id);
+  const v = s ? aim(w, s.angle) : "";
+  return (
+    <button className="calc-strip" aria-label={tr("Миномётный блокнот")} onClick={onOpen}>
+      <GunPic icon={w.icon} />
+      {!calc.gun || !m || !s ? (
+        <span className="cs-msg">
+          {calc.gun
+            ? tr("Тапни по карте, чтобы поставить цель")
+            : tr("Тапни по карте, чтобы поставить орудие")}
+        </span>
+      ) : (
+        <>
+          <span className="calc-n">{m.n}</span>
+          <span className="cs-main">
+            <b className={v ? "" : "off"}>{v || tr("Не достать")}</b>
+            <small>
+              {m.name || tr("Цель {n}", { n: m.n })} · {s.bearing.toFixed(1)}° ·{" "}
+              {Math.round(s.dist)} {tr("м")}
+              {v && ` · ${tr("{t} с", { t: Math.round(s.tof) })}`}
+            </small>
+          </span>
+        </>
+      )}
+      <i className="chev" />
+    </button>
   );
 }
