@@ -30,7 +30,7 @@ import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
-import Sidebar from "./components/Sidebar";
+import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
   GearIcon,
@@ -268,6 +268,11 @@ export default function App({ me }: { me: Me | null }) {
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
   const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
+  const [panelTab, setPanelTab] = usePref<Tab>(
+    "tab",
+    "teams",
+    oneOf("teams", "objects", "tactics", "layers"),
+  );
   const [mvs, setMvs] = usePref<MoveClass[]>("lineMoves", [], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
@@ -2244,6 +2249,18 @@ export default function App({ me }: { me: Me | null }) {
             />
           )}
           <div className="isl">
+            <button
+              className="wide"
+              title={tr("Тактики")}
+              aria-pressed={!shut.r && panelTab === "tactics"}
+              onClick={() => {
+                const on = !shut.r && panelTab === "tactics";
+                if (!on) setPanelTab("tactics");
+                setShut((s) => ({ ...s, r: on }));
+              }}
+            >
+              <span className="txt">{tr("Тактики")}</span>
+            </button>
             <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
                 <LinkIcon />
@@ -2562,6 +2579,8 @@ export default function App({ me }: { me: Me | null }) {
             open={drawer === "r"}
             onClose={() => setDrawer(null)}
             shut={shut.r}
+            tab={panelTab}
+            onTab={setPanelTab}
             editor={
               selGroup && selGroup > 0 ? (
                 <GroupEditor
