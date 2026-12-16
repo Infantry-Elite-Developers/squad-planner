@@ -2,6 +2,7 @@ import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
 import { read, type Snap } from "../shared/doc.ts";
 import type { Me } from "./auth";
+import { share } from "./colors";
 import type { Change, Peer, Status } from "./live";
 
 const LOCAL = Symbol("local");
@@ -124,6 +125,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
   const aw = p.awareness!;
   let seen = "";
   const onAw = () => {
+    share([...aw.getStates().values()].flatMap((v) => (v.user ? [(v.user as Peer).id] : [])));
     const list = [...aw.getStates().entries()]
       .filter(([c, v]) => c !== doc.clientID && v.user)
       .map(([, v]) => v.user as Peer);

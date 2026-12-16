@@ -173,6 +173,42 @@ test("two people edit online and see each other's cursor", async ({ browser }) =
   await expect(a.locator(".peer-cursor span")).toHaveText("Bravo");
 });
 
+test("a brush stroke shows to the others while it is being drawn", async ({ browser }) => {
+  const name = uniq("E2E stroke");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  }
+  const ink = () =>
+    b.evaluate(() => {
+      let n = 0;
+      const all = document.querySelectorAll<HTMLCanvasElement>(".leaflet-overlay-pane canvas");
+      for (const c of all) {
+        const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++;
+      }
+      return n;
+    });
+  const before = await ink();
+  await a.locator("button.tool[aria-label='Кисть']:visible").click();
+  await a.mouse.move(380, 320);
+  await a.mouse.down();
+  for (let i = 1; i <= 10; i++) await a.mouse.move(380 + i * 25, 320 + (i % 2) * 40, { steps: 3 });
+  await expect.poll(ink).toBeGreaterThan(before + 300);
+  await a.mouse.up();
+  await a.keyboard.press("Escape");
+  await a.waitForTimeout(500);
+  expect(await ink()).toBeGreaterThan(before + 300);
+  await a.keyboard.press("Control+z");
+  await expect.poll(ink).toBeLessThan(before + 50);
+});
+
 test("a published tactic can be watched online but not changed", async ({ browser }) => {
   const name = uniq("E2E watch");
   const a = await open(browser, "a");
@@ -269,7 +305,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   const pop = p.locator(".leaflet-popup", { hasText: "Техника" });
   await p.mouse.click(550, 330);
   await pop.locator(".mv-list button[title='Танк']").click();
-  await expect.poll(async () => (await route())?.mvs).toEqual(expect.arrayContaining(["tank"]));
+  await expect.poll(async () => (await route())?.mv).toBe("tank");
   expect((await route())!.pts).toEqual(drawn);
 
   await p.mouse.click(550, 330);
@@ -308,6 +344,34 @@ test("the tactics button in the top bar opens the tactics tab and closes it agai
   await btn.click();
   await expect(btn).toHaveAttribute("aria-pressed", "false");
   await expect(p.locator(".panel.sidebar.shut, .sidebar.shut")).toHaveCount(1);
+});
+
+test("a squad picked on the map is picked in the squads menu, and picked there it is selected on the map", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.click(".sqd-chip");
+  await p.click(".squads .sqd.add");
+  await place(p, 500, 400);
+  await place(p, 580, 400);
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  const chip = p.locator(".sqd-chip .sqd-n");
+  await expect(chip).toHaveText("");
+  await p.mouse.click(500, 400);
+  await expect(chip).toHaveText("1");
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".sel-anchor")).toHaveCount(0);
+  await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
+  await expect(chip).toHaveText("1");
+  await expect(p.locator(".sel-anchor")).toHaveCount(1);
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".sel-anchor")).toHaveCount(0);
+  await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
+  await expect(chip).toHaveText("1");
+  await expect(p.locator(".sel-anchor")).toHaveCount(1);
+  await expect(p.locator(".sel-anchor")).toHaveCount(1);
 });
 
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
@@ -1559,49 +1623,36 @@ test("a mortar gun and a target stand with the tip of their pin on the clicked s
   expect(await tip(".calc-mark")).toEqual({ x, y, w: 28 });
 });
 
-test("a gun and a target dragged by their pins count from the tips, the same as put there with a click", async ({
+test("a gun and a target dragged away and back give the same numbers, also when zoomed in", async ({
   browser,
 }) => {
-  const nums = async (drag: boolean) => {
-    const p = await open(browser, null);
-    let last = "";
-    await expect
-      .poll(
-        async () => {
-          const now = await p.locator(".leaflet-map-pane").evaluate((e) => e.style.transform);
-          const same = now === last;
-          last = now;
-          return same;
-        },
-        { intervals: [300], timeout: 20000 },
-      )
-      .toBe(true);
-    await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
-    const box = (await p.locator(".leaflet-container").boundingBox())!;
-    const x = Math.round(box.x + box.width / 2);
-    const y = Math.round(box.y + box.height / 2);
-    const d = drag ? 60 : 0;
-    await p.mouse.click(x - 150 - d, y + 60 + d);
-    await p.mouse.click(x + d, y - d);
-    if (drag) {
-      for (const [sel, dx, dy] of [
-        [".calc-gun", d, -d],
-        [".calc-mark", -d, d],
-      ] as const) {
-        const b = (await p.locator(sel).boundingBox())!;
-        await p.mouse.move(b.x + b.width / 2, b.y + 12);
-        await p.mouse.down();
-        await p.mouse.move(b.x + b.width / 2 + dx, b.y + 12 + dy, { steps: 10 });
-        await p.mouse.up();
-      }
-    }
-    const text = await p.locator(".calc-list li .calc-nums").first().textContent();
-    await p.context().close();
-    return text;
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + box.height / 2);
+  await p.mouse.click(x - 150, y + 60);
+  await p.mouse.click(x, y);
+  await p.mouse.move(x - 40, y + 30);
+  await p.mouse.wheel(0, -120);
+  await expect(p.locator(".leaflet-zoom-anim")).toHaveCount(0);
+  const nums = p.locator(".calc-list li .calc-nums").first();
+  const before = (await nums.textContent())!;
+  expect(before).toMatch(/\d/);
+  const drag = async (sel: string, dx: number, dy: number) => {
+    await p.waitForTimeout(600);
+    const b = (await p.locator(sel).boundingBox())!;
+    await p.mouse.move(b.x + b.width / 2, b.y + 12);
+    await p.mouse.down();
+    await p.mouse.move(b.x + b.width / 2 + dx, b.y + 12 + dy, { steps: 10 });
+    await p.mouse.up();
   };
-  const clicked = await nums(false);
-  expect(clicked).toMatch(/\d/);
-  expect(await nums(true)).toBe(clicked);
+  for (const sel of [".calc-gun", ".calc-mark"]) {
+    await drag(sel, 70, -50);
+    await expect(nums).not.toHaveText(before);
+    await drag(sel, -70, 50);
+    await expect(nums).toHaveText(before);
+  }
 });
 
 test("the layer is picked next to the map name, on a phone in the corner of the map", async ({
@@ -1633,4 +1684,28 @@ test("the layer is picked next to the map name, on a phone in the corner of the 
   await ph.locator(".menu button", { hasText: /^Invasion v1$/ }).tap();
   await expect(chip).toHaveText("Invasion v1");
   await ctx.close();
+});
+
+test("a new route has no vehicle and opens the phase player only when one is picked", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.click(".tool[aria-label='Маршрут']:visible");
+  for (const [x, y] of [
+    [480, 330],
+    [620, 330],
+    [620, 470],
+  ])
+    await p.mouse.click(x, y);
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".draw-eta")).toHaveCount(0);
+  await expect(p.locator(".sim-bar")).toHaveCount(0);
+  await p.mouse.click(550, 330);
+  const kinds = p.locator(".line-pop .mv-list button");
+  await expect(kinds.filter({ hasText: /^Нет$/ })).toHaveClass("on");
+  await kinds.filter({ hasText: /^Лог$/ }).click();
+  await expect(p.locator(".sim-bar")).toBeVisible();
+  await kinds.filter({ hasText: /^Нет$/ }).click();
+  await expect(p.locator(".sim-bar")).toHaveCount(0);
 });

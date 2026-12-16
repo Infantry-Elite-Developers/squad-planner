@@ -12,10 +12,14 @@ import {
 } from "react-leaflet";
 import {
   DomEvent,
+  DomUtil,
   canvas,
   divIcon,
   type DivIcon,
+  type LatLng,
   type LatLngExpression,
+  type LeafletEvent,
+  type Map as LeafletMap,
   type Marker as LeafletMarker,
   type PathOptions,
   type Renderer,
@@ -322,8 +326,26 @@ type GunProps = {
   calc: Calc;
 };
 
+const grabbed = new WeakMap<object, { d: Point; at?: Point }>();
+const grab = (map: LeafletMap, e: LeafletEvent) => {
+  const m = e.target as LeafletMarker;
+  const px = fromLatLng(map.layerPointToLatLng(DomUtil.getPosition(m.getElement()!)));
+  const at = fromLatLng(m.getLatLng());
+  grabbed.set(m, { d: { x: at.x - px.x, y: at.y - px.y } });
+};
+const held = (e: LeafletEvent): Point => {
+  const g = grabbed.get(e.target);
+  const ll = (e as LeafletEvent & { latlng?: LatLng }).latlng;
+  if (g && ll) {
+    const p = fromLatLng(ll);
+    g.at = { x: p.x + g.d.x, y: p.y + g.d.y };
+  }
+  return g?.at ?? fromLatLng(ll ?? (e.target as LeafletMarker).getLatLng());
+};
+
 function GunMark({ g, at, mine, crew, toward, width, height, onMove, calc }: GunProps) {
   const ref = useRef<LeafletMarker>(null);
+  const map = useMap();
   const w = gunWeapon(g);
   const icon = useMemo(() => gunIcon(w.icon, g.n, g.c, crew, mine), [w.icon, g.n, g.c, crew, mine]);
   const { x, y } = at;
@@ -344,10 +366,11 @@ function GunMark({ g, at, mine, crew, toward, width, height, onMove, calc }: Gun
       zIndexOffset={mine ? 1000 : 950}
       eventHandlers={{
         click: () => calc.choose(g.id),
-        drag: (e) => onMove(g.id, fit(fromLatLng(e.target.getLatLng()), width, height)),
+        dragstart: (e) => grab(map, e),
+        drag: (e) => onMove(g.id, fit(held(e), width, height)),
         dragend: (e) => {
           suppressNextClick();
-          calc.moveGun(g.id, fit(fromLatLng(e.target.getLatLng()), width, height));
+          calc.moveGun(g.id, fit(held(e), width, height));
           onMove(g.id, null);
         },
         contextmenu: () => calc.dropGun(g.id),
@@ -606,14 +629,15 @@ export default function CalcLayer({
                 onAim(m.id);
                 onPick(m.id, false);
               },
+              dragstart: (e) => grab(map, e),
               drag: (e) => {
-                const p = fit(fromLatLng(e.target.getLatLng()), width, height);
+                const p = fit(held(e), width, height);
                 setDrag({ id: m.id, p });
                 send(m.id, m, p);
               },
               dragend: (e) => {
                 suppressNextClick();
-                calc.move(m.id, fit(fromLatLng(e.target.getLatLng()), width, height));
+                calc.move(m.id, fit(held(e), width, height));
                 send(m.id, m, null);
                 onAim(m.id);
                 setDrag(null);
