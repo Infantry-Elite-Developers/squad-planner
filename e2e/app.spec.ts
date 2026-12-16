@@ -292,6 +292,21 @@ test("the map view box closes with Esc and with a click outside it", async ({ br
   await expect(pop).toHaveCount(0);
 });
 
+test("the tactics button in the top bar opens the tactics tab and closes it again", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const btn = p.locator(".topbar button[title='Тактики']");
+  const tab = p.locator(".sidebar .tab.active");
+  await expect(tab).toHaveText("Фракции");
+  await btn.click();
+  await expect(tab).toHaveText("Тактики");
+  await expect(btn).toHaveAttribute("aria-pressed", "true");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-pressed", "false");
+  await expect(p.locator(".panel.sidebar.shut, .sidebar.shut")).toHaveCount(1);
+});
+
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();

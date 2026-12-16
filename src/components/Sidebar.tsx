@@ -5,7 +5,6 @@ import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
 import type { Teams as TeamsState } from "../units";
 import Teams from "./Teams";
-import { oneOf, usePref } from "../prefs";
 
 type Props = {
   objects: Placed[];
@@ -25,10 +24,12 @@ type Props = {
   open?: boolean;
   onClose?: () => void;
   shut?: boolean;
+  tab: Tab;
+  onTab: (t: Tab) => void;
   editor?: ReactNode;
 };
 
-type Tab = "teams" | "objects" | "tactics" | "layers";
+export type Tab = "teams" | "objects" | "tactics" | "layers";
 
 const TABS: { id: Tab; name: string }[] = [
   { id: "teams", name: tr("Фракции") },
@@ -55,14 +56,11 @@ export default function Sidebar({
   open,
   onClose,
   shut,
+  tab,
+  onTab: setTab,
   editor,
 }: Props) {
   const grab = useRef<number | null>(null);
-  const [tab, setTab] = usePref<Tab>(
-    "tab",
-    "teams",
-    oneOf("teams", "objects", "tactics", "layers"),
-  );
   const lastId = useRef<string | null>(null);
 
   const pick = (id: string, list: Placed[], e: MouseEvent) => {
