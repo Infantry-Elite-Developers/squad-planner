@@ -354,6 +354,12 @@ function Line({
               </button>
               <b>{tr("Техника")}</b>
               <div className="mv-list">
+                <button
+                  className={mvs.length ? "" : "on"}
+                  onClick={() => onEdit(d.id, { mv: undefined, mvs: undefined })}
+                >
+                  {tr("Нет")}
+                </button>
                 {MOVES.map((m) => (
                   <button
                     key={m.id}
@@ -371,15 +377,15 @@ function Line({
                   </button>
                 ))}
               </div>
-              <b>{tr("Задержка старта")}</b>
-              <div className="waits">
+              {mvs.length > 0 && <b>{tr("Задержка старта")}</b>}
+              <div className="waits" hidden={!mvs.length}>
                 {WAITS.map((w) => (
                   <button key={w} className={w === wait ? "on" : ""} onClick={() => setWait(w)}>
                     {w ? `${w} ${tr("с")}` : tr("нет")}
                   </button>
                 ))}
               </div>
-              <label>
+              <label hidden={!mvs.length}>
                 {tr("Своя, с")}
                 <input
                   type="number"
@@ -400,7 +406,9 @@ function Line({
             icon={headIcon(pts[n - 2], pts[n - 1], color)}
             interactive={false}
           />
-          <EtaLabel p={pts[n - 1]} pts={pts} mvs={mvs} wait={wait} stops={d.stops} />
+          {mvs.length > 0 && (
+            <EtaLabel p={pts[n - 1]} pts={pts} mvs={mvs} wait={wait} stops={d.stops} />
+          )}
           {d.kind === "route" &&
             pts.map((p, i) => {
               const s = i > 0 && i < n - 1 ? (d.stops?.[i] ?? 0) : 0;
@@ -655,7 +663,7 @@ function Drawer({ tool, side, mvs, brushColor, brushWidth, width, height, onDraw
         id: crypto.randomUUID(),
         kind: tool as DrawKind,
         side,
-        mv: mvs[0] ?? "logi",
+        ...(tool === "strike" ? { mv: mvs[0] ?? "logi" } : mvs.length ? { mv: mvs[0] } : {}),
         ...(mvs.length > 1 && tool !== "strike" ? { mvs } : {}),
         pts: clean,
       });
@@ -772,7 +780,7 @@ function Drawer({ tool, side, mvs, brushColor, brushWidth, width, height, onDraw
           position={toLatLng(tip.x, tip.y)}
           icon={textIcon(
             "draw-len",
-            tool === "strike"
+            tool === "strike" || !mvs.length
               ? fmtLen(len)
               : `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(all, mvs, 0, mount, mapK)}`,
           )}

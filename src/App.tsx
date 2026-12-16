@@ -113,7 +113,7 @@ const GOOD =
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
-  Array.isArray(v) && v.length > 0 && v.every((m) => MOVES.some((x) => x.id === m));
+  Array.isArray(v) && v.every((m) => MOVES.some((x) => x.id === m));
 const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
 const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   !!v &&
@@ -266,7 +266,7 @@ export default function App({ me }: { me: Me | null }) {
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
   const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
-  const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
+  const [mvs, setMvs] = usePref<MoveClass[]>("lineMoves", [], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();

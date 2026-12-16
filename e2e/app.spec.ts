@@ -1585,3 +1585,27 @@ test("the layer is picked next to the map name, on a phone in the corner of the 
   await expect(chip).toHaveText("Invasion v1");
   await ctx.close();
 });
+
+test("a new route has no vehicle and opens the phase player only when one is picked", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.click(".tool[aria-label='Маршрут']:visible");
+  for (const [x, y] of [
+    [480, 330],
+    [620, 330],
+    [620, 470],
+  ])
+    await p.mouse.click(x, y);
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".draw-eta")).toHaveCount(0);
+  await expect(p.locator(".sim-bar")).toHaveCount(0);
+  await p.mouse.click(550, 330);
+  const kinds = p.locator(".line-pop .mv-list button");
+  await expect(kinds.filter({ hasText: /^Нет$/ })).toHaveClass("on");
+  await kinds.filter({ hasText: /^Лог$/ }).click();
+  await expect(p.locator(".sim-bar")).toBeVisible();
+  await kinds.filter({ hasText: /^Нет$/ }).click();
+  await expect(p.locator(".sim-bar")).toHaveCount(0);
+});
