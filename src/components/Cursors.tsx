@@ -140,7 +140,7 @@ export default function Cursors({
         const u = st.user as User | undefined;
         if (id === aw.clientID || !c || !u) return;
         live.add(id);
-        const key = `${u.id}\n${u.name}`;
+        const key = `${u.id}\n${u.name}\n${color(u.id)}`;
         let e = marks.get(id);
         if (!e || e.key !== key) {
           e?.m.remove();
