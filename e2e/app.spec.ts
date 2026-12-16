@@ -830,6 +830,38 @@ test("the build number sits in the help window, the map corner shows only the sq
   await expect(p.locator(".keys-build")).toContainText("Сборка");
 });
 
+test("every deck role button shows its whole name in the side panel", async ({ browser }) => {
+  const p = await open(browser, null, {
+    mapId: "albasrah",
+    layerId: "AlBasrah_AAS_v1",
+    us: 0,
+    picked: [],
+    plans: {},
+    lines: {},
+    teams: {
+      blue: { faction: "CAF", type: "Combined Arms" },
+      red: { faction: "", type: "" },
+    },
+  });
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  const roles = p.locator(".unit-types .mv");
+  await expect(roles.filter({ hasText: "Броне­разведы­вательное" })).toBeVisible();
+  const cut = await roles.evaluateAll((list) => {
+    const panel = document.querySelector(".sidebar")!;
+    const edge =
+      panel.getBoundingClientRect().right - parseFloat(getComputedStyle(panel).paddingRight);
+    return list
+      .filter((b) => {
+        const text = document.createRange();
+        text.selectNodeContents(b);
+        const right = Math.max(b.getBoundingClientRect().right, text.getBoundingClientRect().right);
+        return right > edge + 0.5;
+      })
+      .map((b) => b.textContent);
+  });
+  expect(cut).toEqual([]);
+});
+
 test("a repair station from the fob list goes on the map", async ({ browser }) => {
   const p = await open(browser, null, {
     ...invasion("albasrah", "AlBasrah_AAS_v2"),
