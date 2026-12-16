@@ -269,7 +269,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   const pop = p.locator(".leaflet-popup", { hasText: "Техника" });
   await p.mouse.click(550, 330);
   await pop.locator(".mv-list button[title='Танк']").click();
-  await expect.poll(async () => (await route())?.mvs).toEqual(expect.arrayContaining(["tank"]));
+  await expect.poll(async () => (await route())?.mv).toBe("tank");
   expect((await route())!.pts).toEqual(drawn);
 
   await p.mouse.click(550, 330);
