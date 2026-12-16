@@ -1351,7 +1351,7 @@ button:focus-visible {
     justify-content: flex-start;
     align-items: center;
     gap: 6px;
-    padding: 6px;
+    padding: 6px 4px;
     pointer-events: auto;
     background: var(--sp-bg-panel);
     border-bottom: 1px solid var(--sp-border);
@@ -2608,16 +2608,19 @@ button:focus-visible {
     min-height: 44px;
   }
   .isl > button {
-    width: 44px;
+    width: 40px;
     height: 44px;
   }
   .topbar .dropdown {
     height: 44px;
+    padding: 0 6px;
+    gap: 4px;
   }
   .topbar .dropdown span {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    font: 600 16px var(--sp-font-num);
   }
   .leftbar {
     width: min(356px, 92vw);
