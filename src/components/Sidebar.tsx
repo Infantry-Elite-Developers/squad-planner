@@ -34,7 +34,7 @@ const TABS: { id: Tab; name: string }[] = [
   { id: "teams", name: tr("Фракции") },
   { id: "objects", name: tr("Объекты") },
   { id: "tactics", name: tr("Тактики") },
-  { id: "layers", name: tr("Слои") },
+  { id: "layers", name: tr("Вид карты") },
 ];
 
 export default function Sidebar({

@@ -15,6 +15,7 @@ type Props = {
   extra?: string;
   disabled?: boolean;
   title?: string;
+  className?: string;
   onChange?: (value: string) => void;
 };
 
@@ -25,6 +26,7 @@ export default function Dropdown({
   extra,
   disabled,
   title,
+  className,
   onChange,
 }: Props) {
   const button = useRef<HTMLButtonElement>(null);
@@ -69,7 +71,7 @@ export default function Dropdown({
     <>
       <button
         ref={button}
-        className="dropdown"
+        className={className ? `dropdown ${className}` : "dropdown"}
         title={title}
         disabled={disabled}
         onClick={() => setOpen(!open)}

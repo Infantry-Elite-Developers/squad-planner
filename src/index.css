@@ -2255,6 +2255,12 @@ button:focus-visible {
 .sidebar.shut ~ .layers {
   right: 12px;
 }
+.isl > .layer-dd {
+  min-width: 0;
+}
+.layer-chip {
+  display: none;
+}
 .placed li .sqd-n {
   width: 16px;
   height: 16px;
@@ -2283,6 +2289,27 @@ button:focus-visible {
   }
   .sidebar.shut ~ .layers {
     right: 8px;
+  }
+  .isl > .layer-dd {
+    display: none;
+  }
+  .layer-chip {
+    display: block;
+    position: absolute;
+    z-index: 1000;
+    top: 8px;
+    left: 8px;
+  }
+  .layer-chip .dropdown {
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    gap: 8px;
+    background: var(--sp-bg-panel);
+    border: 0;
+    border-radius: var(--sp-radius-md);
+    box-shadow: var(--sp-shadow-island);
+    font: 600 15px var(--sp-font-num);
   }
 }
 
