@@ -3,21 +3,26 @@
 body { margin: 0; min-width: 320px; background: #11141b; }
 button, select { font: inherit; }
 button { color: inherit; cursor: pointer; }
-.overlay-shell { width: 100%; min-height: 100vh; padding: 5px; background: rgba(17, 20, 27, .96); border: 1px solid rgba(139, 154, 177, .35); border-radius: 10px; }
+.overlay-shell { width: 100%; min-height: 100vh; padding: 8px; background: #171717; border: 1px solid #3b3935; border-radius: 8px; box-shadow: 0 12px 30px #0008; }
 .overlay-titlebar { display: flex; align-items: center; gap: 6px; padding: 3px 2px 6px; user-select: none; -webkit-app-region: drag; }
 .overlay-titlebar strong { font-size: 13px; }
 .overlay-titlebar span { color: #8f99ab; font-size: 11px; }
 .overlay-actions { display: flex; gap: 4px; margin-left: auto; -webkit-app-region: no-drag; }
 .overlay-actions button, .overlay-footer button { border: 1px solid #394252; border-radius: 6px; background: #202632; padding: 5px 9px; }
 .overlay-actions button:hover, .overlay-footer button:hover { background: #2a3341; }
-.overlay-controls { display: grid; grid-template-columns: 1.15fr 1.55fr .9fr; gap: 6px; }
+.overlay-controls { display: grid; grid-template-columns: 1fr 1.35fr .85fr; gap: 6px; align-items: end; }
+.overlay-mode { grid-column: 1 / -1; display: flex; gap: 3px; padding: 3px; border: 1px solid #37342f; border-radius: 6px; background: #211f1b; }
+.overlay-mode button { flex: 1; border: 0; border-radius: 4px; background: transparent; color: #968f83; padding: 5px; font-size: 10px; }
+.overlay-mode button.active { background: #d7a73e; color: #171717; font-weight: 700; }
 .overlay-controls label { display: grid; gap: 4px; color: #8f99ab; font-size: 10px; }
 .overlay-controls select { width: 100%; min-width: 0; border: 1px solid #394252; border-radius: 6px; background: #202632; color: #eef1f7; padding: 7px 6px; font-size: 11px; }
 .overlay-status { display: flex; gap: 12px; padding: 9px 2px; color: #aab4c5; font-size: 11px; }
 .overlay-status span:first-child { color: #d7a84d; font-weight: 700; }
-.overlay-map { position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid #3b4658; border-radius: 8px; background-color: #222936; background-position: center; background-size: cover; }
+.overlay-map { position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid #504a3f; border-radius: 6px; background-color: #222936; background-position: center; background-size: cover; }
+.overlay-lanes { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.overlay-lanes line { stroke: #e0b44d; stroke-width: 8; stroke-linecap: round; opacity: .48; vector-effect: non-scaling-stroke; }
 .overlay-map::after { position: absolute; inset: 0; background: linear-gradient(rgba(7, 9, 12, .12), rgba(7, 9, 12, .35)); content: ""; pointer-events: none; }
-.overlay-point { position: absolute; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 22px; min-width: 22px; height: 22px; transform: translate(-50%, -50%); border: 2px solid #cad1dc; border-radius: 12px; background: rgba(20, 25, 33, .85); padding: 0; }
+.overlay-point { position: absolute; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 20px; min-width: 20px; height: 20px; transform: translate(-50%, -50%); border: 2px solid #d5d0c4; border-radius: 12px; background: #25231f; padding: 0; }
 .overlay-point-number { font-size: 9px; font-weight: 800; }
 .overlay-point-name { position: absolute; top: 21px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 130px; overflow: hidden; color: #fff; text-shadow: 0 1px 3px #000; font-size: 8px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .overlay-point.next { border-color: #e6b64c; box-shadow: 0 0 0 4px rgba(230, 182, 76, .25); }
@@ -29,4 +34,4 @@ button { color: inherit; cursor: pointer; }
 .overlay-language { display: flex; justify-content: flex-end; gap: 2px; margin: 4px 0; }
 .overlay-language button { border: 1px solid #394252; background: #202632; color: #8f99ab; padding: 2px 6px; font-size: 9px; }
 .overlay-language button.active { background: #b38736; color: #fff; }
-.overlay-settings { position: absolute; inset: 42px 8px auto; z-index: 4; display: grid; gap: 10px; padding: 12px; border: 1px solid #49566b; border-radius: 8px; background: #171d27; box-shadow: 0 10px 24px #0008; font-size: 11px; } .overlay-settings label { display: grid; gap: 4px; color: #aab4c5; } .overlay-settings input:not([type="checkbox"]) { border: 1px solid #394252; border-radius: 5px; background: #202632; color: #eef1f7; padding: 6px; }
+.overlay-settings { position: absolute; inset: 42px 8px auto; z-index: 4; display: grid; gap: 10px; padding: 14px; border: 1px solid #5b5447; border-radius: 8px; background: #211f1b; box-shadow: 0 12px 28px #000b; font-size: 11px; } .overlay-settings-head { display: flex; align-items: center; justify-content: space-between; color: #e4d7bc; } .overlay-settings-head button { border: 0; background: transparent; color: #a7a092; font-size: 18px; } .overlay-settings label { display: grid; gap: 4px; color: #aaa295; } .overlay-settings input:not([type="checkbox"]), .overlay-settings select { border: 1px solid #49443a; border-radius: 5px; background: #171717; color: #eee8dc; padding: 7px; }

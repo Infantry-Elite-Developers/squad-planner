@@ -22,6 +22,7 @@ declare global {
 
 const SITE = "https://elite.myftp.org";
 const RAAS_MAPS = MAPS.filter((item) => mapsInfo[item.id]?.layers.some((layer) => layer.mode === "RAAS"));
+const PLAY_MAPS = MAPS.filter((item) => mapsInfo[item.id]?.layers.some((layer) => layer.mode === "RAAS" || layer.mode === "Invasion"));
 const firstMap = RAAS_MAPS[0].id;
 const STORAGE_KEY = "sqp:overlay-state";
 const COPY = {
@@ -30,11 +31,13 @@ const COPY = {
 } as const;
 
 type Language = "en" | "ru";
+type Mode = "RAAS" | "Invasion";
 type OverlayState = {
   mapId: string;
   layerId: string;
   picked: number[];
   side: 0 | 1;
+  mode?: Mode;
 };
 
 function readState(): Partial<OverlayState> {
@@ -55,7 +58,8 @@ function Overlay() {
   const text = COPY[language];
   const saved = useMemo(readState, []);
   const savedMap = typeof saved.mapId === "string" && mapsInfo[saved.mapId] ? saved.mapId : firstMap;
-  const savedLayers = mapsInfo[savedMap].layers.filter((item) => item.mode === "RAAS");
+  const savedMode: Mode = saved.mode === "Invasion" ? "Invasion" : "RAAS";
+  const savedLayers = mapsInfo[savedMap].layers.filter((item) => item.mode === savedMode);
   const savedLayer = typeof saved.layerId === "string" && savedLayers.some((item) => item.id === saved.layerId)
     ? saved.layerId
     : savedLayers[0].id;
@@ -63,12 +67,13 @@ function Overlay() {
   const [layerId, setLayerId] = useState(savedLayer);
   const [picked, setPicked] = useState<number[]>(Array.isArray(saved.picked) ? saved.picked : []);
   const [side, setSide] = useState<0 | 1>(saved.side === 1 ? 1 : 0);
+  const [mode, setMode] = useState<Mode>(savedMode);
   const [settings, setSettings] = useState(false);
   const [autostart, setAutostart] = useState(() => localStorage.getItem("sqp:overlay-autostart") === "1");
   const [hotkey, setHotkey] = useState(() => localStorage.getItem("sqp:overlay-hotkey") ?? "CommandOrControl+Shift+O");
-  const map = RAAS_MAPS.find((item) => item.id === mapId) ?? RAAS_MAPS[0];
+  const map = MAPS.find((item) => item.id === mapId) ?? RAAS_MAPS[0];
   const data = mapsInfo[mapId];
-  const layers = data?.layers.filter((item) => item.mode === "RAAS") ?? [];
+  const layers = data?.layers.filter((item) => item.mode === mode) ?? [];
   const layer = layers.find((item) => item.id === layerId) ?? layers[0];
   const result = useMemo(
     () => (layer ? solve(layer, picked, side) : null),
@@ -83,13 +88,20 @@ function Overlay() {
     : new Set<number>();
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mapId, layerId, picked, side }));
-  }, [mapId, layerId, picked, side]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mapId, layerId, picked, side, mode }));
+  }, [mapId, layerId, picked, side, mode]);
 
   const changeMap = (id: string) => {
-    const next = mapsInfo[id]?.layers.find((item) => item.mode === "RAAS")?.id ?? "";
+    const next = mapsInfo[id]?.layers.find((item) => item.mode === mode)?.id ?? "";
     setMapId(id);
     setLayerId(next);
+    setPicked([]);
+  };
+
+  const changeMode = (next: Mode) => {
+    const nextLayer = data?.layers.find((item) => item.mode === next)?.id ?? "";
+    setMode(next);
+    setLayerId(nextLayer);
     setPicked([]);
   };
 
@@ -126,10 +138,13 @@ function Overlay() {
         </div>
       </header>
       <section className="overlay-controls">
+        <div className="overlay-mode" role="tablist">
+          {(["RAAS", "Invasion"] as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} onClick={() => changeMode(item)}>{item}</button>)}
+        </div>
         <label>
           {text.map}
           <select value={mapId} onChange={(event) => changeMap(event.target.value)}>
-            {RAAS_MAPS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            {PLAY_MAPS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <label>
@@ -153,6 +168,13 @@ function Overlay() {
       </section>
       <div className="overlay-language" role="group" aria-label="Language"><button type="button" className={language === "en" ? "active" : ""} onClick={() => { setLanguage("en"); localStorage.setItem("sqp:overlay-language", "en"); }}>EN</button><button type="button" className={language === "ru" ? "active" : ""} onClick={() => { setLanguage("ru"); localStorage.setItem("sqp:overlay-language", "ru"); }}>RU</button></div>
       <section className="overlay-map" style={{ backgroundImage: `url(${SITE}${map.image})` }}>
+        <svg className="overlay-lanes" viewBox={`0 0 ${map.width} ${map.height}`} preserveAspectRatio="none" aria-hidden="true">
+          {layer?.lanes.map((lane, index) => lane.clusters.slice(0, -1).map((cluster, pointIndex) => {
+            const from = data.points[cluster[0]];
+            const to = data.points[lane.clusters[pointIndex + 1]?.[0] ?? cluster[0]];
+            return from && to ? <line key={`${index}-${pointIndex}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} /> : null;
+          }))}
+        </svg>
         {data.points.map((point, id) => {
           const pointSteps = result?.steps.get(id);
           const step = result?.pinned.get(id) ?? (pointSteps ? [...pointSteps].sort((a, b) => a - b).join("/") : undefined);
