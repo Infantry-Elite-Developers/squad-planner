@@ -1851,7 +1851,16 @@ export default function App({ me }: { me: Me | null }) {
     const n = typeof was[t] === "number" ? was[t] : 0;
     if (n >= 2) return;
     writePref("tipsSeen", { ...was, [t]: n + 1 });
-    flash(<HintRows rows={TIPS[t]} />);
+    const rows = TIPS[t];
+    flash(
+      <HintRows
+        rows={
+          rows.length > 3
+            ? [...rows.slice(0, 3), [[], tr("Остальные подсказки в окне i внизу")]]
+            : rows
+        }
+      />,
+    );
   };
   const flip = (d: "l" | "r") =>
     matchMedia(PHONE).matches
@@ -2439,8 +2448,8 @@ export default function App({ me }: { me: Me | null }) {
                     showHints(false);
                     flash(
                       TOUCH
-                        ? tr("Подсказки скрыты. Вернуть: значок i внизу")
-                        : tr("Подсказки скрыты. Вернуть: значок i внизу или клавиша ?"),
+                        ? tr("Подсказки скрыты, вернуть их можно значком i внизу")
+                        : tr("Подсказки скрыты, вернуть их можно значком i внизу или клавишей ?"),
                     );
                   }}
                 >

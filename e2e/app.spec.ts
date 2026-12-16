@@ -924,10 +924,10 @@ test("territory control shows hexes and destruction shows cache zones by phase",
       return { blue, red };
     });
   await pick("Gorodok_RAAS_v1");
-  await expect(p.locator(".layers-pop .tip")).toContainText("Кликай выпавшие точки");
+  await expect(p.locator(".layers-pop .tip")).toContainText("Отмечай выпавшие точки");
   const before = await tint();
   await pick("Gorodok_TC_v1");
-  await expect(p.locator(".layers-pop .tip")).toContainText("Клик по номеру гекса");
+  await expect(p.locator(".layers-pop .tip")).toContainText("Нажми на номер гекса");
   await expect(p.locator(".flag")).toHaveCount(0);
   await expect
     .poll(async () => {
@@ -936,7 +936,7 @@ test("territory control shows hexes and destruction shows cache zones by phase",
     })
     .toBeGreaterThan(3000);
   await pick("Gorodok_Destruction_v1");
-  await expect(p.locator(".layers-pop .tip")).toContainText("Номер зоны: фаза");
+  await expect(p.locator(".layers-pop .tip")).toContainText("Номер зоны означает фазу");
   await expect(p.locator(".flag.cache")).toHaveCount(6);
   await expect(p.locator(".flag.cache .num").last()).toHaveText("3");
 });
@@ -1417,5 +1417,25 @@ test("a palette icon shows its name on hover and on a long press on a phone", as
   await expect(p.locator(".lib-peek")).toHaveText(name!);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await expect(p.locator(".lib-peek")).toHaveCount(0);
+  await ctx.close();
+});
+
+test("on a phone a tool card shows three tips and sends the rest to the i window", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  const rows = p.locator(".toast .hint-rows li");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toHaveText("Первое касание ставит орудие, следующие ставят цели");
+  await expect(rows.last()).toHaveText("Остальные подсказки в окне i внизу");
   await ctx.close();
 });
