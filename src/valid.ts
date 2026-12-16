@@ -1,3 +1,5 @@
+import { WEAPONS, type Own } from "./ballistics";
+import type { Gun, Mark } from "./calc";
 import { ABILITIES, type Zone } from "./cmd";
 import type { Drawing } from "./drawings";
 import type { Point } from "./map/coords";
@@ -71,6 +73,51 @@ export const okZone = (o: unknown): o is Zone => {
   return (
     one(["arty", "carpet", "plane", "uav", "mortar"])(z.kind) &&
     opt(z.v, one(ABILITIES.map((a) => a.id)))
+  );
+};
+
+export const okOwn = (v: unknown): v is Own => {
+  const o = v as Own;
+  return (
+    !!o &&
+    num(o.v) &&
+    o.v > 0 &&
+    num(o.gs) &&
+    o.gs > 0 &&
+    num(o.moa) &&
+    o.moa >= 0 &&
+    (o.unit === "deg" || o.unit === "mil")
+  );
+};
+
+export const okKind = (v: unknown): v is string => v === "own" || WEAPONS.some((w) => w.id === v);
+
+export const okGun = (o: unknown): o is Gun => {
+  const g = o as Gun;
+  return (
+    !!g &&
+    str(g.id) &&
+    int(g.n) &&
+    g.n > 0 &&
+    num(g.x) &&
+    num(g.y) &&
+    okKind(g.w) &&
+    hex(g.c) &&
+    opt(g.own, okOwn)
+  );
+};
+
+export const okMark = (o: unknown): o is Mark => {
+  const m = o as Mark;
+  return (
+    !!m &&
+    str(m.id) &&
+    int(m.n) &&
+    m.n > 0 &&
+    num(m.x) &&
+    num(m.y) &&
+    typeof m.name === "string" &&
+    opt(m.hi, (v) => typeof v === "boolean")
   );
 };
 

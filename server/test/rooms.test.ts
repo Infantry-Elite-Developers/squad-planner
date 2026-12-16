@@ -183,6 +183,18 @@ test("live rooms", async (t) => {
       assert.deepEqual(read(r.doc).hx, { "5": 2, "7": 1 });
   });
 
+  await t.test("guns and targets set by two people merge", async () => {
+    const gun = { id: "g1", n: 1, x: 100, y: 100, w: "mortar", c: "#ff4fd8" };
+    const mark = { id: "t1", n: 1, x: 300, y: 100, name: "warehouse" };
+    write(ra.doc, { ...read(ra.doc), mg: [gun] });
+    write(rf.doc, { ...read(rf.doc), mt: [mark] });
+    await wait(300);
+    for (const r of [ra, rf]) {
+      assert.deepEqual(read(r.doc).mg, [gun]);
+      assert.deepEqual(read(r.doc).mt, [mark]);
+    }
+  });
+
   await t.test(
     "cursor names come from the session, not the client",
     async () => {
@@ -270,6 +282,8 @@ test("live rooms", async (t) => {
     const ids = JSON.parse(row.plan).o.map((o: { id: string }) => o.id);
     assert.ok(ids.includes("late"));
     assert.deepEqual(JSON.parse(row.plan).hx, { "5": 2, "7": 1 });
+    assert.equal(JSON.parse(row.plan).mg[0].w, "mortar");
+    assert.equal(JSON.parse(row.plan).mt[0].name, "warehouse");
   });
 
   await s.close().catch(() => undefined);

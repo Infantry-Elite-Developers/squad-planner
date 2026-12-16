@@ -60,13 +60,17 @@ function Choice({ g, on, onPick }: { g: Weapon; on: boolean; onPick: (id: string
   );
 }
 
-export function WeaponPick({ calc }: { calc: Calc }) {
-  const w = calc.weapon;
+type PickProps = { calc: Calc; onPicked?: () => void };
+
+export function WeaponPick({ calc, onPicked }: PickProps) {
+  const w = calc.fresh ? calc.next : calc.weapon;
+  const o = calc.fresh ? calc.nextOwn : calc.own;
   const [open, setOpen] = useState(false);
   const top = Math.round(reach(w));
   const pick = (id: string) => {
     calc.pick(id);
     setOpen(false);
+    onPicked?.();
   };
   return (
     <div className="calc-pick">
@@ -86,35 +90,35 @@ export function WeaponPick({ calc }: { calc: Calc }) {
             </Fragment>
           ))}
           <h4 className="calc-group">{tr("Своё орудие")}</h4>
-          <Choice g={own(calc.own)} on={w.id === "own"} onPick={pick} />
+          <Choice g={own(o)} on={w.id === "own"} onPick={pick} />
         </div>
       )}
       {w.id === "own" && (
         <div className="calc-own">
           <Field
             label={tr("Скорость, м/с")}
-            value={calc.own.v}
+            value={o.v}
             min={1}
             max={2000}
             step={1}
-            onSet={(v) => calc.setOwn({ ...calc.own, v })}
+            onSet={(v) => calc.setOwn({ ...o, v })}
           />
           <Field
             label={tr("Гравитация, ×")}
-            value={calc.own.gs}
+            value={o.gs}
             min={0.1}
             max={10}
             step={0.1}
-            onSet={(gs) => calc.setOwn({ ...calc.own, gs })}
+            onSet={(gs) => calc.setOwn({ ...o, gs })}
           />
           <p className="muted calc-note">{tr("Гравитация множителем: обычно 1, у ракет 2")}</p>
           <Field
             label={tr("Разброс, MOA")}
-            value={calc.own.moa}
+            value={o.moa}
             min={0}
             max={3000}
             step={1}
-            onSet={(moa) => calc.setOwn({ ...calc.own, moa })}
+            onSet={(moa) => calc.setOwn({ ...o, moa })}
           />
           <p className="muted calc-note">
             {tr(
@@ -124,14 +128,14 @@ export function WeaponPick({ calc }: { calc: Calc }) {
           <div className="calc-units">
             <span className="muted">{tr("Угол")}</span>
             <button
-              className={calc.own.unit === "deg" ? "mv active" : "mv"}
-              onClick={() => calc.setOwn({ ...calc.own, unit: "deg" })}
+              className={o.unit === "deg" ? "mv active" : "mv"}
+              onClick={() => calc.setOwn({ ...o, unit: "deg" })}
             >
               {tr("Градусы")}
             </button>
             <button
-              className={calc.own.unit === "mil" ? "mv active" : "mv"}
-              onClick={() => calc.setOwn({ ...calc.own, unit: "mil" })}
+              className={o.unit === "mil" ? "mv active" : "mv"}
+              onClick={() => calc.setOwn({ ...o, unit: "mil" })}
             >
               {tr("Мили")}
             </button>
@@ -165,20 +169,22 @@ export function CalcExtras({ calc }: { calc: Calc }) {
           </li>
         </ul>
       )}
-      <div className="calc-inks">
-        <span className="muted">{tr("Цвет на карте")}</span>
-        {INKS.map((c) => (
-          <button
-            key={c}
-            className={c === calc.ink ? "sqd-col on" : "sqd-col"}
-            style={{ background: c }}
-            title={tr("Цвет на карте")}
-            aria-label={tr("Цвет на карте")}
-            aria-pressed={c === calc.ink}
-            onClick={() => calc.setInk(c)}
-          />
-        ))}
-      </div>
+      {calc.gun && (
+        <div className="calc-inks">
+          <span className="muted">{tr("Цвет орудия {n}", { n: calc.gun.n })}</span>
+          {INKS.map((c) => (
+            <button
+              key={c}
+              className={c === calc.ink ? "sqd-col on" : "sqd-col"}
+              style={{ background: c }}
+              title={tr("Цвет орудия {n}", { n: calc.gun!.n })}
+              aria-label={tr("Цвет орудия {n}", { n: calc.gun!.n })}
+              aria-pressed={c === calc.ink}
+              onClick={() => calc.setInk(c)}
+            />
+          ))}
+        </div>
+      )}
       <button className="calc-what" aria-expanded={legend} onClick={() => setLegend(!legend)}>
         {tr("Что значат круги и линии")}
         <i className="chev" />

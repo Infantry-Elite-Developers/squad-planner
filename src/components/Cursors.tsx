@@ -53,15 +53,25 @@ export default function Cursors({
 
   useEffect(() => {
     let last = 0;
+    let wait = 0;
+    let next: Drag | null = null;
+    const push = () => {
+      wait = 0;
+      last = Date.now();
+      aw.setLocalStateField("drag", next);
+    };
     const off = onPreview(map, ({ ids, dx, dy, rot, by }) => {
       if (by) return;
-      const now = Date.now();
-      if (ids.length && now - last < 50) return;
-      last = now;
-      aw.setLocalStateField("drag", ids.length ? { ph, ids, dx, dy, rot } : null);
+      next = ids.length ? { ph, ids, dx, dy, rot } : null;
+      const gap = Date.now() - last;
+      if (!ids.length || gap >= 50) {
+        clearTimeout(wait);
+        push();
+      } else if (!wait) wait = window.setTimeout(push, 50 - gap);
     });
     return () => {
       off();
+      clearTimeout(wait);
       aw.setLocalStateField("drag", null);
     };
   }, [map, aw, ph]);

@@ -61,7 +61,9 @@ import {
   hexes,
   nums,
   okColor,
+  okGun,
   okLine,
+  okMark,
   okObj,
   okTeam,
   okTeams,
@@ -95,7 +97,8 @@ import CmdPicker from "./components/CmdPicker";
 import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
-import { useCalc } from "./calc";
+import { legacy, useCalc, type Gun, type Mark } from "./calc";
+import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
 import { changed, desk as fetchDesk } from "./tickets";
@@ -142,6 +145,8 @@ const upsert = <T extends { id: string }>(list: T[] | undefined, id: string, v: 
   return i < 0 ? [...l, v] : l.map((x, j) => (j === i ? v : x));
 };
 const NO_ZONES: Zone[] = [];
+const NO_GUNS: Gun[] = [];
+const NO_MARKS: Mark[] = [];
 const TIPS = TOUCH ? TAPS : MOUSE;
 const TIPS_ALL = TOUCH ? TAPS_ALL : MOUSE_ALL;
 const noKey = (s: string) => (TOUCH ? s.replace(/ \(G\)$/, "") : s);
@@ -320,6 +325,9 @@ export default function App({ me }: { me: Me | null }) {
     (v): v is number => typeof v === "number" && [2, 4, 7, 12].includes(v),
   );
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
+  const [old] = useState(() => (init?.guns || init?.marks ? null : legacy()));
+  const [guns, setGuns] = useState<Record<string, Gun[]>>(init?.guns ?? old?.guns ?? {});
+  const [marks, setMarks] = useState<Record<string, Mark[]>>(init?.marks ?? old?.marks ?? {});
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(init?.gcols ?? {});
   const [phases, setPhases] = useState<Record<string, Phase[]>>(init?.phases ?? {});
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
@@ -360,7 +368,18 @@ export default function App({ me }: { me: Me | null }) {
   }, [hints]);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
-  const calc = useCalc(map.id, map.width, map.height, tool === "calc");
+  const gunList = guns[mapId] ?? NO_GUNS;
+  const markList = marks[mapId] ?? NO_MARKS;
+  const calc = useCalc(
+    map.id,
+    map.width,
+    map.height,
+    tool === "calc",
+    gunList,
+    markList,
+    (f) => setGuns((p) => ({ ...p, [mapId]: f(p[mapId] ?? NO_GUNS) })),
+    (f) => setMarks((p) => ({ ...p, [mapId]: f(p[mapId] ?? NO_MARKS) })),
+  );
   const mortar = tool === "calc";
   const [book, setBook] = useState(false);
   const [calcFocus, setCalcFocus] = useState<string | null>(null);
@@ -425,10 +444,28 @@ export default function App({ me }: { me: Me | null }) {
               gc: gcols[mapId] ?? {},
               z: zoneList,
               hx: hexOwn,
+              mg: gunList,
+              mt: markList,
             } as Snap,
           }
         : null,
-    [room, mapId, layerId, us, picked, hexOwn, teams, phs, plans, lines, names, gcols, zoneList],
+    [
+      room,
+      mapId,
+      layerId,
+      us,
+      picked,
+      hexOwn,
+      teams,
+      phs,
+      plans,
+      lines,
+      names,
+      gcols,
+      zoneList,
+      gunList,
+      markList,
+    ],
   );
   const full = (s: Snap) => {
     const m = room!.map;
@@ -451,6 +488,8 @@ export default function App({ me }: { me: Me | null }) {
     setGnames((p) => ({ ...p, [m]: texts(s.gn) }));
     setGcols((p) => ({ ...p, [m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [m]: only(s.z, okZone) }));
+    setGuns((p) => ({ ...p, [m]: only(s.mg, okGun) }));
+    setMarks((p) => ({ ...p, [m]: only(s.mt, okMark) }));
     setCurPh((p) => ({
       ...p,
       [m]: s.phases.some((f) => f.id === p[m]) ? p[m] : s.phases[0].id,
@@ -465,6 +504,8 @@ export default function App({ me }: { me: Me | null }) {
       gn: (v) => typeof v === "string",
       gc: okColor,
       hx: okTeam,
+      mg: okGun,
+      mt: okMark,
     };
     const cs = all.map((c) =>
       c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
@@ -521,12 +562,20 @@ export default function App({ me }: { me: Me | null }) {
       if (key === "p") setPicked(nums(v));
       if (key === "t") setTeams(okTeams(v) ? v : NO_TEAMS);
     }
-    const z = by("z");
-    if (z.length)
-      setZones((p) => ({
-        ...p,
-        [m]: z.reduce((l, { key, v }) => upsert(l, key, v as Zone | undefined), p[m] ?? []),
-      }));
+    const byId = <T extends { id: string }>(
+      n: string,
+      set: Dispatch<SetStateAction<Record<string, T[]>>>,
+    ) => {
+      const c = by(n);
+      if (c.length)
+        set((p) => ({
+          ...p,
+          [m]: c.reduce((l, { key, v }) => upsert(l, key, v as T | undefined), p[m] ?? []),
+        }));
+    };
+    byId<Zone>("z", setZones);
+    byId<Gun>("mg", setGuns);
+    byId<Mark>("mt", setMarks);
     const f = by("phases");
     if (f.length)
       setPhases((p) => {
@@ -570,6 +619,7 @@ export default function App({ me }: { me: Me | null }) {
     },
   });
   const { claim } = live;
+  const crews = useCrews(room ? live.aw : null, calc.claim, me);
   const selIds = useMemo(
     () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
     [sel, objects],
@@ -751,8 +801,10 @@ export default function App({ me }: { me: Me | null }) {
     setSel([]);
   }, [pk]);
 
-  const hist = useHistory({ plans, lines, gnames, gcols, zones, phases }, (s) => {
+  const hist = useHistory({ plans, lines, gnames, gcols, zones, phases, guns, marks }, (s) => {
     setZones(s.zones);
+    setGuns(s.guns);
+    setMarks(s.marks);
     setPhases(s.phases);
     setGcols(s.gcols);
     setPlans(s.plans);
@@ -782,6 +834,8 @@ export default function App({ me }: { me: Me | null }) {
       gnames,
       gcols,
       zones,
+      guns,
+      marks,
       phases,
       phase: curPh,
     });
@@ -797,6 +851,8 @@ export default function App({ me }: { me: Me | null }) {
     gnames,
     gcols,
     zones,
+    guns,
+    marks,
     phases,
     curPh,
   ]);
@@ -834,6 +890,8 @@ export default function App({ me }: { me: Me | null }) {
     setGnames((p) => ({ ...p, [s.m]: texts(s.gn) }));
     setGcols((p) => ({ ...p, [s.m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [s.m]: only(s.z, okZone) }));
+    setGuns((p) => ({ ...p, [s.m]: only(s.mg, okGun) }));
+    setMarks((p) => ({ ...p, [s.m]: only(s.mt, okMark) }));
     return true;
   }, []);
 
@@ -892,6 +950,8 @@ export default function App({ me }: { me: Me | null }) {
     gc: gcols[mapId],
     z: zoneList,
     hx: Object.keys(hexOwn).length ? hexOwn : undefined,
+    mg: gunList.length ? gunList : undefined,
+    mt: markList.length ? markList : undefined,
   });
 
   const planSig = (s: Shared) =>
@@ -901,6 +961,8 @@ export default function App({ me }: { me: Me | null }) {
       s.t ?? null,
       s.gn ?? {},
       s.gc ?? {},
+      s.mg ?? [],
+      s.mt ?? [],
     ]);
   useEffect(() => {
     if (mark.current !== mapId) return;
@@ -2304,6 +2366,7 @@ export default function App({ me }: { me: Me | null }) {
                   height={map.height}
                   hot={calcHot}
                   aimed={calcSel}
+                  crews={crews}
                   onAim={setCalcSel}
                   onPick={pickMark}
                 />
@@ -2482,6 +2545,8 @@ export default function App({ me }: { me: Me | null }) {
           {mortar && (
             <Notebook
               calc={calc}
+              crews={crews}
+              onArm={() => matchMedia(PHONE).matches && setBook(false)}
               open={narrow ? book : !shut.r}
               focus={calcFocus}
               onOpen={openBook}
