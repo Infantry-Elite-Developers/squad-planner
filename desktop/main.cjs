@@ -1,10 +1,12 @@
 const { app, BrowserWindow, globalShortcut, ipcMain, Menu, shell, Tray } = require("electron");
 const path = require("node:path");
+const http = require("node:http");
 
 let windowRef;
 let tray;
 let clickThrough = false;
 let hotkey = "CommandOrControl+Shift+O";
+let overlayState;
 
 function toggleWindow() {
   if (!windowRef) return;
@@ -43,6 +45,20 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  http.createServer((request, response) => {
+    response.setHeader("Access-Control-Allow-Origin", "*");
+    response.setHeader("Access-Control-Allow-Headers", "content-type");
+    if (request.method === "POST" && request.url === "/state") {
+      let body = "";
+      request.on("data", (chunk) => { body += chunk; });
+      request.on("end", () => {
+        try { overlayState = JSON.parse(body); windowRef?.webContents.send("overlay-state", overlayState); response.writeHead(204); response.end(); }
+        catch { response.writeHead(400); response.end(); }
+      });
+      return;
+    }
+    response.writeHead(404); response.end();
+  }).listen(17321, "127.0.0.1");
   createWindow();
   tray = new Tray(path.join(__dirname, "..", "public", "icon-192.png"));
   tray.setToolTip("Squad Planner Overlay");

@@ -392,15 +392,7 @@ export default function App({ me }: { me: Me | null }) {
     !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
   useEffect(() => {
-    const channel = new BroadcastChannel("squad-planner-overlay");
-    channel.postMessage({
-      type: "state",
-      mapId,
-      objects,
-      drawings: draws,
-      zones: zoneList,
-    });
-    return () => channel.close();
+    fetch("http://127.0.0.1:17321/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "state", mapId, objects, drawings: draws, zones: zoneList }) }).catch(() => undefined);
   }, [mapId, objects, draws, zoneList]);
 
   const [room, setRoom] = useState<Room | null>(() =>

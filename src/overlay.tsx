@@ -12,6 +12,7 @@ type OverlayBridge = {
   openExternal: (url: string) => void;
   setAutostart: (enabled: boolean) => void;
   setHotkey: (value: string) => void;
+  onState: (callback: (state: RemoteState) => void) => void;
 };
 
 declare global {
@@ -94,11 +95,7 @@ function Overlay() {
   }, [mapId, layerId, picked, side, mode]);
 
   useEffect(() => {
-    const channel = new BroadcastChannel("squad-planner-overlay");
-    channel.onmessage = (event) => {
-      if (event.data?.type === "state" && typeof event.data.mapId === "string") setRemote(event.data);
-    };
-    return () => channel.close();
+    window.overlay?.onState((state) => setRemote(state));
   }, []);
 
   const changeMap = (id: string) => {
