@@ -1659,3 +1659,22 @@ test("a new route has no vehicle and opens the phase player only when one is pic
   await kinds.filter({ hasText: /^Нет$/ }).click();
   await expect(p.locator(".sim-bar")).toHaveCount(0);
 });
+
+test("fire zone knobs show only while the cursor is on that zone", async ({ browser }) => {
+  const p = await open(browser, null);
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const knobs = p.locator(".fire-knob");
+  await p.click(".tool[aria-label='Зона огня']:visible");
+  await p.mouse.click(cx, cy);
+  await p.mouse.click(cx + 120, cy);
+  await expect(p.locator(".fire-label")).not.toHaveCount(0);
+  await p.click(".tool[aria-label='Перемещение']:visible");
+  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await expect(knobs).toHaveCount(0);
+  await p.mouse.move(cx + 2, cy + 2);
+  await expect(knobs).not.toHaveCount(0);
+  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await expect(knobs).toHaveCount(0);
+});
