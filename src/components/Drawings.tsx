@@ -15,6 +15,7 @@ import {
   routeEta,
   type DrawKind,
   type Drawing,
+  type Stroke,
 } from "../drawings";
 import { fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
@@ -518,12 +519,23 @@ type DrawerProps = {
   mvs: MoveClass[];
   brushColor?: string;
   brushWidth?: number;
+  onStroke?: (s: Stroke | null) => void;
   width: number;
   height: number;
   onDraw: (d: Drawing) => void;
 };
 
-function Drawer({ tool, side, mvs, brushColor, brushWidth, width, height, onDraw }: DrawerProps) {
+function Drawer({
+  tool,
+  side,
+  mvs,
+  brushColor,
+  brushWidth,
+  onStroke,
+  width,
+  height,
+  onDraw,
+}: DrawerProps) {
   const map = useMap();
   const [pts, setPts] = useState<Point[]>([]);
   const [cur, setCur] = useState<Point | null>(null);
@@ -645,6 +657,16 @@ function Drawer({ tool, side, mvs, brushColor, brushWidth, width, height, onDraw
       window.removeEventListener("pointercancel", stop);
     };
   }, [brush, map, side, mvs, brushColor, brushWidth, width, height, onDraw]);
+
+  useEffect(() => {
+    onStroke?.(
+      brush && pts.length > 1
+        ? { pts, color: brushColor ?? sideInfo(side).color, width: brushWidth ?? 4 }
+        : null,
+    );
+  }, [brush, pts, onStroke, brushColor, brushWidth, side]);
+
+  useEffect(() => () => onStroke?.(null), [onStroke]);
 
   const finish = (list: Point[]) => {
     const clean = list.filter(
@@ -799,6 +821,7 @@ type Props = {
   mvs: MoveClass[];
   brushColor?: string;
   brushWidth?: number;
+  onStroke?: (s: Stroke | null) => void;
   width: number;
   height: number;
   selected: Set<string>;
@@ -818,6 +841,7 @@ function Drawings({
   mvs,
   brushColor,
   brushWidth,
+  onStroke,
   width,
   height,
   selected,
@@ -853,6 +877,7 @@ function Drawings({
         mvs={mvs}
         brushColor={brushColor}
         brushWidth={brushWidth}
+        onStroke={onStroke}
         width={width}
         height={height}
         onDraw={onDraw}

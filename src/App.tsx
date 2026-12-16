@@ -21,7 +21,7 @@ import SaveDialog from "./components/SaveDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import Invites from "./components/Invites";
-import { pathLen, turnPts, type Drawing } from "./drawings";
+import { pathLen, turnPts, type Drawing, type Stroke } from "./drawings";
 import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
@@ -74,6 +74,7 @@ import {
 } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
+import Strokes from "./components/Strokes";
 const Credits = lazy(() => import("./components/Credits"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
@@ -1214,6 +1215,34 @@ export default function App({ me }: { me: Me | null }) {
       });
     },
     [side, showPing, live.aw, ph],
+  );
+  const strokeAt = useRef(0);
+  const strokeOn = useRef(false);
+  const strokeLater = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sendStroke = useCallback(
+    (s: Stroke | null) => {
+      const aw = live.aw;
+      if (!aw) return;
+      clearTimeout(strokeLater.current);
+      if (!s) {
+        if (strokeOn.current) aw.setLocalStateField("stroke", null);
+        strokeOn.current = false;
+        return;
+      }
+      const send = () => {
+        strokeAt.current = Date.now();
+        strokeOn.current = true;
+        const pts = s.pts.map((p) => ({
+          x: Math.round(p.x * 10) / 10,
+          y: Math.round(p.y * 10) / 10,
+        }));
+        aw.setLocalStateField("stroke", { ...s, pts, ph });
+      };
+      const wait = strokeAt.current + 60 - Date.now();
+      if (wait <= 0) send();
+      else strokeLater.current = setTimeout(send, wait);
+    },
+    [live.aw, ph],
   );
   const place = useCallback(
     (p: Point) => {
@@ -2367,6 +2396,7 @@ export default function App({ me }: { me: Me | null }) {
               onSelect={select}
               onHover={hover}
               onDraw={addLine}
+              onStroke={room ? sendStroke : undefined}
               zones={zoneList}
               cmdAbility={ability}
               onAddZone={addZone}
@@ -2392,6 +2422,7 @@ export default function App({ me }: { me: Me | null }) {
                   onPick={pickMark}
                 />
               )}
+              {room && live.aw && <Strokes aw={live.aw} ph={ph} />}
               {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>

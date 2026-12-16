@@ -14,7 +14,7 @@ import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
 import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import { CARPET_WIDTH, isCircle, isFire, stripCorners, type FireMode, type Zone } from "../cmd";
-import type { Drawing } from "../drawings";
+import type { Drawing, Stroke } from "../drawings";
 import { shiftFrames, type Frame } from "../frames";
 import { onPreview } from "../drag";
 import type { Placed, Side } from "../objects";
@@ -175,6 +175,7 @@ type Props = {
   mvs: MoveClass[];
   brushColor?: string;
   brushWidth?: number;
+  onStroke?: (s: Stroke | null) => void;
   tool: ToolId;
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
@@ -562,6 +563,7 @@ function GameMap({
   mvs,
   brushColor,
   brushWidth,
+  onStroke,
   tool,
   onCursor,
   onClick,
@@ -688,6 +690,7 @@ function GameMap({
         mvs={mvs}
         brushColor={brushColor}
         brushWidth={brushWidth}
+        onStroke={onStroke}
         width={width}
         height={height}
         onDraw={onDraw}

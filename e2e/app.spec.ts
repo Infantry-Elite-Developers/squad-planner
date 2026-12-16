@@ -173,6 +173,42 @@ test("two people edit online and see each other's cursor", async ({ browser }) =
   await expect(a.locator(".peer-cursor span")).toHaveText("Bravo");
 });
 
+test("a brush stroke shows to the others while it is being drawn", async ({ browser }) => {
+  const name = uniq("E2E stroke");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  }
+  const ink = () =>
+    b.evaluate(() => {
+      let n = 0;
+      const all = document.querySelectorAll<HTMLCanvasElement>(".leaflet-overlay-pane canvas");
+      for (const c of all) {
+        const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++;
+      }
+      return n;
+    });
+  const before = await ink();
+  await a.locator("button.tool[aria-label='Кисть']:visible").click();
+  await a.mouse.move(380, 320);
+  await a.mouse.down();
+  for (let i = 1; i <= 10; i++) await a.mouse.move(380 + i * 25, 320 + (i % 2) * 40, { steps: 3 });
+  await expect.poll(ink).toBeGreaterThan(before + 300);
+  await a.mouse.up();
+  await a.keyboard.press("Escape");
+  await a.waitForTimeout(500);
+  expect(await ink()).toBeGreaterThan(before + 300);
+  await a.keyboard.press("Control+z");
+  await expect.poll(ink).toBeLessThan(before + 50);
+});
+
 test("a published tactic can be watched online but not changed", async ({ browser }) => {
   const name = uniq("E2E watch");
   const a = await open(browser, "a");
