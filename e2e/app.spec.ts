@@ -1458,3 +1458,38 @@ test("in safari the zoomed map is smoothed, not drawn in hard squares", async ({
   await p.locator(".leaflet-container").evaluate((e) => e.classList.add("leaflet-safari"));
   expect(await tile.evaluate((e) => getComputedStyle(e).imageRendering)).toBe("auto");
 });
+
+test("dragging a mortar target up close does not redraw the map under it", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x - 120, y + 80);
+  await p.mouse.click(x, y);
+  await p.mouse.move(x, y);
+  for (let i = 0; i < 4; i++) {
+    await p.mouse.wheel(0, -300);
+    await p.waitForTimeout(300);
+  }
+  await expect(p.locator(".leaflet-zoom-anim")).toHaveCount(0);
+  await p.evaluate(() => {
+    const w = window as unknown as { cleared: string[] };
+    w.cleared = [];
+    const clear = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...a) {
+      w.cleared.push(this.canvas.parentElement?.className ?? "");
+      return clear.apply(this, a);
+    };
+  });
+  const c = (await p.locator(".calc-mark").first().boundingBox())!;
+  const from = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+  await p.mouse.move(from.x, from.y);
+  await p.mouse.down();
+  for (let i = 1; i <= 6; i++) await p.mouse.move(from.x + i * 10, from.y + i * 5, { steps: 2 });
+  await p.mouse.up();
+  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const cleared = await p.evaluate(() => (window as unknown as { cleared: string[] }).cleared);
+  expect(cleared.length).toBeGreaterThan(0);
+  expect(cleared.filter((k) => k.includes("leaflet-overlay-pane"))).toEqual([]);
+});
