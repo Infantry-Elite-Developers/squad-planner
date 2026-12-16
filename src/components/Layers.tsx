@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { tr } from "../i18n";
 import type { Layer } from "../data/types";
-import Dropdown from "./Dropdown";
 import { LayersIcon } from "./Icons";
 
 type Props = {
@@ -11,9 +10,7 @@ type Props = {
   onGrid100: (show: boolean) => void;
   grid33: boolean;
   onGrid33: (show: boolean) => void;
-  layerOpts: { value: string; label: string }[];
-  layerId: string;
-  onLayer: (id: string) => void;
+  hasLayers: boolean;
   layer?: Layer;
   showPts: boolean;
   onShowPts: (show: boolean) => void;
@@ -29,9 +26,7 @@ export function LayersBody({
   onGrid100,
   grid33,
   onGrid33,
-  layerOpts,
-  layerId,
-  onLayer,
+  hasLayers,
   layer,
   showPts,
   onShowPts,
@@ -50,7 +45,7 @@ export function LayersBody({
           : tr("Отмечай выпавшие точки. Нажми на мейн, чтобы считать от него");
   return (
     <>
-      <h3>{tr("Слои")}</h3>
+      <h3>{tr("Вид карты")}</h3>
       <label className="check">
         <input type="checkbox" checked={showGrid} onChange={(e) => onShowGrid(e.target.checked)} />
         {tr("Сетка 300 м")}
@@ -73,22 +68,15 @@ export function LayersBody({
         />
         {tr("Подсетка 33 м")}
       </label>
-      <label className={layerOpts.length ? "check" : "check disabled"}>
+      <label className={hasLayers ? "check" : "check disabled"}>
         <input
           type="checkbox"
-          disabled={!layerOpts.length}
-          checked={showPts && layerOpts.length > 0}
+          disabled={!hasLayers}
+          checked={showPts && hasLayers}
           onChange={(e) => onShowPts(e.target.checked)}
         />
         {tr("Точки захвата")}
       </label>
-      <Dropdown
-        value={layerId}
-        options={layerOpts}
-        disabled={!layerOpts.length}
-        placeholder={tr("Нет данных слоёв")}
-        onChange={onLayer}
-      />
       {showPts && hexCount && (
         <p className="hexcount">
           <span className="us">{tr("Наши {n}", { n: hexCount.ours })}</span>
@@ -112,12 +100,12 @@ export default function Layers(props: Props) {
     <div className="layers">
       <button
         className={open ? "layers-btn on" : "layers-btn"}
-        title={tr("Слои")}
+        title={tr("Вид карты")}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <LayersIcon />
-        <span className="txt">{tr("Слои")}</span>
+        <span className="txt">{tr("Вид карты")}</span>
       </button>
       {open && (
         <div className="layers-pop">

@@ -790,9 +790,8 @@ test("on invasion as the second team a layer switch keeps a faction the layer al
   const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
-  await p.locator("button.layers-btn").click();
-  await p.locator(".layers-pop button.dropdown", { hasText: "Sanxian_Invasion_v3" }).click();
-  await p.locator(".menu button", { hasText: /^Sanxian_Invasion_v1$/ }).click();
+  await p.locator("button.dropdown[title='Сменить слой']", { hasText: "Invasion v3" }).click();
+  await p.locator(".menu button", { hasText: /^Invasion v1$/ }).click();
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
 });
@@ -901,8 +900,7 @@ test("oskil river opens from the map list with its six layers", async ({ browser
   await map.click();
   await p.locator(".menu button", { hasText: /^Oskil River$/ }).click();
   await expect(map).toContainText("Oskil River");
-  await p.locator("button.layers-btn").click();
-  await p.locator(".layers-pop button.dropdown").click();
+  await p.locator("button.dropdown[title='Сменить слой']").click();
   await expect(p.locator(".menu button")).toHaveCount(6);
 });
 
@@ -915,7 +913,7 @@ test("territory control shows hexes and destruction shows cache zones by phase",
   await p.locator(".menu button", { hasText: /^Gorodok$/ }).click();
   await p.locator("button.layers-btn").click();
   const pick = async (id: string) => {
-    await p.locator(".layers-pop button.dropdown").click();
+    await p.locator("button.dropdown[title='Сменить слой']").click();
     await p.locator(".menu button", { hasText: new RegExp(`^${id}$`) }).click();
   };
   const tint = () =>
@@ -934,10 +932,10 @@ test("territory control shows hexes and destruction shows cache zones by phase",
       }
       return { blue, red };
     });
-  await pick("Gorodok_RAAS_v1");
+  await pick("RAAS v1");
   await expect(p.locator(".layers-pop .tip")).toContainText("Отмечай выпавшие точки");
   const before = await tint();
-  await pick("Gorodok_TC_v1");
+  await pick("TC v1");
   await expect(p.locator(".layers-pop .tip")).toContainText("Нажми на номер гекса");
   await expect(p.locator(".flag")).toHaveCount(0);
   await expect
@@ -946,7 +944,7 @@ test("territory control shows hexes and destruction shows cache zones by phase",
       return Math.min(now.blue - before.blue, now.red - before.red);
     })
     .toBeGreaterThan(3000);
-  await pick("Gorodok_Destruction_v1");
+  await pick("Destruction v1");
   await expect(p.locator(".layers-pop .tip")).toContainText("Номер зоны означает фазу");
   await expect(p.locator(".flag.cache")).toHaveCount(6);
   await expect(p.locator(".flag.cache .num").last()).toHaveText("3");
@@ -958,9 +956,9 @@ test("a click anywhere on a hex changes its owner and a double click does not zo
   const p = await open(browser, null);
   await p.locator("button.dropdown[title='Сменить карту']").click();
   await p.locator(".menu button", { hasText: /^Gorodok$/ }).click();
+  await p.locator("button.dropdown[title='Сменить слой']").click();
+  await p.locator(".menu button", { hasText: /^TC v1$/ }).click();
   await p.locator("button.layers-btn").click();
-  await p.locator(".layers-pop button.dropdown").click();
-  await p.locator(".menu button", { hasText: /^Gorodok_TC_v1$/ }).click();
   const count = p.locator(".hexcount");
   await expect(count).toHaveText("Наши 24Их 26Ничьи 14");
   const at = async (n: number) => {
@@ -1555,4 +1553,35 @@ test("a gun and a target dragged by their pins count from the tips, the same as 
   const clicked = await nums(false);
   expect(clicked).toMatch(/\d/);
   expect(await nums(true)).toBe(clicked);
+});
+
+test("the layer is picked next to the map name, on a phone in the corner of the map", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const layer = p.locator(".topbar button.dropdown[title='Сменить слой']");
+  await expect(layer).toHaveText("AAS v1");
+  await layer.click();
+  await p.locator(".menu button", { hasText: /^RAAS v2$/ }).click();
+  await expect(layer).toHaveText("RAAS v2");
+  await p.locator("button.layers-btn").click();
+  await expect(p.locator(".layers-pop h3")).toHaveText("Вид карты");
+  await expect(p.locator(".layers-pop .dropdown")).toHaveCount(0);
+
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const ph = await ctx.newPage();
+  await ph.goto("/");
+  await expect(ph.locator(".topbar button.dropdown[title='Сменить слой']")).toBeHidden();
+  const chip = ph.locator(".layer-chip button.dropdown");
+  await expect(chip).toHaveText("AAS v1");
+  await chip.tap();
+  await ph.locator(".menu button", { hasText: /^Invasion v1$/ }).tap();
+  await expect(chip).toHaveText("Invasion v1");
+  await ctx.close();
 });

@@ -710,7 +710,10 @@ export default function App({ me }: { me: Me | null }) {
       return { ...prev, blue: nextBlue, red: nextRed };
     });
   }, [layerId, us]);
-  const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
+  const layerOpts = layers.map((l) => ({
+    value: l.id,
+    label: l.id.replace(/^[^_]+_/, "").replace(/_/g, " "),
+  }));
 
   const flash = useCallback((text: ReactNode, want?: ToastKind, ms?: number) => {
     const s = typeof text === "string" ? text : "";
@@ -2015,9 +2018,7 @@ export default function App({ me }: { me: Me | null }) {
     onGrid100: setGrid100,
     grid33,
     onGrid33: setGrid33,
-    layerOpts,
-    layerId,
-    onLayer: chLayer,
+    hasLayers: layerOpts.length > 0,
     layer,
     showPts,
     onShowPts: setShowPts,
@@ -2025,6 +2026,17 @@ export default function App({ me }: { me: Me | null }) {
     onResetPts: resetPts,
     hexCount,
   };
+
+  const layerPick = (className?: string) =>
+    layerOpts.length > 0 && (
+      <Dropdown
+        value={layerId}
+        options={layerOpts}
+        title={tr("Сменить слой")}
+        className={className}
+        onChange={chLayer}
+      />
+    );
 
   const langs = (
     <div className="lang">
@@ -2171,6 +2183,7 @@ export default function App({ me }: { me: Me | null }) {
               title={tr("Сменить карту")}
               onChange={goMap}
             />
+            {layerPick("layer-dd")}
             <button
               title={tr("Отменить (Ctrl+Z)")}
               aria-label={tr("Отменить (Ctrl+Z)")}
@@ -2551,6 +2564,7 @@ export default function App({ me }: { me: Me | null }) {
             covered={drawer !== null}
           />
           <Layers {...layerProps} />
+          <div className="layer-chip">{layerPick()}</div>
           {mortar && (
             <Notebook
               calc={calc}
