@@ -27,7 +27,7 @@ function flatten(s: Snap): Flat {
       for (const o of list) f.set(`${name}\n${ph}:${o.id}`, o);
   put("gn", s.gn);
   put("gc", s.gc);
-  for (const name of ["z", "mg", "mt"] as const)
+  for (const name of ["z", "mg", "mt", "ls"] as const)
     for (const o of s[name] ?? []) f.set(`${name}\n${o.id}`, o);
   put("hx", s.hx ?? {});
   return f;
@@ -73,7 +73,7 @@ export type Hooks = {
 
 export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks }) {
   const doc = new Y.Doc();
-  const maps = new Map<unknown, string>(NAMES.map((n) => [doc.getMap(n), n]));
+  const maps = new Map<unknown, string>([...NAMES, "ls"].map((n) => [doc.getMap(n), n]));
   const um = new Y.UndoManager(
     NAMES.map((n) => doc.getMap(n)),
     { trackedOrigins: new Set([LOCAL]), captureTimeout: 600 },

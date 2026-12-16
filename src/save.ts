@@ -1,6 +1,7 @@
 import type { Gun, Mark } from "./calc";
 import type { Zone } from "./cmd";
 import type { Drawing } from "./drawings";
+import { okLoss, type Loss } from "./losses";
 import type { Placed } from "./objects";
 import type { Phase } from "./phases";
 import type { Teams } from "./units";
@@ -20,6 +21,7 @@ export type Saved = {
   zones?: Record<string, Zone[]>;
   guns?: Record<string, Gun[]>;
   marks?: Record<string, Mark[]>;
+  losses?: Loss[];
   phases?: Record<string, Phase[]>;
   phase?: Record<string, string>;
 };
@@ -40,6 +42,7 @@ export function loadLocal(): Saved | null {
       zones: fix(s.zones, okZone),
       guns: s.guns && fix(s.guns, okGun),
       marks: s.marks && fix(s.marks, okMark),
+      losses: only(s.losses, okLoss),
       teams: okTeams(s.teams) ? s.teams : undefined,
     };
   } catch {

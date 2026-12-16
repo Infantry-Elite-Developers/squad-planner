@@ -125,6 +125,7 @@ import { stop, setMapK } from "./sim";
 import { savePng } from "./exportImage.ts";
 import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
+import { okLoss, type Loss } from "./losses";
 import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
@@ -296,6 +297,7 @@ export default function App({ me }: { me: Me | null }) {
   const [hexOwn, setHexOwn] = useState<Record<string, number>>(() => owners(init?.own));
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
+  const [losses, setLosses] = useState<Loss[]>(init?.losses ?? []);
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
   const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
   const [fireMode, setFireMode] = usePref<FireMode>(
@@ -447,6 +449,7 @@ export default function App({ me }: { me: Me | null }) {
               hx: hexOwn,
               mg: gunList,
               mt: markList,
+              ls: losses,
             } as Snap,
           }
         : null,
@@ -466,6 +469,7 @@ export default function App({ me }: { me: Me | null }) {
       zoneList,
       gunList,
       markList,
+      losses,
     ],
   );
   const full = (s: Snap) => {
@@ -491,6 +495,7 @@ export default function App({ me }: { me: Me | null }) {
     setZones((p) => ({ ...p, [m]: only(s.z, okZone) }));
     setGuns((p) => ({ ...p, [m]: only(s.mg, okGun) }));
     setMarks((p) => ({ ...p, [m]: only(s.mt, okMark) }));
+    setLosses(only(s.ls, okLoss));
     setCurPh((p) => ({
       ...p,
       [m]: s.phases.some((f) => f.id === p[m]) ? p[m] : s.phases[0].id,
@@ -507,6 +512,7 @@ export default function App({ me }: { me: Me | null }) {
       hx: okTeam,
       mg: okGun,
       mt: okMark,
+      ls: okLoss,
     };
     const cs = all.map((c) =>
       c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
@@ -577,6 +583,9 @@ export default function App({ me }: { me: Me | null }) {
     byId<Zone>("z", setZones);
     byId<Gun>("mg", setGuns);
     byId<Mark>("mt", setMarks);
+    const ls = by("ls");
+    if (ls.length)
+      setLosses((p) => ls.reduce((l, { key, v }) => upsert(l, key, v as Loss | undefined), p));
     const f = by("phases");
     if (f.length)
       setPhases((p) => {
@@ -840,6 +849,7 @@ export default function App({ me }: { me: Me | null }) {
       zones,
       guns,
       marks,
+      losses,
       phases,
       phase: curPh,
     });
@@ -857,6 +867,7 @@ export default function App({ me }: { me: Me | null }) {
     zones,
     guns,
     marks,
+    losses,
     phases,
     curPh,
   ]);
@@ -2567,6 +2578,9 @@ export default function App({ me }: { me: Me | null }) {
             }
             teams={teams}
             onTeams={setTeams}
+            losses={losses}
+            onLosses={setLosses}
+            lock={!!room?.view}
             side={side}
             onSide={setSide}
             layer={layerId}

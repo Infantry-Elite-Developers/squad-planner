@@ -1659,3 +1659,71 @@ test("a new route has no vehicle and opens the phase player only when one is pic
   await kinds.filter({ hasText: /^Нет$/ }).click();
   await expect(p.locator(".sim-bar")).toHaveCount(0);
 });
+
+test("a lost vehicle counts down the same for everyone in the tactic, undo and reset bring it back", async ({
+  browser,
+}) => {
+  const name = uniq("E2E loss");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", {
+    name,
+    plan: {
+      ...plan(),
+      t: { blue: { faction: "ADF", type: "Combined Arms" }, red: { faction: "", type: "" } },
+    },
+  }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+    await p.click(".sidebar .tab:has-text('Фракции')");
+  }
+  const rowA = a.locator(".unit li.pick", { has: a.locator(".unit-lose") }).first();
+  const veh = (await rowA.locator(".pick-name").textContent())!;
+  const n = Number((await rowA.locator(".unit-n").textContent())!.replace("×", ""));
+  const rowB = b.locator(".unit li.pick", { hasText: veh }).first();
+  const secs = async (row: Locator) => {
+    const [m, s] = (await row.locator(".unit-loss b").first().textContent())!.split(":");
+    return Number(m) * 60 + Number(s);
+  };
+  await rowA.locator(".unit-lose").click();
+  await expect(rowA.locator(".unit-n")).toHaveText(`×${n - 1} из ${n}`);
+  await expect(rowB.locator(".unit-loss")).toHaveCount(1);
+  await expect(rowB.locator(".unit-n")).toHaveText(`×${n - 1} из ${n}`);
+  expect(Math.abs((await secs(rowA)) - (await secs(rowB)))).toBeLessThanOrEqual(1);
+  await rowB.locator(".unit-loss button").click();
+  await expect(rowA.locator(".unit-loss")).toHaveCount(0);
+  await expect(rowA.locator(".unit-n")).toHaveText(`×${n}`);
+  await rowA.locator(".unit-lose").click();
+  await expect(rowB.locator(".unit-loss")).toHaveCount(1);
+  await a.locator(".unit-reset").click();
+  await expect(a.locator(".unit-reset")).toHaveText("Точно сбросить все потери?");
+  await a.locator(".unit-reset").click();
+  await expect(rowB.locator(".unit-loss")).toHaveCount(0);
+});
+
+test("a lost vehicle keeps counting down after a reload", async ({ browser }) => {
+  const p = await open(browser, null, {
+    mapId: "albasrah",
+    layerId: "AlBasrah_AAS_v1",
+    us: 0,
+    picked: [],
+    plans: {},
+    lines: {},
+    teams: { blue: { faction: "ADF", type: "Combined Arms" }, red: { faction: "", type: "" } },
+  });
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  const row = p.locator(".unit li.pick", { has: p.locator(".unit-lose") }).first();
+  const veh = (await row.locator(".pick-name").textContent())!;
+  await row.locator(".unit-lose").click();
+  await expect(row.locator(".unit-loss")).toHaveCount(1);
+  await p.waitForTimeout(500);
+  await p.reload();
+  await p.click(".sidebar .tab:has-text('Фракции')");
+  await expect(
+    p.locator(".unit li.pick", { hasText: veh }).first().locator(".unit-loss b"),
+  ).toHaveText(/^\d+:\d\d$/);
+});

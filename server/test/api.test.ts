@@ -957,7 +957,9 @@ test("health answers without a session", async () => {
   const s = await server();
   const r = await s.call(null, "GET", "/api/health");
   assert.equal(r.statusCode, 200);
-  assert.deepEqual(r.json(), { ok: true, rooms: 0, connections: 0 });
+  const { now, ...rest } = r.json();
+  assert.deepEqual(rest, { ok: true, rooms: 0, connections: 0 });
+  assert.ok(Math.abs(now - Date.now()) < 5000);
   await s.close();
 });
 

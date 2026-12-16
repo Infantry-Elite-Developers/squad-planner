@@ -1678,6 +1678,78 @@ button:focus-visible {
   padding: 2px 8px;
   font-size: var(--sp-fs-12);
 }
+.unit li.pick.lost {
+  align-items: flex-start;
+  border-color: color-mix(in srgb, var(--sp-danger) 70%, transparent);
+}
+.unit li.pick .unit-n.lost {
+  color: var(--sp-danger-ink);
+  background: var(--sp-enemy-soft);
+}
+.unit-lose {
+  flex-shrink: 0;
+  min-height: 0;
+  padding: 1px 8px;
+  font-size: var(--sp-fs-12);
+  font-weight: var(--sp-fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.unit-lose:hover:not(:disabled) {
+  border-color: var(--sp-danger);
+  color: var(--sp-danger-ink);
+}
+.unit-loss {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 5px 0 7px;
+  border-top: 1px solid var(--sp-border);
+  color: var(--sp-text-2);
+  font-size: var(--sp-fs-12);
+  cursor: default;
+}
+.unit-loss > span {
+  flex: 1;
+}
+.unit .unit-loss b {
+  display: inline;
+  color: var(--sp-text);
+  font: 700 16px var(--sp-font-num);
+}
+.unit-loss button {
+  min-height: 0;
+  padding: 2px 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--sp-brand-ink);
+  font-size: var(--sp-fs-12);
+}
+.unit-loss i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sp-danger);
+}
+.unit-reset {
+  width: 100%;
+  margin: 2px 0 8px;
+}
+.unit-reset.sure {
+  border-color: var(--sp-danger);
+  background: var(--sp-enemy-soft);
+  color: var(--sp-danger-ink);
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .unit-lose,
+  .unit-loss button {
+    min-height: 32px;
+    padding: 4px 12px;
+  }
+}
 .squads {
   display: flex;
   flex-direction: column;
