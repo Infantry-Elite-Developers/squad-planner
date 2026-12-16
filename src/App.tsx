@@ -273,7 +273,7 @@ export default function App({ me }: { me: Me | null }) {
     "teams",
     oneOf("teams", "objects", "tactics", "layers"),
   );
-  const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
+  const [mvs, setMvs] = usePref<MoveClass[]>("lineMoves", [], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
