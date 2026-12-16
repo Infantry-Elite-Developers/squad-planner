@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useDismiss } from "../dismiss";
 import { avatar, logout, type Me } from "../auth";
 import { locale, tr } from "../i18n";
 import { markRead, useNotices } from "../notices";
@@ -34,21 +35,7 @@ export default function Account({
     setOpen(false);
     f();
   };
-  useEffect(() => {
-    if (!open) return;
-    const out = (e: Event) => {
-      if (
-        e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)
-      )
-        setOpen(false);
-    };
-    document.addEventListener("mousedown", out);
-    document.addEventListener("keydown", out);
-    return () => {
-      document.removeEventListener("mousedown", out);
-      document.removeEventListener("keydown", out);
-    };
-  }, [open]);
+  useDismiss(box, open, setOpen);
   return (
     <div className="acct" ref={box}>
       <button

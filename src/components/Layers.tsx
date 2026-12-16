@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
 import type { Layer } from "../data/types";
 import { LayersIcon } from "./Icons";
@@ -96,8 +97,10 @@ export function LayersBody({
 
 export default function Layers(props: Props) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, setOpen, ".leaflet-container, .topbar .dropdown, .menu");
   return (
-    <div className="layers">
+    <div className="layers" ref={box}>
       <button
         className={open ? "layers-btn on" : "layers-btn"}
         title={tr("Вид карты")}

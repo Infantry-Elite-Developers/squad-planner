@@ -817,7 +817,24 @@ button:focus-visible {
   height: 1px;
   background: var(--sp-border);
 }
+.sqd-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  margin-top: 6px;
+  padding: 0 8px;
+  background: transparent;
+  border-color: var(--sp-border);
+  color: var(--sp-text-2);
+  text-align: left;
+}
+.sqd-fold:hover {
+  background: var(--sp-bg-hover);
+}
 .lib-h svg,
+.sqd-fold svg,
 .sqd-chip svg {
   width: 10px;
   height: 6px;
@@ -830,6 +847,7 @@ button:focus-visible {
 .lib-h.closed svg {
   transform: rotate(-90deg);
 }
+.sqd-fold svg.up,
 .sqd-chip svg.up {
   transform: rotate(180deg);
 }
@@ -1886,6 +1904,19 @@ button:focus-visible {
 .isl > .lang .mv.active {
   border-color: var(--sp-brand);
 }
+.leaflet-container:has(.leaflet-popup .line-pop) .sel-anchor {
+  display: none;
+}
+.line-pop .pop-del,
+.pop-del {
+  color: var(--sp-danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
 .ic-red {
   color: var(--sp-danger);
 }
@@ -2715,6 +2746,10 @@ button:focus-visible {
   .m-only {
     display: block;
   }
+  .m-undo {
+    display: flex;
+    gap: 2px;
+  }
   .m-more {
     display: flex;
     flex-direction: column;
@@ -2985,7 +3020,8 @@ button:focus-visible {
 .acct {
   position: relative;
 }
-.acct-btn {
+.acct-btn,
+.more-btn {
   display: grid;
   place-items: center;
   width: var(--sp-h-control);
@@ -3081,6 +3117,39 @@ body:has(.acct-pop) .toast {
   border-radius: 0 0 8px 8px;
   color: var(--sp-text-2);
 }
+.acct-item.danger {
+  color: var(--sp-danger);
+}
+.acct-item:disabled {
+  opacity: 0.45;
+  background: transparent;
+  cursor: default;
+}
+.acct-item.check {
+  font-size: 13px;
+}
+.acct-item.check input {
+  margin: 0 2px;
+}
+.more-lang {
+  margin: 4px 8px 2px;
+  padding: 2px;
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+}
+.more-lang .mv {
+  flex: 1;
+  height: 28px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 4px;
+}
+.more-lang .mv:hover {
+  background: var(--sp-bg-hover);
+}
+.more-lang .mv.active {
+  border-color: var(--sp-brand);
+}
 .acct-item.out:hover {
   background: rgba(229, 72, 77, 0.1);
   color: var(--sp-danger-ink);
@@ -3089,7 +3158,8 @@ body:has(.acct-pop) .toast {
   color: inherit;
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
-  .acct-btn {
+  .acct-btn,
+  .more-btn {
     width: var(--sp-h-touch);
     height: var(--sp-h-touch);
   }
@@ -4290,7 +4360,8 @@ img.tac-ava {
   .topbar .dropdown {
     height: 36px;
   }
-  .acct-btn {
+  .acct-btn,
+  .more-btn {
     width: 36px;
     height: 36px;
   }
@@ -5310,6 +5381,14 @@ button.cl-g:hover {
   border-color: var(--gc);
   background: color-mix(in srgb, var(--gc) 22%, transparent);
 }
+.cl-v {
+  display: inline-flex;
+  flex-direction: column;
+}
+.cl-az {
+  font: 500 11px/12px var(--sp-font-num);
+  color: var(--sp-text-2);
+}
 .cl-g.off {
   border-style: dashed;
   border-color: rgba(255, 255, 255, 0.18);
@@ -6135,6 +6214,11 @@ button.cl-g:hover {
 .cs-main .cl-g {
   font-size: 15px;
   line-height: 20px;
+}
+.cs-main .cl-g .cl-az {
+  font-size: 12px;
+  line-height: 13px;
+  white-space: nowrap;
 }
 .cs-main .cl-g b {
   font: 700 11px/18px var(--sp-font);
