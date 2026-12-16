@@ -26,8 +26,8 @@ const PLAY_MAPS = MAPS.filter((item) => mapsInfo[item.id]?.layers.some((layer) =
 const firstMap = RAAS_MAPS[0].id;
 const STORAGE_KEY = "sqp:overlay-state";
 const COPY = {
-  en: { map: "Map", layer: "Layer", direction: "Direction", next: "Next", selected: "selected", reset: "Reset", open: "Open layer", hide: "Hide", settings: "Settings", autostart: "Start with Squad", hotkey: "Hotkey", save: "Save", language: "Language", close: "Close", overlay: "RAAS overlay", main: "Main", invasion: "Invasion", showHide: "Ctrl+Shift+O show/hide" },
-  ru: { map: "Карта", layer: "Слой", direction: "Направление", next: "Следующая", selected: "выбрано", reset: "Сбросить", open: "Открыть слой", hide: "Скрыть", settings: "Настройки", autostart: "Запускать со Squad", hotkey: "Горячая клавиша", save: "Сохранить", language: "Язык", close: "Закрыть", overlay: "Оверлей RAAS", main: "Главная", invasion: "Вторжение", showHide: "Ctrl+Shift+O показать/скрыть" },
+  en: { map: "Map", layer: "Layer", direction: "Direction", next: "Next", selected: "selected", reset: "Reset", open: "Open layer", hide: "Hide", settings: "Settings", autostart: "Start with Squad", hotkey: "Hotkey", save: "Save", language: "Language", close: "Close", overlay: "RAAS overlay", main: "Main", showHide: "Ctrl+Shift+O show/hide" },
+  ru: { map: "Карта", layer: "Слой", direction: "Направление", next: "Следующая", selected: "выбрано", reset: "Сбросить", open: "Открыть слой", hide: "Скрыть", settings: "Настройки", autostart: "Запускать со Squad", hotkey: "Горячая клавиша", save: "Сохранить", language: "Язык", close: "Закрыть", overlay: "Оверлей RAAS", main: "Главная", showHide: "Ctrl+Shift+O показать/скрыть" },
 } as const;
 
 type Language = "en" | "ru";
@@ -134,12 +134,12 @@ function Overlay() {
       <header className="overlay-titlebar">
         <strong>Squad Planner</strong>
         <span>{text.overlay}</span>
-        <div className="overlay-actions"><button type="button" onClick={() => setSettings(true)} title={text.settings} aria-label={text.settings}>⚙</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>{text.hide}</button>
+        <div className="overlay-actions"><button className="settings-link" type="button" onClick={() => setSettings(true)}>{text.settings}</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>{text.hide}</button>
         </div>
       </header>
       <section className="overlay-controls">
         <div className="overlay-mode" role="tablist">
-          {(["RAAS", "Invasion"] as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} onClick={() => changeMode(item)}>{item === "Invasion" ? text.invasion : item}</button>)}
+          {(["RAAS", "Invasion"] as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} onClick={() => changeMode(item)}>{item}</button>)}
         </div>
         <label>
           {text.map}
@@ -172,7 +172,7 @@ function Overlay() {
           {layer?.lanes.map((lane, index) => lane.clusters.slice(0, -1).map((cluster, pointIndex) => {
             const from = data.points[cluster[0]];
             const to = data.points[lane.clusters[pointIndex + 1]?.[0] ?? cluster[0]];
-            return from && to ? <line key={`${index}-${pointIndex}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} /> : null;
+            return from && to ? <g key={`${index}-${pointIndex}`}><line className="lane-shadow" x1={from.x} y1={from.y} x2={to.x} y2={to.y} /><line className="lane-line" x1={from.x} y1={from.y} x2={to.x} y2={to.y} /></g> : null;
           }))}
         </svg>
         {data.points.map((point, id) => {
@@ -180,7 +180,7 @@ function Overlay() {
           const step = result?.pinned.get(id) ?? (pointSteps ? [...pointSteps].sort((a, b) => a - b).join("/") : undefined);
           const selected = picked.includes(id);
           const next = available.has(id);
-          if (!selected && !next) return null;
+          if (!selected && !next && !pointSteps?.size) return null;
           return (
             <button
               key={point.name}
