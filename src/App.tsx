@@ -42,7 +42,6 @@ import {
   TrashIcon,
   UndoIcon,
 } from "./components/Icons";
-import More from "./components/More";
 import Squads from "./components/Squads";
 import Phases from "./components/Phases";
 import Toolbar from "./components/Toolbar";
@@ -2259,6 +2258,15 @@ export default function App({ me }: { me: Me | null }) {
                 >
                   <RedoIcon />
                 </button>
+                <button
+                  className="wide"
+                  title={tr("Очистить карту")}
+                  aria-label={tr("Очистить карту")}
+                  disabled={blank}
+                  onClick={() => setConfirming(true)}
+                >
+                  <TrashIcon />
+                </button>
               </>
             )}
           </div>
@@ -2283,6 +2291,13 @@ export default function App({ me }: { me: Me | null }) {
               }}
             >
               <span className="txt">{tr("Тактики")}</span>
+            </button>
+            <button
+              title={tr("Сохранить картинкой")}
+              aria-label={tr("Сохранить картинкой")}
+              onClick={png}
+            >
+              <ImageDownIcon />
             </button>
             <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
@@ -2309,15 +2324,6 @@ export default function App({ me }: { me: Me | null }) {
                 <span className="txt">{tr("Войти")}</span>
               </button>
             )}
-            <More
-              blank={blank}
-              hints={hints}
-              langs={langs}
-              onPng={png}
-              onHints={showHints}
-              onHelp={() => setKeys(true)}
-              onClear={() => setConfirming(true)}
-            />
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
@@ -2550,6 +2556,14 @@ export default function App({ me }: { me: Me | null }) {
                   <button className="tool" aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
                     <RedoIcon />
                   </button>
+                  <button
+                    className="tool"
+                    aria-label={tr("Очистить карту")}
+                    disabled={blank}
+                    onClick={() => setConfirming(true)}
+                  >
+                    <TrashIcon />
+                  </button>
                 </div>
               )}
               <div>
@@ -2769,6 +2783,7 @@ export default function App({ me }: { me: Me | null }) {
             sections={keySections}
             hints={hints}
             onHints={showHints}
+            langs={langs}
             onClose={() => setKeys(false)}
             onTour={() => {
               setKeys(false);
