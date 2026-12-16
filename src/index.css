@@ -1233,13 +1233,18 @@ button:focus-visible {
 }
 .unit-types {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   margin-top: 6px;
 }
 .unit-types .mv {
+  min-width: 0;
   min-height: var(--sp-h-control-sm);
+  padding: 4px 6px;
   font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: manual;
   color: var(--sp-text-2);
   background: transparent;
   border-color: var(--sp-border-strong);
