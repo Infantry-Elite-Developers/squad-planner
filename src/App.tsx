@@ -42,6 +42,7 @@ import {
   TrashIcon,
   UndoIcon,
 } from "./components/Icons";
+import More from "./components/More";
 import Squads from "./components/Squads";
 import Phases from "./components/Phases";
 import Toolbar from "./components/Toolbar";
@@ -2217,6 +2218,7 @@ export default function App({ me }: { me: Me | null }) {
             />
             {layerPick("layer-dd")}
             <button
+              className="wide"
               title={tr("Отменить (Ctrl+Z)")}
               aria-label={tr("Отменить (Ctrl+Z)")}
               onClick={undo}
@@ -2224,6 +2226,7 @@ export default function App({ me }: { me: Me | null }) {
               <UndoIcon />
             </button>
             <button
+              className="wide"
               title={tr("Повторить (Ctrl+Y)")}
               aria-label={tr("Повторить (Ctrl+Y)")}
               onClick={redo}
@@ -2241,30 +2244,12 @@ export default function App({ me }: { me: Me | null }) {
             />
           )}
           <div className="isl">
-            <button
-              className="ic-red wide"
-              disabled={blank}
-              title={tr("Очистить карту")}
-              aria-label={tr("Очистить карту")}
-              onClick={() => setConfirming(true)}
-            >
-              <TrashIcon />
-            </button>
-            <button
-              className="wide"
-              title={tr("Сохранить картинкой")}
-              aria-label={tr("Сохранить картинкой")}
-              onClick={png}
-            >
-              <ImageDownIcon />
-            </button>
             <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
                 <LinkIcon />
               </span>
               <span className="txt">{tr("Поделиться")}</span>
             </button>
-            {langs}
             {me ? (
               <Account
                 me={me}
@@ -2284,6 +2269,15 @@ export default function App({ me }: { me: Me | null }) {
                 <span className="txt">{tr("Войти")}</span>
               </button>
             )}
+            <More
+              blank={blank}
+              hints={hints}
+              langs={langs}
+              onPng={png}
+              onHints={showHints}
+              onHelp={() => setKeys(true)}
+              onClear={() => setConfirming(true)}
+            />
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
@@ -2341,21 +2335,6 @@ export default function App({ me }: { me: Me | null }) {
               onSide={setSide}
               onSelect={pick}
             />
-            <section className="m-more">
-              <h3>{tr("Ещё")}</h3>
-              <button className="ic-red" disabled={blank} onClick={() => setConfirming(true)}>
-                <TrashIcon />
-                {tr("Очистить карту")}
-              </button>
-              <button onClick={png}>
-                <ImageDownIcon />
-                {tr("Сохранить картинкой")}
-              </button>
-              <button onClick={() => showHints(!hints)}>
-                {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
-              </button>
-              {langs}
-            </section>
           </aside>
           <div
             ref={stage}
@@ -2523,6 +2502,14 @@ export default function App({ me }: { me: Me | null }) {
                 onRemove={removePhase}
               />
               <SimBar drawings={draws.filter((d) => d.kind !== "brush")} />
+              <div className="m-only m-undo">
+                <button className="tool" aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+                  <UndoIcon />
+                </button>
+                <button className="tool" aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+                  <RedoIcon />
+                </button>
+              </div>
               <div>
                 <button
                   className="tool"

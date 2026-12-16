@@ -463,7 +463,8 @@ test("after clearing the map a new plan is not saved over the tactic that was op
   await tactics(p);
   await p.locator(".tac-open", { hasText: name }).click();
   await expect.poll(() => count(p)).toBe(1);
-  await p.locator("button[aria-label='Очистить карту']:visible").click();
+  await p.locator(".more-btn").click();
+  await p.locator(".acct-item", { hasText: "Очистить карту" }).click();
   await p.locator(".dialog button", { hasText: "Очистить" }).click();
   await expect.poll(() => count(p)).toBe(0);
   await expect(p.locator(".tac-list > li.active")).toHaveCount(0);
@@ -1294,7 +1295,7 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await ctx.close();
 });
 
-test("on a phone the top bar shows the whole map name, saving a picture moves to the menu", async ({
+test("on a phone the top bar shows the whole map name, undo sits by the tools and the rest is in the ⋯ menu", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -1311,8 +1312,10 @@ test("on a phone the top bar shows the whole map name, saving a picture moves to
   const cut = await name.evaluate((e) => e.scrollWidth - e.clientWidth);
   expect(cut).toBeLessThanOrEqual(0);
   await expect(p.locator(".topbar button[aria-label='Сохранить картинкой']")).toBeHidden();
-  await p.locator(".topbar button[aria-label='Инструменты']").tap();
-  await expect(p.locator(".m-more button", { hasText: "Сохранить картинкой" })).toBeVisible();
+  await expect(p.locator(".m-undo button[aria-label='Отменить (Ctrl+Z)']")).toBeVisible();
+  await p.locator(".more-btn").tap();
+  await expect(p.locator(".acct-item", { hasText: "Сохранить картинкой" })).toBeVisible();
+  await expect(p.locator(".acct-item", { hasText: "Очистить карту" })).toBeVisible();
   await ctx.close();
 });
 

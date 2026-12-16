@@ -2643,6 +2643,10 @@ button:focus-visible {
   .m-only {
     display: block;
   }
+  .m-undo {
+    display: flex;
+    gap: 2px;
+  }
   .m-more {
     display: flex;
     flex-direction: column;
@@ -2913,7 +2917,8 @@ button:focus-visible {
 .acct {
   position: relative;
 }
-.acct-btn {
+.acct-btn,
+.more-btn {
   display: grid;
   place-items: center;
   width: var(--sp-h-control);
@@ -3009,6 +3014,39 @@ body:has(.acct-pop) .toast {
   border-radius: 0 0 8px 8px;
   color: var(--sp-text-2);
 }
+.acct-item.danger {
+  color: var(--sp-danger);
+}
+.acct-item:disabled {
+  opacity: 0.45;
+  background: transparent;
+  cursor: default;
+}
+.acct-item.check {
+  font-size: 13px;
+}
+.acct-item.check input {
+  margin: 0 2px;
+}
+.more-lang {
+  margin: 4px 8px 2px;
+  padding: 2px;
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+}
+.more-lang .mv {
+  flex: 1;
+  height: 28px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 4px;
+}
+.more-lang .mv:hover {
+  background: var(--sp-bg-hover);
+}
+.more-lang .mv.active {
+  border-color: var(--sp-brand);
+}
 .acct-item.out:hover {
   background: rgba(229, 72, 77, 0.1);
   color: var(--sp-danger-ink);
@@ -3017,7 +3055,8 @@ body:has(.acct-pop) .toast {
   color: inherit;
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
-  .acct-btn {
+  .acct-btn,
+  .more-btn {
     width: var(--sp-h-touch);
     height: var(--sp-h-touch);
   }
@@ -4218,7 +4257,8 @@ img.tac-ava {
   .topbar .dropdown {
     height: 36px;
   }
-  .acct-btn {
+  .acct-btn,
+  .more-btn {
     width: 36px;
     height: 36px;
   }
