@@ -1342,6 +1342,9 @@ export default function App({ me }: { me: Me | null }) {
     const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
     return n === selAll.size ? g : null;
   }, [objects, draws, selAll]);
+  useEffect(() => {
+    if (selGroup && selGroup > 0) setSquad(selGroup);
+  }, [selGroup]);
   const editNames = useCallback(
     (fn: (m: Record<number, string>) => void) =>
       setGnames((p) => {
@@ -2315,7 +2318,11 @@ export default function App({ me }: { me: Me | null }) {
               objects={objects}
               lines={draws}
               active={squad}
-              onActive={setSquad}
+              onActive={(n) => {
+                setSquad(n);
+                if (n) selectSquad(n);
+                else setSel([]);
+              }}
               onAdd={addSquad}
               onRename={(n, v) => {
                 hist.soft();
@@ -2324,7 +2331,6 @@ export default function App({ me }: { me: Me | null }) {
               colors={colors}
               onColor={setColor}
               onRemove={removeSquad}
-              onSelect={selectSquad}
               onLineUp={lineUpSquad}
               onSpearhead={spearheadSquad}
             />
