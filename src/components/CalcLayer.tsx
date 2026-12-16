@@ -194,6 +194,8 @@ const cached = (key: string, make: () => DivIcon) => {
   if (!icons.has(key)) icons.set(key, make());
   return icons.get(key)!;
 };
+const GUN_PIN =
+  '<svg class="cg-pin" viewBox="0 0 38 47" width="38" height="47"><path d="M19 46.5C19 46.5 4 30.5 4 17.5a15 15 0 1 1 30 0c0 13-15 29-15 29z"/></svg>';
 const CROSS =
   '<svg class="cg-pic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="square"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5.5 12a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0"/></svg>';
 
@@ -201,7 +203,8 @@ function gunIcon(src: string, n: number, c: string, crew: Peer[], mine: boolean)
   const el = document.createElement("div");
   el.className = "cg";
   el.style.setProperty("--gc", c);
-  el.innerHTML = src ? `<img class="cg-pic" src="/markers/default/${src}.svg" alt="">` : CROSS;
+  el.innerHTML =
+    GUN_PIN + (src ? `<img class="cg-pic" src="/markers/default/${src}.svg" alt="">` : CROSS);
   const b = document.createElement("b");
   b.className = "cg-n";
   b.textContent = String(n);
@@ -223,17 +226,21 @@ function gunIcon(src: string, n: number, c: string, crew: Peer[], mine: boolean)
   return divIcon({
     className: mine ? "calc-ui calc-gun mine" : "calc-ui calc-gun",
     html: el,
-    iconSize: [34, 34],
+    iconSize: [38, 47],
+    iconAnchor: [19, 47],
+    tooltipAnchor: [0, -47],
   });
 }
-const RETICLE =
-  '<svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke-linecap="round"><g class="h"><circle cx="15" cy="15" r="8.5"/><path d="M15 2v6M15 22v6M2 15h6M22 15h6"/></g><g class="f"><circle cx="15" cy="15" r="8.5"/><path d="M15 2v6M15 22v6M2 15h6M22 15h6"/></g><circle class="d" cx="15" cy="15" r="2"/></svg>';
+const PIN =
+  '<svg viewBox="0 0 28 34" width="28" height="34"><path d="M14 33.5C14 33.5 3.5 22.5 3.5 12.5a10.5 10.5 0 1 1 21 0c0 10-10.5 21-10.5 21z"/></svg>';
 const markIcon = (n: number, cls: string) =>
   cached(`m|${n}|${cls}`, () =>
     divIcon({
       className: `calc-ui calc-mark${cls}`,
-      html: `${RETICLE}<i>${n}</i>`,
-      iconSize: [30, 30],
+      html: `${PIN}<i>${n}</i>`,
+      iconSize: [28, 34],
+      iconAnchor: [14, 34],
+      tooltipAnchor: [0, -22],
     }),
   );
 const NOBODY: Peer[] = [];
@@ -346,7 +353,7 @@ function GunMark({ g, at, mine, crew, toward, width, height, onMove, calc }: Gun
         contextmenu: () => calc.dropGun(g.id),
       }}
     >
-      <Tooltip direction="top" offset={[0, -18]}>
+      <Tooltip direction="top" offset={[0, -4]}>
         {tr("Орудие {n}: {w}", { n: g.n, w: tr(w.name) })}
         {crew.length > 0 && ` · ${crew.map((p) => p.name).join(", ")}`}
       </Tooltip>

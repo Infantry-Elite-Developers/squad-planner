@@ -1493,3 +1493,66 @@ test("dragging a mortar target up close does not redraw the map under it", async
   expect(cleared.length).toBeGreaterThan(0);
   expect(cleared.filter((k) => k.includes("leaflet-overlay-pane"))).toEqual([]);
 });
+
+test("a mortar gun and a target stand with the tip of their pin on the clicked spot", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + box.height / 2);
+  await p.mouse.click(x - 150, y + 60);
+  await p.mouse.click(x, y);
+  const tip = async (sel: string) => {
+    const b = (await p.locator(sel).boundingBox())!;
+    return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height), w: b.width };
+  };
+  expect(await tip(".calc-gun")).toEqual({ x: x - 150, y: y + 60, w: 38 });
+  expect(await tip(".calc-mark")).toEqual({ x, y, w: 28 });
+});
+
+test("a gun and a target dragged by their pins count from the tips, the same as put there with a click", async ({
+  browser,
+}) => {
+  const nums = async (drag: boolean) => {
+    const p = await open(browser, null);
+    let last = "";
+    await expect
+      .poll(
+        async () => {
+          const now = await p.locator(".leaflet-map-pane").evaluate((e) => e.style.transform);
+          const same = now === last;
+          last = now;
+          return same;
+        },
+        { intervals: [300], timeout: 20000 },
+      )
+      .toBe(true);
+    await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+    const box = (await p.locator(".leaflet-container").boundingBox())!;
+    const x = Math.round(box.x + box.width / 2);
+    const y = Math.round(box.y + box.height / 2);
+    const d = drag ? 60 : 0;
+    await p.mouse.click(x - 150 - d, y + 60 + d);
+    await p.mouse.click(x + d, y - d);
+    if (drag) {
+      for (const [sel, dx, dy] of [
+        [".calc-gun", d, -d],
+        [".calc-mark", -d, d],
+      ] as const) {
+        const b = (await p.locator(sel).boundingBox())!;
+        await p.mouse.move(b.x + b.width / 2, b.y + 12);
+        await p.mouse.down();
+        await p.mouse.move(b.x + b.width / 2 + dx, b.y + 12 + dy, { steps: 10 });
+        await p.mouse.up();
+      }
+    }
+    const text = await p.locator(".calc-list li .calc-nums").first().textContent();
+    await p.context().close();
+    return text;
+  };
+  const clicked = await nums(false);
+  expect(clicked).toMatch(/\d/);
+  expect(await nums(true)).toBe(clicked);
+});
