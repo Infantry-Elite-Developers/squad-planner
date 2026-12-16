@@ -998,7 +998,7 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await expect(strip).toHaveText(/поставить орудие/);
   const box = (await p.locator(".leaflet-container").boundingBox())!;
   const x = box.x + box.width / 2;
-  const y = box.y + box.height / 3;
+  const y = box.y + box.height / 2;
   await p.touchscreen.tap(x, y);
   await expect(strip).toHaveText(/поставить цель/);
   await p.touchscreen.tap(x + 100, y);
