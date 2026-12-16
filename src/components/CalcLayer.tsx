@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Circle,
   CircleMarker,
   Marker,
+  Pane,
   Polygon,
   Polyline,
   Tooltip,
@@ -11,10 +12,13 @@ import {
 } from "react-leaflet";
 import {
   DomEvent,
+  canvas,
   divIcon,
   type DivIcon,
+  type LatLngExpression,
   type Marker as LeafletMarker,
   type PathOptions,
+  type Renderer,
 } from "leaflet";
 import { aim, blast, reach, type Fall, type Solution } from "../ballistics";
 import { avatar } from "../auth";
@@ -62,37 +66,79 @@ const under = (o: PathOptions): PathOptions => ({
   fill: false,
 });
 
-function Line({ pts, o, closed }: { pts: Point[]; o: PathOptions; closed?: boolean }) {
-  const Shape = closed ? Polygon : Polyline;
-  const at = pts.map(ll);
-  return (
-    <>
-      <Shape positions={at} pathOptions={under(o)} interactive={false} />
-      <Shape positions={at} pathOptions={o} interactive={false} />
-    </>
-  );
-}
+const samePts = (a: Point[], b: Point[]) =>
+  a === b || (a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y));
+const sameOpts = (a: PathOptions, b: PathOptions) => {
+  const keys = Object.keys(a) as (keyof PathOptions)[];
+  return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+};
 
-function Ring({ center, radius, o }: { center: Point; radius: number; o: PathOptions }) {
-  return (
-    <>
-      <Circle center={ll(center)} radius={radius} pathOptions={under(o)} interactive={false} />
-      <Circle center={ll(center)} radius={radius} pathOptions={o} interactive={false} />
-    </>
-  );
-}
+type LineProps = { pts: Point[]; o: PathOptions; r: Renderer; closed?: boolean };
+
+const Line = memo(
+  function Line({ pts, o, r, closed }: LineProps) {
+    const Shape = closed ? Polygon : Polyline;
+    const at = pts.map(ll);
+    return (
+      <>
+        <Shape positions={at} pathOptions={under(o)} renderer={r} interactive={false} />
+        <Shape positions={at} pathOptions={o} renderer={r} interactive={false} />
+      </>
+    );
+  },
+  (a, b) => a.closed === b.closed && a.r === b.r && samePts(a.pts, b.pts) && sameOpts(a.o, b.o),
+);
+
+type RingProps = { center: Point; radius: number; o: PathOptions; r: Renderer; halo?: boolean };
+
+const Ring = memo(
+  function Ring({ center, radius, o, r, halo = true }: RingProps) {
+    const at = ll(center);
+    return (
+      <>
+        {halo && (
+          <Circle
+            center={at}
+            radius={radius}
+            pathOptions={under(o)}
+            renderer={r}
+            interactive={false}
+          />
+        )}
+        <Circle center={at} radius={radius} pathOptions={o} renderer={r} interactive={false} />
+      </>
+    );
+  },
+  (a, b) =>
+    a.r === b.r &&
+    a.halo === b.halo &&
+    a.radius === b.radius &&
+    a.center.x === b.center.x &&
+    a.center.y === b.center.y &&
+    sameOpts(a.o, b.o),
+);
 
 const DOT: PathOptions = { color: HALO, weight: 1, fillColor: RED, fillOpacity: 1 };
 
-function Dots({ pts }: { pts: Point[] }) {
-  return pts.map((p, i) => (
-    <CircleMarker key={i} center={ll(p)} radius={2.5} pathOptions={DOT} interactive={false} />
-  ));
-}
+const Dots = memo(
+  function Dots({ pts, r }: { pts: Point[]; r: Renderer }) {
+    return pts.map((p, i) => (
+      <CircleMarker
+        key={i}
+        center={ll(p)}
+        radius={2.5}
+        pathOptions={DOT}
+        renderer={r}
+        interactive={false}
+      />
+    ));
+  },
+  (a, b) => a.r === b.r && samePts(a.pts, b.pts),
+);
 
 const hits = (f: Fall[]) => f.filter((p) => p.ok);
 
-function Spread({ f, ink }: { f: Falls; ink: string }) {
+const Spread = memo(function Spread({ f, ink, r }: { f: Falls; ink: string; r: Renderer }) {
   const outer = hits(f.outer);
   const inner = hits(f.inner);
   return (
@@ -101,15 +147,34 @@ function Spread({ f, ink }: { f: Falls; ink: string }) {
         <Line
           pts={outer}
           o={{ color: ink, weight: 1.5, fillColor: ink, fillOpacity: 0.15 }}
+          r={r}
           closed
         />
       )}
       {inner.length > 2 && (
-        <Line pts={inner} o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }} closed />
+        <Line
+          pts={inner}
+          o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
+          r={r}
+          closed
+        />
       )}
-      <Dots pts={f.cloud.filter((p) => !p.ok)} />
+      <Dots pts={f.cloud.filter((p) => !p.ok)} r={r} />
     </>
   );
+});
+
+const PANE = { pointerEvents: "none" } as const;
+
+function useSpot() {
+  const seen = useRef(new Map<string, { x: number; y: number; at: LatLngExpression }>());
+  return (id: string, p: Point) => {
+    const was = seen.current.get(id);
+    if (was && was.x === p.x && was.y === p.y) return was.at;
+    const at = ll(p);
+    seen.current.set(id, { x: p.x, y: p.y, at });
+    return at;
+  };
 }
 
 function ellipse(c: Point, bearing: number, across: number, along: number) {
@@ -254,6 +319,8 @@ function GunMark({ g, at, mine, crew, toward, width, height, onMove, calc }: Gun
   const ref = useRef<LeafletMarker>(null);
   const w = gunWeapon(g);
   const icon = useMemo(() => gunIcon(w.icon, g.n, g.c, crew, mine), [w.icon, g.n, g.c, crew, mine]);
+  const { x, y } = at;
+  const spot = useMemo(() => toLatLng(x, y), [x, y]);
   const turn = toward && bearing(at, toward);
   const tilt = w.icon.startsWith("deployables/") ? 45 : 0;
   useEffect(() => {
@@ -263,7 +330,7 @@ function GunMark({ g, at, mine, crew, toward, width, height, onMove, calc }: Gun
   return (
     <Marker
       ref={ref}
-      position={ll(at)}
+      position={spot}
       icon={icon}
       draggable
       keyboard={false}
@@ -298,6 +365,16 @@ export default function CalcLayer({
   onPick,
 }: Props) {
   const map = useMap();
+  const rings = useMemo(() => canvas({ pane: "calc-rings", padding: 0.5 }), []);
+  const aim = useMemo(() => canvas({ pane: "calc-aim", padding: 0.5 }), []);
+  useEffect(
+    () => () => {
+      rings.remove();
+      aim.remove();
+    },
+    [rings, aim],
+  );
+  const spot = useSpot();
   const [gunAt, setGunAt] = useState<{ id: string; p: Point } | null>(null);
   const [drag, setDrag] = useState<{ id: string; p: Point } | null>(null);
   const [peers, setPeers] = useState<Record<number, Record<string, Point>>>({});
@@ -378,106 +455,129 @@ export default function CalcLayer({
 
   return (
     <>
-      {calc.guns
-        .filter((g) => g.id !== mine?.id)
-        .map((g) => (
-          <Circle
-            key={g.id}
-            center={ll(at(g.id, g))}
-            radius={reach(gunWeapon(g))}
-            pathOptions={{ color: g.c, weight: 1.5, dashArray: "4 8", opacity: 0.55, fill: false }}
-            interactive={false}
-          />
-        ))}
-      {gun && (
-        <>
-          <Ring center={gun} radius={top} o={{ ...dashed, fillColor: ink, fillOpacity: 0.03 }} />
-          {s0.min > 0 && <Ring center={gun} radius={s0.min} o={{ ...dashed, color: RED }} />}
-        </>
-      )}
-      {gun &&
-        calc.marks.map((m) => {
-          const p = at(m.id, m);
-          const s = shot(m);
-          const ok = !!s && !isNaN(s.angle);
-          const f = moving || stirred(m.id) ? undefined : calc.falls.get(m.id);
-          return (
-            <Fragment key={m.id}>
-              {m.id === focus?.id && (
-                <Line pts={[gun, p]} o={{ color: ok ? ink : RED, weight: 2, dashArray: "6 6" }} />
-              )}
-              {ok && (
-                <>
-                  {f ? (
-                    <Spread f={f} ink={ink} />
-                  ) : (
-                    s0.moa > 0 && (
+      <Pane name="calc-rings" style={{ ...PANE, zIndex: 410 }}>
+        {calc.guns
+          .filter((g) => g.id !== mine?.id)
+          .map((g) => (
+            <Ring
+              key={g.id}
+              center={at(g.id, g)}
+              radius={reach(gunWeapon(g))}
+              o={{ color: g.c, weight: 1.5, dashArray: "4 8", opacity: 0.55, fill: false }}
+              r={rings}
+              halo={false}
+            />
+          ))}
+        {gun && (
+          <>
+            <Ring
+              center={gun}
+              radius={top}
+              o={{ ...dashed, fillColor: ink, fillOpacity: 0.03 }}
+              r={rings}
+            />
+            {s0.min > 0 && (
+              <Ring center={gun} radius={s0.min} o={{ ...dashed, color: RED }} r={rings} />
+            )}
+          </>
+        )}
+      </Pane>
+      <Pane name="calc-aim" style={{ ...PANE, zIndex: 420 }}>
+        {gun &&
+          calc.marks.map((m) => {
+            const p = at(m.id, m);
+            const s = shot(m);
+            const ok = !!s && !isNaN(s.angle);
+            const f = moving || stirred(m.id) ? undefined : calc.falls.get(m.id);
+            return (
+              <Fragment key={m.id}>
+                {m.id === focus?.id && (
+                  <Line
+                    pts={[gun, p]}
+                    o={{ color: ok ? ink : RED, weight: 2, dashArray: "6 6" }}
+                    r={aim}
+                  />
+                )}
+                {ok && (
+                  <>
+                    {f ? (
+                      <Spread f={f} ink={ink} r={aim} />
+                    ) : (
+                      s0.moa > 0 && (
+                        <>
+                          <Line
+                            pts={ellipse(p, s.bearing, s.across / 2, s.along / 2)}
+                            o={{ color: ink, weight: 1.5, fillColor: ink, fillOpacity: 0.15 }}
+                            r={aim}
+                            closed
+                          />
+                          <Line
+                            pts={ellipse(
+                              p,
+                              s.bearing,
+                              (s.across / 2) * Math.SQRT1_2,
+                              (s.along / 2) * Math.SQRT1_2,
+                            )}
+                            o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
+                            r={aim}
+                            closed
+                          />
+                        </>
+                      )
+                    )}
+                    {s0.dmg > 0 && (
                       <>
                         <Line
-                          pts={ellipse(p, s.bearing, s.across / 2, s.along / 2)}
-                          o={{ color: ink, weight: 1.5, fillColor: ink, fillOpacity: 0.15 }}
+                          pts={
+                            f
+                              ? f.hurt
+                              : ellipse(p, s.bearing, s.across / 2 + r100, s.along / 2 + r100)
+                          }
+                          o={{ ...dashed, weight: 1.5 }}
+                          r={aim}
                           closed
                         />
                         <Line
-                          pts={ellipse(
-                            p,
-                            s.bearing,
-                            (s.across / 2) * Math.SQRT1_2,
-                            (s.along / 2) * Math.SQRT1_2,
-                          )}
-                          o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
+                          pts={
+                            f
+                              ? f.graze
+                              : ellipse(p, s.bearing, s.across / 2 + r25, s.along / 2 + r25)
+                          }
+                          o={{ ...dashed, weight: 1, dashArray: "3 6" }}
+                          r={aim}
                           closed
                         />
                       </>
-                    )
-                  )}
-                  {s0.dmg > 0 && (
-                    <>
-                      <Line
-                        pts={
-                          f
-                            ? f.hurt
-                            : ellipse(p, s.bearing, s.across / 2 + r100, s.along / 2 + r100)
-                        }
-                        o={{ ...dashed, weight: 1.5 }}
-                        closed
-                      />
-                      <Line
-                        pts={
-                          f ? f.graze : ellipse(p, s.bearing, s.across / 2 + r25, s.along / 2 + r25)
-                        }
-                        o={{ ...dashed, weight: 1, dashArray: "3 6" }}
-                        closed
-                      />
-                    </>
-                  )}
-                </>
-              )}
-            </Fragment>
-          );
-        })}
-      {!mine &&
-        calc.marks.map((m) =>
-          stirred(m.id)
-            ? null
-            : (calc.lands.get(m.id) ?? [])
-                .filter(({ g }) => !stirred(g.id))
-                .map(({ g, f }) => (
-                  <Fragment key={`${m.id}|${g.id}`}>
-                    <Spread f={f} ink={g.c} />
-                    {f.hurt.length > 2 && (
-                      <Line pts={f.hurt} o={{ ...dash(g.c), weight: 1.5 }} closed />
                     )}
-                    {f.graze.length > 2 && (
-                      <Line
-                        pts={f.graze}
-                        o={{ ...dash(g.c), weight: 1, dashArray: "3 6" }}
-                        closed
-                      />
-                    )}
-                  </Fragment>
-                )),
-        )}
+                  </>
+                )}
+              </Fragment>
+            );
+          })}
+        {!mine &&
+          calc.marks.map((m) =>
+            stirred(m.id)
+              ? null
+              : (calc.lands.get(m.id) ?? [])
+                  .filter(({ g }) => !stirred(g.id))
+                  .map(({ g, f }) => (
+                    <Fragment key={`${m.id}|${g.id}`}>
+                      <Spread f={f} ink={g.c} r={aim} />
+                      {f.hurt.length > 2 && (
+                        <Line pts={f.hurt} o={{ ...dash(g.c), weight: 1.5 }} r={aim} closed />
+                      )}
+                      {f.graze.length > 2 && (
+                        <Line
+                          pts={f.graze}
+                          o={{ ...dash(g.c), weight: 1, dashArray: "3 6" }}
+                          r={aim}
+                          closed
+                        />
+                      )}
+                    </Fragment>
+                  )),
+          )}
+      </Pane>
       {calc.marks.map((m) => {
         const s = shot(m);
         const was = calc.shots.get(m.id);
@@ -489,7 +589,7 @@ export default function CalcLayer({
         return (
           <Marker
             key={m.id}
-            position={ll(at(m.id, m))}
+            position={spot(m.id, at(m.id, m))}
             icon={markIcon(m.n, cls)}
             draggable
             keyboard={false}
