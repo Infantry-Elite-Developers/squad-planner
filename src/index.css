@@ -2643,6 +2643,10 @@ button:focus-visible {
   .m-only {
     display: block;
   }
+  .m-undo {
+    display: flex;
+    gap: 2px;
+  }
   .m-more {
     display: flex;
     flex-direction: column;
@@ -3008,6 +3012,39 @@ body:has(.acct-pop) .toast {
   border-top: 1px solid var(--sp-border);
   border-radius: 0 0 8px 8px;
   color: var(--sp-text-2);
+}
+.acct-item.danger {
+  color: var(--sp-danger);
+}
+.acct-item:disabled {
+  opacity: 0.45;
+  background: transparent;
+  cursor: default;
+}
+.acct-item.check {
+  font-size: 13px;
+}
+.acct-item.check input {
+  margin: 0 2px;
+}
+.more-lang {
+  margin: 4px 8px 2px;
+  padding: 2px;
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+}
+.more-lang .mv {
+  flex: 1;
+  height: 28px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 4px;
+}
+.more-lang .mv:hover {
+  background: var(--sp-bg-hover);
+}
+.more-lang .mv.active {
+  border-color: var(--sp-brand);
 }
 .acct-item.out:hover {
   background: rgba(229, 72, 77, 0.1);
