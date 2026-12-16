@@ -37,6 +37,7 @@ import {
 } from "../tactics";
 import ConfirmDialog from "./ConfirmDialog";
 import { isBool, oneOf, usePref } from "../prefs";
+import thumbs from "virtual:thumbs";
 import Dropdown from "./Dropdown";
 import TacticsGuide from "./TacticsGuide";
 import {
@@ -536,7 +537,8 @@ export default function Tactics({
       at: "80% 80%",
     },
   ];
-  const pic = MAPS.find((m) => m.id === map)?.image;
+  const img = MAPS.find((m) => m.id === map)?.image;
+  const pic = img && (thumbs[img] ?? img);
   const open_ = (id: Scope | "trash") => {
     setScope(id);
     setList(null);

@@ -1,5 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync } from 'node:fs'
+import sharp from 'sharp'
 import { defineConfig, type Plugin } from 'vite'
 
 const git = (args: string) => {
@@ -27,9 +30,38 @@ const version = (): Plugin => ({
   },
 })
 
+const thumbs = (): Plugin => {
+  const id = 'virtual:thumbs'
+  let build = false
+  return {
+    name: 'thumbs',
+    configResolved(c) {
+      build = c.command === 'build'
+    },
+    resolveId: (s) => (s === id ? '\0' + id : undefined),
+    async load(s) {
+      if (s !== '\0' + id) return
+      const dir = 'public/maps'
+      const out: Record<string, string> = {}
+      if (build && existsSync(dir))
+        for (const f of readdirSync(dir).filter((f) => f.endsWith('.webp'))) {
+          const source = await sharp(`${dir}/${f}`, { limitInputPixels: false })
+            .resize(1024)
+            .webp({ quality: 70 })
+            .toBuffer()
+          const hash = createHash('sha256').update(source).digest('hex').slice(0, 8)
+          const fileName = `assets/thumb-${f.replace('.webp', '')}-${hash}.webp`
+          this.emitFile({ type: 'asset', fileName, source })
+          out[`/maps/${f}`] = `/${fileName}`
+        }
+      return `export default ${JSON.stringify(out)}`
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  plugins: [react(), version()],
+  plugins: [react(), version(), thumbs()],
   define: {
     __BUILD__: JSON.stringify(
       command === 'build'
