@@ -5238,6 +5238,14 @@ button.cl-g:hover {
   border-color: var(--gc);
   background: color-mix(in srgb, var(--gc) 22%, transparent);
 }
+.cl-v {
+  display: inline-flex;
+  flex-direction: column;
+}
+.cl-az {
+  font: 500 11px/12px var(--sp-font-num);
+  color: var(--sp-text-2);
+}
 .cl-g.off {
   border-style: dashed;
   border-color: rgba(255, 255, 255, 0.18);
@@ -6063,6 +6071,11 @@ button.cl-g:hover {
 .cs-main .cl-g {
   font-size: 15px;
   line-height: 20px;
+}
+.cs-main .cl-g .cl-az {
+  font-size: 12px;
+  line-height: 13px;
+  white-space: nowrap;
 }
 .cs-main .cl-g b {
   font: 700 11px/18px var(--sp-font);
