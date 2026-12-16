@@ -1313,6 +1313,9 @@ export default function App({ me }: { me: Me | null }) {
     const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
     return n === selAll.size ? g : null;
   }, [objects, draws, selAll]);
+  useEffect(() => {
+    if (selGroup && selGroup > 0) setSquad(selGroup);
+  }, [selGroup]);
   const editNames = useCallback(
     (fn: (m: Record<number, string>) => void) =>
       setGnames((p) => {

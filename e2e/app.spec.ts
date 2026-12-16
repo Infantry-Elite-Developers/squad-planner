@@ -278,6 +278,22 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
+test("picking a squad's icon on the map picks that squad in the squads menu", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.click(".sqd-chip");
+  await p.click(".squads .sqd.add");
+  await place(p, 500, 400);
+  await place(p, 580, 400);
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  const chip = p.locator(".sqd-chip .sqd-n");
+  await expect(chip).toHaveText("");
+  await p.mouse.click(500, 400);
+  await expect(chip).toHaveText("1");
+});
+
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();
