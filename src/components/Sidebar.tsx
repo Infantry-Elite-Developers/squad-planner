@@ -16,6 +16,8 @@ type Props = {
   tactics?: ReactNode;
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
+  side: Side;
+  onSide: (side: Side) => void;
   layer: string;
   us: 0 | 1;
   onPlace: (type: string, side: Side, name: string) => void;
@@ -44,6 +46,8 @@ export default function Sidebar({
   tactics,
   teams,
   onTeams,
+  side,
+  onSide,
   layer,
   us,
   onPlace,
@@ -106,7 +110,15 @@ export default function Sidebar({
         ))}
       </div>
       {tab === "teams" && (
-        <Teams teams={teams} layer={layer} us={us} onChange={onTeams} onPlace={onPlace} />
+        <Teams
+          teams={teams}
+          tab={side === "red" || side === "orange" ? "red" : "blue"}
+          onTab={onSide}
+          layer={layer}
+          us={us}
+          onChange={onTeams}
+          onPlace={onPlace}
+        />
       )}
       {tab === "layers" && <section className="m-layers">{layers}</section>}
       <div style={{ display: tab === "tactics" ? "contents" : "none" }}>{tactics}</div>

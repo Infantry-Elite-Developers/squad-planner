@@ -80,6 +80,17 @@ test("the move cursor shows over a route, not over grid lines", async ({ browser
   expect(await hover(cx + 30, cy + 60)).toBe("move");
 });
 
+test("the side switch in the deck and in the palette is one switch", async ({ browser }) => {
+  const p = await open(browser, null);
+  const deck = p.locator(".sidebar .sides .side");
+  const palette = p.locator(".leftbar .sides .side");
+  await deck.filter({ hasText: "Противник" }).click();
+  await expect(palette.filter({ hasText: "Противник" })).toHaveClass(/active/);
+  await palette.filter({ hasText: "Свои" }).click();
+  await expect(deck.filter({ hasText: "Свои" })).toHaveClass(/active/);
+  await expect(deck.filter({ hasText: "Противник" })).not.toHaveClass(/active/);
+});
+
 test("a guest can draw on the map, but tactics require login", async ({ browser }) => {
   const p = await open(browser, null);
   await expect(p.locator(".leaflet-container")).toBeVisible();

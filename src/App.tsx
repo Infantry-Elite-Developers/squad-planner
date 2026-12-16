@@ -2517,6 +2517,8 @@ export default function App({ me }: { me: Me | null }) {
             }
             teams={teams}
             onTeams={setTeams}
+            side={side}
+            onSide={setSide}
             layer={layerId}
             onPlace={placeUnit}
             onRemove={remove}

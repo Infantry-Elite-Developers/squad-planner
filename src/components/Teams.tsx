@@ -1,5 +1,4 @@
 import { tr } from "../i18n";
-import { useState } from "react";
 import { iconUrl, sideInfo, type Side } from "../objects";
 import { useLabels } from "../labels";
 import {
@@ -19,6 +18,8 @@ import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "../layerFactions"
 
 type Props = {
   teams: TeamsState;
+  tab: keyof TeamsState;
+  onTab: (tab: keyof TeamsState) => void;
   layer: string;
   us: 0 | 1;
   onChange: (teams: TeamsState) => void;
@@ -86,8 +87,7 @@ function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
   );
 }
 
-export default function Teams({ teams, layer, us, onChange, onPlace }: Props) {
-  const [tab, setTab] = useState<keyof TeamsState>("blue");
+export default function Teams({ teams, tab, onTab, layer, us, onChange, onPlace }: Props) {
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type, layer);
   const role = getSideRoleOnLayer(layer, tab, us);
@@ -110,7 +110,7 @@ export default function Teams({ teams, layer, us, onChange, onPlace }: Props) {
           <button
             key={s}
             className={`side ${s}${s === tab ? " active" : ""}`}
-            onClick={() => setTab(s)}
+            onClick={() => onTab(s)}
           >
             <i style={{ background: sideInfo(s).color }} />
             {sideInfo(s).name}
