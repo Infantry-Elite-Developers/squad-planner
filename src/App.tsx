@@ -2289,7 +2289,11 @@ export default function App({ me }: { me: Me | null }) {
               objects={objects}
               lines={draws}
               active={squad}
-              onActive={setSquad}
+              onActive={(n) => {
+                setSquad(n);
+                if (n) selectSquad(n);
+                else setSel([]);
+              }}
               onAdd={addSquad}
               onRename={(n, v) => {
                 hist.soft();

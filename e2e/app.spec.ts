@@ -278,7 +278,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
-test("picking a squad's icon on the map picks that squad in the squads menu", async ({
+test("a squad picked on the map is picked in the squads menu, and picked there it is selected on the map", async ({
   browser,
 }) => {
   const p = await open(browser, null);
@@ -292,6 +292,12 @@ test("picking a squad's icon on the map picks that squad in the squads menu", as
   await expect(chip).toHaveText("");
   await p.mouse.click(500, 400);
   await expect(chip).toHaveText("1");
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".sel-anchor")).toHaveCount(0);
+  await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
+  await expect(chip).toHaveText("1");
+  await expect(p.locator(".sel-anchor")).toHaveCount(1);
 });
 
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
