@@ -1872,3 +1872,23 @@ test("clear map sits right after undo and redo, the language is in the controls 
   await p.locator(".keys-set .lang button", { hasText: "EN" }).click();
   await expect(p.locator(".topbar button[aria-label='Clear map']")).toBeVisible();
 });
+
+test("a browser in another language opens in english, russian and ukrainian ones in their own", async ({
+  browser,
+}) => {
+  const lang = async (locale: string) => {
+    const ctx = await browser.newContext({ baseURL: "http://localhost:5180", locale });
+    await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+    const p = await ctx.newPage();
+    await p.goto("/");
+    await p.locator(".topbar").waitFor();
+    const l = await p.evaluate(() => document.documentElement.lang);
+    await ctx.close();
+    return l;
+  };
+  expect(await lang("de-DE")).toBe("en");
+  expect(await lang("en-US")).toBe("en");
+  expect(await lang("uk-UA")).toBe("uk");
+  expect(await lang("kk-KZ")).toBe("ru");
+  expect(await lang("ru-RU")).toBe("ru");
+});
