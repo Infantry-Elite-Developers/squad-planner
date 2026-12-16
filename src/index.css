@@ -5043,31 +5043,33 @@ i.lvl.high {
   filter: opacity(0.45);
 }
 .leaflet-marker-icon.calc-gun {
-  display: grid;
-  place-items: center;
   cursor: grab;
 }
 .cg {
   position: relative;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--gc, var(--sp-calc));
-  border-radius: 50%;
-  background: rgba(21, 20, 19, 0.88);
-  box-shadow:
-    0 0 0 3px rgba(21, 20, 19, 0.45),
-    0 2px 8px rgba(0, 0, 0, 0.5);
+  width: 38px;
+  height: 47px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
-.calc-gun.mine .cg {
-  box-shadow:
-    0 0 0 3px rgba(21, 20, 19, 0.6),
-    0 0 0 6px color-mix(in srgb, var(--gc) 40%, transparent),
-    0 2px 8px rgba(0, 0, 0, 0.5);
+.cg .cg-pin {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  overflow: visible;
+}
+.cg-pin path {
+  fill: rgba(21, 20, 19, 0.9);
+  stroke: var(--gc, var(--sp-calc));
+  stroke-width: 1.5;
+}
+.calc-gun.mine .cg-pin path {
+  fill: color-mix(in srgb, var(--gc) 24%, rgba(21, 20, 19, 0.92));
+  stroke-width: 2.5;
 }
 .cg-pic {
+  position: absolute;
+  top: 6.5px;
+  left: 8px;
   width: 22px;
   height: 22px;
   stroke: var(--gc, var(--sp-calc));
@@ -5075,8 +5077,8 @@ i.lvl.high {
 }
 .cg-n {
   position: absolute;
-  top: -7px;
-  right: -9px;
+  top: -4px;
+  right: -6px;
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
@@ -5125,50 +5127,31 @@ i.lvl.high {
 .calc-mark svg {
   display: block;
   overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
-.calc-mark .h {
-  stroke: var(--sp-calc-halo);
-  stroke-width: 5;
-}
-.calc-mark .f {
-  stroke: var(--sp-target);
-  stroke-width: 2.2;
-}
-.calc-mark .d {
+.calc-mark path {
   fill: var(--sp-target);
   stroke: var(--sp-calc-halo);
-  stroke-width: 1.5;
+  stroke-width: 1.2;
 }
 .calc-mark i {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  min-width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  padding: 0 4px;
-  border-radius: 8px;
-  background: var(--sp-target);
-  box-shadow: 0 0 0 1.5px var(--sp-calc-halo);
+  top: 4.5px;
+  left: 0;
+  width: 28px;
   color: #fff;
-  font: 700 10px/16px var(--sp-font);
+  font: 700 11px/16px var(--sp-font);
   font-style: normal;
   text-align: center;
+  pointer-events: none;
 }
-.calc-mark.hot svg {
-  filter: drop-shadow(0 0 6px var(--sp-target));
+.calc-mark.hot path {
+  stroke: #fff;
+  stroke-width: 2;
 }
-.calc-mark.hot .f {
-  stroke-width: 2.8;
-}
-.calc-mark.off .f {
-  stroke: #8a847a;
-  stroke-dasharray: 3 3;
-}
-.calc-mark.off .d,
-.calc-mark.off i {
-  fill: #8a847a;
-  background: #5e5952;
+.calc-mark.off path {
+  fill: #5e5952;
+  stroke-dasharray: 3 2;
 }
 .stage .leaflet-tooltip.calc-label {
   display: flex;

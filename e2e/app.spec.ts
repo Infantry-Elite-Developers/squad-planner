@@ -1493,3 +1493,21 @@ test("dragging a mortar target up close does not redraw the map under it", async
   expect(cleared.length).toBeGreaterThan(0);
   expect(cleared.filter((k) => k.includes("leaflet-overlay-pane"))).toEqual([]);
 });
+
+test("a mortar gun and a target stand with the tip of their pin on the clicked spot", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + box.height / 2);
+  await p.mouse.click(x - 150, y + 60);
+  await p.mouse.click(x, y);
+  const tip = async (sel: string) => {
+    const b = (await p.locator(sel).boundingBox())!;
+    return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height), w: b.width };
+  };
+  expect(await tip(".calc-gun")).toEqual({ x: x - 150, y: y + 60, w: 38 });
+  expect(await tip(".calc-mark")).toEqual({ x, y, w: 28 });
+});
