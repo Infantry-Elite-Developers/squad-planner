@@ -1353,3 +1353,36 @@ test("two people online see the same hex owners in territory control", async ({ 
   await b.locator(".layers-pop button", { hasText: "Сбросить гексы" }).click();
   await expect(a.locator(".hexcount")).toHaveText("Наши 24Их 26Ничьи 14");
 });
+
+test("a palette icon shows its name on hover and on a long press on a phone", async ({
+  browser,
+}) => {
+  const pc = await open(browser, null);
+  const tile = pc.locator(".leftbar .icon-grid .obj").nth(25);
+  const name = await tile.locator("img").getAttribute("alt");
+  await tile.hover();
+  await expect(pc.locator(".lib-peek")).toHaveText(name!);
+  await pc.mouse.move(700, 400);
+  await expect(pc.locator(".lib-peek")).toHaveCount(0);
+
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".topbar button[aria-label='Инструменты']").tap();
+  const icon = p.locator(".leftbar .icon-grid .obj").nth(25);
+  await expect.poll(async () => (await p.locator(".leftbar.open").boundingBox())?.x).toBe(0);
+  const box = (await icon.boundingBox())!;
+  const cdp = await ctx.newCDPSession(p);
+  const at = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at });
+  await expect(p.locator(".lib-peek")).toHaveText(name!);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(p.locator(".lib-peek")).toHaveCount(0);
+  await ctx.close();
+});

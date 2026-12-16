@@ -902,6 +902,24 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+.lib-peek {
+  position: fixed;
+  z-index: 1500;
+  max-width: 180px;
+  padding: 5px 9px;
+  transform: translate(-50%, calc(-100% - 6px));
+  border: 1px solid var(--sp-border-strong);
+  border-radius: 6px;
+  background: var(--sp-bg-panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  color: var(--sp-text);
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  pointer-events: none;
 }
 
 .placed {

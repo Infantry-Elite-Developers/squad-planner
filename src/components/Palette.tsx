@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import { GROUPS, OBJECTS, SIDES, iconUrl, type Side } from "../objects";
 import { isWords, usePref } from "../prefs";
@@ -14,13 +16,47 @@ const PICK = SIDES.filter((s) => s.id === "blue" || s.id === "red");
 
 export default function Palette({ side, selected, recent, onSide, onSelect }: Props) {
   const [shut, setShut] = usePref("groups", [] as string[], isWords);
+  const [peek, setPeek] = useState<{ name: string; x: number; y: number } | null>(null);
+  const wait = useRef(0);
+
+  const show = (name: string, el: Element, delay: number) => {
+    clearTimeout(wait.current);
+    const r = el.getBoundingClientRect();
+    const x = Math.min(Math.max(r.left + r.width / 2, 100), innerWidth - 100);
+    wait.current = window.setTimeout(() => setPeek({ name, x, y: r.top }), delay);
+  };
+  const hide = () => {
+    clearTimeout(wait.current);
+    setPeek(null);
+  };
+
+  useEffect(() => () => clearTimeout(wait.current), []);
+  useEffect(() => {
+    if (!peek) return;
+    const off = () => {
+      clearTimeout(wait.current);
+      setPeek(null);
+    };
+    addEventListener("scroll", off, true);
+    return () => removeEventListener("scroll", off, true);
+  }, [peek]);
 
   const tile = (o: (typeof OBJECTS)[number]) => (
     <button
       key={o.id}
       className={o.id === selected ? "obj active" : "obj"}
-      title={o.name}
       onClick={() => onSelect(o.id)}
+      onPointerEnter={(e: PointerEvent) =>
+        e.pointerType === "mouse" && show(o.name, e.currentTarget, 0)
+      }
+      onPointerDown={(e: PointerEvent) =>
+        e.pointerType !== "mouse" && show(o.name, e.currentTarget, 150)
+      }
+      onPointerUp={(e: PointerEvent) => e.pointerType !== "mouse" && hide()}
+      onPointerLeave={hide}
+      onPointerCancel={hide}
+      onFocus={(e) => e.currentTarget.matches(":focus-visible") && show(o.name, e.currentTarget, 0)}
+      onBlur={hide}
     >
       <img src={iconUrl(o.id, side)} alt={o.name} />
     </button>
@@ -74,6 +110,13 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
           </div>
         );
       })}
+      {peek &&
+        createPortal(
+          <div className="lib-peek" role="tooltip" style={{ left: peek.x, top: peek.y }}>
+            {peek.name}
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }
