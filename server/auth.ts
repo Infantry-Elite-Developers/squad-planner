@@ -6,6 +6,7 @@ import { isStaff } from "./report.ts";
 const API = "https://discord.com/api/v10";
 const WEEK = 7 * 24 * 3600;
 const ROLE_TTL = 60 * 1000;
+const ROLE_MAX = 10 * 60 * 1000;
 type RoleCheck = User | null | "unavailable";
 const roleChecks = new Map<string, Promise<RoleCheck>>();
 
@@ -168,15 +169,14 @@ export async function refreshSession(
   if (!meta?.token) return null;
   if (now - meta.checked < ROLE_TTL) return user;
   if (!env.DISCORD_GUILD?.trim()) return "unavailable";
-  const pending = roleChecks.get(sid);
-  if (pending) return pending;
-  const check = checkRoles(db, sid, user, meta.token);
-  roleChecks.set(sid, check);
-  try {
-    return await check;
-  } finally {
-    roleChecks.delete(sid);
+  let check = roleChecks.get(sid);
+  if (!check) {
+    check = checkRoles(db, sid, user, meta.token)
+      .catch((): RoleCheck => "unavailable")
+      .finally(() => roleChecks.delete(sid));
+    roleChecks.set(sid, check);
   }
+  return now - meta.checked < ROLE_MAX ? user : check;
 }
 
 async function checkRoles(db: Db, sid: string, user: User, token: string): Promise<RoleCheck> {
