@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { BUILD } from "../build";
 import { tr } from "../i18n";
@@ -15,7 +15,6 @@ type Props = {
   sections: KeySection[];
   hints: boolean;
   onHints: (v: boolean) => void;
-  langs: ReactNode;
   onTour: () => void;
   onReport: () => void;
   onMine: () => void;
@@ -27,7 +26,6 @@ export default function KeysDialog({
   sections,
   hints,
   onHints,
-  langs,
   onClose,
   onTour,
   onReport,
@@ -68,13 +66,10 @@ export default function KeysDialog({
             </section>
           ))}
         </div>
-        <div className="keys-set">
-          <label className="check">
-            <input type="checkbox" checked={hints} onChange={(e) => onHints(e.target.checked)} />
-            {tr("Показывать подсказки")}
-          </label>
-          {langs}
-        </div>
+        <label className="check">
+          <input type="checkbox" checked={hints} onChange={(e) => onHints(e.target.checked)} />
+          {tr("Показывать подсказки")}
+        </label>
         <div className="keys-help">
           <span>{tr("Нашёл баг или что-то неудобно?")}</span>
           <button onClick={onReport}>{tr("Сообщить о проблеме")}</button>

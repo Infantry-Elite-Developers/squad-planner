@@ -30,11 +30,11 @@ import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
+import More from "./components/More";
 import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
   GearIcon,
-  ImageDownIcon,
   InfoIcon,
   LinkIcon,
   MenuIcon,
@@ -2292,13 +2292,6 @@ export default function App({ me }: { me: Me | null }) {
             >
               <span className="txt">{tr("Тактики")}</span>
             </button>
-            <button
-              title={tr("Сохранить картинкой")}
-              aria-label={tr("Сохранить картинкой")}
-              onClick={png}
-            >
-              <ImageDownIcon />
-            </button>
             <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
                 <LinkIcon />
@@ -2324,6 +2317,13 @@ export default function App({ me }: { me: Me | null }) {
                 <span className="txt">{tr("Войти")}</span>
               </button>
             )}
+            <More
+              hints={hints}
+              langs={langs}
+              onPng={png}
+              onHints={showHints}
+              onHelp={() => setKeys(true)}
+            />
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
@@ -2783,7 +2783,6 @@ export default function App({ me }: { me: Me | null }) {
             sections={keySections}
             hints={hints}
             onHints={showHints}
-            langs={langs}
             onClose={() => setKeys(false)}
             onTour={() => {
               setKeys(false);

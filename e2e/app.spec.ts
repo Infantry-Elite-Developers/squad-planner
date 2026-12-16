@@ -1383,7 +1383,7 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await ctx.close();
 });
 
-test("on a phone the top bar shows the whole map name and the picture, undo and clear sit by the tools", async ({
+test("on a phone the top bar shows the whole map name, undo and clear sit by the tools, the rest is in the ⋯ menu", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -1399,10 +1399,11 @@ test("on a phone the top bar shows the whole map name and the picture, undo and 
   await expect(name).toHaveText("Al Basrah");
   const cut = await name.evaluate((e) => e.scrollWidth - e.clientWidth);
   expect(cut).toBeLessThanOrEqual(0);
-  await expect(p.locator(".topbar button[aria-label='Сохранить картинкой']")).toBeVisible();
   await expect(p.locator(".m-undo button[aria-label='Отменить (Ctrl+Z)']")).toBeVisible();
   await expect(p.locator(".m-undo button[aria-label='Очистить карту']")).toBeVisible();
   await expect(p.locator(".topbar button[aria-label='Очистить карту']")).toBeHidden();
+  await p.locator(".more-btn").tap();
+  await expect(p.locator(".acct-item", { hasText: "Сохранить картинкой" })).toBeVisible();
   await ctx.close();
 });
 
@@ -1855,9 +1856,7 @@ test("a lost vehicle keeps counting down after a reload", async ({ browser }) =>
   ).toHaveText(/^\d+:\d\d$/);
 });
 
-test("clear map sits right after undo and redo, the language is in the controls window", async ({
-  browser,
-}) => {
+test("clear map sits right after undo and redo, the ⋯ menu keeps the rest", async ({ browser }) => {
   const p = await open(browser, null);
   const left = p.locator(".topbar .isl").first();
   const clear = left.locator("button[aria-label='Очистить карту']");
@@ -1867,8 +1866,9 @@ test("clear map sits right after undo and redo, the language is in the controls 
     .locator("button[aria-label]")
     .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
   expect(order.slice(-3)).toEqual(["Отменить (Ctrl+Z)", "Повторить (Ctrl+Y)", "Очистить карту"]);
-  await expect(p.locator(".topbar button[aria-label='Ещё']")).toHaveCount(0);
-  await p.locator(".dock-bar button[title='Управление (?)']").click();
-  await p.locator(".keys-set .lang button", { hasText: "EN" }).click();
+  await p.locator(".more-btn").click();
+  await expect(p.locator(".acct-item", { hasText: "Сохранить картинкой" })).toBeVisible();
+  await expect(p.locator(".acct-item", { hasText: "Очистить карту" })).toHaveCount(0);
+  await p.locator(".more-lang button", { hasText: "EN" }).click();
   await expect(p.locator(".topbar button[aria-label='Clear map']")).toBeVisible();
 });
