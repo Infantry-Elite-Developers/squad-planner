@@ -1,12 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff4c2" />
-      <stop offset="0.45" stop-color="#e9c46a" />
-      <stop offset="1" stop-color="#a8741a" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="12" fill="#15171c" />
-  <rect x="2" y="2" width="60" height="60" rx="10" fill="none" stroke="url(#gold)" stroke-width="3" />
-  <text x="32" y="43" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="900" fill="url(#gold)">PE</text>
+  <rect width="64" height="64" rx="8" fill="#d4a73a" />
+  <path fill="#151413" fill-rule="evenodd" d="M12 14h12a10 10 0 0 1 0 20h-4v16h-8zM20 21v6h4a3 3 0 0 0 0-6z" />
+  <path fill="#151413" d="M38 14h14v7h-6v7.5h5v7h-5v7.5h6v7H38z" />
 </svg>
