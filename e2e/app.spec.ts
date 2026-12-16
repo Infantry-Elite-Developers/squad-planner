@@ -278,7 +278,9 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
-test("the map view box closes with Esc and with a click outside it", async ({ browser }) => {
+test("the map view box closes with Esc and with a click outside the map, not on the map", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
   const pop = p.locator(".layers-pop");
   await p.locator("button.layers-btn").click();
@@ -287,8 +289,9 @@ test("the map view box closes with Esc and with a click outside it", async ({ br
   await p.keyboard.press("Escape");
   await expect(pop).toHaveCount(0);
   await p.locator("button.layers-btn").click();
-  await expect(pop).toBeVisible();
   await p.mouse.click(600, 400);
+  await expect(pop).toBeVisible();
+  await p.locator(".tool[aria-label='Стрелка']:visible").click();
   await expect(pop).toHaveCount(0);
 });
 
@@ -411,7 +414,7 @@ test("after clearing the map a new plan is not saved over the tactic that was op
   await tactics(p);
   await p.locator(".tac-open", { hasText: name }).click();
   await expect.poll(() => count(p)).toBe(1);
-  await p.locator(".more .acct-btn").click();
+  await p.locator(".more-btn").click();
   await p.locator(".acct-item", { hasText: "Очистить карту" }).click();
   await p.locator(".dialog button", { hasText: "Очистить" }).click();
   await expect.poll(() => count(p)).toBe(0);
@@ -1261,7 +1264,7 @@ test("on a phone the top bar shows the whole map name, undo sits by the tools an
   expect(cut).toBeLessThanOrEqual(0);
   await expect(p.locator(".topbar button[aria-label='Сохранить картинкой']")).toBeHidden();
   await expect(p.locator(".m-undo button[aria-label='Отменить (Ctrl+Z)']")).toBeVisible();
-  await p.locator(".more .acct-btn").tap();
+  await p.locator(".more-btn").tap();
   await expect(p.locator(".acct-item", { hasText: "Сохранить картинкой" })).toBeVisible();
   await expect(p.locator(".acct-item", { hasText: "Очистить карту" })).toBeVisible();
   await ctx.close();
