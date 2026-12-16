@@ -278,6 +278,18 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
+test("squad formations stay folded until asked for", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.click(".sqd-chip");
+  await p.click(".squads .sqd.add");
+  const line = p.getByRole("button", { name: "Стрелковая цепь" });
+  await expect(line).toHaveCount(0);
+  await p.click(".sqd-fold");
+  await expect(line).toBeVisible();
+  await p.click(".sqd-fold");
+  await expect(line).toHaveCount(0);
+});
+
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();
