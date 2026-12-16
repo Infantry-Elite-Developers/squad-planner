@@ -790,7 +790,7 @@ test("on invasion as the second team a layer switch keeps a faction the layer al
   const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
-  await p.locator("button.dropdown[title='Сменить слой']", { hasText: "Invasion v3" }).click();
+  await p.locator(".topbar button.dropdown[title='Сменить слой']", { hasText: "Invasion v3" }).click();
   await p.locator(".menu button", { hasText: /^Invasion v1$/ }).click();
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
@@ -900,7 +900,7 @@ test("oskil river opens from the map list with its six layers", async ({ browser
   await map.click();
   await p.locator(".menu button", { hasText: /^Oskil River$/ }).click();
   await expect(map).toContainText("Oskil River");
-  await p.locator("button.dropdown[title='Сменить слой']").click();
+  await p.locator(".topbar button.dropdown[title='Сменить слой']").click();
   await expect(p.locator(".menu button")).toHaveCount(6);
 });
 
@@ -913,7 +913,7 @@ test("territory control shows hexes and destruction shows cache zones by phase",
   await p.locator(".menu button", { hasText: /^Gorodok$/ }).click();
   await p.locator("button.layers-btn").click();
   const pick = async (id: string) => {
-    await p.locator("button.dropdown[title='Сменить слой']").click();
+    await p.locator(".topbar button.dropdown[title='Сменить слой']").click();
     await p.locator(".menu button", { hasText: new RegExp(`^${id}$`) }).click();
   };
   const tint = () =>
@@ -956,7 +956,7 @@ test("a click anywhere on a hex changes its owner and a double click does not zo
   const p = await open(browser, null);
   await p.locator("button.dropdown[title='Сменить карту']").click();
   await p.locator(".menu button", { hasText: /^Gorodok$/ }).click();
-  await p.locator("button.dropdown[title='Сменить слой']").click();
+  await p.locator(".topbar button.dropdown[title='Сменить слой']").click();
   await p.locator(".menu button", { hasText: /^TC v1$/ }).click();
   await p.locator("button.layers-btn").click();
   const count = p.locator(".hexcount");
