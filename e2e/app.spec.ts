@@ -935,7 +935,7 @@ test("a click anywhere on a hex changes its owner and a double click does not zo
 
 test("the mortar in the calculator turns toward the chosen target", async ({ browser }) => {
   const p = await open(browser, null);
-  await p.locator("button.tool[aria-label='Калькулятор']:visible").click();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   const box = (await p.locator(".leaflet-container").boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
@@ -949,6 +949,68 @@ test("the mortar in the calculator turns toward the chosen target", async ({ bro
   await expect(gun).toHaveAttribute("style", /rotate\(-45deg\)/);
   await p.locator(".calc-mark", { hasText: /^1$/ }).click();
   await expect(gun).toHaveAttribute("style", /rotate\(45deg\)/);
+});
+
+test("the mortar mode hides the plan tools, keeps its targets and stays on escape", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await place(p, x - 200, y);
+  const mortar = p.locator(".mode-sw button", { hasText: "Миномёт" });
+  await mortar.click();
+  await expect(p.locator(".leftbar")).toBeHidden();
+  await expect(p.locator(".dock .tools")).toBeHidden();
+  await expect(p.locator(".calc-book")).toBeVisible();
+  await expect(p.locator(".calc-book .calc-cur")).toHaveText(/Миномёт/);
+  await expect(p.locator(".obj-marker")).toHaveCount(1);
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 120, y);
+  await expect(p.locator(".calc-list li")).toHaveCount(1);
+  await p.locator(".leaflet-container").press("Escape");
+  await expect(p.locator(".calc-book")).toBeVisible();
+  await p.locator(".mode-sw button", { hasText: "План" }).click();
+  await expect(p.locator(".calc-gun")).toHaveCount(0);
+  await expect(p.locator(".leftbar")).toBeVisible();
+  await expect(p.locator(".dock .tools")).toBeVisible();
+  await expect(mortar.locator("b")).toHaveText("1");
+  await mortar.click();
+  await expect(p.locator(".calc-gun")).toHaveCount(1);
+  await expect(p.locator(".calc-mark")).toHaveCount(1);
+});
+
+test("on a phone the mortar mode shows the chosen target in the bottom bar", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  const strip = p.locator(".calc-strip");
+  await expect(strip).toHaveText(/поставить орудие/);
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.touchscreen.tap(x, y);
+  await expect(strip).toHaveText(/поставить цель/);
+  await p.touchscreen.tap(x + 100, y);
+  await expect(strip.locator(".calc-n")).toHaveText("1");
+  await p.touchscreen.tap(x, y + 100);
+  await expect(strip.locator(".calc-n")).toHaveText("2");
+  await p.locator(".calc-mark", { hasText: /^1$/ }).tap();
+  await expect(strip.locator(".calc-n")).toHaveText("1");
+  await expect(p.locator(".calc-book")).not.toHaveClass(/open/);
+  await strip.tap();
+  await expect(p.locator(".calc-book.open .calc-list li")).toHaveCount(2);
+  await ctx.close();
 });
 
 test("two people online see the same hex owners in territory control", async ({ browser }) => {

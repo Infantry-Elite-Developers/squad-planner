@@ -687,7 +687,6 @@
   "Гравитация, ×": "Gravity, ×",
   "Градусы": "Degrees",
   "Мили": "Mils",
-  "{v} м/с, гравитация ×{g}": "{v} m/s, gravity ×{g}",
   "Гравитация множителем: обычно 1, у ракет 2": "Gravity as a multiplier: usually 1, 2 for rockets",
   "Разброс, MOA": "Spread, MOA",
   "Разброс: сюда ложатся снаряды, с учётом рельефа": "Spread: where the shells land, terrain included",
@@ -708,5 +707,10 @@
   "у цели {p}%": "{p}% near the target",
   "Пунктир: самый низкий и самый высокий снаряд в разбросе": "Dashed: the lowest and the highest shell in the spread",
   "Не долетят {k}, упрутся в рельеф в {d} м от орудия.": "{k} hit the terrain {d} m from the gun.",
-  "Не долетят {k}, упрутся в рельеф прямо у орудия.": "{k} hit the terrain right by the gun."
+  "Не долетят {k}, упрутся в рельеф прямо у орудия.": "{k} hit the terrain right by the gun.",
+  "План": "Plan",
+  "Режим": "Mode",
+  "Рисовать план: значки, стрелки, маршруты": "Draw the plan: icons, arrows, routes",
+  "По цели: её цифры в полоске внизу": "On a target: its numbers in the bar below",
+  "По полоске: блокнот со всеми целями": "On the bar: the notebook with all targets"
 }

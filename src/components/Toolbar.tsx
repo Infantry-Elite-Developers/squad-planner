@@ -9,7 +9,7 @@ export default function Toolbar({ tool, onChange }: Props) {
     <section>
       <h3>{tr("Инструменты")}</h3>
       <div className="tools">
-        {TOOLS.map((t) => (
+        {TOOLS.filter((t) => t.id !== "calc").map((t) => (
           <button
             key={t.id}
             className={t.id === tool ? "tool active" : "tool"}

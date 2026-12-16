@@ -93,8 +93,8 @@ import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
 import CalcLayer from "./components/CalcLayer";
-import CalcPicker from "./components/CalcPicker";
-import Notebook from "./components/Notebook";
+import ModeSwitch from "./components/ModeSwitch";
+import Notebook, { CalcStrip } from "./components/Notebook";
 import { useCalc } from "./calc";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -361,13 +361,20 @@ export default function App({ me }: { me: Me | null }) {
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
   const calc = useCalc(map.id, map.width, map.height, tool === "calc");
+  const mortar = tool === "calc";
   const [book, setBook] = useState(false);
   const [calcFocus, setCalcFocus] = useState<string | null>(null);
   const [calcHot, setCalcHot] = useState<string | null>(null);
+  const [calcSel, setCalcSel] = useState<string | null>(null);
   const calcFocused = useCallback(() => setCalcFocus(null), []);
+  const bookOpen = () => (matchMedia(PHONE).matches ? book : !shut.r);
+  const openBook = (v: boolean) =>
+    matchMedia(PHONE).matches ? setBook(v) : setShut((s) => ({ ...s, r: !v }));
   const pickMark = (id: string, fresh: boolean) => {
-    if (!fresh) setBook(true);
-    if (!fresh || (book && !TOUCH)) setCalcFocus(id);
+    if (matchMedia(PHONE).matches) return;
+    const open = bookOpen();
+    if (!fresh) openBook(true);
+    if (!fresh || (open && !TOUCH)) setCalcFocus(id);
   };
   useEffect(() => {
     setMapK(mapSpeed(map.id));
@@ -1801,7 +1808,7 @@ export default function App({ me }: { me: Me | null }) {
       if (e.key === "Escape") {
         const typing = e.target instanceof HTMLInputElement;
         if (!typing && !selRef.current.size && toolRef.current === "pan") setSquad(null);
-        setTool("pan");
+        setTool((t) => (t === "calc" ? t : "pan"));
         setSel([]);
       }
       if (e.key === "?" && !(e.target instanceof HTMLInputElement)) setKeys(true);
@@ -2034,8 +2041,6 @@ export default function App({ me }: { me: Me | null }) {
           </div>
         )}
       </div>
-    ) : tool === "calc" ? (
-      <CalcPicker calc={calc} onBook={() => setBook(true)} />
     ) : tool === "brush" ? (
       <div className="fire-pick">
         {[
@@ -2075,7 +2080,11 @@ export default function App({ me }: { me: Me | null }) {
             <button
               title={tr("Инструменты")}
               aria-label={tr("Инструменты")}
-              onClick={() => flip("l")}
+              onClick={() => {
+                if (!mortar || matchMedia(PHONE).matches) return flip("l");
+                chTool("pan");
+                setShut((s) => ({ ...s, l: false }));
+              }}
             >
               <MenuIcon />
             </button>
@@ -2168,7 +2177,7 @@ export default function App({ me }: { me: Me | null }) {
             </button>
           </div>
         </header>
-        <div className="main">
+        <div className={mortar ? "main mortar" : "main"}>
           {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
           <aside
             className={`panel leftbar${drawer === "l" ? " open" : ""}${shut.l ? " shut" : ""}${rail ? " rail" : ""}`}
@@ -2288,12 +2297,14 @@ export default function App({ me }: { me: Me | null }) {
               onErase={eraseAt}
             >
               {ptsLayer}
-              {tool === "calc" && (
+              {mortar && (
                 <CalcLayer
                   calc={calc}
                   width={map.width}
                   height={map.height}
                   hot={calcHot}
+                  aimed={calcSel}
+                  onAim={setCalcSel}
                   onPick={pickMark}
                 />
               )}
@@ -2317,29 +2328,20 @@ export default function App({ me }: { me: Me | null }) {
           </div>
           <div className="dock">
             {settings && (
-              <div
-                className={
-                  tool === "calc"
-                    ? `dock-pop calc${calc.fold ? " fold" : ""}`
-                    : popShut
-                      ? "dock-pop shut"
-                      : "dock-pop"
-                }
-              >
-                {tool !== "calc" && (
-                  <button
-                    className="dock-pop-head"
-                    aria-expanded={!popShut}
-                    onClick={() => setPopShut(!popShut)}
-                  >
-                    {TOOLS.find((t) => t.id === tool)?.name}
-                    <i className="chev" />
-                  </button>
-                )}
+              <div className={popShut ? "dock-pop shut" : "dock-pop"}>
+                <button
+                  className="dock-pop-head"
+                  aria-expanded={!popShut}
+                  onClick={() => setPopShut(!popShut)}
+                >
+                  {TOOLS.find((t) => t.id === tool)?.name}
+                  <i className="chev" />
+                </button>
                 <div className="dock-pop-body">{settings}</div>
               </div>
             )}
             {narrow && selBar}
+            {mortar && <CalcStrip calc={calc} sel={calcSel} onOpen={() => setBook(true)} />}
             {narrow && tool === "place" && selected && (
               <div className="place-chip">
                 <img src={iconUrl(selected, side)} alt="" />
@@ -2386,6 +2388,11 @@ export default function App({ me }: { me: Me | null }) {
               </div>
             )}
             <div className="dock-bar">
+              <ModeSwitch
+                mortar={mortar}
+                count={calc.marks.length}
+                onChange={(m) => chTool(m ? "calc" : "pan")}
+              />
               <Toolbar tool={tool} onChange={chTool} />
               <Phases
                 phases={phs}
@@ -2472,12 +2479,12 @@ export default function App({ me }: { me: Me | null }) {
             covered={drawer !== null}
           />
           <Layers {...layerProps} />
-          {tool === "calc" && (
+          {mortar && (
             <Notebook
               calc={calc}
-              open={book}
+              open={narrow ? book : !shut.r}
               focus={calcFocus}
-              onOpen={setBook}
+              onOpen={openBook}
               onFocused={calcFocused}
               onHot={setCalcHot}
             />

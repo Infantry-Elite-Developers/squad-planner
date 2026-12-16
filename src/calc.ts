@@ -58,7 +58,6 @@ const isOwn = (v: unknown): v is Own =>
 
 export const INKS = ["#ff4fd8", "#3ad1ff", "#b4ff39", "#ffd83d", "#ffffff"];
 const isInk = (v: unknown): v is string => typeof v === "string" && INKS.includes(v);
-const isBool = (v: unknown): v is boolean => typeof v === "boolean";
 
 const EMPTY: Book = { w: null, t: [] };
 export const NAME_MAX = 40;
@@ -125,7 +124,6 @@ export function useCalc(mapId: string, width: number, height: number, on: boolea
   const [gun, setGun] = usePref("calcGun", "mortar", isGun);
   const [mine, setOwn] = usePref("calcOwn", OWN, isOwn);
   const [ink, setInk] = usePref("calcInk", INKS[0], isInk);
-  const [fold, setFold] = usePref("calcFold", false, isBool);
   const heights = useHeights(mapId, on);
   const book = books[mapId] ?? EMPTY;
   const w = useMemo(() => (gun === "own" ? own(mine) : weapon(gun)), [gun, mine]);
@@ -196,8 +194,6 @@ export function useCalc(mapId: string, width: number, height: number, on: boolea
     setOwn,
     ink,
     setInk,
-    fold,
-    setFold,
     heights,
     gun: book.w,
     marks: book.t,
