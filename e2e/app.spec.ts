@@ -288,6 +288,8 @@ test("squad formations stay folded until asked for", async ({ browser }) => {
   await expect(line).toBeVisible();
   await p.click(".sqd-fold");
   await expect(line).toHaveCount(0);
+  const arrow = await p.locator(".lib-h svg").first().boundingBox();
+  expect(arrow!.width).toBeLessThan(20);
 });
 
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {

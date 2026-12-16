@@ -817,7 +817,6 @@ button:focus-visible {
   height: 1px;
   background: var(--sp-border);
 }
-.lib-h svg,
 .sqd-fold {
   display: flex;
   align-items: center;
@@ -834,6 +833,7 @@ button:focus-visible {
 .sqd-fold:hover {
   background: var(--sp-bg-hover);
 }
+.lib-h svg,
 .sqd-fold svg,
 .sqd-chip svg {
   width: 10px;
