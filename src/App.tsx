@@ -33,12 +33,12 @@ import Layers, { LayersBody } from "./components/Layers";
 import Sidebar from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
+  GearIcon,
   ImageDownIcon,
   InfoIcon,
   LinkIcon,
   MenuIcon,
   RedoIcon,
-  SlidersIcon,
   TrashIcon,
   UndoIcon,
 } from "./components/Icons";
@@ -2257,7 +2257,7 @@ export default function App({ me }: { me: Me | null }) {
               aria-label={tr("Слой и настройки")}
               onClick={() => flip("r")}
             >
-              <SlidersIcon />
+              <GearIcon />
             </button>
           </div>
         </header>
