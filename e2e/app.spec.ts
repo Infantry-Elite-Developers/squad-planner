@@ -1517,6 +1517,18 @@ test("a gun and a target dragged by their pins count from the tips, the same as 
 }) => {
   const nums = async (drag: boolean) => {
     const p = await open(browser, null);
+    let last = "";
+    await expect
+      .poll(
+        async () => {
+          const now = await p.locator(".leaflet-map-pane").evaluate((e) => e.style.transform);
+          const same = now === last;
+          last = now;
+          return same;
+        },
+        { intervals: [300], timeout: 20000 },
+      )
+      .toBe(true);
     await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
     const box = (await p.locator(".leaflet-container").boundingBox())!;
     const x = Math.round(box.x + box.width / 2);
