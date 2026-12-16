@@ -425,7 +425,7 @@ function Line({
             draggable
             zIndexOffset={590}
             bubblingMouseEvents={false}
-            title={tr("Тянуть: изогнуть")}
+            title={tr("Потяни, чтобы изогнуть")}
             eventHandlers={{
               drag: (e) =>
                 setVx({
@@ -456,8 +456,8 @@ function Line({
               bubblingMouseEvents={false}
               title={
                 canStop
-                  ? tr("Тянуть: сдвинуть · Клик: остановка")
-                  : tr("Тянуть: растянуть или повернуть")
+                  ? tr("Потяни, чтобы сдвинуть. Нажми, чтобы задать остановку")
+                  : tr("Потяни, чтобы растянуть или повернуть")
               }
               eventHandlers={{
                 drag: (e) =>

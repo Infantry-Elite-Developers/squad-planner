@@ -168,7 +168,7 @@ export default function Teams({ teams, layer, us, onChange, onPlace }: Props) {
       {unit && deck && (
         <div className="unit">
           <b>{tr(unit.name)}</b>
-          <p className="muted tip">{tr("Клик по строке: поставить на карту")}</p>
+          <p className="muted tip">{tr("Нажми на строку, чтобы поставить её на карту")}</p>
           <h4>{tr("Техника")}</h4>
           <ul>
             {deck.vehicles.map((v, i) => (
