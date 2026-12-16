@@ -1153,6 +1153,28 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await ctx.close();
 });
 
+test("on a phone the top bar shows the whole map name, saving a picture moves to the menu", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  const name = p.locator(".topbar .dropdown span").first();
+  await expect(name).toHaveText("Al Basrah");
+  const cut = await name.evaluate((e) => e.scrollWidth - e.clientWidth);
+  expect(cut).toBeLessThanOrEqual(0);
+  await expect(p.locator(".topbar button[aria-label='Сохранить картинкой']")).toBeHidden();
+  await p.locator(".topbar button[aria-label='Инструменты']").tap();
+  await expect(p.locator(".m-more button", { hasText: "Сохранить картинкой" })).toBeVisible();
+  await ctx.close();
+});
+
 test("two crews online share the targets and each gets the numbers for their own gun", async ({
   browser,
 }) => {
