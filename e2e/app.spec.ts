@@ -402,6 +402,34 @@ test("squad formations stay folded until asked for", async ({ browser }) => {
   expect(arrow!.width).toBeLessThan(20);
 });
 
+test("a clicked route shows one box with a delete button and no selection bar", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const lines = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return Object.values((s.lines ?? {}) as Record<string, unknown[]>).flat().length;
+    });
+  await p.click(".tool[aria-label='Маршрут']:visible");
+  for (const [x, y] of [
+    [480, 330],
+    [620, 330],
+    [620, 470],
+  ])
+    await p.mouse.click(x, y);
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Escape");
+  await expect.poll(lines).toBe(1);
+  await p.waitForTimeout(600);
+  await p.mouse.click(550, 330);
+  const del = p.locator(".leaflet-popup .pop-del");
+  await expect(del).toBeVisible();
+  await expect(p.locator(".sel-bar")).toBeHidden();
+  await del.click();
+  await expect.poll(lines).toBe(0);
+});
+
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();

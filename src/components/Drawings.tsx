@@ -3,6 +3,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Marker, Polygon, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, DomEvent, LineUtil, point, type LeafletMouseEvent } from "leaflet";
 import { suppressNextClick } from "../dom";
+import { TrashIcon } from "./Icons";
 import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
@@ -336,6 +337,10 @@ function Line({
               <button className="flip" onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}>
                 ⇄ {tr("Развернуть направление")}
               </button>
+              <button className="pop-del ic-red" onClick={() => onRemove(d.id)}>
+                <TrashIcon />
+                {tr("Удалить")}
+              </button>
             </div>
           </Popup>
         )}
@@ -396,6 +401,10 @@ function Line({
                   onChange={(e) => setWait(+e.target.value)}
                 />
               </label>
+              <button className="pop-del ic-red" onClick={() => onRemove(d.id)}>
+                <TrashIcon />
+                {tr("Удалить")}
+              </button>
             </div>
           </Popup>
         )}
