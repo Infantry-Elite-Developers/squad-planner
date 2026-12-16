@@ -1450,3 +1450,11 @@ test("on a phone a tool card shows three tips and sends the rest to the i window
   await expect(rows.last()).toHaveText("Остальные подсказки в окне i внизу");
   await ctx.close();
 });
+
+test("in safari the zoomed map is smoothed, not drawn in hard squares", async ({ browser }) => {
+  const p = await open(browser, null);
+  const tile = p.locator(".leaflet-tile").first();
+  await tile.waitFor({ state: "attached" });
+  await p.locator(".leaflet-container").evaluate((e) => e.classList.add("leaflet-safari"));
+  expect(await tile.evaluate((e) => getComputedStyle(e).imageRendering)).toBe("auto");
+});
