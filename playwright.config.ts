@@ -11,6 +11,7 @@ export default defineConfig({
     baseURL: "http://localhost:5180",
     channel: ci ? undefined : "msedge",
     viewport: { width: 1366, height: 768 },
+    locale: "ru-RU",
   },
   webServer: [
     {

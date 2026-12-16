@@ -6,14 +6,24 @@ export type Lang = "ru" | "en" | "uk";
 
 const KEY = "sqp:lang";
 
-const read = (): Lang => {
+const saved = () => {
   try {
-    const l = localStorage.getItem(KEY);
-    if (l === "en" || l === "uk" || l === "ru") return l;
-    return navigator.language.toLowerCase().startsWith("uk") ? "uk" : "ru";
+    return localStorage.getItem(KEY);
   } catch {
-    return "ru";
+    return null;
   }
+};
+
+const read = (): Lang => {
+  const l = saved();
+  if (l === "en" || l === "uk" || l === "ru") return l;
+  for (const x of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+    const c = x.toLowerCase().slice(0, 2);
+    if (c === "uk") return "uk";
+    if (c === "ru" || c === "be" || c === "kk") return "ru";
+    if (c === "en") return "en";
+  }
+  return "en";
 };
 
 export const lang = read();
