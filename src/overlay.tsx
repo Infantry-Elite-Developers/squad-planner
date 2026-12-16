@@ -26,8 +26,8 @@ const PLAY_MAPS = MAPS.filter((item) => mapsInfo[item.id]?.layers.some((layer) =
 const firstMap = RAAS_MAPS[0].id;
 const STORAGE_KEY = "sqp:overlay-state";
 const COPY = {
-  en: { map: "Map", layer: "Layer", direction: "Direction", next: "Next", selected: "selected", reset: "Reset", open: "Open layer", hide: "Hide", settings: "Settings", autostart: "Start with Squad", hotkey: "Hotkey", save: "Save", language: "Language", close: "Close" },
-  ru: { map: "Карта", layer: "Слой", direction: "Направление", next: "Следующая", selected: "выбрано", reset: "Сбросить", open: "Открыть слой", hide: "Скрыть", settings: "Настройки", autostart: "Запускать со Squad", hotkey: "Горячая клавиша", save: "Сохранить", language: "Язык", close: "Закрыть" },
+  en: { map: "Map", layer: "Layer", direction: "Direction", next: "Next", selected: "selected", reset: "Reset", open: "Open layer", hide: "Hide", settings: "Settings", autostart: "Start with Squad", hotkey: "Hotkey", save: "Save", language: "Language", close: "Close", overlay: "RAAS overlay", main: "Main", invasion: "Invasion", showHide: "Ctrl+Shift+O show/hide" },
+  ru: { map: "Карта", layer: "Слой", direction: "Направление", next: "Следующая", selected: "выбрано", reset: "Сбросить", open: "Открыть слой", hide: "Скрыть", settings: "Настройки", autostart: "Запускать со Squad", hotkey: "Горячая клавиша", save: "Сохранить", language: "Язык", close: "Закрыть", overlay: "Оверлей RAAS", main: "Главная", invasion: "Вторжение", showHide: "Ctrl+Shift+O показать/скрыть" },
 } as const;
 
 type Language = "en" | "ru";
@@ -133,13 +133,13 @@ function Overlay() {
     <main className="overlay-shell">
       <header className="overlay-titlebar">
         <strong>Squad Planner</strong>
-        <span>RAAS overlay</span>
-        <div className="overlay-actions"><button type="button" onClick={() => setSettings(true)} title="Settings">⚙</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>{text.hide}</button>
+        <span>{text.overlay}</span>
+        <div className="overlay-actions"><button type="button" onClick={() => setSettings(true)} title={text.settings} aria-label={text.settings}>⚙</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>{text.hide}</button>
         </div>
       </header>
       <section className="overlay-controls">
         <div className="overlay-mode" role="tablist">
-          {(["RAAS", "Invasion"] as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} onClick={() => changeMode(item)}>{item}</button>)}
+          {(["RAAS", "Invasion"] as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} onClick={() => changeMode(item)}>{item === "Invasion" ? text.invasion : item}</button>)}
         </div>
         <label>
           {text.map}
@@ -156,8 +156,8 @@ function Overlay() {
         <label>
           {text.direction}
           <select value={side} onChange={(event) => { setSide(Number(event.target.value) as 0 | 1); setPicked([]); }}>
-            <option value="0">Main →</option>
-            <option value="1">← Main</option>
+            <option value="0">{text.main} →</option>
+            <option value="1">← {text.main}</option>
           </select>
         </label>
       </section>
@@ -198,9 +198,9 @@ function Overlay() {
       <footer className="overlay-footer">
         <button type="button" onClick={() => setPicked([])}>{text.reset}</button>
         <button type="button" className="primary" onClick={openLayer}>{text.open}</button>
-        <small>Ctrl+Shift+O show/hide</small>
+        <small>{text.showHide}</small>
       </footer>
-      {settings && <div className="overlay-settings"><div className="overlay-settings-head"><strong>{text.settings}</strong><button type="button" onClick={() => setSettings(false)} aria-label={text.close}>\\u00d7</button></div><label><span>{text.language}</span><select value={language} onChange={(event) => { const value = event.target.value as Language; setLanguage(value); localStorage.setItem("sqp:overlay-language", value); }}><option value="ru">\\u0420\\u0443\\u0441\\u0441\\u043a\\u0438\\u0439</option><option value="en">English</option></select></label><label className="overlay-check"><input type="checkbox" checked={autostart} onChange={(event) => setAutostart(event.target.checked)} /><span>{text.autostart}</span></label><label><span>{text.hotkey}</span><input value={hotkey} onChange={(event) => setHotkey(event.target.value)} /></label><button type="button" className="primary" onClick={saveSettings}>{text.save}</button></div>}
+      {settings && <div className="overlay-settings"><div className="overlay-settings-head"><strong>{text.settings}</strong><button type="button" onClick={() => setSettings(false)} aria-label={text.close}>×</button></div><label><span>{text.language}</span><select value={language} onChange={(event) => { const value = event.target.value as Language; setLanguage(value); localStorage.setItem("sqp:overlay-language", value); }}><option value="ru">Русский</option><option value="en">English</option></select></label><label className="overlay-check"><input type="checkbox" checked={autostart} onChange={(event) => setAutostart(event.target.checked)} /><span>{text.autostart}</span></label><label><span>{text.hotkey}</span><input value={hotkey} onChange={(event) => setHotkey(event.target.value)} /></label><button type="button" className="primary" onClick={saveSettings}>{text.save}</button></div>}
     </main>
   );
 }
