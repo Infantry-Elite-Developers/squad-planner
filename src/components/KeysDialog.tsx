@@ -80,7 +80,6 @@ export default function KeysDialog({
         <div className="dialog-actions">
           <button onClick={onTour}>{tr("Пройти обучение")}</button>
           <button className="credits-btn" onClick={onCredits}>
-            <i className="radar-ic" />
             {tr("Авторы")}
           </button>
           <button onClick={onClose}>{tr("Закрыть")}</button>

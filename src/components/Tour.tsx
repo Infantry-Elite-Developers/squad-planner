@@ -132,8 +132,6 @@ function place(hole: Box | null, card: { w: number; h: number }, phone: boolean)
 function Hero({ title, text, children }: { title: ReactNode; text: string; children: ReactNode }) {
   return (
     <div className="tour-hero" role="dialog" aria-modal="true">
-      <div className="tour-glow" />
-      <i className="radar-ic tour-radar" />
       <h2>{title}</h2>
       <p>{text}</p>
       {children}
@@ -198,7 +196,7 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
         <Hero
           title={
             <>
-              Squad Planner <b>[PE]</b>
+              Squad Planner <b className="clan-plate">PE</b>
             </>
           }
           text={tr(
