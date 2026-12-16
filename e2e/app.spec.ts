@@ -811,6 +811,25 @@ test("decks show the game vehicle icons, a small map vdv deck opens with its tur
   ).toBeVisible();
 });
 
+test("the build number sits in the help window, the map corner shows only the square under the mouse", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const chip = p.locator(".coord-chip");
+  await p.locator(".leaflet-container").waitFor();
+  await p.mouse.move(5, 400);
+  await expect(chip).toBeHidden();
+  let n = 0;
+  await expect
+    .poll(async () => {
+      await p.mouse.move(700 + (n++ % 2), 400);
+      return chip.textContent();
+    })
+    .toMatch(/^[A-Z]+\d+-\d-\d$/);
+  await p.locator(".dock button[aria-label='Управление (?)']").click();
+  await expect(p.locator(".keys-build")).toContainText("Сборка");
+});
+
 test("a repair station from the fob list goes on the map", async ({ browser }) => {
   const p = await open(browser, null, {
     ...invasion("albasrah", "AlBasrah_AAS_v2"),
