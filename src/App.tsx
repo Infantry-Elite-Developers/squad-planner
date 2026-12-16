@@ -2302,7 +2302,6 @@ export default function App({ me }: { me: Me | null }) {
               colors={colors}
               onColor={setColor}
               onRemove={removeSquad}
-              onSelect={selectSquad}
               onLineUp={lineUpSquad}
               onSpearhead={spearheadSquad}
             />

@@ -298,6 +298,11 @@ test("a squad picked on the map is picked in the squads menu, and picked there i
   await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
   await expect(chip).toHaveText("1");
   await expect(p.locator(".sel-anchor")).toHaveCount(1);
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".sel-anchor")).toHaveCount(0);
+  await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
+  await expect(chip).toHaveText("1");
+  await expect(p.locator(".sel-anchor")).toHaveCount(1);
 });
 
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
