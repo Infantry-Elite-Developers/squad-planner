@@ -1,9 +1,10 @@
+import type { Gun, Mark } from "./calc";
 import type { Zone } from "./cmd";
 import type { Drawing } from "./drawings";
 import type { Placed } from "./objects";
 import type { Phase } from "./phases";
 import type { Teams } from "./units";
-import { okLine, okObj, okTeams, okZone, only } from "./valid";
+import { okGun, okLine, okMark, okObj, okTeams, okZone, only } from "./valid";
 
 export type Saved = {
   mapId: string;
@@ -17,6 +18,8 @@ export type Saved = {
   gnames?: Record<string, Record<number, string>>;
   gcols?: Record<string, Record<number, string>>;
   zones?: Record<string, Zone[]>;
+  guns?: Record<string, Gun[]>;
+  marks?: Record<string, Mark[]>;
   phases?: Record<string, Phase[]>;
   phase?: Record<string, string>;
 };
@@ -35,6 +38,8 @@ export function loadLocal(): Saved | null {
       plans: fix(s.plans, okObj),
       lines: fix(s.lines, okLine),
       zones: fix(s.zones, okZone),
+      guns: s.guns && fix(s.guns, okGun),
+      marks: s.marks && fix(s.marks, okMark),
       teams: okTeams(s.teams) ? s.teams : undefined,
     };
   } catch {
@@ -64,6 +69,8 @@ export type Shared = {
   gc?: Record<number, string>;
   z?: Zone[];
   hx?: Record<string, number>;
+  mg?: Gun[];
+  mt?: Mark[];
 };
 
 const toB64 = (b: Uint8Array) => {

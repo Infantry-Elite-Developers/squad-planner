@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { arc, blocked, flight, spreadHalf, type Solution } from "../ballistics";
-import { arrival, type Calc, type Mark } from "../calc";
+import { useState, type CSSProperties } from "react";
+import { arc, blocked, flight, spreadHalf, type Solution, type Weapon } from "../ballistics";
+import { arrival, type Calc, type Falls, type Mark } from "../calc";
 import { tr } from "../i18n";
 import type { Point } from "../map/coords";
 
@@ -13,12 +13,22 @@ const MAX = 150;
 const FIT = 100;
 const NEAR = 110;
 
-type Props = { calc: Calc; gun: Point; m: Mark; s: Solution };
+type Props = {
+  calc: Calc;
+  w: Weapon;
+  gun: Point;
+  m: Mark;
+  s: Solution;
+  falls?: Falls;
+  hi: boolean;
+  id: string;
+  ink?: string;
+};
 
 const deg = (r: number) => (r * 180) / Math.PI;
 const meters = (z: number, d = 1) => `${z.toFixed(d)} ${tr("м")}`;
 
-export default function Flight({ calc, gun, m, s }: Props) {
+export default function Flight({ calc, w, gun, m, s, falls, hi, id, ink }: Props) {
   const [near, setNear] = useState(false);
   const [tall, setTall] = useState(false);
   const dist = Math.max(s.dist, 1);
@@ -26,11 +36,11 @@ export default function Flight({ calc, gun, m, s }: Props) {
   const ground0 = calc.z(gun);
   const along = (x: number) =>
     calc.z({ x: gun.x + ((m.x - gun.x) * x) / dist, y: gun.y + ((m.y - gun.y) * x) / dist });
-  const at = arc(calc.weapon, s, ground0);
+  const at = arc(w, s, ground0);
 
   const n = Math.min(400, Math.max(48, Math.round(dist / 4)));
   const full = Array.from({ length: n + 1 }, (_, i) => along((dist * i) / n));
-  const air = ok ? flight(calc.weapon, s, ground0, n) : [];
+  const air = ok ? flight(w, s, ground0, n) : [];
   const hitAt = blocked(air, full);
   const hit = hitAt > 0 ? (dist * hitAt) / n : -1;
 
@@ -83,11 +93,11 @@ export default function Flight({ calc, gun, m, s }: Props) {
           number,
         ][])
       : "";
-  const half = spreadHalf(calc.weapon);
+  const half = spreadHalf(w);
   const edges =
     ok && half > 0
       ? [-half, half].flatMap((off) => {
-          const f = arc(calc.weapon, s, ground0, off);
+          const f = arc(w, s, ground0, off);
           let land = 4;
           while (land < x1 && f(land) >= along(land)) land += 4;
           if (land <= x0) return [];
@@ -95,7 +105,7 @@ export default function Flight({ calc, gun, m, s }: Props) {
         })
       : [];
 
-  const f = calc.falls.get(m.id);
+  const f = falls;
   const b = (s.bearing * Math.PI) / 180;
   const land = (f?.outer ?? []).filter((p) => p.ok);
   const size = (u: Point) => {
@@ -107,13 +117,13 @@ export default function Flight({ calc, gun, m, s }: Props) {
   const z1 = calc.z(m);
   const peak = ok ? air.indexOf(Math.max(...air)) : 0;
   const top = ok ? Math.round(air[peak] - ground0) : 0;
-  const launch = deg(s.angle) + calc.weapon.tilt;
+  const launch = deg(s.angle) + w.tilt;
   const fall = ok ? Math.round(deg(Math.atan(-(at(dist + 0.5) - at(dist - 0.5))))) : 0;
   const stretch = Math.round(sy / sx);
-  const got = arrival(calc.weapon, calc.falls.get(m.id));
+  const got = arrival(w, falls);
   const showHit = hit > 0 && hit >= x0 && hit <= x1;
   return (
-    <div className="calc-fly">
+    <div className="calc-fly" style={ink ? ({ "--sp-calc": ink } as CSSProperties) : undefined}>
       <div className="fly-modes">
         <button className={near ? "mv" : "mv active"} onClick={() => setNear(false)}>
           {tr("Весь полёт")}
@@ -124,11 +134,11 @@ export default function Flight({ calc, gun, m, s }: Props) {
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Как летит снаряд")}>
         <defs>
-          <clipPath id={`fly-${m.id}`}>
+          <clipPath id={`fly-${id}`}>
             <rect x="0" y={TOP} width={W} height={h} />
           </clipPath>
         </defs>
-        <g clipPath={`url(#fly-${m.id})`}>
+        <g clipPath={`url(#fly-${id})`}>
           <path
             className="fly-ground"
             d={`${groundPath}L${px(x1)} ${TOP + h}L${px(x0)} ${TOP + h}Z`}
@@ -214,7 +224,7 @@ export default function Flight({ calc, gun, m, s }: Props) {
       </dl>
       {hit > 0 && (
         <p className="fly-warn">
-          {calc.weapon.both && !calc.arc(m)
+          {w.both && !hi
             ? tr("По пути склон, снаряд может в него упереться. Попробуй навесом")
             : tr("По пути склон, снаряд может в него упереться")}
         </p>

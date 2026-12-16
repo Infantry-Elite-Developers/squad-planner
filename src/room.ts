@@ -7,7 +7,7 @@ import type { Change, Peer, Status } from "./live";
 const LOCAL = Symbol("local");
 const CLAIM = Symbol("claim");
 const CLAIM_MS = 15000;
-const NAMES = ["meta", "phases", "objs", "lines", "gn", "gc", "z", "hx"];
+const NAMES = ["meta", "phases", "objs", "lines", "gn", "gc", "z", "hx", "mg", "mt"];
 
 type Flat = Map<string, unknown>;
 
@@ -26,7 +26,8 @@ function flatten(s: Snap): Flat {
       for (const o of list) f.set(`${name}\n${ph}:${o.id}`, o);
   put("gn", s.gn);
   put("gc", s.gc);
-  for (const z of s.z) f.set(`z\n${z.id}`, z);
+  for (const name of ["z", "mg", "mt"] as const)
+    for (const o of s[name] ?? []) f.set(`${name}\n${o.id}`, o);
   put("hx", s.hx ?? {});
   return f;
 }

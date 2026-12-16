@@ -951,6 +951,146 @@ test("the mortar in the calculator turns toward the chosen target", async ({ bro
   await expect(gun).toHaveAttribute("style", /rotate\(45deg\)/);
 });
 
+test("a gun dragged to a new spot stays there and its numbers change", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 150, y - 60);
+  const nums = p.locator(".calc-list li .calc-nums");
+  const before = await nums.textContent();
+  const g = (await p.locator(".calc-gun").boundingBox())!;
+  await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(g.x + g.width / 2 - 60, g.y + g.height / 2 + 40, { steps: 10 });
+  await p.mouse.up();
+  await expect(nums).not.toHaveText(before!);
+  const after = (await p.locator(".calc-gun").boundingBox())!;
+  expect(Math.round(after.x - g.x)).toBe(-60);
+  expect(Math.round(after.y - g.y)).toBe(40);
+});
+
+test("the commander sees every gun's numbers on a target, a crew learns which gun reaches it", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x - 150, y);
+  await p.locator(".cg-add").click();
+  await p.mouse.click(x + 150, y);
+  await p.mouse.click(x + 250, y);
+  await p.mouse.click(x, y - 250);
+  const rows = p.locator(".calc-list li");
+  await expect(p.locator(".cg-chip.on b")).toHaveText("2");
+  await expect(rows.first().locator(".calc-n")).toHaveText("1");
+  await expect(rows.nth(1)).toHaveClass(/away/);
+  await expect(rows.nth(1).locator(".calc-who")).toHaveText("Никто не достаёт");
+  await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^1$/ }) }).click();
+  await expect(rows.first().locator(".calc-who")).toHaveText("Бьёт орудие 2");
+  await p.locator(".cg-chip.all").click();
+  await expect(p.locator(".cg-chip.all")).toHaveClass(/on/);
+  await expect(rows.first().locator(".cl-g")).toHaveCount(2);
+  await expect(rows.first().locator(".cl-g.off")).toHaveText(/^1/);
+  await expect(rows.nth(1).locator(".calc-sum .calc-who")).toHaveText("Никто не достаёт");
+  await expect(p.locator(".calc-label .cl-guns")).toHaveCount(2);
+  await expect(p.locator(".calc-mark.off")).toHaveCount(1);
+  await expect(rows.first().locator("button.cl-g")).toHaveCount(1);
+  await rows.first().locator(".calc-more").click();
+  await expect(rows.first().locator(".calc-fly svg")).toBeVisible();
+  await expect(rows.first().locator(".calc-who", { hasText: /^Орудие 2:/ })).toBeVisible();
+  await expect(rows.first().locator("button.cl-g.on b")).toHaveText("2");
+  await p.locator(".calc-gun", { has: p.locator(".cg-n", { hasText: /^1$/ }) }).click();
+  await expect(p.locator(".cg-chip.on b")).toHaveText("1");
+});
+
+test("a new gun gets its own weapon before it is placed, the old gun keeps its weapon", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const chip = (n: number) =>
+    p.locator(".cg-chip", { has: p.locator("b", { hasText: new RegExp(`^${n}$`) }) });
+  const cur = p.locator(".calc-book .calc-cur");
+  await p.mouse.click(x - 100, y);
+  await expect(chip(1)).toHaveText(/Миномёт/);
+  await p.locator(".cg-add").click();
+  await cur.click();
+  await p.locator(".calc-guns button", { hasText: "UB-32" }).first().click();
+  await expect(chip(1)).toHaveText(/Миномёт/);
+  await p.mouse.click(x + 100, y);
+  await expect(p.locator(".cg-chip.on")).toHaveText(/2UB-32/);
+  await expect(chip(1)).toHaveText(/Миномёт/);
+  await p.locator(".calc-clear", { hasText: "Убрать орудие 2" }).click();
+  await expect(cur).toHaveCount(0);
+  await p.locator(".cg-add").click();
+  await expect(cur).toHaveText(/UB-32/);
+  await cur.click();
+  await p.locator(".calc-guns button", { hasText: "Адская пушка" }).first().click();
+  await p.mouse.click(x + 100, y + 60);
+  await expect(p.locator(".cg-chip.on")).toHaveText(/2Адская пушка/);
+});
+
+test("a crew and the commander see where the shells land at every target", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x - 100, y);
+  await p.mouse.click(x, y);
+  await p.mouse.click(x - 100, y + 120);
+  const mark = p.locator(".calc-mark", { hasText: /^1$/ });
+  const t = (await mark.boundingBox())!;
+  await p.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
+  for (let i = 0; i < 4; i++) {
+    await p.mouse.wheel(0, -300);
+    await p.waitForTimeout(300);
+  }
+  await p.waitForTimeout(500);
+  const c = (await mark.boundingBox())!;
+  const at = { x: c.x + c.width / 2, y: c.y + c.height / 2 + 22 };
+  const pixel = () =>
+    p.evaluate(
+      ({ x, y }) =>
+        [...document.querySelectorAll<HTMLCanvasElement>(".leaflet-container canvas")].flatMap(
+          (cv) => {
+            const r = cv.getBoundingClientRect();
+            if (x < r.left || x > r.right || y < r.top || y > r.bottom) return [];
+            const k = cv.width / r.width;
+            const d = cv.getContext("2d")!.getImageData((x - r.left) * k, (y - r.top) * k, 1, 1);
+            return [...d.data];
+          },
+        ),
+      at,
+    );
+  const rows = p.locator(".calc-list li");
+  await rows.first().hover();
+  await p.waitForTimeout(400);
+  const chosen = await pixel();
+  await rows.nth(1).hover();
+  await p.waitForTimeout(400);
+  expect(await pixel()).toEqual(chosen);
+  await p.locator(".cg-chip.all").click();
+  await p.waitForTimeout(400);
+  const all = await pixel();
+  await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^1$/ }) }).click();
+  await p.locator(".calc-clear", { hasText: "Убрать орудие 1" }).click();
+  await expect(p.locator(".calc-gun")).toHaveCount(0);
+  await p.waitForTimeout(400);
+  const bare = await pixel();
+  const gap = (a: number[]) => a.reduce((s, v, i) => s + Math.abs(v - bare[i]), 0);
+  expect(gap(chosen)).toBeGreaterThan(60);
+  expect(gap(all)).toBeGreaterThan(60);
+});
+
 test("the mortar mode hides the plan tools, keeps its targets and stays on escape", async ({
   browser,
 }) => {
@@ -1010,6 +1150,139 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await expect(p.locator(".calc-book")).not.toHaveClass(/open/);
   await strip.tap();
   await expect(p.locator(".calc-book.open .calc-list li")).toHaveCount(2);
+  await ctx.close();
+});
+
+test("two crews online share the targets and each gets the numbers for their own gun", async ({
+  browser,
+}) => {
+  const name = uniq("E2E mortars");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+    await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  }
+  const box = (await a.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const gun = (p: Page, n: number) =>
+    p.locator(".calc-gun", { has: p.locator(".cg-n", { hasText: new RegExp(`^${n}$`) }) });
+  const nums = (p: Page) => p.locator(".calc-list li .calc-nums").first().textContent();
+  await a.mouse.click(x - 150, y);
+  await expect(b.locator(".calc-gun")).toHaveCount(1);
+  await b.locator(".cg-add").click();
+  await b.mouse.click(x + 150, y + 60);
+  await expect(a.locator(".calc-gun")).toHaveCount(2);
+  await a.mouse.click(x, y - 120);
+  await expect(b.locator(".calc-mark")).toHaveCount(1);
+  await expect(a.locator(".cg-chip.on b")).toHaveText("1");
+  await expect(b.locator(".cg-chip.on b")).toHaveText("2");
+  await expect(gun(a, 2).locator(".cg-crew")).toHaveText("Bravo");
+  await expect(gun(b, 1).locator(".cg-crew")).toHaveText("Alpha");
+  const mine = await nums(a);
+  expect(await nums(b)).not.toBe(mine);
+  await b.locator(".cg-chip", { has: b.locator("b", { hasText: /^1$/ }) }).click();
+  await expect.poll(() => nums(b)).toBe(mine);
+  await expect(gun(a, 1).locator(".cg-crew")).toHaveText("Alpha +1");
+  await expect(gun(a, 2).locator(".cg-crew")).toHaveCount(0);
+  await a.reload();
+  await expect(a.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await a.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await expect(a.locator(".calc-gun")).toHaveCount(2);
+  await expect(a.locator(".calc-mark")).toHaveCount(1);
+});
+
+test("a target and a gun dragged online follow the mouse for the others, not jump at the end", async ({
+  browser,
+}) => {
+  const name = uniq("E2E mortar drag");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+    await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  }
+  const box = (await a.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await a.mouse.click(x - 150, y);
+  await a.mouse.click(x, y - 100);
+  await expect(b.locator(".calc-mark")).toHaveCount(1);
+  for (const sel of [".calc-mark", ".calc-gun"]) {
+    const start = (await b.locator(sel).boundingBox())!;
+    const shift = async () => Math.round((await b.locator(sel).boundingBox())!.x - start.x);
+    const g = (await a.locator(sel).boundingBox())!;
+    await a.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+    await a.mouse.down();
+    await a.mouse.move(g.x + g.width / 2 + 80, g.y + g.height / 2 + 40, { steps: 12 });
+    await expect.poll(shift).toBeGreaterThan(76);
+    await a.mouse.up();
+    await expect.poll(async () => Math.abs((await shift()) - 80) <= 2).toBe(true);
+  }
+});
+
+test("a guest with only mortar targets changes the map without a question and finds them back", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 120, y);
+  const go = async (name: string) => {
+    await p.locator("button.dropdown[title='Сменить карту']").click();
+    await p.locator(".menu button", { hasText: new RegExp(`^${name}$`) }).click();
+  };
+  await go("Anvil");
+  await expect(p.locator(".backdrop")).toHaveCount(0);
+  await expect(p.locator(".calc-gun")).toHaveCount(0);
+  await go("Al Basrah");
+  await expect(p.locator(".calc-gun")).toHaveCount(1);
+  await expect(p.locator(".calc-mark")).toHaveCount(1);
+});
+
+test("the notebook kept in the browser before the update becomes gun 1 with its targets", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1366, height: 768 },
+  });
+  await ctx.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    if (localStorage.getItem("sqp:v1")) return;
+    localStorage.setItem(
+      "sqp:ui",
+      JSON.stringify({
+        calcGun: "ub32",
+        calc: {
+          albasrah: {
+            w: { x: 1500, y: 1500 },
+            t: [{ id: "t1", n: 1, x: 1700, y: 1500, name: "Склад" }],
+          },
+        },
+      }),
+    );
+  });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await expect(p.locator(".calc-gun")).toHaveCount(1);
+  await expect(p.locator(".cg-chip.on")).toHaveText(/1UB-32/);
+  await expect(p.locator(".calc-list li input")).toHaveValue("Склад");
   await ctx.close();
 });
 

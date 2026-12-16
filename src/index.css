@@ -5081,6 +5081,7 @@ i.lvl.high {
   --sp-calc: #ff4fd8;
   --sp-calc-line: color-mix(in srgb, var(--sp-calc) 45%, transparent);
   --sp-calc-halo: rgba(12, 14, 17, 0.85);
+  --sp-target: #ff5a3c;
 }
 .stage[data-tool="calc"] .leaflet-interactive:not(.calc-ui) {
   pointer-events: none;
@@ -5092,72 +5093,130 @@ i.lvl.high {
 .leaflet-marker-icon.calc-gun {
   display: grid;
   place-items: center;
+  cursor: grab;
+}
+.cg {
+  position: relative;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
-  border: 2px solid var(--sp-calc);
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--gc, var(--sp-calc));
   border-radius: 50%;
   background: rgba(12, 14, 17, 0.88);
   box-shadow:
     0 0 0 3px rgba(12, 14, 17, 0.45),
     0 2px 8px rgba(0, 0, 0, 0.5);
-  cursor: grab;
 }
-.calc-gun img,
-.calc-gun svg {
+.calc-gun.mine .cg {
+  box-shadow:
+    0 0 0 3px rgba(12, 14, 17, 0.6),
+    0 0 0 6px color-mix(in srgb, var(--gc) 40%, transparent),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.cg-pic {
   width: 22px;
   height: 22px;
+  stroke: var(--gc, var(--sp-calc));
   pointer-events: none;
 }
-.calc-mark {
+.cg-n {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
   box-sizing: border-box;
-  border: 2px solid var(--sp-calc);
-  border-radius: 3px;
-  background: rgba(12, 14, 17, 0.25);
-  box-shadow:
-    0 0 0 1.5px var(--sp-calc-halo),
-    inset 0 0 0 1.5px var(--sp-calc-halo);
+  border-radius: 9px;
+  background: var(--gc);
+  box-shadow: 0 0 0 1.5px var(--sp-calc-halo);
+  color: #0c0e11;
+  font: 700 11px/17px var(--sp-font);
+  text-align: center;
+}
+.cg-crew {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  max-width: 160px;
+  padding: 2px 7px 2px 2px;
+  border: 1px solid var(--gc);
+  border-radius: 11px;
+  background: rgba(12, 14, 17, 0.9);
+  color: #fff;
+  font: 600 11px/16px var(--sp-font);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.cg-crew img {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(12, 14, 17, 0.9);
+}
+.cg-crew img + img {
+  margin-left: -6px;
+}
+.cg-crew span {
+  margin-left: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.leaflet-marker-icon.calc-mark {
   cursor: grab;
 }
-.calc-mark::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
-  border-radius: 50%;
-  background: var(--sp-calc);
-  box-shadow: 0 0 0 1.5px var(--sp-calc-halo);
+.calc-mark svg {
+  display: block;
+  overflow: visible;
+}
+.calc-mark .h {
+  stroke: var(--sp-calc-halo);
+  stroke-width: 5;
+}
+.calc-mark .f {
+  stroke: var(--sp-target);
+  stroke-width: 2.2;
+}
+.calc-mark .d {
+  fill: var(--sp-target);
+  stroke: var(--sp-calc-halo);
+  stroke-width: 1.5;
 }
 .calc-mark i {
   position: absolute;
-  top: -10px;
-  left: -10px;
+  top: -6px;
+  left: -6px;
   min-width: 16px;
   height: 16px;
   box-sizing: border-box;
   padding: 0 4px;
   border-radius: 8px;
-  background: var(--sp-calc);
+  background: var(--sp-target);
   box-shadow: 0 0 0 1.5px var(--sp-calc-halo);
-  color: var(--sp-text-on-light);
+  color: #fff;
   font: 700 10px/16px var(--sp-font);
   font-style: normal;
   text-align: center;
 }
-.calc-mark.hot {
-  box-shadow:
-    0 0 0 1.5px var(--sp-calc-halo),
-    0 0 0 5px var(--sp-calc-line),
-    0 0 16px var(--sp-calc);
+.calc-mark.hot svg {
+  filter: drop-shadow(0 0 6px var(--sp-target));
 }
-.calc-mark.off {
-  border-color: var(--sp-danger-ink);
+.calc-mark.hot .f {
+  stroke-width: 2.8;
 }
-.calc-mark.off::after,
+.calc-mark.off .f {
+  stroke: #9aa3ad;
+  stroke-dasharray: 3 3;
+}
+.calc-mark.off .d,
 .calc-mark.off i {
-  background: var(--sp-danger);
-  color: #fff;
+  fill: #9aa3ad;
+  background: #5b636c;
 }
 .stage .leaflet-tooltip.calc-label {
   display: flex;
@@ -5165,10 +5224,89 @@ i.lvl.high {
   align-items: flex-start;
   padding: 3px 7px 4px;
   background: rgba(12, 14, 17, 0.84);
-  border: 1px solid var(--sp-calc-line);
+  border: 1px solid color-mix(in srgb, var(--sp-target) 45%, transparent);
   border-radius: var(--sp-radius-sm);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   line-height: 1.15;
+}
+.cl-guns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.calc-label .cl-guns {
+  margin-top: 2px;
+}
+.cl-g {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px 1px 1px;
+  border: 1px solid color-mix(in srgb, var(--gc) 60%, transparent);
+  border-radius: 10px;
+  font: 700 13px/16px var(--sp-font-mono);
+  color: var(--sp-text);
+  white-space: nowrap;
+}
+.cl-g b {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--gc);
+  color: #0c0e11;
+  font: 700 10px/16px var(--sp-font);
+  text-align: center;
+}
+.calc-sum-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+button.cl-g {
+  min-height: 0;
+  background: transparent;
+  cursor: pointer;
+}
+button.cl-g:hover {
+  background: color-mix(in srgb, var(--gc) 14%, transparent);
+}
+.cl-g.on {
+  border-color: var(--gc);
+  background: color-mix(in srgb, var(--gc) 22%, transparent);
+}
+.cl-g.off {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--sp-text-3);
+  font-weight: 500;
+}
+.cl-g.off b {
+  opacity: 0.55;
+}
+.calc-sum {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 6px;
+}
+.calc-who {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 6px;
+  font-size: 12px;
+  color: var(--sp-text-2);
+}
+.calc-sum .calc-who {
+  padding-left: 0;
+  color: var(--sp-danger-ink);
+}
+.calc-list li.away .calc-n,
+.calc-n.off {
+  background: #5b636c;
+  color: #fff;
 }
 .leaflet-tooltip.calc-label::before {
   display: none;
@@ -5301,6 +5439,69 @@ i.lvl.high {
   padding: 3px 10px 3px 6px;
   text-align: left;
   font-weight: 600;
+}
+.cg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+.cg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cg-chip,
+.cg-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 2px 9px 2px 3px;
+  border: 1px solid var(--sp-border);
+  border-radius: 15px;
+  font-size: 12px;
+}
+.cg-add {
+  padding: 2px 10px;
+  border-style: dashed;
+  color: var(--sp-text-2);
+}
+.cg-chip b {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--gc);
+  color: #0c0e11;
+  font: 700 12px/22px var(--sp-font);
+  text-align: center;
+}
+.cg-chip img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.cg-chip span + img {
+  margin-left: 2px;
+}
+.cg-chip img + img {
+  margin-left: -8px;
+}
+.cg-chip.all {
+  padding: 2px 11px;
+}
+.cg-chip.all.on {
+  border-color: var(--sp-target);
+  background: color-mix(in srgb, var(--sp-target) 14%, transparent);
+}
+.cg-chip.on {
+  border-color: var(--gc);
+  background: color-mix(in srgb, var(--gc) 14%, transparent);
+  font-weight: 600;
+}
+.cg-add.on {
+  border-color: var(--sp-calc);
+  color: var(--sp-text);
 }
 .calc-inks {
   display: flex;
@@ -5564,9 +5765,9 @@ i.lvl.high {
   width: 20px;
   height: 20px;
   box-sizing: border-box;
-  border: 2px solid var(--sp-calc);
-  border-radius: 3px;
-  color: var(--sp-calc);
+  border-radius: 50%;
+  background: var(--sp-target);
+  color: #fff;
   font-size: 11px;
   font-weight: 700;
 }
@@ -5844,11 +6045,55 @@ i.lvl.high {
   color: var(--sp-text);
   text-align: left;
 }
-.calc-strip > img,
-.calc-strip > .gun-pic {
+.cs-pic {
+  position: relative;
   flex: none;
+}
+.cs-pic img,
+.cs-pic .gun-pic {
+  display: block;
   width: 26px;
   height: 26px;
+}
+.cs-pic b {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--gc);
+  color: #0c0e11;
+  font: 700 10px/16px var(--sp-font);
+  text-align: center;
+}
+.cs-all {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid var(--sp-target);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sp-target) 14%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cs-name {
+  overflow: hidden;
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: var(--sp-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-main .cl-g {
+  font-size: 15px;
+  line-height: 20px;
+}
+.cs-main .cl-g b {
+  font: 700 11px/18px var(--sp-font);
+  min-width: 18px;
+  height: 18px;
 }
 .cs-msg {
   flex: 1;

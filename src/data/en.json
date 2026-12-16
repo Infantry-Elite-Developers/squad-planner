@@ -654,7 +654,6 @@
   "Дальность до {b} м": "Range up to {b} m",
   "Hell Cannon": "Hell Cannon",
   "Что значат круги и линии": "What the circles and lines mean",
-  "Цвет на карте": "Map color",
   "Миномёт 81/82 мм": "81/82 mm mortar",
   "Гранатомёты": "Grenade launchers",
   "Своё орудие": "Your own gun",
@@ -712,5 +711,19 @@
   "Режим": "Mode",
   "Рисовать план: значки, стрелки, маршруты": "Draw the plan: icons, arrows, routes",
   "По цели: её цифры в полоске внизу": "On a target: its numbers in the bar below",
-  "По полоске: блокнот со всеми целями": "On the bar: the notebook with all targets"
+  "По полоске: блокнот со всеми целями": "On the bar: the notebook with all targets",
+  "Орудие {n}: {w}": "Weapon {n}: {w}",
+  "Моё орудие": "My weapon",
+  "Поставить ещё одно орудие": "Place one more weapon",
+  "+ Орудие": "+ Weapon",
+  "Убрать орудие {n}": "Remove weapon {n}",
+  "Цвет орудия {n}": "Weapon {n} color",
+  "По орудию: сделать его своим": "On a weapon: make it yours",
+  "Никто не достаёт": "No weapon reaches",
+  "Бьёт орудие {n}": "Weapon {n} reaches",
+  "Бьют орудия {n}": "Weapons {n} reach",
+  "Цифры по всем орудиям сразу, для командира": "Numbers for every weapon at once, for the commander",
+  "Цифры для орудия {n}": "Numbers for weapon {n}",
+  "У каждой цели цифры всех орудий. Стоишь у орудия? Выбери его": "Each target shows numbers for every weapon. Manning one? Pick it",
+  "Какое орудие ставим": "Which weapon to place"
 }
