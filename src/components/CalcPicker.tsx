@@ -1,6 +1,7 @@
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { WEAPONS, own, reach, type Group, type Weapon } from "../ballistics";
 import { INKS, arcHint, heightsNote, type Calc } from "../calc";
+import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
 import CalcLegend from "./CalcLegend";
 import { ArcIcon, GunPic } from "./Icons";
@@ -66,6 +67,8 @@ export function WeaponPick({ calc, onPicked }: PickProps) {
   const w = calc.fresh ? calc.next : calc.weapon;
   const o = calc.fresh ? calc.nextOwn : calc.own;
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, setOpen);
   const top = Math.round(reach(w));
   const pick = (id: string) => {
     calc.pick(id);
@@ -73,7 +76,7 @@ export function WeaponPick({ calc, onPicked }: PickProps) {
     onPicked?.();
   };
   return (
-    <div className="calc-pick">
+    <div className="calc-pick" ref={box}>
       <button className="calc-cur" aria-expanded={open} onClick={() => setOpen(!open)}>
         <GunPic icon={w.icon} />
         <span>{tr(w.name)}</span>

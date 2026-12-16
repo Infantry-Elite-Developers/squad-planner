@@ -30,7 +30,7 @@ import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
-import Sidebar from "./components/Sidebar";
+import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
   GearIcon,
@@ -42,6 +42,7 @@ import {
   TrashIcon,
   UndoIcon,
 } from "./components/Icons";
+import More from "./components/More";
 import Squads from "./components/Squads";
 import Phases from "./components/Phases";
 import Toolbar from "./components/Toolbar";
@@ -267,6 +268,11 @@ export default function App({ me }: { me: Me | null }) {
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
   const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
+  const [panelTab, setPanelTab] = usePref<Tab>(
+    "tab",
+    "teams",
+    oneOf("teams", "objects", "tactics", "layers"),
+  );
   const [mvs, setMvs] = usePref<MoveClass[]>("lineMoves", [], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
@@ -1934,6 +1940,10 @@ export default function App({ me }: { me: Me | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       const mod = e.ctrlKey || e.metaKey;
+      if (mod && toolRef.current === "calc" && (e.code === "KeyZ" || e.code === "KeyY")) {
+        e.preventDefault();
+        return;
+      }
       if (mod && e.code === "KeyZ") {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -2016,15 +2026,19 @@ export default function App({ me }: { me: Me | null }) {
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
       <button onClick={toggleGroup}>{groupLabel}</button>
-      <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
-        ↺
-      </button>
-      <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
-        ↻
-      </button>
-      <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
-        90°
-      </button>
+      {selIds.size > 0 && (
+        <>
+          <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
+            ↺
+          </button>
+          <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
+            ↻
+          </button>
+          <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
+            90°
+          </button>
+        </>
+      )}
       <button
         className="ic-red"
         title={tr("Удалить (Delete)")}
@@ -2216,20 +2230,26 @@ export default function App({ me }: { me: Me | null }) {
               onChange={goMap}
             />
             {layerPick("layer-dd")}
-            <button
-              title={tr("Отменить (Ctrl+Z)")}
-              aria-label={tr("Отменить (Ctrl+Z)")}
-              onClick={undo}
-            >
-              <UndoIcon />
-            </button>
-            <button
-              title={tr("Повторить (Ctrl+Y)")}
-              aria-label={tr("Повторить (Ctrl+Y)")}
-              onClick={redo}
-            >
-              <RedoIcon />
-            </button>
+            {!mortar && (
+              <>
+                <button
+                  className="wide"
+                  title={tr("Отменить (Ctrl+Z)")}
+                  aria-label={tr("Отменить (Ctrl+Z)")}
+                  onClick={undo}
+                >
+                  <UndoIcon />
+                </button>
+                <button
+                  className="wide"
+                  title={tr("Повторить (Ctrl+Y)")}
+                  aria-label={tr("Повторить (Ctrl+Y)")}
+                  onClick={redo}
+                >
+                  <RedoIcon />
+                </button>
+              </>
+            )}
           </div>
           {room && me && (
             <LiveBar
@@ -2242,21 +2262,16 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="isl">
             <button
-              className="ic-red wide"
-              disabled={blank}
-              title={tr("Очистить карту")}
-              aria-label={tr("Очистить карту")}
-              onClick={() => setConfirming(true)}
-            >
-              <TrashIcon />
-            </button>
-            <button
               className="wide"
-              title={tr("Сохранить картинкой")}
-              aria-label={tr("Сохранить картинкой")}
-              onClick={png}
+              title={tr("Тактики")}
+              aria-pressed={!shut.r && panelTab === "tactics"}
+              onClick={() => {
+                const on = !shut.r && panelTab === "tactics";
+                if (!on) setPanelTab("tactics");
+                setShut((s) => ({ ...s, r: on }));
+              }}
             >
-              <ImageDownIcon />
+              <span className="txt">{tr("Тактики")}</span>
             </button>
             <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
@@ -2264,7 +2279,6 @@ export default function App({ me }: { me: Me | null }) {
               </span>
               <span className="txt">{tr("Поделиться")}</span>
             </button>
-            {langs}
             {me ? (
               <Account
                 me={me}
@@ -2284,6 +2298,15 @@ export default function App({ me }: { me: Me | null }) {
                 <span className="txt">{tr("Войти")}</span>
               </button>
             )}
+            <More
+              blank={blank}
+              hints={hints}
+              langs={langs}
+              onPng={png}
+              onHints={showHints}
+              onHelp={() => setKeys(true)}
+              onClear={() => setConfirming(true)}
+            />
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
@@ -2341,21 +2364,6 @@ export default function App({ me }: { me: Me | null }) {
               onSide={setSide}
               onSelect={pick}
             />
-            <section className="m-more">
-              <h3>{tr("Ещё")}</h3>
-              <button className="ic-red" disabled={blank} onClick={() => setConfirming(true)}>
-                <TrashIcon />
-                {tr("Очистить карту")}
-              </button>
-              <button onClick={png}>
-                <ImageDownIcon />
-                {tr("Сохранить картинкой")}
-              </button>
-              <button onClick={() => showHints(!hints)}>
-                {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
-              </button>
-              {langs}
-            </section>
           </aside>
           <div
             ref={stage}
@@ -2523,6 +2531,16 @@ export default function App({ me }: { me: Me | null }) {
                 onRemove={removePhase}
               />
               <SimBar drawings={draws.filter((d) => d.kind !== "brush")} />
+              {!mortar && (
+                <div className="m-only m-undo">
+                  <button className="tool" aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+                    <UndoIcon />
+                  </button>
+                  <button className="tool" aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+                    <RedoIcon />
+                  </button>
+                </div>
+              )}
               <div>
                 <button
                   className="tool"
@@ -2575,6 +2593,8 @@ export default function App({ me }: { me: Me | null }) {
             open={drawer === "r"}
             onClose={() => setDrawer(null)}
             shut={shut.r}
+            tab={panelTab}
+            onTab={setPanelTab}
             editor={
               selGroup && selGroup > 0 ? (
                 <GroupEditor

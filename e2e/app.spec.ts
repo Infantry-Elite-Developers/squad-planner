@@ -314,6 +314,38 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
+test("the map view box closes with Esc and with a click outside the map, not on the map", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const pop = p.locator(".layers-pop");
+  await p.locator("button.layers-btn").click();
+  await pop.getByText("Сетка 300 м").click();
+  await expect(pop).toBeVisible();
+  await p.keyboard.press("Escape");
+  await expect(pop).toHaveCount(0);
+  await p.locator("button.layers-btn").click();
+  await p.mouse.click(600, 400);
+  await expect(pop).toBeVisible();
+  await p.locator(".tool[aria-label='Стрелка']:visible").click();
+  await expect(pop).toHaveCount(0);
+});
+
+test("the tactics button in the top bar opens the tactics tab and closes it again", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const btn = p.locator(".topbar button[title='Тактики']");
+  const tab = p.locator(".sidebar .tab.active");
+  await expect(tab).toHaveText("Фракции");
+  await btn.click();
+  await expect(tab).toHaveText("Тактики");
+  await expect(btn).toHaveAttribute("aria-pressed", "true");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-pressed", "false");
+  await expect(p.locator(".panel.sidebar.shut, .sidebar.shut")).toHaveCount(1);
+});
+
 test("a squad picked on the map is picked in the squads menu, and picked there it is selected on the map", async ({
   browser,
 }) => {
@@ -339,6 +371,63 @@ test("a squad picked on the map is picked in the squads menu, and picked there i
   await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
   await expect(chip).toHaveText("1");
   await expect(p.locator(".sel-anchor")).toHaveCount(1);
+  await expect(p.locator(".sel-anchor")).toHaveCount(1);
+});
+
+test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
+  const p = await open(browser, null);
+  const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
+  await place(p, 520, 420);
+  await expect.poll(() => count(p)).toBe(1);
+  await p.locator("button[title^='Прицел для миномёта']:visible").click();
+  await expect(undo).toHaveCount(0);
+  await p.keyboard.press("Control+z");
+  await p.waitForTimeout(300);
+  await p.locator("button[title^='Рисовать план']:visible").click();
+  await expect(undo).toHaveCount(1);
+  expect(await count(p)).toBe(1);
+});
+
+test("squad formations stay folded until asked for", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.click(".sqd-chip");
+  await p.click(".squads .sqd.add");
+  const line = p.getByRole("button", { name: "Стрелковая цепь" });
+  await expect(line).toHaveCount(0);
+  await p.click(".sqd-fold");
+  await expect(line).toBeVisible();
+  await p.click(".sqd-fold");
+  await expect(line).toHaveCount(0);
+  const arrow = await p.locator(".lib-h svg").first().boundingBox();
+  expect(arrow!.width).toBeLessThan(20);
+});
+
+test("a clicked route shows one box with a delete button and no selection bar", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const lines = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return Object.values((s.lines ?? {}) as Record<string, unknown[]>).flat().length;
+    });
+  await p.click(".tool[aria-label='Маршрут']:visible");
+  for (const [x, y] of [
+    [480, 330],
+    [620, 330],
+    [620, 470],
+  ])
+    await p.mouse.click(x, y);
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Escape");
+  await expect.poll(lines).toBe(1);
+  await p.waitForTimeout(600);
+  await p.mouse.click(550, 330);
+  const del = p.locator(".leaflet-popup .pop-del");
+  await expect(del).toBeVisible();
+  await expect(p.locator(".sel-bar")).toBeHidden();
+  await del.click();
+  await expect.poll(lines).toBe(0);
 });
 
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
@@ -445,7 +534,8 @@ test("after clearing the map a new plan is not saved over the tactic that was op
   await tactics(p);
   await p.locator(".tac-open", { hasText: name }).click();
   await expect.poll(() => count(p)).toBe(1);
-  await p.locator("button[aria-label='Очистить карту']:visible").click();
+  await p.locator(".more-btn").click();
+  await p.locator(".acct-item", { hasText: "Очистить карту" }).click();
   await p.locator(".dialog button", { hasText: "Очистить" }).click();
   await expect.poll(() => count(p)).toBe(0);
   await expect(p.locator(".tac-list > li.active")).toHaveCount(0);
@@ -1294,7 +1384,7 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await ctx.close();
 });
 
-test("on a phone the top bar shows the whole map name, saving a picture moves to the menu", async ({
+test("on a phone the top bar shows the whole map name, undo sits by the tools and the rest is in the ⋯ menu", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -1311,8 +1401,10 @@ test("on a phone the top bar shows the whole map name, saving a picture moves to
   const cut = await name.evaluate((e) => e.scrollWidth - e.clientWidth);
   expect(cut).toBeLessThanOrEqual(0);
   await expect(p.locator(".topbar button[aria-label='Сохранить картинкой']")).toBeHidden();
-  await p.locator(".topbar button[aria-label='Инструменты']").tap();
-  await expect(p.locator(".m-more button", { hasText: "Сохранить картинкой" })).toBeVisible();
+  await expect(p.locator(".m-undo button[aria-label='Отменить (Ctrl+Z)']")).toBeVisible();
+  await p.locator(".more-btn").tap();
+  await expect(p.locator(".acct-item", { hasText: "Сохранить картинкой" })).toBeVisible();
+  await expect(p.locator(".acct-item", { hasText: "Очистить карту" })).toBeVisible();
   await ctx.close();
 });
 
@@ -1676,4 +1768,23 @@ test("a new route has no vehicle and opens the phase player only when one is pic
   await expect(p.locator(".sim-bar")).toBeVisible();
   await kinds.filter({ hasText: /^Нет$/ }).click();
   await expect(p.locator(".sim-bar")).toHaveCount(0);
+});
+
+test("fire zone knobs show only while the cursor is on that zone", async ({ browser }) => {
+  const p = await open(browser, null);
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const knobs = p.locator(".fire-knob");
+  await p.click(".tool[aria-label='Зона огня']:visible");
+  await p.mouse.click(cx, cy);
+  await p.mouse.click(cx + 120, cy);
+  await expect(p.locator(".fire-label")).not.toHaveCount(0);
+  await p.click(".tool[aria-label='Перемещение']:visible");
+  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await expect(knobs).toHaveCount(0);
+  await p.mouse.move(cx + 2, cy + 2);
+  await expect(knobs).not.toHaveCount(0);
+  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await expect(knobs).toHaveCount(0);
 });

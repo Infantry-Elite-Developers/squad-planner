@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, type DivIcon, type LeafletEventHandlerFnMap } from "leaflet";
 import { suppressNextClick } from "../dom";
@@ -6,6 +6,7 @@ import { isFire, type FireMode, type FireZone, type Zone } from "../cmd";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import type { ToolId } from "../tools";
+import { TOUCH } from "../touch";
 
 const ORANGE = "#ff8a1f";
 const ROCKET = "#f0506e";
@@ -143,6 +144,9 @@ type ShapeProps = {
 
 function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: ShapeProps) {
   const [drag, setDrag] = useState<FireZone | null>(null);
+  const [hot, setHot] = useState(false);
+  const away = useRef(0);
+  const tap = useRef<Event | null>(null);
   const z = drag ?? saved;
   const rocket = z.kind === "fire" && z.v === "rocket";
   const tone = z.c ?? (rocket ? ROCKET : ORANGE);
@@ -177,16 +181,36 @@ function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: Sha
     fillColor: tone,
     fillOpacity: preview ? 0.06 : 0.1,
   };
+  const near = () => {
+    clearTimeout(away.current);
+    setHot(true);
+  };
+  const leave = () => {
+    clearTimeout(away.current);
+    away.current = window.setTimeout(() => setHot(false), 300);
+  };
+  useEffect(() => () => clearTimeout(away.current), []);
+  useMapEvents({
+    click: (e) => {
+      if (e.originalEvent !== tap.current) setHot(false);
+    },
+  });
   const on: LeafletEventHandlerFnMap | undefined =
     preview || !onRemove
       ? undefined
       : {
-          click: () => {
+          click: (e) => {
             if (tool === "eraser") onRemove(z.id);
+            else if (TOUCH) {
+              tap.current = e.originalEvent;
+              near();
+            }
           },
           contextmenu: () => onRemove(z.id),
+          mouseover: near,
+          mouseout: leave,
         };
-  const edit = !preview && !!onEdit && (tool === "fire" || tool === "pan");
+  const edit = !preview && !!onEdit && (tool === "fire" || tool === "pan") && (hot || !!drag);
   const handle = (
     key: string,
     pos: ReturnType<typeof ll>,
@@ -202,6 +226,8 @@ function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: Sha
       zIndexOffset={1000}
       bubblingMouseEvents={false}
       eventHandlers={{
+        mouseover: near,
+        mouseout: leave,
         drag: (e) => setDrag(move(fit(fromLatLng(e.target.getLatLng()), width, height))),
         dragend: (e) => {
           suppressNextClick();
