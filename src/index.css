@@ -409,6 +409,9 @@ body {
 .stage.drawing .leaflet-container {
   cursor: crosshair;
 }
+.stage .leaflet-safari .leaflet-tile {
+  image-rendering: auto;
+}
 .stage[data-tool="place"] .leaflet-interactive:not(.obj-marker),
 .stage[data-tool="arrow"] .leaflet-interactive,
 .stage[data-tool="route"] .leaflet-interactive,
