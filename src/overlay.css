@@ -32,6 +32,12 @@ button { color: inherit; cursor: pointer; }
 .overlay-point-name { position: absolute; top: 21px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 130px; overflow: hidden; color: #fff; text-shadow: 0 1px 3px #000; font-size: 8px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .overlay-point.next { border-color: #e6b64c; box-shadow: 0 0 0 4px rgba(230, 182, 76, .25); }
 .overlay-point.selected { border-color: #6de0a5; background: #24744d; }
+.remote-marker { position: absolute; z-index: 3; width: 14px; height: 14px; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px #1118; }
+.remote-marker.blue { background: #209de8; }
+.remote-marker.green { background: #45b96a; }
+.remote-marker.red { background: #e3343b; }
+.remote-marker.orange { background: #f5a20a; }
+.remote-zone { position: absolute; z-index: 2; width: 30px; height: 30px; transform: translate(-50%, -50%); border: 2px solid #e6b64c; border-radius: 50%; background: #e6b64c33; pointer-events: none; }
 .overlay-footer { display: flex; align-items: center; gap: 6px; padding-top: 9px; }
 .overlay-footer .primary { border-color: #b38736; background: #8e6827; }
 .overlay-footer small { margin-left: auto; color: #718096; font-size: 9px; }

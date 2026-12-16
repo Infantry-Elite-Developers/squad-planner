@@ -391,6 +391,18 @@ export default function App({ me }: { me: Me | null }) {
   const blank =
     !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
+  useEffect(() => {
+    const channel = new BroadcastChannel("squad-planner-overlay");
+    channel.postMessage({
+      type: "state",
+      mapId,
+      objects,
+      drawings: draws,
+      zones: zoneList,
+    });
+    return () => channel.close();
+  }, [mapId, objects, draws, zoneList]);
+
   const [room, setRoom] = useState<Room | null>(() =>
     me ? readRoom() : null,
   );

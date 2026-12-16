@@ -39,6 +39,7 @@ type OverlayState = {
   side: 0 | 1;
   mode?: Mode;
 };
+type RemoteState = { mapId: string; objects?: Array<{ id: string; type: string; side: string; x: number; y: number }>; zones?: Array<{ id: string; kind: string; a: { x: number; y: number }; b: { x: number; y: number } }> };
 
 function readState(): Partial<OverlayState> {
   try {
@@ -71,6 +72,7 @@ function Overlay() {
   const [settings, setSettings] = useState(false);
   const [autostart, setAutostart] = useState(() => localStorage.getItem("sqp:overlay-autostart") === "1");
   const [hotkey, setHotkey] = useState(() => localStorage.getItem("sqp:overlay-hotkey") ?? "CommandOrControl+Shift+O");
+  const [remote, setRemote] = useState<RemoteState | null>(null);
   const map = MAPS.find((item) => item.id === mapId) ?? RAAS_MAPS[0];
   const data = mapsInfo[mapId];
   const layers = data?.layers.filter((item) => item.mode === mode) ?? [];
@@ -90,6 +92,14 @@ function Overlay() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ mapId, layerId, picked, side, mode }));
   }, [mapId, layerId, picked, side, mode]);
+
+  useEffect(() => {
+    const channel = new BroadcastChannel("squad-planner-overlay");
+    channel.onmessage = (event) => {
+      if (event.data?.type === "state" && typeof event.data.mapId === "string") setRemote(event.data);
+    };
+    return () => channel.close();
+  }, []);
 
   const changeMap = (id: string) => {
     const next = mapsInfo[id]?.layers.find((item) => item.mode === mode)?.id ?? "";
@@ -194,6 +204,8 @@ function Overlay() {
             </button>
           );
         })}
+        {remote?.mapId === mapId && remote.objects?.map((object) => <span key={object.id} className={`remote-marker ${object.side}`} style={{ left: `${(object.x / map.width) * 100}%`, top: `${(object.y / map.height) * 100}%` }} title={object.type} />)}
+        {remote?.mapId === mapId && remote.zones?.map((zone) => <span key={zone.id} className="remote-zone" style={{ left: `${(zone.a.x / map.width) * 100}%`, top: `${(zone.a.y / map.height) * 100}%` }} />)}
       </section>
       <footer className="overlay-footer">
         <button type="button" onClick={() => setPicked([])}>{text.reset}</button>
