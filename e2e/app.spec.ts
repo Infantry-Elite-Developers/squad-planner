@@ -278,6 +278,20 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
+test("the map view box closes with Esc and with a click outside it", async ({ browser }) => {
+  const p = await open(browser, null);
+  const pop = p.locator(".layers-pop");
+  await p.locator("button.layers-btn").click();
+  await pop.getByText("Сетка 300 м").click();
+  await expect(pop).toBeVisible();
+  await p.keyboard.press("Escape");
+  await expect(pop).toHaveCount(0);
+  await p.locator("button.layers-btn").click();
+  await expect(pop).toBeVisible();
+  await p.mouse.click(600, 400);
+  await expect(pop).toHaveCount(0);
+});
+
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();
