@@ -1,4 +1,6 @@
+import { useEffect, useState, type MouseEvent } from "react";
 import { tr } from "../i18n";
+import { clock, now as clockNow, useNow, type Loss } from "../losses";
 import { iconUrl, sideInfo, type Side } from "../objects";
 import { useLabels } from "../labels";
 import {
@@ -23,6 +25,9 @@ type Props = {
   layer: string;
   us: 0 | 1;
   onChange: (teams: TeamsState) => void;
+  losses: Loss[];
+  onLosses: (losses: Loss[]) => void;
+  lock: boolean;
   onPlace: (type: string, side: Side, name: string) => void;
 };
 
@@ -65,13 +70,21 @@ type RowProps = {
   side: Side;
   used: number;
   veh?: Veh;
+  lost?: Loss[];
+  now?: number;
+  onLose?: () => void;
+  onBack?: (id: string) => void;
   onPlace: Props["onPlace"];
 };
 
-function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
+const stop = (e: MouseEvent) => e.stopPropagation();
+
+function Row(p: RowProps) {
+  const { n, name, label, type, side, used, veh, lost = [], now = 0, onLose, onBack, onPlace } = p;
+  const span = (veh?.respawn ?? 0) * 60000;
   return (
     <li
-      className={used >= n ? "pick full" : "pick"}
+      className={`${used >= n ? "pick full" : "pick"}${lost.length ? " lost" : ""}`}
       title={tr("Поставить на карту")}
       onClick={() => onPlace(type, side, name)}
     >
@@ -79,15 +92,58 @@ function Row({ n, name, label, type, side, used, veh, onPlace }: RowProps) {
       <span className="grow">
         <span className="pick-top">
           <span className="pick-name">{label ?? name}</span>
-          <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
+          {lost.length ? (
+            <span className="unit-n lost">
+              {tr("×{a} из {n}", { a: Math.max(n - lost.length, 0), n })}
+            </span>
+          ) : (
+            <span className={used ? "unit-n on" : "unit-n"}>{used ? `${used}/${n}` : `×${n}`}</span>
+          )}
+          {onLose && (
+            <button
+              className="unit-lose"
+              title={tr("Машину уничтожили: минус одна, пошёл таймер респавна")}
+              disabled={lost.length >= n}
+              onClick={(e) => {
+                stop(e);
+                onLose();
+              }}
+            >
+              −1
+            </button>
+          )}
         </span>
         {veh && <Stats v={veh} />}
+        {lost.map((l) => (
+          <span key={l.id} className="unit-loss" onClick={stop}>
+            <span>
+              {tr("Вернётся через")} <b>{clock(l.at - now)}</b>
+            </span>
+            {onBack && <button onClick={() => onBack(l.id)}>{tr("Отменить")}</button>}
+            <i style={{ width: `${span ? Math.min(100, ((l.at - now) / span) * 100) : 0}%` }} />
+          </span>
+        ))}
       </span>
     </li>
   );
 }
 
-export default function Teams({ teams, tab, onTab, layer, us, onChange, onPlace }: Props) {
+export default function Teams(props: Props) {
+  const { teams, tab, onTab, layer, us, onChange, losses, onLosses, lock, onPlace } = props;
+  const now = useNow(losses.length > 0);
+  const live = losses.filter((l) => l.at > now);
+  const [sure, setSure] = useState(false);
+  useEffect(() => {
+    if (!sure) return;
+    const t = setTimeout(() => setSure(false), 3000);
+    return () => clearTimeout(t);
+  }, [sure]);
+  const lose = (k: string, min: number) =>
+    onLosses([
+      ...losses.filter((l) => l.at > clockNow()),
+      { id: crypto.randomUUID(), s: tab, k, at: clockNow() + min * 60000 },
+    ]);
+  const back = (id: string) => onLosses(losses.filter((l) => l.id !== id));
   const team = teams[tab];
   const unit = findUnit(team.faction, team.type, layer);
   const role = getSideRoleOnLayer(layer, tab, us);
@@ -171,20 +227,39 @@ export default function Teams({ teams, tab, onTab, layer, us, onChange, onPlace 
           <p className="muted tip">{tr("Нажми на строку, чтобы поставить её на карту")}</p>
           <h4>{tr("Техника")}</h4>
           <ul>
-            {deck.vehicles.map((v, i) => (
-              <Row
-                key={i}
-                n={v.n}
-                name={v.delay ? `${v.name} (${v.delay} мин)` : v.name}
-                label={tr(v.name)}
-                type={vehIcon(v)}
-                side={tab}
-                used={used(v.delay ? `${v.name} (${v.delay} мин)` : v.name)}
-                veh={v}
-                onPlace={onPlace}
-              />
-            ))}
+            {deck.vehicles.map((v, i) => {
+              const k = v.delay ? `${v.name} (${v.delay} мин)` : v.name;
+              return (
+                <Row
+                  key={i}
+                  n={v.n}
+                  name={k}
+                  label={tr(v.name)}
+                  type={vehIcon(v)}
+                  side={tab}
+                  used={used(k)}
+                  veh={v}
+                  lost={live.filter((l) => l.s === tab && l.k === k).sort((a, b) => a.at - b.at)}
+                  now={now}
+                  onLose={!lock && v.respawn ? () => lose(k, v.respawn!) : undefined}
+                  onBack={lock ? undefined : back}
+                  onPlace={onPlace}
+                />
+              );
+            })}
           </ul>
+          {!lock && live.length > 0 && (
+            <button
+              className={sure ? "unit-reset sure" : "unit-reset"}
+              onClick={() => {
+                if (!sure) return setSure(true);
+                onLosses([]);
+                setSure(false);
+              }}
+            >
+              {sure ? tr("Точно сбросить все потери?") : tr("Сбросить все потери")}
+            </button>
+          )}
           {deck.fob.length > 0 && (
             <>
               <h4>{tr("Постройки FOB")}</h4>

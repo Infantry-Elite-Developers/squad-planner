@@ -17,6 +17,7 @@ export type Snap = {
   hx: Record<string, number>;
   mg: Item[];
   mt: Item[];
+  ls: Item[];
 };
 
 export type Plan = {
@@ -35,6 +36,7 @@ export type Plan = {
   hx?: Record<string, number>;
   mg?: Item[];
   mt?: Item[];
+  ls?: Item[];
 };
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -72,6 +74,7 @@ export function write(doc: Y.Doc, s: Snap, origin?: unknown) {
     sync(doc.getMap("hx"), s.hx ?? {});
     sync(doc.getMap("mg"), byId(s.mg ?? []));
     sync(doc.getMap("mt"), byId(s.mt ?? []));
+    sync(doc.getMap("ls"), byId(s.ls ?? []));
   }, origin);
 }
 
@@ -94,6 +97,7 @@ export function read(doc: Y.Doc): Snap {
     hx: Object.fromEntries(doc.getMap<number>("hx").entries()),
     mg: [...doc.getMap<Item>("mg").values()],
     mt: [...doc.getMap<Item>("mt").values()],
+    ls: [...doc.getMap<Item>("ls").values()],
   };
 }
 
@@ -114,6 +118,7 @@ export function fromPlan(p: Plan): Snap {
     hx: p.hx ?? {},
     mg: p.mg ?? [],
     mt: p.mt ?? [],
+    ls: p.ls ?? [],
   };
 }
 
@@ -138,5 +143,6 @@ export function toPlan(m: string, s: Snap): Plan {
     hx: Object.keys(s.hx ?? {}).length ? s.hx : undefined,
     mg: s.mg?.length ? s.mg : undefined,
     mt: s.mt?.length ? s.mt : undefined,
+    ls: s.ls?.length ? s.ls : undefined,
   };
 }

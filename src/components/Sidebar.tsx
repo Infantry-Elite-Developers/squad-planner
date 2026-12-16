@@ -3,6 +3,7 @@ import { useRef, type MouseEvent, type ReactNode } from "react";
 import { gridRef } from "../map/grid";
 import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
+import type { Loss } from "../losses";
 import type { Teams as TeamsState } from "../units";
 import Teams from "./Teams";
 
@@ -15,6 +16,9 @@ type Props = {
   tactics?: ReactNode;
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
+  losses: Loss[];
+  onLosses: (losses: Loss[]) => void;
+  lock: boolean;
   side: Side;
   onSide: (side: Side) => void;
   layer: string;
@@ -47,6 +51,9 @@ export default function Sidebar({
   tactics,
   teams,
   onTeams,
+  losses,
+  onLosses,
+  lock,
   side,
   onSide,
   layer,
@@ -115,6 +122,9 @@ export default function Sidebar({
           layer={layer}
           us={us}
           onChange={onTeams}
+          losses={losses}
+          onLosses={onLosses}
+          lock={lock}
           onPlace={onPlace}
         />
       )}
