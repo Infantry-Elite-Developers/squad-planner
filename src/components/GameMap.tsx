@@ -149,8 +149,8 @@ function Fit({ width, height, id }: { width: number; height: number; id: string 
     }
     const w = (s: string) => document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
     map.fitBounds(mapBounds(width, height), {
-      paddingTopLeft: [w(".leftbar") + 24, 64],
-      paddingBottomRight: [w(".sidebar") + 24, 12],
+      paddingTopLeft: [w(".leftbar") + 24, 24],
+      paddingBottomRight: [w(".sidebar") + 24, 24],
     });
   }, [map, width, height, id]);
   return null;

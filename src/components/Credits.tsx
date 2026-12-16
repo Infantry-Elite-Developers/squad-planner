@@ -317,7 +317,7 @@ export default function Credits({ onClose }: { onClose: () => void }) {
       <div className="cr-body" onMouseDown={(e) => e.stopPropagation()}>
         <div className="cr-kicker">Squad Planner</div>
         <h1 className="cr-title">
-          <span className="cr-tag">[PE]</span> <Scramble text={tr("Пех Элита")} delay={350} />
+          <span className="cr-tag">PE</span> <Scramble text={tr("Пех Элита")} delay={350} />
         </h1>
         <div className="cr-sub">{tr("Кто это сделал")}</div>
         <div className="cr-team">

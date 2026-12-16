@@ -764,7 +764,7 @@ export default function Tactics({
                             <HelpIcon />
                           </button>
                           <span className="tac-menu-meta">
-                            {mapName(t.map)} · {layerName(t.layer)}
+                            {mapName(t.map)}, {layerName(t.layer)}
                           </span>
                           <span className="tac-menu-sec">{tr("Карта")}</span>
                           <Item

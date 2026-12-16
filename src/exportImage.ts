@@ -381,7 +381,7 @@ export async function savePng(el: HTMLElement, name: string, w: number, h: numbe
   const H = Math.round(h * 2 ** z) + PAD * 2;
   const curtain = document.createElement("div");
   curtain.style.cssText =
-    "position:fixed;inset:0;z-index:9999;background:#0e0f12;display:grid;place-items:center;color:#e6e8ec;font:500 15px/1.4 system-ui,sans-serif;cursor:wait";
+    'position:fixed;inset:0;z-index:9999;background:#151413;display:grid;place-items:center;color:#e9e3d5;font:500 15px/1.4 "Fira Sans",system-ui,sans-serif;cursor:wait';
   curtain.textContent = `${tr("Сохранение")}…`;
   document.body.appendChild(curtain);
   el.style.cssText += `;position:fixed;left:0;top:0;z-index:1;width:${W}px;height:${H}px;max-width:none;max-height:none;flex:none`;
