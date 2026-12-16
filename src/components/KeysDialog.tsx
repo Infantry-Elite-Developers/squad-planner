@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { BUILD } from "../build";
 import { tr } from "../i18n";
 import { useNotices } from "../notices";
 import type { Hint } from "../hints";
@@ -84,6 +85,7 @@ export default function KeysDialog({
           </button>
           <button onClick={onClose}>{tr("Закрыть")}</button>
         </div>
+        <p className="keys-build">{BUILD}</p>
       </div>
     </div>,
     document.body,

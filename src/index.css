@@ -2370,16 +2370,11 @@ button:focus-visible {
   box-shadow: var(--sp-shadow-pop);
   pointer-events: none;
 }
-.coord-chip .build {
-  max-width: 120px;
-  font-size: 11px;
-  color: var(--sp-text-3);
-  overflow-wrap: anywhere;
-}
-.m-more .build {
-  margin: 4px 0 0;
+.keys-build {
+  margin: 10px 0 0;
   font: 12px var(--sp-font-num);
-  text-align: center;
+  color: var(--sp-text-disabled);
+  text-align: right;
 }
 .coord-chip {
   position: absolute;
@@ -2394,6 +2389,9 @@ button:focus-visible {
   background: var(--sp-bg-panel);
   border-radius: var(--sp-radius-sm);
   pointer-events: none;
+}
+.coord-chip:empty {
+  display: none;
 }
 .leftbar.shut ~ .coord-chip {
   left: 12px;
