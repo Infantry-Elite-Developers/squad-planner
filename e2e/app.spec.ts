@@ -278,7 +278,9 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   expect((await route())!.stops).toEqual({ 2: 30 });
 });
 
-test("the map view box closes with Esc and with a click outside it", async ({ browser }) => {
+test("the map view box closes with Esc and with a click outside the map, not on the map", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
   const pop = p.locator(".layers-pop");
   await p.locator("button.layers-btn").click();
@@ -287,8 +289,9 @@ test("the map view box closes with Esc and with a click outside it", async ({ br
   await p.keyboard.press("Escape");
   await expect(pop).toHaveCount(0);
   await p.locator("button.layers-btn").click();
-  await expect(pop).toBeVisible();
   await p.mouse.click(600, 400);
+  await expect(pop).toBeVisible();
+  await p.locator(".tool[aria-label='Стрелка']:visible").click();
   await expect(pop).toHaveCount(0);
 });
 

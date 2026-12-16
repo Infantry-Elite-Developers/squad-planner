@@ -98,7 +98,7 @@ export function LayersBody({
 export default function Layers(props: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useDismiss(box, open, setOpen);
+  useDismiss(box, open, setOpen, ".leaflet-container, .topbar .dropdown, .menu");
   return (
     <div className="layers" ref={box}>
       <button
