@@ -1984,15 +1984,19 @@ export default function App({ me }: { me: Me | null }) {
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
       <button onClick={toggleGroup}>{groupLabel}</button>
-      <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
-        ↺
-      </button>
-      <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
-        ↻
-      </button>
-      <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
-        90°
-      </button>
+      {selIds.size > 0 && (
+        <>
+          <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
+            ↺
+          </button>
+          <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
+            ↻
+          </button>
+          <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
+            90°
+          </button>
+        </>
+      )}
       <button
         className="ic-red"
         title={tr("Удалить (Delete)")}

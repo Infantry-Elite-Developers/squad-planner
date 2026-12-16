@@ -1814,6 +1814,19 @@ button:focus-visible {
 .isl > .lang .mv.active {
   border-color: var(--sp-brand);
 }
+.leaflet-container:has(.leaflet-popup .line-pop) .sel-anchor {
+  display: none;
+}
+.line-pop .pop-del,
+.pop-del {
+  color: var(--sp-danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
 .ic-red {
   color: var(--sp-danger);
 }
