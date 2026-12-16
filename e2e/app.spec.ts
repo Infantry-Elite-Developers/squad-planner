@@ -374,6 +374,20 @@ test("a squad picked on the map is picked in the squads menu, and picked there i
   await expect(p.locator(".sel-anchor")).toHaveCount(1);
 });
 
+test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
+  const p = await open(browser, null);
+  const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
+  await place(p, 520, 420);
+  await expect.poll(() => count(p)).toBe(1);
+  await p.locator("button[title^='Прицел для миномёта']:visible").click();
+  await expect(undo).toHaveCount(0);
+  await p.keyboard.press("Control+z");
+  await p.waitForTimeout(300);
+  await p.locator("button[title^='Рисовать план']:visible").click();
+  await expect(undo).toHaveCount(1);
+  expect(await count(p)).toBe(1);
+});
+
 test("a long brush stroke stays small enough to save many of them", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.tool[aria-label='Кисть']:visible").click();

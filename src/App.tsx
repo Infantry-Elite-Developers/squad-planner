@@ -1940,6 +1940,10 @@ export default function App({ me }: { me: Me | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       const mod = e.ctrlKey || e.metaKey;
+      if (mod && toolRef.current === "calc" && (e.code === "KeyZ" || e.code === "KeyY")) {
+        e.preventDefault();
+        return;
+      }
       if (mod && e.code === "KeyZ") {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -2222,22 +2226,26 @@ export default function App({ me }: { me: Me | null }) {
               onChange={goMap}
             />
             {layerPick("layer-dd")}
-            <button
-              className="wide"
-              title={tr("Отменить (Ctrl+Z)")}
-              aria-label={tr("Отменить (Ctrl+Z)")}
-              onClick={undo}
-            >
-              <UndoIcon />
-            </button>
-            <button
-              className="wide"
-              title={tr("Повторить (Ctrl+Y)")}
-              aria-label={tr("Повторить (Ctrl+Y)")}
-              onClick={redo}
-            >
-              <RedoIcon />
-            </button>
+            {!mortar && (
+              <>
+                <button
+                  className="wide"
+                  title={tr("Отменить (Ctrl+Z)")}
+                  aria-label={tr("Отменить (Ctrl+Z)")}
+                  onClick={undo}
+                >
+                  <UndoIcon />
+                </button>
+                <button
+                  className="wide"
+                  title={tr("Повторить (Ctrl+Y)")}
+                  aria-label={tr("Повторить (Ctrl+Y)")}
+                  onClick={redo}
+                >
+                  <RedoIcon />
+                </button>
+              </>
+            )}
           </div>
           {room && me && (
             <LiveBar
@@ -2519,14 +2527,16 @@ export default function App({ me }: { me: Me | null }) {
                 onRemove={removePhase}
               />
               <SimBar drawings={draws.filter((d) => d.kind !== "brush")} />
-              <div className="m-only m-undo">
-                <button className="tool" aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
-                  <UndoIcon />
-                </button>
-                <button className="tool" aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
-                  <RedoIcon />
-                </button>
-              </div>
+              {!mortar && (
+                <div className="m-only m-undo">
+                  <button className="tool" aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+                    <UndoIcon />
+                  </button>
+                  <button className="tool" aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+                    <RedoIcon />
+                  </button>
+                </div>
+              )}
               <div>
                 <button
                   className="tool"
