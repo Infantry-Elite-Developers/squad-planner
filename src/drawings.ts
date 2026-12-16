@@ -18,6 +18,8 @@ export type Drawing = {
   width?: number;
 };
 
+export type Stroke = { pts: Point[]; color: string; width: number };
+
 export const lineMoves = (d: Pick<Drawing, "mv" | "mvs">): MoveClass[] =>
   d.mvs?.length ? d.mvs : [d.mv ?? "logi"];
 export const flipStops = (stops: Record<number, number> | undefined, n: number) => {
