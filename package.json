@@ -19,6 +19,8 @@
     "heights": "node tools/heights.ts",
     "load": "node tools/load.ts",
     "units": "node tools/units.ts",
+    "weapons": "node tools/weapons.ts",
+    "data": "node tools/data.ts",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\""
   },

@@ -1,0 +1,62 @@
+name: Game data
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+concurrency: game-data
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BRANCH: fix/game-numbers
+      TITLE: "fix: numbers match the latest game patch"
+      LABEL: исправление
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Skip while the last update is not merged
+        id: open
+        run: |
+          pr=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            echo "PR #$pr с прошлым обновлением ещё не влит, жду его." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v7
+        if: steps.open.outputs.skip != '1'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.open.outputs.skip != '1'
+        run: npm ci
+      - if: steps.open.outputs.skip != '1'
+        run: node tools/data.ts --fresh --report "$RUNNER_TEMP/report.md"
+      - name: Open the pull request
+        if: steps.open.outputs.skip != '1'
+        run: |
+          if git diff --quiet; then
+            echo "Данные игры не поменялись." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -A src/data tools/game-layers.json
+          git commit -m "$TITLE"
+          git push -f origin "$BRANCH"
+          if ! gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/report.md" --label "$LABEL"; then
+            echo "Не смог открыть PR. Открой руками: https://github.com/$REPO/compare/main...$BRANCH?expand=1" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
