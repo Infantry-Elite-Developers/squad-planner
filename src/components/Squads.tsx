@@ -15,7 +15,6 @@ type Props = {
   onRename: (n: number, name: string) => void;
   onColor: (n: number, color: string) => void;
   onRemove: (n: number) => void;
-  onSelect: (n: number) => void;
   onLineUp: (n: number, step: number, bendAfter?: number, bendDir?: 1 | -1, soft?: boolean) => void;
   onSpearhead: (n: number, step: number, byClass?: boolean, soft?: boolean) => void;
 };
@@ -38,7 +37,6 @@ export default function Squads({
   onRename,
   onColor,
   onRemove,
-  onSelect,
   onLineUp,
   onSpearhead,
 }: Props) {
@@ -115,8 +113,8 @@ export default function Squads({
               <button
                 key={n}
                 className={n === active ? "sqd active" : "sqd"}
-                title={n === active ? tr("Снять выбор отряда") : tr("Ставить за этот отряд")}
-                onClick={() => onActive(n === active ? null : n)}
+                title={tr("Ставить за этот отряд и выделить его на карте")}
+                onClick={() => onActive(n)}
               >
                 <span className="sqd-n" style={{ background: colors[n] }}>
                   {n}
@@ -138,9 +136,6 @@ export default function Squads({
                   placeholder={tr("Отряд {n}", { n: active })}
                   onChange={(e) => onRename(active, e.target.value)}
                 />
-                <button title={tr("Выделить отряд на карте")} onClick={() => onSelect(active)}>
-                  ◎
-                </button>
                 <button
                   title={tr("Удалить отряд (значки останутся)")}
                   onClick={() => onRemove(active)}
