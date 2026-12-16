@@ -131,7 +131,7 @@ for (const id of ids) {
   const cluster = (k: string) => (O[k].points ?? [O[k]]).map(point);
   const c = L.capturePoints;
   let lanes: Entry["lanes"];
-  if (c.hexs || c.destructionObject) lanes = [];
+  if (c.type === "TC Hex Zone" || c.type === "Destruction") lanes = [];
   else if (c.type === "RAASLane Graph")
     lanes = c.lanes!.listOfLanes.map((name) => ({
       name,
