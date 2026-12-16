@@ -21,7 +21,7 @@ import SaveDialog from "./components/SaveDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import Invites from "./components/Invites";
-import { pathLen, turnPts, type Drawing } from "./drawings";
+import { pathLen, turnPts, type Drawing, type Stroke } from "./drawings";
 import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
@@ -30,18 +30,19 @@ import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
-import Sidebar from "./components/Sidebar";
+import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
+  GearIcon,
   ImageDownIcon,
   InfoIcon,
   LinkIcon,
   MenuIcon,
   RedoIcon,
-  SlidersIcon,
   TrashIcon,
   UndoIcon,
 } from "./components/Icons";
+import More from "./components/More";
 import Squads from "./components/Squads";
 import Phases from "./components/Phases";
 import Toolbar from "./components/Toolbar";
@@ -74,6 +75,7 @@ import {
 } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
+import Strokes from "./components/Strokes";
 const Credits = lazy(() => import("./components/Credits"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
@@ -113,7 +115,7 @@ const GOOD =
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
-  Array.isArray(v) && v.length > 0 && v.every((m) => MOVES.some((x) => x.id === m));
+  Array.isArray(v) && v.every((m) => MOVES.some((x) => x.id === m));
 const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
 const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   !!v &&
@@ -266,7 +268,12 @@ export default function App({ me }: { me: Me | null }) {
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
   const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
-  const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
+  const [panelTab, setPanelTab] = usePref<Tab>(
+    "tab",
+    "teams",
+    oneOf("teams", "objects", "tactics", "layers"),
+  );
+  const [mvs, setMvs] = usePref<MoveClass[]>("lineMoves", [], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
@@ -1215,6 +1222,34 @@ export default function App({ me }: { me: Me | null }) {
     },
     [side, showPing, live.aw, ph],
   );
+  const strokeAt = useRef(0);
+  const strokeOn = useRef(false);
+  const strokeLater = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sendStroke = useCallback(
+    (s: Stroke | null) => {
+      const aw = live.aw;
+      if (!aw) return;
+      clearTimeout(strokeLater.current);
+      if (!s) {
+        if (strokeOn.current) aw.setLocalStateField("stroke", null);
+        strokeOn.current = false;
+        return;
+      }
+      const send = () => {
+        strokeAt.current = Date.now();
+        strokeOn.current = true;
+        const pts = s.pts.map((p) => ({
+          x: Math.round(p.x * 10) / 10,
+          y: Math.round(p.y * 10) / 10,
+        }));
+        aw.setLocalStateField("stroke", { ...s, pts, ph });
+      };
+      const wait = strokeAt.current + 60 - Date.now();
+      if (wait <= 0) send();
+      else strokeLater.current = setTimeout(send, wait);
+    },
+    [live.aw, ph],
+  );
   const place = useCallback(
     (p: Point) => {
       if (tool === "place" && selected) {
@@ -1313,6 +1348,9 @@ export default function App({ me }: { me: Me | null }) {
     const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
     return n === selAll.size ? g : null;
   }, [objects, draws, selAll]);
+  useEffect(() => {
+    if (selGroup && selGroup > 0) setSquad(selGroup);
+  }, [selGroup]);
   const editNames = useCallback(
     (fn: (m: Record<number, string>) => void) =>
       setGnames((p) => {
@@ -1902,6 +1940,10 @@ export default function App({ me }: { me: Me | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       const mod = e.ctrlKey || e.metaKey;
+      if (mod && toolRef.current === "calc" && (e.code === "KeyZ" || e.code === "KeyY")) {
+        e.preventDefault();
+        return;
+      }
       if (mod && e.code === "KeyZ") {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -2188,20 +2230,26 @@ export default function App({ me }: { me: Me | null }) {
               onChange={goMap}
             />
             {layerPick("layer-dd")}
-            <button
-              title={tr("Отменить (Ctrl+Z)")}
-              aria-label={tr("Отменить (Ctrl+Z)")}
-              onClick={undo}
-            >
-              <UndoIcon />
-            </button>
-            <button
-              title={tr("Повторить (Ctrl+Y)")}
-              aria-label={tr("Повторить (Ctrl+Y)")}
-              onClick={redo}
-            >
-              <RedoIcon />
-            </button>
+            {!mortar && (
+              <>
+                <button
+                  className="wide"
+                  title={tr("Отменить (Ctrl+Z)")}
+                  aria-label={tr("Отменить (Ctrl+Z)")}
+                  onClick={undo}
+                >
+                  <UndoIcon />
+                </button>
+                <button
+                  className="wide"
+                  title={tr("Повторить (Ctrl+Y)")}
+                  aria-label={tr("Повторить (Ctrl+Y)")}
+                  onClick={redo}
+                >
+                  <RedoIcon />
+                </button>
+              </>
+            )}
           </div>
           {room && me && (
             <LiveBar
@@ -2214,21 +2262,16 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="isl">
             <button
-              className="ic-red wide"
-              disabled={blank}
-              title={tr("Очистить карту")}
-              aria-label={tr("Очистить карту")}
-              onClick={() => setConfirming(true)}
-            >
-              <TrashIcon />
-            </button>
-            <button
               className="wide"
-              title={tr("Сохранить картинкой")}
-              aria-label={tr("Сохранить картинкой")}
-              onClick={png}
+              title={tr("Тактики")}
+              aria-pressed={!shut.r && panelTab === "tactics"}
+              onClick={() => {
+                const on = !shut.r && panelTab === "tactics";
+                if (!on) setPanelTab("tactics");
+                setShut((s) => ({ ...s, r: on }));
+              }}
             >
-              <ImageDownIcon />
+              <span className="txt">{tr("Тактики")}</span>
             </button>
             <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
@@ -2236,7 +2279,6 @@ export default function App({ me }: { me: Me | null }) {
               </span>
               <span className="txt">{tr("Поделиться")}</span>
             </button>
-            {langs}
             {me ? (
               <Account
                 me={me}
@@ -2256,12 +2298,21 @@ export default function App({ me }: { me: Me | null }) {
                 <span className="txt">{tr("Войти")}</span>
               </button>
             )}
+            <More
+              blank={blank}
+              hints={hints}
+              langs={langs}
+              onPng={png}
+              onHints={showHints}
+              onHelp={() => setKeys(true)}
+              onClear={() => setConfirming(true)}
+            />
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
               onClick={() => flip("r")}
             >
-              <SlidersIcon />
+              <GearIcon />
             </button>
           </div>
         </header>
@@ -2290,7 +2341,11 @@ export default function App({ me }: { me: Me | null }) {
               objects={objects}
               lines={draws}
               active={squad}
-              onActive={setSquad}
+              onActive={(n) => {
+                setSquad(n);
+                if (n) selectSquad(n);
+                else setSel([]);
+              }}
               onAdd={addSquad}
               onRename={(n, v) => {
                 hist.soft();
@@ -2299,7 +2354,6 @@ export default function App({ me }: { me: Me | null }) {
               colors={colors}
               onColor={setColor}
               onRemove={removeSquad}
-              onSelect={selectSquad}
               onLineUp={lineUpSquad}
               onSpearhead={spearheadSquad}
             />
@@ -2310,21 +2364,6 @@ export default function App({ me }: { me: Me | null }) {
               onSide={setSide}
               onSelect={pick}
             />
-            <section className="m-more">
-              <h3>{tr("Ещё")}</h3>
-              <button className="ic-red" disabled={blank} onClick={() => setConfirming(true)}>
-                <TrashIcon />
-                {tr("Очистить карту")}
-              </button>
-              <button onClick={png}>
-                <ImageDownIcon />
-                {tr("Сохранить картинкой")}
-              </button>
-              <button onClick={() => showHints(!hints)}>
-                {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
-              </button>
-              {langs}
-            </section>
           </aside>
           <div
             ref={stage}
@@ -2371,6 +2410,7 @@ export default function App({ me }: { me: Me | null }) {
               onSelect={select}
               onHover={hover}
               onDraw={addLine}
+              onStroke={room ? sendStroke : undefined}
               zones={zoneList}
               cmdAbility={ability}
               onAddZone={addZone}
@@ -2396,6 +2436,7 @@ export default function App({ me }: { me: Me | null }) {
                   onPick={pickMark}
                 />
               )}
+              {room && live.aw && <Strokes aw={live.aw} ph={ph} />}
               {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
@@ -2490,6 +2531,16 @@ export default function App({ me }: { me: Me | null }) {
                 onRemove={removePhase}
               />
               <SimBar drawings={draws.filter((d) => d.kind !== "brush")} />
+              {!mortar && (
+                <div className="m-only m-undo">
+                  <button className="tool" aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+                    <UndoIcon />
+                  </button>
+                  <button className="tool" aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+                    <RedoIcon />
+                  </button>
+                </div>
+              )}
               <div>
                 <button
                   className="tool"
@@ -2542,6 +2593,8 @@ export default function App({ me }: { me: Me | null }) {
             open={drawer === "r"}
             onClose={() => setDrawer(null)}
             shut={shut.r}
+            tab={panelTab}
+            onTab={setPanelTab}
             editor={
               selGroup && selGroup > 0 ? (
                 <GroupEditor

@@ -32,19 +32,7 @@ export type Change = { name: string; key: string; v: unknown };
 export type Peer = { id: string; name: string; avatar: string | null };
 export type Status = "wait" | "on" | "off";
 
-const COLORS = [
-  "#ff7a59",
-  "#3ddc97",
-  "#c77dff",
-  "#ffd166",
-  "#4cc9f0",
-  "#f72585",
-  "#90be6d",
-  "#f8961e",
-];
-
-export const color = (id: string) =>
-  COLORS[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORS.length];
+export { color } from "./colors";
 
 type Opts = {
   me: Me | null;
