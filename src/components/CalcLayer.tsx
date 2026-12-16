@@ -130,7 +130,7 @@ const cached = (key: string, make: () => DivIcon) => {
   return icons.get(key)!;
 };
 const CROSS =
-  '<svg class="cg-pic" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M10 1.5v4M10 14.5v4M1.5 10h4M14.5 10h4M4.5 10a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0"/></svg>';
+  '<svg class="cg-pic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="square"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5.5 12a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0"/></svg>';
 
 function gunIcon(src: string, n: number, c: string, crew: Peer[], mine: boolean) {
   const el = document.createElement("div");
