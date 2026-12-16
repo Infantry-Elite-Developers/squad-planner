@@ -24,7 +24,7 @@ export default function More({ blank, hints, langs, onPng, onHints, onHelp, onCl
   return (
     <div className="acct more" ref={box}>
       <button
-        className="acct-btn"
+        className="more-btn"
         title={tr("Ещё")}
         aria-label={tr("Ещё")}
         aria-expanded={open}
