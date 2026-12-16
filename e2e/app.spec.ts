@@ -1221,6 +1221,24 @@ test("the commander sees every gun's numbers on a target, a crew learns which gu
   await expect(p.locator(".cg-chip.on b")).toHaveText("1");
 });
 
+test("the commander sees each gun's bearing under its elevation, on the list and on the map", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x - 150, y);
+  await p.mouse.click(x - 50, y);
+  const row = p.locator(".calc-list li").first();
+  const bearing = await row.locator(".calc-nums > span").first().textContent();
+  expect(bearing).toMatch(/^\d+\.\d°$/);
+  await p.locator(".cg-chip.all").click();
+  await expect(row.locator(".cl-g .cl-az")).toHaveText(bearing!);
+  await expect(p.locator(".calc-label .cl-g .cl-az")).toHaveText(bearing!);
+});
+
 test("a new gun gets its own weapon before it is placed, the old gun keeps its weapon", async ({
   browser,
 }) => {
