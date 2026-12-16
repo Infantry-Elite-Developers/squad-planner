@@ -8,7 +8,7 @@ export type Drawing = {
   id: string;
   kind: DrawKind;
   side: Side;
-  mv: MoveClass;
+  mv?: MoveClass;
   mvs?: MoveClass[];
   pts: Point[];
   wait?: number;
@@ -21,7 +21,7 @@ export type Drawing = {
 export type Stroke = { pts: Point[]; color: string; width: number };
 
 export const lineMoves = (d: Pick<Drawing, "mv" | "mvs">): MoveClass[] =>
-  d.mvs?.length ? d.mvs : [d.mv ?? "logi"];
+  d.mvs?.length ? d.mvs : d.mv ? [d.mv] : [];
 export const flipStops = (stops: Record<number, number> | undefined, n: number) => {
   if (!stops) return undefined;
   const next: Record<number, number> = {};
