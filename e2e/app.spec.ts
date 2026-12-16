@@ -1377,6 +1377,7 @@ test("a palette icon shows its name on hover and on a long press on a phone", as
   await p.locator(".topbar button[aria-label='Инструменты']").tap();
   const icon = p.locator(".leftbar .icon-grid .obj").nth(25);
   await expect.poll(async () => (await p.locator(".leftbar.open").boundingBox())?.x).toBe(0);
+  await icon.scrollIntoViewIfNeeded();
   const box = (await icon.boundingBox())!;
   const cdp = await ctx.newCDPSession(p);
   const at = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
