@@ -13,6 +13,17 @@ const startElectron = () => {
   });
 };
 
+const waitForVite = async (attempts = 30) => {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch("http://127.0.0.1:5173/overlay.html");
+      if (response.ok) return true;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return false;
+};
+
 const start = async () => {
   try {
     const response = await fetch("http://127.0.0.1:5173/overlay.html");
@@ -22,7 +33,7 @@ const start = async () => {
       stdio: "inherit",
       shell: true,
     });
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    if (!(await waitForVite())) throw new Error("Vite did not start on http://127.0.0.1:5173");
   }
   startElectron();
 };
