@@ -40,7 +40,7 @@ type OverlayState = {
   side: 0 | 1;
   mode?: Mode;
 };
-type RemoteState = { mapId: string; objects?: Array<{ id: string; type: string; side: string; x: number; y: number }>; zones?: Array<{ id: string; kind: string; a: { x: number; y: number }; b: { x: number; y: number } }> };
+type RemoteState = { mapId: string; objects?: Array<{ id: string; type: string; side: string; x: number; y: number }>; zones?: Array<{ id: string; kind: string; a: { x: number; y: number }; b: { x: number; y: number } }>; guns?: Array<{ id: string; n: number; x: number; y: number; c: string }>; marks?: Array<{ id: string; n: number; x: number; y: number; name: string }> };
 
 function readState(): Partial<OverlayState> {
   try {
@@ -196,6 +196,8 @@ function Overlay() {
         })}
         {remote?.mapId === mapId && remote.objects?.map((object) => <span key={object.id} className={`remote-marker ${object.side}`} style={{ left: `${(object.x / map.width) * 100}%`, top: `${(object.y / map.height) * 100}%` }} title={object.type} />)}
         {remote?.mapId === mapId && remote.zones?.map((zone) => <span key={zone.id} className="remote-zone" style={{ left: `${(zone.a.x / map.width) * 100}%`, top: `${(zone.a.y / map.height) * 100}%` }} />)}
+        {remote?.mapId === mapId && remote.guns?.map((gun) => <span key={gun.id} className="remote-gun" style={{ left: `${(gun.x / map.width) * 100}%`, top: `${(gun.y / map.height) * 100}%`, borderColor: gun.c }}><b>{gun.n}</b></span>)}
+        {remote?.mapId === mapId && remote.marks?.map((mark) => <span key={mark.id} className="remote-mark" style={{ left: `${(mark.x / map.width) * 100}%`, top: `${(mark.y / map.height) * 100}%` }}><b>{mark.n}</b><em>{mark.name}</em></span>)}
       </section>
       <footer className="overlay-footer">
         <button type="button" onClick={() => setPicked([])}>{text.reset}</button>

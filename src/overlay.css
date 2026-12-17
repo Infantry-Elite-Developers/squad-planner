@@ -34,6 +34,10 @@ button { color: inherit; cursor: pointer; }
 .remote-marker.red { background: #e3343b; }
 .remote-marker.orange { background: #f5a20a; }
 .remote-zone { position: absolute; z-index: 2; width: 30px; height: 30px; transform: translate(-50%, -50%); border: 2px solid #e6b64c; border-radius: 50%; background: #e6b64c33; pointer-events: none; }
+.remote-gun { position: absolute; z-index: 4; display: grid; place-items: center; width: 22px; height: 22px; transform: translate(-50%, -50%); border: 3px solid; border-radius: 50%; background: #171717; color: #fff; font-size: 10px; box-shadow: 0 0 0 2px #111; }
+.remote-mark { position: absolute; z-index: 4; display: grid; place-items: center; width: 20px; height: 20px; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid #ff4fd8; border-radius: 50% 50% 50% 0; background: #ff4fd8; color: #171717; }
+.remote-mark b, .remote-mark em { transform: rotate(-45deg); }
+.remote-mark em { position: absolute; top: 21px; width: max-content; color: #fff; font-size: 8px; font-style: normal; text-shadow: 0 1px 3px #000; }
 .overlay-footer { display: flex; align-items: center; gap: 6px; padding-top: 9px; }
 .overlay-footer .primary { border-color: #b38736; background: #8e6827; }
 .overlay-footer small { margin-left: auto; color: #718096; font-size: 9px; }
