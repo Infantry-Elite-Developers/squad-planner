@@ -423,10 +423,19 @@ export default function App({ me }: { me: Me | null }) {
         drawings: draws,
         zones: zoneList,
         guns: gunList,
-        marks: markList,
+        marks: markList.map((mark) => ({ ...mark, c: calc.ink })),
+        shots: markList.map((mark) => {
+          const solution = calc.shots.get(mark.id);
+          const row = calc.grid.get(mark.id)?.[0];
+          return solution
+            ? { id: mark.id, bearing: solution.bearing, dist: solution.dist, tof: solution.tof, valid: true }
+            : row
+              ? { id: mark.id, bearing: row.s.bearing, dist: row.s.dist, tof: row.s.tof, valid: Boolean(row.v) }
+            : null;
+        }).filter(Boolean),
       }),
     }).catch(() => undefined);
-  }, [map.id, objects, draws, zoneList, gunList, markList]);
+  }, [map.id, objects, draws, zoneList, gunList, markList, calc.ink, calc.shots, calc.grid]);
   const cmdKeys = cmdChoices(teams);
   const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;

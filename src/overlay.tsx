@@ -40,7 +40,7 @@ type OverlayState = {
   side: 0 | 1;
   mode?: Mode;
 };
-type RemoteState = { mapId: string; objects?: Array<{ id: string; type: string; side: string; x: number; y: number }>; zones?: Array<{ id: string; kind: string; a: { x: number; y: number }; b: { x: number; y: number } }>; guns?: Array<{ id: string; n: number; x: number; y: number; c: string }>; marks?: Array<{ id: string; n: number; x: number; y: number; name: string }> };
+type RemoteState = { mapId: string; objects?: Array<{ id: string; type: string; side: string; x: number; y: number }>; zones?: Array<{ id: string; kind: string; a: { x: number; y: number }; b: { x: number; y: number } }>; guns?: Array<{ id: string; n: number; x: number; y: number; c: string }>; marks?: Array<{ id: string; n: number; x: number; y: number; name: string; c?: string }>; shots?: Array<{ id: string; bearing: number; dist: number; tof: number; valid: boolean }> };
 
 function readState(): Partial<OverlayState> {
   try {
@@ -74,6 +74,7 @@ function Overlay() {
   const [autostart, setAutostart] = useState(() => localStorage.getItem("sqp:overlay-autostart") === "1");
   const [hotkey, setHotkey] = useState(() => localStorage.getItem("sqp:overlay-hotkey") ?? "CommandOrControl+Shift+O");
   const [remote, setRemote] = useState<RemoteState | null>(null);
+  const [showTable, setShowTable] = useState(true);
   const map = MAPS.find((item) => item.id === mapId) ?? RAAS_MAPS[0];
   const data = mapsInfo[mapId];
   const layers = data?.layers.filter((item) => item.mode === mode) ?? [];
@@ -197,8 +198,10 @@ function Overlay() {
         {remote?.mapId === mapId && remote.objects?.map((object) => <span key={object.id} className={`remote-marker ${object.side}`} style={{ left: `${(object.x / map.width) * 100}%`, top: `${(object.y / map.height) * 100}%` }} title={object.type} />)}
         {remote?.mapId === mapId && remote.zones?.map((zone) => <span key={zone.id} className="remote-zone" style={{ left: `${(zone.a.x / map.width) * 100}%`, top: `${(zone.a.y / map.height) * 100}%` }} />)}
         {remote?.mapId === mapId && remote.guns?.map((gun) => <span key={gun.id} className="remote-gun" style={{ left: `${(gun.x / map.width) * 100}%`, top: `${(gun.y / map.height) * 100}%`, borderColor: gun.c }}><b>{gun.n}</b></span>)}
-        {remote?.mapId === mapId && remote.marks?.map((mark) => <span key={mark.id} className="remote-mark" style={{ left: `${(mark.x / map.width) * 100}%`, top: `${(mark.y / map.height) * 100}%` }}><b>{mark.n}</b><em>{mark.name}</em></span>)}
+        {remote?.mapId === mapId && remote.marks?.map((mark) => <span key={mark.id} className="remote-mark" style={{ left: `${(mark.x / map.width) * 100}%`, top: `${(mark.y / map.height) * 100}%`, backgroundColor: mark.c ?? "#ff4fd8", borderColor: mark.c ?? "#ff4fd8" }}><b>{mark.n}</b><em>{mark.name}</em></span>)}
       </section>
+      {remote?.mapId === mapId && showTable && remote.shots?.length ? <section className="overlay-shot-table"><div className="overlay-shot-head"><strong>Миномёт</strong><button type="button" onClick={() => setShowTable(false)}>Свернуть</button></div><div className="overlay-shot-row overlay-shot-label"><span>Цель</span><span>Азимут</span><span>Дальность</span><span>Время</span></div>{remote.shots.map((shot) => { const mark = remote.marks?.find((item) => item.id === shot.id); return <div className={`overlay-shot-row${shot.valid ? "" : " unavailable"}`} key={shot.id}><span>{mark?.n ?? "—"} {mark?.name ?? ""}</span><span>{shot.valid ? `${shot.bearing.toFixed(1)}°` : "—"}</span><span>{shot.valid ? `${Math.round(shot.dist)} м` : "Не достать"}</span><span>{shot.valid ? `${Math.round(shot.tof)} с` : "—"}</span></div>; })}</section> : null}
+      {remote?.mapId === mapId && remote.shots?.length && !showTable ? <button className="overlay-table-tab" type="button" onClick={() => setShowTable(true)}>Азимут · дальность</button> : null}
       <footer className="overlay-footer">
         <button type="button" onClick={() => setPicked([])}>{text.reset}</button>
         <button type="button" className="primary" onClick={openLayer}>{text.open}</button>
