@@ -41,6 +41,9 @@ function createWindow() {
   windowRef.setAlwaysOnTop(true, "floating");
   if (process.env.SQP_OVERLAY_URL) windowRef.loadURL(`${process.env.SQP_OVERLAY_URL}/overlay.html`);
   else windowRef.loadFile(path.join(__dirname, "..", "dist", "overlay.html"));
+  windowRef.webContents.once("did-finish-load", () => {
+    if (overlayState) windowRef.webContents.send("overlay-state", overlayState);
+  });
   windowRef.on("closed", () => { windowRef = undefined; });
 }
 
@@ -48,6 +51,7 @@ app.whenReady().then(() => {
   http.createServer((request, response) => {
     response.setHeader("Access-Control-Allow-Origin", "*");
     response.setHeader("Access-Control-Allow-Headers", "content-type");
+    if (request.method === "OPTIONS") { response.writeHead(204); response.end(); return; }
     if (request.method === "POST" && request.url === "/state") {
       let body = "";
       request.on("data", (chunk) => { body += chunk; });

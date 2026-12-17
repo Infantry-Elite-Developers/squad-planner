@@ -389,13 +389,6 @@ export default function App({ me }: { me: Me | null }) {
     (f) => setMarks((p) => ({ ...p, [mapId]: f(p[mapId] ?? NO_MARKS) })),
   );
   const mortar = tool === "calc";
-  useEffect(() => {
-    fetch("http://127.0.0.1:17321/state", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ type: "state", mapId: map.id, objects, drawings: draws, zones: zoneList, guns: gunList, marks: markList }),
-    }).catch(() => undefined);
-  }, [map.id, objects, draws, zoneList, gunList, markList]);
   const [book, setBook] = useState(false);
   const [calcFocus, setCalcFocus] = useState<string | null>(null);
   const [calcHot, setCalcHot] = useState<string | null>(null);
@@ -419,6 +412,21 @@ export default function App({ me }: { me: Me | null }) {
   const objects = plans[pk] ?? EMPTY;
   const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
+  useEffect(() => {
+    fetch("http://127.0.0.1:17321/state", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        type: "state",
+        mapId: map.id,
+        objects,
+        drawings: draws,
+        zones: zoneList,
+        guns: gunList,
+        marks: markList,
+      }),
+    }).catch(() => undefined);
+  }, [map.id, objects, draws, zoneList, gunList, markList]);
   const cmdKeys = cmdChoices(teams);
   const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
