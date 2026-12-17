@@ -8,11 +8,18 @@ export type Lane = {
   name: string;
   clusters: number[][];
 };
+export type CacheArea = {
+  caches: number;
+  area: [number, number][];
+  spots: [number, number][];
+};
 export interface Layer {
   id: string;
-  mode: "AAS" | "RAAS" | "Invasion";
+  mode: "AAS" | "RAAS" | "Invasion" | "TC" | "Destruction";
   mains: [number, number][];
   lanes: Lane[];
+  hex?: { r: number; cells: [number, number, number, number][] };
+  phases?: CacheArea[][];
 }
 export interface MapData {
   points: CapturePoint[];

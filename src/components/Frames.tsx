@@ -29,8 +29,7 @@ type Box = {
 
 type FramesRef = RefObject<Map<string, Frame>>;
 
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const icons = new Map<string, DivIcon>();
 const numIcon = (n: number, color: string, active: boolean, name = "") => {
@@ -137,16 +136,18 @@ export default function Frames({ objects, lines, selected, names, colors, frames
   const boxes: Box[] = [];
   for (const [g, members] of groups) {
     const lns = glines.get(g) ?? [];
-    const active =
-      members.every((m) => selected.has(m.id)) && lns.every((d) => selected.has(d.id));
+    const active = members.every((m) => selected.has(m.id)) && lns.every((d) => selected.has(d.id));
     const color = colors[g]
       ? colors[g]
       : members.length
-      ? groupColor(members)
-      : lns.every((d) => d.side === lns[0].side)
-        ? sideInfo(lns[0].side).color
-        : MIXED_COLOR;
-    boxes.push({ ...box(`g${g}`, members, lns, active, color, g > 0 ? g : undefined), name: names[g] });
+        ? groupColor(members)
+        : lns.every((d) => d.side === lns[0].side)
+          ? sideInfo(lns[0].side).color
+          : MIXED_COLOR;
+    boxes.push({
+      ...box(`g${g}`, members, lns, active, color, g > 0 ? g : undefined),
+      name: names[g],
+    });
   }
   const full = new Set(
     [...groups].filter(([g]) => boxes.some((b) => b.key === `g${g}` && b.active)).map(([g]) => g),

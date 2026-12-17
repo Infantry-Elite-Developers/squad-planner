@@ -46,7 +46,7 @@ export default function Phases({ phases, active, onActive, onAdd, onRename, onRe
             ) : (
               <button
                 className="ph-n"
-                title={on ? tr("Клик: переименовать") : tr("Перейти к фазе")}
+                title={on ? tr("Нажми, чтобы переименовать") : tr("Перейти к фазе")}
                 onClick={() => (on ? setEd(p.id) : onActive(p.id))}
               >
                 {p.name || def}

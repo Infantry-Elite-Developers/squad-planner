@@ -17,7 +17,8 @@ function hull(pts: Point[]) {
     (a, b) => a.x - b.x || a.y - b.y,
   );
   if (ps.length < 3) return ps;
-  const cross = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const cross = (o: Point, a: Point, b: Point) =>
+    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const half = (list: Point[]) => {
     const h: Point[] = [];
     for (const p of list) {
@@ -54,12 +55,7 @@ export function fit(pts: Point[], pad: number) {
 
 export const frameLls = (c: Point[], dx = 0, dy = 0) => c.map((p) => toLatLng(p.x + dx, p.y + dy));
 
-export function shiftFrames(
-  frames: Map<string, Frame>,
-  ids: Set<string>,
-  dx: number,
-  dy: number,
-) {
+export function shiftFrames(frames: Map<string, Frame>, ids: Set<string>, dx: number, dy: number) {
   for (const f of frames.values()) {
     if (!f.pts.some((p) => ids.has(p.id))) continue;
     const { c, top } = fit(

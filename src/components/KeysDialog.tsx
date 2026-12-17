@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { BUILD } from "../build";
 import { tr } from "../i18n";
 import { useNotices } from "../notices";
 import type { Hint } from "../hints";
 import type { ToolId } from "../tools";
+import CalcLegend from "./CalcLegend";
 import { HintRows } from "./Keys";
 import ToolIcon from "./ToolIcon";
 
@@ -20,7 +22,16 @@ type Props = {
   onCredits: () => void;
 };
 
-export default function KeysDialog({ sections, hints, onHints, onClose, onTour, onReport, onMine, onCredits }: Props) {
+export default function KeysDialog({
+  sections,
+  hints,
+  onHints,
+  onClose,
+  onTour,
+  onReport,
+  onMine,
+  onCredits,
+}: Props) {
   const unread = useNotices().filter((n) => !n.read).length;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,6 +62,7 @@ export default function KeysDialog({ sections, hints, onHints, onClose, onTour, 
                 {s.title}
               </h3>
               <HintRows rows={s.rows} />
+              {s.id === "calc" && <CalcLegend />}
             </section>
           ))}
         </div>
@@ -69,11 +81,11 @@ export default function KeysDialog({ sections, hints, onHints, onClose, onTour, 
         <div className="dialog-actions">
           <button onClick={onTour}>{tr("Пройти обучение")}</button>
           <button className="credits-btn" onClick={onCredits}>
-            <i className="radar-ic" />
             {tr("Авторы")}
           </button>
           <button onClick={onClose}>{tr("Закрыть")}</button>
         </div>
+        <p className="keys-build">{BUILD}</p>
       </div>
     </div>,
     document.body,

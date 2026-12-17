@@ -1,0 +1,670 @@
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Circle,
+  CircleMarker,
+  Marker,
+  Pane,
+  Polygon,
+  Polyline,
+  Tooltip,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
+import {
+  DomEvent,
+  DomUtil,
+  canvas,
+  divIcon,
+  type DivIcon,
+  type LatLng,
+  type LatLngExpression,
+  type LeafletEvent,
+  type Map as LeafletMap,
+  type Marker as LeafletMarker,
+  type PathOptions,
+  type Renderer,
+} from "leaflet";
+import { aim, blast, reach, type Fall, type Solution } from "../ballistics";
+import { avatar } from "../auth";
+import {
+  arcHint,
+  arrival,
+  bearing,
+  gunWeapon,
+  type Calc,
+  type Falls,
+  type Gun,
+  type Mark,
+  type Shot,
+  reachers,
+  whoHits,
+} from "../calc";
+import GunNums from "./GunNums";
+import type { Crews } from "../crews";
+import type { Peer } from "../live";
+import { suppressNextClick } from "../dom";
+import { endPreview, onPreview, preview } from "../drag";
+import { ArcIcon } from "./Icons";
+import { tr } from "../i18n";
+import { fromLatLng, toLatLng, type Point } from "../map/coords";
+
+const RED = "#ff6b66";
+const HALO = "#0c0e11";
+const dash = (ink: string): PathOptions => ({
+  color: ink,
+  weight: 2,
+  dashArray: "8 6",
+  fillOpacity: 0,
+});
+const ll = (p: Point) => toLatLng(p.x, p.y);
+const fit = (p: Point, w: number, h: number): Point => ({
+  x: Math.min(Math.max(p.x, 0), w),
+  y: Math.min(Math.max(p.y, 0), h),
+});
+
+const under = (o: PathOptions): PathOptions => ({
+  ...o,
+  color: HALO,
+  weight: (o.weight ?? 2) + 2.5,
+  opacity: 0.55,
+  fill: false,
+});
+
+const samePts = (a: Point[], b: Point[]) =>
+  a === b || (a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y));
+const sameOpts = (a: PathOptions, b: PathOptions) => {
+  const keys = Object.keys(a) as (keyof PathOptions)[];
+  return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+};
+
+type LineProps = { pts: Point[]; o: PathOptions; r: Renderer; closed?: boolean };
+
+const Line = memo(
+  function Line({ pts, o, r, closed }: LineProps) {
+    const Shape = closed ? Polygon : Polyline;
+    const at = pts.map(ll);
+    return (
+      <>
+        <Shape positions={at} pathOptions={under(o)} renderer={r} interactive={false} />
+        <Shape positions={at} pathOptions={o} renderer={r} interactive={false} />
+      </>
+    );
+  },
+  (a, b) => a.closed === b.closed && a.r === b.r && samePts(a.pts, b.pts) && sameOpts(a.o, b.o),
+);
+
+type RingProps = { center: Point; radius: number; o: PathOptions; r: Renderer; halo?: boolean };
+
+const Ring = memo(
+  function Ring({ center, radius, o, r, halo = true }: RingProps) {
+    const at = ll(center);
+    return (
+      <>
+        {halo && (
+          <Circle
+            center={at}
+            radius={radius}
+            pathOptions={under(o)}
+            renderer={r}
+            interactive={false}
+          />
+        )}
+        <Circle center={at} radius={radius} pathOptions={o} renderer={r} interactive={false} />
+      </>
+    );
+  },
+  (a, b) =>
+    a.r === b.r &&
+    a.halo === b.halo &&
+    a.radius === b.radius &&
+    a.center.x === b.center.x &&
+    a.center.y === b.center.y &&
+    sameOpts(a.o, b.o),
+);
+
+const DOT: PathOptions = { color: HALO, weight: 1, fillColor: RED, fillOpacity: 1 };
+
+const Dots = memo(
+  function Dots({ pts, r }: { pts: Point[]; r: Renderer }) {
+    return pts.map((p, i) => (
+      <CircleMarker
+        key={i}
+        center={ll(p)}
+        radius={2.5}
+        pathOptions={DOT}
+        renderer={r}
+        interactive={false}
+      />
+    ));
+  },
+  (a, b) => a.r === b.r && samePts(a.pts, b.pts),
+);
+
+const hits = (f: Fall[]) => f.filter((p) => p.ok);
+
+const Spread = memo(function Spread({ f, ink, r }: { f: Falls; ink: string; r: Renderer }) {
+  const outer = hits(f.outer);
+  const inner = hits(f.inner);
+  return (
+    <>
+      {outer.length > 2 && (
+        <Line
+          pts={outer}
+          o={{ color: ink, weight: 1.5, fillColor: ink, fillOpacity: 0.15 }}
+          r={r}
+          closed
+        />
+      )}
+      {inner.length > 2 && (
+        <Line
+          pts={inner}
+          o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
+          r={r}
+          closed
+        />
+      )}
+      <Dots pts={f.cloud.filter((p) => !p.ok)} r={r} />
+    </>
+  );
+});
+
+const PANE = { pointerEvents: "none" } as const;
+
+function useSpot() {
+  const seen = useRef(new Map<string, { x: number; y: number; at: LatLngExpression }>());
+  return (id: string, p: Point) => {
+    const was = seen.current.get(id);
+    if (was && was.x === p.x && was.y === p.y) return was.at;
+    const at = ll(p);
+    seen.current.set(id, { x: p.x, y: p.y, at });
+    return at;
+  };
+}
+
+function ellipse(c: Point, bearing: number, across: number, along: number) {
+  const b = (bearing * Math.PI) / 180;
+  const u = { x: Math.sin(b), y: -Math.cos(b) };
+  const v = { x: Math.cos(b), y: Math.sin(b) };
+  return Array.from({ length: 40 }, (_, i) => {
+    const t = (i / 40) * 2 * Math.PI;
+    const a = across * Math.cos(t);
+    const l = along * Math.sin(t);
+    return { x: c.x + v.x * a + u.x * l, y: c.y + v.y * a + u.y * l };
+  });
+}
+
+const icons = new Map<string, DivIcon>();
+const cached = (key: string, make: () => DivIcon) => {
+  if (!icons.has(key)) icons.set(key, make());
+  return icons.get(key)!;
+};
+const GUN_PIN =
+  '<svg class="cg-pin" viewBox="0 0 38 47" width="38" height="47"><path d="M19 46.5C19 46.5 4 30.5 4 17.5a15 15 0 1 1 30 0c0 13-15 29-15 29z"/></svg>';
+const CROSS =
+  '<svg class="cg-pic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="square"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5.5 12a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0"/></svg>';
+
+function gunIcon(src: string, n: number, c: string, crew: Peer[], mine: boolean) {
+  const el = document.createElement("div");
+  el.className = "cg";
+  el.style.setProperty("--gc", c);
+  el.innerHTML =
+    GUN_PIN + (src ? `<img class="cg-pic" src="/markers/default/${src}.svg" alt="">` : CROSS);
+  const b = document.createElement("b");
+  b.className = "cg-n";
+  b.textContent = String(n);
+  el.append(b);
+  if (crew.length) {
+    const tag = document.createElement("span");
+    tag.className = "cg-crew";
+    for (const p of crew.slice(0, 3)) {
+      const img = document.createElement("img");
+      img.src = avatar(p);
+      img.alt = "";
+      tag.append(img);
+    }
+    const who = document.createElement("span");
+    who.textContent = crew.length > 1 ? `${crew[0].name} +${crew.length - 1}` : crew[0].name;
+    tag.append(who);
+    el.append(tag);
+  }
+  return divIcon({
+    className: mine ? "calc-ui calc-gun mine" : "calc-ui calc-gun",
+    html: el,
+    iconSize: [38, 47],
+    iconAnchor: [19, 47],
+    tooltipAnchor: [0, -47],
+  });
+}
+const PIN =
+  '<svg viewBox="0 0 28 34" width="28" height="34"><path d="M14 33.5C14 33.5 3.5 22.5 3.5 12.5a10.5 10.5 0 1 1 21 0c0 10-10.5 21-10.5 21z"/></svg>';
+const markIcon = (n: number, cls: string) =>
+  cached(`m|${n}|${cls}`, () =>
+    divIcon({
+      className: `calc-ui calc-mark${cls}`,
+      html: `${PIN}<i>${n}</i>`,
+      iconSize: [28, 34],
+      iconAnchor: [14, 34],
+      tooltipAnchor: [0, -22],
+    }),
+  );
+const NOBODY: Peer[] = [];
+
+const meters = (n: number) => `${Math.round(n)} ${tr("м")}`;
+
+const noMap = (el: HTMLElement | null) => {
+  if (el) DomEvent.disableClickPropagation(el);
+};
+
+type LabelProps = { calc: Calc; m: Mark; s?: Solution; off: boolean; list: Shot[] };
+
+function Label({ calc, m, s, off, list }: LabelProps) {
+  const value = s ? aim(calc.weapon, s.angle) : "";
+  const hi = calc.arc(m);
+  const got = arrival(calc.weapon, calc.falls.get(m.id));
+  const others = reachers(list.filter((x) => x.g.id !== calc.gun?.id));
+  return (
+    <Tooltip
+      key={off ? "off" : "on"}
+      permanent
+      direction="auto"
+      offset={[16, 0]}
+      className={off ? "calc-label off" : "calc-label"}
+    >
+      {m.name && <span className="cl-name">{m.name}</span>}
+      {!calc.gun && list.length > 0 && (
+        <>
+          <GunNums list={list} />
+          {off && <span className="cl-sub">{whoHits([])}</span>}
+        </>
+      )}
+      {s && (
+        <>
+          <span className="cl-row">
+            {calc.weapon.both && (
+              <button
+                ref={noMap}
+                className={hi ? "calc-flip" : "calc-flip low"}
+                title={arcHint(hi)}
+                aria-label={hi ? tr("Навесная") : tr("Настильная")}
+                onClick={() => calc.flip(m.id)}
+              >
+                <ArcIcon high={hi} />
+              </button>
+            )}
+            <b className="cl-aim">{value || tr("Не достать")}</b>
+          </span>
+          <span className="cl-sub">
+            {value ? `${s.bearing.toFixed(1)}° · ${meters(s.dist)}` : whoHits(others)}
+          </span>
+          {value && got.cut && <span className="cl-pct">{got.short}</span>}
+        </>
+      )}
+    </Tooltip>
+  );
+}
+
+type Props = {
+  calc: Calc;
+  width: number;
+  height: number;
+  hot: string | null;
+  aimed: string | null;
+  crews: Crews;
+  onAim: (id: string) => void;
+  onPick: (id: string, fresh: boolean) => void;
+};
+
+type GunProps = {
+  g: Gun;
+  at: Point;
+  mine: boolean;
+  crew: Peer[];
+  toward: Point | undefined;
+  width: number;
+  height: number;
+  onMove: (id: string, p: Point | null) => void;
+  calc: Calc;
+};
+
+const grabbed = new WeakMap<object, { d: Point; at?: Point }>();
+const grab = (map: LeafletMap, e: LeafletEvent) => {
+  const m = e.target as LeafletMarker;
+  const px = fromLatLng(map.layerPointToLatLng(DomUtil.getPosition(m.getElement()!)));
+  const at = fromLatLng(m.getLatLng());
+  grabbed.set(m, { d: { x: at.x - px.x, y: at.y - px.y } });
+};
+const held = (e: LeafletEvent): Point => {
+  const g = grabbed.get(e.target);
+  const ll = (e as LeafletEvent & { latlng?: LatLng }).latlng;
+  if (g && ll) {
+    const p = fromLatLng(ll);
+    g.at = { x: p.x + g.d.x, y: p.y + g.d.y };
+  }
+  return g?.at ?? fromLatLng(ll ?? (e.target as LeafletMarker).getLatLng());
+};
+
+function GunMark({ g, at, mine, crew, toward, width, height, onMove, calc }: GunProps) {
+  const ref = useRef<LeafletMarker>(null);
+  const map = useMap();
+  const w = gunWeapon(g);
+  const icon = useMemo(() => gunIcon(w.icon, g.n, g.c, crew, mine), [w.icon, g.n, g.c, crew, mine]);
+  const { x, y } = at;
+  const spot = useMemo(() => toLatLng(x, y), [x, y]);
+  const turn = toward && bearing(at, toward);
+  const tilt = w.icon.startsWith("deployables/") ? 45 : 0;
+  useEffect(() => {
+    const img = ref.current?.getElement()?.querySelector<HTMLElement>("img.cg-pic");
+    if (img) img.style.transform = turn === undefined ? "" : `rotate(${turn - tilt}deg)`;
+  }, [turn, tilt, icon]);
+  return (
+    <Marker
+      ref={ref}
+      position={spot}
+      icon={icon}
+      draggable
+      keyboard={false}
+      zIndexOffset={mine ? 1000 : 950}
+      eventHandlers={{
+        click: () => calc.choose(g.id),
+        dragstart: (e) => grab(map, e),
+        drag: (e) => onMove(g.id, fit(held(e), width, height)),
+        dragend: (e) => {
+          suppressNextClick();
+          calc.moveGun(g.id, fit(held(e), width, height));
+          onMove(g.id, null);
+        },
+        contextmenu: () => calc.dropGun(g.id),
+      }}
+    >
+      <Tooltip direction="top" offset={[0, -4]}>
+        {tr("Орудие {n}: {w}", { n: g.n, w: tr(w.name) })}
+        {crew.length > 0 && ` · ${crew.map((p) => p.name).join(", ")}`}
+      </Tooltip>
+    </Marker>
+  );
+}
+
+export default function CalcLayer({
+  calc,
+  width,
+  height,
+  hot,
+  aimed,
+  crews,
+  onAim,
+  onPick,
+}: Props) {
+  const map = useMap();
+  const rings = useMemo(() => canvas({ pane: "calc-rings", padding: 0.5 }), []);
+  const aim = useMemo(() => canvas({ pane: "calc-aim", padding: 0.5 }), []);
+  useEffect(
+    () => () => {
+      rings.remove();
+      aim.remove();
+    },
+    [rings, aim],
+  );
+  const spot = useSpot();
+  const [gunAt, setGunAt] = useState<{ id: string; p: Point } | null>(null);
+  const [drag, setDrag] = useState<{ id: string; p: Point } | null>(null);
+  const [peers, setPeers] = useState<Record<number, Record<string, Point>>>({});
+  useEffect(() => {
+    const base = new Map<string, Point>([...calc.guns, ...calc.marks].map((x) => [x.id, x]));
+    return onPreview(map, ({ ids, dx, dy, by }) => {
+      if (!by) return;
+      const ours = ids.filter((id) => base.has(id));
+      setPeers((p) => {
+        if (!ours.length || (!dx && !dy)) {
+          if (!(by in p)) return p;
+          const n = { ...p };
+          delete n[by];
+          return n;
+        }
+        const to = Object.fromEntries(
+          ours.map((id) => {
+            const o = base.get(id)!;
+            return [id, { x: o.x + dx, y: o.y + dy }];
+          }),
+        );
+        return { ...p, [by]: to };
+      });
+    });
+  }, [map, calc.guns, calc.marks]);
+  const far = (id: string) => {
+    for (const k in peers) if (peers[k][id]) return peers[k][id];
+    return undefined;
+  };
+  const at = (id: string, p: Point): Point =>
+    gunAt?.id === id ? gunAt.p : drag?.id === id ? drag.p : (far(id) ?? p);
+  const stirred = (id: string) => gunAt?.id === id || drag?.id === id || !!far(id);
+  const mine = calc.gun;
+  const gun = mine && at(mine.id, mine);
+  const moving = !!mine && stirred(mine.id);
+  const shot = (m: Mark) => {
+    if (!gun) return undefined;
+    if (!moving && !stirred(m.id)) return calc.shots.get(m.id);
+    return calc.fire(gun, at(m.id, m), calc.arc(m));
+  };
+  const pick = drag?.id ?? hot ?? aimed;
+  const focus = calc.marks.find((m) => m.id === pick);
+  const target = focus ?? calc.marks.at(-1);
+  const toward = target && at(target.id, target);
+  const shaken = calc.guns.some((g) => stirred(g.id));
+  const listOf = (m: Mark) =>
+    shaken || stirred(m.id)
+      ? calc.row({ ...m, ...at(m.id, m) }, (g) => at(g.id, g))
+      : (calc.grid.get(m.id) ?? []);
+
+  useMapEvents({
+    click(e) {
+      const p = fromLatLng(e.latlng);
+      if (p.x < 0 || p.y < 0 || p.x > width || p.y > height) return;
+      if (!calc.guns.length || calc.arm) {
+        calc.place(p);
+        return;
+      }
+      const id = calc.add(p);
+      onAim(id);
+      onPick(id, true);
+    },
+  });
+
+  const s0 = calc.weapon.shell;
+  const top = reach(calc.weapon);
+  const r100 = s0.dmg ? blast(s0, 100) : 0;
+  const r25 = s0.dmg ? blast(s0, 25) : 0;
+  const ink = calc.ink;
+  const dashed = dash(ink);
+  const send = (id: string, from: Point, p: Point | null) =>
+    p ? preview(map, { ids: [id], src: id, dx: p.x - from.x, dy: p.y - from.y }) : endPreview(map);
+  const moveGun = (id: string, p: Point | null) => {
+    setGunAt(p ? { id, p } : null);
+    const g = calc.guns.find((x) => x.id === id);
+    if (g) send(id, g, p);
+  };
+
+  return (
+    <>
+      <Pane name="calc-rings" style={{ ...PANE, zIndex: 410 }}>
+        {calc.guns
+          .filter((g) => g.id !== mine?.id)
+          .map((g) => (
+            <Ring
+              key={g.id}
+              center={at(g.id, g)}
+              radius={reach(gunWeapon(g))}
+              o={{ color: g.c, weight: 1.5, dashArray: "4 8", opacity: 0.55, fill: false }}
+              r={rings}
+              halo={false}
+            />
+          ))}
+        {gun && (
+          <>
+            <Ring
+              center={gun}
+              radius={top}
+              o={{ ...dashed, fillColor: ink, fillOpacity: 0.03 }}
+              r={rings}
+            />
+            {s0.min > 0 && (
+              <Ring center={gun} radius={s0.min} o={{ ...dashed, color: RED }} r={rings} />
+            )}
+          </>
+        )}
+      </Pane>
+      <Pane name="calc-aim" style={{ ...PANE, zIndex: 420 }}>
+        {gun &&
+          calc.marks.map((m) => {
+            const p = at(m.id, m);
+            const s = shot(m);
+            const ok = !!s && !isNaN(s.angle);
+            const f = moving || stirred(m.id) ? undefined : calc.falls.get(m.id);
+            return (
+              <Fragment key={m.id}>
+                {m.id === focus?.id && (
+                  <Line
+                    pts={[gun, p]}
+                    o={{ color: ok ? ink : RED, weight: 2, dashArray: "6 6" }}
+                    r={aim}
+                  />
+                )}
+                {ok && (
+                  <>
+                    {f ? (
+                      <Spread f={f} ink={ink} r={aim} />
+                    ) : (
+                      s0.moa > 0 && (
+                        <>
+                          <Line
+                            pts={ellipse(p, s.bearing, s.across / 2, s.along / 2)}
+                            o={{ color: ink, weight: 1.5, fillColor: ink, fillOpacity: 0.15 }}
+                            r={aim}
+                            closed
+                          />
+                          <Line
+                            pts={ellipse(
+                              p,
+                              s.bearing,
+                              (s.across / 2) * Math.SQRT1_2,
+                              (s.along / 2) * Math.SQRT1_2,
+                            )}
+                            o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
+                            r={aim}
+                            closed
+                          />
+                        </>
+                      )
+                    )}
+                    {s0.dmg > 0 && (
+                      <>
+                        <Line
+                          pts={
+                            f
+                              ? f.hurt
+                              : ellipse(p, s.bearing, s.across / 2 + r100, s.along / 2 + r100)
+                          }
+                          o={{ ...dashed, weight: 1.5 }}
+                          r={aim}
+                          closed
+                        />
+                        <Line
+                          pts={
+                            f
+                              ? f.graze
+                              : ellipse(p, s.bearing, s.across / 2 + r25, s.along / 2 + r25)
+                          }
+                          o={{ ...dashed, weight: 1, dashArray: "3 6" }}
+                          r={aim}
+                          closed
+                        />
+                      </>
+                    )}
+                  </>
+                )}
+              </Fragment>
+            );
+          })}
+        {!mine &&
+          calc.marks.map((m) =>
+            stirred(m.id)
+              ? null
+              : (calc.lands.get(m.id) ?? [])
+                  .filter(({ g }) => !stirred(g.id))
+                  .map(({ g, f }) => (
+                    <Fragment key={`${m.id}|${g.id}`}>
+                      <Spread f={f} ink={g.c} r={aim} />
+                      {f.hurt.length > 2 && (
+                        <Line pts={f.hurt} o={{ ...dash(g.c), weight: 1.5 }} r={aim} closed />
+                      )}
+                      {f.graze.length > 2 && (
+                        <Line
+                          pts={f.graze}
+                          o={{ ...dash(g.c), weight: 1, dashArray: "3 6" }}
+                          r={aim}
+                          closed
+                        />
+                      )}
+                    </Fragment>
+                  )),
+          )}
+      </Pane>
+      {calc.marks.map((m) => {
+        const s = shot(m);
+        const was = calc.shots.get(m.id);
+        const list = calc.gun ? (calc.grid.get(m.id) ?? []) : listOf(m);
+        const off = calc.gun
+          ? !!was && isNaN(was.angle)
+          : calc.guns.length > 0 && !reachers(list).length;
+        const cls = `${pick === m.id ? " hot" : ""}${off ? " off" : ""}`;
+        return (
+          <Marker
+            key={m.id}
+            position={spot(m.id, at(m.id, m))}
+            icon={markIcon(m.n, cls)}
+            draggable
+            keyboard={false}
+            zIndexOffset={900}
+            eventHandlers={{
+              click: () => {
+                onAim(m.id);
+                onPick(m.id, false);
+              },
+              dragstart: (e) => grab(map, e),
+              drag: (e) => {
+                const p = fit(held(e), width, height);
+                setDrag({ id: m.id, p });
+                send(m.id, m, p);
+              },
+              dragend: (e) => {
+                suppressNextClick();
+                calc.move(m.id, fit(held(e), width, height));
+                send(m.id, m, null);
+                onAim(m.id);
+                setDrag(null);
+              },
+              contextmenu: () => calc.remove(m.id),
+            }}
+          >
+            {(m.name || s || (!calc.gun && calc.guns.length > 0)) && (
+              <Label calc={calc} m={m} s={s} off={off} list={list} />
+            )}
+          </Marker>
+        );
+      })}
+      {calc.guns.map((g) => (
+        <GunMark
+          key={g.id}
+          g={g}
+          at={at(g.id, g)}
+          mine={g.id === mine?.id}
+          crew={crews[g.id] ?? NOBODY}
+          toward={toward}
+          width={width}
+          height={height}
+          onMove={moveGun}
+          calc={calc}
+        />
+      ))}
+    </>
+  );
+}

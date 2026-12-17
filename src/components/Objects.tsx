@@ -50,8 +50,7 @@ function rotateByDrag(
   const cy = r.top + r.height / 2;
   let angle = start;
   const move = (ev: MouseEvent) => {
-    const deg =
-      (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
+    const deg = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
     const next = (Math.round(deg / ROTATE_SNAP) * ROTATE_SNAP + 360) % 360;
     if (next === angle) return;
     angle = next;
@@ -138,7 +137,12 @@ function ObjectMarker({
           dragend: (e) => {
             endPreview(map);
             const p = fromLatLng(e.target.getLatLng());
-            if (group) onMoveGroup(group.map((g) => g.id), p.x - o.x, p.y - o.y);
+            if (group)
+              onMoveGroup(
+                group.map((g) => g.id),
+                p.x - o.x,
+                p.y - o.y,
+              );
             else onMove(o.id, p);
           },
           mousedown: (e) => {

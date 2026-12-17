@@ -33,9 +33,7 @@ const keysText = (k: Key[]) =>
 
 export const plain = (rows: Hint[]) =>
   rows
-    .map(([k, t]) =>
-      k.length ? `${keysText(k)}: ${t[0].toLowerCase()}${t.slice(1)}` : t,
-    )
+    .map(([k, t]) => (k.length ? `${keysText(k)}: ${t[0].toLowerCase()}${t.slice(1)}` : t))
     .join(". ");
 
 const mouse = (on: "l" | "r" | "w") => (
@@ -44,9 +42,7 @@ const mouse = (on: "l" | "r" | "w") => (
     <path d={on === "w" ? "M5.5 8h9" : "M5.5 8h9M10 2v6"} />
     {on === "l" && <path className="on" d="M5.5 8V6.5A4.5 4.5 0 0 1 10 2v6z" />}
     {on === "r" && <path className="on" d="M14.5 8V6.5A4.5 4.5 0 0 0 10 2v6z" />}
-    {on === "w" && (
-      <rect className="on" x="8.75" y="3" width="2.5" height="4.5" rx="1.25" />
-    )}
+    {on === "w" && <rect className="on" x="8.75" y="3" width="2.5" height="4.5" rx="1.25" />}
   </>
 );
 

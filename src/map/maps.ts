@@ -143,6 +143,13 @@ export const MAPS: MapInfo[] = [
     height: 2800,
   },
   {
+    id: "oskil_river",
+    name: "Oskil River",
+    image: "/maps/oskil_river.webp",
+    width: 3400,
+    height: 3400,
+  },
+  {
     id: "pacificprovinggrounds",
     name: "Pacific Proving Grounds",
     image: "/maps/pacificprovinggrounds.webp",

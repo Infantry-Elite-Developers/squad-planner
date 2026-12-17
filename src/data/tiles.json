@@ -9,7 +9,8 @@
   },
   "black_coast": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 0,
+    "v": 3
   },
   "chora": {
     "minZ": -4,
@@ -21,15 +22,18 @@
   },
   "fools_road": {
     "minZ": -4,
-    "maxZ": -1
+    "maxZ": 1,
+    "v": 3
   },
   "goosebay": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 0,
+    "v": 3
   },
   "gorodok": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 0,
+    "v": 3
   },
   "harju": {
     "minZ": -4,
@@ -61,7 +65,8 @@
   },
   "manicouagan": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 0,
+    "v": 3
   },
   "mestia": {
     "minZ": -4,
@@ -74,6 +79,11 @@
   "narva": {
     "minZ": -4,
     "maxZ": 1
+  },
+  "oskil_river": {
+    "minZ": -4,
+    "maxZ": 0,
+    "v": 3
   },
   "pacificprovinggrounds": {
     "minZ": -4,
@@ -97,6 +107,7 @@
   },
   "yehorivka": {
     "minZ": -4,
-    "maxZ": 0
+    "maxZ": 0,
+    "v": 3
   }
 }

@@ -1,0 +1,363 @@
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import {
+  CLOUD,
+  OWN,
+  aim,
+  blast,
+  own,
+  ring,
+  scatter,
+  solve,
+  weapon,
+  zone,
+  type Fall,
+  type Own,
+  type Solution,
+  type Weapon,
+} from "./ballistics";
+import { heightAt, useHeights } from "./heights";
+import { tr } from "./i18n";
+import type { Point } from "./map/coords";
+import { readPref, usePref, writePref } from "./prefs";
+import { okKind, okMark, okOwn } from "./valid";
+
+export type Mark = { id: string; n: number; x: number; y: number; name: string; hi?: boolean };
+export type Gun = { id: string; n: number; x: number; y: number; w: string; c: string; own?: Own };
+export type Shot = { g: Gun; w: Weapon; s: Solution; v: string };
+
+export const INKS = ["#ff4fd8", "#3ad1ff", "#b4ff39", "#ffd83d", "#ffffff"];
+const isInk = (v: unknown): v is string => typeof v === "string" && INKS.includes(v);
+
+export const NAME_MAX = 40;
+
+export const gunInk = (c: string) => ({ "--gc": c }) as CSSProperties;
+
+export const gunWeapon = (g: Pick<Gun, "w" | "own">) =>
+  g.w === "own" ? own(g.own ?? OWN) : weapon(g.w);
+
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isPt = (v: unknown): v is Point =>
+  !!v && typeof v === "object" && num((v as Point).x) && num((v as Point).y);
+
+export function legacy() {
+  const guns: Record<string, Gun[]> = {};
+  const marks: Record<string, Mark[]> = {};
+  const books = readPref("calc");
+  if (!books || typeof books !== "object" || Array.isArray(books)) return { guns, marks };
+  const kind = readPref("calcGun");
+  const ink = readPref("calcInk");
+  const mine = readPref("calcOwn");
+  const w = okKind(kind) ? kind : "mortar";
+  const claims: Record<string, string> = {};
+  for (const [m, b] of Object.entries(books as Record<string, { w?: unknown; t?: unknown }>)) {
+    const t = Array.isArray(b?.t) ? b.t.filter(okMark) : [];
+    if (t.length) marks[m] = t;
+    if (!isPt(b?.w)) continue;
+    claims[m] = crypto.randomUUID();
+    guns[m] = [
+      {
+        id: claims[m],
+        n: 1,
+        x: b.w.x,
+        y: b.w.y,
+        w,
+        c: isInk(ink) ? ink : INKS[0],
+        ...(w === "own" && okOwn(mine) ? { own: mine } : {}),
+      },
+    ];
+  }
+  writePref("calcMine", claims);
+  return { guns, marks };
+}
+
+const isClaims = (v: unknown): v is Record<string, string> =>
+  !!v &&
+  typeof v === "object" &&
+  !Array.isArray(v) &&
+  Object.values(v).every((x) => typeof x === "string");
+
+const nextN = (l: { n: number }[]) => Math.max(0, ...l.map((x) => x.n)) + 1;
+const freeInk = (l: Gun[]) =>
+  INKS.find((c) => !l.some((g) => g.c === c)) ?? INKS[(nextN(l) - 1) % INKS.length];
+const retype = (g: Gun, w: string, def: Own): Gun => {
+  const { own: was, ...rest } = g;
+  return w === "own" ? { ...rest, w, own: was ?? def } : { ...rest, w };
+};
+
+export const reachers = (list: Shot[] | undefined) =>
+  (list ?? []).filter((x) => x.v).map((x) => x.g.n);
+
+export function whoHits(list: number[]) {
+  if (!list.length) return tr("Никто не достаёт");
+  return list.length === 1
+    ? tr("Бьёт орудие {n}", { n: list[0] })
+    : tr("Бьют орудия {n}", { n: list.join(", ") });
+}
+
+export const bearing = (a: Point, b: Point) =>
+  ((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 450) % 360;
+
+export type Falls = {
+  outer: Fall[];
+  inner: Fall[];
+  cloud: Fall[];
+  past: [number, number] | null;
+  short: [number, number] | null;
+  hurt: Point[];
+  graze: Point[];
+};
+
+export function arrival(w: Weapon, f?: Falls) {
+  const c = f?.cloud ?? [];
+  const n = w.salvo ?? 100;
+  const part = (k: number) => Math.round((n * k) / (c.length || 1));
+  const slope = part(c.filter((p) => !p.ok).length);
+  const over = part(c.filter((p) => p.over).length);
+  const hit = Math.max(0, n - slope - over);
+  const k = (v: number) => (w.salvo ? String(v) : `${v}%`);
+  const head = w.salvo
+    ? tr("Из {n} ракет у цели {k}.", { n, k: hit })
+    : tr("У цели {p}% снарядов.", { p: hit });
+  const lines = [
+    head,
+    !slope
+      ? ""
+      : (f?.short?.[1] ?? 0) <= 30
+        ? tr("Не долетят {k}, упрутся в рельеф прямо у орудия.", { k: k(slope) })
+        : tr("Не долетят {k}, упрутся в рельеф в {d} м от орудия.", {
+            k: k(slope),
+            d: span(f?.short),
+          }),
+    over ? tr("Перелетят {k}, упадут в {d} м за целью.", { k: k(over), d: span(f?.past) }) : "",
+  ];
+  return {
+    cut: hit < n,
+    short: w.salvo ? tr("у цели {k} из {n}", { k: hit, n }) : tr("у цели {p}%", { p: hit }),
+    count: w.salvo ? tr("{k} из {n}", { k: hit, n }) : `${hit}%`,
+    long: lines.filter(Boolean).join(" "),
+  };
+}
+
+const STEP = 10;
+
+const span = (r?: [number, number] | null) =>
+  !r ? "" : r[0] === r[1] ? String(r[0]) : `${r[0]}–${r[1]}`;
+
+function landing(w: Weapon, at: Point, t: Point, s: Solution, z: (p: Point) => number): Falls {
+  const from = { x: at.x, y: at.y, z: z(at) };
+  const to = { x: t.x, y: t.y, z: z(t) };
+  const ground = (x: number, y: number) => z({ x, y });
+  const outer = scatter(w, s, from, to, ground, ring(1));
+  const cloud = scatter(w, s, from, to, ground, CLOUD);
+  const down = [...outer, ...cloud].filter((p) => p.ok);
+  const shell = w.shell;
+  return {
+    outer,
+    inner: scatter(w, s, from, to, ground, ring(Math.SQRT1_2)),
+    cloud,
+    past: spread(
+      cloud.filter((p) => p.over),
+      t,
+    ),
+    short: spread(
+      cloud.filter((p) => !p.ok),
+      at,
+    ),
+    hurt: shell.dmg ? zone(down, blast(shell, 100)) : [],
+    graze: shell.dmg ? zone(down, blast(shell, 25)) : [],
+  };
+}
+
+function spread(pts: Fall[], o: Point): [number, number] | null {
+  const d = pts.map((p) => Math.hypot(p.x - o.x, p.y - o.y));
+  if (!d.length) return null;
+  return [Math.floor(Math.min(...d) / STEP) * STEP, Math.ceil(Math.max(...d) / STEP) * STEP];
+}
+
+export const arcHint = (high: boolean) =>
+  high
+    ? tr("Навесом: летит высоко и падает сверху, как мина")
+    : tr("Настилом: летит низко, почти прямо в цель");
+
+type Edit<T> = (f: (list: T[]) => T[]) => void;
+
+export function useCalc(
+  mapId: string,
+  width: number,
+  height: number,
+  on: boolean,
+  guns: Gun[],
+  marks: Mark[],
+  setGuns: Edit<Gun>,
+  setMarks: Edit<Mark>,
+) {
+  const [kind, setKind] = usePref("calcGun", "mortar", okKind);
+  const [ownDef, setOwnDef] = usePref("calcOwn", OWN, okOwn);
+  const [claims, setClaims] = usePref<Record<string, string>>("calcMine", {}, isClaims);
+  const setClaim = (id: string) => setClaims((c) => ({ ...c, [mapId]: id }));
+  const [arm, setArm] = useState(false);
+  const heights = useHeights(mapId, on);
+  const mine = guns.find((g) => g.id === claims[mapId]) ?? null;
+  const wk = mine ? mine.w : kind;
+  const ow = mine ? (mine.own ?? OWN) : ownDef;
+  const w = useMemo(
+    () => (wk === "own" ? own({ v: ow.v, gs: ow.gs, moa: ow.moa, unit: ow.unit }) : weapon(wk)),
+    [wk, ow.v, ow.gs, ow.moa, ow.unit],
+  );
+  const next = useMemo(
+    () =>
+      kind === "own"
+        ? own({ v: ownDef.v, gs: ownDef.gs, moa: ownDef.moa, unit: ownDef.unit })
+        : weapon(kind),
+    [kind, ownDef.v, ownDef.gs, ownDef.moa, ownDef.unit],
+  );
+  const fresh = arm || !mine;
+  const ink = mine?.c ?? INKS[0];
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--sp-calc", ink);
+  }, [ink]);
+
+  const editGun = (id: string, f: (g: Gun) => Gun) =>
+    setGuns((l) => l.map((g) => (g.id === id ? f(g) : g)));
+  const editMark = (id: string, f: (m: Mark) => Mark) =>
+    setMarks((l) => l.map((m) => (m.id === id ? f(m) : m)));
+
+  const z = useCallback(
+    (p: Point) => heightAt(heights, p.x, p.y, width, height),
+    [heights, width, height],
+  );
+
+  const arc = useCallback((m: Mark) => (w.both ? (m.hi ?? w.high) : w.high), [w]);
+
+  const fire = useCallback(
+    (from: Point, to: Point, hi: boolean): Solution =>
+      solve(w, { ...from, z: z(from) }, { ...to, z: z(to) }, hi),
+    [w, z],
+  );
+
+  const gx = mine?.x;
+  const gy = mine?.y;
+
+  const shots = useMemo(() => {
+    const out = new Map<string, Solution>();
+    if (gx === undefined || gy === undefined) return out;
+    for (const t of marks) out.set(t.id, fire({ x: gx, y: gy }, t, arc(t)));
+    return out;
+  }, [gx, gy, marks, fire, arc]);
+
+  const falls = useMemo(() => {
+    const out = new Map<string, Falls>();
+    if (gx === undefined || gy === undefined) return out;
+    for (const t of marks) {
+      const s = shots.get(t.id);
+      if (s) out.set(t.id, landing(w, { x: gx, y: gy }, t, s, z));
+    }
+    return out;
+  }, [gx, gy, marks, shots, w, z]);
+
+  const row = useCallback(
+    (m: Mark, place: (g: Gun) => Point = (g) => g): Shot[] =>
+      guns.map((g) => {
+        const gw = gunWeapon(g);
+        const hi = gw.both ? (m.hi ?? gw.high) : gw.high;
+        const at = place(g);
+        const s = solve(gw, { x: at.x, y: at.y, z: z(at) }, { x: m.x, y: m.y, z: z(m) }, hi);
+        return { g, w: gw, s, v: aim(gw, s.angle) };
+      }),
+    [guns, z],
+  );
+
+  const grid = useMemo(() => new Map(marks.map((m) => [m.id, row(m)])), [marks, row]);
+
+  const lands = useMemo(() => {
+    const out = new Map<string, { g: Gun; f: Falls }[]>();
+    if (mine) return out;
+    for (const m of marks)
+      out.set(
+        m.id,
+        (grid.get(m.id) ?? [])
+          .filter((x) => x.v)
+          .map((x) => ({ g: x.g, f: landing(x.w, x.g, m, x.s, z) })),
+      );
+    return out;
+  }, [mine, marks, grid, z]);
+
+  const dropGun = (id: string) => setGuns((l) => l.filter((g) => g.id !== id));
+
+  return {
+    weapon: w,
+    own: ow,
+    setOwn: (o: Own) => {
+      setOwnDef(o);
+      if (!arm && mine?.w === "own") editGun(mine.id, (g) => ({ ...g, own: o }));
+    },
+    ink,
+    setInk: (c: string) => {
+      if (mine) editGun(mine.id, (g) => ({ ...g, c }));
+    },
+    heights,
+    guns,
+    gun: mine,
+    claim: mine?.id ?? "",
+    grid,
+    row,
+    marks,
+    shots,
+    falls,
+    lands,
+    fire,
+    arc,
+    z,
+    arm,
+    setArm,
+    fresh,
+    next,
+    nextOwn: ownDef,
+    pick: (k: string) => {
+      setKind(k);
+      if (mine && !arm) editGun(mine.id, (g) => retype(g, k, ownDef));
+    },
+    choose: setClaim,
+    place: (p: Point) => {
+      const id = crypto.randomUUID();
+      setGuns((l) => [
+        ...l,
+        {
+          id,
+          n: nextN(l),
+          x: p.x,
+          y: p.y,
+          w: kind,
+          c: freeInk(l),
+          ...(kind === "own" ? { own: ownDef } : {}),
+        },
+      ]);
+      setClaim(id);
+      setArm(false);
+      return id;
+    },
+    moveGun: (id: string, p: Point) => editGun(id, (g) => ({ ...g, x: p.x, y: p.y })),
+    dropGun,
+    flip: (id: string) => editMark(id, (t) => ({ ...t, hi: !arc(t) })),
+    add: (p: Point) => {
+      const id = crypto.randomUUID();
+      setMarks((l) => [...l, { id, n: nextN(l), x: p.x, y: p.y, name: "" }]);
+      return id;
+    },
+    move: (id: string, p: Point) => editMark(id, (t) => ({ ...t, x: p.x, y: p.y })),
+    rename: (id: string, name: string) =>
+      editMark(id, (t) => ({ ...t, name: name.slice(0, NAME_MAX) })),
+    remove: (id: string) => setMarks((l) => l.filter((t) => t.id !== id)),
+    clear: () => setMarks(() => []),
+  };
+}
+
+export type Calc = ReturnType<typeof useCalc>;
+
+export const heightsNote = (calc: Calc) =>
+  calc.heights === undefined
+    ? tr("Загружаю высоты карты…")
+    : calc.heights
+      ? tr("С учётом высот")
+      : tr("Без высот: для этой карты их нет");

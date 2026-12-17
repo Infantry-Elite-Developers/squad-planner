@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { origin } from "./origin.ts";
 
 type Box = {
   extent_x: number;
@@ -49,7 +50,15 @@ const maps = JSON.parse(
   readFileSync(new URL("src/data/layers.json", root), "utf8"),
 ) as Record<
   string,
-  { points: Point[]; layers: { id: string; mode: string; mains: [number, number][] }[] }
+  {
+    points: Point[];
+    layers: {
+      id: string;
+      mode: string;
+      mains: [number, number][];
+      lanes: { clusters: number[][] }[];
+    }[];
+  }
 >;
 const out = new URL("src/data/zones/", root);
 const bordersFile = new URL("src/data/borders.json", root);
@@ -167,29 +176,32 @@ for (const [map, data] of Object.entries(maps)) {
       console.log(`  ${l.id}: no data`);
       continue;
     }
-    const [a, b] = L.mapTextureCorners;
-    const c0 = {
-      location_x: Math.min(a.location_x, b.location_x),
-      location_y: Math.min(a.location_y, b.location_y),
-    };
+    const c0 = origin(l.id, L.mapTextureCorners);
     if (!border && (L.border?.length ?? 0) >= 3) border = spline(L.border!, c0);
     const all = Object.values(L.objectives).flatMap((v) =>
       "points" in v ? v.points : [v],
     );
+    const used = new Set(l.lanes.flatMap((lane) => lane.clusters.flat()));
     for (const o of all) {
       if (!o.objects?.length || (o.objectName ?? "").includes("Main")) continue;
       const x = m(o.location_x - c0.location_x);
       const y = m(o.location_y - c0.location_y);
-      let best = -1;
-      let dist = Infinity;
-      data.points.forEach((p, i) => {
-        const d = Math.hypot(p.x - x, p.y - y);
-        const named = norm(p.name) === norm(o.name);
-        if ((named ? d < NEAR : d < NEAR / 3) && d < dist) {
-          best = i;
-          dist = d;
-        }
-      });
+      const pick = (mine: boolean) => {
+        let best = -1;
+        let dist = Infinity;
+        data.points.forEach((p, i) => {
+          if (mine && !used.has(i)) return;
+          const d = Math.hypot(p.x - x, p.y - y);
+          const named = norm(p.name) === norm(o.name);
+          if ((named ? d < NEAR : d < NEAR / 3) && d < dist) {
+            best = i;
+            dist = d;
+          }
+        });
+        return best;
+      };
+      const own = pick(true);
+      const best = own < 0 ? pick(false) : own;
       if (best < 0 || found[`${l.id}:${best}`]) continue;
       const shapes = o.objects
         .map((z) => shape(z, c0))
@@ -202,11 +214,7 @@ for (const [map, data] of Object.entries(maps)) {
   for (const l of data.layers) {
     const L = await layer(l.id);
     if (!L || l.mains.length < 2) continue;
-    const [a, b] = L.mapTextureCorners;
-    const c0 = {
-      location_x: Math.min(a.location_x, b.location_x),
-      location_y: Math.min(a.location_y, b.location_y),
-    };
+    const c0 = origin(l.id, L.mapTextureCorners);
     for (const z of L.mapAssets?.protectionZones ?? []) {
       if (z.teamid === "0" || Math.abs(z.objects[0]?.boxExtent?.extent_x ?? 0) < 100) continue;
       const lock = m(Number(z.deployableLockDistance ?? 0));

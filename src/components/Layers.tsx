@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
 import type { Layer } from "../data/types";
-import Dropdown from "./Dropdown";
 import { LayersIcon } from "./Icons";
 
 type Props = {
@@ -11,14 +11,13 @@ type Props = {
   onGrid100: (show: boolean) => void;
   grid33: boolean;
   onGrid33: (show: boolean) => void;
-  layerOpts: { value: string; label: string }[];
-  layerId: string;
-  onLayer: (id: string) => void;
+  hasLayers: boolean;
   layer?: Layer;
   showPts: boolean;
   onShowPts: (show: boolean) => void;
   canReset: boolean;
   onResetPts: () => void;
+  hexCount?: { ours: number; theirs: number; none: number };
 };
 
 export function LayersBody({
@@ -28,29 +27,28 @@ export function LayersBody({
   onGrid100,
   grid33,
   onGrid33,
-  layerOpts,
-  layerId,
-  onLayer,
+  hasLayers,
   layer,
   showPts,
   onShowPts,
   canReset,
   onResetPts,
+  hexCount,
 }: Props) {
   const hint = !layer
     ? null
     : layer.mode === "AAS"
-      ? tr("Клик по мейну: считать номера от него")
-      : tr("Кликай выпавшие точки. Клик по мейну: считать от него");
+      ? tr("Нажми на мейн, чтобы считать номера от него")
+      : layer.mode === "TC"
+        ? tr("Нажми на номер гекса, чтобы сделать его своим, чужим или ничьим. Нажми на мейн, чтобы выбрать, какие свои")
+        : layer.mode === "Destruction"
+          ? tr("Номер зоны означает фазу, точки внутри показывают, где бывают тайники")
+          : tr("Отмечай выпавшие точки. Нажми на мейн, чтобы считать от него");
   return (
     <>
-      <h3>{tr("Слои")}</h3>
+      <h3>{tr("Вид карты")}</h3>
       <label className="check">
-        <input
-          type="checkbox"
-          checked={showGrid}
-          onChange={(e) => onShowGrid(e.target.checked)}
-        />
+        <input type="checkbox" checked={showGrid} onChange={(e) => onShowGrid(e.target.checked)} />
         {tr("Сетка 300 м")}
       </label>
       <label className={showGrid ? "check" : "check disabled"}>
@@ -71,25 +69,27 @@ export function LayersBody({
         />
         {tr("Подсетка 33 м")}
       </label>
-      <label className={layerOpts.length ? "check" : "check disabled"}>
+      <label className={hasLayers ? "check" : "check disabled"}>
         <input
           type="checkbox"
-          disabled={!layerOpts.length}
-          checked={showPts && layerOpts.length > 0}
+          disabled={!hasLayers}
+          checked={showPts && hasLayers}
           onChange={(e) => onShowPts(e.target.checked)}
         />
         {tr("Точки захвата")}
       </label>
-      <Dropdown
-        value={layerId}
-        options={layerOpts}
-        disabled={!layerOpts.length}
-        placeholder={tr("Нет данных слоёв")}
-        onChange={onLayer}
-      />
+      {showPts && hexCount && (
+        <p className="hexcount">
+          <span className="us">{tr("Наши {n}", { n: hexCount.ours })}</span>
+          <span className="them">{tr("Их {n}", { n: hexCount.theirs })}</span>
+          <span>{tr("Ничьи {n}", { n: hexCount.none })}</span>
+        </p>
+      )}
       {showPts && hint && <p className="muted tip">{hint}</p>}
       {showPts && canReset && (
-        <button onClick={onResetPts}>{tr("Сбросить точки")}</button>
+        <button onClick={onResetPts}>
+          {hexCount ? tr("Сбросить гексы") : tr("Сбросить точки")}
+        </button>
       )}
     </>
   );
@@ -97,16 +97,18 @@ export function LayersBody({
 
 export default function Layers(props: Props) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, setOpen, ".leaflet-container, .topbar .dropdown, .menu");
   return (
-    <div className="layers">
+    <div className="layers" ref={box}>
       <button
         className={open ? "layers-btn on" : "layers-btn"}
-        title={tr("Слои")}
+        title={tr("Вид карты")}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <LayersIcon />
-        <span className="txt">{tr("Слои")}</span>
+        <span className="txt">{tr("Вид карты")}</span>
       </button>
       {open && (
         <div className="layers-pop">

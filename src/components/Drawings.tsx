@@ -1,22 +1,9 @@
 import { tr } from "../i18n";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Marker,
-  Polygon,
-  Polyline,
-  Popup,
-  Tooltip,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
-import {
-  divIcon,
-  DomEvent,
-  LineUtil,
-  point,
-  type LeafletMouseEvent,
-} from "leaflet";
+import { Marker, Polygon, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { divIcon, DomEvent, LineUtil, point, type LeafletMouseEvent } from "leaflet";
 import { suppressNextClick } from "../dom";
+import { TrashIcon } from "./Icons";
 import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
@@ -29,6 +16,7 @@ import {
   routeEta,
   type DrawKind,
   type Drawing,
+  type Stroke,
 } from "../drawings";
 import { fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
@@ -62,8 +50,7 @@ const etaText = (
   stops?: Record<number, number>,
 ) => {
   const rows = mvs.map(
-    (m) =>
-      `${moveInfo(m).short} ${fmtTime(routeEta(pts, m, mount, mapK, stops))}`,
+    (m) => `${moveInfo(m).short} ${fmtTime(routeEta(pts, m, mount, mapK, stops))}`,
   );
   if (wait) {
     if (rows.length === 1) rows[0] += ` · ${tr("старт")} +${fmtTime(wait)}`;
@@ -90,9 +77,7 @@ function EtaLabel({
     () => textIcon("draw-eta", etaText(pts, mvs, wait, mount, mapK, stops)),
     [pts, mvs, wait, mount, mapK, stops],
   );
-  return (
-    <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />
-  );
+  return <Marker position={toLatLng(p.x, p.y)} icon={icon} interactive={false} />;
 }
 
 function EtaTooltip({
@@ -200,8 +185,7 @@ function Line({
     [map, d.id, d.pts],
   );
   const [vx, setVx] = useState<{ i: number; p: Point } | null>(null);
-  const moved =
-    tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
+  const moved = tf ?? (far?.of === d.pts ? { dx: far.dx, dy: far.dy, a: 0 } : null);
   const base = moved ? xform(d.pts, moved) : d.pts;
   const pts = !vx
     ? base
@@ -226,11 +210,7 @@ function Line({
     let cur: Tf = { dx: 0, dy: 0, a: 0 };
     let moved = false;
     const move = (ev: MouseEvent) => {
-      if (
-        !moved &&
-        Math.hypot(ev.clientX - ev0.clientX, ev.clientY - ev0.clientY) < 4
-      )
-        return;
+      if (!moved && Math.hypot(ev.clientX - ev0.clientX, ev.clientY - ev0.clientY) < 4) return;
       moved = true;
       const p = fromLatLng(map.mouseEventToLatLng(ev));
       cur = rot
@@ -241,8 +221,7 @@ function Line({
           }
         : { dx: p.x - s.x, dy: p.y - s.y, a: 0 };
       setTf(cur);
-      if (!rot)
-        preview(map, { ids: dragIds(d.id), src: d.id, dx: cur.dx, dy: cur.dy });
+      if (!rot) preview(map, { ids: dragIds(d.id), src: d.id, dx: cur.dx, dy: cur.dy });
     };
     const up = () => {
       window.removeEventListener("mousemove", move);
@@ -263,8 +242,7 @@ function Line({
   };
   const mvs = lineMoves(d);
   const wait = d.wait ?? 0;
-  const setWait = (w: number) =>
-    onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
+  const setWait = (w: number) => onEdit(d.id, { wait: Math.max(0, Math.round(w) || 0) });
   const setStop = (i: number, sec: number) => {
     const v = Math.max(0, Math.round(sec) || 0);
     const next = { ...(d.stops ?? {}) };
@@ -272,24 +250,17 @@ function Line({
     else delete next[i];
     onEdit(d.id, { stops: Object.keys(next).length ? next : undefined });
   };
-  const knobs =
-    !free && ((tool === "pan" && on && !tf) || (hit && tool === "strike"));
+  const knobs = !free && ((tool === "pan" && on && !tf) || (hit && tool === "strike"));
   const spots = useMemo(
     () => ({
       c: base.map((p) => toLatLng(p.x, p.y)),
-      m: base
-        .slice(1)
-        .map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
+      m: base.slice(1).map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
     }),
     [base],
   );
   const body = hit ? ll(strike(pts)) : [];
   const Hit = hit ? Polygon : Polyline;
-  const bend = (i: number, q: Point) => [
-    ...d.pts.slice(0, i),
-    q,
-    ...d.pts.slice(i),
-  ];
+  const bend = (i: number, q: Point) => [...d.pts.slice(0, i), q, ...d.pts.slice(i)];
   return (
     <>
       {hit && (
@@ -363,11 +334,12 @@ function Line({
         {tool === "pan" && hit && (
           <Popup>
             <div className="line-pop">
-              <button
-                className="flip"
-                onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}
-              >
+              <button className="flip" onClick={() => onEdit(d.id, { pts: [...d.pts].reverse() })}>
                 ⇄ {tr("Развернуть направление")}
+              </button>
+              <button className="pop-del ic-red" onClick={() => onRemove(d.id)}>
+                <TrashIcon />
+                {tr("Удалить")}
               </button>
             </div>
           </Popup>
@@ -388,6 +360,12 @@ function Line({
               </button>
               <b>{tr("Техника")}</b>
               <div className="mv-list">
+                <button
+                  className={mvs.length ? "" : "on"}
+                  onClick={() => onEdit(d.id, { mv: undefined, mvs: undefined })}
+                >
+                  {tr("Нет")}
+                </button>
                 {MOVES.map((m) => (
                   <button
                     key={m.id}
@@ -405,19 +383,15 @@ function Line({
                   </button>
                 ))}
               </div>
-              <b>{tr("Задержка старта")}</b>
-              <div className="waits">
+              {mvs.length > 0 && <b>{tr("Задержка старта")}</b>}
+              <div className="waits" hidden={!mvs.length}>
                 {WAITS.map((w) => (
-                  <button
-                    key={w}
-                    className={w === wait ? "on" : ""}
-                    onClick={() => setWait(w)}
-                  >
+                  <button key={w} className={w === wait ? "on" : ""} onClick={() => setWait(w)}>
                     {w ? `${w} ${tr("с")}` : tr("нет")}
                   </button>
                 ))}
               </div>
-              <label>
+              <label hidden={!mvs.length}>
                 {tr("Своя, с")}
                 <input
                   type="number"
@@ -427,6 +401,10 @@ function Line({
                   onChange={(e) => setWait(+e.target.value)}
                 />
               </label>
+              <button className="pop-del ic-red" onClick={() => onRemove(d.id)}>
+                <TrashIcon />
+                {tr("Удалить")}
+              </button>
             </div>
           </Popup>
         )}
@@ -438,13 +416,9 @@ function Line({
             icon={headIcon(pts[n - 2], pts[n - 1], color)}
             interactive={false}
           />
-          <EtaLabel
-            p={pts[n - 1]}
-            pts={pts}
-            mvs={mvs}
-            wait={wait}
-            stops={d.stops}
-          />
+          {mvs.length > 0 && (
+            <EtaLabel p={pts[n - 1]} pts={pts} mvs={mvs} wait={wait} stops={d.stops} />
+          )}
           {d.kind === "route" &&
             pts.map((p, i) => {
               const s = i > 0 && i < n - 1 ? (d.stops?.[i] ?? 0) : 0;
@@ -469,7 +443,7 @@ function Line({
             draggable
             zIndexOffset={590}
             bubblingMouseEvents={false}
-            title={tr("Тянуть: изогнуть")}
+            title={tr("Потяни, чтобы изогнуть")}
             eventHandlers={{
               drag: (e) =>
                 setVx({
@@ -480,10 +454,7 @@ function Line({
                 suppressNextClick();
                 setVx(null);
                 onEdit(d.id, {
-                  pts: bend(
-                    i + 1,
-                    clamp(fromLatLng(e.target.getLatLng()), width, height),
-                  ),
+                  pts: bend(i + 1, clamp(fromLatLng(e.target.getLatLng()), width, height)),
                 });
               },
             }}
@@ -503,8 +474,8 @@ function Line({
               bubblingMouseEvents={false}
               title={
                 canStop
-                  ? tr("Тянуть: сдвинуть · Клик: остановка")
-                  : tr("Тянуть: растянуть или повернуть")
+                  ? tr("Потяни, чтобы сдвинуть. Нажми, чтобы задать остановку")
+                  : tr("Потяни, чтобы растянуть или повернуть")
               }
               eventHandlers={{
                 drag: (e) =>
@@ -518,11 +489,7 @@ function Line({
                 },
                 dragend: (e) => {
                   suppressNextClick();
-                  const q = clamp(
-                    fromLatLng(e.target.getLatLng()),
-                    width,
-                    height,
-                  );
+                  const q = clamp(fromLatLng(e.target.getLatLng()), width, height);
                   setVx(null);
                   onEdit(d.id, { pts: d.pts.map((x, k) => (k === i ? q : x)) });
                 },
@@ -569,6 +536,7 @@ type DrawerProps = {
   mvs: MoveClass[];
   brushColor?: string;
   brushWidth?: number;
+  onStroke?: (s: Stroke | null) => void;
   width: number;
   height: number;
   onDraw: (d: Drawing) => void;
@@ -580,6 +548,7 @@ function Drawer({
   mvs,
   brushColor,
   brushWidth,
+  onStroke,
   width,
   height,
   onDraw,
@@ -630,12 +599,7 @@ function Drawer({
     const down = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       const target = e.target as HTMLElement | null;
-      if (
-        target?.closest(
-          ".leaflet-control, .leaflet-popup, .sel-anchor, .draw-bar",
-        )
-      )
-        return;
+      if (target?.closest(".leaflet-control, .leaflet-popup, .sel-anchor, .draw-bar")) return;
       if (e.pointerType !== "mouse") {
         pointers.add(e.pointerId);
         if (pointers.size > 1) {
@@ -711,17 +675,26 @@ function Drawer({
     };
   }, [brush, map, side, mvs, brushColor, brushWidth, width, height, onDraw]);
 
+  useEffect(() => {
+    onStroke?.(
+      brush && pts.length > 1
+        ? { pts, color: brushColor ?? sideInfo(side).color, width: brushWidth ?? 4 }
+        : null,
+    );
+  }, [brush, pts, onStroke, brushColor, brushWidth, side]);
+
+  useEffect(() => () => onStroke?.(null), [onStroke]);
+
   const finish = (list: Point[]) => {
     const clean = list.filter(
-      (p, i) =>
-        i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
+      (p, i) => i === 0 || Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y) > 1,
     );
     if (clean.length >= 2 && pathLen(clean) >= 10)
       onDraw({
         id: crypto.randomUUID(),
         kind: tool as DrawKind,
         side,
-        mv: mvs[0] ?? "logi",
+        ...(tool === "strike" ? { mv: mvs[0] ?? "logi" } : mvs.length ? { mv: mvs[0] } : {}),
         ...(mvs.length > 1 && tool !== "strike" ? { mvs } : {}),
         pts: clean,
       });
@@ -838,7 +811,7 @@ function Drawer({
           position={toLatLng(tip.x, tip.y)}
           icon={textIcon(
             "draw-len",
-            tool === "strike"
+            tool === "strike" || !mvs.length
               ? fmtLen(len)
               : `${fmtLen(len)}${mvs.length > 1 ? "<br>" : " · "}${etaText(all, mvs, 0, mount, mapK)}`,
           )}
@@ -848,11 +821,7 @@ function Drawer({
       <div ref={bar} className="draw-bar">
         <button onClick={undo}>↶ {tr("Точка")}</button>
         {many && (
-          <button
-            className="ok"
-            disabled={pts.length < 2}
-            onClick={() => finish(pts)}
-          >
+          <button className="ok" disabled={pts.length < 2} onClick={() => finish(pts)}>
             ✓ {tr("Готово")}
           </button>
         )}
@@ -869,6 +838,7 @@ type Props = {
   mvs: MoveClass[];
   brushColor?: string;
   brushWidth?: number;
+  onStroke?: (s: Stroke | null) => void;
   width: number;
   height: number;
   selected: Set<string>;
@@ -888,6 +858,7 @@ function Drawings({
   mvs,
   brushColor,
   brushWidth,
+  onStroke,
   width,
   height,
   selected,
@@ -923,6 +894,7 @@ function Drawings({
         mvs={mvs}
         brushColor={brushColor}
         brushWidth={brushWidth}
+        onStroke={onStroke}
         width={width}
         height={height}
         onDraw={onDraw}

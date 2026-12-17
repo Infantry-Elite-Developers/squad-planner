@@ -495,6 +495,7 @@ export async function build(
     ok: db.ping(),
     rooms: live.getDocumentsCount(),
     connections: live.getConnectionsCount(),
+    now: Date.now(),
   }));
 
   app.get<{ Querystring: { map: string } }>(

@@ -1,6 +1,13 @@
 import type { LeafletEvent, Map } from "leaflet";
 
-export type Preview = { ids: string[]; src: string; dx: number; dy: number; rot?: number; by?: number };
+export type Preview = {
+  ids: string[];
+  src: string;
+  dx: number;
+  dy: number;
+  rot?: number;
+  by?: number;
+};
 
 export const preview = (map: Map, p: Preview) => map.fire("preview", p);
 

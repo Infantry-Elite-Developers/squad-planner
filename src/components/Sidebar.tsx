@@ -3,9 +3,9 @@ import { useRef, type MouseEvent, type ReactNode } from "react";
 import { gridRef } from "../map/grid";
 import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
+import type { Loss } from "../losses";
 import type { Teams as TeamsState } from "../units";
 import Teams from "./Teams";
-import { oneOf, usePref } from "../prefs";
 
 type Props = {
   objects: Placed[];
@@ -16,6 +16,11 @@ type Props = {
   tactics?: ReactNode;
   teams: TeamsState;
   onTeams: (teams: TeamsState) => void;
+  losses: Loss[];
+  onLosses: (losses: Loss[]) => void;
+  lock: boolean;
+  side: Side;
+  onSide: (side: Side) => void;
   layer: string;
   us: 0 | 1;
   onPlace: (type: string, side: Side, name: string) => void;
@@ -23,16 +28,18 @@ type Props = {
   open?: boolean;
   onClose?: () => void;
   shut?: boolean;
+  tab: Tab;
+  onTab: (t: Tab) => void;
   editor?: ReactNode;
 };
 
-type Tab = "teams" | "objects" | "tactics" | "layers";
+export type Tab = "teams" | "objects" | "tactics" | "layers";
 
 const TABS: { id: Tab; name: string }[] = [
   { id: "teams", name: tr("Фракции") },
   { id: "objects", name: tr("Объекты") },
   { id: "tactics", name: tr("Тактики") },
-  { id: "layers", name: tr("Слои") },
+  { id: "layers", name: tr("Вид карты") },
 ];
 
 export default function Sidebar({
@@ -44,6 +51,11 @@ export default function Sidebar({
   tactics,
   teams,
   onTeams,
+  losses,
+  onLosses,
+  lock,
+  side,
+  onSide,
   layer,
   us,
   onPlace,
@@ -51,14 +63,11 @@ export default function Sidebar({
   open,
   onClose,
   shut,
+  tab,
+  onTab: setTab,
   editor,
 }: Props) {
   const grab = useRef<number | null>(null);
-  const [tab, setTab] = usePref<Tab>(
-    "tab",
-    "teams",
-    oneOf("teams", "objects", "tactics", "layers"),
-  );
   const lastId = useRef<string | null>(null);
 
   const pick = (id: string, list: Placed[], e: MouseEvent) => {
@@ -79,9 +88,7 @@ export default function Sidebar({
   };
 
   return (
-    <aside
-      className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}
-    >
+    <aside className={`panel sidebar${open ? " open" : ""}${shut ? " shut" : ""}`}>
       <button
         className="sheet-grip"
         aria-label={tr("Закрыть")}
@@ -110,25 +117,26 @@ export default function Sidebar({
       {tab === "teams" && (
         <Teams
           teams={teams}
+          tab={side === "red" || side === "orange" ? "red" : "blue"}
+          onTab={onSide}
           layer={layer}
           us={us}
           onChange={onTeams}
+          losses={losses}
+          onLosses={onLosses}
+          lock={lock}
           onPlace={onPlace}
         />
       )}
       {tab === "layers" && <section className="m-layers">{layers}</section>}
-      <div style={{ display: tab === "tactics" ? "contents" : "none" }}>
-        {tactics}
-      </div>
+      <div style={{ display: tab === "tactics" ? "contents" : "none" }}>{tactics}</div>
       {tab === "objects" && (
         <section>
           {objects.length === 0 ? (
             <p className="muted">{tr("Пока ничего нет")}</p>
           ) : (
             (["blue", "red"] as const).map((s) => {
-              const list = objects.filter(
-                (o) => (o.side === "red") === (s === "red"),
-              );
+              const list = objects.filter((o) => (o.side === "red") === (s === "red"));
               if (!list.length) return null;
               return (
                 <div key={s}>
@@ -142,8 +150,7 @@ export default function Sidebar({
                       )
                     }
                   >
-                    {sideInfo(s).name}{" "}
-                    <span className="muted">{list.length}</span>
+                    {sideInfo(s).name} <span className="muted">{list.length}</span>
                   </h4>
                   <ul className="placed">
                     {list.map((o) => (
@@ -157,10 +164,7 @@ export default function Sidebar({
                           <Name o={o} />
                         </span>
                         {o.g && o.g > 0 ? (
-                          <span
-                            className="sqd-n"
-                            style={{ background: colors[o.g] }}
-                          >
+                          <span className="sqd-n" style={{ background: colors[o.g] }}>
                             {o.g}
                           </span>
                         ) : null}

@@ -76,9 +76,7 @@ const rows = (): { title: string; list: Row[] }[] => [
       {
         icon: <CopyIcon />,
         label: tr("Сделать копию себе"),
-        text: tr(
-          "Своя копия появится в Мои. Правь как хочешь, оригинал не меняется.",
-        ),
+        text: tr("Своя копия появится в Мои. Правь как хочешь, оригинал не меняется."),
       },
       {
         icon: <KeyIcon />,
@@ -98,9 +96,7 @@ const rows = (): { title: string; list: Row[] }[] => [
       {
         icon: <TrashIcon />,
         label: tr("Удалить"),
-        text: tr(
-          "Тактика уходит в Корзину и хранится там 30 дней, оттуда её можно восстановить.",
-        ),
+        text: tr("Тактика уходит в Корзину и хранится там 30 дней, оттуда её можно восстановить."),
         danger: true,
       },
     ],
@@ -142,11 +138,7 @@ export default function TacticsGuide({ onClose }: { onClose: () => void }) {
                   "Впиши название в Тактиках и нажми Сохранить. Можно и с пустой карты, расставите всё вместе.",
                 )}
               </li>
-              <li>
-                {tr(
-                  "В Доступе и редакторах открой тактику клану или позови редакторов.",
-                )}
-              </li>
+              <li>{tr("В Доступе и редакторах открой тактику клану или позови редакторов.")}</li>
               <li>
                 {tr(
                   "Все жмут Редактировать вместе онлайн: правите одну тактику, всё сохраняется само.",
@@ -158,10 +150,7 @@ export default function TacticsGuide({ onClose }: { onClose: () => void }) {
             <section key={s.title}>
               <span className="tac-menu-sec">{s.title}</span>
               {s.list.map((r) => (
-                <div
-                  key={r.label}
-                  className={r.danger ? "tac-item ic-red" : "tac-item"}
-                >
+                <div key={r.label} className={r.danger ? "tac-item ic-red" : "tac-item"}>
                   {r.icon}
                   <span>
                     <b>{r.label}</b>

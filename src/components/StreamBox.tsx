@@ -44,13 +44,7 @@ const isOff = (v: unknown): v is ShutState =>
 function ProviderIcon({ provider }: { provider: IconProvider }) {
   if (provider === "kick") {
     return (
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        style={{ flexShrink: 0 }}
-      >
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}>
         <rect width="24" height="24" rx="5" fill="#53FC18" />
         <path
           d="M6.5 5.5h3.6v4.6l4.4-4.6h4.2l-4.8 5 5 7h-4.2l-3.3-4.6-0.5 0.5V17H6.5V5.5z"
@@ -61,13 +55,7 @@ function ProviderIcon({ provider }: { provider: IconProvider }) {
   }
   if (provider === "twitch") {
     return (
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        style={{ flexShrink: 0 }}
-      >
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}>
         <rect width="24" height="24" rx="5" fill="#9146FF" />
         <path
           d="M6.2 5.5h12.3v9.2l-3.6 3.6h-3l-2.1 2.1H7.7v-2.1H5.2V8.2l1-2.7zm1.5 2.1v8.7h2.6v1.8l1.8-1.8h3.3l1.7-1.7V7.6H7.7zm4.3 2.5h1.5v4.3H12v-4.3zm3.6 0h1.5v4.3h-1.5v-4.3z"
@@ -77,13 +65,7 @@ function ProviderIcon({ provider }: { provider: IconProvider }) {
     );
   }
   return (
-    <svg
-      width="16"
-      height="15"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
+    <svg width="16" height="15" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}>
       <rect x="1.5" y="4" width="21" height="16" rx="4.5" fill="#FF0033" />
       <polygon points="10,8.5 16,12 10,15.5" fill="#FFFFFF" />
     </svg>
@@ -137,9 +119,7 @@ export default function StreamBox({
     let alive = true;
     const poll = () => {
       fetch("/api/stream")
-        .then((r) =>
-          r.ok ? (r.json() as Promise<StreamPayload>) : { live: false },
-        )
+        .then((r) => (r.ok ? (r.json() as Promise<StreamPayload>) : { live: false }))
         .then((data) => {
           if (!alive) return;
           setInfo(data);
@@ -160,10 +140,7 @@ export default function StreamBox({
   useEffect(() => {
     if (!volOpen) return;
     const onDocClick = (e: MouseEvent) => {
-      if (
-        volWrapRef.current &&
-        !volWrapRef.current.contains(e.target as Node)
-      ) {
+      if (volWrapRef.current && !volWrapRef.current.contains(e.target as Node)) {
         setVolOpen(false);
       }
     };
@@ -256,10 +233,7 @@ export default function StreamBox({
       }),
       "*",
     );
-    win.postMessage(
-      JSON.stringify({ event: "command", func: "setVolume", args: [effVol] }),
-      "*",
-    );
+    win.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [effVol] }), "*");
   }, [volume, muted, activeProvider, iframeSrc]);
 
   const currentVol = muted ? 0 : volume;
@@ -292,8 +266,7 @@ export default function StreamBox({
       </button>
     );
 
-  const title =
-    activeStream.title || info.title || info.channel || tr("Стрим клана");
+  const title = activeStream.title || info.title || info.channel || tr("Стрим клана");
 
   if (phone && !open) {
     return (
@@ -318,10 +291,7 @@ export default function StreamBox({
         <span className="stream-live">LIVE</span>
         <span className="stream-title">{title}</span>
         {canSwitch && activeProvider && (
-          <div
-            className="stream-menu-wrap"
-            onMouseLeave={() => setMenuOpen(false)}
-          >
+          <div className="stream-menu-wrap" onMouseLeave={() => setMenuOpen(false)}>
             <button
               type="button"
               className="stream-provider-btn"
@@ -332,9 +302,7 @@ export default function StreamBox({
             >
               <ProviderIcon provider={activeProvider} />
             </button>
-            <div
-              className={`stream-menu stream-provider-menu${menuOpen ? " open" : ""}`}
-            >
+            <div className={`stream-menu stream-provider-menu${menuOpen ? " open" : ""}`}>
               {availableProviders.map((item) => (
                 <button
                   key={item}
@@ -350,10 +318,7 @@ export default function StreamBox({
           </div>
         )}
         {reachable && (
-          <div
-            ref={volWrapRef}
-            className={`stream-vol-wrap${volOpen ? " open" : ""}`}
-          >
+          <div ref={volWrapRef} className={`stream-vol-wrap${volOpen ? " open" : ""}`}>
             <button
               type="button"
               className="stream-vol-btn"
@@ -412,10 +377,7 @@ export default function StreamBox({
                       el.setPointerCapture(e.pointerId);
                       const update = (clientX: number) => {
                         const rect = el.getBoundingClientRect();
-                        const ratio = Math.min(
-                          1,
-                          Math.max(0, (clientX - rect.left) / rect.width),
-                        );
+                        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
                         const val = Math.round(ratio * 100);
                         setVolume(val);
                         setMuted(val === 0);
@@ -433,14 +395,8 @@ export default function StreamBox({
                       el.addEventListener("pointerup", onUp);
                     }}
                   >
-                    <div
-                      className="stream-vol-fill"
-                      style={{ width: `${currentVol}%` }}
-                    />
-                    <div
-                      className="stream-vol-thumb"
-                      style={{ left: `${currentVol}%` }}
-                    />
+                    <div className="stream-vol-fill" style={{ width: `${currentVol}%` }} />
+                    <div className="stream-vol-thumb" style={{ left: `${currentVol}%` }} />
                   </div>
                 </div>
               </div>
@@ -466,10 +422,7 @@ export default function StreamBox({
               <span>Kick</span>
             </a>
             <a
-              href={
-                info.youtube?.watchUrl ||
-                "https://www.youtube.com/@skatmaySQUAD"
-              }
+              href={info.youtube?.watchUrl || "https://www.youtube.com/@skatmaySQUAD"}
               target="_blank"
               rel="noreferrer"
             >
@@ -486,12 +439,7 @@ export default function StreamBox({
             </a>
           </div>
         </div>
-        <button
-          type="button"
-          title={tr("Закрыть")}
-          aria-label={tr("Закрыть")}
-          onClick={close}
-        >
+        <button type="button" title={tr("Закрыть")} aria-label={tr("Закрыть")} onClick={close}>
           ✕
         </button>
       </div>

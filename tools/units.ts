@@ -21,7 +21,7 @@ type SqUnit = {
 };
 type Build = { n: number; name: string };
 type Deck = { vehicles: Veh[]; perks: string[]; fob: Build[] };
-type Old = Deck & { faction: string; type: string; name: string; size?: string; def?: Deck };
+type Old = Deck & { id: string; faction: string; type: string; name: string; size?: string; def?: Deck };
 
 const root = new URL("../", import.meta.url);
 const cache = new URL("node_modules/.cache/zones/", root);
@@ -54,17 +54,6 @@ const PERKS: Record<string, string> = {
   OnlyLTV: "Only Light Tactical Vehicles available",
   NoUB32: "No UB32 Technicals",
   "HellCannon+": "Extra Hell Cannon",
-};
-const ICON: Record<string, string> = {
-  T_map_apc_open_turret: "map_apc",
-  T_map_helicopter_scout: "T_map_helicopter_lightcas",
-  T_map_jeep_antiair: "map_truck_antiair",
-  T_map_mgs: "map_ifv",
-  T_map_trackedrecon: "map_trackedifv",
-  T_map_truck_artillery: "map_jeep_artillery",
-  T_map_wheeledrecon: "map_ifv",
-  map_jeep_turret: "map_jeep",
-  map_trackedjeep: "map_trackedapc",
 };
 
 const API = "https://squadcalc.app/api/get/layer?name=";
@@ -117,7 +106,9 @@ const where = (key: string, size: string) => {
 };
 
 const old = JSON.parse(readFileSync(file, "utf8")) as Old[];
-const fobOf = (faction: string, name: string, suffix: string) => {
+const fobOf = (id: string, faction: string, name: string, suffix: string) => {
+  const same = old.find((o) => o.id === id);
+  if (same) return same;
   const mine = old.filter((o) => o.faction === faction && !o.size);
   return mine.find((o) => o.name === name) ?? mine.find((o) => o.type.replace(/\W/g, "") === suffix);
 };
@@ -127,7 +118,7 @@ const deck = (u: SqUnit, fob: Build[]): Deck => ({
     n: v.count,
     name: v.type,
     ...(v.delay > 0 ? { delay: v.delay } : {}),
-    icon: ICON[v.icon] ?? v.icon,
+    icon: v.icon,
     tickets: v.ticketValue,
     respawn: v.respawnTime,
     seats: v.icon === "map_tank" ? TANK_SEATS : v.passengerSeats + v.driverSeats,
@@ -142,10 +133,11 @@ for (const [key, u] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
   const r = ROLES[role];
   if (!r) continue;
   const suffix = rest.join("_");
-  const prev = fobOf(faction, u.displayName, suffix);
+  const id = [faction, suffix, r.size].filter(Boolean).join("_");
+  const prev = fobOf(id, faction, u.displayName, suffix);
   const d = r.def && units.get(`${faction}_${r.def}_${suffix}`);
   out.push({
-    id: [faction, suffix, r.size].filter(Boolean).join("_"),
+    id,
     faction,
     type: u.type,
     name: u.displayName,

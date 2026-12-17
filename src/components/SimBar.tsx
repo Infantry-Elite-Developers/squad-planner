@@ -1,13 +1,13 @@
 import { tr } from "../i18n";
 import { useMemo } from "react";
-import { endAt, type Drawing } from "../drawings";
+import { endAt, lineMoves, type Drawing } from "../drawings";
 import { fmtTime } from "../speeds";
 import { pause, play, seek, setMount, setRate, stop, useSim } from "../sim";
 
 const RATES = [1, 5, 10];
 
 export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
-  const drawings = all.filter((d) => d.kind !== "strike");
+  const drawings = all.filter((d) => d.kind !== "strike" && lineMoves(d).length > 0);
   const { t, playing, rate, mount, mapK } = useSim();
   const max = useMemo(
     () => drawings.reduce((m, d) => Math.max(m, endAt(d, mount, mapK)), 0),
@@ -49,11 +49,7 @@ export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
         ×{rate}
       </button>
       {RATES.map((r) => (
-        <button
-          key={r}
-          className={r === rate ? "sim-r on" : "sim-r"}
-          onClick={() => setRate(r)}
-        >
+        <button key={r} className={r === rate ? "sim-r on" : "sim-r"} onClick={() => setRate(r)}>
           ×{r}
         </button>
       ))}

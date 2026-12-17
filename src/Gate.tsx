@@ -30,9 +30,7 @@ export default function Gate() {
             <h2>{tr("Вход через Discord")}</h2>
             <p>
               {reason === "denied"
-                ? tr(
-                    "Чтобы сохранять тактики, нужно состоять на Discord-сервере ПЕХ ЭЛИТЫ.",
-                  )
+                ? tr("Чтобы сохранять тактики, нужно состоять на Discord-сервере ПЕХ ЭЛИТЫ.")
                 : tr("Не получилось войти, попробуй ещё раз.")}
             </p>
             <div className="dialog-actions">

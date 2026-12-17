@@ -7,12 +7,15 @@ import { toLatLng } from "../map/coords";
 import { allPts } from "../map/lanes";
 import { randomized, solve } from "../map/solver";
 import { outline, type Zones } from "../map/zones";
+import { Caches, Hexes } from "./ModeShapes";
 
 type Props = {
   points: CapturePoint[];
   layer: Layer;
   picked: number[];
   us: 0 | 1 | null;
+  own?: Record<string, number>;
+  onHex?: (n: number) => void;
   teams?: Teams;
   onToggle: (i: number) => void;
   onUs: (us: 0 | 1) => void;
@@ -47,6 +50,8 @@ export default function CurPoints({
   onUs,
   zones,
   teams,
+  own,
+  onHex,
 }: Props) {
   const shapes = useMemo(
     () =>
@@ -102,6 +107,8 @@ export default function CurPoints({
 
   return (
     <>
+      {layer.hex && <Hexes hex={layer.hex} us={us} own={own} onHex={onHex} />}
+      {layer.phases && <Caches phases={layer.phases} />}
       {bases.map((b, i) => {
         const color = tint[mCls(i as 0 | 1)];
         return (
@@ -174,12 +181,7 @@ export default function CurPoints({
             {z ? (
               <Polygon positions={z} interactive={false} pathOptions={style} />
             ) : (
-              <Circle
-                center={pos(idx)}
-                radius={p.r}
-                interactive={false}
-                pathOptions={style}
-              />
+              <Circle center={pos(idx)} radius={p.r} interactive={false} pathOptions={style} />
             )}
             <Marker
               position={pos(idx)}
@@ -191,18 +193,12 @@ export default function CurPoints({
       })}
       <Marker
         position={toLatLng(...m1)}
-        icon={mainIcon(
-          mCls(0),
-          (us === 1 ? teams?.red.faction : teams?.blue.faction) ?? "",
-        )}
+        icon={mainIcon(mCls(0), (us === 1 ? teams?.red.faction : teams?.blue.faction) ?? "")}
         eventHandlers={{ click: () => onUs(0) }}
       />
       <Marker
         position={toLatLng(...m2)}
-        icon={mainIcon(
-          mCls(1),
-          (us === 1 ? teams?.blue.faction : teams?.red.faction) ?? "",
-        )}
+        icon={mainIcon(mCls(1), (us === 1 ? teams?.blue.faction : teams?.red.faction) ?? "")}
         eventHandlers={{ click: () => onUs(1) }}
       />
     </>

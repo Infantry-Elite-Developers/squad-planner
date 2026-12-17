@@ -14,8 +14,8 @@ type PingState = { x: number; y: number; color: string; ph: string; t: number };
 function icon(u: User) {
   const el = document.createElement("div");
   el.innerHTML =
-    '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 3l16 7-7 2-2 7z" stroke="#0c0e11" stroke-width="1.5" stroke-linejoin="round"/></svg><span></span>';
-  el.querySelector("path")!.setAttribute("fill", color(u.id));
+    '<svg width="18" height="18" viewBox="0 0 24 24"><g transform="translate(4 4) rotate(-22.5)" fill="none" stroke-linejoin="miter"><path d="M-6.5 11 0 0 6.5 11" stroke="#151413" stroke-width="4.4"/><path d="M-6.5 11 0 0 6.5 11" stroke-width="2.4"/></g></svg><span></span>';
+  el.querySelector("path:last-child")!.setAttribute("stroke", color(u.id));
   const tag = el.querySelector("span")!;
   tag.textContent = u.name;
   tag.style.background = color(u.id);
@@ -53,15 +53,25 @@ export default function Cursors({
 
   useEffect(() => {
     let last = 0;
+    let wait = 0;
+    let next: Drag | null = null;
+    const push = () => {
+      wait = 0;
+      last = Date.now();
+      aw.setLocalStateField("drag", next);
+    };
     const off = onPreview(map, ({ ids, dx, dy, rot, by }) => {
       if (by) return;
-      const now = Date.now();
-      if (ids.length && now - last < 50) return;
-      last = now;
-      aw.setLocalStateField("drag", ids.length ? { ph, ids, dx, dy, rot } : null);
+      next = ids.length ? { ph, ids, dx, dy, rot } : null;
+      const gap = Date.now() - last;
+      if (!ids.length || gap >= 50) {
+        clearTimeout(wait);
+        push();
+      } else if (!wait) wait = window.setTimeout(push, 50 - gap);
     });
     return () => {
       off();
+      clearTimeout(wait);
       aw.setLocalStateField("drag", null);
     };
   }, [map, aw, ph]);
@@ -130,7 +140,7 @@ export default function Cursors({
         const u = st.user as User | undefined;
         if (id === aw.clientID || !c || !u) return;
         live.add(id);
-        const key = `${u.id}\n${u.name}`;
+        const key = `${u.id}\n${u.name}\n${color(u.id)}`;
         let e = marks.get(id);
         if (!e || e.key !== key) {
           e?.m.remove();

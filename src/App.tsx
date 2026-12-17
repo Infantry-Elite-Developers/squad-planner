@@ -1,5 +1,5 @@
 import { lang, setLang, tr } from "./i18n";
-import { BUILD, BUILD_TAG } from "./build";
+import { BUILD_TAG } from "./build";
 import {
   lazy,
   Suspense,
@@ -21,7 +21,7 @@ import SaveDialog from "./components/SaveDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
 import Invites from "./components/Invites";
-import { pathLen, turnPts, type Drawing } from "./drawings";
+import { pathLen, turnPts, type Drawing, type Stroke } from "./drawings";
 import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
 import LineSpeed from "./components/LineSpeed";
@@ -30,15 +30,15 @@ import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
-import Sidebar from "./components/Sidebar";
+import More from "./components/More";
+import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
-  ImageDownIcon,
+  GearIcon,
   InfoIcon,
   LinkIcon,
   MenuIcon,
   RedoIcon,
-  SlidersIcon,
   TrashIcon,
   UndoIcon,
 } from "./components/Icons";
@@ -52,13 +52,7 @@ import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import { loadZones, type Zones } from "./map/zones";
 import { advance, click, randomized } from "./map/solver";
 import borders from "./data/borders.json";
-import {
-  decodeShare,
-  encodeShare,
-  loadLocal,
-  saveLocal,
-  type Shared,
-} from "./save";
+import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
 import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Tactics from "./components/Tactics";
@@ -67,15 +61,20 @@ import {
   hexes,
   nums,
   okColor,
+  okGun,
   okLine,
+  okMark,
   okObj,
+  okTeam,
   okTeams,
   okZone,
   only,
+  owners,
   texts,
 } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
+import Strokes from "./components/Strokes";
 const Credits = lazy(() => import("./components/Credits"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
@@ -96,6 +95,11 @@ import {
 import { TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type FireMode, type Zone } from "./cmd";
 import CmdPicker from "./components/CmdPicker";
+import CalcLayer from "./components/CalcLayer";
+import ModeSwitch from "./components/ModeSwitch";
+import Notebook, { CalcStrip } from "./components/Notebook";
+import { legacy, useCalc, type Gun, type Mark } from "./calc";
+import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
 import { changed, desk as fetchDesk } from "./tickets";
@@ -110,11 +114,8 @@ const GOOD =
 import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
-  Array.isArray(v) &&
-  v.length > 0 &&
-  v.every((m) => MOVES.some((x) => x.id === m));
-const isColor = (v: unknown): v is string | undefined =>
-  v === undefined || typeof v === "string";
+  Array.isArray(v) && v.every((m) => MOVES.some((x) => x.id === m));
+const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
 const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   !!v &&
   typeof v === "object" &&
@@ -124,11 +125,12 @@ import { stop, setMapK } from "./sim";
 import { savePng } from "./exportImage.ts";
 import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
+import { okLoss, type Loss } from "./losses";
 import { useHistory } from "./history";
 import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
-import { getSideRoleOnLayer } from "./layerRole";
+import { getSideRoleOnLayer, oneSided } from "./layerRole";
 const EMPTY: Placed[] = [];
 const LINK = { on: "связь есть", off: "связи нет", wait: "подключается" };
 const LANGS = [
@@ -138,17 +140,15 @@ const LANGS = [
 ] as const;
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
-const upsert = <T extends { id: string }>(
-  list: T[] | undefined,
-  id: string,
-  v: T | undefined,
-) => {
+const upsert = <T extends { id: string }>(list: T[] | undefined, id: string, v: T | undefined) => {
   const l = list ?? [];
   const i = l.findIndex((x) => x.id === id);
   if (!v) return i < 0 ? l : l.filter((_, j) => j !== i);
   return i < 0 ? [...l, v] : l.map((x, j) => (j === i ? v : x));
 };
 const NO_ZONES: Zone[] = [];
+const NO_GUNS: Gun[] = [];
+const NO_MARKS: Mark[] = [];
 const TIPS = TOUCH ? TAPS : MOUSE;
 const TIPS_ALL = TOUCH ? TAPS_ALL : MOUSE_ALL;
 const noKey = (s: string) => (TOUCH ? s.replace(/ \(G\)$/, "") : s);
@@ -174,6 +174,15 @@ const ARMOR_RANK: Record<string, number> = {
   map_truck_logistics: 5,
   map_jeep_logistics: 5,
   T_map_trackedapc_logistics: 5,
+  map_jeep_turret: 3,
+  T_map_jeep_antiair: 3,
+  T_map_truck_artillery: 4,
+  T_map_apc_open_turret: 2,
+  T_map_wheeledrecon: 1,
+  map_trackedjeep: 2,
+  T_map_trackedapc_noturret: 2,
+  T_map_trackedrecon: 1,
+  T_map_mgs: 1,
 };
 const UNIT_LEN: Record<string, number> = {
   map_tank: 9,
@@ -196,6 +205,15 @@ const UNIT_LEN: Record<string, number> = {
   map_jeep_logistics: 4.5,
   map_antiair: 5,
   map_motorcycle: 2.5,
+  map_jeep_turret: 4.5,
+  T_map_jeep_antiair: 4.5,
+  T_map_truck_artillery: 7,
+  T_map_apc_open_turret: 7,
+  T_map_wheeledrecon: 7,
+  map_trackedjeep: 7,
+  T_map_trackedapc_noturret: 7,
+  T_map_trackedrecon: 7,
+  T_map_mgs: 7,
 };
 const UNIT_WIDTH: Record<string, number> = {
   map_tank: 3.7,
@@ -218,10 +236,18 @@ const UNIT_WIDTH: Record<string, number> = {
   map_jeep_logistics: 2.2,
   map_antiair: 2.8,
   map_motorcycle: 1,
+  map_jeep_turret: 2.2,
+  T_map_jeep_antiair: 2.2,
+  T_map_truck_artillery: 2.6,
+  T_map_apc_open_turret: 2.8,
+  T_map_wheeledrecon: 3,
+  map_trackedjeep: 3,
+  T_map_trackedapc_noturret: 3,
+  T_map_trackedrecon: 3.2,
+  T_map_mgs: 3,
 };
 const unitWidth = (type: string) => UNIT_WIDTH[type] ?? 2.8;
-const unitLen = (type: string) =>
-  UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
+const unitLen = (type: string) => UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
 const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
@@ -238,43 +264,25 @@ export default function App({ me }: { me: Me | null }) {
     setNotFound(false);
   };
   const [init] = useState(loadLocal);
-  const query = new URLSearchParams(window.location.search);
-  const ephemeral = query.get("overlay") === "1";
-  const queryMap = query.get("map");
-  const initialMap = hasMap(queryMap ?? undefined)
-    ? queryMap!
-    : hasMap(init?.mapId)
-      ? init!.mapId
-      : MAPS[0].id;
-  const queryLayer = query.get("layer") ?? undefined;
-  const validQueryLayer = queryLayer && mapsInfo[initialMap]?.layers.some((layer) => layer.id === queryLayer)
-    ? queryLayer
-    : undefined;
-  const [mapId, setMapId] = useState(
-    initialMap,
-  );
+  const [mapId, setMapId] = useState(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id);
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
-  const [side, setSide] = usePref<Side>(
-    "side",
-    "blue",
-    oneOf("blue", "green", "red", "orange"),
+  const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
+  const [panelTab, setPanelTab] = usePref<Tab>(
+    "tab",
+    "teams",
+    oneOf("teams", "objects", "tactics", "layers"),
   );
-  const [mvs, setMvs] = usePref<MoveClass[]>("moves", ["logi"], isMoves);
+  const [mvs, setMvs] = usePref<MoveClass[]>("lineMoves", [], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
   const [squad, setSquad] = useState<number | null>(null);
-  const [plans, setPlans] = useState<Record<string, Placed[]>>(
-    init?.plans ?? {},
-  );
+  const [plans, setPlans] = useState<Record<string, Placed[]>>(init?.plans ?? {});
   const [lines, setLines] = useState<Record<string, Drawing[]>>(() => {
     const out: Record<string, Drawing[]> = {};
     for (const [k, v] of Object.entries(init?.lines ?? {}))
-      out[k] = v.filter(
-        (d) =>
-          d.pts.length > 1 && pathLen(d.pts) >= (d.kind === "brush" ? 3 : 10),
-      );
+      out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= (d.kind === "brush" ? 3 : 10));
     return out;
   });
   const [showGrid, setShowGrid] = usePref("grid", true, isBool);
@@ -288,25 +296,21 @@ export default function App({ me }: { me: Me | null }) {
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
   const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
-    validQueryLayer ?? (initialMap === init?.mapId ? init?.layerId : undefined) ?? firstLayer(initialMap),
+    init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
+  const [hexOwn, setHexOwn] = useState<Record<string, number>>(() => owners(init?.own));
   const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
-  const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(
-    init?.gnames ?? {},
-  );
+  const [losses, setLosses] = useState<Loss[]>(init?.losses ?? []);
+  const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
   const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
   const [fireMode, setFireMode] = usePref<FireMode>(
     "fireMode",
     "mortar",
     oneOf("mortar", "rocket", "sector"),
   );
-  const [fireColor, setFireColor] = usePref<string | undefined>(
-    "fireColor",
-    undefined,
-    isColor,
-  );
+  const [fireColor, setFireColor] = usePref<string | undefined>("fireColor", undefined, isColor);
   const [cmdSize, setCmdSize] = usePref<number>(
     "cmdSize",
     0,
@@ -329,12 +333,11 @@ export default function App({ me }: { me: Me | null }) {
     (v): v is number => typeof v === "number" && [2, 4, 7, 12].includes(v),
   );
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
-  const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(
-    init?.gcols ?? {},
-  );
-  const [phases, setPhases] = useState<Record<string, Phase[]>>(
-    init?.phases ?? {},
-  );
+  const [old] = useState(() => (init?.guns || init?.marks ? null : legacy()));
+  const [guns, setGuns] = useState<Record<string, Gun[]>>(init?.guns ?? old?.guns ?? {});
+  const [marks, setMarks] = useState<Record<string, Mark[]>>(init?.marks ?? old?.marks ?? {});
+  const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(init?.gcols ?? {});
+  const [phases, setPhases] = useState<Record<string, Phase[]>>(init?.phases ?? {});
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
   const [toast, setToast] = useState<ToastItem | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -373,6 +376,33 @@ export default function App({ me }: { me: Me | null }) {
   }, [hints]);
   const hovered = useRef<string | null>(null);
   const map = MAPS.find((m) => m.id === mapId)!;
+  const gunList = guns[mapId] ?? NO_GUNS;
+  const markList = marks[mapId] ?? NO_MARKS;
+  const calc = useCalc(
+    map.id,
+    map.width,
+    map.height,
+    tool === "calc",
+    gunList,
+    markList,
+    (f) => setGuns((p) => ({ ...p, [mapId]: f(p[mapId] ?? NO_GUNS) })),
+    (f) => setMarks((p) => ({ ...p, [mapId]: f(p[mapId] ?? NO_MARKS) })),
+  );
+  const mortar = tool === "calc";
+  const [book, setBook] = useState(false);
+  const [calcFocus, setCalcFocus] = useState<string | null>(null);
+  const [calcHot, setCalcHot] = useState<string | null>(null);
+  const [calcSel, setCalcSel] = useState<string | null>(null);
+  const calcFocused = useCallback(() => setCalcFocus(null), []);
+  const bookOpen = () => (matchMedia(PHONE).matches ? book : !shut.r);
+  const openBook = (v: boolean) =>
+    matchMedia(PHONE).matches ? setBook(v) : setShut((s) => ({ ...s, r: !v }));
+  const pickMark = (id: string, fresh: boolean) => {
+    if (matchMedia(PHONE).matches) return;
+    const open = bookOpen();
+    if (!fresh) openBook(true);
+    if (!fresh || (open && !TOUCH)) setCalcFocus(id);
+  };
   useEffect(() => {
     setMapK(mapSpeed(map.id));
   }, [map.id]);
@@ -383,21 +413,12 @@ export default function App({ me }: { me: Me | null }) {
   const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
   const cmdKeys = cmdChoices(teams);
-  const cmdPick = cmdKeys.includes(cmdAbility)
-    ? cmdAbility
-    : (cmdKeys[0] ?? "");
+  const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
-  const blank =
-    !objects.length && !draws.length && !zoneList.length && phs.length < 2;
+  const blank = !objects.length && !draws.length && !zoneList.length && phs.length < 2;
 
-  useEffect(() => {
-    fetch("http://127.0.0.1:17321/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "state", mapId, objects, drawings: draws, zones: zoneList }) }).catch(() => undefined);
-  }, [mapId, objects, draws, zoneList]);
-
-  const [room, setRoom] = useState<Room | null>(() =>
-    me ? readRoom() : null,
-  );
+  const [room, setRoom] = useState<Room | null>(() => (me ? readRoom() : null));
   useEffect(() => saveRoom(room), [room]);
   const [tac, setTac] = useState<{
     map: string;
@@ -430,6 +451,10 @@ export default function App({ me }: { me: Me | null }) {
               gn: names as Record<string, string>,
               gc: gcols[mapId] ?? {},
               z: zoneList,
+              hx: hexOwn,
+              mg: gunList,
+              mt: markList,
+              ls: losses,
             } as Snap,
           }
         : null,
@@ -439,6 +464,7 @@ export default function App({ me }: { me: Me | null }) {
       layerId,
       us,
       picked,
+      hexOwn,
       teams,
       phs,
       plans,
@@ -446,6 +472,9 @@ export default function App({ me }: { me: Me | null }) {
       names,
       gcols,
       zoneList,
+      gunList,
+      markList,
+      losses,
     ],
   );
   const full = (s: Snap) => {
@@ -453,25 +482,25 @@ export default function App({ me }: { me: Me | null }) {
     setLayerId(s.l);
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
+    setHexOwn(owners(s.hx));
     setTeams(okTeams(s.t) ? s.t : NO_TEAMS);
     setPhases((p) => ({ ...p, [m]: s.phases }));
     setPlans((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach(
-        (f) => (o[planKey(m, f.id)] = only(s.objs[f.id], okObj)),
-      );
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.objs[f.id], okObj)));
       return o;
     });
     setLines((p) => {
       const o = dropPhases(p, m);
-      s.phases.forEach(
-        (f) => (o[planKey(m, f.id)] = only(s.lines[f.id], okLine)),
-      );
+      s.phases.forEach((f) => (o[planKey(m, f.id)] = only(s.lines[f.id], okLine)));
       return o;
     });
     setGnames((p) => ({ ...p, [m]: texts(s.gn) }));
     setGcols((p) => ({ ...p, [m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [m]: only(s.z, okZone) }));
+    setGuns((p) => ({ ...p, [m]: only(s.mg, okGun) }));
+    setMarks((p) => ({ ...p, [m]: only(s.mt, okMark) }));
+    setLosses(only(s.ls, okLoss));
     setCurPh((p) => ({
       ...p,
       [m]: s.phases.some((f) => f.id === p[m]) ? p[m] : s.phases[0].id,
@@ -485,11 +514,13 @@ export default function App({ me }: { me: Me | null }) {
       z: okZone,
       gn: (v) => typeof v === "string",
       gc: okColor,
+      hx: okTeam,
+      mg: okGun,
+      mt: okMark,
+      ls: okLoss,
     };
     const cs = all.map((c) =>
-      c.v !== undefined && ok[c.name] && !ok[c.name](c.v)
-        ? { ...c, v: undefined }
-        : c,
+      c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
     );
     const by = (n: string) => cs.filter((c) => c.name === n);
     const items = <T extends { id: string }>(
@@ -527,21 +558,39 @@ export default function App({ me }: { me: Me | null }) {
     items<Drawing>("lines", setLines);
     rec("gn", setGnames);
     rec("gc", setGcols);
+    const hx = by("hx");
+    if (hx.length)
+      setHexOwn((p) => {
+        const o = { ...p };
+        for (const { key, v } of hx) {
+          if (v === undefined) delete o[key];
+          else o[key] = v as number;
+        }
+        return o;
+      });
     for (const { key, v } of by("meta")) {
       if (key === "l") setLayerId(v as string);
       if (key === "u") setUs(v === 1 ? 1 : 0);
       if (key === "p") setPicked(nums(v));
       if (key === "t") setTeams(okTeams(v) ? v : NO_TEAMS);
     }
-    const z = by("z");
-    if (z.length)
-      setZones((p) => ({
-        ...p,
-        [m]: z.reduce(
-          (l, { key, v }) => upsert(l, key, v as Zone | undefined),
-          p[m] ?? [],
-        ),
-      }));
+    const byId = <T extends { id: string }>(
+      n: string,
+      set: Dispatch<SetStateAction<Record<string, T[]>>>,
+    ) => {
+      const c = by(n);
+      if (c.length)
+        set((p) => ({
+          ...p,
+          [m]: c.reduce((l, { key, v }) => upsert(l, key, v as T | undefined), p[m] ?? []),
+        }));
+    };
+    byId<Zone>("z", setZones);
+    byId<Gun>("mg", setGuns);
+    byId<Mark>("mt", setMarks);
+    const ls = by("ls");
+    if (ls.length)
+      setLosses((p) => ls.reduce((l, { key, v }) => upsert(l, key, v as Loss | undefined), p));
     const f = by("phases");
     if (f.length)
       setPhases((p) => {
@@ -585,6 +634,7 @@ export default function App({ me }: { me: Me | null }) {
     },
   });
   const { claim } = live;
+  const crews = useCrews(room ? live.aw : null, calc.claim, me);
   const selIds = useMemo(
     () => new Set(sel.filter((id) => objects.some((o) => o.id === id))),
     [sel, objects],
@@ -631,61 +681,40 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
-  const invasion = layer?.mode === "Invasion";
+  const invasion = oneSided(layer?.mode);
   const deckTeams = useMemo(() => {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
     return { blue: t(teams.blue), red: t(teams.red) };
   }, [teams, invasion, layerId]);
-  const fitTeamsToLayer = useCallback(
-    (nextLayer: string, prevTeams: Teams, us: 0 | 1): Teams => {
-      const fixSide = (t: Team, side: Side): Team => {
-        if (!t.faction) return { ...t, faction: "", type: "", def: false };
-        if (!isFactionAllowedOnLayer(nextLayer, side, t.faction, us)) {
-          return { ...t, faction: "", type: "", def: false };
-        }
-        if (
-          t.type &&
-          !isUnitAllowedOnLayer(
-            nextLayer,
-            side,
-            t.faction,
-            t.type,
-            undefined,
-            us,
-          )
-        ) {
-          return { ...t, faction: "", type: "", def: false };
-        }
-        return t;
-      };
-      return {
-        blue: fixSide(prevTeams.blue, "blue"),
-        red: fixSide(prevTeams.red, "red"),
-      };
-    },
-    [],
-  );
-  const labels = useMemo(
-    () => resolveLabels(objects, deckTeams, us),
-    [objects, deckTeams, us],
-  );
+  const fitTeamsToLayer = useCallback((nextLayer: string, prevTeams: Teams, us: 0 | 1): Teams => {
+    const fixSide = (t: Team, side: Side): Team => {
+      if (!t.faction) return { ...t, faction: "", type: "", def: false };
+      if (!isFactionAllowedOnLayer(nextLayer, side, t.faction, us)) {
+        return { ...t, faction: "", type: "", def: false };
+      }
+      if (t.type && !isUnitAllowedOnLayer(nextLayer, side, t.faction, t.type, undefined, us)) {
+        return { ...t, faction: "", type: "", def: false };
+      }
+      return t;
+    };
+    return {
+      blue: fixSide(prevTeams.blue, "blue"),
+      red: fixSide(prevTeams.red, "red"),
+    };
+  }, []);
+  const labels = useMemo(() => resolveLabels(objects, deckTeams, us), [objects, deckTeams, us]);
   useEffect(() => {
     if (!layerId) return;
     setTeams((prev) => {
       const sanitize = (t: Team, s: Side): Team => {
         const nextDef = getSideRoleOnLayer(layerId, s, us) === "defense";
         if (!t.faction) {
-          return t.type || t.def !== nextDef
-            ? { faction: "", type: "", def: nextDef }
-            : t;
+          return t.type || t.def !== nextDef ? { faction: "", type: "", def: nextDef } : t;
         }
         if (!isFactionAllowedOnLayer(layerId, s, t.faction, us)) {
           return { faction: "", type: "", def: nextDef };
         }
-        if (
-          t.type &&
-          !isUnitAllowedOnLayer(layerId, s, t.faction, t.type, undefined, us)
-        ) {
+        if (t.type && !isUnitAllowedOnLayer(layerId, s, t.faction, t.type, undefined, us)) {
           return { faction: "", type: "", def: nextDef };
         }
         return t.def === nextDef ? t : { ...t, def: nextDef };
@@ -696,21 +725,21 @@ export default function App({ me }: { me: Me | null }) {
       return { ...prev, blue: nextBlue, red: nextRed };
     });
   }, [layerId, us]);
-  const layerOpts = layers.map((l) => ({ value: l.id, label: l.id }));
+  const layerOpts = layers.map((l) => ({
+    value: l.id,
+    label: l.id.replace(/^[^_]+_/, "").replace(/_/g, " "),
+  }));
 
-  const flash = useCallback(
-    (text: ReactNode, want?: ToastKind, ms?: number) => {
-      const s = typeof text === "string" ? text : "";
-      const kind = want ?? (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
-      setToast({
-        key: Date.now(),
-        body: text,
-        kind,
-        ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)),
-      });
-    },
-    [],
-  );
+  const flash = useCallback((text: ReactNode, want?: ToastKind, ms?: number) => {
+    const s = typeof text === "string" ? text : "";
+    const kind = want ?? (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
+    setToast({
+      key: Date.now(),
+      body: text,
+      kind,
+      ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)),
+    });
+  }, []);
 
   useEffect(() => {
     const names = {
@@ -752,14 +781,10 @@ export default function App({ me }: { me: Me | null }) {
             const body = t.body.replace(/\s+/g, " ").trim();
             return `${tr("Новое обращение #{id} · {level}", { id: t.id, level: levels[t.level] ?? t.level })}: ${body.length > 90 ? `${body.slice(0, 90)}…` : body}`;
           });
-          fresh.forEach((t, i) =>
-            addNotice({ text: texts[i], ticket: t.id, desk: true }),
-          );
+          fresh.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id, desk: true }));
           if (texts.length && !quiet)
             flash(
-              texts.length === 1
-                ? texts[0]
-                : tr("Новых обращений: {n}", { n: texts.length }),
+              texts.length === 1 ? texts[0] : tr("Новых обращений: {n}", { n: texts.length }),
               "info",
               9000,
             );
@@ -794,18 +819,17 @@ export default function App({ me }: { me: Me | null }) {
     setSel([]);
   }, [pk]);
 
-  const hist = useHistory(
-    { plans, lines, gnames, gcols, zones, phases },
-    (s) => {
-      setZones(s.zones);
-      setPhases(s.phases);
-      setGcols(s.gcols);
-      setPlans(s.plans);
-      setLines(s.lines);
-      setGnames(s.gnames);
-      setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
-    },
-  );
+  const hist = useHistory({ plans, lines, gnames, gcols, zones, phases, guns, marks }, (s) => {
+    setZones(s.zones);
+    setGuns(s.guns);
+    setMarks(s.marks);
+    setPhases(s.phases);
+    setGcols(s.gcols);
+    setPlans(s.plans);
+    setLines(s.lines);
+    setGnames(s.gnames);
+    setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
+  });
   const inRoom = !!room;
   const { undo: liveUndo, redo: liveRedo } = live;
   const undo = useCallback(() => {
@@ -816,33 +840,39 @@ export default function App({ me }: { me: Me | null }) {
   }, [hist, flash, inRoom, liveRedo]);
 
   useEffect(() => {
-    if (ephemeral) return;
     saveLocal({
       mapId,
       layerId,
       us,
       picked,
+      own: hexOwn,
       plans,
       lines,
       teams,
       gnames,
       gcols,
       zones,
+      guns,
+      marks,
+      losses,
       phases,
       phase: curPh,
     });
   }, [
-    ephemeral,
     mapId,
     layerId,
     us,
     picked,
+    hexOwn,
     plans,
     lines,
     teams,
     gnames,
     gcols,
     zones,
+    guns,
+    marks,
+    losses,
     phases,
     curPh,
   ]);
@@ -854,9 +884,8 @@ export default function App({ me }: { me: Me | null }) {
     setLayerId(typeof s.l === "string" ? s.l : firstLayer(s.m));
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
-    const fs = (
-      Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]
-    ).map((f) => ({
+    setHexOwn(owners(s.hx));
+    const fs = (Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]).map((f) => ({
       n: typeof f?.n === "string" ? f.n : "",
       o: only(f?.o, okObj),
       d: only(f?.d, okLine),
@@ -881,6 +910,8 @@ export default function App({ me }: { me: Me | null }) {
     setGnames((p) => ({ ...p, [s.m]: texts(s.gn) }));
     setGcols((p) => ({ ...p, [s.m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [s.m]: only(s.z, okZone) }));
+    setGuns((p) => ({ ...p, [s.m]: only(s.mg, okGun) }));
+    setMarks((p) => ({ ...p, [s.m]: only(s.mt, okMark) }));
     return true;
   }, []);
 
@@ -895,14 +926,8 @@ export default function App({ me }: { me: Me | null }) {
           () => null,
         );
     load.then((s) => {
-      history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search,
-      );
-      flash(
-        s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"),
-      );
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
     });
   }, [flash, apply]);
 
@@ -910,14 +935,11 @@ export default function App({ me }: { me: Me | null }) {
   const png = async () => {
     if (!stage.current) return;
     try {
-      const title =
-        room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
+      const title = room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
       const n = phs.length > 1 ? ` ${phaseName(phs, ph)}` : "";
       await savePng(
         stage.current,
-        title
-          ? `${map.name} - ${title}${n && ` -${n}`}`
-          : `${map.name} ${layerId}${n}`.trim(),
+        title ? `${map.name} - ${title}${n && ` -${n}`}` : `${map.name} ${layerId}${n}`.trim(),
         map.width,
         map.height,
       );
@@ -947,6 +969,9 @@ export default function App({ me }: { me: Me | null }) {
     gn: names,
     gc: gcols[mapId],
     z: zoneList,
+    hx: Object.keys(hexOwn).length ? hexOwn : undefined,
+    mg: gunList.length ? gunList : undefined,
+    mt: markList.length ? markList : undefined,
   });
 
   const planSig = (s: Shared) =>
@@ -956,6 +981,8 @@ export default function App({ me }: { me: Me | null }) {
       s.t ?? null,
       s.gn ?? {},
       s.gc ?? {},
+      s.mg ?? [],
+      s.mt ?? [],
     ]);
   useEffect(() => {
     if (mark.current !== mapId) return;
@@ -1031,9 +1058,7 @@ export default function App({ me }: { me: Me | null }) {
           () => null,
         )
       : null;
-    const url = short
-      ? `${base}#s=${short}`
-      : `${base}#p=${await encodeShare(plan)}`;
+    const url = short ? `${base}#s=${short}` : `${base}#p=${await encodeShare(plan)}`;
     try {
       await navigator.clipboard.writeText(url);
       flash(tr("Ссылка скопирована"));
@@ -1048,16 +1073,19 @@ export default function App({ me }: { me: Me | null }) {
     setLayerId(firstLayer(id));
     setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev, 0));
     setPicked([]);
+    setHexOwn({});
     setUs(0);
     setSel([]);
   };
   const chLayer = (id: string) => {
     setLayerId(id);
     setPicked([]);
+    setHexOwn({});
     setTeams((prev) => fitTeamsToLayer(id, prev, us));
   };
   const resetPts = () => {
     setPicked([]);
+    setHexOwn({});
     setUs(0);
   };
   const toggle = useCallback(
@@ -1071,18 +1099,35 @@ export default function App({ me }: { me: Me | null }) {
       if (i !== us) {
         setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
       }
-      if (!layer) return setUs(i);
-      if (layer.mode === "Invasion") {
-        setUs(i);
-        setPicked(advance(layer, [], i));
-        return;
-      }
-      if (!randomized(layer)) return setUs(i);
+      if (!layer || !randomized(layer)) return setUs(i);
       setUs(i);
       setPicked(advance(layer, [], i));
     },
     [layer, us],
   );
+  const flipHex = useCallback(
+    (n: number) => {
+      const cell = layer?.hex?.cells.find((c) => c[3] === n);
+      if (!cell) return;
+      const mine = us + 1;
+      const theirs = 2 - us;
+      setHexOwn((p) => {
+        const cur = p[n] ?? cell[2];
+        const next = cur === mine ? theirs : cur === theirs ? 0 : mine;
+        const o = { ...p };
+        if (next === cell[2]) delete o[n];
+        else o[n] = next;
+        return o;
+      });
+    },
+    [layer, us],
+  );
+  const hexCount = useMemo(() => {
+    if (!layer?.hex) return undefined;
+    const c = [0, 0, 0];
+    for (const cell of layer.hex.cells) c[hexOwn[cell[3]] ?? cell[2]]++;
+    return { ours: c[us + 1], theirs: c[2 - us], none: c[0] };
+  }, [layer, hexOwn, us]);
   const ptsLayer = useMemo(
     () =>
       showPts && data && layer ? (
@@ -1092,6 +1137,8 @@ export default function App({ me }: { me: Me | null }) {
           layer={layer}
           picked={picked}
           us={us}
+          own={hexOwn}
+          onHex={tool === "pan" ? flipHex : undefined}
           onToggle={toggle}
           onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
@@ -1104,6 +1151,9 @@ export default function App({ me }: { me: Me | null }) {
       layer,
       picked,
       us,
+      hexOwn,
+      tool,
+      flipHex,
       toggle,
       pickMain,
       caps,
@@ -1146,9 +1196,7 @@ export default function App({ me }: { me: Me | null }) {
       const k = keep();
       if (also) k.add(also);
       const now = new Set([...objs, ...lns].map((o) => o.g));
-      const was = new Set(
-        [...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0),
-      );
+      const was = new Set([...objsRef.current, ...drawsRef.current].map((o) => o.g ?? 0));
       forget([...was].filter((g) => g > 0 && !now.has(g) && g !== squad));
       setPlans((p) => ({ ...p, [pk]: tidyGroups(objs, lns, k) }));
       setLines((p) => ({ ...p, [pk]: tidyGroups(lns, objs, k) }));
@@ -1184,13 +1232,39 @@ export default function App({ me }: { me: Me | null }) {
     },
     [side, showPing, live.aw, ph],
   );
+  const strokeAt = useRef(0);
+  const strokeOn = useRef(false);
+  const strokeLater = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sendStroke = useCallback(
+    (s: Stroke | null) => {
+      const aw = live.aw;
+      if (!aw) return;
+      clearTimeout(strokeLater.current);
+      if (!s) {
+        if (strokeOn.current) aw.setLocalStateField("stroke", null);
+        strokeOn.current = false;
+        return;
+      }
+      const send = () => {
+        strokeAt.current = Date.now();
+        strokeOn.current = true;
+        const pts = s.pts.map((p) => ({
+          x: Math.round(p.x * 10) / 10,
+          y: Math.round(p.y * 10) / 10,
+        }));
+        aw.setLocalStateField("stroke", { ...s, pts, ph });
+      };
+      const wait = strokeAt.current + 60 - Date.now();
+      if (wait <= 0) send();
+      else strokeLater.current = setTimeout(send, wait);
+    },
+    [live.aw, ph],
+  );
   const place = useCallback(
     (p: Point) => {
       if (tool === "place" && selected) {
         add(selected, p);
-        setRecent((r) =>
-          [selected, ...r.filter((x) => x !== selected)].slice(0, 6),
-        );
+        setRecent((r) => [selected, ...r.filter((x) => x !== selected)].slice(0, 6));
       } else if (tool === "mark") ping(p);
       else if (tool === "pan") setSel([]);
     },
@@ -1214,9 +1288,7 @@ export default function App({ me }: { me: Me | null }) {
       const cx = (x: number) => Math.min(Math.max(x, 0), map.width - 1);
       const cy = (y: number) => Math.min(Math.max(y, 0), map.height - 1);
       edit((list) =>
-        list.map((o) =>
-          ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o,
-        ),
+        list.map((o) => (ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o)),
       );
       editLines((list) =>
         list.map((d) =>
@@ -1232,9 +1304,7 @@ export default function App({ me }: { me: Me | null }) {
     [edit, editLines, map.width, map.height],
   );
   const linesFor = useCallback((ids: string[]) => {
-    const gs = new Set(
-      objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g),
-    );
+    const gs = new Set(objsRef.current.filter((o) => ids.includes(o.id)).map((o) => o.g));
     const all = ids.every((id) => selRef.current.has(id));
     return drawsRef.current
       .filter((d) => (d.g && gs.has(d.g)) || (all && selRef.current.has(d.id)))
@@ -1251,8 +1321,7 @@ export default function App({ me }: { me: Me | null }) {
         : new Set([id]);
   }, []);
   const moveGroup = useCallback(
-    (ids: string[], dx: number, dy: number) =>
-      shift(new Set([...ids, ...linesFor(ids)]), dx, dy),
+    (ids: string[], dx: number, dy: number) => shift(new Set([...ids, ...linesFor(ids)]), dx, dy),
     [shift, linesFor],
   );
   const moveLine = useCallback(
@@ -1262,12 +1331,8 @@ export default function App({ me }: { me: Me | null }) {
   const dragIds = useCallback(
     (id: string) => {
       if (drawsRef.current.some((d) => d.id === id)) return [...lineSet(id)];
-      const sel = objsRef.current
-        .filter((o) => selRef.current.has(o.id))
-        .map((o) => o.id);
-      return selRef.current.has(id) && selRef.current.size > 1
-        ? [...sel, ...linesFor(sel)]
-        : [id];
+      const sel = objsRef.current.filter((o) => selRef.current.has(o.id)).map((o) => o.id);
+      return selRef.current.has(id) && selRef.current.size > 1 ? [...sel, ...linesFor(sel)] : [id];
     },
     [linesFor, lineSet],
   );
@@ -1279,26 +1344,23 @@ export default function App({ me }: { me: Me | null }) {
     }
     if (add && ids.length === 1) {
       const id = ids[0];
-      setSel((prev) =>
-        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-      );
+      setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
       return;
     }
     const items = [...objsRef.current, ...drawsRef.current];
     const gs = new Set(items.filter((o) => ids.includes(o.id)).map((o) => o.g));
-    const full = items
-      .filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g)))
-      .map((o) => o.id);
+    const full = items.filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g))).map((o) => o.id);
     setSel((prev) => (add ? [...new Set([...prev, ...full])] : full));
   }, []);
   const selGroup = useMemo(() => {
     const g = [...objects, ...draws].find((o) => selAll.has(o.id))?.g;
     if (!g) return null;
-    const n =
-      objects.filter((o) => o.g === g).length +
-      draws.filter((d) => d.g === g).length;
+    const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
     return n === selAll.size ? g : null;
   }, [objects, draws, selAll]);
+  useEffect(() => {
+    if (selGroup && selGroup > 0) setSquad(selGroup);
+  }, [selGroup]);
   const editNames = useCallback(
     (fn: (m: Record<number, string>) => void) =>
       setGnames((p) => {
@@ -1309,25 +1371,20 @@ export default function App({ me }: { me: Me | null }) {
     [mapId],
   );
   const redSel =
-    selAll.size > 0 &&
-    [...objects, ...draws].every((o) => !selAll.has(o.id) || o.side === "red");
+    selAll.size > 0 && [...objects, ...draws].every((o) => !selAll.has(o.id) || o.side === "red");
   const selSquads = useMemo(
     () =>
       [
         ...new Set(
           [...objects, ...draws]
-            .filter(
-              (o) => selAll.has(o.id) && o.side !== "red" && (o.g ?? 0) > 0,
-            )
+            .filter((o) => selAll.has(o.id) && o.side !== "red" && (o.g ?? 0) > 0)
             .map((o) => o.g!),
         ),
       ].sort((a, b) => a - b),
     [objects, draws, selAll],
   );
   const leave = useMemo(() => {
-    const own = [...objects, ...draws].filter(
-      (o) => selAll.has(o.id) && o.side !== "red",
-    );
+    const own = [...objects, ...draws].filter((o) => selAll.has(o.id) && o.side !== "red");
     const to = squad ?? selSquads[0];
     return to && own.length && own.every((o) => o.g === to) ? to : 0;
   }, [objects, draws, selAll, squad, selSquads]);
@@ -1350,8 +1407,7 @@ export default function App({ me }: { me: Me | null }) {
       claim(e, [...selAll]);
       return;
     }
-    const ok = (o: { id: string; side: Side }) =>
-      selAll.has(o.id) && o.side !== "red";
+    const ok = (o: { id: string; side: Side }) => selAll.has(o.id) && o.side !== "red";
     if (![...objects, ...draws].some(ok)) return;
     if (leave) {
       const out = <T extends { id: string; side: Side; g?: number }>(o: T) =>
@@ -1400,9 +1456,7 @@ export default function App({ me }: { me: Me | null }) {
     const mine = new Set(ids);
     const all = [...objects, ...draws];
     if (!all.some((o) => mine.has(o.id) && o.g === n)) return;
-    const taken = new Set(
-      all.filter((o) => o.g && !mine.has(o.id)).map((o) => o.g!),
-    );
+    const taken = new Set(all.filter((o) => o.g && !mine.has(o.id)).map((o) => o.g!));
     let m = n < 0 ? Math.min(0, ...taken) - 1 : 1;
     if (n > 0) while (taken.has(m) || m in names) m++;
     if (m > 9) return flash(tr("Максимум 9 отрядов"));
@@ -1428,10 +1482,7 @@ export default function App({ me }: { me: Me | null }) {
     lostRef.current = relocate;
   });
   const squadNums = [
-    ...new Set([
-      ...Object.keys(names).map(Number),
-      ...[...objects, ...draws].map((o) => o.g ?? 0),
-    ]),
+    ...new Set([...Object.keys(names).map(Number), ...[...objects, ...draws].map((o) => o.g ?? 0)]),
   ]
     .filter((n) => n > 0)
     .sort((a, b) => a - b);
@@ -1439,8 +1490,7 @@ export default function App({ me }: { me: Me | null }) {
   const numsKey = squadNums.join(",");
   const colors = useMemo(() => {
     const out: Record<number, string> = {};
-    for (const n of numsKey.split(",").filter(Boolean).map(Number))
-      out[n] = squadColor(n, custom);
+    for (const n of numsKey.split(",").filter(Boolean).map(Number)) out[n] = squadColor(n, custom);
     return out;
   }, [numsKey, custom]);
   const setColor = (n: number, c: string) => {
@@ -1455,24 +1505,15 @@ export default function App({ me }: { me: Me | null }) {
     setSquad(n);
   };
   const removeSquad = (n: number) => {
-    const out = <T extends { g?: number }>(o: T) =>
-      o.g === n ? { ...o, g: undefined } : o;
+    const out = <T extends { g?: number }>(o: T) => (o.g === n ? { ...o, g: undefined } : o);
     forget([n]);
     setBoth(objects.map(out), draws.map(out));
     setSquad(null);
   };
   const selectSquad = (n: number) =>
     setSel([...objects, ...draws].filter((o) => o.g === n).map((o) => o.id));
-  const lineUpSquad = (
-    n: number,
-    step = 15,
-    bendAfter = 0,
-    bendDir: 1 | -1 = 1,
-    soft = false,
-  ) => {
-    const inf = objects.filter(
-      (o) => o.g === n && objectInfo(o.type).group === "infantry",
-    );
+  const lineUpSquad = (n: number, step = 15, bendAfter = 0, bendDir: 1 | -1 = 1, soft = false) => {
+    const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
     if (inf.length < 2) {
       if (!soft) flash(tr("В отряде нужно минимум 2 пехотинца"));
       return;
@@ -1510,10 +1551,7 @@ export default function App({ me }: { me: Me | null }) {
     const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
     const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
     const pos = new Map(
-      ordered.map((o, i) => [
-        o.id,
-        { x: cx + centered[i].x, y: cy + centered[i].y },
-      ]),
+      ordered.map((o, i) => [o.id, { x: cx + centered[i].x, y: cy + centered[i].y }]),
     );
     if (soft) hist.soft();
     edit((list) =>
@@ -1526,9 +1564,7 @@ export default function App({ me }: { me: Me | null }) {
   };
   const spearheadSquad = (n: number, step = 20, soft = false) => {
     const veh = objects.filter((o) => o.g === n && isGroundVehicle(o.type));
-    const inf = objects.filter(
-      (o) => o.g === n && objectInfo(o.type).group === "infantry",
-    );
+    const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
     const all = [...veh, ...inf];
     if (veh.length < 1 || all.length < 2) {
       if (!soft) {
@@ -1557,19 +1593,16 @@ export default function App({ me }: { me: Me | null }) {
     let across = 0;
     const vehPos = orderedVeh.map((o, i) => {
       if (i > 0) {
-        across +=
-          (unitWidth(orderedVeh[i - 1].type) + unitWidth(o.type)) / 2 + step;
+        across += (unitWidth(orderedVeh[i - 1].type) + unitWidth(o.type)) / 2 + step;
       }
       return { o, across };
     });
 
-    const rel: { id: string; x: number; y: number }[] = vehPos.map(
-      ({ o, across: a }) => ({
-        id: o.id,
-        x: a * rx,
-        y: a * ry,
-      }),
-    );
+    const rel: { id: string; x: number; y: number }[] = vehPos.map(({ o, across: a }) => ({
+      id: o.id,
+      x: a * rx,
+      y: a * ry,
+    }));
 
     const orderedInf = [...inf].sort((a, b) => proj(a) - proj(b));
     const buckets: Placed[][] = orderedVeh.map(() => []);
@@ -1611,9 +1644,7 @@ export default function App({ me }: { me: Me | null }) {
     const maxY = Math.max(...centered.map((p) => p.y));
     const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
     const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
-    const pos = new Map(
-      centered.map((p) => [p.id, { x: cx + p.x, y: cy + p.y }]),
-    );
+    const pos = new Map(centered.map((p) => [p.id, { x: cx + p.x, y: cy + p.y }]));
 
     if (soft) hist.soft();
     edit((list) =>
@@ -1627,8 +1658,7 @@ export default function App({ me }: { me: Me | null }) {
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
-    const re = <T extends { g?: number }>(o: T) =>
-      o.g === from ? { ...o, g: to } : o;
+    const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
     editNames((m) => {
       if (m[from]) m[to] = m[from];
       else delete m[to];
@@ -1651,8 +1681,7 @@ export default function App({ me }: { me: Me | null }) {
     setSel((p) => p.filter((x) => x !== id));
   };
   const rotate = useCallback(
-    (id: string, deg: number) =>
-      update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
+    (id: string, deg: number) => update(id, (o) => ({ angle: (o.angle + deg + 360) % 360 })),
     [update],
   );
   const setAngle = useCallback(
@@ -1717,8 +1746,7 @@ export default function App({ me }: { me: Me | null }) {
     [removeMany],
   );
   const removeObj = useCallback(
-    (id: string) =>
-      selAll.has(id) && selAll.size > 1 ? askRemove([...selAll]) : remove(id),
+    (id: string) => (selAll.has(id) && selAll.size > 1 ? askRemove([...selAll]) : remove(id)),
     [selAll, askRemove, remove],
   );
   const addZone = useCallback(
@@ -1742,10 +1770,7 @@ export default function App({ me }: { me: Me | null }) {
     [mapId],
   );
   const eraseAt = useCallback(
-    (
-      hits: { objs: string[]; lines: string[]; zones: string[] },
-      more: boolean,
-    ) => {
+    (hits: { objs: string[]; lines: string[]; zones: string[] }, more: boolean) => {
       if (more) hist.join();
       if (hits.objs.length || hits.lines.length) {
         const oSet = new Set(hits.objs);
@@ -1768,17 +1793,12 @@ export default function App({ me }: { me: Me | null }) {
   );
   const addLine = useCallback(
     (d: Drawing) =>
-      editLines((list) => [
-        ...list,
-        squad && d.side !== "red" ? { ...d, g: squad } : d,
-      ]),
+      editLines((list) => [...list, squad && d.side !== "red" ? { ...d, g: squad } : d]),
     [editLines, squad],
   );
   const editLine = useCallback(
     (id: string, patch: Partial<Drawing>) =>
-      editLines((list) =>
-        list.map((d) => (d.id === id ? { ...d, ...patch } : d)),
-      ),
+      editLines((list) => list.map((d) => (d.id === id ? { ...d, ...patch } : d))),
     [editLines],
   );
   const hover = useCallback((id: string | null) => {
@@ -1878,12 +1898,20 @@ export default function App({ me }: { me: Me | null }) {
     setDrawer(null);
     if (!hints || !matchMedia(PHONE).matches) return;
     const seen = readPref("tipsSeen");
-    const was =
-      seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
+    const was = seen && typeof seen === "object" ? (seen as Record<string, number>) : {};
     const n = typeof was[t] === "number" ? was[t] : 0;
     if (n >= 2) return;
     writePref("tipsSeen", { ...was, [t]: n + 1 });
-    flash(<HintRows rows={TIPS[t]} />);
+    const rows = TIPS[t];
+    flash(
+      <HintRows
+        rows={
+          rows.length > 3
+            ? [...rows.slice(0, 3), [[], tr("Остальные подсказки в окне i внизу")]]
+            : rows
+        }
+      />,
+    );
   };
   const flip = (d: "l" | "r") =>
     matchMedia(PHONE).matches
@@ -1901,13 +1929,11 @@ export default function App({ me }: { me: Me | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         const typing = e.target instanceof HTMLInputElement;
-        if (!typing && !selRef.current.size && toolRef.current === "pan")
-          setSquad(null);
-        setTool("pan");
+        if (!typing && !selRef.current.size && toolRef.current === "pan") setSquad(null);
+        setTool((t) => (t === "calc" ? t : "pan"));
         setSel([]);
       }
-      if (e.key === "?" && !(e.target instanceof HTMLInputElement))
-        setKeys(true);
+      if (e.key === "?" && !(e.target instanceof HTMLInputElement)) setKeys(true);
     };
     const onContextMenu = (e: MouseEvent) => {
       if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
@@ -1924,6 +1950,10 @@ export default function App({ me }: { me: Me | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       const mod = e.ctrlKey || e.metaKey;
+      if (mod && toolRef.current === "calc" && (e.code === "KeyZ" || e.code === "KeyY")) {
+        e.preventDefault();
+        return;
+      }
       if (mod && e.code === "KeyZ") {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -1958,20 +1988,13 @@ export default function App({ me }: { me: Me | null }) {
 
   const diagnose = () => {
     const mins = Math.round(performance.now() / 60000);
-    const who = me
-      ? me.admin
-        ? "админ"
-        : me.clan
-          ? "клан"
-          : "вошёл"
-      : "гость";
+    const who = me ? (me.admin ? "админ" : me.clan ? "клан" : "вошёл") : "гость";
     const where = room
       ? `${room.view ? "смотрит" : "правит"} онлайн «${room.name}», людей ${live.peers.length + 1}, ${LINK[live.status]}`
       : tac
         ? `тактика «${tac.name}», не онлайн`
         : "свой черновик, без тактики";
-    const side = (t: Team) =>
-      t.faction ? `${t.faction}${t.type ? ` ${t.type}` : ""}` : "—";
+    const side = (t: Team) => (t.faction ? `${t.faction}${t.type ? ` ${t.type}` : ""}` : "—");
     const sides =
       teams.blue.faction || teams.red.faction
         ? `свои ${side(teams.blue)} · противник ${side(teams.red)}`
@@ -2013,15 +2036,19 @@ export default function App({ me }: { me: Me | null }) {
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
       <button onClick={toggleGroup}>{groupLabel}</button>
-      <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
-        ↺
-      </button>
-      <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
-        ↻
-      </button>
-      <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
-        90°
-      </button>
+      {selIds.size > 0 && (
+        <>
+          <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
+            ↺
+          </button>
+          <button title={tr("Повернуть вправо на 15°")} onClick={() => turnSel(15)}>
+            ↻
+          </button>
+          <button title={tr("Повернуть на 90°")} onClick={() => turnSel(90)}>
+            90°
+          </button>
+        </>
+      )}
       <button
         className="ic-red"
         title={tr("Удалить (Delete)")}
@@ -2047,15 +2074,25 @@ export default function App({ me }: { me: Me | null }) {
     onGrid100: setGrid100,
     grid33,
     onGrid33: setGrid33,
-    layerOpts,
-    layerId,
-    onLayer: chLayer,
+    hasLayers: layerOpts.length > 0,
     layer,
     showPts,
     onShowPts: setShowPts,
-    canReset: picked.length > 0,
+    canReset: picked.length > 0 || Object.keys(hexOwn).length > 0,
     onResetPts: resetPts,
+    hexCount,
   };
+
+  const layerPick = (className?: string) =>
+    layerOpts.length > 0 && (
+      <Dropdown
+        value={layerId}
+        options={layerOpts}
+        title={tr("Сменить слой")}
+        className={className}
+        onChange={chLayer}
+      />
+    );
 
   const langs = (
     <div className="lang">
@@ -2095,28 +2132,16 @@ export default function App({ me }: { me: Me | null }) {
                 setFireSize(0);
               }}
             >
-              {k === "mortar"
-                ? tr("Миномёты")
-                : k === "rocket"
-                  ? tr("Ракеты")
-                  : tr("Сектор")}
+              {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
             </button>
           ))}
           <span className="fire-cols">
-            {[
-              undefined,
-              "#e3343b",
-              "#1e9ce6",
-              "#3db04a",
-              "#f5d90a",
-              "#a970ff",
-            ].map((c) => (
+            {[undefined, "#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff"].map((c) => (
               <button
                 key={c ?? "auto"}
                 className={c === fireColor ? "sqd-col on" : "sqd-col"}
                 style={{
-                  background:
-                    c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)",
+                  background: c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)",
                 }}
                 title={c ? tr("Цвет новой зоны") : tr("Цвет по умолчанию")}
                 onClick={() => setFireColor(c)}
@@ -2128,10 +2153,7 @@ export default function App({ me }: { me: Me | null }) {
           <span className="muted" style={{ fontSize: 12 }}>
             {fireMode === "sector" ? tr("Дальность") : tr("Диаметр")}:
           </span>
-          {(fireMode === "sector"
-            ? [0, 150, 300, 600, 1000]
-            : [0, 50, 100, 200, 300]
-          ).map((v) => (
+          {(fireMode === "sector" ? [0, 150, 300, 600, 1000] : [0, 50, 100, 200, 300]).map((v) => (
             <button
               key={v}
               className={fireSize === v ? "mv active" : "mv"}
@@ -2176,14 +2198,7 @@ export default function App({ me }: { me: Me | null }) {
           </button>
         ))}
         <span className="fire-cols">
-          {[
-            "#e3343b",
-            "#1e9ce6",
-            "#3db04a",
-            "#f5d90a",
-            "#a970ff",
-            "#ffffff",
-          ].map((c) => (
+          {["#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff", "#ffffff"].map((c) => (
             <button
               key={c}
               className={c === brushColor ? "sqd-col on" : "sqd-col"}
@@ -2204,21 +2219,19 @@ export default function App({ me }: { me: Me | null }) {
             <button
               title={tr("Инструменты")}
               aria-label={tr("Инструменты")}
-              onClick={() => flip("l")}
+              onClick={() => {
+                if (!mortar || matchMedia(PHONE).matches) return flip("l");
+                chTool("pan");
+                setShut((s) => ({ ...s, l: false }));
+              }}
             >
               <MenuIcon />
             </button>
-            <button
-              className="logo"
-              title={tr("Авторы")}
-              onClick={() => setCredits(true)}
-            >
-              <i className="radar-ic" />
+            <button className="logo" title={tr("Авторы")} onClick={() => setCredits(true)}>
               <span className="logo-txt">
-                Squad Planner <b>[PE]</b>
+                Squad Planner <b>PE</b>
               </span>
             </button>
-            <a className="overlay-download" href="https://github.com/Infantry-Elite-Developers/squad-planner/releases/latest/download/Squad-Planner-Overlay-Setup.exe">Download overlay</a>
             <Dropdown
               value={mapId}
               options={MAP_OPTIONS}
@@ -2226,20 +2239,36 @@ export default function App({ me }: { me: Me | null }) {
               title={tr("Сменить карту")}
               onChange={goMap}
             />
-            <button
-              title={tr("Отменить (Ctrl+Z)")}
-              aria-label={tr("Отменить (Ctrl+Z)")}
-              onClick={undo}
-            >
-              <UndoIcon />
-            </button>
-            <button
-              title={tr("Повторить (Ctrl+Y)")}
-              aria-label={tr("Повторить (Ctrl+Y)")}
-              onClick={redo}
-            >
-              <RedoIcon />
-            </button>
+            {layerPick("layer-dd")}
+            {!mortar && (
+              <>
+                <button
+                  className="wide"
+                  title={tr("Отменить (Ctrl+Z)")}
+                  aria-label={tr("Отменить (Ctrl+Z)")}
+                  onClick={undo}
+                >
+                  <UndoIcon />
+                </button>
+                <button
+                  className="wide"
+                  title={tr("Повторить (Ctrl+Y)")}
+                  aria-label={tr("Повторить (Ctrl+Y)")}
+                  onClick={redo}
+                >
+                  <RedoIcon />
+                </button>
+                <button
+                  className="wide"
+                  title={tr("Очистить карту")}
+                  aria-label={tr("Очистить карту")}
+                  disabled={blank}
+                  onClick={() => setConfirming(true)}
+                >
+                  <TrashIcon />
+                </button>
+              </>
+            )}
           </div>
           {room && me && (
             <LiveBar
@@ -2252,32 +2281,23 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="isl">
             <button
-              className="ic-red wide"
-              disabled={blank}
-              title={tr("Очистить карту")}
-              aria-label={tr("Очистить карту")}
-              onClick={() => setConfirming(true)}
+              className="wide"
+              title={tr("Тактики")}
+              aria-pressed={!shut.r && panelTab === "tactics"}
+              onClick={() => {
+                const on = !shut.r && panelTab === "tactics";
+                if (!on) setPanelTab("tactics");
+                setShut((s) => ({ ...s, r: on }));
+              }}
             >
-              <TrashIcon />
+              <span className="txt">{tr("Тактики")}</span>
             </button>
-            <button
-              title={tr("Сохранить картинкой")}
-              aria-label={tr("Сохранить картинкой")}
-              onClick={png}
-            >
-              <ImageDownIcon />
-            </button>
-            <button
-              className="primary"
-              title={tr("Поделиться")}
-              onClick={share}
-            >
+            <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
                 <LinkIcon />
               </span>
               <span className="txt">{tr("Поделиться")}</span>
             </button>
-            {langs}
             {me ? (
               <Account
                 me={me}
@@ -2287,16 +2307,8 @@ export default function App({ me }: { me: Me | null }) {
                 onTickets={(id) => setDesk({ id })}
               />
             ) : (
-              <button
-                className="discord-in"
-                title={tr("Войти через Discord")}
-                onClick={login}
-              >
-                <svg
-                  className="discord-ic"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
+              <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
+                <svg className="discord-ic" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     fill="currentColor"
                     d="M19.6 5.3A16.7 16.7 0 0 0 15.5 4l-.5 1a15.5 15.5 0 0 0-6 0l-.5-1a16.7 16.7 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.7a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.9 10.9 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11.4 0l.4.3a10.9 10.9 0 0 1-1.7.8l1.1 1.8a16.8 16.8 0 0 0 5.1-2.6c.4-4.3-.7-8-3-11.4ZM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"
@@ -2305,16 +2317,23 @@ export default function App({ me }: { me: Me | null }) {
                 <span className="txt">{tr("Войти")}</span>
               </button>
             )}
+            <More
+              hints={hints}
+              langs={langs}
+              onPng={png}
+              onHints={showHints}
+              onHelp={() => setKeys(true)}
+            />
             <button
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
               onClick={() => flip("r")}
             >
-              <SlidersIcon />
+              <GearIcon />
             </button>
           </div>
         </header>
-        <div className="main">
+        <div className={mortar ? "main mortar" : "main"}>
           {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
           <aside
             className={`panel leftbar${drawer === "l" ? " open" : ""}${shut.l ? " shut" : ""}${rail ? " rail" : ""}`}
@@ -2339,7 +2358,11 @@ export default function App({ me }: { me: Me | null }) {
               objects={objects}
               lines={draws}
               active={squad}
-              onActive={setSquad}
+              onActive={(n) => {
+                setSquad(n);
+                if (n) selectSquad(n);
+                else setSel([]);
+              }}
               onAdd={addSquad}
               onRename={(n, v) => {
                 hist.soft();
@@ -2348,7 +2371,6 @@ export default function App({ me }: { me: Me | null }) {
               colors={colors}
               onColor={setColor}
               onRemove={removeSquad}
-              onSelect={selectSquad}
               onLineUp={lineUpSquad}
               onSpearhead={spearheadSquad}
             />
@@ -2359,26 +2381,6 @@ export default function App({ me }: { me: Me | null }) {
               onSide={setSide}
               onSelect={pick}
             />
-            <section className="m-more">
-              <h3>{tr("Ещё")}</h3>
-              <button
-                className="ic-red"
-                disabled={blank}
-                onClick={() => setConfirming(true)}
-              >
-                <TrashIcon />
-                {tr("Очистить карту")}
-              </button>
-              <button onClick={png}>
-                <ImageDownIcon />
-                {tr("Сохранить картинкой")}
-              </button>
-              <button onClick={() => showHints(!hints)}>
-                {hints ? tr("Скрыть подсказки") : tr("Показывать подсказки")}
-              </button>
-              {langs}
-              <p className="muted build">{BUILD}</p>
-            </section>
           </aside>
           <div
             ref={stage}
@@ -2386,6 +2388,10 @@ export default function App({ me }: { me: Me | null }) {
             data-tool={tool}
             onWheelCapture={onWheel}
           >
+            <div className="map-mark" aria-hidden="true">
+              <b>ПЕХ</b>
+              <span>ЭЛИТА</span>
+            </div>
             <GameMap
               key={map.id}
               mapId={map.id}
@@ -2421,6 +2427,7 @@ export default function App({ me }: { me: Me | null }) {
               onSelect={select}
               onHover={hover}
               onDraw={addLine}
+              onStroke={room ? sendStroke : undefined}
               zones={zoneList}
               cmdAbility={ability}
               onAddZone={addZone}
@@ -2434,9 +2441,20 @@ export default function App({ me }: { me: Me | null }) {
               onErase={eraseAt}
             >
               {ptsLayer}
-              {room && live.aw && (
-                <Cursors aw={live.aw} ph={ph} onPing={showPing} />
+              {mortar && (
+                <CalcLayer
+                  calc={calc}
+                  width={map.width}
+                  height={map.height}
+                  hot={calcHot}
+                  aimed={calcSel}
+                  crews={crews}
+                  onAim={setCalcSel}
+                  onPick={pickMark}
+                />
               )}
+              {room && live.aw && <Strokes aw={live.aw} ph={ph} />}
+              {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
           <UpdateBar />
@@ -2452,7 +2470,6 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="coord-chip">
             <Coord />
-            <span className="build">{BUILD_TAG}</span>
           </div>
           <div className="dock">
             {settings && (
@@ -2469,6 +2486,7 @@ export default function App({ me }: { me: Me | null }) {
               </div>
             )}
             {narrow && selBar}
+            {mortar && <CalcStrip calc={calc} sel={calcSel} onOpen={() => setBook(true)} />}
             {narrow && tool === "place" && selected && (
               <div className="place-chip">
                 <img src={iconUrl(selected, side)} alt="" />
@@ -2505,10 +2523,8 @@ export default function App({ me }: { me: Me | null }) {
                     showHints(false);
                     flash(
                       TOUCH
-                        ? tr("Подсказки скрыты. Вернуть: значок i внизу")
-                        : tr(
-                            "Подсказки скрыты. Вернуть: значок i внизу или клавиша ?",
-                          ),
+                        ? tr("Подсказки скрыты, вернуть их можно значком i внизу")
+                        : tr("Подсказки скрыты, вернуть их можно значком i внизу или клавишей ?"),
                     );
                   }}
                 >
@@ -2517,6 +2533,11 @@ export default function App({ me }: { me: Me | null }) {
               </div>
             )}
             <div className="dock-bar">
+              <ModeSwitch
+                mortar={mortar}
+                count={calc.marks.length}
+                onChange={(m) => chTool(m ? "calc" : "pan")}
+              />
               <Toolbar tool={tool} onChange={chTool} />
               <Phases
                 phases={phs}
@@ -2527,6 +2548,24 @@ export default function App({ me }: { me: Me | null }) {
                 onRemove={removePhase}
               />
               <SimBar drawings={draws.filter((d) => d.kind !== "brush")} />
+              {!mortar && (
+                <div className="m-only m-undo">
+                  <button className="tool" aria-label={tr("Отменить (Ctrl+Z)")} onClick={undo}>
+                    <UndoIcon />
+                  </button>
+                  <button className="tool" aria-label={tr("Повторить (Ctrl+Y)")} onClick={redo}>
+                    <RedoIcon />
+                  </button>
+                  <button
+                    className="tool"
+                    aria-label={tr("Очистить карту")}
+                    disabled={blank}
+                    onClick={() => setConfirming(true)}
+                  >
+                    <TrashIcon />
+                  </button>
+                </div>
+              )}
               <div>
                 <button
                   className="tool"
@@ -2571,12 +2610,19 @@ export default function App({ me }: { me: Me | null }) {
             }
             teams={teams}
             onTeams={setTeams}
+            losses={losses}
+            onLosses={setLosses}
+            lock={!!room?.view}
+            side={side}
+            onSide={setSide}
             layer={layerId}
             onPlace={placeUnit}
             onRemove={remove}
             open={drawer === "r"}
             onClose={() => setDrawer(null)}
             shut={shut.r}
+            tab={panelTab}
+            onTab={setPanelTab}
             editor={
               selGroup && selGroup > 0 ? (
                 <GroupEditor
@@ -2603,19 +2649,31 @@ export default function App({ me }: { me: Me | null }) {
             covered={drawer !== null}
           />
           <Layers {...layerProps} />
+          <div className="layer-chip">{layerPick()}</div>
+          {mortar && (
+            <Notebook
+              calc={calc}
+              crews={crews}
+              onArm={() => matchMedia(PHONE).matches && setBook(false)}
+              open={narrow ? book : !shut.r}
+              focus={calcFocus}
+              onOpen={openBook}
+              onFocused={calcFocused}
+              onHot={setCalcHot}
+            />
+          )}
         </div>
         {pend && (
           <SaveDialog
             text={
               own
-                ? tr(
-                    "На карте {map} есть изменения, которых нет в тактике {name}.",
-                    { map: map.name, name: own.name },
-                  )
-                : tr(
-                    "План на карте {map} не сохранён. Не сохранишь, карта очистится.",
-                    { map: map.name },
-                  )
+                ? tr("На карте {map} есть изменения, которых нет в тактике {name}.", {
+                    map: map.name,
+                    name: own.name,
+                  })
+                : tr("План на карте {map} не сохранён. Не сохранишь, карта очистится.", {
+                    map: map.name,
+                  })
             }
             named={!!own}
             busy={saving}
@@ -2747,10 +2805,7 @@ export default function App({ me }: { me: Me | null }) {
         <Suspense fallback={null}>
           {credits && <Credits onClose={() => setCredits(false)} />}
           {tour && !notFound && (
-            <Tour
-              phone={TOUCH || matchMedia(PHONE).matches}
-              onClose={endTour}
-            />
+            <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
           )}
         </Suspense>
       </div>

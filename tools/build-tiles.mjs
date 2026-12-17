@@ -115,13 +115,23 @@ const buildMap = async (m) => {
 };
 
 const maps = await loadMaps();
-const manifest = {};
+const only = process.argv.slice(2);
+const file = path.join("src", "data", "tiles.json");
+const old = JSON.parse(await fs.readFile(file, "utf8").catch(() => "{}"));
+const manifest = only.length ? old : {};
 for (const m of maps) {
+  if (only.length && !only.includes(m.id)) continue;
   const info = await buildMap(m);
-  if (info) manifest[m.id] = info;
+  if (info) manifest[m.id] = { ...info, v: (old[m.id]?.v ?? 1) + 1 };
 }
 
 await fs.writeFile(
-  path.join("src", "data", "tiles.json"),
-  JSON.stringify(manifest, null, 2) + "\n",
+  file,
+  JSON.stringify(
+    Object.fromEntries(
+      maps.filter((m) => manifest[m.id]).map((m) => [m.id, manifest[m.id]]),
+    ),
+    null,
+    2,
+  ) + "\n",
 );

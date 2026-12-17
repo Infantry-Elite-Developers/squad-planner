@@ -136,6 +136,34 @@ test("discord errors block expired roles until a successful check", async (t) =>
   assert.equal((await s.call(sid, "GET", "/api/me")).json().admin, false);
 });
 
+test("roles checked a few minutes ago answer at once and are rechecked in the background", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const sid = await s.user("1", "player");
+  const db = new DatabaseSync(s.file);
+  db.prepare("update sessions set checked = ?").run(Date.now() - 2 * 60 * 1000);
+  db.close();
+  let answer: (r: Response) => void = () => {};
+  const mock = t.mock.method(globalThis, "fetch", () => new Promise<Response>((r) => (answer = r)));
+  const first = await Promise.race([
+    s.call(sid, "GET", "/api/me"),
+    new Promise<null>((r) => setTimeout(r, 1000, null)),
+  ]);
+  answer(
+    Response.json({
+      nick: null,
+      roles: [],
+      user: { id: "1", username: "player", global_name: "player", avatar: null },
+    }),
+  );
+  assert.ok(first, "the request waited for discord");
+  assert.equal(first.statusCode, 200);
+  assert.equal(first.json().clan, true);
+  await new Promise((r) => setTimeout(r, 50));
+  mock.mock.restore();
+  assert.equal((await s.call(sid, "GET", "/api/me")).json().clan, false);
+});
+
 test("losing the clan role drops clan access; leaving the guild ends the session", async () => {
   const s = await server();
   const expire = () => {
@@ -929,7 +957,9 @@ test("health answers without a session", async () => {
   const s = await server();
   const r = await s.call(null, "GET", "/api/health");
   assert.equal(r.statusCode, 200);
-  assert.deepEqual(r.json(), { ok: true, rooms: 0, connections: 0 });
+  const { now, ...rest } = r.json();
+  assert.deepEqual(rest, { ok: true, rooms: 0, connections: 0 });
+  assert.ok(Math.abs(now - Date.now()) < 5000);
   await s.close();
 });
 

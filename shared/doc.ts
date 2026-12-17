@@ -14,6 +14,10 @@ export type Snap = {
   gn: Record<string, string>;
   gc: Record<string, string>;
   z: Item[];
+  hx: Record<string, number>;
+  mg: Item[];
+  mt: Item[];
+  ls: Item[];
 };
 
 export type Plan = {
@@ -29,6 +33,10 @@ export type Plan = {
   gn?: Record<string, string>;
   gc?: Record<string, string>;
   z?: Item[];
+  hx?: Record<string, number>;
+  mg?: Item[];
+  mt?: Item[];
+  ls?: Item[];
 };
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -49,6 +57,8 @@ function group(m: Y.Map<unknown>) {
   return out;
 }
 
+const byId = (list: Item[]) => Object.fromEntries(list.map((o) => [o.id, o]));
+
 export function write(doc: Y.Doc, s: Snap, origin?: unknown) {
   doc.transact(() => {
     sync(doc.getMap("meta"), { l: s.l, u: s.u, p: s.p, t: s.t ?? null });
@@ -60,7 +70,11 @@ export function write(doc: Y.Doc, s: Snap, origin?: unknown) {
     sync(doc.getMap("lines"), flat(s.lines));
     sync(doc.getMap("gn"), s.gn);
     sync(doc.getMap("gc"), s.gc);
-    sync(doc.getMap("z"), Object.fromEntries(s.z.map((z) => [z.id, z])));
+    sync(doc.getMap("z"), byId(s.z));
+    sync(doc.getMap("hx"), s.hx ?? {});
+    sync(doc.getMap("mg"), byId(s.mg ?? []));
+    sync(doc.getMap("mt"), byId(s.mt ?? []));
+    sync(doc.getMap("ls"), byId(s.ls ?? []));
   }, origin);
 }
 
@@ -80,6 +94,10 @@ export function read(doc: Y.Doc): Snap {
     gn: Object.fromEntries(doc.getMap<string>("gn").entries()),
     gc: Object.fromEntries(doc.getMap<string>("gc").entries()),
     z: [...doc.getMap<Item>("z").values()],
+    hx: Object.fromEntries(doc.getMap<number>("hx").entries()),
+    mg: [...doc.getMap<Item>("mg").values()],
+    mt: [...doc.getMap<Item>("mt").values()],
+    ls: [...doc.getMap<Item>("ls").values()],
   };
 }
 
@@ -97,6 +115,10 @@ export function fromPlan(p: Plan): Snap {
     gn: p.gn ?? {},
     gc: p.gc ?? {},
     z: p.z ?? [],
+    hx: p.hx ?? {},
+    mg: p.mg ?? [],
+    mt: p.mt ?? [],
+    ls: p.ls ?? [],
   };
 }
 
@@ -118,5 +140,9 @@ export function toPlan(m: string, s: Snap): Plan {
     gn: s.gn,
     gc: s.gc,
     z: s.z,
+    hx: Object.keys(s.hx ?? {}).length ? s.hx : undefined,
+    mg: s.mg?.length ? s.mg : undefined,
+    mt: s.mt?.length ? s.mt : undefined,
+    ls: s.ls?.length ? s.ls : undefined,
   };
 }

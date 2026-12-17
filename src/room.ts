@@ -2,12 +2,13 @@ import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
 import { read, type Snap } from "../shared/doc.ts";
 import type { Me } from "./auth";
+import { share } from "./colors";
 import type { Change, Peer, Status } from "./live";
 
 const LOCAL = Symbol("local");
 const CLAIM = Symbol("claim");
 const CLAIM_MS = 15000;
-const NAMES = ["meta", "phases", "objs", "lines", "gn", "gc", "z"];
+const NAMES = ["meta", "phases", "objs", "lines", "gn", "gc", "z", "hx", "mg", "mt"];
 
 type Flat = Map<string, unknown>;
 
@@ -26,7 +27,9 @@ function flatten(s: Snap): Flat {
       for (const o of list) f.set(`${name}\n${ph}:${o.id}`, o);
   put("gn", s.gn);
   put("gc", s.gc);
-  for (const z of s.z) f.set(`z\n${z.id}`, z);
+  for (const name of ["z", "mg", "mt", "ls"] as const)
+    for (const o of s[name] ?? []) f.set(`${name}\n${o.id}`, o);
+  put("hx", s.hx ?? {});
   return f;
 }
 
@@ -70,7 +73,7 @@ export type Hooks = {
 
 export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks }) {
   const doc = new Y.Doc();
-  const maps = new Map<unknown, string>(NAMES.map((n) => [doc.getMap(n), n]));
+  const maps = new Map<unknown, string>([...NAMES, "ls"].map((n) => [doc.getMap(n), n]));
   const um = new Y.UndoManager(
     NAMES.map((n) => doc.getMap(n)),
     { trackedOrigins: new Set([LOCAL]), captureTimeout: 600 },
@@ -111,7 +114,8 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     },
     onAuthenticationFailed: () => cb.current.fail(),
     onClose: ({ event }) => {
-      if (["deleted", "removed", "hidden", "quota"].includes(event.reason)) cb.current.closed(event.reason);
+      if (["deleted", "removed", "hidden", "quota"].includes(event.reason))
+        cb.current.closed(event.reason);
       if (event.reason === "denied") cb.current.fail();
     },
     onStatus: ({ status }) =>
@@ -121,6 +125,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
   const aw = p.awareness!;
   let seen = "";
   const onAw = () => {
+    share([...aw.getStates().values()].flatMap((v) => (v.user ? [(v.user as Peer).id] : [])));
     const list = [...aw.getStates().entries()]
       .filter(([c, v]) => c !== doc.clientID && v.user)
       .map(([, v]) => v.user as Peer);

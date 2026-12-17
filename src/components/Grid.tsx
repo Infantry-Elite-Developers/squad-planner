@@ -59,11 +59,7 @@ function SubGrid({
     const lines100: LatLngExpression[][] = [];
     const lines33: LatLngExpression[][] = [];
 
-    const fill = (
-      out: LatLngExpression[][],
-      step: number,
-      skipEvery: number,
-    ) => {
+    const fill = (out: LatLngExpression[][], step: number, skipEvery: number) => {
       if (box.x1 <= box.x0 || box.y1 <= box.y0) return;
       const i0 = Math.max(1, Math.ceil(box.x0 / step));
       const i1 = Math.min(Math.floor(width / step), Math.floor(box.x1 / step));

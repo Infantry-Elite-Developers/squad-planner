@@ -1,3 +1,5 @@
+import { WEAPONS, type Own } from "./ballistics";
+import type { Gun, Mark } from "./calc";
 import { ABILITIES, type Zone } from "./cmd";
 import type { Drawing } from "./drawings";
 import type { Point } from "./map/coords";
@@ -7,16 +9,14 @@ import type { Teams } from "./units";
 
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown) => typeof v === "string" && v.length > 0;
-const opt = (v: unknown, ok: (v: unknown) => boolean) =>
-  v === undefined || ok(v);
+const opt = (v: unknown, ok: (v: unknown) => boolean) => v === undefined || ok(v);
 const int = (v: unknown) => Number.isInteger(v);
 const one = (list: unknown[]) => (v: unknown) => list.includes(v);
 const pt = (p: unknown) => !!p && num((p as Point).x) && num((p as Point).y);
 const side = (v: unknown) => v === "blue" || v === "red";
 const types = OBJECTS.map((o) => o.id);
 const move = one(MOVES.map((m) => m.id));
-const hex = (v: unknown) =>
-  typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
+const hex = (v: unknown) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
 
 export const okObj = (o: unknown): o is Placed => {
   const p = o as Placed;
@@ -33,15 +33,12 @@ export const okObj = (o: unknown): o is Placed => {
   );
 };
 
-const moves = (v: unknown) =>
-  v === undefined || (Array.isArray(v) && v.every(move));
+const moves = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(move));
 const stops = (v: unknown) =>
   !!v &&
   typeof v === "object" &&
   !Array.isArray(v) &&
-  Object.entries(v).every(
-    ([k, s]) => /^[1-9]\d{0,4}$/.test(k) && num(s) && (s as number) >= 0,
-  );
+  Object.entries(v).every(([k, s]) => /^[1-9]\d{0,4}$/.test(k) && num(s) && (s as number) >= 0);
 
 export const okLine = (o: unknown): o is Drawing => {
   const d = o as Drawing;
@@ -79,15 +76,54 @@ export const okZone = (o: unknown): o is Zone => {
   );
 };
 
+export const okOwn = (v: unknown): v is Own => {
+  const o = v as Own;
+  return (
+    !!o &&
+    num(o.v) &&
+    o.v > 0 &&
+    num(o.gs) &&
+    o.gs > 0 &&
+    num(o.moa) &&
+    o.moa >= 0 &&
+    (o.unit === "deg" || o.unit === "mil")
+  );
+};
+
+export const okKind = (v: unknown): v is string => v === "own" || WEAPONS.some((w) => w.id === v);
+
+export const okGun = (o: unknown): o is Gun => {
+  const g = o as Gun;
+  return (
+    !!g &&
+    str(g.id) &&
+    int(g.n) &&
+    g.n > 0 &&
+    num(g.x) &&
+    num(g.y) &&
+    okKind(g.w) &&
+    hex(g.c) &&
+    opt(g.own, okOwn)
+  );
+};
+
+export const okMark = (o: unknown): o is Mark => {
+  const m = o as Mark;
+  return (
+    !!m &&
+    str(m.id) &&
+    int(m.n) &&
+    m.n > 0 &&
+    num(m.x) &&
+    num(m.y) &&
+    typeof m.name === "string" &&
+    opt(m.hi, (v) => typeof v === "boolean")
+  );
+};
+
 export const okTeams = (t: unknown): t is Teams => {
   const x = t as Teams;
-  return (
-    !!x &&
-    typeof x.blue === "object" &&
-    !!x.blue &&
-    typeof x.red === "object" &&
-    !!x.red
-  );
+  return !!x && typeof x.blue === "object" && !!x.blue && typeof x.red === "object" && !!x.red;
 };
 
 export const only = <T>(list: unknown, ok: (o: unknown) => o is T): T[] =>
@@ -95,9 +131,7 @@ export const only = <T>(list: unknown, ok: (o: unknown) => o is T): T[] =>
 
 export const texts = (rec: unknown): Record<string, string> =>
   rec && typeof rec === "object"
-    ? Object.fromEntries(
-        Object.entries(rec).filter(([, v]) => typeof v === "string"),
-      )
+    ? Object.fromEntries(Object.entries(rec).filter(([, v]) => typeof v === "string"))
     : {};
 
 export const nums = (list: unknown): number[] =>
@@ -107,3 +141,10 @@ export const hexes = (rec: unknown): Record<string, string> =>
   Object.fromEntries(Object.entries(texts(rec)).filter(([, v]) => hex(v)));
 
 export const okColor = hex;
+
+export const okTeam = (v: unknown): v is number => v === 0 || v === 1 || v === 2;
+
+export const owners = (rec: unknown): Record<string, number> =>
+  rec && typeof rec === "object"
+    ? Object.fromEntries(Object.entries(rec).filter(([, v]) => okTeam(v)))
+    : {};

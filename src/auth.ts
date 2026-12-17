@@ -35,8 +35,7 @@ export function restore() {
   try {
     const h = sessionStorage.getItem(NEXT);
     sessionStorage.removeItem(NEXT);
-    if (h && !location.hash)
-      history.replaceState(null, "", location.pathname + h);
+    if (h && !location.hash) history.replaceState(null, "", location.pathname + h);
   } catch {
     return;
   }
