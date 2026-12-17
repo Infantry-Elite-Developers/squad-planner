@@ -40,7 +40,7 @@ type OverlayState = {
   side: 0 | 1;
   mode?: Mode;
 };
-type RemoteState = { mapId: string; objects?: Array<{ id: string; type: string; side: string; x: number; y: number }>; zones?: Array<{ id: string; kind: string; a: { x: number; y: number }; b: { x: number; y: number } }>; guns?: Array<{ id: string; n: number; x: number; y: number; c: string }>; marks?: Array<{ id: string; n: number; x: number; y: number; name: string; c?: string }>; shots?: Array<{ id: string; bearing: number; dist: number; tof: number; valid: boolean }> };
+type RemoteState = { mapId: string; objects?: Array<{ id: string; type: string; side: string; x: number; y: number }>; zones?: Array<{ id: string; kind: string; a: { x: number; y: number }; b: { x: number; y: number } }>; guns?: Array<{ id: string; n: number; x: number; y: number; c: string; radius?: number }>; marks?: Array<{ id: string; n: number; x: number; y: number; name: string; c?: string }>; shots?: Array<{ id: string; bearing: number; dist: number; tof: number; valid: boolean }> };
 
 function readState(): Partial<OverlayState> {
   try {
@@ -74,7 +74,7 @@ function Overlay() {
   const [autostart, setAutostart] = useState(() => localStorage.getItem("sqp:overlay-autostart") === "1");
   const [hotkey, setHotkey] = useState(() => localStorage.getItem("sqp:overlay-hotkey") ?? "CommandOrControl+Shift+O");
   const [remote, setRemote] = useState<RemoteState | null>(null);
-  const [showTable, setShowTable] = useState(true);
+  const [showMap, setShowMap] = useState(true);
   const map = MAPS.find((item) => item.id === mapId) ?? RAAS_MAPS[0];
   const data = mapsInfo[mapId];
   const layers = data?.layers.filter((item) => item.mode === mode) ?? [];
@@ -145,7 +145,7 @@ function Overlay() {
         <div className="overlay-actions"><button className="settings-link" type="button" onClick={() => setSettings(true)}>{text.settings}</button>          <button type="button" onClick={() => window.overlay?.hide()} title={text.hide}>{text.hide}</button>
         </div>
       </header>
-      <section className="overlay-controls">
+      {showMap && <section className="overlay-controls">
         <div className="overlay-mode" role="tablist">
           {(["RAAS", "Invasion"] as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} onClick={() => changeMode(item)}>{item}</button>)}
         </div>
@@ -168,13 +168,13 @@ function Overlay() {
             <option value="1">← {text.main}</option>
           </select>
         </label>
-      </section>
-      <section className="overlay-status">
+      </section>}
+      {showMap && <section className="overlay-status">
         <span>{layer?.mode ?? ""}</span>
         <span>{text.next} {result?.next ?? 1}</span>
         <span>{picked.length} {text.selected}</span>
-      </section>
-      <div className="overlay-language" role="group" aria-label="Language"><button type="button" className={language === "en" ? "active" : ""} onClick={() => { setLanguage("en"); localStorage.setItem("sqp:overlay-language", "en"); }}>EN</button><button type="button" className={language === "ru" ? "active" : ""} onClick={() => { setLanguage("ru"); localStorage.setItem("sqp:overlay-language", "ru"); }}>RU</button></div>
+      </section>}
+      {showMap && <><div className="overlay-language" role="group" aria-label="Language"><button type="button" className={language === "en" ? "active" : ""} onClick={() => { setLanguage("en"); localStorage.setItem("sqp:overlay-language", "en"); }}>EN</button><button type="button" className={language === "ru" ? "active" : ""} onClick={() => { setLanguage("ru"); localStorage.setItem("sqp:overlay-language", "ru"); }}>RU</button></div>
       <section className="overlay-map" style={{ backgroundImage: `url(${SITE}${map.image})` }}>
         {data.points.map((point, id) => {
           const pointSteps = result?.steps.get(id);
@@ -197,11 +197,10 @@ function Overlay() {
         })}
         {remote?.mapId === mapId && remote.objects?.map((object) => <span key={object.id} className={`remote-marker ${object.side}`} style={{ left: `${(object.x / map.width) * 100}%`, top: `${(object.y / map.height) * 100}%` }} title={object.type} />)}
         {remote?.mapId === mapId && remote.zones?.map((zone) => <span key={zone.id} className="remote-zone" style={{ left: `${(zone.a.x / map.width) * 100}%`, top: `${(zone.a.y / map.height) * 100}%` }} />)}
-        {remote?.mapId === mapId && remote.guns?.map((gun) => <span key={gun.id} className="remote-gun" style={{ left: `${(gun.x / map.width) * 100}%`, top: `${(gun.y / map.height) * 100}%`, borderColor: gun.c }}><b>{gun.n}</b></span>)}
-        {remote?.mapId === mapId && remote.marks?.map((mark) => <span key={mark.id} className="remote-mark" style={{ left: `${(mark.x / map.width) * 100}%`, top: `${(mark.y / map.height) * 100}%`, backgroundColor: mark.c ?? "#ff4fd8", borderColor: mark.c ?? "#ff4fd8" }}><b>{mark.n}</b><em>{mark.name}</em></span>)}
-      </section>
-      {remote?.mapId === mapId && showTable && remote.shots?.length ? <section className="overlay-shot-table"><div className="overlay-shot-head"><strong>Миномёт</strong><button type="button" onClick={() => setShowTable(false)}>Свернуть</button></div><div className="overlay-shot-row overlay-shot-label"><span>Цель</span><span>Азимут</span><span>Дальность</span><span>Время</span></div>{remote.shots.map((shot) => { const mark = remote.marks?.find((item) => item.id === shot.id); return <div className={`overlay-shot-row${shot.valid ? "" : " unavailable"}`} key={shot.id}><span>{mark?.n ?? "—"} {mark?.name ?? ""}</span><span>{shot.valid ? `${shot.bearing.toFixed(1)}°` : "—"}</span><span>{shot.valid ? `${Math.round(shot.dist)} м` : "Не достать"}</span><span>{shot.valid ? `${Math.round(shot.tof)} с` : "—"}</span></div>; })}</section> : null}
-      {remote?.mapId === mapId && remote.shots?.length && !showTable ? <button className="overlay-table-tab" type="button" onClick={() => setShowTable(true)}>Азимут · дальность</button> : null}
+        {remote?.mapId === mapId && remote.guns?.map((gun) => <span key={gun.id} className="remote-gun-wrap" style={{ left: `${(gun.x / map.width) * 100}%`, top: `${(gun.y / map.height) * 100}%`, width: `${((gun.radius ?? 0) * 2 / map.width) * 100}%`, height: `${((gun.radius ?? 0) * 2 / map.height) * 100}%` }}><span className="remote-radius" style={{ borderColor: gun.c, backgroundColor: `${gun.c}18` }} /><span className="remote-gun" style={{ borderColor: gun.c }}><b>{gun.n}</b></span></span>)}
+        {remote?.mapId === mapId && remote.marks?.map((mark) => { const shot = remote.shots?.find((item) => item.id === mark.id); const color = shot && !shot.valid ? "#777" : mark.c ?? "#ff4fd8"; return <span key={mark.id} className={`remote-mark${shot && !shot.valid ? " unavailable" : ""}`} style={{ left: `${(mark.x / map.width) * 100}%`, top: `${(mark.y / map.height) * 100}%`, backgroundColor: color, borderColor: color }}><b>{mark.n}</b><em>{mark.name}</em></span>; })}
+      </section></>}
+      {remote?.mapId === mapId && remote.shots?.length ? <section className="overlay-shot-table"><div className="overlay-shot-head"><strong>Миномёт</strong><button type="button" onClick={() => setShowMap((value) => !value)}>{showMap ? "Свернуть карту" : "Развернуть карту"}</button></div><div className="overlay-shot-row overlay-shot-label"><span>Цель</span><span>Азимут</span><span>Дальность</span></div>{remote.shots.map((shot) => { const mark = remote.marks?.find((item) => item.id === shot.id); return <div className={`overlay-shot-row${shot.valid ? "" : " unavailable"}`} key={shot.id}><span>{mark?.n ?? "—"} {mark?.name ?? ""}</span><span>{shot.valid ? `${shot.bearing.toFixed(1)}°` : "—"}</span><span>{shot.valid ? `${Math.round(shot.dist)} м` : "Не достать"}</span></div>; })}</section> : null}
       <footer className="overlay-footer">
         <button type="button" onClick={() => setPicked([])}>{text.reset}</button>
         <button type="button" className="primary" onClick={openLayer}>{text.open}</button>

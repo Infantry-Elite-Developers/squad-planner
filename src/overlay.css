@@ -35,6 +35,9 @@ button { color: inherit; cursor: pointer; }
 .remote-marker.orange { background: #f5a20a; }
 .remote-zone { position: absolute; z-index: 2; width: 30px; height: 30px; transform: translate(-50%, -50%); border: 2px solid #e6b64c; border-radius: 50%; background: #e6b64c33; pointer-events: none; }
 .remote-gun { position: absolute; z-index: 4; display: grid; place-items: center; width: 22px; height: 22px; transform: translate(-50%, -50%); border: 3px solid; border-radius: 50%; background: #171717; color: #fff; font-size: 10px; box-shadow: 0 0 0 2px #111; }
+.remote-gun-wrap { position: absolute; z-index: 3; transform: translate(-50%, -50%); display: grid; place-items: center; aspect-ratio: 1; pointer-events: none; }
+.remote-gun-wrap .remote-gun { position: absolute; }
+.remote-radius { position: absolute; inset: 0; border: 1px dashed; border-radius: 50%; }
 .remote-mark { position: absolute; z-index: 4; display: grid; place-items: center; width: 25px; height: 25px; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid; border-radius: 50% 50% 50% 0; color: #171717; box-shadow: 0 0 0 2px #111, 0 2px 6px #000b; }
 .remote-mark b, .remote-mark em { transform: rotate(-45deg); }
 .remote-mark em { position: absolute; top: 21px; width: max-content; color: #fff; font-size: 8px; font-style: normal; text-shadow: 0 1px 3px #000; }
@@ -42,7 +45,7 @@ button { color: inherit; cursor: pointer; }
 .overlay-shot-head, .overlay-shot-row { display: grid; grid-template-columns: minmax(90px, 1fr) 72px 88px 54px; gap: 6px; align-items: center; }
 .overlay-shot-head { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #38333d; color: #f0c44c; font-size: 12px; }
 .overlay-shot-head button, .overlay-table-tab { border: 1px solid #5b5361; border-radius: 5px; background: #26222b; color: #d7d0db; padding: 4px 7px; cursor: pointer; }
-.overlay-shot-row { padding: 6px 10px; color: #eee; font-size: 11px; }
+.overlay-shot-row { grid-template-columns: minmax(100px, 1fr) 78px 92px; padding: 6px 10px; color: #eee; font-size: 11px; }
 .overlay-shot-label { color: #98909c; font-size: 10px; }
 .overlay-shot-row.unavailable { color: #ff8e8e; }
 .overlay-table-tab { margin: 8px 12px 0; }

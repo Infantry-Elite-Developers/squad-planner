@@ -99,6 +99,7 @@ import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import { legacy, useCalc, type Gun, type Mark } from "./calc";
+import { blast } from "./ballistics";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -422,7 +423,7 @@ export default function App({ me }: { me: Me | null }) {
         objects,
         drawings: draws,
         zones: zoneList,
-        guns: gunList,
+        guns: gunList.map((gun) => ({ ...gun, radius: calc.weapon.shell.dmg ? blast(calc.weapon.shell, 100) : 0 })),
         marks: markList.map((mark) => ({ ...mark, c: calc.ink })),
         shots: markList.map((mark) => {
           const solution = calc.shots.get(mark.id);
