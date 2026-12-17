@@ -175,13 +175,6 @@ function Overlay() {
       </section>
       <div className="overlay-language" role="group" aria-label="Language"><button type="button" className={language === "en" ? "active" : ""} onClick={() => { setLanguage("en"); localStorage.setItem("sqp:overlay-language", "en"); }}>EN</button><button type="button" className={language === "ru" ? "active" : ""} onClick={() => { setLanguage("ru"); localStorage.setItem("sqp:overlay-language", "ru"); }}>RU</button></div>
       <section className="overlay-map" style={{ backgroundImage: `url(${SITE}${map.image})` }}>
-        <svg className="overlay-lanes" viewBox={`0 0 ${map.width} ${map.height}`} preserveAspectRatio="none" aria-hidden="true">
-          {layer?.lanes.map((lane, index) => lane.clusters.slice(0, -1).map((cluster, pointIndex) => {
-            const from = data.points[cluster[0]];
-            const to = data.points[lane.clusters[pointIndex + 1]?.[0] ?? cluster[0]];
-            return from && to ? <g key={`${index}-${pointIndex}`}><line className="lane-shadow" x1={from.x} y1={from.y} x2={to.x} y2={to.y} /><line className="lane-line" x1={from.x} y1={from.y} x2={to.x} y2={to.y} /></g> : null;
-          }))}
-        </svg>
         {data.points.map((point, id) => {
           const pointSteps = result?.steps.get(id);
           const step = result?.pinned.get(id) ?? (pointSteps ? [...pointSteps].sort((a, b) => a - b).join("/") : undefined);
