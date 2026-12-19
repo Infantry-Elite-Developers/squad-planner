@@ -10,6 +10,7 @@ import { auth, faces, refreshSession, type Seen } from "./auth.ts";
 import { kick, recheck, replace, rooms, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 import { reportRoute } from "./report.ts";
+import { statsRoute } from "./stats.ts";
 import { streamRoute } from "./stream.ts";
 
 declare module "fastify" {
@@ -175,6 +176,7 @@ export async function build(
     if (!req.user && !isOpen)
       return reply.code(401).send({ error: "login required" });
   });
+  statsRoute(app, db);
   auth(app, db);
   streamRoute(app);
   app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
