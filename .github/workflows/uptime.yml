@@ -21,7 +21,6 @@ jobs:
           REPO: ${{ github.repository }}
           WEBHOOK: ${{ secrets.DISCORD_ALERT_WEBHOOK }}
           SITE: https://elite.myftp.org
-          PING: "317212797878403084 1249111099333414976"
         run: |
           state=$(gh run list --repo "$REPO" --workflow uptime.yml --status completed --limit 30 --json conclusion,createdAt)
           prev=$(echo "$state" | jq -r '[.[] | select(.conclusion == "success" or .conclusion == "failure")][0].conclusion // "success"')
@@ -39,13 +38,11 @@ jobs:
           done
 
           now=$(date +%s)
-          mentions=$(for id in $PING; do printf '<@%s> ' "$id"; done)
-          users=$(printf '%s\n' $PING | jq -R . | jq -s .)
 
           send() {
             [ -z "$WEBHOOK" ] && { echo "нет DISCORD_ALERT_WEBHOOK, алерт не отправлен: $1"; return 0; }
-            jq -n --arg content "$1" --argjson users "$users" --argjson embed "$2" \
-              '{content: $content, embeds: [$embed], allowed_mentions: {parse: [], users: $users}}' |
+            jq -n --arg content "$1" --argjson embed "$2" \
+              '{content: $content, embeds: [$embed], allowed_mentions: {parse: ["everyone"]}}' |
               curl -sS --max-time 15 -H "content-type: application/json" -d @- "$WEBHOOK" > /dev/null
           }
 
@@ -61,7 +58,7 @@ jobs:
                 ],
                 footer: {text: "проверка /api/health, 3 попытки за минуту"}
               }')
-              send "${mentions}ПРОБЛЕМА: $SITE недоступен" "$embed"
+              send "@everyone ПРОБЛЕМА: $SITE недоступен" "$embed"
             fi
             echo "сайт недоступен: $reason"
             exit 1
@@ -84,6 +81,6 @@ jobs:
                 {name: "Конец", value: "<t:\($now):f>", inline: true}
               ]
             }')
-            send "${mentions}РЕШЕНО: $SITE снова работает" "$embed"
+            send "@everyone РЕШЕНО: $SITE снова работает" "$embed"
           fi
           echo "сайт работает"
