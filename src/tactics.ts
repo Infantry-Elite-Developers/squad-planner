@@ -90,6 +90,25 @@ export type TicketFull = TicketRow & {
   pic: string | null;
   fields: { name: string; value: string }[];
 };
+export type Kind = "guest" | "user" | "clan" | "admin";
+export type StatDay = { day: string; guests: number; users: number; clan: number; hits: number };
+export type Stats = {
+  since: string | null;
+  days: StatDay[];
+  people: { now: number; before: number; fresh: number };
+  tactics: { total: number; clan: number; private: number; public: number; fresh: number };
+  users: {
+    id: string;
+    name: string;
+    avatar: string | null;
+    joined: number | null;
+    last: number | null;
+    kind: Kind | null;
+    days: number;
+    tactics: number;
+  }[];
+};
+export const getStats = (days: number) => call<Stats>(`/api/stats?days=${days}`);
 export const listTickets = (status: string, q: string) =>
   call<TicketRow[]>(`/api/reports?status=${status}&q=${encodeURIComponent(q)}`);
 export const getTicket = (id: number) => call<TicketFull>(`/api/reports/${id}`);

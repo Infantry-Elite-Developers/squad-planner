@@ -50,6 +50,8 @@ export type User = {
   clan: boolean;
 };
 
+export type Kind = "guest" | "user" | "clan" | "admin";
+
 export const SHARE_TTL = 30 * 24 * 3600 * 1000;
 export const LINK_TTL = 24 * 3600 * 1000;
 export const TRASH_TTL = 30 * 24 * 3600 * 1000;
@@ -139,7 +141,26 @@ export function open(file: string) {
       admin integer not null,
       expires integer not null
     );
+    create table if not exists visits (
+      day text not null,
+      who text not null,
+      dev text not null,
+      kind text not null,
+      hits integer not null,
+      first integer not null,
+      last integer not null,
+      primary key (day, who)
+    );
+    create table if not exists salts (
+      day text primary key,
+      salt text not null
+    );
   `);
+  const ucols = db.prepare("pragma table_info(users)").all() as {
+    name: string;
+  }[];
+  if (!ucols.some((c) => c.name === "joined"))
+    db.exec("alter table users add column joined integer");
   const cols = db.prepare("pragma table_info(tactics)").all() as {
     name: string;
   }[];
@@ -339,7 +360,45 @@ export function open(file: string) {
       "select count(*) as n from tactics where author = ? and deleted is null",
     ),
     user: db.prepare(
-      "insert into users (id, name, avatar) values (?, ?, ?) on conflict (id) do update set name = excluded.name, avatar = excluded.avatar",
+      "insert into users (id, name, avatar, joined) values (?, ?, ?, ?) on conflict (id) do update set name = excluded.name, avatar = excluded.avatar",
+    ),
+    salt: db.prepare("select salt from salts where day = ?"),
+    addSalt: db.prepare(
+      "insert into salts (day, salt) values (?, ?) on conflict (day) do nothing",
+    ),
+    oldSalts: db.prepare("delete from salts where day < ?"),
+    visit: db.prepare(
+      "insert into visits (day, who, dev, kind, hits, first, last) values (?, ?, ?, ?, 1, ?, ?) on conflict (day, who) do update set dev = excluded.dev, kind = excluded.kind, hits = hits + 1, last = excluded.last",
+    ),
+    visitDays: db.prepare(
+      `select day,
+        sum(kind = 'guest' and dev not in (select o.dev from visits o where o.day = v.day and o.kind <> 'guest')) as guests,
+        sum(kind = 'user') as users,
+        sum(kind in ('clan', 'admin')) as clan,
+        sum(hits) as hits
+      from visits v where day >= ? group by day`,
+    ),
+    visitors: db.prepare(
+      "select count(distinct who) as n from visits where kind <> 'guest' and day >= ? and day < ?",
+    ),
+    newUsers: db.prepare("select count(*) as n from users where joined >= ?"),
+    since: db.prepare("select min(day) as day from visits"),
+    people: db.prepare(
+      `select u.id, u.name, u.avatar, u.joined,
+        (select max(v.last) from visits v where v.who = u.id) as last,
+        (select v.kind from visits v where v.who = u.id order by v.day desc limit 1) as kind,
+        (select count(*) from visits v where v.who = u.id and v.day >= ?) as days,
+        (select count(*) from tactics t where t.author = u.id and t.deleted is null) as tactics
+      from users u order by last desc nulls last, u.name collate nocase`,
+    ),
+    library: db.prepare(
+      `select
+        count(*) as total,
+        coalesce(sum(vis = 'clan'), 0) as clan,
+        coalesce(sum(vis = 'private'), 0) as private,
+        coalesce(sum(vis = 'public'), 0) as public,
+        coalesce(sum(created >= ?), 0) as fresh
+      from tactics where deleted is null`,
     ),
     login: db.prepare(
       "insert into sessions (id, user, admin, clan, token, checked, expires) values (?, ?, ?, ?, ?, ?, ?)",
@@ -491,7 +550,45 @@ export function open(file: string) {
     hasUser: (id: string) => !!q.hasUser.get(id),
     person: (id: string) =>
       q.person.get(id) as { name: string; avatar: string | null } | undefined,
-    saveUser: (u: Omit<User, "admin" | "clan">) => void q.user.run(u.id, u.name, u.avatar),
+    saveUser: (u: Omit<User, "admin" | "clan">) =>
+      void q.user.run(u.id, u.name, u.avatar, Date.now()),
+    salt(day: string) {
+      q.oldSalts.run(day);
+      q.addSalt.run(day, randomBytes(16).toString("base64url"));
+      return (q.salt.get(day) as { salt: string }).salt;
+    },
+    visit: (day: string, who: string, dev: string, kind: Kind, at: number) =>
+      void q.visit.run(day, who, dev, kind, at, at),
+    visitDays: (from: string) =>
+      q.visitDays.all(from) as {
+        day: string;
+        guests: number;
+        users: number;
+        clan: number;
+        hits: number;
+      }[],
+    visitors: (from: string, to: string) => n(q.visitors.get(from, to)),
+    newUsers: (since: number) => n(q.newUsers.get(since)),
+    since: () => (q.since.get() as { day: string | null }).day,
+    people: (from: string) =>
+      q.people.all(from) as {
+        id: string;
+        name: string;
+        avatar: string | null;
+        joined: number | null;
+        last: number | null;
+        kind: Kind | null;
+        days: number;
+        tactics: number;
+      }[],
+    library: (since: number) =>
+      q.library.get(since) as {
+        total: number;
+        clan: number;
+        private: number;
+        public: number;
+        fresh: number;
+      },
     map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,
     doc: (id: string) =>
       (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,
@@ -605,7 +702,7 @@ export function open(file: string) {
       const sid = randomBytes(32).toString("base64url");
       const now = Date.now();
       q.expire.run(now);
-      q.user.run(u.id, u.name, u.avatar);
+      q.user.run(u.id, u.name, u.avatar, now);
       q.login.run(
         sid,
         u.id,
