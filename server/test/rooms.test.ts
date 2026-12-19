@@ -246,9 +246,9 @@ test("live rooms", async (t) => {
     assert.ok(!read(watch.doc).objs["0"].some((o) => o.id === "secret"));
   });
 
-  await t.test("losing the clan role closes the room", async () => {
+  await t.test("losing the clan role closes a clan tactic", async () => {
+    await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { vis: "clan" });
     const m = await s.user("4", "medic");
-    await s.call(a, "PUT", `/api/tactics/${tac.id}/editors/4`);
     const rm = await room(port, m, tac.id, true);
     all.push(rm);
     assert.equal(rm.result, "synced");

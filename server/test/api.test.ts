@@ -44,14 +44,32 @@ test("request logs record route templates without private url values", async (t)
   assert.doesNotMatch(logs, /private-code|private-state|private-invite/);
 });
 
-test("only guild members can log in; clan role unlocks clan scope", async () => {
+test("anyone with discord can log in; clan role unlocks clan scope", async () => {
   const s = await server();
   const me = async (sid: string) =>
     (await s.call(sid, "GET", "/api/me")).json();
 
   const outsider = await s.login("1", "outsider", null);
-  assert.equal(outsider.location, "/?login=denied");
-  assert.equal(outsider.sid, undefined);
+  assert.equal(outsider.location, "/");
+  assert.ok(outsider.sid);
+  const plain = await me(outsider.sid!);
+  assert.equal(plain.name, "outsider");
+  assert.equal(plain.clan, false);
+  assert.equal(plain.admin, false);
+  assert.equal(
+    (await s.call(outsider.sid!, "GET", "/api/tactics?scope=clan")).statusCode,
+    403,
+  );
+  assert.equal(
+    (
+      await s.call(outsider.sid!, "POST", "/api/tactics", {
+        name: "x",
+        plan: plan(),
+        vis: "private",
+      })
+    ).statusCode,
+    201,
+  );
 
   const noRole = await s.login("2", "guest", []);
   assert.equal(noRole.location, "/");
@@ -96,6 +114,20 @@ test("only guild members can log in; clan role unlocks clan scope", async () => 
   });
   assert.equal(forged.headers.location, "/?login=failed");
   await s.close();
+});
+
+test("a discord error while reading roles fails the login instead of dropping the clan", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const fake = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", (url: string | URL | Request, init?: RequestInit) =>
+    String(url).includes("/guilds/guild/member")
+      ? Promise.resolve(new Response(null, { status: 500 }))
+      : fake(url, init),
+  );
+  const back = await s.login("3", "player", ["squad-role"]);
+  assert.equal(back.location, "/?login=failed");
+  assert.equal(back.sid, undefined);
 });
 
 test("admins come from a role or an id, never a username", async () => {
@@ -164,7 +196,7 @@ test("roles checked a few minutes ago answer at once and are rechecked in the ba
   assert.equal((await s.call(sid, "GET", "/api/me")).json().clan, false);
 });
 
-test("losing the clan role drops clan access; leaving the guild ends the session", async () => {
+test("losing the clan role drops clan access; leaving the guild keeps a plain login", async () => {
   const s = await server();
   const expire = () => {
     const db = new DatabaseSync(s.file);
@@ -188,7 +220,10 @@ test("losing the clan role drops clan access; leaving the guild ends the session
 
   discord(null);
   expire();
-  assert.equal((await s.call(sid, "GET", "/api/me")).statusCode, 401);
+  const left = await s.call(sid, "GET", "/api/me");
+  assert.equal(left.statusCode, 200);
+  assert.equal(left.json().clan, false);
+  assert.equal(left.json().admin, false);
   await s.close();
 });
 

@@ -105,28 +105,19 @@ export function auth(app: FastifyInstance, db: Db) {
       let nick: string | null = null;
       let admin = list(env.DISCORD_ADMINS).includes(u.id);
       let clan = admin;
-      let inGuild = admin;
-      if (env.DISCORD_GUILD) {
-        const res = await fetch(
-          `${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`,
-          { headers },
-        );
-        if (res.ok) {
-          inGuild = true;
-          const m = (await res.json()) as Member;
-          nick = m.nick;
-          const roles = m.roles.map((r) => r.toLowerCase());
-          if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
-            admin = true;
-          if (admin || inClan(roles)) clan = true;
-        }
-        if (!inGuild) {
-          req.log.info(
-            { src: "srv", ev: "login-denied", user: u.id },
-            "login denied, not in guild",
-          );
-          return reply.redirect("/?login=denied");
-        }
+      const res = await fetch(
+        `${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`,
+        { headers },
+      );
+      if (res.ok) {
+        const m = (await res.json()) as Member;
+        nick = m.nick;
+        const roles = m.roles.map((r) => r.toLowerCase());
+        if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
+          admin = true;
+        if (admin || inClan(roles)) clan = true;
+      } else if (res.status !== 404) {
+        return reply.redirect("/?login=failed");
       }
 
       const sid = db.login(
@@ -140,7 +131,7 @@ export function auth(app: FastifyInstance, db: Db) {
         Date.now() + WEEK * 1000,
         access_token,
       );
-      req.log.info({ src: "srv", ev: "login", user: u.id, admin }, "login");
+      req.log.info({ src: "srv", ev: "login", user: u.id, admin, clan }, "login");
       reply.setCookie("sid", sid, cookie("/", WEEK));
       return reply.redirect("/");
     },
@@ -182,39 +173,31 @@ export async function refreshSession(
 async function checkRoles(db: Db, sid: string, user: User, token: string): Promise<RoleCheck> {
   let admin = list(env.DISCORD_ADMINS).includes(user.id);
   let clan = admin;
-  let inGuild = admin;
-  if (env.DISCORD_GUILD) {
-    try {
-      const res = await fetch(
-        `${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`,
-        {
-          headers: { authorization: `Bearer ${token}` },
-          signal: AbortSignal.timeout(5000),
-        },
-      );
-      if (res.status === 401) {
-        db.logout(sid);
-        return null;
-      }
-      if (res.ok) {
-        inGuild = true;
-        const m = (await res.json()) as Member;
-        user = { ...user, name: shown(m), avatar: m.user.avatar };
-        db.saveUser(user);
-        const roles = m.roles.map((r) => r.toLowerCase());
-        if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
-          admin = true;
-        if (admin || inClan(roles)) clan = true;
-      } else if (res.status !== 404) {
-        return "unavailable";
-      }
-    } catch {
+  try {
+    const res = await fetch(
+      `${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`,
+      {
+        headers: { authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (res.status === 401) {
+      db.logout(sid);
+      return null;
+    }
+    if (res.ok) {
+      const m = (await res.json()) as Member;
+      user = { ...user, name: shown(m), avatar: m.user.avatar };
+      db.saveUser(user);
+      const roles = m.roles.map((r) => r.toLowerCase());
+      if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r)))
+        admin = true;
+      if (admin || inClan(roles)) clan = true;
+    } else if (res.status !== 404) {
       return "unavailable";
     }
-  }
-  if (env.DISCORD_GUILD && !inGuild) {
-    db.logout(sid);
-    return null;
+  } catch {
+    return "unavailable";
   }
   db.setRoles(sid, admin, clan, Date.now());
   return { ...user, admin, clan };
