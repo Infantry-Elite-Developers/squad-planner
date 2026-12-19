@@ -899,6 +899,38 @@ test("short links: same plan same id, unknown is 404, unused expire", async () =
   await s.close();
 });
 
+test("a short link lives a week after the last open and a month at most", async () => {
+  const s = await server();
+  const a = await s.user("1", "a");
+  const p = plan([icon("m")]);
+  const again = async () => (await s.call(a, "POST", "/api/share", { plan: p })).json().id;
+  const id = await again();
+  const open = async () => (await s.call(null, "GET", `/api/share/${id}`)).statusCode;
+  const pass = (days: number) => {
+    const db = new DatabaseSync(s.file);
+    const ms = days * 24 * 3600 * 1000;
+    db.prepare("update shares set created = created - ?, used = used - ?").run(ms, ms);
+    db.close();
+  };
+  pass(6);
+  assert.equal(await open(), 200);
+  pass(8);
+  assert.equal(await open(), 404);
+  assert.equal(await again(), id);
+  for (let i = 0; i < 4; i++) {
+    pass(6);
+    assert.equal(await open(), 200);
+  }
+  assert.equal(await again(), id);
+  for (let i = 0; i < 4; i++) {
+    pass(6);
+    assert.equal(await open(), 200);
+  }
+  pass(6);
+  assert.equal(await open(), 404);
+  await s.close();
+});
+
 test("visibility: private, clan and public", async () => {
   const s = await server();
   const a = await s.user("1", "author", ["squad-role"]);
