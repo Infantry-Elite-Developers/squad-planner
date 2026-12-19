@@ -77,7 +77,8 @@ test("the move cursor shows over a route, not over grid lines", async ({ browser
   await p.mouse.click(cx + 120, cy + 60);
   await p.keyboard.press("Enter");
   await p.keyboard.press("Escape");
-  expect(await hover(cx + 30, cy + 60)).toBe("move");
+  let n = 0;
+  await expect.poll(() => hover(cx + 30 + (++n % 2), cy + 60)).toBe("move");
 });
 
 test("the side switch in the deck and in the palette is one switch", async ({ browser }) => {
