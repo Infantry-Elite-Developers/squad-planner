@@ -10,7 +10,8 @@ globalThis.fetch = async (input, init) => {
   if (String(input) !== "https://discord.com/api/v10/users/@me/guilds/e2e/member")
     return fetchReal(input, init);
   const token = new Headers(init?.headers).get("authorization");
-  const name = token === "Bearer e2e-alpha" ? "Alpha" : token === "Bearer e2e-bravo" ? "Bravo" : null;
+  const name =
+    token === "Bearer e2e-alpha" ? "Alpha" : token === "Bearer e2e-bravo" ? "Bravo" : null;
   if (!name) return new Response(null, { status: 401 });
   return Response.json({ nick: name, roles: ["e2e"], user: { username: name, avatar: null } });
 };

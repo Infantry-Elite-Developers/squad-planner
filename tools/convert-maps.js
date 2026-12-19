@@ -15,9 +15,7 @@ function cleanName(file) {
     .replace(/_(v1|Minimap).*$/i, "")
     .toLowerCase();
 }
-const files = (await readdir(inDir)).filter((f) =>
-  f.toLowerCase().endsWith(".png"),
-);
+const files = (await readdir(inDir)).filter((f) => f.toLowerCase().endsWith(".png"));
 let before = 0,
   after = 0;
 console.time("t");
@@ -25,9 +23,7 @@ for (const file of files) {
   const inp = path.join(inDir, file);
   const out = path.join(outDir, `${cleanName(file)}.webp`);
   try {
-    await sharp(inp, { limitInputPixels: false })
-      .webp({ lossless: true })
-      .toFile(out);
+    await sharp(inp, { limitInputPixels: false }).webp({ lossless: true }).toFile(out);
     const a = (await stat(inp)).size;
     const b = (await stat(out)).size;
     before += a;
@@ -39,7 +35,5 @@ for (const file of files) {
     console.error(`Error in file ${file}: ${err.message}`);
   }
 }
-console.log(
-  `Before ${(before / 2 ** 30).toFixed(2)} GB After ${(after / 2 ** 20).toFixed(0)} MB`,
-);
+console.log(`Before ${(before / 2 ** 30).toFixed(2)} GB After ${(after / 2 ** 20).toFixed(0)} MB`);
 console.timeEnd("t");

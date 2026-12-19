@@ -1,76 +1,76 @@
-import react from '@vitejs/plugin-react'
-import { execSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, readdirSync } from 'node:fs'
-import sharp from 'sharp'
-import { defineConfig, type Plugin } from 'vite'
+import react from "@vitejs/plugin-react";
+import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync } from "node:fs";
+import sharp from "sharp";
+import { defineConfig, type Plugin } from "vite";
 
 const git = (args: string) => {
   try {
-    return execSync(`git ${args}`, { encoding: 'utf8' }).trim()
+    return execSync(`git ${args}`, { encoding: "utf8" }).trim();
   } catch {
-    return ''
+    return "";
   }
-}
+};
 
 const branch = () => {
-  const name = git('rev-parse --abbrev-ref HEAD')
-  return name === 'HEAD' ? git('rev-parse --short HEAD') : name
-}
+  const name = git("rev-parse --abbrev-ref HEAD");
+  return name === "HEAD" ? git("rev-parse --short HEAD") : name;
+};
 
 const version = (): Plugin => ({
-  name: 'version',
-  apply: 'build',
+  name: "version",
+  apply: "build",
   generateBundle() {
     this.emitFile({
-      type: 'asset',
-      fileName: 'version.json',
-      source: JSON.stringify({ sha: git('rev-parse --short HEAD') }),
-    })
+      type: "asset",
+      fileName: "version.json",
+      source: JSON.stringify({ sha: git("rev-parse --short HEAD") }),
+    });
   },
-})
+});
 
 const thumbs = (): Plugin => {
-  const id = 'virtual:thumbs'
-  let build = false
+  const id = "virtual:thumbs";
+  let build = false;
   return {
-    name: 'thumbs',
+    name: "thumbs",
     configResolved(c) {
-      build = c.command === 'build'
+      build = c.command === "build";
     },
-    resolveId: (s) => (s === id ? '\0' + id : undefined),
+    resolveId: (s) => (s === id ? "\0" + id : undefined),
     async load(s) {
-      if (s !== '\0' + id) return
-      const dir = 'public/maps'
-      const out: Record<string, string> = {}
+      if (s !== "\0" + id) return;
+      const dir = "public/maps";
+      const out: Record<string, string> = {};
       if (build && existsSync(dir))
-        for (const f of readdirSync(dir).filter((f) => f.endsWith('.webp'))) {
+        for (const f of readdirSync(dir).filter((f) => f.endsWith(".webp"))) {
           const source = await sharp(`${dir}/${f}`, { limitInputPixels: false })
             .resize(1024)
             .webp({ quality: 70 })
-            .toBuffer()
-          const hash = createHash('sha256').update(source).digest('hex').slice(0, 8)
-          const fileName = `assets/thumb-${f.replace('.webp', '')}-${hash}.webp`
-          this.emitFile({ type: 'asset', fileName, source })
-          out[`/maps/${f}`] = `/${fileName}`
+            .toBuffer();
+          const hash = createHash("sha256").update(source).digest("hex").slice(0, 8);
+          const fileName = `assets/thumb-${f.replace(".webp", "")}-${hash}.webp`;
+          this.emitFile({ type: "asset", fileName, source });
+          out[`/maps/${f}`] = `/${fileName}`;
         }
-      return `export default ${JSON.stringify(out)}`
+      return `export default ${JSON.stringify(out)}`;
     },
-  }
-}
+  };
+};
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
   plugins: [react(), version(), thumbs()],
   define: {
     __BUILD__: JSON.stringify(
-      command === 'build'
+      command === "build"
         ? {
-            n: git('rev-list --count HEAD'),
-            sha: git('rev-parse --short HEAD'),
-            date: git('log -1 --format=%cd --date=format:%d.%m.%Y'),
+            n: git("rev-list --count HEAD"),
+            sha: git("rev-parse --short HEAD"),
+            date: git("log -1 --format=%cd --date=format:%d.%m.%Y"),
           }
-        : { n: '', sha: '', date: '', branch: branch() },
+        : { n: "", sha: "", date: "", branch: branch() },
     ),
   },
   build: {
@@ -78,13 +78,24 @@ export default defineConfig(({ command }) => ({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
-            { name: 'leaflet', test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/ },
-            { name: 'data', test: /[\\/]src[\\/]data[\\/](units|layers|borders|sizes)\.json/ },
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            {
+              name: "leaflet",
+              test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/,
+            },
+            { name: "data", test: /[\\/]src[\\/]data[\\/](units|layers|borders|sizes)\.json/ },
           ],
         },
       },
     },
   },
-  server: { proxy: { '/api': { target: process.env.API_URL ?? 'http://127.0.0.1:8787', changeOrigin: false, ws: true } } },
-}))
+  server: {
+    proxy: {
+      "/api": {
+        target: process.env.API_URL ?? "http://127.0.0.1:8787",
+        changeOrigin: false,
+        ws: true,
+      },
+    },
+  },
+}));

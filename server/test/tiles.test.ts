@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { tileUrl } from "../../src/map/tiles.ts";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("tile levels are stored as map zoom, the range the map can actually zoom", () => {
   const tiles = JSON.parse(read("src/data/tiles.json")) as Record<

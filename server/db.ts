@@ -40,7 +40,14 @@ export type Person = { id: string; name: string; avatar: string | null };
 
 export type Version = { id: number; at: number; by: string | null };
 
-export type Invite = { id: string; name: string; map: string; layer: string; by: string; at: number };
+export type Invite = {
+  id: string;
+  name: string;
+  map: string;
+  layer: string;
+  by: string;
+  at: number;
+};
 
 export type User = {
   id: string;
@@ -174,12 +181,9 @@ export function open(file: string) {
     ["editor", "text"],
     ["deleted", "integer"],
   ])
-    if (!cols.some((c) => c.name === col))
-      db.exec(`alter table tactics add column ${col} ${def}`);
+    if (!cols.some((c) => c.name === col)) db.exec(`alter table tactics add column ${col} ${def}`);
   if (!cols.some((c) => c.name === "vis")) {
-    db.exec(
-      `alter table tactics add column vis text not null default 'private'`,
-    );
+    db.exec(`alter table tactics add column vis text not null default 'private'`);
     db.exec(`update tactics set vis = 'clan' where public = 1`);
   }
   const rcols = db.prepare("pragma table_info(reports)").all() as { name: string }[];
@@ -214,12 +218,9 @@ export function open(file: string) {
   }[];
   if (!scols.some((c) => c.name === "clan"))
     db.exec(`alter table sessions add column clan integer not null default 1`);
-  if (!scols.some((c) => c.name === "token"))
-    db.exec(`alter table sessions add column token text`);
+  if (!scols.some((c) => c.name === "token")) db.exec(`alter table sessions add column token text`);
   if (!scols.some((c) => c.name === "checked"))
-    db.exec(
-      `alter table sessions add column checked integer not null default 0`,
-    );
+    db.exec(`alter table sessions add column checked integer not null default 0`);
   const q = {
     own: db.prepare(
       `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
@@ -231,9 +232,7 @@ export function open(file: string) {
       `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and t.vis = 'public' order by t.updated desc`,
     ),
     setVis: db.prepare("update tactics set vis = ? where id = ?"),
-    get: db.prepare(
-      `select ${COLS}, t.plan from ${FROM} where t.id = ? and t.deleted is null`,
-    ),
+    get: db.prepare(`select ${COLS}, t.plan from ${FROM} where t.id = ? and t.deleted is null`),
     trash: db.prepare(
       `select ${COLS}, t.deleted from ${FROM} where (? = '' or t.map = ?) and t.deleted is not null and (t.author = ? or ?) order by t.deleted desc`,
     ),
@@ -250,9 +249,7 @@ export function open(file: string) {
     versions: db.prepare(
       "select v.id, v.at, u.name as by from versions v left join users u on u.id = v.editor where v.tactic = ? order by v.id desc",
     ),
-    version: db.prepare(
-      "select plan from versions where id = ? and tactic = ?",
-    ),
+    version: db.prepare("select plan from versions where id = ? and tactic = ?"),
     dropVersions: db.prepare("delete from versions where tactic = ?"),
     add: db.prepare(
       "insert into tactics (id, map, layer, name, plan, author, editor, vis, created, updated) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -269,9 +266,7 @@ export function open(file: string) {
       "select u.id, u.name, u.avatar from editors e join users u on u.id = e.user where e.tactic = ?",
     ),
     isEditor: db.prepare("select 1 from editors where tactic = ? and user = ?"),
-    addEditor: db.prepare(
-      "insert or ignore into editors (tactic, user) values (?, ?)",
-    ),
+    addEditor: db.prepare("insert or ignore into editors (tactic, user) values (?, ?)"),
     delEditor: db.prepare("delete from editors where tactic = ? and user = ?"),
     dropTeam: db.prepare("delete from editors where tactic = ?"),
     revokeEditor: db.prepare("insert or ignore into revoked_editors (tactic, user) values (?, ?)"),
@@ -299,9 +294,7 @@ export function open(file: string) {
     staleLinks: db.prepare("delete from links where expires <= ?"),
     dropLinks: db.prepare("delete from links where tactic = ?"),
     dropInvites: db.prepare("delete from invites where tactic = ?"),
-    users: db.prepare(
-      "select id, name, avatar from users order by name collate nocase",
-    ),
+    users: db.prepare("select id, name, avatar from users order by name collate nocase"),
     hasUser: db.prepare("select 1 from users where id = ?"),
     person: db.prepare("select name, avatar from users where id = ?"),
     doc: db.prepare("select state from docs where tactic = ?"),
@@ -315,17 +308,13 @@ export function open(file: string) {
     share: db.prepare(
       "insert into shares (id, plan, author, created, used) values (?, ?, ?, ?, ?) on conflict (id) do update set used = excluded.used, created = excluded.created",
     ),
-    shared: db.prepare(
-      "select plan from shares where id = ? and used > ? and created > ?",
-    ),
+    shared: db.prepare("select plan from shares where id = ? and used > ? and created > ?"),
     touch: db.prepare("update shares set used = ? where id = ?"),
     stale: db.prepare("delete from shares where used <= ? or created <= ?"),
     shares: db.prepare("select count(*) as n from shares"),
     sharesOf: db.prepare("select count(*) as n from shares where author = ?"),
     map: db.prepare("select map from tactics where id = ?"),
-    owner: db.prepare(
-      "select author from tactics where id = ? and deleted is null",
-    ),
+    owner: db.prepare("select author from tactics where id = ? and deleted is null"),
     size: db.prepare(
       `select
         (select coalesce(sum(length(cast(plan as blob))), 0) from tactics where author = ?) +
@@ -340,7 +329,9 @@ export function open(file: string) {
     clanOf: db.prepare("select max(clan or admin) as n from sessions where user = ?"),
     report: db.prepare("insert into reports (user, level, body, at, key) values (?, ?, ?, ?, ?)"),
     setCard: db.prepare("update reports set msg = ?, card = ? where id = ?"),
-    addLog: db.prepare("insert into report_log (report, status, by, reply, at, via) values (?, ?, ?, ?, ?, ?)"),
+    addLog: db.prepare(
+      "insert into report_log (report, status, by, reply, at, via) values (?, ?, ?, ?, ?, ?)",
+    ),
     logOf: db.prepare(
       "select l.status, l.by, u.name, l.reply, l.at, l.via from report_log l left join users u on u.id = l.by where l.report = ? order by l.id",
     ),
@@ -351,29 +342,23 @@ export function open(file: string) {
     allTickets: db.prepare(
       "select r.id, r.status, r.level, substr(r.body, 1, 160) as body, r.at, r.changed, r.reply, r.user, u.name as author, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where (? = 'all' or r.status = ?) and (? = '' or r.body like ? escape '\\') order by r.id desc limit 200",
     ),
-    setStatus: db.prepare("update reports set status = ?, by = ?, reply = ?, changed = ? where id = ? and status = ?"),
+    setStatus: db.prepare(
+      "update reports set status = ?, by = ?, reply = ?, changed = ? where id = ? and status = ?",
+    ),
     ticketsOf: db.prepare(
       "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where user = ? order by id desc limit 30",
     ),
     ticketBy: db.prepare(
       "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where id = ? and key = ? and key <> ''",
     ),
-    visOf: db.prepare(
-      "select vis from tactics where id = ? and deleted is null",
-    ),
-    count: db.prepare(
-      "select count(*) as n from tactics where deleted is null",
-    ),
-    mine: db.prepare(
-      "select count(*) as n from tactics where author = ? and deleted is null",
-    ),
+    visOf: db.prepare("select vis from tactics where id = ? and deleted is null"),
+    count: db.prepare("select count(*) as n from tactics where deleted is null"),
+    mine: db.prepare("select count(*) as n from tactics where author = ? and deleted is null"),
     user: db.prepare(
       "insert into users (id, name, avatar, joined) values (?, ?, ?, ?) on conflict (id) do update set name = excluded.name, avatar = excluded.avatar",
     ),
     salt: db.prepare("select salt from salts where day = ?"),
-    addSalt: db.prepare(
-      "insert into salts (day, salt) values (?, ?) on conflict (day) do nothing",
-    ),
+    addSalt: db.prepare("insert into salts (day, salt) values (?, ?) on conflict (day) do nothing"),
     oldSalts: db.prepare("delete from salts where day < ?"),
     visit: db.prepare(
       "insert into visits (day, who, dev, kind, hits, first, last) values (?, ?, ?, ?, 1, ?, ?) on conflict (day, who) do update set dev = excluded.dev, kind = excluded.kind, hits = hits + 1, last = excluded.last",
@@ -412,9 +397,7 @@ export function open(file: string) {
       "insert into sessions (id, user, admin, clan, token, checked, expires) values (?, ?, ?, ?, ?, ?, ?)",
     ),
     sessionMeta: db.prepare("select token, checked from sessions where id = ?"),
-    setRoles: db.prepare(
-      "update sessions set admin = ?, clan = ?, checked = ? where id = ?",
-    ),
+    setRoles: db.prepare("update sessions set admin = ?, clan = ?, checked = ? where id = ?"),
     session: db.prepare(
       "select u.id, u.name, u.avatar, s.admin, s.clan from sessions s join users u on u.id = s.user where s.id = ? and s.expires > ?",
     ),
@@ -423,9 +406,7 @@ export function open(file: string) {
   };
 
   const get = (id: string) => {
-    const r = q.get.get(id) as
-      | (Omit<Tactic, "editors" | "invited"> & { plan: string })
-      | undefined;
+    const r = q.get.get(id) as (Omit<Tactic, "editors" | "invited"> & { plan: string }) | undefined;
     return (
       r && {
         ...r,
@@ -451,12 +432,8 @@ export function open(file: string) {
   };
   const canEdit = (id: string, u: User | null) => {
     if (!u) return false;
-    const owner = (q.owner.get(id) as { author: string | null } | undefined)
-      ?.author;
-    return (
-      owner !== undefined &&
-      (owner === u.id || u.admin || !!q.isEditor.get(id, u.id))
-    );
+    const owner = (q.owner.get(id) as { author: string | null } | undefined)?.author;
+    return owner !== undefined && (owner === u.id || u.admin || !!q.isEditor.get(id, u.id));
   };
 
   return {
@@ -483,18 +460,7 @@ export function open(file: string) {
     add(name: string, plan: Plan, author: string, vis: Vis = "private") {
       const id = crypto.randomUUID();
       const now = Date.now();
-      q.add.run(
-        id,
-        plan.m,
-        plan.l,
-        name,
-        JSON.stringify(plan),
-        author,
-        author,
-        vis,
-        now,
-        now,
-      );
+      q.add.run(id, plan.m, plan.l, name, JSON.stringify(plan), author, author, vis, now, now);
       return get(id)!;
     },
     edit(id: string, name?: string, plan?: Plan, user?: string) {
@@ -508,22 +474,16 @@ export function open(file: string) {
     },
     remove(id: string) {
       const now = Date.now();
-      for (const r of q.gone.all(now - TRASH_TTL) as { id: string }[])
-        purge(r.id);
+      for (const r of q.gone.all(now - TRASH_TTL) as { id: string }[]) purge(r.id);
       return Number(q.bin.run(now, id).changes) > 0;
     },
     restore: (id: string) => void q.bin.run(null, id),
     trash: (map: string, u: User) =>
-      (
-        q.trash.all(map, map, u.id, u.admin ? 1 : 0) as unknown as Omit<
-          Tactic,
-          "editors"
-        >[]
-      ).map((t) => ({ ...t, editors: [] })),
+      (q.trash.all(map, map, u.id, u.admin ? 1 : 0) as unknown as Omit<Tactic, "editors">[]).map(
+        (t) => ({ ...t, editors: [] }),
+      ),
     canRestore(id: string, u: User) {
-      const r = q.ownerAny.get(id) as
-        | { author: string | null; deleted: number | null }
-        | undefined;
+      const r = q.ownerAny.get(id) as { author: string | null; deleted: number | null } | undefined;
       return !!r && r.deleted !== null && (r.author === u.id || u.admin);
     },
     versions: (id: string) => q.versions.all(id) as unknown as Version[],
@@ -551,13 +511,11 @@ export function open(file: string) {
       q.addLink.run(token, id, by, now + LINK_TTL);
       return { token, expires: now + LINK_TTL };
     },
-    link: (token: string) =>
-      q.link.get(token, Date.now()) as Omit<Invite, "at"> | undefined,
+    link: (token: string) => q.link.get(token, Date.now()) as Omit<Invite, "at"> | undefined,
     dismiss: (id: string, user: string) => void q.dismiss.run(id, user),
     users: () => q.users.all() as Omit<User, "admin" | "clan">[],
     hasUser: (id: string) => !!q.hasUser.get(id),
-    person: (id: string) =>
-      q.person.get(id) as { name: string; avatar: string | null } | undefined,
+    person: (id: string) => q.person.get(id) as { name: string; avatar: string | null } | undefined,
     saveUser: (u: Omit<User, "admin" | "clan">) =>
       void q.user.run(u.id, u.name, u.avatar, Date.now()),
     salt(day: string) {
@@ -598,9 +556,14 @@ export function open(file: string) {
         fresh: number;
       },
     map: (id: string) => (q.map.get(id) as { map: string } | undefined)?.map,
-    doc: (id: string) =>
-      (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,
-    saveDoc(id: string, state: Uint8Array, plan: Plan, user: string | undefined, fits: (growth: number) => boolean) {
+    doc: (id: string) => (q.doc.get(id) as { state: Uint8Array } | undefined)?.state,
+    saveDoc(
+      id: string,
+      state: Uint8Array,
+      plan: Plan,
+      user: string | undefined,
+      fits: (growth: number) => boolean,
+    ) {
       const json = JSON.stringify(plan);
       db.exec("begin immediate");
       try {
@@ -623,11 +586,7 @@ export function open(file: string) {
     },
     dropDoc: (id: string) => void q.dropDoc.run(id),
     known: (plan: Plan) =>
-      !!q.shared.get(
-        shareId(JSON.stringify(plan)),
-        Date.now() - SHARE_TTL,
-        Date.now() - SHARE_MAX,
-      ),
+      !!q.shared.get(shareId(JSON.stringify(plan)), Date.now() - SHARE_TTL, Date.now() - SHARE_MAX),
     share(plan: Plan, author: string) {
       const json = JSON.stringify(plan);
       const id = shareId(json);
@@ -638,9 +597,7 @@ export function open(file: string) {
     },
     shared: (id: string) => {
       const now = Date.now();
-      const r = q.shared.get(id, now - SHARE_TTL, now - SHARE_MAX) as
-        | { plan: string }
-        | undefined;
+      const r = q.shared.get(id, now - SHARE_TTL, now - SHARE_MAX) as { plan: string } | undefined;
       if (r) q.touch.run(now, id);
       return r && (JSON.parse(r.plan) as Plan);
     },
@@ -658,22 +615,38 @@ export function open(file: string) {
       q.addLog.run(id, "open", user, null, now, "site");
       return { id, key };
     },
-    setCard: (id: number, msg: string, card: object) => void q.setCard.run(msg, JSON.stringify(card), id),
+    setCard: (id: number, msg: string, card: object) =>
+      void q.setCard.run(msg, JSON.stringify(card), id),
     ticket: (id: number) => q.ticket.get(id) as Ticket | undefined,
     fullTicket: (id: number) =>
-      q.fullTicket.get(id) as (Ticket & { author: string | null; pic: string | null; byName: string | null }) | undefined,
+      q.fullTicket.get(id) as
+        (Ticket & { author: string | null; pic: string | null; byName: string | null }) | undefined,
     allTickets(status: string, text: string) {
       const like = `%${text.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
       return q.allTickets.all(status, status, text, like);
     },
-    setStatus(id: number, from: string, status: string, by: string, reply: string | null, via: string) {
+    setStatus(
+      id: number,
+      from: string,
+      status: string,
+      by: string,
+      reply: string | null,
+      via: string,
+    ) {
       const now = Date.now();
       if (Number(q.setStatus.run(status, by, reply, now, id, from).changes) !== 1) return false;
       q.addLog.run(id, status, by, reply, now, via);
       return true;
     },
     history: (id: number) =>
-      q.logOf.all(id) as { status: string; by: string; name: string | null; reply: string | null; at: number; via: string }[],
+      q.logOf.all(id) as {
+        status: string;
+        by: string;
+        name: string | null;
+        reply: string | null;
+        at: number;
+        via: string;
+      }[],
     tickets(items: { id: number; key: string }[], user: string | null) {
       const out = new Map<number, Brief>();
       if (user) for (const r of q.ticketsOf.all(user) as Brief[]) out.set(r.id, r);
@@ -705,8 +678,7 @@ export function open(file: string) {
       if (r.vis === "clan" && (u.clan || u.admin)) return true;
       return canEdit(id, u);
     },
-    owner: (id: string) =>
-      (q.owner.get(id) as { author: string | null } | undefined)?.author,
+    owner: (id: string) => (q.owner.get(id) as { author: string | null } | undefined)?.author,
     count: (author?: string) => n(author ? q.mine.get(author) : q.count.get()),
     login(
       u: Omit<User, "admin" | "clan">,
@@ -719,27 +691,16 @@ export function open(file: string) {
       const now = Date.now();
       q.expire.run(now);
       q.user.run(u.id, u.name, u.avatar, now);
-      q.login.run(
-        sid,
-        u.id,
-        admin ? 1 : 0,
-        clan ? 1 : 0,
-        token ?? null,
-        now,
-        expires,
-      );
+      q.login.run(sid, u.id, admin ? 1 : 0, clan ? 1 : 0, token ?? null, now, expires);
       return sid;
     },
     sessionMeta: (sid: string) =>
-      q.sessionMeta.get(sid) as
-        | { token: string | null; checked: number }
-        | undefined,
+      q.sessionMeta.get(sid) as { token: string | null; checked: number } | undefined,
     setRoles: (sid: string, admin: boolean, clan: boolean, at: number) =>
       void q.setRoles.run(admin ? 1 : 0, clan ? 1 : 0, at, sid),
     session(sid: string): User | undefined {
       const r = q.session.get(sid, Date.now()) as
-        | (Omit<User, "admin" | "clan"> & { admin: number; clan: number })
-        | undefined;
+        (Omit<User, "admin" | "clan"> & { admin: number; clan: number }) | undefined;
       return r && { ...r, admin: r.admin === 1, clan: r.clan === 1 };
     },
     logout: (sid: string) => void q.logout.run(sid),

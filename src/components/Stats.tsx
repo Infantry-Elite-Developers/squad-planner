@@ -29,10 +29,17 @@ const date = (day: string, long = false) =>
 const seen = (t: number) => {
   const d = new Date(t);
   const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
-  const ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+  const ago = Math.round(
+    (new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5,
+  );
   if (ago === 0) return tr("сегодня, {t}", { t: time });
   if (ago === 1) return tr("вчера, {t}", { t: time });
-  return d.toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(locale, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 const ceil = (max: number) => {
   if (max <= 4) return 4;
@@ -194,7 +201,9 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
           ? tr("Заходов пока нет: счёт начнётся с первого открытия сайта.")
           : since > days[0].day
             ? tr("Считаем с {d}, раньше заходы не записывались.", { d: date(since, true) })
-            : tr("Человек считается один раз в день. Гость, который потом вошёл, считается вошедшим.")}
+            : tr(
+                "Человек считается один раз в день. Гость, который потом вошёл, считается вошедшим.",
+              )}
       </p>
     </section>
   );
@@ -234,7 +243,8 @@ export default function Stats({ onClose }: { onClose: () => void }) {
 
   const body = () => {
     if (data === null) return <p className="muted">{tr("Загрузка...")}</p>;
-    if (data === "err") return <p className="muted">{tr("Не удалось загрузить, попробуй позже")}</p>;
+    if (data === "err")
+      return <p className="muted">{tr("Не удалось загрузить, попробуй позже")}</p>;
     const n = data.days.length / 2;
     const now = data.days.slice(n);
     const prev = data.days.slice(0, n);
@@ -332,11 +342,7 @@ export default function Stats({ onClose }: { onClose: () => void }) {
         </div>
         <div className="tadmin-filters">
           {RANGES.map((r) => (
-            <button
-              key={r}
-              className={r === range ? "mv active" : "mv"}
-              onClick={() => choose(r)}
-            >
+            <button key={r} className={r === range ? "mv active" : "mv"} onClick={() => choose(r)}>
               {tr("{n} дней", { n: r })}
             </button>
           ))}

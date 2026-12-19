@@ -52,10 +52,7 @@ const buildMap = async (m) => {
   const meta = await sharp(src, { limitInputPixels: false }).metadata();
   if (!meta.width || !meta.height) return null;
 
-  const maxZ = Math.max(
-    MIN_Z,
-    Math.min(MAX_Z, Math.floor(Math.log2(meta.width / m.width) + 0.65)),
-  );
+  const maxZ = Math.max(MIN_Z, Math.min(MAX_Z, Math.floor(Math.log2(meta.width / m.width) + 0.65)));
   const out = path.join("public", "tiles", m.id);
   await fs.rm(out, { recursive: true, force: true });
 
@@ -128,9 +125,7 @@ for (const m of maps) {
 await fs.writeFile(
   file,
   JSON.stringify(
-    Object.fromEntries(
-      maps.filter((m) => manifest[m.id]).map((m) => [m.id, manifest[m.id]]),
-    ),
+    Object.fromEntries(maps.filter((m) => manifest[m.id]).map((m) => [m.id, manifest[m.id]])),
     null,
     2,
   ) + "\n",
