@@ -465,6 +465,8 @@ ID сервера и ролей видно в Discord после того, ка�
 
 ## Авторы
 
+- **Denis** ([@mrklv01](https://github.com/mrklv01)), разработка · [Boosty](https://boosty.to/mrklv_vn)
+
 Кто что делал, можно посмотреть на самом сайте, если кликнуть по логотипу вверху слева.
 
 <img src=".github/assets/credits.jpg" alt="Экран «Авторы»" width="100%">
