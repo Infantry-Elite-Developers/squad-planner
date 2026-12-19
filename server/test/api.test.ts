@@ -512,6 +512,54 @@ test("library and personal limits", async () => {
   await s.close();
 });
 
+test("players outside the clan get fewer tactics and links and half of the library", async () => {
+  const s = await server({ max: 4, mine: 30, limits: { links: 1, clanLinks: 2 } });
+  const clan = await s.user("1", "clan");
+  const plain = await s.user("2", "plain", []);
+  const post = (sid: string) =>
+    s.call(sid, "POST", "/api/tactics", { name: "x", plan: plan() });
+  const share = (sid: string, id: string) =>
+    s.call(sid, "POST", "/api/share", { plan: plan([icon(id)]) });
+
+  assert.equal((await s.call(plain, "GET", "/api/usage")).json().tactics, 20);
+  assert.equal((await s.call(clan, "GET", "/api/usage")).json().tactics, 30);
+
+  const first = await share(plain, "p1");
+  assert.equal(first.statusCode, 200);
+  const extra = await share(plain, "p2");
+  assert.equal(extra.statusCode, 403);
+  assert.equal(extra.json().error, "too many links");
+  assert.equal((await share(plain, "p1")).json().id, first.json().id);
+  assert.equal((await share(clan, "c1")).statusCode, 200);
+  assert.equal((await share(clan, "c2")).statusCode, 200);
+  assert.equal((await share(clan, "c3")).statusCode, 403);
+
+  assert.equal((await post(plain)).statusCode, 201);
+  assert.equal((await post(clan)).statusCode, 201);
+  const full = await post(plain);
+  assert.equal(full.statusCode, 507);
+  assert.equal(full.json().error, "library is full");
+  assert.equal((await post(clan)).statusCode, 201);
+  assert.equal((await post(clan)).statusCode, 201);
+  assert.equal((await post(clan)).statusCode, 507);
+  await s.close();
+});
+
+test("a plain player stops at 20 tactics", async () => {
+  const s = await server({ mine: 30 });
+  const plain = await s.user("2", "plain", []);
+  const db = new DatabaseSync(s.file);
+  const add = db.prepare(
+    "insert into tactics (id, map, layer, name, plan, author, created, updated) values (?, 'albasrah', 'AlBasrah_AAS_v1', 'x', '{}', '2', 0, 0)",
+  );
+  for (let i = 0; i < 20; i++) add.run(`t${i}`);
+  db.close();
+  const r = await s.call(plain, "POST", "/api/tactics", { name: "x", plan: plan() });
+  assert.equal(r.statusCode, 403);
+  assert.equal(r.json().error, "too many tactics");
+  await s.close();
+});
+
 test("storage quota per person: old versions go first, then saving stops", async () => {
   const one = Buffer.byteLength(JSON.stringify(plan([icon("v1")])));
   const s = await server({ limits: { user: one * 4, clan: one * 4 } });

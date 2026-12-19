@@ -58,6 +58,9 @@ export const TRASH_TTL = 30 * 24 * 3600 * 1000;
 const KEEP = 30;
 const ROOM_SNAP = 10 * 60 * 1000;
 
+const shareId = (json: string) =>
+  createHash("sha256").update(json).digest("base64url").slice(0, 10);
+
 const COLS =
   "t.id, t.map, t.layer, t.name, t.author, u.name as by, u.avatar as pic, t.vis, t.created, t.updated";
 const FROM = "tactics t left join users u on u.id = t.author";
@@ -314,6 +317,7 @@ export function open(file: string) {
     touch: db.prepare("update shares set used = ? where id = ?"),
     stale: db.prepare("delete from shares where used <= ?"),
     shares: db.prepare("select count(*) as n from shares"),
+    sharesOf: db.prepare("select count(*) as n from shares where author = ?"),
     map: db.prepare("select map from tactics where id = ?"),
     owner: db.prepare(
       "select author from tactics where id = ? and deleted is null",
@@ -614,12 +618,11 @@ export function open(file: string) {
       }
     },
     dropDoc: (id: string) => void q.dropDoc.run(id),
+    known: (plan: Plan) =>
+      !!q.shared.get(shareId(JSON.stringify(plan)), Date.now() - SHARE_TTL),
     share(plan: Plan, author: string) {
       const json = JSON.stringify(plan);
-      const id = createHash("sha256")
-        .update(json)
-        .digest("base64url")
-        .slice(0, 10);
+      const id = shareId(json);
       const now = Date.now();
       q.stale.run(now - SHARE_TTL);
       q.share.run(id, json, author, now, now);
@@ -634,6 +637,10 @@ export function open(file: string) {
       return r && (JSON.parse(r.plan) as Plan);
     },
     shares: () => n(q.shares.get()),
+    sharesOf(user: string) {
+      q.stale.run(Date.now() - SHARE_TTL);
+      return n(q.sharesOf.get(user));
+    },
     usage: (user: string) => n(q.size.get(user, user, user, user)),
     report(user: string, level: string, body: string) {
       const key = randomBytes(9).toString("base64url");
