@@ -21,8 +21,8 @@
     "units": "node tools/units.ts",
     "weapons": "node tools/weapons.ts",
     "data": "node tools/data.ts",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\""
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

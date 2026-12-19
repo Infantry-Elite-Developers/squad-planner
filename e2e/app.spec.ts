@@ -950,7 +950,9 @@ test("on invasion as the second team a layer switch keeps a faction the layer al
   const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
-  await p.locator(".topbar button.dropdown[title='Сменить слой']", { hasText: "Invasion v3" }).click();
+  await p
+    .locator(".topbar button.dropdown[title='Сменить слой']", { hasText: "Invasion v3" })
+    .click();
   await p.locator(".menu button", { hasText: /^Invasion v1$/ }).click();
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();

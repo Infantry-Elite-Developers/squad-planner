@@ -123,7 +123,10 @@ export const hookKey = () => {
 
 export function reportRoute(app: FastifyInstance, db: Db) {
   const history = (id: number) =>
-    db.history(id).map(({ by, name, ...e }) => ({ ...e, name: name ?? TEAM.find((p) => p.id === by)?.name ?? null }));
+    db.history(id).map(({ by, name, ...e }) => ({
+      ...e,
+      name: name ?? TEAM.find((p) => p.id === by)?.name ?? null,
+    }));
   const text = (max: number) => ({ type: "string", maxLength: max });
   const guests: number[] = [];
 
@@ -132,7 +135,10 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     {
       bodyLimit: 8 * 1024,
       config: {
-        rateLimit: { max: (_req: unknown, key: string) => (key.startsWith("s:") ? 3 : 2), timeWindow: "10 minutes" },
+        rateLimit: {
+          max: (_req: unknown, key: string) => (key.startsWith("s:") ? 3 : 2),
+          timeWindow: "10 minutes",
+        },
       },
       schema: {
         body: {
@@ -244,7 +250,10 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         },
       },
     },
-    async (req) => db.tickets(req.body.items ?? [], req.user?.id ?? null).map((t) => ({ ...t, log: history(t.id) })),
+    async (req) =>
+      db
+        .tickets(req.body.items ?? [], req.user?.id ?? null)
+        .map((t) => ({ ...t, log: history(t.id) })),
   );
 
   const queue = new Map<number, Promise<void>>();
@@ -259,7 +268,9 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         const st = STATUS[status];
         const card = JSON.parse(t.card) as Card;
         card.color =
-          status === "open" ? LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].color : st.color;
+          status === "open"
+            ? LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].color
+            : st.color;
         const value =
           status === "open" || !t.by
             ? st.name
@@ -267,7 +278,8 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         card.fields = card.fields
           .filter((f) => f.name !== "Ответ разработчика")
           .map((f) => (f.name === "Статус" ? { ...f, value } : f));
-        if (t.reply) card.fields.push({ name: "Ответ разработчика", value: t.reply, inline: false });
+        if (t.reply)
+          card.fields.push({ name: "Ответ разработчика", value: t.reply, inline: false });
         const r = await fetch(`${API}/channels/${channel}/messages/${t.msg}`, {
           method: "PATCH",
           headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
@@ -287,7 +299,10 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     return next;
   };
 
-  type Moved = { ok: true } | { ok: false; code: 404 } | { ok: false; code: 409; status: Status; name: string };
+  type Moved =
+    | { ok: true }
+    | { ok: false; code: 404 }
+    | { ok: false; code: 409; status: Status; name: string };
 
   async function move(
     id: number,
@@ -302,7 +317,11 @@ export function reportRoute(app: FastifyInstance, db: Db) {
     if (!t) return { ok: false, code: 404 };
     const cur = (t.status in STATUS ? t.status : "open") as Status;
     const answer = action === "done" ? text?.trim() || null : action === "open" ? null : t.reply;
-    if ((from && from !== cur) || !NEXT[cur].includes(action) || !db.setStatus(id, cur, action, by, answer, via)) {
+    if (
+      (from && from !== cur) ||
+      !NEXT[cur].includes(action) ||
+      !db.setStatus(id, cur, action, by, answer, via)
+    ) {
       void sync(id, log);
       const who = db.fullTicket(id);
       const name = who?.byName ?? TEAM.find((p) => p.id === who?.by)?.name ?? "";
@@ -342,12 +361,17 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         },
       },
     },
-    async (req, reply) => staffOnly(req, reply) ?? db.allTickets(req.query.status ?? "all", req.query.q ?? ""),
+    async (req, reply) =>
+      staffOnly(req, reply) ?? db.allTickets(req.query.status ?? "all", req.query.q ?? ""),
   );
 
   app.get<{ Params: { id: number } }>(
     "/api/reports/:id",
-    { schema: { params: { type: "object", required: ["id"], properties: { id: { type: "integer" } } } } },
+    {
+      schema: {
+        params: { type: "object", required: ["id"], properties: { id: { type: "integer" } } },
+      },
+    },
     async (req, reply) => {
       const deny = staffOnly(req, reply);
       if (deny) return deny;
@@ -381,7 +405,12 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       if (deny) return deny;
       const { id } = req.params;
       const { action, from } = req.body;
-      return answer(reply, id, await move(id, action, req.user!.id, req.body.reply, from, "site", req.log), action);
+      return answer(
+        reply,
+        id,
+        await move(id, action, req.user!.id, req.body.reply, from, "site", req.log),
+        action,
+      );
     },
   );
 
@@ -410,8 +439,14 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       if (!secret || a.length !== b.length || !timingSafeEqual(a, b))
         return reply.code(401).send({ error: "bad key" });
       const { id, action, by } = req.body;
-      if (![...devs(), ...admins()].includes(by)) return reply.code(403).send({ error: "not a developer" });
-      return answer(reply, id, await move(id, action, by, req.body.reply, undefined, "discord", req.log), action);
+      if (![...devs(), ...admins()].includes(by))
+        return reply.code(403).send({ error: "not a developer" });
+      return answer(
+        reply,
+        id,
+        await move(id, action, by, req.body.reply, undefined, "discord", req.log),
+        action,
+      );
     },
   );
 }

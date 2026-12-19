@@ -41,6 +41,8 @@ jobs:
         run: for f in .github/workflows/*.yml; do npx -y js-yaml@4 "$f" > /dev/null || exit 1; done
       - run: npm run lint
         if: steps.docs.outputs.only != '1'
+      - run: npm run format:check
+        if: steps.docs.outputs.only != '1'
       - run: npm run build
         if: steps.docs.outputs.only != '1'
       - run: npm test

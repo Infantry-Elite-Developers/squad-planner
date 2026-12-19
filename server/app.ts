@@ -1,7 +1,11 @@
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
-import Fastify, { type FastifyLoggerOptions, type FastifyReply, type FastifyRequest } from "fastify";
+import Fastify, {
+  type FastifyLoggerOptions,
+  type FastifyReply,
+  type FastifyRequest,
+} from "fastify";
 import { existsSync, statSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { LEADER, TEAM } from "../shared/credits.ts";
@@ -52,21 +56,11 @@ const sameSite = (req: FastifyRequest) => {
 
 type Member = { Params: { id: string; user: string } };
 
-function mayEdit(
-  db: Db,
-  req: FastifyRequest<Id>,
-  reply: FastifyReply,
-  own = false,
-) {
+function mayEdit(db: Db, req: FastifyRequest<Id>, reply: FastifyReply, own = false) {
   const owner = db.owner(req.params.id);
   const me = req.user!;
   if (owner === undefined) return reply.code(404).send({ error: "not found" });
-  if (
-    owner === me.id ||
-    me.admin ||
-    (!own && db.isEditor(req.params.id, me.id))
-  )
-    return;
+  if (owner === me.id || me.admin || (!own && db.isEditor(req.params.id, me.id))) return;
   return reply.code(403).send({ error: "not yours" });
 }
 
@@ -118,8 +112,7 @@ export async function build(
     [file, `${file}-wal`].reduce((a, f) => a + (existsSync(f) ? statSync(f).size : 0), 0);
   const full = (u?: User) => disk() > lim.db * (u ? part(u) : 1);
   const cap = (user: string) => (db.isClan(user) ? lim.clan : lim.user);
-  const fits = (user: string | null, need: number) =>
-    !user || db.makeRoom(user, need, cap(user));
+  const fits = (user: string | null, need: number) => !user || db.makeRoom(user, need, cap(user));
   const space = (id: string, me: string, need: number) => {
     if (full()) return { code: 507, error: "server full" };
     const a = db.authorOf(id);
@@ -127,17 +120,20 @@ export async function build(
     return null;
   };
   const app = Fastify({
-    logger: logger === false ? false : {
-      ...(logger === true ? {} : logger),
-      serializers: {
-        req: (req: FastifyRequest) => ({
-          method: req.method,
-          url: req.routeOptions.url,
-          host: req.host,
-          remoteAddress: req.ip,
-        }),
-      },
-    },
+    logger:
+      logger === false
+        ? false
+        : {
+            ...(logger === true ? {} : logger),
+            serializers: {
+              req: (req: FastifyRequest) => ({
+                method: req.method,
+                url: req.routeOptions.url,
+                host: req.host,
+                remoteAddress: req.ip,
+              }),
+            },
+          },
     bodyLimit: 512 * 1024,
     trustProxy: "127.0.0.1",
   });
@@ -154,8 +150,7 @@ export async function build(
   await app.register(rateLimit, {
     max: (_req, key) => (key.startsWith("s:") ? 120 : 30),
     timeWindow: "1 minute",
-    allowList: (req, key) =>
-      key.startsWith("s:") && ["/api/me", "/api/health"].includes(req.url),
+    allowList: (req, key) => key.startsWith("s:") && ["/api/me", "/api/health"].includes(req.url),
     keyGenerator: (req) => {
       const sid = req.cookies.sid;
       return sid && db.session(sid) ? `s:${sid}` : req.ip;
@@ -167,9 +162,8 @@ export async function build(
     if (!["GET", "HEAD"].includes(req.method) && req.url !== "/api/reports/hook" && !sameSite(req))
       return reply.code(403).send({ error: "bad origin" });
     req.user = (req.cookies.sid && db.session(req.cookies.sid)) || null;
-    const checked = req.user && req.cookies.sid
-      ? await refreshSession(db, req.cookies.sid, req.user)
-      : null;
+    const checked =
+      req.user && req.cookies.sid ? await refreshSession(db, req.cookies.sid, req.user) : null;
     req.user = checked === "unavailable" ? null : checked;
     const isOpen =
       req.url.startsWith("/api/auth/") ||
@@ -186,8 +180,7 @@ export async function build(
       (req.method === "GET" && req.url.startsWith("/api/share/"));
     if (checked === "unavailable" && (!isOpen || req.url === "/api/me"))
       return reply.code(503).send({ error: "discord unavailable" });
-    if (!req.user && !isOpen)
-      return reply.code(401).send({ error: "login required" });
+    if (!req.user && !isOpen) return reply.code(401).send({ error: "login required" });
   });
   statsRoute(app, db);
   auth(app, db);
@@ -228,10 +221,7 @@ export async function build(
       },
     },
     async (req, reply) => {
-      req.log.warn(
-        { src: "user", user: req.user?.id, ...req.body },
-        "client error",
-      );
+      req.log.warn({ src: "user", user: req.user?.id, ...req.body }, "client error");
       return reply.code(204).send();
     },
   );
@@ -261,16 +251,11 @@ export async function build(
     },
   );
 
-  app.get<Id>(
-    "/api/tactics/:id",
-    { schema: { params: byId } },
-    async (req, reply) => {
-      const t = db.get(req.params.id);
-      if (!t || !db.canView(t.id, req.user))
-        return reply.code(404).send({ error: "not found" });
-      return t;
-    },
-  );
+  app.get<Id>("/api/tactics/:id", { schema: { params: byId } }, async (req, reply) => {
+    const t = db.get(req.params.id);
+    if (!t || !db.canView(t.id, req.user)) return reply.code(404).send({ error: "not found" });
+    return t;
+  });
 
   app.post<{ Body: { name: string; plan: Plan; vis?: Vis } }>(
     "/api/tactics",
@@ -289,10 +274,8 @@ export async function build(
       if (v === "clan" && !req.user!.clan && !req.user!.admin)
         return reply.code(403).send({ error: "clan only" });
       const u = req.user!;
-      if (db.count() >= max * part(u))
-        return reply.code(507).send({ error: "library is full" });
-      if (db.count(u.id) >= own(u))
-        return reply.code(403).send({ error: "too many tactics" });
+      if (db.count() >= max * part(u)) return reply.code(507).send({ error: "library is full" });
+      if (db.count(u.id) >= own(u)) return reply.code(403).send({ error: "too many tactics" });
       if (full(u)) return reply.code(507).send({ error: "server full" });
       if (!fits(req.user!.id, bytes(req.body.plan)))
         return reply.code(403).send({ error: "quota" });
@@ -392,8 +375,7 @@ export async function build(
   });
 
   app.get("/api/users", async (req, reply) => {
-    if (!req.user!.clan && !req.user!.admin)
-      return reply.code(403).send({ error: "clan only" });
+    if (!req.user!.clan && !req.user!.admin) return reply.code(403).send({ error: "clan only" });
     return db.users().map((u) => ({ ...u, online: streams.has(u.id) }));
   });
 
@@ -404,8 +386,7 @@ export async function build(
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
       const { id, user } = req.params;
-      if (!db.hasUser(user))
-        return reply.code(404).send({ error: "no such user" });
+      if (!db.hasUser(user)) return reply.code(404).send({ error: "no such user" });
       if (db.owner(id) !== user && !db.isEditor(id, user)) {
         db.invite(id, user, req.user!.id);
         push(user, "invite");
@@ -431,10 +412,7 @@ export async function build(
     { config: writes, schema: { params: byId } },
     async (req, reply) => {
       const me = req.user!.id;
-      if (
-        !db.hasInvite(req.params.id, me) ||
-        db.owner(req.params.id) === undefined
-      )
+      if (!db.hasInvite(req.params.id, me) || db.owner(req.params.id) === undefined)
         return reply.code(404).send({ error: "no such invite" });
       db.addEditor(req.params.id, me);
       db.dismiss(req.params.id, me);
@@ -466,8 +444,7 @@ export async function build(
     "/api/links/:token",
     { schema: { params: token } },
     async (req, reply) =>
-      inviteLink(req.params.token, req.user!.id) ??
-      reply.code(404).send({ error: "link expired" }),
+      inviteLink(req.params.token, req.user!.id) ?? reply.code(404).send({ error: "link expired" }),
   );
 
   app.post<{ Params: { token: string } }>(
@@ -486,14 +463,10 @@ export async function build(
 
   app.get("/api/invites", async (req) => db.invites(req.user!.id));
 
-  app.delete<Id>(
-    "/api/invites/:id",
-    { config: writes, schema: { params: byId } },
-    async (req) => {
-      db.dismiss(req.params.id, req.user!.id);
-      return null;
-    },
-  );
+  app.delete<Id>("/api/invites/:id", { config: writes, schema: { params: byId } }, async (req) => {
+    db.dismiss(req.params.id, req.user!.id);
+    return null;
+  });
 
   const seen: Seen = new Map();
   app.get("/api/credits", async () =>
@@ -539,16 +512,11 @@ export async function build(
     },
   );
 
-  app.get<Id>(
-    "/api/tactics/:id/versions",
-    { schema: { params: byId } },
-    async (req, reply) => {
-      if (!req.user) return reply.code(401).send({ error: "login required" });
-      if (!db.canEdit(req.params.id, req.user))
-        return reply.code(404).send({ error: "not found" });
-      return db.versions(req.params.id);
-    },
-  );
+  app.get<Id>("/api/tactics/:id/versions", { schema: { params: byId } }, async (req, reply) => {
+    if (!req.user) return reply.code(401).send({ error: "login required" });
+    if (!db.canEdit(req.params.id, req.user)) return reply.code(404).send({ error: "not found" });
+    return db.versions(req.params.id);
+  });
 
   app.post<{ Params: { id: string; vid: number } }>(
     "/api/tactics/:id/versions/:vid/restore",
@@ -567,8 +535,7 @@ export async function build(
     },
     async (req, reply) => {
       const { id, vid } = req.params;
-      if (!db.canEdit(id, req.user!))
-        return reply.code(404).send({ error: "not found" });
+      if (!db.canEdit(id, req.user!)) return reply.code(404).send({ error: "not found" });
       const plan = db.version(id, vid);
       if (!plan) return reply.code(404).send({ error: "not found" });
       const room = space(id, req.user!.id, bytes(plan));
@@ -595,8 +562,7 @@ export async function build(
         if (db.sharesOf(u.id) >= (ours(u) ? lim.clanLinks : lim.links))
           return reply.code(403).send({ error: "too many links" });
         if (full(u)) return reply.code(507).send({ error: "server full" });
-        if (!fits(u.id, bytes(plan)))
-          return reply.code(403).send({ error: "quota" });
+        if (!fits(u.id, bytes(plan))) return reply.code(403).send({ error: "quota" });
       }
       return { id: db.share(plan, u.id) };
     },
@@ -629,8 +595,7 @@ export async function build(
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
       const { id, user } = req.params;
-      if (!db.hasUser(user))
-        return reply.code(404).send({ error: "no such user" });
+      if (!db.hasUser(user)) return reply.code(404).send({ error: "no such user" });
       if (db.owner(id) !== user) db.addEditor(id, user);
       return db.get(id);
     },
@@ -642,9 +607,7 @@ export async function build(
     async (req, reply) => {
       const { id, user } = req.params;
       const deny =
-        user === req.user!.id && db.isEditor(id, user)
-          ? null
-          : mayEdit(db, req, reply, true);
+        user === req.user!.id && db.isEditor(id, user) ? null : mayEdit(db, req, reply, true);
       if (deny) return deny;
       db.delEditor(id, user);
       db.dismiss(id, user);
@@ -653,7 +616,10 @@ export async function build(
     },
   );
 
-  const editors = new Map<string, { sockets: number; messages: number; bytes: number; at: number }>();
+  const editors = new Map<
+    string,
+    { sockets: number; messages: number; bytes: number; at: number }
+  >();
   const messageBurst = 240;
   const byteBurst = 8 * MB;
   let editorSockets = 0;
@@ -661,21 +627,20 @@ export async function build(
     if (!req.user || !sameSite(req)) return socket.close(4401, "unauthorized");
     const user = req.user.id;
     const budget = editors.get(user) ?? {
-      sockets: 0, messages: messageBurst, bytes: byteBurst, at: performance.now(),
+      sockets: 0,
+      messages: messageBurst,
+      bytes: byteBurst,
+      at: performance.now(),
     };
     if (budget.sockets >= 8 || editorSockets >= 512)
       return socket.close(1013, "too many editor connections");
     editors.set(user, budget);
     budget.sockets++;
     editorSockets++;
-    const conn = live.handleConnection(
-      socket,
-      new Request("http://localhost/api/collab"),
-      {
-        user: req.user,
-        sid: req.cookies.sid,
-      },
-    );
+    const conn = live.handleConnection(socket, new Request("http://localhost/api/collab"), {
+      user: req.user,
+      sid: req.cookies.sid,
+    });
     socket.on("message", (d: Buffer) => {
       if (socket.readyState !== socket.OPEN) return;
       const now = performance.now();

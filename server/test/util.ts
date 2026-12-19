@@ -51,7 +51,10 @@ type Embed = {
   footer?: { text: string };
   fields: { name: string; value: string }[];
 };
-export const edits: { url: string; body: { embeds: Embed[]; components: { components: { custom_id: string }[] }[] } }[] = [];
+export const edits: {
+  url: string;
+  body: { embeds: Embed[]; components: { components: { custom_id: string }[] }[] };
+}[] = [];
 export const sent: {
   url: string;
   auth: string | null;
@@ -78,16 +81,11 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     edits.push({ url: u, body: JSON.parse(String(init?.body)) });
     return new Response("{}");
   }
-  if (u.endsWith("/oauth2/token"))
-    return new Response(JSON.stringify({ access_token: "t" }));
+  if (u.endsWith("/oauth2/token")) return new Response(JSON.stringify({ access_token: "t" }));
   if (u.endsWith("/users/@me"))
-    return curUser
-      ? new Response(JSON.stringify(curUser))
-      : new Response("{}", { status: 401 });
+    return curUser ? new Response(JSON.stringify(curUser)) : new Response("{}", { status: 401 });
   if (u.includes("/guilds/guild/member"))
-    return member
-      ? new Response(JSON.stringify(member))
-      : new Response("{}", { status: 404 });
+    return member ? new Response(JSON.stringify(member)) : new Response("{}", { status: 404 });
   if (/\/users\/\d+$/.test(u))
     return profile && u.endsWith(`/users/${profile.id}`)
       ? new Response(JSON.stringify(profile))
@@ -106,20 +104,8 @@ export async function server(
 ) {
   const dir = mkdtempSync(join(tmpdir(), "sqp-"));
   const file = join(dir, "test.db");
-  const app = await build(
-    file,
-    false,
-    opts.max,
-    opts.mine,
-    opts.debounce,
-    opts.every,
-    opts.limits,
-  );
-  const login = async (
-    id: string,
-    username: string,
-    roles: string[] | null = [],
-  ) => {
+  const app = await build(file, false, opts.max, opts.mine, opts.debounce, opts.every, opts.limits);
+  const login = async (id: string, username: string, roles: string[] | null = []) => {
     curUser = { id, username, global_name: username, avatar: null };
     member = roles ? { nick: null, roles, user: curUser } : null;
     const start = await app.inject({ url: "/api/auth/login" });
@@ -135,17 +121,9 @@ export async function server(
       sid: back.cookies.find((c) => c.name === "sid")?.value,
     };
   };
-  const user = async (
-    id: string,
-    username: string,
-    roles: string[] | null = ["squad-role"],
-  ) => (await login(id, username, roles)).sid!;
-  const call = (
-    sid: string | null,
-    method: string,
-    url: string,
-    payload?: object,
-  ) =>
+  const user = async (id: string, username: string, roles: string[] | null = ["squad-role"]) =>
+    (await login(id, username, roles)).sid!;
+  const call = (sid: string | null, method: string, url: string, payload?: object) =>
     app.inject({
       method: method as "GET",
       url,

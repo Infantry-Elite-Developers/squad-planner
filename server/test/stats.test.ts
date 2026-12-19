@@ -39,9 +39,7 @@ test("each person counts once a day and no address is kept", async (t) => {
   assert.equal(today.clan, 1);
   assert.equal(today.hits, 6);
   assert.deepEqual(st.people, { now: 2, before: 0, fresh: 3 });
-  const by = Object.fromEntries(
-    st.users.map((u: { name: string }) => [u.name, u]),
-  );
+  const by = Object.fromEntries(st.users.map((u: { name: string }) => [u.name, u]));
   assert.equal(by.member.kind, "clan");
   assert.equal(by.member.days, 1);
   assert.equal(by.plain.kind, "user");
