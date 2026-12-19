@@ -468,6 +468,13 @@ test("a short share link opens the same plan for someone else", async ({ browser
   expect(await count(b)).toBe(1);
 });
 
+test("a dead short link says it has expired", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.goto("/#s=AAAAAAAAAA");
+  await p.reload();
+  await expect(p.locator(".toast .toast-body")).toHaveText("Ссылка устарела");
+});
+
 test("saving an empty map into a tactic asks to clear it", async ({ browser }) => {
   const name = uniq("E2E clear");
   const a = await open(browser, "a");

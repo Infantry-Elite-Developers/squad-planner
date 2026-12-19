@@ -922,15 +922,16 @@ export default function App({ me }: { me: Me | null }) {
     const long = window.location.hash.match(/^#p=(.+)$/);
     const short = window.location.hash.match(/^#s=([\w-]+)$/);
     if (!long && !short) return;
-    const load = long
+    const load: Promise<Shared | "gone" | null> = long
       ? decodeShare(long[1])
       : getShare(short![1]).then(
           (r) => r.plan,
-          () => null,
+          (e: Error) => (e.message === "404" ? "gone" : null),
         );
     load.then((s) => {
       history.replaceState(null, "", window.location.pathname + window.location.search);
-      flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
+      if (s === "gone") flash(tr("Ссылка устарела"));
+      else flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
     });
   }, [flash, apply]);
 

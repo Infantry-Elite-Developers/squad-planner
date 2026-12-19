@@ -52,7 +52,8 @@ export type User = {
 
 export type Kind = "guest" | "user" | "clan" | "admin";
 
-export const SHARE_TTL = 30 * 24 * 3600 * 1000;
+export const SHARE_TTL = 7 * 24 * 3600 * 1000;
+export const SHARE_MAX = 30 * 24 * 3600 * 1000;
 export const LINK_TTL = 24 * 3600 * 1000;
 export const TRASH_TTL = 30 * 24 * 3600 * 1000;
 const KEEP = 30;
@@ -105,6 +106,7 @@ export function open(file: string) {
     );
     create index if not exists shares_used on shares (used);
     create index if not exists shares_author on shares (author);
+    create index if not exists shares_created on shares (created);
     create table if not exists docs (
       tactic text primary key,
       state blob not null
@@ -311,11 +313,13 @@ export function open(file: string) {
     ),
     dropDoc: db.prepare("delete from docs where tactic = ?"),
     share: db.prepare(
-      "insert into shares (id, plan, author, created, used) values (?, ?, ?, ?, ?) on conflict (id) do update set used = excluded.used",
+      "insert into shares (id, plan, author, created, used) values (?, ?, ?, ?, ?) on conflict (id) do update set used = excluded.used, created = excluded.created",
     ),
-    shared: db.prepare("select plan from shares where id = ? and used > ?"),
+    shared: db.prepare(
+      "select plan from shares where id = ? and used > ? and created > ?",
+    ),
     touch: db.prepare("update shares set used = ? where id = ?"),
-    stale: db.prepare("delete from shares where used <= ?"),
+    stale: db.prepare("delete from shares where used <= ? or created <= ?"),
     shares: db.prepare("select count(*) as n from shares"),
     sharesOf: db.prepare("select count(*) as n from shares where author = ?"),
     map: db.prepare("select map from tactics where id = ?"),
@@ -619,18 +623,22 @@ export function open(file: string) {
     },
     dropDoc: (id: string) => void q.dropDoc.run(id),
     known: (plan: Plan) =>
-      !!q.shared.get(shareId(JSON.stringify(plan)), Date.now() - SHARE_TTL),
+      !!q.shared.get(
+        shareId(JSON.stringify(plan)),
+        Date.now() - SHARE_TTL,
+        Date.now() - SHARE_MAX,
+      ),
     share(plan: Plan, author: string) {
       const json = JSON.stringify(plan);
       const id = shareId(json);
       const now = Date.now();
-      q.stale.run(now - SHARE_TTL);
+      q.stale.run(now - SHARE_TTL, now - SHARE_MAX);
       q.share.run(id, json, author, now, now);
       return id;
     },
     shared: (id: string) => {
       const now = Date.now();
-      const r = q.shared.get(id, now - SHARE_TTL) as
+      const r = q.shared.get(id, now - SHARE_TTL, now - SHARE_MAX) as
         | { plan: string }
         | undefined;
       if (r) q.touch.run(now, id);
@@ -638,7 +646,8 @@ export function open(file: string) {
     },
     shares: () => n(q.shares.get()),
     sharesOf(user: string) {
-      q.stale.run(Date.now() - SHARE_TTL);
+      const now = Date.now();
+      q.stale.run(now - SHARE_TTL, now - SHARE_MAX);
       return n(q.sharesOf.get(user));
     },
     usage: (user: string) => n(q.size.get(user, user, user, user)),
