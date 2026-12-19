@@ -6,24 +6,49 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: only docs changed
+        id: docs
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only)
+          if [ -n "$files" ] && ! grep -qvE '(\.md$|^docs/|^\.github/assets/)' <<< "$files"; then
+            echo "only=1" >> "$GITHUB_OUTPUT"
+            echo "только документация, сборка и тесты пропущены"
+          fi
       - uses: actions/checkout@v7
+        if: steps.docs.outputs.only != '1'
       - uses: actions/setup-node@v7
+        if: steps.docs.outputs.only != '1'
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: steps.docs.outputs.only != '1'
       - name: workflow files parse
+        if: steps.docs.outputs.only != '1'
         run: for f in .github/workflows/*.yml; do npx -y js-yaml@4 "$f" > /dev/null || exit 1; done
       - run: npm run lint
+        if: steps.docs.outputs.only != '1'
       - run: npm run build
+        if: steps.docs.outputs.only != '1'
       - run: npm test
+        if: steps.docs.outputs.only != '1'
       - run: npx playwright install --with-deps --only-shell chromium
+        if: steps.docs.outputs.only != '1'
       - run: npm run e2e
+        if: steps.docs.outputs.only != '1'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
