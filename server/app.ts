@@ -79,7 +79,15 @@ const member = {
   },
 };
 
-export type Limits = { user: number; clan: number; db: number };
+export type Limits = {
+  user: number;
+  clan: number;
+  db: number;
+  links: number;
+  clanLinks: number;
+};
+const LINKS_MAX = 20000;
+const PLAIN_TACTICS = 20;
 const MB = 2 ** 20;
 const num = (v: string | undefined, d: number) => (Number(v) > 0 ? Number(v) : d);
 const mb = (v: string | undefined, d: number) => num(v, d) * MB;
@@ -88,8 +96,8 @@ const bytes = (v: unknown) => Buffer.byteLength(JSON.stringify(v));
 export async function build(
   file: string,
   logger: boolean | Pick<FastifyLoggerOptions, "stream"> = true,
-  max = num(process.env.TACTICS_MAX, 50000),
-  mine = 200,
+  max = num(process.env.TACTICS_MAX, 10000),
+  mine = 100,
   debounce = 2000,
   every = 30000,
   limits: Partial<Limits> = {},
@@ -98,12 +106,17 @@ export async function build(
     user: mb(process.env.QUOTA_MB, 20),
     clan: mb(process.env.QUOTA_CLAN_MB, 200),
     db: mb(process.env.DB_MAX_MB, 4096),
+    links: 50,
+    clanLinks: 300,
     ...limits,
   };
+  const ours = (u: User) => u.clan || u.admin;
+  const part = (u: User) => (ours(u) ? 1 : 0.5);
+  const own = (u: User) => (ours(u) ? mine : Math.min(mine, PLAIN_TACTICS));
   const db = open(file);
   const disk = () =>
     [file, `${file}-wal`].reduce((a, f) => a + (existsSync(f) ? statSync(f).size : 0), 0);
-  const full = () => disk() > lim.db;
+  const full = (u?: User) => disk() > lim.db * (u ? part(u) : 1);
   const cap = (user: string) => (db.isClan(user) ? lim.clan : lim.user);
   const fits = (user: string | null, need: number) =>
     !user || db.makeRoom(user, need, cap(user));
@@ -275,11 +288,12 @@ export async function build(
       const v = req.body.vis ?? "private";
       if (v === "clan" && !req.user!.clan && !req.user!.admin)
         return reply.code(403).send({ error: "clan only" });
-      if (db.count() >= max)
+      const u = req.user!;
+      if (db.count() >= max * part(u))
         return reply.code(507).send({ error: "library is full" });
-      if (db.count(req.user!.id) >= mine)
+      if (db.count(u.id) >= own(u))
         return reply.code(403).send({ error: "too many tactics" });
-      if (full()) return reply.code(507).send({ error: "server full" });
+      if (full(u)) return reply.code(507).send({ error: "server full" });
       if (!fits(req.user!.id, bytes(req.body.plan)))
         return reply.code(403).send({ error: "quota" });
       const t = db.add(req.body.name.trim(), req.body.plan, req.user!.id, v);
@@ -491,6 +505,7 @@ export async function build(
   app.get("/api/usage", async (req) => ({
     used: db.usage(req.user!.id),
     quota: cap(req.user!.id),
+    tactics: own(req.user!),
   }));
 
   app.get("/api/health", async () => ({
@@ -572,12 +587,18 @@ export async function build(
       },
     },
     async (req, reply) => {
-      if (db.shares() >= 50000)
-        return reply.code(507).send({ error: "too many links" });
-      if (full()) return reply.code(507).send({ error: "server full" });
-      if (!fits(req.user!.id, bytes(req.body.plan)))
-        return reply.code(403).send({ error: "quota" });
-      return { id: db.share(req.body.plan, req.user!.id) };
+      const u = req.user!;
+      const plan = req.body.plan;
+      if (!db.known(plan)) {
+        if (db.shares() >= LINKS_MAX * part(u))
+          return reply.code(507).send({ error: "too many links" });
+        if (db.sharesOf(u.id) >= (ours(u) ? lim.clanLinks : lim.links))
+          return reply.code(403).send({ error: "too many links" });
+        if (full(u)) return reply.code(507).send({ error: "server full" });
+        if (!fits(u.id, bytes(plan)))
+          return reply.code(403).send({ error: "quota" });
+      }
+      return { id: db.share(plan, u.id) };
     },
   );
 

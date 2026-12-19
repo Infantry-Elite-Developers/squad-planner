@@ -118,7 +118,7 @@ export const moveTicket = (id: number, from: TicketStatus, action: TicketStatus,
     "POST",
     reply ? { action, from, reply } : { action, from },
   );
-export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
+export const getUsage = () => call<{ used: number; quota: number; tactics: number }>("/api/usage");
 
 export type Invite = {
   id: string;
