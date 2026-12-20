@@ -375,6 +375,72 @@ test("a squad picked on the map is picked in the squads menu, and picked there i
   await expect(p.locator(".sel-anchor")).toHaveCount(1);
 });
 
+const icons = (p: Page) =>
+  p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+    return ((s.plans?.[s.mapId] ?? []) as { type: string; g?: number }[]).map(
+      (o) => `${o.type.includes("fob") ? "fob" : "inf"} ${o.g ?? "-"}`,
+    );
+  });
+
+const ctrlBox = async (p: Page, x0: number, y0: number, x1: number, y1: number) => {
+  await p.keyboard.down("Control");
+  await p.mouse.move(x0, y0);
+  await p.mouse.down();
+  await p.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 4 });
+  await p.mouse.move(x1, y1, { steps: 4 });
+  await p.mouse.up();
+  await p.keyboard.up("Control");
+};
+
+const libItem = (p: Page, group: string) =>
+  p
+    .locator(".lib-h", { hasText: group })
+    .locator("xpath=following-sibling::div[1]")
+    .locator(".obj")
+    .first();
+
+test("new icons join a squad only while it is selected, and a building never joins", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  for (const x of [500, 560, 620]) await place(p, x, 400);
+  await ctrlBox(p, 470, 370, 650, 430);
+  await p.keyboard.press("g");
+  const picked = p.locator(".sel-bar .sel-n");
+  await expect(picked).toHaveText("Выделено: 3");
+  await libItem(p, "Пехота").click();
+  await p.mouse.click(680, 400);
+  await expect(picked).toHaveText("Выделено: 4");
+  await libItem(p, "Постройки").click();
+  await p.mouse.click(700, 550);
+  await expect(picked).toHaveText("Выделено: 4");
+  await p.keyboard.press("Escape");
+  await libItem(p, "Пехота").click();
+  await p.mouse.click(740, 400);
+  await p.keyboard.press("Escape");
+  await expect.poll(() => icons(p)).toEqual(["inf 1", "inf 1", "inf 1", "inf 1", "fob -", "inf -"]);
+  await expect(p.locator(".sqd-chip .sqd-n")).toHaveText("");
+});
+
+test("g merges the selected squads, not the squad looked at before", async ({ browser }) => {
+  const p = await open(browser, null);
+  for (const y of [300, 400, 500]) {
+    await place(p, 500, y);
+    await place(p, 560, y);
+    await ctrlBox(p, 470, y - 30, 590, y + 30);
+    await p.keyboard.press("g");
+    await p.keyboard.press("Escape");
+    await p.keyboard.press("Escape");
+  }
+  await p.mouse.click(500, 500);
+  await p.keyboard.press("Escape");
+  await ctrlBox(p, 470, 270, 590, 430);
+  await expect(p.locator(".sel-bar button").first()).toHaveText("Объединить в отряд 1 (G)");
+  await p.keyboard.press("g");
+  await expect.poll(() => icons(p)).toEqual(["inf 1", "inf 1", "inf 1", "inf 1", "inf 3", "inf 3"]);
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
