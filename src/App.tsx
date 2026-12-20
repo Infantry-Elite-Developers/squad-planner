@@ -2038,11 +2038,11 @@ export default function App({ me }: { me: Me | null }) {
 
   const groupLabel = noKey(
     selGroup && selGroup < 0
-      ? tr("Разъединить группу (G)")
+      ? tr("Разъединить группу противника (G)")
       : redSel
         ? tr("В группу противника (G)")
         : selGroup
-          ? tr("Разъединить группу {n} (G)", { n: selGroup })
+          ? tr("Разъединить отряд {n} (G)", { n: selGroup })
           : leave
             ? tr("Убрать из отряда {n} (G)", { n: leave })
             : selSquads.length > 1

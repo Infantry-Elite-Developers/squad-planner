@@ -506,6 +506,27 @@ test("a squad taken apart in phase 2 keeps its name and color in phase 1", async
   await expect.poll(looks).toEqual({ name: "Альфа", color: true });
 });
 
+test("squad panels call a squad a squad and say what delete removes", async ({ browser }) => {
+  const p = await open(browser, null);
+  await place(p, 500, 400);
+  await place(p, 560, 400);
+  await p.mouse.click(500, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(560, 400);
+  await p.keyboard.up("Control");
+  await p.keyboard.press("g");
+  await expect(p.locator(".sel-bar button").first()).toHaveText("Разъединить отряд 1 (G)");
+  const ed = p.locator(".group-edit");
+  await expect(ed.locator(".ge-name")).toHaveAttribute("placeholder", "Отряд 1");
+  await expect(ed.locator(".placed button").first()).toHaveAttribute("title", "Убрать из отряда");
+  await expect(ed.locator(".ge-actions .danger")).toHaveText("Удалить значки");
+  await p.click(".sqd-chip");
+  await expect(p.locator(".sqd-edit button")).toHaveAttribute(
+    "title",
+    "Разъединить отряд (значки останутся)",
+  );
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
