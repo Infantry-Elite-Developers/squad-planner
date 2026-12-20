@@ -1417,7 +1417,9 @@ test("on a phone the top bar shows the whole map name, undo and clear sit by the
   await ctx.close();
 });
 
-test("the phone help says undo is at the bottom, where the arrows are", async ({ browser }) => {
+test("the phone help says undo and the tools are at the bottom, where they are", async ({
+  browser,
+}) => {
   const ctx = await browser.newContext({
     baseURL: "http://localhost:5180",
     viewport: { width: 390, height: 844 },
@@ -1429,10 +1431,14 @@ test("the phone help says undo is at the bottom, where the arrows are", async ({
   await p.goto("/");
   const undo = (await p.locator(".m-undo button[aria-label='Отменить (Ctrl+Z)']").boundingBox())!;
   expect(undo.y).toBeGreaterThan(844 / 2);
+  const brush = (await p.locator("button.tool[aria-label='Кисть']:visible").boundingBox())!;
+  expect(brush.y).toBeGreaterThan(844 / 2);
   await p.locator("button[aria-label='Управление (?)']:visible").first().tap();
   const help = p.locator(".dialog.keys");
   await expect(help).toContainText("Отменить и вернуть можно стрелками внизу");
+  await expect(help).toContainText("инструменты в полоске внизу");
   await expect(help).not.toContainText("стрелками вверху");
+  await expect(help).not.toContainText("Инструменты, значки и отряды в меню слева вверху");
   await ctx.close();
 });
 
