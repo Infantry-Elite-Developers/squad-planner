@@ -282,10 +282,10 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
     });
   await p.click(".tool[aria-label='Маршрут']:visible");
   for (const [x, y] of [
-    [480, 430],
-    [620, 430],
-    [620, 570],
-    [760, 570],
+    [480, 400],
+    [620, 400],
+    [620, 470],
+    [760, 470],
   ])
     await p.mouse.click(x, y);
   await p.keyboard.press("Enter");
@@ -293,7 +293,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   await expect.poll(async () => (await route())?.pts.length).toBe(4);
   const drawn = (await route())!.pts;
 
-  await p.mouse.click(520, 430);
+  await p.mouse.click(520, 400);
   await p.click(".leaflet-popup-close-button");
   await p.locator(".vx").nth(1).click();
   await p
@@ -305,7 +305,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   await expect(p.locator(".leaflet-popup")).toHaveCount(0);
 
   const pop = p.locator(".leaflet-popup", { hasText: "Техника" });
-  await p.mouse.click(550, 430);
+  await p.mouse.click(550, 400);
   await pop.locator(".mv-list button[title='Танк']").click();
   await expect.poll(async () => (await route())?.mv).toBe("tank");
   expect((await route())!.pts).toEqual(drawn);
