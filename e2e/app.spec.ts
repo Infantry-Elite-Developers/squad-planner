@@ -479,6 +479,33 @@ test("one enemy icon gets no group button, two get one", async ({ browser }) => 
   await expect(bar.getByRole("button", { name: "В группу противника (G)" })).toBeVisible();
 });
 
+test("a squad taken apart in phase 2 keeps its name and color in phase 1", async ({ browser }) => {
+  const p = await open(browser, null);
+  const looks = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return { name: s.gnames?.[s.mapId]?.[1], color: !!s.gcols?.[s.mapId]?.[1] };
+    });
+  for (const x of [500, 560, 620]) await place(p, x, 400);
+  await p.mouse.click(500, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(560, 400);
+  await p.mouse.click(620, 400);
+  await p.keyboard.up("Control");
+  await p.keyboard.press("g");
+  await p.locator(".group-edit .ge-name").fill("Альфа");
+  await p.locator(".sqd-chip").click();
+  await p.locator(".sqd-cols .sqd-col").nth(3).click();
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  await expect.poll(looks).toEqual({ name: "Альфа", color: true });
+  await p.locator(".ph-add").click();
+  await p.mouse.click(500, 400);
+  await p.keyboard.press("g");
+  await p.locator(".ph .ph-n").first().click();
+  await expect.poll(looks).toEqual({ name: "Альфа", color: true });
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
