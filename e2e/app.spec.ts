@@ -1212,6 +1212,20 @@ test("every deck role button shows its whole name in the side panel", async ({ b
   expect(cut).toEqual([]);
 });
 
+test("a far piece of a main is labelled as part of that main", async ({ browser }) => {
+  const at = (mapId: string, layerId: string) =>
+    open(browser, null, { mapId, layerId, us: 0, picked: [], plans: {}, lines: {} });
+  const kohat = await at("kohat", "Kohat_AAS_v1");
+  const parts = kohat.locator(".main-part");
+  await expect(parts).toHaveCount(2);
+  await expect(parts.first()).toHaveText("Часть мейна");
+  await expect(kohat.locator(".main-part.us")).toHaveCount(1);
+  await expect(kohat.locator(".main-part.them")).toHaveCount(1);
+  const basrah = await at("albasrah", "AlBasrah_AAS_v1");
+  await expect(basrah.locator(".mainpt")).toHaveCount(2);
+  await expect(basrah.locator(".main-part")).toHaveCount(0);
+});
+
 test("a repair station from the fob list goes on the map", async ({ browser }) => {
   const p = await open(browser, null, {
     ...invasion("albasrah", "AlBasrah_AAS_v2"),

@@ -43,16 +43,45 @@ function rings(s: Shape): Ring[] {
   ];
 }
 
-export function outline(shapes: Shape[]): LatLngExpression[][][] {
+function merge(shapes: Shape[]): MultiPolygon {
   const rs = shapes.flatMap(rings);
-  let geo: MultiPolygon = rs.map((r) => [r]);
-  if (rs.length > 1) {
-    try {
-      const [first, ...rest] = rs.map((r): [Ring] => [r]);
-      geo = polygonClipping.union(first, ...rest);
-    } catch {
-      geo = rs.map((r) => [r]);
-    }
+  if (rs.length < 2) return rs.map((r) => [r]);
+  try {
+    const [first, ...rest] = rs.map((r): [Ring] => [r]);
+    return polygonClipping.union(first, ...rest);
+  } catch {
+    return rs.map((r) => [r]);
   }
-  return geo.map((poly) => poly.map((ring) => ring.map(([x, y]) => [-y, x] as [number, number])));
 }
+
+export function outline(shapes: Shape[]): LatLngExpression[][][] {
+  return merge(shapes).map((poly) =>
+    poly.map((ring) => ring.map(([x, y]) => [-y, x] as [number, number])),
+  );
+}
+
+function inside([x, y]: [number, number], ring: Ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i];
+    const [bx, by] = ring[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c;
+  }
+  return c;
+}
+
+const mid = (ring: Ring): [number, number] => [
+  ring.reduce((s, p) => s + p[0], 0) / ring.length,
+  ring.reduce((s, p) => s + p[1], 0) / ring.length,
+];
+
+const gap = (base: [number, number], ring: Ring) =>
+  inside(base, ring) ? 0 : Math.min(...ring.map(([x, y]) => Math.hypot(x - base[0], y - base[1])));
+
+export const apart = (shapes: Shape[], base: [number, number]): [number, number][] =>
+  merge(shapes)
+    .map(([ring]) => ({ at: mid(ring), d: gap(base, ring) }))
+    .filter(({ at }) => at.every(Number.isFinite))
+    .sort((a, b) => a.d - b.d)
+    .slice(1)
+    .map(({ at }) => at);
