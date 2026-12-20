@@ -45,7 +45,7 @@ export default function GroupEditor({
           className="ge-name"
           value={name}
           maxLength={24}
-          placeholder={tr("Группа {n}", { n: num })}
+          placeholder={tr("Отряд {n}", { n: num })}
           onChange={(e) => onName(e.target.value)}
         />
       </div>
@@ -73,7 +73,7 @@ export default function GroupEditor({
               <Name o={o} />
             </span>
             <span className="muted">{gridRef(o.x, o.y)}</span>
-            <button title={tr("Убрать из группы")} onClick={() => onDrop(o.id)}>
+            <button title={tr("Убрать из отряда")} onClick={() => onDrop(o.id)}>
               ×
             </button>
           </li>
@@ -89,7 +89,7 @@ export default function GroupEditor({
                   : tr("Маршрут")}
             </span>
             <span className="muted">{fmtLen(pathLen(d.pts))}</span>
-            <button title={tr("Убрать из группы")} onClick={() => onDrop(d.id)}>
+            <button title={tr("Убрать из отряда")} onClick={() => onDrop(d.id)}>
               ×
             </button>
           </li>
@@ -98,7 +98,7 @@ export default function GroupEditor({
       <div className="ge-actions">
         <button onClick={onUngroup}>{tr("Разъединить")}</button>
         <button className="danger" onClick={onDelete}>
-          {tr("Удалить")}
+          {tr("Удалить значки")}
         </button>
       </div>
     </section>
