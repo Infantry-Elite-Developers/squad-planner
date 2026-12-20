@@ -4,5 +4,7 @@ const db = open(new URL("e2e.db", import.meta.url).pathname.replace(/^\/(\w:)/, 
 const week = Date.now() + 7 * 864e5;
 const sid = (id: string, name: string) =>
   db.login({ id, name, avatar: null }, false, true, week, `e2e-${name.toLowerCase()}`);
-console.log(JSON.stringify({ a: sid("1", "Alpha"), b: sid("2", "Bravo") }));
+const many = (id: string, name: string) =>
+  Array.from({ length: Number(process.argv[2] ?? 1) }, () => sid(id, name));
+console.log(JSON.stringify({ a: many("1", "Alpha"), b: many("2", "Bravo") }));
 db.close();

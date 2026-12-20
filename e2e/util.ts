@@ -2,15 +2,19 @@ import { execFileSync } from "node:child_process";
 import type { Browser, Page } from "@playwright/test";
 
 const base = "http://localhost:5180";
-let sids: { a: string; b: string } | null = null;
+let sids: { a: string[]; b: string[] } | null = null;
 
 export const uniq = (name: string) => `${name} ${Math.random().toString(36).slice(2, 6)}`;
 
 const seed = () =>
   (sids ??= JSON.parse(
-    execFileSync(process.execPath, ["e2e/seed.ts"], { encoding: "utf8" }).trim().split("\n").pop()!,
+    execFileSync(process.execPath, ["e2e/seed.ts", "200"], { encoding: "utf8" })
+      .trim()
+      .split("\n")
+      .pop()!,
   ));
 
+let logins = 0;
 let guests = 0;
 const guestAddress = () => `10.77.${Math.floor(++guests / 250)}.${(guests % 250) + 1}`;
 
@@ -20,7 +24,10 @@ export async function open(browser: Browser, user: "a" | "b" | null, state?: obj
     viewport: { width: 1366, height: 768 },
     extraHTTPHeaders: user ? undefined : { "x-forwarded-for": guestAddress() },
   });
-  if (user) await ctx.addCookies([{ name: "sid", value: seed()[user], url: base }]);
+  if (user) {
+    const pool = seed()[user];
+    await ctx.addCookies([{ name: "sid", value: pool[logins++ % pool.length], url: base }]);
+  }
   await ctx.addInitScript((s) => {
     localStorage.setItem("sqp:tour", "done");
     if (s && !sessionStorage.getItem("sqp:seeded")) {
