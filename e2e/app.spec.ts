@@ -1988,16 +1988,20 @@ test("fire zone knobs show only while the cursor is on that zone", async ({ brow
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   const knobs = p.locator(".fire-knob");
+  const hover = async (x: number, y: number) => {
+    await p.waitForTimeout(40);
+    await p.mouse.move(x, y);
+  };
   await p.click(".tool[aria-label='Зона огня']:visible");
   await p.mouse.click(cx, cy);
   await p.mouse.click(cx + 120, cy);
   await expect(p.locator(".fire-label")).not.toHaveCount(0);
   await p.click(".tool[aria-label='Перемещение']:visible");
-  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await hover(box.x + 30, box.y + box.height - 30);
   await expect(knobs).toHaveCount(0);
-  await p.mouse.move(cx + 2, cy + 2);
+  await hover(cx + 2, cy + 2);
   await expect(knobs).not.toHaveCount(0);
-  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await hover(box.x + 30, box.y + box.height - 30);
   await expect(knobs).toHaveCount(0);
 });
 
