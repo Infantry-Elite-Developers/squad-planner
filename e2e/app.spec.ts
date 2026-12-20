@@ -462,6 +462,23 @@ test("a renumbered squad keeps its number, even with one soldier and no name", a
   await expect.poll(squad).toEqual({ g: [5], names: ["5"] });
 });
 
+test("one enemy icon gets no group button, two get one", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator(".library .sides .side.red:visible").first().click();
+  await place(p, 500, 400);
+  await p.mouse.click(500, 400);
+  const bar = p.locator(".sel-bar");
+  await expect(bar.locator(".sel-n")).toHaveText("Выделено: 1");
+  await expect(bar.getByRole("button", { name: /группу противника/ })).toHaveCount(0);
+  await p.keyboard.press("Escape");
+  await place(p, 560, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(500, 400);
+  await p.mouse.click(560, 400);
+  await p.keyboard.up("Control");
+  await expect(bar.getByRole("button", { name: "В группу противника (G)" })).toBeVisible();
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
