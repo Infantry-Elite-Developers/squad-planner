@@ -4,7 +4,7 @@ import { avatar } from "../auth";
 import { locale, tr } from "../i18n";
 import { getStats, type Kind, type StatDay, type Stats as Data } from "../tactics";
 
-const RANGES = [7, 30, 90];
+const RANGES = [1, 7, 30, 90];
 const SERIES = [
   { key: "clan", name: tr("Клан") },
   { key: "users", name: tr("Вошли без клана") },
@@ -26,6 +26,9 @@ const date = (day: string, long = false) =>
     month: long ? "long" : "short",
     ...(long ? { weekday: "short" as const } : {}),
   });
+const hourOf = (key: string) => Number(key.slice(11, 13));
+const slot = (key: string) => `${hourOf(key)}:00–${(hourOf(key) + 1) % 24}:00`;
+const mskDay = (t: number) => new Date(t + 3 * 3600 * 1000).toISOString().slice(0, 10);
 const seen = (t: number) => {
   const d = new Date(t);
   const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
@@ -57,7 +60,15 @@ function Tile({ label, value, note }: { label: string; value: string; note: stri
   );
 }
 
-function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
+function Chart({
+  days,
+  since,
+  hourly,
+}: {
+  days: StatDay[];
+  since: string | null;
+  hourly: boolean;
+}) {
   const [pick, setPick] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const top = ceil(Math.max(1, ...days.map(total)));
@@ -70,10 +81,12 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
   };
   const d = pick === null ? null : days[pick];
   const at = pick === null ? 0 : (pick + 0.5) / days.length;
+  const short = (x: StatDay) => (hourly ? `${hourOf(x.day)}:00` : date(x.day));
+  const long = (x: StatDay) => (hourly ? slot(x.day) : date(x.day, true));
   return (
     <section className="stats-card">
       <div className="stats-card-head">
-        <h3>{tr("Посещения по дням")}</h3>
+        <h3>{hourly ? tr("Заходы по часам") : tr("Посещения по дням")}</h3>
         <button className="stats-swap" onClick={() => setTable(!table)}>
           {table ? tr("Графиком") : tr("Таблицей")}
         </button>
@@ -91,20 +104,20 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
           <table>
             <thead>
               <tr>
-                <th>{tr("День")}</th>
+                <th>{hourly ? tr("Час") : tr("День")}</th>
                 {SERIES.map((s) => (
                   <th key={s.key}>{s.name}</th>
                 ))}
                 <th>{tr("Всего")}</th>
-                <th>{tr("Открытий")}</th>
+                {!hourly && <th>{tr("Открытий")}</th>}
               </tr>
             </thead>
             <tbody>
               {[...days].reverse().map((x) => (
                 <tr key={x.day}>
-                  <td>{date(x.day)}</td>
+                  <td>{short(x)}</td>
                   {before(x) ? (
-                    <td colSpan={5} className="muted">
+                    <td colSpan={hourly ? 4 : 5} className="muted">
                       {tr("ещё не считали")}
                     </td>
                   ) : (
@@ -113,7 +126,7 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
                         <td key={s.key}>{x[s.key]}</td>
                       ))}
                       <td>{total(x)}</td>
-                      <td>{x.hits}</td>
+                      {!hourly && <td>{x.hits}</td>}
                     </>
                   )}
                 </tr>
@@ -126,7 +139,11 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
           className="stats-plot"
           tabIndex={0}
           role="img"
-          aria-label={tr("Посещения по дням, стрелки влево и вправо выбирают день")}
+          aria-label={
+            hourly
+              ? tr("Заходы по часам, стрелки влево и вправо выбирают час")
+              : tr("Посещения по дням, стрелки влево и вправо выбирают день")
+          }
           onKeyDown={key}
           onFocus={() => setPick((p) => p ?? days.length - 1)}
           onBlur={() => setPick(null)}
@@ -166,7 +183,7 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
                 transform: `translateX(${at < 0.25 ? -10 : at > 0.75 ? -90 : -50}%)`,
               }}
             >
-              <b>{date(d.day, true)}</b>
+              <b>{long(d)}</b>
               {before(d) ? (
                 <span className="muted">{tr("ещё не считали")}</span>
               ) : (
@@ -183,7 +200,9 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
                     <strong>{total(d)}</strong>
                     {tr("всего")}
                   </span>
-                  <span className="muted">{tr("Открытий сайта: {n}", { n: d.hits })}</span>
+                  {!hourly && (
+                    <span className="muted">{tr("Открытий сайта: {n}", { n: d.hits })}</span>
+                  )}
                 </>
               )}
             </div>
@@ -192,8 +211,8 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
       )}
       {!table && (
         <div className="stats-x">
-          <span>{date(days[0].day)}</span>
-          <span>{date(days[days.length - 1].day)}</span>
+          <span>{short(days[0])}</span>
+          <span>{short(days[days.length - 1])}</span>
         </div>
       )}
       <p className="stats-note">
@@ -201,9 +220,13 @@ function Chart({ days, since }: { days: StatDay[]; since: string | null }) {
           ? tr("Заходов пока нет: счёт начнётся с первого открытия сайта.")
           : since > days[0].day
             ? tr("Считаем с {d}, раньше заходы не записывались.", { d: date(since, true) })
-            : tr(
-                "Человек считается один раз в день. Гость, который потом вошёл, считается вошедшим.",
-              )}
+            : hourly
+              ? tr(
+                  "Человек попадает в час, когда первый раз за день открыл сайт. Гостя после полуночи сервер не узнаёт и считает заново.",
+                )
+              : tr(
+                  "Человек считается один раз в день. Гость, который потом вошёл, считается вошедшим.",
+                )}
       </p>
     </section>
   );
@@ -245,31 +268,44 @@ export default function Stats({ onClose }: { onClose: () => void }) {
     if (data === null) return <p className="muted">{tr("Загрузка...")}</p>;
     if (data === "err")
       return <p className="muted">{tr("Не удалось загрузить, попробуй позже")}</p>;
-    const n = data.days.length / 2;
-    const now = data.days.slice(n);
-    const prev = data.days.slice(0, n);
+    const hourly = data.unit === "hour";
+    const from = data.from ?? 0;
+    const n = hourly ? data.days.length : data.days.length / 2;
+    const now = hourly ? data.days : data.days.slice(n);
+    const prev = hourly ? [] : data.days.slice(0, n);
     const since = data.since;
     const counted = (list: StatDay[]) => list.filter((d) => since !== null && d.day >= since);
     const avg = (list: StatDay[]) => {
       const c = counted(list);
       return c.length ? c.reduce((a, d) => a + total(d), 0) / c.length : null;
     };
-    const full = since !== null && since <= prev[0].day;
+    const full = since !== null && since <= (hourly ? mskDay(from - 864e5) : prev[0].day);
     const change = (a: number | null, b: number | null) => {
       if (!full || a === null || !b) return null;
       const p = Math.round(((a - b) / b) * 100);
+      const s = p > 0 ? "↑" : "↓";
+      if (hourly)
+        return p === 0
+          ? tr("как в прошлые сутки")
+          : tr("{s} {p}% к прошлым суткам", { s, p: Math.abs(p) });
       return p === 0
         ? tr("как в прошлые {n} дней", { n })
-        : tr("{s} {p}% к прошлым {n} дням", { s: p > 0 ? "↑" : "↓", p: Math.abs(p), n });
+        : tr("{s} {p}% к прошлым {n} дням", { s, p: Math.abs(p), n });
     };
-    const daily = avg(now);
+    const daily = hourly ? (data.visitors?.now ?? 0) : avg(now);
+    const users = hourly ? data.users.filter((u) => u.last !== null && u.last >= from) : data.users;
+    const row = hourly ? "stats-row four" : "stats-row";
     return (
       <>
         <div className="stats-tiles">
           <Tile
-            label={tr("Посетителей в день")}
+            label={hourly ? tr("Посетителей за сутки") : tr("Посетителей в день")}
             value={daily === null ? "—" : num(daily)}
-            note={change(daily, avg(prev)) ?? tr("в среднем за {n} дней", { n })}
+            note={
+              hourly
+                ? (change(daily, data.visitors?.before ?? null) ?? tr("за последние 24 часа"))
+                : (change(daily, avg(prev)) ?? tr("в среднем за {n} дней", { n }))
+            }
           />
           <Tile
             label={tr("Вошли через Discord")}
@@ -287,22 +323,26 @@ export default function Stats({ onClose }: { onClose: () => void }) {
             note={tr("в библиотеке всего {n}", { n: data.tactics.total })}
           />
         </div>
-        <Chart days={now} since={since} />
+        <Chart days={now} since={since} hourly={hourly} />
         <section className="stats-card">
           <div className="stats-card-head">
             <h3>{tr("Кто заходил")}</h3>
-            <span className="muted">{tr("Вошедших всего: {n}", { n: data.users.length })}</span>
+            <span className="muted">
+              {hourly
+                ? tr("Заходили за сутки: {n}", { n: users.length })
+                : tr("Вошедших всего: {n}", { n: users.length })}
+            </span>
           </div>
           <div className="stats-people">
-            <div className="stats-row head">
+            <div className={`${row} head`}>
               <span>{tr("Игрок")}</span>
               <span>{tr("Роль")}</span>
               <span>{tr("Последний заход")}</span>
-              <span>{tr("Дней из {n}", { n })}</span>
+              {!hourly && <span>{tr("Дней из {n}", { n })}</span>}
               <span>{tr("Тактик")}</span>
             </div>
-            {data.users.map((u) => (
-              <div className="stats-row" key={u.id}>
+            {users.map((u) => (
+              <div className={row} key={u.id}>
                 <span className="stats-who">
                   <img src={avatar(u)} alt="" width={24} height={24} loading="lazy" />
                   <b>{u.name}</b>
@@ -311,9 +351,11 @@ export default function Stats({ onClose }: { onClose: () => void }) {
                 <span data-label={tr("Заходил")}>
                   {u.last ? seen(u.last) : tr("не заходил с начала учёта")}
                 </span>
-                <span data-label={tr("Дней из {n}", { n })} className="num">
-                  {u.days}
-                </span>
+                {!hourly && (
+                  <span data-label={tr("Дней из {n}", { n })} className="num">
+                    {u.days}
+                  </span>
+                )}
                 <span data-label={tr("Тактик")} className="num">
                   {u.tactics}
                 </span>
@@ -343,7 +385,7 @@ export default function Stats({ onClose }: { onClose: () => void }) {
         <div className="tadmin-filters">
           {RANGES.map((r) => (
             <button key={r} className={r === range ? "mv active" : "mv"} onClick={() => choose(r)}>
-              {tr("{n} дней", { n: r })}
+              {r === 1 ? tr("Сутки") : tr("{n} дней", { n: r })}
             </button>
           ))}
         </div>

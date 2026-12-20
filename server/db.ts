@@ -374,6 +374,7 @@ export function open(file: string) {
     visitors: db.prepare(
       "select count(distinct who) as n from visits where kind <> 'guest' and day >= ? and day < ?",
     ),
+    visitRows: db.prepare("select day, who, dev, kind, first, last from visits where day >= ?"),
     newUsers: db.prepare("select count(*) as n from users where joined >= ?"),
     since: db.prepare("select min(day) as day from visits"),
     people: db.prepare(
@@ -534,6 +535,15 @@ export function open(file: string) {
         hits: number;
       }[],
     visitors: (from: string, to: string) => n(q.visitors.get(from, to)),
+    visitRows: (from: string) =>
+      q.visitRows.all(from) as {
+        day: string;
+        who: string;
+        dev: string;
+        kind: Kind;
+        first: number;
+        last: number;
+      }[],
     newUsers: (since: number) => n(q.newUsers.get(since)),
     since: () => (q.since.get() as { day: string | null }).day,
     people: (from: string) =>

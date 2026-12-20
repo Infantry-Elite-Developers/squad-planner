@@ -774,5 +774,15 @@
   "Тактик": "Tactics",
   "Заходил": "Last seen",
   "не заходил с начала учёта": "not since counting began",
+  "Сутки": "24 hours",
+  "Заходы по часам": "Visits by hour",
+  "Час": "Hour",
+  "Заходы по часам, стрелки влево и вправо выбирают час": "Visits by hour, left and right arrows pick an hour",
+  "Человек попадает в час, когда первый раз за день открыл сайт. Гостя после полуночи сервер не узнаёт и считает заново.": "A person lands in the hour they first opened the site that day. After midnight the server can't tell a guest from before and counts them again.",
+  "как в прошлые сутки": "same as the 24 hours before",
+  "{s} {p}% к прошлым суткам": "{s} {p}% vs the 24 hours before",
+  "Посетителей за сутки": "Visitors in 24 hours",
+  "за последние 24 часа": "in the last 24 hours",
+  "Заходили за сутки: {n}": "Came in 24 hours: {n}",
   "{n} дней": "{n} days"
 }

@@ -51,6 +51,31 @@ test("each person counts once a day and no address is kept", async (t) => {
   assert.doesNotMatch(rows, /10\.\d|phone|laptop|desk|tablet/);
 });
 
+test("the last day comes by the hour", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const member = await s.user("1", "member");
+  const chief = await s.user("777", "chief");
+  await visit(s, null, "10.1.1.1", "phone");
+  await visit(s, null, "10.3.3.3", "desk");
+  await visit(s, member, "10.3.3.3", "desk");
+
+  const hour = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 13);
+  const was = hour();
+  const st = (await s.call(chief, "GET", "/api/stats?days=1")).json();
+  assert.equal(st.unit, "hour");
+  assert.equal(st.days.length, 24);
+  assert.ok([was, hour()].includes(st.days.at(-1).day));
+  const sum = (k: string) => st.days.reduce((a: number, d: Record<string, number>) => a + d[k], 0);
+  assert.deepEqual([sum("guests"), sum("users"), sum("clan")], [1, 0, 1]);
+  assert.deepEqual(st.visitors, { now: 2, before: 0 });
+  assert.deepEqual(st.people, { now: 1, before: 0, fresh: 2 });
+  assert.deepEqual(
+    st.users.filter((u: { last: number | null }) => u.last).map((u: { name: string }) => u.name),
+    ["member"],
+  );
+});
+
 test("only admins and developers see the stats", async (t) => {
   const s = await server();
   t.after(() => s.close());
