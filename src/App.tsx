@@ -128,7 +128,7 @@ import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
 import { okLoss, type Loss } from "./losses";
 import { useHistory } from "./history";
-import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
+import { FIRST, dropPhases, onMap, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
 import { getSideRoleOnLayer, oneSided } from "./layerRole";
@@ -1194,8 +1194,7 @@ export default function App({ me }: { me: Me | null }) {
       const elsewhere = new Set<number>();
       for (const rec of [plans, lines] as Record<string, { g?: number }[]>[])
         for (const [k, list] of Object.entries(rec))
-          if (k !== pk && (k === mapId || k.startsWith(`${mapId}~`)))
-            for (const o of list) if (o.g) elsewhere.add(o.g);
+          if (k !== pk && onMap(k, mapId)) for (const o of list) if (o.g) elsewhere.add(o.g);
       const gone = gs.filter((g) => !elsewhere.has(g));
       if (!gone.length) return;
       const cut = (p: Record<string, Record<number, string>>) => {
@@ -1500,6 +1499,13 @@ export default function App({ me }: { me: Me | null }) {
   ]
     .filter((n) => n > 0)
     .sort((a, b) => a - b);
+  const mapNums = useMemo(() => {
+    const out = new Set<number>();
+    for (const rec of [plans, lines] as Record<string, { g?: number }[]>[])
+      for (const [k, list] of Object.entries(rec))
+        if (onMap(k, mapId)) for (const o of list) if (o.g && o.g > 0) out.add(o.g);
+    return out;
+  }, [plans, lines, mapId]);
   const custom = gcols[mapId] ?? NO_NAMES;
   const numsKey = squadNums.join(",");
   const colors = useMemo(() => {
@@ -1677,6 +1683,12 @@ export default function App({ me }: { me: Me | null }) {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
     const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
+    const others = <T extends { g?: number }>(p: Record<string, T[]>) =>
+      Object.fromEntries(
+        Object.entries(p).map(([k, l]) => [k, k !== pk && onMap(k, mapId) ? l.map(re) : l]),
+      );
+    setPlans(others);
+    setLines(others);
     editNames((m) => {
       if (from in m) m[to] = m[from];
       else delete m[to];
@@ -2650,7 +2662,7 @@ export default function App({ me }: { me: Me | null }) {
                   name={names[selGroup] ?? ""}
                   members={objects.filter((o) => o.g === selGroup)}
                   lines={draws.filter((d) => d.g === selGroup)}
-                  used={squadNums.filter((g) => g && g !== selGroup)}
+                  used={[...new Set([...squadNums, ...mapNums])].filter((g) => g !== selGroup)}
                   onName={(v) => {
                     hist.soft();
                     editNames((m) => (m[selGroup] = v));
