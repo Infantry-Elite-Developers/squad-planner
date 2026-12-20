@@ -527,6 +527,32 @@ test("squad panels call a squad a squad and say what delete removes", async ({ b
   );
 });
 
+test("a squad renumbered in phase 2 gets the new number in phase 1 too", async ({ browser }) => {
+  const p = await open(browser, null);
+  const first = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return {
+        g: ((s.plans?.[s.mapId] ?? []) as { g?: number }[]).map((o) => o.g ?? 0),
+        names: s.gnames?.[s.mapId] ?? {},
+      };
+    });
+  for (const x of [500, 560, 620]) await place(p, x, 400);
+  await p.mouse.click(500, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(560, 400);
+  await p.mouse.click(620, 400);
+  await p.keyboard.up("Control");
+  await p.keyboard.press("g");
+  await p.locator(".group-edit .ge-name").fill("Альфа");
+  await p.keyboard.press("Escape");
+  await p.locator(".ph-add").click();
+  await p.mouse.click(500, 400);
+  await p.locator(".group-edit .ge-nums button", { hasText: "5" }).click();
+  await p.locator(".ph .ph-n").first().click();
+  await expect.poll(first).toEqual({ g: [5, 5, 5], names: { 5: "Альфа" } });
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
