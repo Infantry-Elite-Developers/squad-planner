@@ -93,6 +93,9 @@ export type TicketFull = TicketRow & {
 export type Kind = "guest" | "user" | "clan" | "admin";
 export type StatDay = { day: string; guests: number; users: number; clan: number; hits: number };
 export type Stats = {
+  unit?: "hour";
+  from?: number;
+  visitors?: { now: number; before: number };
   since: string | null;
   days: StatDay[];
   people: { now: number; before: number; fresh: number };

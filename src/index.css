@@ -6522,6 +6522,9 @@ button.cl-g:hover {
   color: var(--sp-text-2);
   font-size: var(--sp-fs-13);
 }
+.stats-row.four {
+  grid-template-columns: minmax(0, 1.6fr) 0.7fr 1fr 0.5fr;
+}
 .stats-row:last-child {
   border-bottom: 0;
 }
