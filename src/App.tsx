@@ -1191,16 +1191,22 @@ export default function App({ me }: { me: Me | null }) {
   );
   const forget = useCallback(
     (gs: number[]) => {
-      if (!gs.length) return;
+      const elsewhere = new Set<number>();
+      for (const rec of [plans, lines] as Record<string, { g?: number }[]>[])
+        for (const [k, list] of Object.entries(rec))
+          if (k !== pk && (k === mapId || k.startsWith(`${mapId}~`)))
+            for (const o of list) if (o.g) elsewhere.add(o.g);
+      const gone = gs.filter((g) => !elsewhere.has(g));
+      if (!gone.length) return;
       const cut = (p: Record<string, Record<number, string>>) => {
         const c = { ...(p[mapId] ?? {}) };
-        for (const g of gs) delete c[g];
+        for (const g of gone) delete c[g];
         return { ...p, [mapId]: c };
       };
       setGnames(cut);
       setGcols(cut);
     },
-    [mapId],
+    [mapId, pk, plans, lines],
   );
   const setBoth = useCallback(
     (objs: Placed[], lns: Drawing[], also?: number) => {
