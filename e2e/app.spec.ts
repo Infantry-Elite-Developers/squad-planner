@@ -441,6 +441,27 @@ test("g merges the selected squads, not the squad looked at before", async ({ br
   await expect.poll(() => icons(p)).toEqual(["inf 1", "inf 1", "inf 1", "inf 1", "inf 3", "inf 3"]);
 });
 
+test("a renumbered squad keeps its number, even with one soldier and no name", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const squad = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return {
+        g: ((s.plans?.[s.mapId] ?? []) as { g?: number }[]).map((o) => o.g ?? 0),
+        names: Object.keys(s.gnames?.[s.mapId] ?? {}),
+      };
+    });
+  await p.click(".sqd-chip");
+  await p.click(".squads .sqd.add");
+  await place(p, 500, 400);
+  await p.keyboard.press("Escape");
+  await p.mouse.click(500, 400);
+  await p.locator(".group-edit .ge-nums button", { hasText: "5" }).click();
+  await expect.poll(squad).toEqual({ g: [5], names: ["5"] });
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");

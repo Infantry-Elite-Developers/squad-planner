@@ -1672,7 +1672,7 @@ export default function App({ me }: { me: Me | null }) {
     const from = selGroup;
     const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
     editNames((m) => {
-      if (m[from]) m[to] = m[from];
+      if (from in m) m[to] = m[from];
       else delete m[to];
       delete m[from];
     });
@@ -1683,7 +1683,7 @@ export default function App({ me }: { me: Me | null }) {
       delete c[from];
       return { ...p, [mapId]: c };
     });
-    setBoth(objects.map(re), draws.map(re));
+    setBoth(objects.map(re), draws.map(re), from in names ? to : undefined);
     if (armed === from) setArmed(to);
   };
   const dropMember = (id: string) => {
