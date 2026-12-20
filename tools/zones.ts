@@ -89,8 +89,8 @@ function shape(o: Obj, c0: Corner): Shape | null {
       b: [x, y, m(b.extent_x * (b.scaling_x ?? 1)), m(b.extent_y * (b.scaling_y ?? 1)), turn(b)],
     };
   if (o.isCapsule) {
-    const r = Number(o.capsuleRadius);
-    const len = Number(o.capsuleLength);
+    const r = Number(o.capsuleRadius ?? o.sphereRadius);
+    const len = Number(o.capsuleLength ?? r);
     return { p: [x, y, m(r), m(len - r), len !== r ? turn(b) : 0] };
   }
   return null;
