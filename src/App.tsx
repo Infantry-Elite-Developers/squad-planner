@@ -2050,7 +2050,9 @@ export default function App({ me }: { me: Me | null }) {
   const selBar = selAll.size ? (
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
-      <button onClick={toggleGroup}>{groupLabel}</button>
+      {(selGroup || !redSel || selAll.size > 1) && (
+        <button onClick={toggleGroup}>{groupLabel}</button>
+      )}
       {selIds.size > 0 && (
         <>
           <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
