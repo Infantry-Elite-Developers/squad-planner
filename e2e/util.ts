@@ -11,8 +11,15 @@ const seed = () =>
     execFileSync(process.execPath, ["e2e/seed.ts"], { encoding: "utf8" }).trim().split("\n").pop()!,
   ));
 
+let guests = 0;
+const guestAddress = () => `10.77.${Math.floor(++guests / 250)}.${(guests % 250) + 1}`;
+
 export async function open(browser: Browser, user: "a" | "b" | null, state?: object) {
-  const ctx = await browser.newContext({ baseURL: base, viewport: { width: 1366, height: 768 } });
+  const ctx = await browser.newContext({
+    baseURL: base,
+    viewport: { width: 1366, height: 768 },
+    extraHTTPHeaders: user ? undefined : { "x-forwarded-for": guestAddress() },
+  });
   if (user) await ctx.addCookies([{ name: "sid", value: seed()[user], url: base }]);
   await ctx.addInitScript((s) => {
     localStorage.setItem("sqp:tour", "done");
