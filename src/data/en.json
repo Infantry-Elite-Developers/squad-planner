@@ -789,5 +789,14 @@
   "за последние 24 часа": "in the last 24 hours",
   "Заходили за сутки: {n}": "Came in 24 hours: {n}",
   "Часть мейна": "Part of the main",
-  "{n} дней": "{n} days"
+  "{n} дней": "{n} days",
+  "Через приложение Discord": "With the Discord app",
+  "В браузере": "In the browser",
+  "В приложении Discord пароль не нужен. В браузере придётся войти в Discord, если ты там ещё не входил.": "The Discord app needs no password. In the browser you have to log in to Discord unless you already have.",
+  "Подтверди вход в приложении Discord. Если планер потом откроется в другом браузере, там будет код из 6 цифр: введи его здесь.": "Confirm the login in the Discord app. If the planner then opens in another browser, it shows a 6-digit code there: enter it here.",
+  "Код из 6 цифр": "6-digit code",
+  "Код не подходит.": "The code does not match.",
+  "Вход устарел, начни заново.": "The login has expired, start again.",
+  "Код для входа": "Login code",
+  "Вернись в планер, где начинал вход, и введи этот код. Никому его не сообщай: с ним входят под тобой.": "Go back to the planner where you started the login and enter this code. Never share it: it logs in as you."
 }

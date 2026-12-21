@@ -1,10 +1,13 @@
-import { randomBytes } from "node:crypto";
-import type { FastifyInstance } from "fastify";
+import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Db, User } from "./db.ts";
 import { isStaff } from "./report.ts";
 
 const API = "https://discord.com/api/v10";
 const WEEK = 7 * 24 * 3600;
+const STATE_TTL = 600;
+const CODE_TRIES = 5;
+const PENDING_MAX = 1000;
 const ROLE_TTL = 60 * 1000;
 const ROLE_MAX = 10 * 60 * 1000;
 type RoleCheck = User | null | "unavailable";
@@ -52,8 +55,73 @@ const cookie = (path: string, maxAge: number) => ({
   secure: site().startsWith("https:"),
 });
 
+type Who = { user: Omit<User, "admin" | "clan">; admin: boolean; clan: boolean; token: string };
+type Pending = { until: number; tries: number; code?: string; who?: Who };
+
+const authorizeQuery = (state: string, prompt: string) =>
+  new URLSearchParams({
+    client_id: env.DISCORD_ID!,
+    redirect_uri: back(),
+    response_type: "code",
+    scope: "identify guilds.members.read",
+    prompt,
+    state,
+  });
+
+async function identify(code: string): Promise<Who | null> {
+  const tok = await fetch(`${API}/oauth2/token`, {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: env.DISCORD_ID ?? "",
+      client_secret: env.DISCORD_SECRET ?? "",
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: back(),
+    }),
+  });
+  if (!tok.ok) return null;
+  const { access_token } = (await tok.json()) as { access_token: string };
+  const headers = { authorization: `Bearer ${access_token}` };
+  const meRes = await fetch(`${API}/users/@me`, { headers });
+  if (!meRes.ok) return null;
+  const u = (await meRes.json()) as DiscordUser;
+
+  let nick: string | null = null;
+  let admin = list(env.DISCORD_ADMINS).includes(u.id);
+  let clan = admin;
+  const res = await fetch(`${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`, { headers });
+  if (res.ok) {
+    const m = (await res.json()) as Member;
+    nick = m.nick;
+    const roles = m.roles.map((r) => r.toLowerCase());
+    if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r))) admin = true;
+    if (admin || inClan(roles)) clan = true;
+  } else if (res.status !== 404) {
+    return null;
+  }
+  return {
+    user: { id: u.id, name: nick ?? u.global_name ?? u.username, avatar: u.avatar },
+    admin,
+    clan,
+    token: access_token,
+  };
+}
+
 export function auth(app: FastifyInstance, db: Db) {
   const configured = () => env.DISCORD_ID && env.DISCORD_SECRET && env.DISCORD_GUILD?.trim();
+  const pending = new Map<string, Pending>();
+  const live = (state: string | undefined) => {
+    const p = state ? pending.get(state) : undefined;
+    if (p && p.until > Date.now()) return p;
+    if (state) pending.delete(state);
+    return undefined;
+  };
+  const signIn = (req: FastifyRequest, reply: FastifyReply, who: Who) => {
+    const sid = db.login(who.user, who.admin, who.clan, Date.now() + WEEK * 1000, who.token);
+    const { admin, clan } = who;
+    req.log.info({ src: "srv", ev: "login", user: who.user.id, admin, clan }, "login");
+    reply.setCookie("sid", sid, cookie("/", WEEK));
+  };
   const names = list(env.DISCORD_ADMINS).filter((a) => !/^\d+$/.test(a));
   if (names.length)
     app.log.warn(
@@ -63,69 +131,80 @@ export function auth(app: FastifyInstance, db: Db) {
   app.get("/api/auth/login", async (_req, reply) => {
     if (!configured()) return reply.code(503).send({ error: "login is not configured" });
     const state = randomBytes(16).toString("base64url");
-    reply.setCookie("state", state, cookie("/api/auth", 600));
-    const q = new URLSearchParams({
-      client_id: env.DISCORD_ID!,
-      redirect_uri: back(),
-      response_type: "code",
-      scope: "identify guilds.members.read",
-      prompt: "none",
-      state,
-    });
-    return reply.redirect(`https://discord.com/oauth2/authorize?${q}`);
+    reply.setCookie("state", state, cookie("/api/auth", STATE_TTL));
+    return reply.redirect(`https://discord.com/oauth2/authorize?${authorizeQuery(state, "none")}`);
   });
+
+  app.post(
+    "/api/auth/app",
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+    async (_req, reply) => {
+      if (!configured()) return reply.code(503).send({ error: "login is not configured" });
+      const now = Date.now();
+      for (const [k, p] of pending) if (p.until <= now) pending.delete(k);
+      while (pending.size >= PENDING_MAX) pending.delete(pending.keys().next().value!);
+      const state = randomBytes(16).toString("base64url");
+      pending.set(state, { until: now + STATE_TTL * 1000, tries: 0 });
+      reply.setCookie("state", state, cookie("/api/auth", STATE_TTL));
+      return { query: authorizeQuery(state, "consent").toString() };
+    },
+  );
+
+  app.post<{ Body: { code: string } }>(
+    "/api/auth/code",
+    {
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: {
+          type: "object",
+          required: ["code"],
+          additionalProperties: false,
+          properties: { code: { type: "string", maxLength: 16 } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const state = req.cookies.state;
+      const p = live(state);
+      if (!p) return reply.code(410).send({ error: "login expired" });
+      const { code, who } = p;
+      const typed = Buffer.from(req.body.code.replace(/\D/g, ""));
+      if (
+        !code ||
+        !who ||
+        typed.length !== code.length ||
+        !timingSafeEqual(typed, Buffer.from(code))
+      ) {
+        if (++p.tries >= CODE_TRIES) pending.delete(state!);
+        return reply.code(400).send({ error: "wrong code" });
+      }
+      pending.delete(state!);
+      reply.clearCookie("state", { path: "/api/auth" });
+      signIn(req, reply, who);
+      return reply.code(204).send();
+    },
+  );
 
   app.get<{ Querystring: { code?: string; state?: string } }>(
     "/api/auth/callback",
     async (req, reply) => {
       if (!configured()) return reply.code(503).send({ error: "login is not configured" });
       const { code, state } = req.query;
-      reply.clearCookie("state", { path: "/api/auth" });
-      if (!code || !state || state !== req.cookies.state) return reply.redirect("/?login=failed");
-      const tok = await fetch(`${API}/oauth2/token`, {
-        method: "POST",
-        body: new URLSearchParams({
-          client_id: env.DISCORD_ID ?? "",
-          client_secret: env.DISCORD_SECRET ?? "",
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: back(),
-        }),
-      });
-      if (!tok.ok) return reply.redirect("/?login=failed");
-      const { access_token } = (await tok.json()) as { access_token: string };
-      const headers = { authorization: `Bearer ${access_token}` };
-      const meRes = await fetch(`${API}/users/@me`, { headers });
-      if (!meRes.ok) return reply.redirect("/?login=failed");
-      const u = (await meRes.json()) as DiscordUser;
-
-      let nick: string | null = null;
-      let admin = list(env.DISCORD_ADMINS).includes(u.id);
-      let clan = admin;
-      const res = await fetch(`${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`, { headers });
-      if (res.ok) {
-        const m = (await res.json()) as Member;
-        nick = m.nick;
-        const roles = m.roles.map((r) => r.toLowerCase());
-        if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r))) admin = true;
-        if (admin || inClan(roles)) clan = true;
-      } else if (res.status !== 404) {
+      const same = !!state && state === req.cookies.state;
+      const handoff = same ? undefined : live(state);
+      if (same) reply.clearCookie("state", { path: "/api/auth" });
+      if (!code || !state || (!same && (!handoff || handoff.code)))
         return reply.redirect("/?login=failed");
+      const who = await identify(code);
+      if (!who) return reply.redirect("/?login=failed");
+      if (handoff) {
+        handoff.code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+        handoff.who = who;
+        req.log.info({ src: "srv", ev: "login-code", user: who.user.id }, "login code");
+        return reply.redirect(`/?login=code&code=${handoff.code}`);
       }
-
-      const sid = db.login(
-        {
-          id: u.id,
-          name: nick ?? u.global_name ?? u.username,
-          avatar: u.avatar,
-        },
-        admin,
-        clan,
-        Date.now() + WEEK * 1000,
-        access_token,
-      );
-      req.log.info({ src: "srv", ev: "login", user: u.id, admin, clan }, "login");
-      reply.setCookie("sid", sid, cookie("/", WEEK));
+      pending.delete(state);
+      signIn(req, reply, who);
       return reply.redirect("/");
     },
   );
