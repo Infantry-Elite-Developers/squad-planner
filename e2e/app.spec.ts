@@ -104,6 +104,20 @@ test("a guest can draw on the map, but tactics require login", async ({ browser 
   await expect(p.locator(".tac-list")).toHaveCount(0);
 });
 
+test("a guest on a wide phone sees the discord login icon in the top bar", async ({ browser }) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 440, height: 956 },
+    hasTouch: true,
+    isMobile: true,
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.0.1" },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const m = await ctx.newPage();
+  await m.goto("/");
+  await expect(m.locator(".topbar .discord-in .discord-ic")).toBeVisible();
+});
+
 test("save a tactic, change the map, load it back, undo the load", async ({ browser }) => {
   const name = uniq("E2E save");
   const p = await open(browser, "a");

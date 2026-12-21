@@ -4085,11 +4085,11 @@ img.tac-ava {
     display: none;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .topbar .discord-in {
     display: inline-flex;
     align-items: center;
-    padding: 0 10px;
+    justify-content: center;
   }
   .topbar .discord-in .txt {
     display: none;
