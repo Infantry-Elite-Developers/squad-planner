@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import type { Plan } from "../src/overlay/state";
+
+type Plan = { marks: { aim?: string }[] };
 
 test("the overlay keeps the planner sight and gun marker in sync", async ({ page }) => {
   let plan: Plan | undefined;
