@@ -31,6 +31,7 @@ type Props = {
   tab: Tab;
   onTab: (t: Tab) => void;
   editor?: ReactNode;
+  onLicense: () => void;
 };
 
 export type Tab = "teams" | "objects" | "tactics" | "layers";
@@ -66,6 +67,7 @@ export default function Sidebar({
   tab,
   onTab: setTab,
   editor,
+  onLicense,
 }: Props) {
   const grab = useRef<number | null>(null);
   const lastId = useRef<string | null>(null);
@@ -187,6 +189,10 @@ export default function Sidebar({
           )}
         </section>
       )}
+      <footer className="side-foot">
+        © [PE] 2026 · {tr("все права защищены")} ·{" "}
+        <button onClick={onLicense}>{tr("Лицензия")}</button>
+      </footer>
     </aside>
   );
 }

@@ -559,6 +559,18 @@
   color: var(--sp-text-disabled);
   animation: cr-rise 0.6s 2.4s both;
 }
+.cr-foot button {
+  padding: 0;
+  font: inherit;
+  color: var(--sp-text-3);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cr-foot button:hover {
+  color: var(--sp-brand-ink);
+}
 
 @media (max-height: 820px) and (min-width: 561px) {
   .cr-body {

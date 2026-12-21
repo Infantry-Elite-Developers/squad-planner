@@ -76,6 +76,7 @@ import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import Strokes from "./components/Strokes";
 const Credits = lazy(() => import("./components/Credits"));
+const LicenseDialog = lazy(() => import("./components/LicenseDialog"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
 const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
@@ -352,6 +353,7 @@ export default function App({ me }: { me: Me | null }) {
   const [rail, setRail] = usePref("rail", false, isBool);
   const [keys, setKeys] = useState(false);
   const [credits, setCredits] = useState(false);
+  const [license, setLicense] = useState(false);
   const [tour, setTour] = useState(
     () => !me && !localStorage.getItem("sqp:tour") && !location.hash,
   );
@@ -2359,6 +2361,7 @@ export default function App({ me }: { me: Me | null }) {
               onPng={png}
               onHints={showHints}
               onHelp={() => setKeys(true)}
+              onLicense={() => setLicense(true)}
             />
             <button
               title={tr("Слой и настройки")}
@@ -2655,6 +2658,7 @@ export default function App({ me }: { me: Me | null }) {
             shut={shut.r}
             tab={panelTab}
             onTab={setPanelTab}
+            onLicense={() => setLicense(true)}
             editor={
               selGroup && selGroup > 0 ? (
                 <GroupEditor
@@ -2840,7 +2844,16 @@ export default function App({ me }: { me: Me | null }) {
           />
         )}
         <Suspense fallback={null}>
-          {credits && <Credits onClose={() => setCredits(false)} />}
+          {credits && (
+            <Credits
+              onClose={() => setCredits(false)}
+              onLicense={() => {
+                setCredits(false);
+                setLicense(true);
+              }}
+            />
+          )}
+          {license && <LicenseDialog onClose={() => setLicense(false)} />}
           {tour && !notFound && (
             <Tour phone={TOUCH || matchMedia(PHONE).matches} onClose={endTour} />
           )}
