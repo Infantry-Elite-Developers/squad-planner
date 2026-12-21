@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
-import { ImageDownIcon, InfoIcon, MoreIcon, OverlayIcon } from "./Icons";
+import { ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
   onOverlay: () => void;
@@ -11,6 +11,7 @@ type Props = {
   onPng: () => void;
   onHints: (v: boolean) => void;
   onHelp: () => void;
+  onLicense: () => void;
 };
 
 export default function More({
@@ -19,6 +20,7 @@ export default function More({
   onPng,
   onHints,
   onHelp,
+  onLicense,
   onOverlay,
   newOverlay,
 }: Props) {
@@ -60,6 +62,10 @@ export default function More({
             <input type="checkbox" checked={hints} onChange={(e) => onHints(e.target.checked)} />
             {tr("Показывать подсказки")}
           </label>
+          <button className="acct-item" onClick={go(onLicense)}>
+            <LockIcon />
+            {tr("Лицензия")}
+          </button>
           <div className="more-lang">{langs}</div>
         </div>
       )}

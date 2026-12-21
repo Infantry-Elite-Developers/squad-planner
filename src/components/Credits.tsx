@@ -197,7 +197,13 @@ function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: 
   );
 }
 
-export default function Credits({ onClose }: { onClose: () => void }) {
+export default function Credits({
+  onClose,
+  onLicense,
+}: {
+  onClose: () => void;
+  onLicense: () => void;
+}) {
   const half = Math.ceil(TEAM.length / 2);
   const [faces, setFaces] = useState<Record<string, Face>>({});
   const [out, setOut] = useState(false);
@@ -329,7 +335,10 @@ export default function Credits({ onClose }: { onClose: () => void }) {
             <Card key={p.name} p={p} i={half + i + 1} face={p.id ? faces[p.id] : undefined} />
           ))}
         </div>
-        <div className="cr-foot">[PE] 2026</div>
+        <div className="cr-foot">
+          [PE] 2026 · {tr("все права защищены")} ·{" "}
+          <button onClick={onLicense}>{tr("Лицензия")}</button>
+        </div>
       </div>
     </div>,
     document.body,

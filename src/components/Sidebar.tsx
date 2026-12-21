@@ -5,6 +5,7 @@ import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
 import type { Loss } from "../losses";
 import type { Teams as TeamsState } from "../units";
+import { LockIcon } from "./Icons";
 import Teams from "./Teams";
 
 type Props = {
@@ -31,6 +32,7 @@ type Props = {
   tab: Tab;
   onTab: (t: Tab) => void;
   editor?: ReactNode;
+  onLicense: () => void;
 };
 
 export type Tab = "teams" | "objects" | "tactics" | "layers";
@@ -66,6 +68,7 @@ export default function Sidebar({
   tab,
   onTab: setTab,
   editor,
+  onLicense,
 }: Props) {
   const grab = useRef<number | null>(null);
   const lastId = useRef<string | null>(null);
@@ -187,6 +190,17 @@ export default function Sidebar({
           )}
         </section>
       )}
+      <footer className="side-foot">
+        <button
+          onClick={onLicense}
+          title={tr(
+            "Код планера закрытый, все права защищены: копировать его, ставить у себя и учить на нём нейросети без письменного разрешения нельзя.",
+          )}
+        >
+          <LockIcon />
+          {tr("Лицензия")} · {tr("копировать запрещено")}
+        </button>
+      </footer>
     </aside>
   );
 }

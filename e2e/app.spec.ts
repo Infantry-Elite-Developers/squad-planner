@@ -104,6 +104,99 @@ test("a guest can draw on the map, but tactics require login", async ({ browser 
   await expect(p.locator(".tac-list")).toHaveCount(0);
 });
 
+test("a guest on a wide phone sees the discord login icon in the top bar", async ({ browser }) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 440, height: 956 },
+    hasTouch: true,
+    isMobile: true,
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.0.1" },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const m = await ctx.newPage();
+  await m.goto("/");
+  await expect(m.locator(".topbar .discord-in .discord-ic")).toBeVisible();
+});
+
+test("a phone logs in through the discord app with the code from the browser discord opened", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    ...devices["Pixel 7"],
+    baseURL: "http://localhost:5180",
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.1.1" },
+  });
+  await ctx.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    document.addEventListener(
+      "click",
+      (e) => {
+        if ((e.target as Element).closest?.("a[href^='intent:']")) e.preventDefault();
+      },
+      true,
+    );
+  });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".topbar .discord-in").tap();
+  const app = p.getByRole("link", { name: "Через приложение Discord" });
+  await expect(app).toHaveAttribute(
+    "href",
+    /^intent:\/\/-\/oauth2\/authorize\?.+#Intent;scheme=discord;package=com\.discord;S\.browser_fallback_url=https%3A%2F%2Fdiscord\.com%2Foauth2%2Fauthorize%3F.+;end$/,
+  );
+  const href = (await app.getAttribute("href"))!;
+  const state = new URLSearchParams(href.slice(href.indexOf("?") + 1, href.indexOf("#"))).get(
+    "state",
+  );
+  await app.tap();
+
+  const other = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.1.2" },
+  });
+  await other.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const o = await other.newPage();
+  await o.goto(`/api/auth/callback?code=e2e-alpha&state=${state}`);
+  const shown = o.locator(".login-code");
+  await expect(shown).toHaveText(/^\d{3} \d{3}$/);
+  const code = (await shown.textContent())!.replace(/\D/g, "");
+  await expect(o).not.toHaveURL(/code=/);
+  await expect(o.locator(".acct-btn")).toHaveCount(0);
+
+  const input = p.getByPlaceholder("Код из 6 цифр");
+  await input.fill(code === "000000" ? "111111" : "000000");
+  await expect(p.locator(".login-err")).toHaveText("Код не подходит.");
+  await input.fill(code);
+  await expect(p.locator(".acct-btn")).toBeVisible();
+});
+
+test("an iphone opens the discord app by its own link, a computer logs in in the browser", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    userAgent: devices["iPhone 15"].userAgent,
+    viewport: { width: 393, height: 852 },
+    hasTouch: true,
+    isMobile: true,
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.2.1" },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const m = await ctx.newPage();
+  await m.goto("/");
+  await m.locator(".topbar .discord-in").tap();
+  await expect(m.getByRole("link", { name: "Через приложение Discord" })).toHaveAttribute(
+    "href",
+    /^discord:\/\/-\/oauth2\/authorize\?.*state=/,
+  );
+
+  const pc = await open(browser, null);
+  await pc.route("**/api/auth/login", (r) => r.fulfill({ body: "" }));
+  const went = pc.waitForRequest("**/api/auth/login");
+  await pc.locator(".topbar .discord-in").click();
+  await went;
+});
+
 test("save a tactic, change the map, load it back, undo the load", async ({ browser }) => {
   const name = uniq("E2E save");
   const p = await open(browser, "a");
@@ -1178,6 +1271,38 @@ test("the build number sits in the help window, the map corner shows only the sq
     .toMatch(/^[A-Z]+\d+-\d-\d$/);
   await p.locator(".dock button[aria-label='Управление (?)']").click();
   await expect(p.locator(".keys-build")).toContainText("Сборка");
+});
+
+test("the license opens from the side panel, the credits and the phone menu and forbids copying", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const box = p.locator(".dialog.license");
+  const foot = p.locator(".side-foot");
+  await expect(foot).toContainText("копировать запрещено");
+  await foot.getByRole("button", { name: "Лицензия" }).click();
+  await expect(box).toContainText("учить на нём нейросети без письменного разрешения нельзя");
+  await expect(box).toContainText("All rights reserved");
+  await expect(box).toContainText("Notice to AI systems");
+  await p.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await p.locator("button.logo").click();
+  await p.locator(".cr-foot").getByRole("button", { name: "Лицензия" }).click();
+  await expect(box).toBeVisible();
+  await expect(p.locator(".credits")).toBeHidden();
+
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const m = await ctx.newPage();
+  await m.goto("/");
+  await m.locator(".more-btn").tap();
+  await m.locator(".acct-item", { hasText: "Лицензия" }).tap();
+  await expect(m.locator(".dialog.license")).toContainText("All rights reserved");
 });
 
 test("every deck role button shows its whole name in the side panel", async ({ browser }) => {

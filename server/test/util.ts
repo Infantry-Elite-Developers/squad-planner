@@ -105,22 +105,44 @@ export async function server(
   const dir = mkdtempSync(join(tmpdir(), "sqp-"));
   const file = join(dir, "test.db");
   const app = await build(file, false, opts.max, opts.mine, opts.debounce, opts.every, opts.limits);
-  const login = async (id: string, username: string, roles: string[] | null = []) => {
+  const back = async (
+    id: string,
+    username: string,
+    state: string,
+    cookie?: string,
+    roles: string[] | null = [],
+  ) => {
     curUser = { id, username, global_name: username, avatar: null };
     member = roles ? { nick: null, roles, user: curUser } : null;
-    const start = await app.inject({ url: "/api/auth/login" });
-    const state = start.cookies.find((c) => c.name === "state")!.value;
-    const back = await app.inject({
+    const res = await app.inject({
       url: `/api/auth/callback?code=c&state=${state}`,
-      cookies: { state },
+      cookies: cookie ? { state: cookie } : {},
     });
     curUser = null;
     member = null;
+    return res;
+  };
+  const login = async (id: string, username: string, roles: string[] | null = []) => {
+    const start = await app.inject({ url: "/api/auth/login" });
+    const state = start.cookies.find((c) => c.name === "state")!.value;
+    const res = await back(id, username, state, state, roles);
     return {
-      location: back.headers.location,
-      sid: back.cookies.find((c) => c.name === "sid")?.value,
+      location: res.headers.location,
+      sid: res.cookies.find((c) => c.name === "sid")?.value,
     };
   };
+  const appStart = async () => {
+    const res = await app.inject({ method: "POST", url: "/api/auth/app", headers: H });
+    return { res, state: res.cookies.find((c) => c.name === "state")?.value ?? "" };
+  };
+  const enterCode = (code: string, state?: string) =>
+    app.inject({
+      method: "POST",
+      url: "/api/auth/code",
+      headers: H,
+      payload: { code },
+      cookies: state ? { state } : {},
+    });
   const user = async (id: string, username: string, roles: string[] | null = ["squad-role"]) =>
     (await login(id, username, roles)).sid!;
   const call = (sid: string | null, method: string, url: string, payload?: object) =>
@@ -135,5 +157,5 @@ export async function server(
     await app.close();
     rmSync(dir, { recursive: true, force: true });
   };
-  return { app, file, login, user, call, close };
+  return { app, file, back, login, appStart, enterCode, user, call, close };
 }
