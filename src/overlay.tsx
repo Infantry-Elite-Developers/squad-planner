@@ -54,7 +54,15 @@ export default function Overlay() {
   useEffect(() => {
     window.overlay?.compact(0);
     const key = localStorage.getItem("sqp:overlay-hotkey");
-    if (key) void window.overlay?.setHotkey(key);
+    void window.overlay?.setHotkey(
+      key ?? "CommandOrControl+Shift+O",
+      localStorage.getItem("sqp:overlay-pass") ?? "CommandOrControl+Shift+P",
+    );
+    if (localStorage.getItem("sqp:overlay-autostart") === "1") {
+      window.overlay?.setAutostart(false);
+      localStorage.removeItem("sqp:overlay-autostart");
+    }
+
     return window.overlay?.onState((data) => {
       const value = readPlan(data);
       if (value) setRemote(value);

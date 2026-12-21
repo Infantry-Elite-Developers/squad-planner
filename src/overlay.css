@@ -96,8 +96,7 @@ footer,
 .brand,
 nav,
 .layer,
-.progress-title,
-.hint {
+.progress-title {
   display: flex;
   align-items: center;
 }
@@ -432,8 +431,7 @@ aside {
   overscroll-behavior: contain;
 }
 .section-title,
-.dialog-heading,
-.hint {
+.dialog-heading {
   justify-content: space-between;
 }
 .section-title {
@@ -687,8 +685,7 @@ dialog section {
   padding: 0 6px;
   background: transparent;
 }
-dialog label,
-.hint {
+dialog label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -731,10 +728,7 @@ dialog input[type="checkbox"]:checked:before {
   text-align: center;
   cursor: pointer;
 }
-.hint {
-  color: #aaa;
-  font-size: 13px;
-}
+
 .primary {
   width: 100%;
   margin-top: 12px;
@@ -759,7 +753,14 @@ dialog input[type="checkbox"]:checked:before {
   white-space: normal;
   text-align: left;
 }
-.map-options img {
+.preview img {
+  position: absolute;
+  max-width: none;
+}
+.preview {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
   height: 35px;
   width: 35px;
   border-radius: 3px;

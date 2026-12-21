@@ -14,12 +14,70 @@ const http = require("node:http");
 let windowRef;
 let tray;
 let clickThrough = false;
-let hotkey = "CommandOrControl+Shift+O";
+let shortcuts = [];
+let watcher;
+let running = false;
+const watchOnly = process.argv.includes("--watch-squad");
+const login = {
+  path: process.execPath,
+  args: app.isPackaged ? ["--watch-squad"] : [__filename, "--watch-squad"],
+};
+
+function watchSquad(enabled) {
+  clearInterval(watcher);
+  watcher = undefined;
+  if (!enabled) return;
+  const check = () =>
+    require("node:child_process").execFile(
+      "tasklist.exe",
+      ["/FI", "IMAGENAME eq SquadGame.exe", "/NH", "/FO", "CSV"],
+      { windowsHide: true, timeout: 4000 },
+      (err, out) => {
+        if (err || !watcher) return;
+        const active = /^"SquadGame\.exe"/im.test(out);
+        const started = active && !running;
+        const stopped = !active && running;
+        running = active;
+        if (started) {
+          if (!windowRef) createWindow();
+          else windowRef.showInactive();
+        }
+        if (stopped) windowRef?.hide();
+      },
+    );
+  watcher = setInterval(check, 5000);
+  check();
+}
+
+function bindKeys(keys) {
+  const callbacks = [toggleWindow, toggleClickThrough];
+  if (keys.some((k) => typeof k !== "string" || !k) || keys[0] === keys[1]) return false;
+  if (keys.every((k, i) => shortcuts[i] === k)) return true;
+  const previous = shortcuts;
+  shortcuts.forEach((k) => globalShortcut.unregister(k));
+  shortcuts = [];
+  try {
+    for (const [i, key] of keys.entries()) {
+      if (!globalShortcut.register(key, callbacks[i])) throw new Error("Shortcut unavailable");
+      shortcuts.push(key);
+    }
+    return true;
+  } catch {
+    shortcuts.forEach((k) => globalShortcut.unregister(k));
+    shortcuts = [];
+    if (previous.length) bindKeys(previous);
+    return false;
+  }
+}
 let overlayState;
 let fullSize;
 
 function toggleWindow() {
-  if (!windowRef) return;
+  if (!windowRef) {
+    createWindow();
+    windowRef.showInactive();
+    return;
+  }
   if (windowRef.isVisible()) windowRef.hide();
   else windowRef.showInactive();
 }
@@ -40,7 +98,7 @@ function createWindow() {
     skipTaskbar: true,
     resizable: true,
     alwaysOnTop: true,
-    show: true,
+    show: !watchOnly || running,
     backgroundColor: "#00000000",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -56,52 +114,54 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(() => {
-  http
-    .createServer((request, response) => {
-      response.setHeader("Access-Control-Allow-Origin", "*");
-      response.setHeader("Access-Control-Allow-Headers", "content-type");
-      if (request.method === "OPTIONS") {
-        response.writeHead(204);
+if (!app.requestSingleInstanceLock()) app.quit();
+else
+  app.whenReady().then(() => {
+    http
+      .createServer((request, response) => {
+        response.setHeader("Access-Control-Allow-Origin", "*");
+        response.setHeader("Access-Control-Allow-Headers", "content-type");
+        if (request.method === "OPTIONS") {
+          response.writeHead(204);
+          response.end();
+          return;
+        }
+        if (request.method === "POST" && request.url === "/state") {
+          let body = "";
+          request.on("data", (chunk) => {
+            body += chunk;
+          });
+          request.on("end", () => {
+            try {
+              overlayState = JSON.parse(body);
+              windowRef?.webContents.send("overlay-state", overlayState);
+              response.writeHead(204);
+              response.end();
+            } catch {
+              response.writeHead(400);
+              response.end();
+            }
+          });
+          return;
+        }
+        response.writeHead(404);
         response.end();
-        return;
-      }
-      if (request.method === "POST" && request.url === "/state") {
-        let body = "";
-        request.on("data", (chunk) => {
-          body += chunk;
-        });
-        request.on("end", () => {
-          try {
-            overlayState = JSON.parse(body);
-            windowRef?.webContents.send("overlay-state", overlayState);
-            response.writeHead(204);
-            response.end();
-          } catch {
-            response.writeHead(400);
-            response.end();
-          }
-        });
-        return;
-      }
-      response.writeHead(404);
-      response.end();
-    })
-    .listen(17321, "127.0.0.1");
-  createWindow();
-  tray = new Tray(path.join(__dirname, "..", "public", "icon-192.png"));
-  tray.setToolTip("Squad Planner Overlay");
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: "Show / hide overlay", click: toggleWindow },
-      { label: "Click-through", type: "checkbox", checked: false, click: toggleClickThrough },
-      { type: "separator" },
-      { label: "Quit", click: () => app.quit() },
-    ]),
-  );
-  globalShortcut.register(hotkey, toggleWindow);
-  globalShortcut.register("CommandOrControl+Shift+P", toggleClickThrough);
-});
+      })
+      .listen(17321, "127.0.0.1");
+    if (!watchOnly) createWindow();
+    if (watchOnly || app.getLoginItemSettings(login).openAtLogin) watchSquad(true);
+    tray = new Tray(path.join(__dirname, "..", "public", "icon-192.png"));
+    tray.setToolTip("Squad Planner Overlay");
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "Show / hide overlay", click: toggleWindow },
+        { label: "Click-through", type: "checkbox", checked: false, click: toggleClickThrough },
+        { type: "separator" },
+        { label: "Quit", click: () => app.quit() },
+      ]),
+    );
+    if (!watchOnly) bindKeys(["CommandOrControl+Shift+O", "CommandOrControl+Shift+P"]);
+  });
 
 ipcMain.on("overlay-ready", (event) => {
   if (overlayState) event.sender.send("overlay-state", overlayState);
@@ -128,25 +188,20 @@ ipcMain.on("overlay-compact", (_, height) => {
 });
 ipcMain.on("overlay-hide", () => windowRef?.hide());
 ipcMain.on("overlay-click-through", toggleClickThrough);
-ipcMain.on("overlay-set-autostart", (_event, enabled) =>
-  app.setLoginItemSettings({ openAtLogin: Boolean(enabled) }),
-);
-ipcMain.handle("overlay-set-hotkey", (_event, value) => {
-  if (typeof value !== "string" || !value.trim()) return false;
-  if (hotkey === value) return true;
-  try {
-    if (!globalShortcut.register(value, toggleWindow)) return false;
-  } catch {
-    return false;
-  }
-  globalShortcut.unregister(hotkey);
-  hotkey = value;
-  return true;
+ipcMain.on("overlay-set-autostart", (_event, enabled) => {
+  if (process.platform !== "win32") return;
+  app.setLoginItemSettings({ ...login, openAtLogin: !!enabled });
+  watchSquad(enabled);
 });
+ipcMain.handle("overlay-set-hotkey", (_event, value, pass) => bindKeys([value, pass]));
 ipcMain.on("overlay-open-external", (_event, url) => {
   if (typeof url !== "string") return;
   const site = process.env.SQP_OVERLAY_URL || "https://elite.myftp.org";
   if (url.startsWith(site + "/?overlay=1#p=")) shell.openExternal(url);
 });
 
+app.on("second-instance", () => {
+  if (!windowRef) createWindow();
+  windowRef.showInactive();
+});
 app.on("will-quit", () => globalShortcut.unregisterAll());

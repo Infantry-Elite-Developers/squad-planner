@@ -69,7 +69,7 @@ export function MapPicker({
           <div className="map-options">
             {items.map((m) => (
               <button key={m.id} aria-pressed={map.id === m.id} onClick={() => pick(m.id)}>
-                <img src={"./tiles/" + m.id + "/0/0/0.webp"} alt="" loading="lazy" />
+                <Preview map={m} />
                 {m.name}
               </button>
             ))}
@@ -78,6 +78,72 @@ export function MapPicker({
         </section>
       </dialog>
     </>
+  );
+}
+
+function Shortcut({
+  label,
+  keyValue: key,
+  change: setKey,
+}: {
+  label: string;
+  keyValue: string;
+  change: (value: string) => void;
+}) {
+  return (
+    <label>
+      {label}
+      <input
+        className="shortcut"
+        readOnly
+        value={hotkeyLabel(key)}
+        title={tr("Нажмите сочетание клавиш")}
+        onKeyDown={(e) => {
+          if (e.key === "Tab" || e.key === "Escape") return;
+          e.preventDefault();
+          if (!/^(Key[A-Z]|Digit[0-9]|F([1-9]|1[0-2]))$/.test(e.code)) return;
+          if (!e.ctrlKey && !e.altKey && !e.code.startsWith("F")) return;
+          setKey(
+            [
+              e.ctrlKey && "CommandOrControl",
+              e.altKey && "Alt",
+              e.shiftKey && "Shift",
+              e.code.replace(/^(Key|Digit)/, ""),
+            ]
+              .filter(Boolean)
+              .join("+"),
+          );
+        }}
+      />
+    </label>
+  );
+}
+
+function Preview({ map }: { map: MapInfo }) {
+  const size = 4096;
+  const cols = Math.ceil(map.width / size);
+  const rows = Math.ceil(map.height / size);
+  return (
+    <span className="preview">
+      {Array.from({ length: cols * rows }, (_, i) => {
+        const x = i % cols,
+          y = Math.floor(i / cols);
+        return (
+          <img
+            key={i}
+            alt=""
+            loading="lazy"
+            src={`./tiles/${map.id}/0/${x}/${y}.webp`}
+            style={{
+              width: (100 * size) / map.width + "%",
+              height: (100 * size) / map.height + "%",
+              left: (100 * x * size) / map.width + "%",
+              top: (100 * y * size) / map.height + "%",
+            }}
+          />
+        );
+      })}
+    </span>
   );
 }
 
@@ -93,20 +159,23 @@ export function Options({
   names: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [pass, setPass] = useState("CommandOrControl+Shift+P");
   const [key, setKey] = useState(hotkey);
   const [error, setError] = useState(false);
   const [language, setLanguage] = useState(localStorage.getItem("sqp:overlay-language") ?? "ru");
-  const [auto, setAuto] = useState(localStorage.getItem("sqp:overlay-autostart") === "1");
+  const [auto, setAuto] = useState(localStorage.getItem("sqp:overlay-squad") === "1");
   const [lines, setLines] = useState(grid);
   const [labels, setLabels] = useState(names);
   async function submit() {
-    if (window.overlay && key !== hotkey && !(await window.overlay.setHotkey(key))) {
+    if (window.overlay && !(await window.overlay.setHotkey(key, pass))) {
       setError(true);
       return;
     }
-    window.overlay?.setAutostart(auto);
-    localStorage.setItem("sqp:overlay-autostart", auto ? "1" : "0");
+    if (auto !== (localStorage.getItem("sqp:overlay-squad") === "1"))
+      window.overlay?.setAutostart(auto);
+    localStorage.setItem("sqp:overlay-squad", auto ? "1" : "0");
     localStorage.setItem("sqp:overlay-hotkey", key);
+    localStorage.setItem("sqp:overlay-pass", pass);
     localStorage.setItem("sqp:overlay-language", language);
     localStorage.setItem("sqp:overlay-grid", String(lines));
     localStorage.setItem("sqp:overlay-labels", String(labels));
@@ -121,11 +190,12 @@ export function Options({
         title={tr("Настройки")}
         onClick={() => {
           setKey(hotkey);
+          setPass(localStorage.getItem("sqp:overlay-pass") ?? "CommandOrControl+Shift+P");
           setLines(grid);
           setLabels(names);
           setError(false);
           setLanguage(document.documentElement.lang);
-          setAuto(localStorage.getItem("sqp:overlay-autostart") === "1");
+          setAuto(localStorage.getItem("sqp:overlay-squad") === "1");
           ref.current?.showModal();
         }}
       >
@@ -163,40 +233,13 @@ export function Options({
           {window.overlay && (
             <>
               <label>
-                {tr("Запускать при входе в Windows")}
+                {tr("Запускать вместе со Squad")}
                 <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
               </label>
-              <label>
-                {tr("Горячая клавиша")}
-                <input
-                  className="shortcut"
-                  readOnly
-                  value={hotkeyLabel(key)}
-                  title={tr("Нажмите сочетание клавиш")}
-                  onKeyDown={(e) => {
-                    if (e.key === "Tab" || e.key === "Escape") return;
-                    e.preventDefault();
-                    if (!/^(Key[A-Z]|Digit[0-9]|F([1-9]|1[0-2]))$/.test(e.code)) return;
-                    if (!e.ctrlKey && !e.altKey && !e.code.startsWith("F")) return;
-                    setKey(
-                      [
-                        e.ctrlKey && "CommandOrControl",
-                        e.altKey && "Alt",
-                        e.shiftKey && "Shift",
-                        e.code.replace(/^(Key|Digit)/, ""),
-                      ]
-                        .filter(Boolean)
-                        .join("+"),
-                    );
-                    setError(false);
-                  }}
-                />
-              </label>
+
+              <Shortcut label={tr("Показать или скрыть окно")} keyValue={key} change={setKey} />
+              <Shortcut label={tr("Клики сквозь окно")} keyValue={pass} change={setPass} />
               {error && <p role="alert">{tr("Горячая клавиша недоступна")}</p>}
-              <div className="hint">
-                {tr("Клики сквозь окно")}
-                <kbd>Ctrl+Shift+P</kbd>
-              </div>
             </>
           )}
           <button className="primary" onClick={submit}>

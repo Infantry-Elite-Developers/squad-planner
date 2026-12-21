@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld("overlay", {
   toggleClickThrough: () => ipcRenderer.send("overlay-click-through"),
   openExternal: (url) => ipcRenderer.send("overlay-open-external", url),
   setAutostart: (enabled) => ipcRenderer.send("overlay-set-autostart", enabled),
-  setHotkey: (value) => ipcRenderer.invoke("overlay-set-hotkey", value),
+  setHotkey: (value, pass) => ipcRenderer.invoke("overlay-set-hotkey", value, pass),
   compact: (height) => ipcRenderer.send("overlay-compact", height),
   onState: (callback) => {
     const receive = (_event, state) => callback(state);
