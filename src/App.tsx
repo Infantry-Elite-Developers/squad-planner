@@ -98,8 +98,8 @@ import CmdPicker from "./components/CmdPicker";
 import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
-import { legacy, useCalc, type Gun, type Mark } from "./calc";
-import { blast } from "./ballistics";
+import { gunWeapon, legacy, useCalc, type Gun, type Mark } from "./calc";
+import { reach } from "./ballistics";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -414,29 +414,46 @@ export default function App({ me }: { me: Me | null }) {
   const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
   useEffect(() => {
-    fetch("http://127.0.0.1:17321/state", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        type: "state",
-        mapId: map.id,
-        objects,
-        drawings: draws,
-        zones: zoneList,
-        guns: gunList.map((gun) => ({ ...gun, radius: calc.weapon.shell.dmg ? blast(calc.weapon.shell, 100) : 0 })),
-        marks: markList.map((mark) => ({ ...mark, c: calc.ink })),
-        shots: markList.map((mark) => {
-          const solution = calc.shots.get(mark.id);
-          const row = calc.grid.get(mark.id)?.[0];
-          return solution
-            ? { id: mark.id, bearing: solution.bearing, dist: solution.dist, tof: solution.tof, valid: true }
-            : row
-              ? { id: mark.id, bearing: row.s.bearing, dist: row.s.dist, tof: row.s.tof, valid: Boolean(row.v) }
-            : null;
-        }).filter(Boolean),
+    const body = JSON.stringify({
+      type: "state",
+      mapId,
+      layerId,
+      objects,
+      zones: zoneList,
+      guns: gunList.map((gun) => {
+        const w = gunWeapon(gun);
+        return { ...gun, radius: reach(w), min: w.shell.min };
       }),
-    }).catch(() => undefined);
-  }, [map.id, objects, draws, zoneList, gunList, markList, calc.ink, calc.shots, calc.grid]);
+      marks: markList.map((mark) => {
+        const row = calc.grid.get(mark.id) ?? [];
+        const shot = calc.gun
+          ? row.find((s) => s.g.id === calc.gun?.id)
+          : (row.find((s) => s.v) ?? row[0]);
+        if (!shot) return mark;
+        const { bearing, dist } = shot.s;
+        return { ...mark, c: shot.g.c, gun: shot.g.n, bearing, dist, valid: !!shot.v };
+      }),
+    });
+    const controller = new AbortController();
+    const send = () => {
+      if (document.hidden) return;
+      fetch("http://127.0.0.1:17321/state", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        signal: controller.signal,
+      }).catch(() => undefined);
+    };
+    const timer = window.setTimeout(send, 50);
+    document.addEventListener("visibilitychange", send);
+    window.addEventListener("focus", send);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      document.removeEventListener("visibilitychange", send);
+      window.removeEventListener("focus", send);
+    };
+  }, [mapId, layerId, objects, zoneList, gunList, markList, calc.grid, calc.gun]);
   const cmdKeys = cmdChoices(teams);
   const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;

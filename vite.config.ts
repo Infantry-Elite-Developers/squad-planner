@@ -61,6 +61,7 @@ const thumbs = (): Plugin => {
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
+  base: './',
   plugins: [react(), version(), thumbs()],
   define: {
     __BUILD__: JSON.stringify(

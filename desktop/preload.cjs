@@ -5,6 +5,12 @@ contextBridge.exposeInMainWorld("overlay", {
   toggleClickThrough: () => ipcRenderer.send("overlay-click-through"),
   openExternal: (url) => ipcRenderer.send("overlay-open-external", url),
   setAutostart: (enabled) => ipcRenderer.send("overlay-set-autostart", enabled),
-  setHotkey: (value) => ipcRenderer.send("overlay-set-hotkey", value),
-  onState: (callback) => ipcRenderer.on("overlay-state", (_event, state) => callback(state)),
+  setHotkey: (value) => ipcRenderer.invoke("overlay-set-hotkey", value),
+  compact: (height) => ipcRenderer.send("overlay-compact", height),
+  onState: (callback) => {
+    const receive = (_event, state) => callback(state);
+    ipcRenderer.on("overlay-state", receive);
+    ipcRenderer.send("overlay-ready");
+    return () => ipcRenderer.off("overlay-state", receive);
+  },
 });

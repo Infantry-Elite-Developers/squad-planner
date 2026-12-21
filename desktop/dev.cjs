@@ -4,38 +4,41 @@ const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 let vite;
 let electron;
 
-const startElectron = () => {
+const startElectron = (url) => {
   if (electron) return;
   electron = spawn(npm, ["exec", "--", "electron", "desktop/main.cjs"], {
     stdio: "inherit",
     shell: true,
-    env: { ...process.env, SQP_OVERLAY_URL: "http://127.0.0.1:5173" },
+    env: { ...process.env, SQP_OVERLAY_URL: url },
   });
 };
 
 const waitForVite = async (attempts = 30) => {
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    try {
-      const response = await fetch("http://127.0.0.1:5173/overlay.html");
-      if (response.ok) return true;
-    } catch {}
+    for (const url of ["http://127.0.0.1:5173", "http://localhost:5173"]) {
+      try {
+        const response = await fetch(url + "/overlay.html", { signal: AbortSignal.timeout(1500) });
+        if (response.ok && (await response.text()).includes('id="overlay-root"')) return url;
+      } catch {
+        continue;
+      }
+    }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   return false;
 };
 
 const start = async () => {
-  try {
-    const response = await fetch("http://127.0.0.1:5173/overlay.html");
-    if (!response.ok) throw new Error("overlay is unavailable");
-  } catch {
-    vite = spawn(npm, ["run", "dev", "--", "--host", "127.0.0.1"], {
+  let url = await waitForVite(1);
+  if (!url) {
+    vite = spawn(npm, ["run", "dev", "--", "--host", "127.0.0.1", "--strictPort"], {
       stdio: "inherit",
       shell: true,
     });
-    if (!(await waitForVite())) throw new Error("Vite did not start on http://127.0.0.1:5173");
+    url = await waitForVite();
+    if (!url) throw new Error("Vite did not start on http://127.0.0.1:5173");
   }
-  startElectron();
+  startElectron(url);
 };
 
 start();
