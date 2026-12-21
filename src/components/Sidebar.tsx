@@ -5,6 +5,7 @@ import { iconUrl, sideInfo, type Placed, type Side } from "../objects";
 import { Name } from "../labels";
 import type { Loss } from "../losses";
 import type { Teams as TeamsState } from "../units";
+import { LockIcon } from "./Icons";
 import Teams from "./Teams";
 
 type Props = {
@@ -190,8 +191,15 @@ export default function Sidebar({
         </section>
       )}
       <footer className="side-foot">
-        © [PE] 2026 · {tr("все права защищены")} ·{" "}
-        <button onClick={onLicense}>{tr("Лицензия")}</button>
+        <button
+          onClick={onLicense}
+          title={tr(
+            "Код планера закрытый, все права защищены: копировать его, ставить у себя и учить на нём нейросети без письменного разрешения нельзя.",
+          )}
+        >
+          <LockIcon />
+          {tr("Лицензия")} · {tr("копировать запрещено")}
+        </button>
       </footer>
     </aside>
   );

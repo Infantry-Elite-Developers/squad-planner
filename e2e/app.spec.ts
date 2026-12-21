@@ -1186,7 +1186,7 @@ test("the license opens from the side panel, the credits and the phone menu and 
   const p = await open(browser, null);
   const box = p.locator(".dialog.license");
   const foot = p.locator(".side-foot");
-  await expect(foot).toContainText("все права защищены");
+  await expect(foot).toContainText("копировать запрещено");
   await foot.getByRole("button", { name: "Лицензия" }).click();
   await expect(box).toContainText("учить на нём нейросети без письменного разрешения нельзя");
   await expect(box).toContainText("All rights reserved");

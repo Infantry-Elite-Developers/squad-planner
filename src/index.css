@@ -2556,20 +2556,23 @@ button:focus-visible {
 }
 .side-foot {
   margin-top: auto;
-  font: 12px var(--sp-font-num);
-  color: var(--sp-text-3);
 }
 .side-foot button {
-  padding: 0;
-  font: inherit;
-  color: var(--sp-text-2);
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--sp-h-control);
 }
 .side-foot button:hover {
   color: var(--sp-brand-ink);
+  border-color: var(--sp-text-3);
+}
+.side-foot svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .side-foot {
