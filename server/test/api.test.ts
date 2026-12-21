@@ -110,6 +110,98 @@ test("anyone with discord can log in; clan role unlocks clan scope", async () =>
   await s.close();
 });
 
+const codeOf = (location: unknown) => {
+  const u = new URL(String(location), "http://x");
+  return u.pathname === "/" && u.searchParams.get("login") === "code"
+    ? u.searchParams.get("code")
+    : null;
+};
+
+test("the discord app on a phone gets a login address with the browser's state", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const { res, state } = await s.appStart();
+  assert.equal(res.statusCode, 200);
+  assert.ok(state);
+  const q = new URLSearchParams(res.json().query);
+  assert.equal(q.get("client_id"), "cid");
+  assert.equal(q.get("redirect_uri"), "http://localhost:5173/api/auth/callback");
+  assert.equal(q.get("response_type"), "code");
+  assert.equal(q.get("prompt"), "consent");
+  assert.equal(q.get("state"), state);
+});
+
+test("the discord app returning to the same browser logs in at once", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const { state } = await s.appStart();
+  const back = await s.back("5", "phone", state, state, ["squad-role"]);
+  assert.equal(back.headers.location, "/");
+  const sid = back.cookies.find((c) => c.name === "sid")!.value;
+  assert.equal((await s.call(sid, "GET", "/api/me")).json().id, "5");
+  assert.equal((await s.enterCode("123456", state)).statusCode, 410);
+});
+
+test("the discord app returning to another browser shows a code that logs in only where the login started", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const { state } = await s.appStart();
+  const elsewhere = await s.back("5", "phone", state, "stale", ["squad-role"]);
+  assert.equal(
+    elsewhere.cookies.find((c) => c.name === "sid"),
+    undefined,
+  );
+  const code = codeOf(elsewhere.headers.location);
+  assert.match(code ?? "", /^\d{6}$/);
+
+  assert.equal((await s.enterCode(code!)).statusCode, 410);
+  assert.equal((await s.enterCode(code!, "other")).statusCode, 410);
+  const wrong = code === "000000" ? "111111" : "000000";
+  const miss = await s.enterCode(wrong, state);
+  assert.equal(miss.statusCode, 400);
+  assert.equal(
+    miss.cookies.find((c) => c.name === "sid"),
+    undefined,
+  );
+
+  const ok = await s.enterCode(code!, state);
+  assert.equal(ok.statusCode, 204);
+  const sid = ok.cookies.find((c) => c.name === "sid")!.value;
+  const me = (await s.call(sid, "GET", "/api/me")).json();
+  assert.equal(me.id, "5");
+  assert.equal(me.clan, true);
+  assert.equal((await s.enterCode(code!, state)).statusCode, 410);
+});
+
+test("a login code stops working after five wrong tries", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const { state } = await s.appStart();
+  const code = codeOf((await s.back("5", "phone", state)).headers.location)!;
+  const wrong = code === "000000" ? "111111" : "000000";
+  for (let i = 0; i < 5; i++) assert.equal((await s.enterCode(wrong, state)).statusCode, 400);
+  assert.equal((await s.enterCode(code, state)).statusCode, 410);
+});
+
+test("a login code expires ten minutes after the login started", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const { state } = await s.appStart();
+  const code = codeOf((await s.back("5", "phone", state)).headers.location)!;
+  t.mock.timers.tick(11 * 60 * 1000);
+  assert.equal((await s.enterCode(code, state)).statusCode, 410);
+});
+
+test("a state that only lives in a cookie still needs that cookie", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const start = await s.app.inject({ url: "/api/auth/login" });
+  const state = start.cookies.find((c) => c.name === "state")!.value;
+  const back = await s.back("5", "phone", state);
+  assert.equal(back.headers.location, "/?login=failed");
+});
+
 test("a discord error while reading roles fails the login instead of dropping the clan", async (t) => {
   const s = await server();
   t.after(() => s.close());

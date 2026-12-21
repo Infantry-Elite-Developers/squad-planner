@@ -118,6 +118,85 @@ test("a guest on a wide phone sees the discord login icon in the top bar", async
   await expect(m.locator(".topbar .discord-in .discord-ic")).toBeVisible();
 });
 
+test("a phone logs in through the discord app with the code from the browser discord opened", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    ...devices["Pixel 7"],
+    baseURL: "http://localhost:5180",
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.1.1" },
+  });
+  await ctx.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    document.addEventListener(
+      "click",
+      (e) => {
+        if ((e.target as Element).closest?.("a[href^='intent:']")) e.preventDefault();
+      },
+      true,
+    );
+  });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".topbar .discord-in").tap();
+  const app = p.getByRole("link", { name: "Через приложение Discord" });
+  await expect(app).toHaveAttribute(
+    "href",
+    /^intent:\/\/-\/oauth2\/authorize\?.+#Intent;scheme=discord;package=com\.discord;S\.browser_fallback_url=https%3A%2F%2Fdiscord\.com%2Foauth2%2Fauthorize%3F.+;end$/,
+  );
+  const href = (await app.getAttribute("href"))!;
+  const state = new URLSearchParams(href.slice(href.indexOf("?") + 1, href.indexOf("#"))).get(
+    "state",
+  );
+  await app.tap();
+
+  const other = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.1.2" },
+  });
+  await other.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const o = await other.newPage();
+  await o.goto(`/api/auth/callback?code=e2e-alpha&state=${state}`);
+  const shown = o.locator(".login-code");
+  await expect(shown).toHaveText(/^\d{3} \d{3}$/);
+  const code = (await shown.textContent())!.replace(/\D/g, "");
+  await expect(o).not.toHaveURL(/code=/);
+  await expect(o.locator(".acct-btn")).toHaveCount(0);
+
+  const input = p.getByPlaceholder("Код из 6 цифр");
+  await input.fill(code === "000000" ? "111111" : "000000");
+  await expect(p.locator(".login-err")).toHaveText("Код не подходит.");
+  await input.fill(code);
+  await expect(p.locator(".acct-btn")).toBeVisible();
+});
+
+test("an iphone opens the discord app by its own link, a computer logs in in the browser", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    userAgent: devices["iPhone 15"].userAgent,
+    viewport: { width: 393, height: 852 },
+    hasTouch: true,
+    isMobile: true,
+    extraHTTPHeaders: { "x-forwarded-for": "10.78.2.1" },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const m = await ctx.newPage();
+  await m.goto("/");
+  await m.locator(".topbar .discord-in").tap();
+  await expect(m.getByRole("link", { name: "Через приложение Discord" })).toHaveAttribute(
+    "href",
+    /^discord:\/\/-\/oauth2\/authorize\?.*state=/,
+  );
+
+  const pc = await open(browser, null);
+  await pc.route("**/api/auth/login", (r) => r.fulfill({ body: "" }));
+  const went = pc.waitForRequest("**/api/auth/login");
+  await pc.locator(".topbar .discord-in").click();
+  await went;
+});
+
 test("save a tactic, change the map, load it back, undo the load", async ({ browser }) => {
   const name = uniq("E2E save");
   const p = await open(browser, "a");

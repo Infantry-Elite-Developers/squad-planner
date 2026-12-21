@@ -23,11 +23,65 @@ export async function getMe(tries = 3): Promise<Me | null | "off"> {
   }
 }
 
-export function login() {
+const ua = navigator.userAgent;
+const phone: "android" | "ios" | null = /Android/i.test(ua)
+  ? "android"
+  : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    ? "ios"
+    : null;
+
+let ask: (() => void) | null = null;
+
+export const onLoginAsk = (f: () => void) => {
+  ask = f;
+  return () => {
+    if (ask === f) ask = null;
+  };
+};
+
+export function keepPlace() {
   try {
     sessionStorage.setItem(NEXT, location.hash);
-  } finally {
-    location.href = "/api/auth/login";
+  } catch {
+    return;
+  }
+}
+
+export function webLogin() {
+  keepPlace();
+  location.href = "/api/auth/login";
+}
+
+export function login() {
+  if (phone && ask) ask();
+  else webLogin();
+}
+
+export async function appLink(): Promise<string | null> {
+  try {
+    const r = await fetch("/api/auth/app", { method: "POST" });
+    if (!r.ok) return null;
+    const { query } = (await r.json()) as { query: string };
+    const path = `-/oauth2/authorize?${query}`;
+    if (phone !== "android") return `discord://${path}`;
+    const web = encodeURIComponent(`https://discord.com/oauth2/authorize?${query}`);
+    return `intent://${path}#Intent;scheme=discord;package=com.discord;S.browser_fallback_url=${web};end`;
+  } catch {
+    return null;
+  }
+}
+
+export async function sendCode(code: string): Promise<"ok" | "wrong" | "expired" | "off"> {
+  try {
+    const r = await fetch("/api/auth/code", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    if (r.ok) return "ok";
+    return r.status === 400 ? "wrong" : r.status === 410 ? "expired" : "off";
+  } catch {
+    return "off";
   }
 }
 
