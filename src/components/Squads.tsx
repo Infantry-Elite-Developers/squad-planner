@@ -137,7 +137,7 @@ export default function Squads({
                   onChange={(e) => onRename(active, e.target.value)}
                 />
                 <button
-                  title={tr("Удалить отряд (значки останутся)")}
+                  title={tr("Разъединить отряд (значки останутся)")}
                   onClick={() => onRemove(active)}
                 >
                   ×

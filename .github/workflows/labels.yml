@@ -2,9 +2,10 @@ name: Labels
 
 on:
   pull_request:
-    types: [opened, edited, reopened]
+    types: [opened, edited, reopened, labeled]
 
 permissions:
+  contents: write
   pull-requests: write
 
 jobs:
@@ -12,20 +13,32 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Label by title
+      - name: Label by title, docs merge themselves
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ github.event.pull_request.title }}
+          ACTION: ${{ github.event.action }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
           shopt -s nocasematch
-          case "$TITLE" in
-            feat*) label="новое" ;;
-            fix*) label="исправление" ;;
-            docs*) label="документация" ;;
-            ci*|build*|chore*) label="ci и сборка" ;;
-            refactor*|perf*|test*) label="код" ;;
-            *) exit 0 ;;
-          esac
-          gh pr edit "$PR" --repo "$REPO" --add-label "$label"
+          if [ "$ACTION" != "labeled" ]; then
+            label=""
+            case "$TITLE" in
+              feat*) label="новое" ;;
+              fix*) label="исправление" ;;
+              docs*) label="документация" ;;
+              ci*|build*|chore*) label="ci и сборка" ;;
+              refactor*|perf*|test*) label="код" ;;
+            esac
+            [ -n "$label" ] && gh pr edit "$PR" --repo "$REPO" --add-label "$label"
+          fi
+          shopt -u nocasematch
+          labels=$(gh pr view "$PR" --repo "$REPO" --json labels -q ".labels[].name")
+          grep -qx "документация" <<< "$labels" || exit 0
+          files=$(gh pr diff "$PR" --repo "$REPO" --name-only)
+          if [ -z "$files" ] || grep -qvE '(\.md$|^docs/|^\.github/assets/)' <<< "$files"; then
+            echo "в PR не только документация, вливать сам не буду"
+            exit 0
+          fi
+          gh pr merge "$PR" --repo "$REPO" --auto --merge

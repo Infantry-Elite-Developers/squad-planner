@@ -46,9 +46,7 @@ const PAUSE = 1500;
 const NEAR = 150;
 
 const root = new URL("../", import.meta.url);
-const maps = JSON.parse(
-  readFileSync(new URL("src/data/layers.json", root), "utf8"),
-) as Record<
+const maps = JSON.parse(readFileSync(new URL("src/data/layers.json", root), "utf8")) as Record<
   string,
   {
     points: Point[];
@@ -88,17 +86,11 @@ function shape(o: Obj, c0: Corner): Shape | null {
   const b = o.boxExtent;
   if (o.isBox)
     return {
-      b: [
-        x,
-        y,
-        m(b.extent_x * (b.scaling_x ?? 1)),
-        m(b.extent_y * (b.scaling_y ?? 1)),
-        turn(b),
-      ],
+      b: [x, y, m(b.extent_x * (b.scaling_x ?? 1)), m(b.extent_y * (b.scaling_y ?? 1)), turn(b)],
     };
   if (o.isCapsule) {
-    const r = Number(o.capsuleRadius);
-    const len = Number(o.capsuleLength);
+    const r = Number(o.capsuleRadius ?? o.sphereRadius);
+    const len = Number(o.capsuleLength ?? r);
     return { p: [x, y, m(r), m(len - r), len !== r ? turn(b) : 0] };
   }
   return null;
@@ -178,9 +170,7 @@ for (const [map, data] of Object.entries(maps)) {
     }
     const c0 = origin(l.id, L.mapTextureCorners);
     if (!border && (L.border?.length ?? 0) >= 3) border = spline(L.border!, c0);
-    const all = Object.values(L.objectives).flatMap((v) =>
-      "points" in v ? v.points : [v],
-    );
+    const all = Object.values(L.objectives).flatMap((v) => ("points" in v ? v.points : [v]));
     const used = new Set(l.lanes.flatMap((lane) => lane.clusters.flat()));
     for (const o of all) {
       if (!o.objects?.length || (o.objectName ?? "").includes("Main")) continue;
@@ -203,9 +193,7 @@ for (const [map, data] of Object.entries(maps)) {
       const own = pick(true);
       const best = own < 0 ? pick(false) : own;
       if (best < 0 || found[`${l.id}:${best}`]) continue;
-      const shapes = o.objects
-        .map((z) => shape(z, c0))
-        .filter((s) => s !== null);
+      const shapes = o.objects.map((z) => shape(z, c0)).filter((s) => s !== null);
       if (!shapes.length) continue;
       found[`${l.id}:${best}`] = shapes;
       found[best] ??= shapes;

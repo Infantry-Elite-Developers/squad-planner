@@ -6,7 +6,8 @@ import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
 import { allPts } from "../map/lanes";
 import { randomized, solve } from "../map/solver";
-import { outline, type Zones } from "../map/zones";
+import { apart, outline, type Zones } from "../map/zones";
+import { tr } from "../i18n";
 import { Caches, Hexes } from "./ModeShapes";
 
 type Props = {
@@ -41,6 +42,13 @@ const mainIcon = (cls: string, faction: string) => {
   });
 };
 
+const partIcon = (cls: string) =>
+  divIcon({
+    className: "flag-icon",
+    html: `<div class="main-part ${cls}">${tr("Часть мейна")}</div>`,
+    iconSize: [0, 0],
+  });
+
 export default function CurPoints({
   points,
   layer,
@@ -71,6 +79,7 @@ export default function CurPoints({
         return {
           safe: safe ? outline(safe) : null,
           lock: lock ? outline(lock) : null,
+          parts: safe ? apart(safe, layer.mains[i]) : [],
         };
       }),
     [zones, layer],
@@ -139,6 +148,14 @@ export default function CurPoints({
                 }}
               />
             )}
+            {b.parts.map((at, k) => (
+              <Marker
+                key={k}
+                position={toLatLng(...at)}
+                icon={partIcon(mCls(i as 0 | 1))}
+                interactive={false}
+              />
+            ))}
           </Fragment>
         );
       })}

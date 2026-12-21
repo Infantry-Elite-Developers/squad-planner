@@ -185,6 +185,12 @@ export const ShieldIcon = () => (
   </Svg>
 );
 
+export const ChartIcon = () => (
+  <Svg>
+    <path d="M4 20h16M7 16v-4M12 16V6M17 16V9" />
+  </Svg>
+);
+
 export const GlobeIcon = () => (
   <Svg>
     <circle cx="12" cy="12" r="9" />

@@ -46,8 +46,7 @@ async function getKickToken(): Promise<string> {
   };
   if (!data.access_token) return "";
   kickToken = data.access_token;
-  kickTokenExp =
-    Date.now() + Math.max(60, (data.expires_in ?? 3600) - 60) * 1000;
+  kickTokenExp = Date.now() + Math.max(60, (data.expires_in ?? 3600) - 60) * 1000;
   return kickToken;
 }
 
@@ -85,8 +84,7 @@ async function resolveKick(): Promise<PlatformStream | undefined> {
 
 async function resolveYouTube(): Promise<PlatformStream | undefined> {
   const apiKey = process.env.YOUTUBE_API_KEY?.trim();
-  const channelId =
-    process.env.YOUTUBE_CHANNEL_ID?.trim() || "UCyz_cdgAymk0gBd6RZBXKaw";
+  const channelId = process.env.YOUTUBE_CHANNEL_ID?.trim() || "UCyz_cdgAymk0gBd6RZBXKaw";
   if (!apiKey) return undefined;
 
   const rssRes = await fetch(
@@ -96,9 +94,7 @@ async function resolveYouTube(): Promise<PlatformStream | undefined> {
   if (!rssRes.ok) return undefined;
 
   const xml = await rssRes.text();
-  const ids = [...xml.matchAll(/<yt:videoId>([^<]+)<\/yt:videoId>/g)]
-    .map((m) => m[1])
-    .slice(0, 5);
+  const ids = [...xml.matchAll(/<yt:videoId>([^<]+)<\/yt:videoId>/g)].map((m) => m[1]).slice(0, 5);
   if (ids.length === 0) return undefined;
 
   const apiUrl = new URL("https://www.googleapis.com/youtube/v3/videos");
@@ -150,9 +146,14 @@ async function resolveTwitch(parent: string): Promise<PlatformStream | undefined
   }
   const apiUrl = new URL("https://api.twitch.tv/helix/streams");
   apiUrl.searchParams.set("user_login", channel);
-  const res = await fetch(apiUrl, { headers: { "client-id": clientId, authorization: `Bearer ${twitchToken}` }, signal: AbortSignal.timeout(4000) });
+  const res = await fetch(apiUrl, {
+    headers: { "client-id": clientId, authorization: `Bearer ${twitchToken}` },
+    signal: AbortSignal.timeout(4000),
+  });
   if (!res.ok) return undefined;
-  const json = (await res.json()) as { data?: Array<{ title?: string; user_name?: string; started_at?: string }> };
+  const json = (await res.json()) as {
+    data?: Array<{ title?: string; user_name?: string; started_at?: string }>;
+  };
   const stream = json.data?.[0];
   if (!stream) return undefined;
   const embed = new URL("https://player.twitch.tv/");
@@ -160,7 +161,12 @@ async function resolveTwitch(parent: string): Promise<PlatformStream | undefined
   embed.searchParams.set("parent", parent);
   embed.searchParams.set("autoplay", "true");
   embed.searchParams.set("muted", "true");
-  return { title: stream.title || stream.user_name || channel, watchUrl: `https://www.twitch.tv/${channel}`, embedUrl: embed.toString(), started: stream.started_at };
+  return {
+    title: stream.title || stream.user_name || channel,
+    watchUrl: `https://www.twitch.tv/${channel}`,
+    embedUrl: embed.toString(),
+    started: stream.started_at,
+  };
 }
 
 async function resolveAll(parent: string): Promise<StreamState> {

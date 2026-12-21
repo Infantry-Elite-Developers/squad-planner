@@ -28,27 +28,8 @@ export default function Gate() {
         <div className="backdrop" onClick={() => setReason(null)}>
           <div className="dialog" onClick={(e) => e.stopPropagation()}>
             <h2>{tr("Вход через Discord")}</h2>
-            <p>
-              {reason === "denied"
-                ? tr("Чтобы сохранять тактики, нужно состоять на Discord-сервере ПЕХ ЭЛИТЫ.")
-                : tr("Не получилось войти, попробуй ещё раз.")}
-            </p>
+            <p>{tr("Не получилось войти, попробуй ещё раз.")}</p>
             <div className="dialog-actions">
-              {reason === "denied" && (
-                <a
-                  className="primary"
-                  href="https://discord.gg/QENMqZx5W9"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    padding: "6px 12px",
-                    borderRadius: 6,
-                    textDecoration: "none",
-                  }}
-                >
-                  {tr("Вступить в Discord")}
-                </a>
-              )}
               <button onClick={() => setReason(null)}>{tr("Закрыть")}</button>
             </div>
           </div>

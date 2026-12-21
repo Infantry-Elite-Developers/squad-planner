@@ -10,7 +10,15 @@ type SqVehicle = {
   passengerSeats: number;
   driverSeats: number;
 };
-type Veh = { n: number; name: string; delay?: number; icon: string; tickets: number; respawn: number; seats: number };
+type Veh = {
+  n: number;
+  name: string;
+  delay?: number;
+  icon: string;
+  tickets: number;
+  respawn: number;
+  seats: number;
+};
 type SqUnit = {
   unitObjectName: string;
   factionID: string;
@@ -21,14 +29,29 @@ type SqUnit = {
 };
 type Build = { n: number; name: string };
 type Deck = { vehicles: Veh[]; perks: string[]; fob: Build[] };
-type Old = Deck & { id: string; faction: string; type: string; name: string; size?: string; def?: Deck };
+type Old = Deck & {
+  id: string;
+  faction: string;
+  type: string;
+  name: string;
+  size?: string;
+  def?: Deck;
+};
 
 const root = new URL("../", import.meta.url);
 const cache = new URL("node_modules/.cache/zones/", root);
 const file = new URL("src/data/units.json", root);
 
 const TANK_SEATS = 3;
-const HIDDEN = ["NoSpecial", "HeavyGrenadier", "Pathfinder", "M27s", "None", "NoEmplacements", "EnemyIntel"];
+const HIDDEN = [
+  "NoSpecial",
+  "HeavyGrenadier",
+  "Pathfinder",
+  "M27s",
+  "None",
+  "NoEmplacements",
+  "EnemyIntel",
+];
 const PERKS: Record<string, string> = {
   "HAB+": "+1 extra HAB available per FOB",
   "ATGM+": "+1 extra ATGM Emplacement available per FOB",
@@ -110,7 +133,9 @@ const fobOf = (id: string, faction: string, name: string, suffix: string) => {
   const same = old.find((o) => o.id === id);
   if (same) return same;
   const mine = old.filter((o) => o.faction === faction && !o.size);
-  return mine.find((o) => o.name === name) ?? mine.find((o) => o.type.replace(/\W/g, "") === suffix);
+  return (
+    mine.find((o) => o.name === name) ?? mine.find((o) => o.type.replace(/\W/g, "") === suffix)
+  );
 };
 
 const deck = (u: SqUnit, fob: Build[]): Deck => ({
@@ -149,8 +174,13 @@ for (const [key, u] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
 }
 
 const flat = (s: string) =>
-  s.replace(/\{\n\s+([^{}[\]]*?)\n\s+\}/g, (_, body: string) => `{${body.split(/,\n\s+/).join(", ")}}`);
+  s.replace(
+    /\{\n\s+([^{}[\]]*?)\n\s+\}/g,
+    (_, body: string) => `{${body.split(/,\n\s+/).join(", ")}}`,
+  );
 writeFileSync(file, flat(JSON.stringify(out, null, 2)) + "\n");
 writeFileSync(new URL("src/data/sizes.json", root), JSON.stringify(sizes, null, 2) + "\n");
 const noFob = out.filter((u) => !u.fob.length).length;
-console.log(`units: ${out.length}, factions: ${new Set(out.map((u) => u.faction)).size}, without FOB list: ${noFob}`);
+console.log(
+  `units: ${out.length}, factions: ${new Set(out.map((u) => u.faction)).size}, without FOB list: ${noFob}`,
+);

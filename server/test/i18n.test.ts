@@ -14,14 +14,13 @@ const files = (dir: string): URL[] =>
   );
 
 test("every interface string has an english translation", () => {
-  const en = JSON.parse(
-    readFileSync(new URL("src/data/en.json", root), "utf8"),
-  ) as Record<string, string>;
+  const en = JSON.parse(readFileSync(new URL("src/data/en.json", root), "utf8")) as Record<
+    string,
+    string
+  >;
   const missing = new Set<string>();
   for (const f of [...files("src/"), ...files("shared/")])
-    for (const m of readFileSync(f, "utf8").matchAll(
-      /\btr\(\s*"((?:[^"\\]|\\.)*)"/g,
-    ))
+    for (const m of readFileSync(f, "utf8").matchAll(/\btr\(\s*"((?:[^"\\]|\\.)*)"/g))
       if (!(JSON.parse(`"${m[1]}"`) in en)) missing.add(m[1]);
   assert.deepEqual([...missing], []);
 });
@@ -34,11 +33,11 @@ test("translations keep every placeholder of the original string", () => {
       .join();
   const bad: string[] = [];
   for (const name of ["en", "uk"]) {
-    const dict = JSON.parse(
-      readFileSync(new URL(`src/data/${name}.json`, root), "utf8"),
-    ) as Record<string, string>;
-    for (const [k, v] of Object.entries(dict))
-      if (vars(k) !== vars(v)) bad.push(`${name}: ${k}`);
+    const dict = JSON.parse(readFileSync(new URL(`src/data/${name}.json`, root), "utf8")) as Record<
+      string,
+      string
+    >;
+    for (const [k, v] of Object.entries(dict)) if (vars(k) !== vars(v)) bad.push(`${name}: ${k}`);
   }
   assert.deepEqual(bad, []);
 });
@@ -49,8 +48,6 @@ test("russian and ukrainian vehicle names say mrap, not jeep", () => {
     new URL("src/data/uk.json", root),
     new URL("src/data/ru.json", root),
   ];
-  const jeep = sources.filter((f) =>
-    /джип|джіп/i.test(readFileSync(f, "utf8")),
-  );
+  const jeep = sources.filter((f) => /джип|джіп/i.test(readFileSync(f, "utf8")));
   assert.deepEqual(jeep, []);
 });

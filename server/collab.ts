@@ -20,13 +20,11 @@ export function rooms(
     async beforeHandleAwareness({ context, states }) {
       const u = context?.user;
       if (u)
-        for (const st of states.values())
-          st.user = { id: u.id, name: u.name, avatar: u.avatar };
+        for (const st of states.values()) st.user = { id: u.id, name: u.name, avatar: u.avatar };
     },
     async onAuthenticate({ context, documentName, connectionConfig }) {
       if (db.canEdit(documentName, context.user)) return;
-      if (!db.canView(documentName, context.user))
-        throw { reason: "forbidden" };
+      if (!db.canView(documentName, context.user)) throw { reason: "forbidden" };
       connectionConfig.readOnly = true;
     },
     async onLoadDocument({ documentName, document }) {
@@ -96,8 +94,7 @@ export async function sweep(r: Rooms, db: Db) {
 
 export const kick = (r: Rooms, id: string, reason: string, user?: string) =>
   r.documents.get(id)?.connections.forEach((_, conn) => {
-    if (!user || conn.context?.user?.id === user)
-      conn.close({ code: 4403, reason } as CloseEvent);
+    if (!user || conn.context?.user?.id === user) conn.close({ code: 4403, reason } as CloseEvent);
   });
 
 export const recheck = (r: Rooms, db: Db, id: string) =>

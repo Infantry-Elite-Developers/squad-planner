@@ -5,6 +5,7 @@ export const FIRST: Phase[] = [{ id: "0", name: "" }];
 export const MAX_PHASES = 9;
 
 export const planKey = (mapId: string, ph: string) => (ph === "0" ? mapId : `${mapId}~${ph}`);
+export const onMap = (key: string, mapId: string) => key === mapId || key.startsWith(`${mapId}~`);
 
 export const phaseName = (list: Phase[], id: string) => {
   const i = list.findIndex((p) => p.id === id);

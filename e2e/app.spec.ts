@@ -77,7 +77,8 @@ test("the move cursor shows over a route, not over grid lines", async ({ browser
   await p.mouse.click(cx + 120, cy + 60);
   await p.keyboard.press("Enter");
   await p.keyboard.press("Escape");
-  expect(await hover(cx + 30, cy + 60)).toBe("move");
+  let n = 0;
+  await expect.poll(() => hover(cx + 30 + (++n % 2), cy + 60)).toBe("move");
 });
 
 test("the side switch in the deck and in the palette is one switch", async ({ browser }) => {
@@ -281,8 +282,8 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
     });
   await p.click(".tool[aria-label='Маршрут']:visible");
   for (const [x, y] of [
-    [480, 330],
-    [620, 330],
+    [480, 400],
+    [620, 400],
     [620, 470],
     [760, 470],
   ])
@@ -292,7 +293,7 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
   await expect.poll(async () => (await route())?.pts.length).toBe(4);
   const drawn = (await route())!.pts;
 
-  await p.mouse.click(520, 330);
+  await p.mouse.click(520, 400);
   await p.click(".leaflet-popup-close-button");
   await p.locator(".vx").nth(1).click();
   await p
@@ -301,14 +302,14 @@ test("route vehicle buttons change the vehicle, flip carries stops", async ({ br
     .click();
   await expect.poll(async () => (await route())?.stops).toEqual({ 1: 30 });
   await p.keyboard.press("Escape");
+  await expect(p.locator(".leaflet-popup")).toHaveCount(0);
 
   const pop = p.locator(".leaflet-popup", { hasText: "Техника" });
-  await p.mouse.click(550, 330);
+  await p.mouse.click(550, 400);
   await pop.locator(".mv-list button[title='Танк']").click();
   await expect.poll(async () => (await route())?.mv).toBe("tank");
   expect((await route())!.pts).toEqual(drawn);
 
-  await p.mouse.click(550, 330);
   await pop.locator(".flip").click();
   await expect.poll(async () => (await route())?.pts).toEqual([...drawn].reverse());
   expect((await route())!.stops).toEqual({ 2: 30 });
@@ -372,6 +373,184 @@ test("a squad picked on the map is picked in the squads menu, and picked there i
   await expect(chip).toHaveText("1");
   await expect(p.locator(".sel-anchor")).toHaveCount(1);
   await expect(p.locator(".sel-anchor")).toHaveCount(1);
+});
+
+const icons = (p: Page) =>
+  p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+    return ((s.plans?.[s.mapId] ?? []) as { type: string; g?: number }[]).map(
+      (o) => `${o.type.includes("fob") ? "fob" : "inf"} ${o.g ?? "-"}`,
+    );
+  });
+
+const ctrlBox = async (p: Page, x0: number, y0: number, x1: number, y1: number) => {
+  await p.keyboard.down("Control");
+  await p.mouse.move(x0, y0);
+  await p.mouse.down();
+  await p.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 4 });
+  await p.mouse.move(x1, y1, { steps: 4 });
+  await p.mouse.up();
+  await p.keyboard.up("Control");
+};
+
+const libItem = (p: Page, group: string) =>
+  p
+    .locator(".lib-h", { hasText: group })
+    .locator("xpath=following-sibling::div[1]")
+    .locator(".obj")
+    .first();
+
+test("new icons join a squad only while it is selected, and a building never joins", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  for (const x of [500, 560, 620]) await place(p, x, 400);
+  await ctrlBox(p, 470, 370, 650, 430);
+  await p.keyboard.press("g");
+  const picked = p.locator(".sel-bar .sel-n");
+  await expect(picked).toHaveText("Выделено: 3");
+  await libItem(p, "Пехота").click();
+  await p.mouse.click(680, 400);
+  await expect(picked).toHaveText("Выделено: 4");
+  await libItem(p, "Постройки").click();
+  await p.mouse.click(700, 550);
+  await expect(picked).toHaveText("Выделено: 4");
+  await p.keyboard.press("Escape");
+  await libItem(p, "Пехота").click();
+  await p.mouse.click(740, 400);
+  await p.keyboard.press("Escape");
+  await expect.poll(() => icons(p)).toEqual(["inf 1", "inf 1", "inf 1", "inf 1", "fob -", "inf -"]);
+  await expect(p.locator(".sqd-chip .sqd-n")).toHaveText("");
+});
+
+test("g merges the selected squads, not the squad looked at before", async ({ browser }) => {
+  const p = await open(browser, null);
+  for (const y of [300, 400, 500]) {
+    await place(p, 500, y);
+    await place(p, 560, y);
+    await ctrlBox(p, 470, y - 30, 590, y + 30);
+    await p.keyboard.press("g");
+    await p.keyboard.press("Escape");
+    await p.keyboard.press("Escape");
+  }
+  await p.mouse.click(500, 500);
+  await p.keyboard.press("Escape");
+  await ctrlBox(p, 470, 270, 590, 430);
+  await expect(p.locator(".sel-bar button").first()).toHaveText("Объединить в отряд 1 (G)");
+  await p.keyboard.press("g");
+  await expect.poll(() => icons(p)).toEqual(["inf 1", "inf 1", "inf 1", "inf 1", "inf 3", "inf 3"]);
+});
+
+test("a renumbered squad keeps its number, even with one soldier and no name", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const squad = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return {
+        g: ((s.plans?.[s.mapId] ?? []) as { g?: number }[]).map((o) => o.g ?? 0),
+        names: Object.keys(s.gnames?.[s.mapId] ?? {}),
+      };
+    });
+  await p.click(".sqd-chip");
+  await p.click(".squads .sqd.add");
+  await place(p, 500, 400);
+  await p.keyboard.press("Escape");
+  await p.mouse.click(500, 400);
+  await p.locator(".group-edit .ge-nums button", { hasText: "5" }).click();
+  await expect.poll(squad).toEqual({ g: [5], names: ["5"] });
+});
+
+test("one enemy icon gets no group button, two get one", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator(".library .sides .side.red:visible").first().click();
+  await place(p, 500, 400);
+  await p.mouse.click(500, 400);
+  const bar = p.locator(".sel-bar");
+  await expect(bar.locator(".sel-n")).toHaveText("Выделено: 1");
+  await expect(bar.getByRole("button", { name: /группу противника/ })).toHaveCount(0);
+  await p.keyboard.press("Escape");
+  await place(p, 560, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(500, 400);
+  await p.mouse.click(560, 400);
+  await p.keyboard.up("Control");
+  await expect(bar.getByRole("button", { name: "В группу противника (G)" })).toBeVisible();
+});
+
+test("a squad taken apart in phase 2 keeps its name and color in phase 1", async ({ browser }) => {
+  const p = await open(browser, null);
+  const looks = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return { name: s.gnames?.[s.mapId]?.[1], color: !!s.gcols?.[s.mapId]?.[1] };
+    });
+  for (const x of [500, 560, 620]) await place(p, x, 400);
+  await p.mouse.click(500, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(560, 400);
+  await p.mouse.click(620, 400);
+  await p.keyboard.up("Control");
+  await p.keyboard.press("g");
+  await p.locator(".group-edit .ge-name").fill("Альфа");
+  await p.locator(".sqd-chip").click();
+  await p.locator(".sqd-cols .sqd-col").nth(3).click();
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  await expect.poll(looks).toEqual({ name: "Альфа", color: true });
+  await p.locator(".ph-add").click();
+  await p.mouse.click(500, 400);
+  await p.keyboard.press("g");
+  await p.locator(".ph .ph-n").first().click();
+  await expect.poll(looks).toEqual({ name: "Альфа", color: true });
+});
+
+test("squad panels call a squad a squad and say what delete removes", async ({ browser }) => {
+  const p = await open(browser, null);
+  await place(p, 500, 400);
+  await place(p, 560, 400);
+  await p.mouse.click(500, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(560, 400);
+  await p.keyboard.up("Control");
+  await p.keyboard.press("g");
+  await expect(p.locator(".sel-bar button").first()).toHaveText("Разъединить отряд 1 (G)");
+  const ed = p.locator(".group-edit");
+  await expect(ed.locator(".ge-name")).toHaveAttribute("placeholder", "Отряд 1");
+  await expect(ed.locator(".placed button").first()).toHaveAttribute("title", "Убрать из отряда");
+  await expect(ed.locator(".ge-actions .danger")).toHaveText("Удалить значки");
+  await p.click(".sqd-chip");
+  await expect(p.locator(".sqd-edit button")).toHaveAttribute(
+    "title",
+    "Разъединить отряд (значки останутся)",
+  );
+});
+
+test("a squad renumbered in phase 2 gets the new number in phase 1 too", async ({ browser }) => {
+  const p = await open(browser, null);
+  const first = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return {
+        g: ((s.plans?.[s.mapId] ?? []) as { g?: number }[]).map((o) => o.g ?? 0),
+        names: s.gnames?.[s.mapId] ?? {},
+      };
+    });
+  for (const x of [500, 560, 620]) await place(p, x, 400);
+  await p.mouse.click(500, 400);
+  await p.keyboard.down("Control");
+  await p.mouse.click(560, 400);
+  await p.mouse.click(620, 400);
+  await p.keyboard.up("Control");
+  await p.keyboard.press("g");
+  await p.locator(".group-edit .ge-name").fill("Альфа");
+  await p.keyboard.press("Escape");
+  await p.locator(".ph-add").click();
+  await p.mouse.click(500, 400);
+  await p.locator(".group-edit .ge-nums button", { hasText: "5" }).click();
+  await p.locator(".ph .ph-n").first().click();
+  await expect.poll(first).toEqual({ g: [5, 5, 5], names: { 5: "Альфа" } });
 });
 
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
@@ -465,6 +644,13 @@ test("a short share link opens the same plan for someone else", async ({ browser
   await b.reload();
   await expect(b.locator(".toast .toast-body")).toHaveText("План загружен из ссылки");
   expect(await count(b)).toBe(1);
+});
+
+test("a dead short link says it has expired", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.goto("/#s=AAAAAAAAAA");
+  await p.reload();
+  await expect(p.locator(".toast .toast-body")).toHaveText("Ссылка устарела");
 });
 
 test("saving an empty map into a tactic asks to clear it", async ({ browser }) => {
@@ -942,7 +1128,9 @@ test("on invasion as the second team a layer switch keeps a faction the layer al
   const p = await open(browser, null, invasion("sanxian", "Sanxian_Invasion_v3"));
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
-  await p.locator(".topbar button.dropdown[title='Сменить слой']", { hasText: "Invasion v3" }).click();
+  await p
+    .locator(".topbar button.dropdown[title='Сменить слой']", { hasText: "Invasion v3" })
+    .click();
   await p.locator(".menu button", { hasText: /^Invasion v1$/ }).click();
   await p.click(".sidebar .tab:has-text('Фракции')");
   await expect(p.locator(".unit")).toBeVisible();
@@ -1022,6 +1210,20 @@ test("every deck role button shows its whole name in the side panel", async ({ b
       .map((b) => b.textContent);
   });
   expect(cut).toEqual([]);
+});
+
+test("a far piece of a main is labelled as part of that main", async ({ browser }) => {
+  const at = (mapId: string, layerId: string) =>
+    open(browser, null, { mapId, layerId, us: 0, picked: [], plans: {}, lines: {} });
+  const kohat = await at("kohat", "Kohat_AAS_v1");
+  const parts = kohat.locator(".main-part");
+  await expect(parts).toHaveCount(2);
+  await expect(parts.first()).toHaveText("Часть мейна");
+  await expect(kohat.locator(".main-part.us")).toHaveCount(1);
+  await expect(kohat.locator(".main-part.them")).toHaveCount(1);
+  const basrah = await at("albasrah", "AlBasrah_AAS_v1");
+  await expect(basrah.locator(".mainpt")).toHaveCount(2);
+  await expect(basrah.locator(".main-part")).toHaveCount(0);
 });
 
 test("a repair station from the fob list goes on the map", async ({ browser }) => {
@@ -1407,6 +1609,31 @@ test("on a phone the top bar shows the whole map name, undo and clear sit by the
   await ctx.close();
 });
 
+test("the phone help says undo and the tools are at the bottom, where they are", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  const undo = (await p.locator(".m-undo button[aria-label='Отменить (Ctrl+Z)']").boundingBox())!;
+  expect(undo.y).toBeGreaterThan(844 / 2);
+  const brush = (await p.locator("button.tool[aria-label='Кисть']:visible").boundingBox())!;
+  expect(brush.y).toBeGreaterThan(844 / 2);
+  await p.locator("button[aria-label='Управление (?)']:visible").first().tap();
+  const help = p.locator(".dialog.keys");
+  await expect(help).toContainText("Отменить и вернуть можно стрелками внизу");
+  await expect(help).toContainText("инструменты в полоске внизу");
+  await expect(help).not.toContainText("стрелками вверху");
+  await expect(help).not.toContainText("Инструменты, значки и отряды в меню слева вверху");
+  await ctx.close();
+});
+
 test("two crews online share the targets and each gets the numbers for their own gun", async ({
   browser,
 }) => {
@@ -1775,16 +2002,20 @@ test("fire zone knobs show only while the cursor is on that zone", async ({ brow
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   const knobs = p.locator(".fire-knob");
+  const hover = async (x: number, y: number) => {
+    await p.waitForTimeout(40);
+    await p.mouse.move(x, y);
+  };
   await p.click(".tool[aria-label='Зона огня']:visible");
   await p.mouse.click(cx, cy);
   await p.mouse.click(cx + 120, cy);
   await expect(p.locator(".fire-label")).not.toHaveCount(0);
   await p.click(".tool[aria-label='Перемещение']:visible");
-  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await hover(box.x + 30, box.y + box.height - 30);
   await expect(knobs).toHaveCount(0);
-  await p.mouse.move(cx + 2, cy + 2);
+  await hover(cx + 2, cy + 2);
   await expect(knobs).not.toHaveCount(0);
-  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await hover(box.x + 30, box.y + box.height - 30);
   await expect(knobs).toHaveCount(0);
 });
 

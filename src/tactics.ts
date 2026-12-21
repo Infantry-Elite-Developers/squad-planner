@@ -90,6 +90,28 @@ export type TicketFull = TicketRow & {
   pic: string | null;
   fields: { name: string; value: string }[];
 };
+export type Kind = "guest" | "user" | "clan" | "admin";
+export type StatDay = { day: string; guests: number; users: number; clan: number; hits: number };
+export type Stats = {
+  unit?: "hour";
+  from?: number;
+  visitors?: { now: number; before: number };
+  since: string | null;
+  days: StatDay[];
+  people: { now: number; before: number; fresh: number };
+  tactics: { total: number; clan: number; private: number; public: number; fresh: number };
+  users: {
+    id: string;
+    name: string;
+    avatar: string | null;
+    joined: number | null;
+    last: number | null;
+    kind: Kind | null;
+    days: number;
+    tactics: number;
+  }[];
+};
+export const getStats = (days: number) => call<Stats>(`/api/stats?days=${days}`);
 export const listTickets = (status: string, q: string) =>
   call<TicketRow[]>(`/api/reports?status=${status}&q=${encodeURIComponent(q)}`);
 export const getTicket = (id: number) => call<TicketFull>(`/api/reports/${id}`);
@@ -99,7 +121,7 @@ export const moveTicket = (id: number, from: TicketStatus, action: TicketStatus,
     "POST",
     reply ? { action, from, reply } : { action, from },
   );
-export const getUsage = () => call<{ used: number; quota: number }>("/api/usage");
+export const getUsage = () => call<{ used: number; quota: number; tactics: number }>("/api/usage");
 
 export type Invite = {
   id: string;

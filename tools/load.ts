@@ -114,19 +114,26 @@ function bot(i: number): Promise<Bot> {
         const x = Math.random() * 3000;
         const y = Math.random() * 3000;
         const timers = [
-          setInterval(() => {
-            objs.set(me, {
-              id: `bot${i}`,
-              type: "map_genericinfantry",
-              side: "blue",
-              angle: 0,
-              x: x + Math.random() * 200,
-              y: y + Math.random() * 200,
-              t: Date.now(),
-            } as { t: number });
-          }, MOVE + Math.random() * 200),
           setInterval(
-            () => p.setAwarenessField("cursor", { x: x + Math.random() * 500, y: y + Math.random() * 500 }),
+            () => {
+              objs.set(me, {
+                id: `bot${i}`,
+                type: "map_genericinfantry",
+                side: "blue",
+                angle: 0,
+                x: x + Math.random() * 200,
+                y: y + Math.random() * 200,
+                t: Date.now(),
+              } as { t: number });
+            },
+            MOVE + Math.random() * 200,
+          ),
+          setInterval(
+            () =>
+              p.setAwarenessField("cursor", {
+                x: x + Math.random() * 500,
+                y: y + Math.random() * 500,
+              }),
             CURSOR,
           ),
         ];
@@ -146,10 +153,7 @@ try {
   for (const n of STEPS) {
     const add = [];
     for (let i = bots.length; i < n; i++) add.push(bot(i));
-    const joined = await Promise.race([
-      Promise.all(add),
-      wait(60000).then(() => null),
-    ]);
+    const joined = await Promise.race([Promise.all(add), wait(60000).then(() => null)]);
     if (!joined) {
       console.log(`${n}: bots did not join within 60 s`);
       break;

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Layer as GameLayer } from "../../src/data/types.ts";
 import { randomized, solve } from "../../src/map/solver.ts";
@@ -150,4 +150,21 @@ test("hexes and cache zones have no points to roll, so clicks on mains only pick
     assert.equal(randomized(l), false, mode);
     assert.equal(solve(l, [], 1).steps.size, 0, mode);
   }
+});
+
+test("every zone on every map has all its sizes, so none is missing from the map", () => {
+  const dir = new URL("src/data/zones/", root);
+  const broken = readdirSync(dir).flatMap((f) =>
+    Object.entries(
+      JSON.parse(readFileSync(new URL(f, dir), "utf8")) as Record<
+        string,
+        Record<string, unknown[]>[]
+      >,
+    )
+      .filter(([, shapes]) =>
+        shapes.some((s) => Object.values(s)[0].some((n) => typeof n !== "number")),
+      )
+      .map(([k]) => `${f} ${k}`),
+  );
+  assert.deepEqual(broken, []);
 });

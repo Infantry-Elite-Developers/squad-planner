@@ -79,6 +79,7 @@ const Credits = lazy(() => import("./components/Credits"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
 const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
+const Stats = lazy(() => import("./components/Stats"));
 const Tour = lazy(() => import("./components/Tour"));
 import { readRoom, saveRoom, useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
@@ -128,7 +129,7 @@ import { Coord, setCursor } from "./cursor";
 import { LabelsCtx } from "./labels";
 import { okLoss, type Loss } from "./losses";
 import { useHistory } from "./history";
-import { FIRST, dropPhases, phaseName, planKey, type Phase } from "./phases";
+import { FIRST, dropPhases, onMap, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
 import { getSideRoleOnLayer, oneSided } from "./layerRole";
@@ -278,7 +279,7 @@ export default function App({ me }: { me: Me | null }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [placeName, setPlaceName] = useState<string | undefined>();
-  const [squad, setSquad] = useState<number | null>(null);
+  const [armed, setArmed] = useState<number | null>(null);
   const [plans, setPlans] = useState<Record<string, Placed[]>>(init?.plans ?? {});
   const [lines, setLines] = useState<Record<string, Drawing[]>>(() => {
     const out: Record<string, Drawing[]> = {};
@@ -295,6 +296,8 @@ export default function App({ me }: { me: Me | null }) {
   const [reporting, setReporting] = useState(false);
   const [mine, setMine] = useState(false);
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
+  const [stats, setStats] = useState(false);
+  const closeStats = useCallback(() => setStats(false), []);
   const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
@@ -686,6 +689,13 @@ export default function App({ me }: { me: Me | null }) {
     [sel, draws],
   );
   const selAll = useMemo(() => new Set([...selIds, ...selLn]), [selIds, selLn]);
+  const selGroup = useMemo(() => {
+    const g = [...objects, ...draws].find((o) => selAll.has(o.id))?.g;
+    if (!g) return null;
+    const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
+    return n === selAll.size ? g : null;
+  }, [objects, draws, selAll]);
+  const squad = selGroup && selGroup > 0 ? selGroup : armed;
   const toolName =
     tool === "place" && selected
       ? `ставит «${placeName ?? objectInfo(selected).name}»`
@@ -853,7 +863,7 @@ export default function App({ me }: { me: Me | null }) {
 
   useEffect(() => {
     stop();
-    setSquad(null);
+    setArmed(null);
   }, [mapId]);
 
   useEffect(() => {
@@ -870,7 +880,7 @@ export default function App({ me }: { me: Me | null }) {
     setPlans(s.plans);
     setLines(s.lines);
     setGnames(s.gnames);
-    setSquad((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
+    setArmed((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
   });
   const inRoom = !!room;
   const { undo: liveUndo, redo: liveRedo } = live;
@@ -961,15 +971,16 @@ export default function App({ me }: { me: Me | null }) {
     const long = window.location.hash.match(/^#p=(.+)$/);
     const short = window.location.hash.match(/^#s=([\w-]+)$/);
     if (!long && !short) return;
-    const load = long
+    const load: Promise<Shared | "gone" | null> = long
       ? decodeShare(long[1])
       : getShare(short![1]).then(
           (r) => r.plan,
-          () => null,
+          (e: Error) => (e.message === "404" ? "gone" : null),
         );
     load.then((s) => {
       history.replaceState(null, "", window.location.pathname + window.location.search);
-      flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
+      if (s === "gone") flash(tr("Ссылка устарела"));
+      else flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
     });
   }, [flash, apply]);
 
@@ -1222,16 +1233,21 @@ export default function App({ me }: { me: Me | null }) {
   );
   const forget = useCallback(
     (gs: number[]) => {
-      if (!gs.length) return;
+      const elsewhere = new Set<number>();
+      for (const rec of [plans, lines] as Record<string, { g?: number }[]>[])
+        for (const [k, list] of Object.entries(rec))
+          if (k !== pk && onMap(k, mapId)) for (const o of list) if (o.g) elsewhere.add(o.g);
+      const gone = gs.filter((g) => !elsewhere.has(g));
+      if (!gone.length) return;
       const cut = (p: Record<string, Record<number, string>>) => {
         const c = { ...(p[mapId] ?? {}) };
-        for (const g of gs) delete c[g];
+        for (const g of gone) delete c[g];
         return { ...p, [mapId]: c };
       };
       setGnames(cut);
       setGcols(cut);
     },
-    [mapId],
+    [mapId, pk, plans, lines],
   );
   const setBoth = useCallback(
     (objs: Placed[], lns: Drawing[], also?: number) => {
@@ -1250,10 +1266,14 @@ export default function App({ me }: { me: Me | null }) {
       const id = crypto.randomUUID();
       const o: Placed = { id, type, side, angle: 0, ...p };
       if (placeName) o.name = placeName;
-      if (squad && side !== "red") o.g = squad;
+      const g = side !== "red" && objectInfo(type).group !== "deployables" ? squad : null;
+      if (g) o.g = g;
       edit((list) => [...list, o]);
+      if (!g) return;
+      setSel((s) => (armed ? [id] : [...s, id]));
+      setArmed(null);
     },
-    [side, placeName, squad, edit],
+    [side, placeName, squad, armed, edit],
   );
   const showPing = useCallback((p: Point, color: string) => {
     const id = crypto.randomUUID();
@@ -1308,7 +1328,10 @@ export default function App({ me }: { me: Me | null }) {
         add(selected, p);
         setRecent((r) => [selected, ...r.filter((x) => x !== selected)].slice(0, 6));
       } else if (tool === "mark") ping(p);
-      else if (tool === "pan") setSel([]);
+      else if (tool === "pan") {
+        setSel([]);
+        setArmed(null);
+      }
     },
     [tool, selected, add, ping],
   );
@@ -1379,6 +1402,7 @@ export default function App({ me }: { me: Me | null }) {
     [linesFor, lineSet],
   );
   const select = useCallback((ids: string[], add: boolean) => {
+    setArmed(null);
     const cur = selRef.current;
     if (!add && ids.length === 1 && cur.has(ids[0]) && cur.size > 1) {
       setSel([ids[0]]);
@@ -1394,15 +1418,6 @@ export default function App({ me }: { me: Me | null }) {
     const full = items.filter((o) => ids.includes(o.id) || (o.g && gs.has(o.g))).map((o) => o.id);
     setSel((prev) => (add ? [...new Set([...prev, ...full])] : full));
   }, []);
-  const selGroup = useMemo(() => {
-    const g = [...objects, ...draws].find((o) => selAll.has(o.id))?.g;
-    if (!g) return null;
-    const n = objects.filter((o) => o.g === g).length + draws.filter((d) => d.g === g).length;
-    return n === selAll.size ? g : null;
-  }, [objects, draws, selAll]);
-  useEffect(() => {
-    if (selGroup && selGroup > 0) setSquad(selGroup);
-  }, [selGroup]);
   const editNames = useCallback(
     (fn: (m: Record<number, string>) => void) =>
       setGnames((p) => {
@@ -1427,16 +1442,15 @@ export default function App({ me }: { me: Me | null }) {
   );
   const leave = useMemo(() => {
     const own = [...objects, ...draws].filter((o) => selAll.has(o.id) && o.side !== "red");
-    const to = squad ?? selSquads[0];
+    const to = selSquads[0];
     return to && own.length && own.every((o) => o.g === to) ? to : 0;
-  }, [objects, draws, selAll, squad, selSquads]);
+  }, [objects, draws, selAll, selSquads]);
   const toggleGroup = useCallback(() => {
     const ungroup = <T extends { g?: number }>(o: T) =>
       o.g === selGroup ? { ...o, g: undefined } : o;
-    if (selGroup && (selGroup < 0 || !squad || selGroup === squad)) {
+    if (selGroup) {
       setBoth(objects.map(ungroup), draws.map(ungroup));
       forget([selGroup]);
-      if (squad === selGroup) setSquad(null);
       setSel([]);
       return;
     }
@@ -1457,7 +1471,7 @@ export default function App({ me }: { me: Me | null }) {
       setBoth(objects.map(out), draws.map(out));
       return;
     }
-    let n = squad ?? selSquads[0] ?? 0;
+    let n = selSquads[0] ?? 0;
     const fresh = !n;
     if (!n) {
       const left = new Map<number, number>();
@@ -1488,7 +1502,6 @@ export default function App({ me }: { me: Me | null }) {
     objects,
     draws,
     names,
-    squad,
     flash,
     setBoth,
     editNames,
@@ -1509,7 +1522,7 @@ export default function App({ me }: { me: Me | null }) {
       editNames((x) => {
         if (!(m in x)) x[m] = "";
       });
-    if (squad === n) setSquad(m);
+    if (armed === n) setArmed(m);
     claim(m, ids);
     flash(
       n > 0
@@ -1528,6 +1541,13 @@ export default function App({ me }: { me: Me | null }) {
   ]
     .filter((n) => n > 0)
     .sort((a, b) => a - b);
+  const mapNums = useMemo(() => {
+    const out = new Set<number>();
+    for (const rec of [plans, lines] as Record<string, { g?: number }[]>[])
+      for (const [k, list] of Object.entries(rec))
+        if (onMap(k, mapId)) for (const o of list) if (o.g && o.g > 0) out.add(o.g);
+    return out;
+  }, [plans, lines, mapId]);
   const custom = gcols[mapId] ?? NO_NAMES;
   const numsKey = squadNums.join(",");
   const colors = useMemo(() => {
@@ -1544,16 +1564,20 @@ export default function App({ me }: { me: Me | null }) {
     while (squadNums.includes(n)) n++;
     if (n > 9) return;
     editNames((m) => (m[n] = ""));
-    setSquad(n);
+    setSel([]);
+    setArmed(n);
   };
   const removeSquad = (n: number) => {
     const out = <T extends { g?: number }>(o: T) => (o.g === n ? { ...o, g: undefined } : o);
     forget([n]);
     setBoth(objects.map(out), draws.map(out));
-    setSquad(null);
+    setArmed(null);
   };
-  const selectSquad = (n: number) =>
-    setSel([...objects, ...draws].filter((o) => o.g === n).map((o) => o.id));
+  const selectSquad = (n: number | null) => {
+    const ids = n ? [...objects, ...draws].filter((o) => o.g === n).map((o) => o.id) : [];
+    setSel(ids);
+    setArmed(n && !ids.length ? n : null);
+  };
   const lineUpSquad = (n: number, step = 15, bendAfter = 0, bendDir: 1 | -1 = 1, soft = false) => {
     const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
     if (inf.length < 2) {
@@ -1701,8 +1725,14 @@ export default function App({ me }: { me: Me | null }) {
     if (!selGroup || to === selGroup) return;
     const from = selGroup;
     const re = <T extends { g?: number }>(o: T) => (o.g === from ? { ...o, g: to } : o);
+    const others = <T extends { g?: number }>(p: Record<string, T[]>) =>
+      Object.fromEntries(
+        Object.entries(p).map(([k, l]) => [k, k !== pk && onMap(k, mapId) ? l.map(re) : l]),
+      );
+    setPlans(others);
+    setLines(others);
     editNames((m) => {
-      if (m[from]) m[to] = m[from];
+      if (from in m) m[to] = m[from];
       else delete m[to];
       delete m[from];
     });
@@ -1713,8 +1743,8 @@ export default function App({ me }: { me: Me | null }) {
       delete c[from];
       return { ...p, [mapId]: c };
     });
-    setBoth(objects.map(re), draws.map(re));
-    if (squad === from) setSquad(to);
+    setBoth(objects.map(re), draws.map(re), from in names ? to : undefined);
+    if (armed === from) setArmed(to);
   };
   const dropMember = (id: string) => {
     const out = <T extends { id: string; g?: number }>(o: T) =>
@@ -1834,9 +1864,14 @@ export default function App({ me }: { me: Me | null }) {
     [setBoth, mapId, hist],
   );
   const addLine = useCallback(
-    (d: Drawing) =>
-      editLines((list) => [...list, squad && d.side !== "red" ? { ...d, g: squad } : d]),
-    [editLines, squad],
+    (d: Drawing) => {
+      const g = d.side !== "red" ? squad : null;
+      editLines((list) => [...list, g ? { ...d, g } : d]);
+      if (!g) return;
+      setSel((s) => (armed ? [d.id] : [...s, d.id]));
+      setArmed(null);
+    },
+    [editLines, squad, armed],
   );
   const editLine = useCallback(
     (id: string, patch: Partial<Drawing>) =>
@@ -1857,7 +1892,7 @@ export default function App({ me }: { me: Me | null }) {
     setGcols((p) => ({ ...p, [mapId]: {} }));
     setZones((p) => ({ ...p, [mapId]: [] }));
     setTac((t) => (t?.map === mapId ? null : t));
-    setSquad(null);
+    setArmed(null);
     setSel([]);
     setConfirming(false);
     stop();
@@ -1970,8 +2005,7 @@ export default function App({ me }: { me: Me | null }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        const typing = e.target instanceof HTMLInputElement;
-        if (!typing && !selRef.current.size && toolRef.current === "pan") setSquad(null);
+        setArmed(null);
         setTool((t) => (t === "calc" ? t : "pan"));
         setSel([]);
       }
@@ -2009,6 +2043,7 @@ export default function App({ me }: { me: Me | null }) {
       }
       if (mod && e.code === "KeyA") {
         e.preventDefault();
+        setArmed(null);
         setSel([...objsRef.current, ...drawsRef.current].map((o) => o.id));
         return;
       }
@@ -2057,27 +2092,27 @@ export default function App({ me }: { me: Me | null }) {
 
   const groupLabel = noKey(
     selGroup && selGroup < 0
-      ? tr("Разъединить группу (G)")
+      ? tr("Разъединить группу противника (G)")
       : redSel
         ? tr("В группу противника (G)")
-        : selGroup && (!squad || selGroup === squad)
-          ? tr("Разъединить группу {n} (G)", { n: selGroup })
+        : selGroup
+          ? tr("Разъединить отряд {n} (G)", { n: selGroup })
           : leave
             ? tr("Убрать из отряда {n} (G)", { n: leave })
-            : squad
-              ? tr("В отряд {n} (G)", { n: squad })
-              : selSquads.length > 1
-                ? tr("Объединить в отряд {n} (G)", { n: selSquads[0] })
-                : selSquads.length
-                  ? tr("Добавить в отряд {n} (G)", { n: selSquads[0] })
-                  : tr("В новый отряд (G)"),
+            : selSquads.length > 1
+              ? tr("Объединить в отряд {n} (G)", { n: selSquads[0] })
+              : selSquads.length
+                ? tr("Добавить в отряд {n} (G)", { n: selSquads[0] })
+                : tr("В новый отряд (G)"),
   );
 
   const narrow = matchMedia(PHONE).matches;
   const selBar = selAll.size ? (
     <div className="sel-bar">
       <span className="sel-n">{tr("Выделено: {n}", { n: selAll.size })}</span>
-      <button onClick={toggleGroup}>{groupLabel}</button>
+      {(selGroup || !redSel || selAll.size > 1) && (
+        <button onClick={toggleGroup}>{groupLabel}</button>
+      )}
       {selIds.size > 0 && (
         <>
           <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
@@ -2347,6 +2382,7 @@ export default function App({ me }: { me: Me | null }) {
                 onReport={() => setReporting(true)}
                 onMine={() => setMine(true)}
                 onTickets={(id) => setDesk({ id })}
+                onStats={() => setStats(true)}
               />
             ) : (
               <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
@@ -2400,11 +2436,7 @@ export default function App({ me }: { me: Me | null }) {
               objects={objects}
               lines={draws}
               active={squad}
-              onActive={(n) => {
-                setSquad(n);
-                if (n) selectSquad(n);
-                else setSel([]);
-              }}
+              onActive={selectSquad}
               onAdd={addSquad}
               onRename={(n, v) => {
                 hist.soft();
@@ -2672,7 +2704,7 @@ export default function App({ me }: { me: Me | null }) {
                   name={names[selGroup] ?? ""}
                   members={objects.filter((o) => o.g === selGroup)}
                   lines={draws.filter((d) => d.g === selGroup)}
-                  used={squadNums.filter((g) => g && g !== selGroup)}
+                  used={[...new Set([...squadNums, ...mapNums])].filter((g) => g !== selGroup)}
                   onName={(v) => {
                     hist.soft();
                     editNames((m) => (m[selGroup] = v));
@@ -2753,6 +2785,11 @@ export default function App({ me }: { me: Me | null }) {
               }}
               onDone={flash}
             />
+          </Suspense>
+        )}
+        {stats && (
+          <Suspense fallback={null}>
+            <Stats onClose={closeStats} />
           </Suspense>
         )}
         {mine && (

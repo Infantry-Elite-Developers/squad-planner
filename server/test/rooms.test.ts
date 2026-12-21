@@ -1,7 +1,4 @@
-import {
-  HocuspocusProvider,
-  HocuspocusProviderWebsocket,
-} from "@hocuspocus/provider";
+import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { DatabaseSync } from "node:sqlite";
@@ -98,12 +95,14 @@ test("a full room closes with a quota warning and keeps the saved tactic", async
   const port = (s.app.server.address() as { port: number }).port;
   const sid = await s.user("1", "author");
   const original = plan([icon("saved")]);
-  const tactic = (await s.call(sid, "POST", "/api/tactics", { name: "Room", plan: original })).json();
+  const tactic = (
+    await s.call(sid, "POST", "/api/tactics", { name: "Room", plan: original })
+  ).json();
   const r = await room(port, sid, tactic.id, true);
   try {
     assert.equal(r.result, "synced");
-    const closed = new Promise<string>((resolve) =>
-      r.prov.configuration.onClose = ({ event }) => resolve(event.reason),
+    const closed = new Promise<string>(
+      (resolve) => (r.prov.configuration.onClose = ({ event }) => resolve(event.reason)),
     );
     const next = read(r.doc);
     next.objs["0"].push(icon("x".repeat(9000)));
@@ -157,9 +156,7 @@ test("live rooms", async (t) => {
     sa.objs["0"] = [...sa.objs["0"], icon("b", 200, 200)];
     write(ra.doc, sa);
     const sf = read(rf.doc);
-    sf.lines["0"] = [
-      { id: "l", kind: "arrow", side: "blue", mv: "inf", pts: [] } as never,
-    ];
+    sf.lines["0"] = [{ id: "l", kind: "arrow", side: "blue", mv: "inf", pts: [] } as never];
     write(rf.doc, sf);
     await wait(300);
     for (const r of [ra, rf]) {
@@ -179,8 +176,7 @@ test("live rooms", async (t) => {
     const sf = read(rf.doc);
     write(rf.doc, { ...sf, hx: { ...sf.hx, "7": 1 } });
     await wait(300);
-    for (const r of [ra, rf])
-      assert.deepEqual(read(r.doc).hx, { "5": 2, "7": 1 });
+    for (const r of [ra, rf]) assert.deepEqual(read(r.doc).hx, { "5": 2, "7": 1 });
   });
 
   await t.test("guns and targets set by two people merge", async () => {
@@ -195,22 +191,17 @@ test("live rooms", async (t) => {
     }
   });
 
-  await t.test(
-    "cursor names come from the session, not the client",
-    async () => {
-      rf.prov.setAwarenessField("user", {
-        id: "1",
-        name: "Fake author",
-        avatar: "http://evil",
-      });
-      await wait(300);
-      const seen = [...ra.prov.awareness!.getStates().values()].map(
-        (v) => v.user?.name,
-      );
-      assert.ok(seen.includes("friend"));
-      assert.ok(!seen.includes("Fake author"));
-    },
-  );
+  await t.test("cursor names come from the session, not the client", async () => {
+    rf.prov.setAwarenessField("user", {
+      id: "1",
+      name: "Fake author",
+      avatar: "http://evil",
+    });
+    await wait(300);
+    const seen = [...ra.prov.awareness!.getStates().values()].map((v) => v.user?.name);
+    assert.ok(seen.includes("friend"));
+    assert.ok(!seen.includes("Fake author"));
+  });
 
   await t.test("a removed editor can not come back", async () => {
     await s.call(a, "DELETE", `/api/tactics/${tac.id}/editors/2`);
@@ -220,20 +211,17 @@ test("live rooms", async (t) => {
     assert.equal(again.result, "forbidden");
   });
 
-  await t.test(
-    "anyone can watch a published tactic but not change it",
-    async () => {
-      await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { vis: "public" });
-      const watch = await room(port, x, tac.id, true);
-      all.push(watch);
-      assert.equal(watch.result, "synced");
-      const sw = read(watch.doc);
-      sw.objs["0"] = [...sw.objs["0"], icon("spam")];
-      write(watch.doc, sw);
-      await wait(300);
-      assert.ok(!read(ra.doc).objs["0"].some((o) => o.id === "spam"));
-    },
-  );
+  await t.test("anyone can watch a published tactic but not change it", async () => {
+    await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { vis: "public" });
+    const watch = await room(port, x, tac.id, true);
+    all.push(watch);
+    assert.equal(watch.result, "synced");
+    const sw = read(watch.doc);
+    sw.objs["0"] = [...sw.objs["0"], icon("spam")];
+    write(watch.doc, sw);
+    await wait(300);
+    assert.ok(!read(ra.doc).objs["0"].some((o) => o.id === "spam"));
+  });
 
   await t.test("hiding a tactic drops its watchers", async () => {
     const watch = all[all.length - 1];
@@ -246,9 +234,9 @@ test("live rooms", async (t) => {
     assert.ok(!read(watch.doc).objs["0"].some((o) => o.id === "secret"));
   });
 
-  await t.test("losing the clan role closes the room", async () => {
+  await t.test("losing the clan role closes a clan tactic", async () => {
+    await s.call(a, "PATCH", `/api/tactics/${tac.id}`, { vis: "clan" });
     const m = await s.user("4", "medic");
-    await s.call(a, "PUT", `/api/tactics/${tac.id}/editors/4`);
     const rm = await room(port, m, tac.id, true);
     all.push(rm);
     assert.equal(rm.result, "synced");

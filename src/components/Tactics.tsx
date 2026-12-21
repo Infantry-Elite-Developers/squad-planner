@@ -219,7 +219,7 @@ export default function Tactics({
 
   const curScope: Scope | "trash" = !me ? "public" : scope === "clan" && !inClan ? "mine" : scope;
 
-  const [use, setUse] = useState<{ used: number; quota: number } | null>(null);
+  const [use, setUse] = useState<{ used: number; quota: number; tactics: number } | null>(null);
   useEffect(() => {
     if (!me) return;
     let alive = true;
@@ -309,7 +309,9 @@ export default function Tactics({
   };
 
   const notYours = tr("Нет прав на эту тактику");
-  const limit = tr("Лимит: 200 тактик на человека");
+  const limit = use
+    ? tr("Лимит: {n} тактик на человека", { n: use.tactics })
+    : tr("Достигнут лимит тактик");
 
   const save = () => {
     const n = name.trim();
