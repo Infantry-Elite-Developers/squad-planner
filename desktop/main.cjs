@@ -10,6 +10,10 @@ const {
 } = require("electron");
 const path = require("node:path");
 const http = require("node:http");
+const devUrl = !app.isPackaged && process.env.SQP_OVERLAY_URL;
+const site = /^http:\/\/(localhost|127\.0\.0\.1):5173$/.test(devUrl)
+  ? devUrl
+  : "https://elite.myftp.org";
 
 let windowRef;
 let tray;
@@ -71,8 +75,12 @@ function bindKeys(keys) {
 }
 let overlayState;
 const planners = new Map();
-ipcMain.on("overlay-points", (_, points) => {
+ipcMain.on("overlay-points", (event, points) => {
   if (
+    event.sender !== windowRef?.webContents ||
+    !Array.isArray(points?.picked) ||
+    !points.picked.every(Number.isSafeInteger) ||
+    (points.side !== 0 && points.side !== 1) ||
     !overlayState ||
     points.mapId !== overlayState.mapId ||
     points.layerId !== overlayState.layerId
@@ -117,10 +125,13 @@ function createWindow() {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
   windowRef.setAlwaysOnTop(true, "floating");
-  if (process.env.SQP_OVERLAY_URL) windowRef.loadURL(`${process.env.SQP_OVERLAY_URL}/overlay.html`);
+  windowRef.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  windowRef.webContents.on("will-navigate", (event) => event.preventDefault());
+  if (site === devUrl) windowRef.loadURL(`${site}/overlay.html`);
   else windowRef.loadFile(path.join(__dirname, "..", "dist", "overlay.html"));
   windowRef.on("closed", () => {
     windowRef = undefined;
@@ -134,14 +145,15 @@ else
       .createServer((request, response) => {
         const origin = request.headers.origin;
         if (
-          origin &&
-          origin !== "https://elite.myftp.org" &&
-          !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
+          request.headers.host !== "127.0.0.1:17321" ||
+          !origin ||
+          (origin !== "https://elite.myftp.org" &&
+            (app.isPackaged || !/^http:\/\/(localhost|127\.0\.0\.1):5173$/.test(origin)))
         ) {
           response.writeHead(403).end();
           return;
         }
-        response.setHeader("Access-Control-Allow-Origin", origin || "null");
+        response.setHeader("Access-Control-Allow-Origin", origin);
         response.setHeader("Access-Control-Allow-Headers", "content-type");
         if (request.method === "OPTIONS") {
           response.writeHead(204);
@@ -162,14 +174,36 @@ else
           return;
         }
         if (request.method === "POST" && request.url === "/state") {
+          if (request.headers["content-type"]?.split(";")[0] !== "application/json") {
+            response.writeHead(415).end();
+            return;
+          }
           request.setEncoding("utf8");
           let body = "";
+          let bytes = 0;
           request.on("data", (chunk) => {
+            if (response.writableEnded) return;
+            bytes += Buffer.byteLength(chunk);
+            if (bytes > 1024 * 1024) {
+              response.writeHead(413, { Connection: "close" }).end();
+              return;
+            }
             body += chunk;
           });
           request.on("end", () => {
+            if (response.writableEnded) return;
             try {
-              overlayState = JSON.parse(body);
+              const state = JSON.parse(body);
+              if (
+                state?.type !== "state" ||
+                typeof state.mapId !== "string" ||
+                typeof state.layerId !== "string" ||
+                !/^[\da-f-]{36}$/.test(state.overlayId)
+              ) {
+                response.writeHead(400).end();
+                return;
+              }
+              overlayState = state;
               windowRef?.webContents.send("overlay-state", overlayState);
               response.writeHead(204);
               response.end();
@@ -230,10 +264,11 @@ ipcMain.on("overlay-set-autostart", (_event, enabled) => {
   watchSquad(enabled);
 });
 ipcMain.handle("overlay-set-hotkey", (_event, value, pass) => bindKeys([value, pass]));
-ipcMain.on("overlay-open-external", (_event, url) => {
-  if (typeof url !== "string") return;
-  const site = process.env.SQP_OVERLAY_URL || "https://elite.myftp.org";
-  if (url.startsWith(site + "/?overlay=1#p=")) shell.openExternal(url);
+ipcMain.on("overlay-open-external", (event, url) => {
+  if (event.sender !== windowRef?.webContents || typeof url !== "string") return;
+  const prefix = site + "/?overlay=1#p=";
+  if (url.startsWith(prefix) && /^[A-Za-z0-9_-]+$/.test(url.slice(prefix.length)))
+    shell.openExternal(url);
 });
 
 app.on("second-instance", () => {

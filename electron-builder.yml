@@ -6,7 +6,6 @@ files:
   - dist/**/*
   - "!dist/heights/**/*"
   - "!dist/tiles/**/*"
-  - dist/tiles/*/0/**/*
   - desktop/**/*
   - public/icon-*.png
 win:
