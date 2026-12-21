@@ -61,8 +61,27 @@ const thumbs = (): Plugin => {
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  base: './',
-  plugins: [react(), version(), thumbs()],
+  base: "./",
+  plugins: [
+    react(),
+    version(),
+    thumbs(),
+    {
+      name: "overlay-download",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url === "/Squad-Planner-Overlay-Setup.exe") {
+            req.url = "/release/Squad-Planner-Overlay-Setup.exe";
+            res.setHeader(
+              "Content-Disposition",
+              "attachment; filename=Squad-Planner-Overlay-Setup.exe",
+            );
+          }
+          next();
+        });
+      },
+    },
+  ],
   define: {
     __BUILD__: JSON.stringify(
       command === "build"

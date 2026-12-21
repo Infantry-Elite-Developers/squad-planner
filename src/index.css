@@ -2988,6 +2988,7 @@ body:has(.acct-pop) .toast {
   font-style: normal;
 }
 .acct-item {
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 10px;

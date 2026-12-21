@@ -27,9 +27,34 @@ jobs:
           ref: ${{ github.ref_name }}
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
+      - name: Restore overlay assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          function Restore-Asset($tag, $file, $folder) {
+            gh release download $tag --pattern $file --dir $env:RUNNER_TEMP
+            if ($LASTEXITCODE) { throw "Missing $file" }
+            $archive = Join-Path $env:RUNNER_TEMP $file
+            New-Item -ItemType Directory -Force -Path "public/$folder" | Out-Null
+            if ($file.EndsWith('.zip')) {
+              tar -xf $archive -C "public/$folder"
+              if ($LASTEXITCODE) { throw "Invalid $file" }
+            } else {
+              Copy-Item $archive "public/$folder/$file" -Force
+            }
+          }
+          Restore-Asset maps-2026-11 maps.zip maps
+          Restore-Asset maps-2026-12 maps-update.zip maps
+          Restore-Asset maps-2026-12 oskil_river.webp maps
+          Restore-Asset maps-2026-12 yehorivka.webp maps
+          Restore-Asset tiles-2026-12 tiles.zip tiles
+          Restore-Asset tiles-2026-12 tiles-all.zip tiles
+          Restore-Asset markers-2026-12 markers.zip markers
+          Restore-Asset fonts-2026-12 fonts.zip fonts
       - run: npm run overlay:package
       - name: Upload overlay installer
         env:

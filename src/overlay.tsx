@@ -65,14 +65,25 @@ export default function Overlay() {
 
     return window.overlay?.onState((data) => {
       const value = readPlan(data);
-      if (value) setRemote(value);
+      if (!value) return;
+      setRemote(value);
+      const layer = mapsInfo[value.mapId]?.layers.find((l) => l.id === value.layerId);
+      if (layer?.mode !== "RAAS" && layer?.mode !== "Invasion") return;
+      const synced = selection({ ...value, mode: layer.mode });
+      if (localStorage.getItem(storageKey) === JSON.stringify(synced)) return;
+      setState(synced);
+      setHistory([]);
+      setHover(null);
+      setFocus(null);
     });
   }, []);
   const reset = (changes: Partial<typeof state>) => {
     setHover(null);
     setFocus(null);
     setHistory([]);
-    setState(selection({ mode, side, mapId, ...changes }));
+    const updated = selection({ mode, side, mapId, ...changes });
+    setState(updated);
+    if (updated.layerId === layerId) window.overlay?.points(updated);
   };
   function follow() {
     if (!remote) return;
@@ -84,12 +95,15 @@ export default function Overlay() {
     setHover(null);
     setHistory((prev) => [...prev.slice(-49), picked]);
     setState({ ...state, picked: points });
+    window.overlay?.points({ ...state, picked: points });
     panel.current?.scrollTo(0, 0);
   }
   const choose = (id: number) => change(click(layer, picked, side, id));
   const reverse = () => reset({ layerId, side: side === 1 ? 0 : 1 });
   function undo() {
-    setState({ ...state, picked: history.at(-1) ?? picked.slice(0, -1) });
+    const updated = { ...state, picked: history.at(-1) ?? picked.slice(0, -1) };
+    setState(updated);
+    window.overlay?.points(updated);
     setHistory((prev) => prev.slice(0, -1));
     setHover(null);
   }

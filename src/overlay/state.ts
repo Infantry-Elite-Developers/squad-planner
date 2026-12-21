@@ -21,6 +21,8 @@ export type Target = Mark & {
   valid?: boolean;
 };
 export type Plan = {
+  picked: number[];
+  side: 0 | 1;
   mapId: string;
   layerId: string;
   objects: Placed[];
@@ -32,6 +34,7 @@ export type Plan = {
 declare global {
   interface Window {
     overlay?: {
+      points: (selection: Selection) => void;
       hide: () => void;
       openExternal: (url: string) => void;
       setAutostart: (enabled: boolean) => void;
@@ -80,6 +83,8 @@ export function readPlan(data: Plan): Plan | null {
   return {
     mapId: data.mapId,
     layerId: data.layerId,
+    picked: Array.isArray(data.picked) ? data.picked : [],
+    side: data.side === 1 ? 1 : 0,
     objects: only(data.objects, okObj),
     zones: only(data.zones, okZone),
     guns: Array.isArray(data.guns)

@@ -70,6 +70,19 @@ function bindKeys(keys) {
   }
 }
 let overlayState;
+const planners = new Map();
+ipcMain.on("overlay-points", (_, points) => {
+  if (
+    !overlayState ||
+    points.mapId !== overlayState.mapId ||
+    points.layerId !== overlayState.layerId
+  )
+    return;
+  const stream = planners.get(overlayState.overlayId);
+  if (!stream) return;
+  stream.write("data: " + JSON.stringify(points) + "\n\n");
+  overlayState = { ...overlayState, picked: points.picked, side: points.side };
+});
 let fullSize;
 
 function toggleWindow() {
@@ -119,14 +132,37 @@ else
   app.whenReady().then(() => {
     http
       .createServer((request, response) => {
-        response.setHeader("Access-Control-Allow-Origin", "*");
+        const origin = request.headers.origin;
+        if (
+          origin &&
+          origin !== "https://elite.myftp.org" &&
+          !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
+        ) {
+          response.writeHead(403).end();
+          return;
+        }
+        response.setHeader("Access-Control-Allow-Origin", origin || "null");
         response.setHeader("Access-Control-Allow-Headers", "content-type");
         if (request.method === "OPTIONS") {
           response.writeHead(204);
           response.end();
           return;
         }
+        const id = /^\/points\/([\da-f-]{36})$/.exec(request.url)?.[1];
+        if (request.method === "GET" && id) {
+          response.writeHead(200, {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache",
+          });
+          response.write("retry: 5000\n\n");
+          planners.set(id, response);
+          response.on("close", () => {
+            if (planners.get(id) === response) planners.delete(id);
+          });
+          return;
+        }
         if (request.method === "POST" && request.url === "/state") {
+          request.setEncoding("utf8");
           let body = "";
           request.on("data", (chunk) => {
             body += chunk;

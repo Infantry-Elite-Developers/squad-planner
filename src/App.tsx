@@ -416,9 +416,13 @@ export default function App({ me }: { me: Me | null }) {
   const objects = plans[pk] ?? EMPTY;
   const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
+  const [overlayId] = useState(() => crypto.randomUUID());
   useEffect(() => {
     const body = JSON.stringify({
       type: "state",
+      overlayId,
+      picked,
+      side: us,
       mapId,
       layerId,
       objects,
@@ -450,13 +454,27 @@ export default function App({ me }: { me: Me | null }) {
     const timer = window.setTimeout(send, 50);
     document.addEventListener("visibilitychange", send);
     window.addEventListener("focus", send);
+    window.addEventListener("overlay-connected", send);
     return () => {
       clearTimeout(timer);
       controller.abort();
       document.removeEventListener("visibilitychange", send);
       window.removeEventListener("focus", send);
+      window.removeEventListener("overlay-connected", send);
     };
-  }, [mapId, layerId, objects, zoneList, gunList, markList, calc.grid, calc.gun]);
+  }, [
+    overlayId,
+    picked,
+    us,
+    mapId,
+    layerId,
+    objects,
+    zoneList,
+    gunList,
+    markList,
+    calc.grid,
+    calc.gun,
+  ]);
   const cmdKeys = cmdChoices(teams);
   const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
@@ -733,6 +751,20 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
+  useEffect(() => {
+    if (!layer || !randomized(layer) || room?.view) return;
+    const stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
+    stream.onopen = () => window.dispatchEvent(new Event("overlay-connected"));
+    stream.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.mapId !== mapId || data.layerId !== layerId || !Array.isArray(data.picked)) return;
+      if (data.side !== 0 && data.side !== 1) return;
+      if (data.side !== us) setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
+      setUs(data.side);
+      setPicked(nums(data.picked));
+    };
+    return () => stream.close();
+  }, [overlayId, mapId, layerId, layer, room?.view, us]);
   const invasion = oneSided(layer?.mode);
   const deckTeams = useMemo(() => {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });

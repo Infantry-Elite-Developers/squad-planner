@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
-import { ImageDownIcon, InfoIcon, MoreIcon } from "./Icons";
+import { ImageDownIcon, InfoIcon, MoreIcon, SaveIcon } from "./Icons";
 
 type Props = {
   hints: boolean;
@@ -32,6 +32,19 @@ export default function More({ hints, langs, onPng, onHints, onHelp }: Props) {
       </button>
       {open && (
         <div className="acct-pop">
+          <a
+            className="acct-item"
+            href={
+              import.meta.env.DEV
+                ? "/Squad-Planner-Overlay-Setup.exe"
+                : "https://github.com/Infantry-Elite-Developers/squad-planner/releases/latest/download/Squad-Planner-Overlay-Setup.exe"
+            }
+            download
+            onClick={() => setOpen(false)}
+          >
+            <SaveIcon />
+            {tr("Скачать оверлей (.exe)")}
+          </a>
           <button className="acct-item" onClick={go(onPng)}>
             <ImageDownIcon />
             {tr("Сохранить картинкой")}
