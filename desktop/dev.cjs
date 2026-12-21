@@ -1,16 +1,16 @@
 const { spawn } = require("node:child_process");
 
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+const path = require("node:path");
 let vite;
 let electron;
 
 const startElectron = (url) => {
   if (electron) return;
-  electron = spawn(npm, ["exec", "--", "electron", "desktop/main.cjs"], {
+  electron = spawn(require("electron"), [path.join(__dirname, "main.cjs")], {
     stdio: "inherit",
-    shell: true,
     env: { ...process.env, SQP_OVERLAY_URL: url },
   });
+  electron.once("exit", () => vite?.kill());
 };
 
 const waitForVite = async (attempts = 30) => {
@@ -31,9 +31,9 @@ const waitForVite = async (attempts = 30) => {
 const start = async () => {
   let url = await waitForVite(1);
   if (!url) {
-    vite = spawn(npm, ["run", "dev", "--", "--host", "127.0.0.1", "--strictPort"], {
+    const cli = path.join(path.dirname(require.resolve("vite/package.json")), "bin", "vite.js");
+    vite = spawn(process.execPath, [cli, "--host", "127.0.0.1", "--strictPort"], {
       stdio: "inherit",
-      shell: true,
     });
     url = await waitForVite();
     if (!url) throw new Error("Vite did not start on http://127.0.0.1:5173");
@@ -41,7 +41,11 @@ const start = async () => {
   startElectron(url);
 };
 
-start();
+start().catch((error) => {
+  vite?.kill();
+  console.error(error.message);
+  process.exitCode = 1;
+});
 const stop = () => {
   vite?.kill();
   electron?.kill();
