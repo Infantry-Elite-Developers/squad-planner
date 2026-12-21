@@ -15,6 +15,8 @@ const saved = () => {
 };
 
 const read = (): Lang => {
+  if (document.getElementById("overlay-root"))
+    return localStorage.getItem("sqp:overlay-language") === "en" ? "en" : "ru";
   const l = saved();
   if (l === "en" || l === "uk" || l === "ru") return l;
   for (const x of navigator.languages?.length ? navigator.languages : [navigator.language]) {

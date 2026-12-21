@@ -112,6 +112,8 @@ function sector(z: FireZone) {
   return [z.a, ...arc];
 }
 
+export const fireOutline = (z: FireZone) => (z.kind === "sector" ? sector(z) : smooth(corners(z)));
+
 const span = (pts: Point[]) => Math.max(...pts.flatMap((p) => pts.map((q) => dist(p, q))));
 
 const labels = new Map<string, DivIcon>();
@@ -265,7 +267,7 @@ function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: Sha
     return (
       <>
         <Polygon
-          positions={sector(z).map(ll)}
+          positions={fireOutline(z).map(ll)}
           pathOptions={{ ...opts, fillOpacity: preview ? 0.12 : 0.22 }}
           interactive={!preview}
           eventHandlers={on}

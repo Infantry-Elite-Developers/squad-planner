@@ -1,9 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
-import { ImageDownIcon, InfoIcon, LockIcon, MoreIcon } from "./Icons";
+import { ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
+  onOverlay: () => void;
+  newOverlay: boolean;
   hints: boolean;
   langs: ReactNode;
   onPng: () => void;
@@ -12,7 +14,16 @@ type Props = {
   onLicense: () => void;
 };
 
-export default function More({ hints, langs, onPng, onHints, onHelp, onLicense }: Props) {
+export default function More({
+  hints,
+  langs,
+  onPng,
+  onHints,
+  onHelp,
+  onLicense,
+  onOverlay,
+  newOverlay,
+}: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useDismiss(box, open, setOpen);
@@ -24,6 +35,7 @@ export default function More({ hints, langs, onPng, onHints, onHelp, onLicense }
     <div className="acct more" ref={box}>
       <button
         className="more-btn"
+        data-new={newOverlay}
         title={tr("Ещё")}
         aria-label={tr("Ещё")}
         aria-expanded={open}
@@ -33,6 +45,11 @@ export default function More({ hints, langs, onPng, onHints, onHelp, onLicense }
       </button>
       {open && (
         <div className="acct-pop">
+          <button className="acct-item" aria-haspopup="dialog" onClick={go(onOverlay)}>
+            <OverlayIcon />
+            {tr("Оверлей для Squad")}
+            <span className="overlay-os">Windows</span>
+          </button>
           <button className="acct-item" onClick={go(onPng)}>
             <ImageDownIcon />
             {tr("Сохранить картинкой")}

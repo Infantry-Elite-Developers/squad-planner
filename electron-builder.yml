@@ -1,0 +1,17 @@
+appId: org.infantryelite.squadplanner.overlay
+productName: Squad Planner Overlay
+directories:
+  output: release
+files:
+  - dist/**/*
+  - "!dist/heights/**/*"
+  - "!dist/tiles/**/*"
+  - desktop/**/*
+  - public/icon-*.png
+win:
+  target: nsis
+  icon: public/icon-512.png
+  artifactName: Squad-Planner-Overlay-Setup.exe
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true

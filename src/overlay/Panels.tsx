@@ -1,0 +1,394 @@
+import { useEffect, useRef, useState } from "react";
+import thumbs from "virtual:thumbs";
+import { MapIcon, GearIcon } from "../components/Icons";
+import ToolIcon from "../components/ToolIcon";
+import { tr } from "../i18n";
+import { mapsInfo, type MapInfo } from "../map/maps";
+import { gridRef } from "../map/grid";
+import { hotkeyLabel, type Plan, type Target } from "./state";
+
+export function MapPicker({
+  maps,
+  map,
+  change,
+}: {
+  maps: MapInfo[];
+  map: MapInfo;
+  change: (id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const ref = useRef<HTMLDialogElement>(null);
+  const items = maps.filter((m) => m.name.toLowerCase().includes(query.trim().toLowerCase()));
+  function pick(id: string) {
+    if (id !== map.id) change(id);
+    ref.current?.close();
+  }
+  return (
+    <>
+      <button
+        className="map-pick"
+        title={tr("Сменить карту")}
+        onClick={() => {
+          setQuery("");
+          ref.current?.showModal();
+        }}
+      >
+        <MapIcon />
+        <strong>{map.name}</strong>
+        <i className="chevron" />
+      </button>
+      <dialog
+        ref={ref}
+        className="picker"
+        onClick={(e) => {
+          if (e.target === ref.current) ref.current.close();
+        }}
+      >
+        <section>
+          <div className="dialog-heading">
+            <input
+              type="search"
+              autoFocus
+              placeholder={tr("Поиск карты")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && items.length) {
+                  e.preventDefault();
+                  pick(items[0].id);
+                }
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  ref.current?.close();
+                }
+              }}
+            />
+            <button title={tr("Закрыть")} onClick={() => ref.current?.close()}>
+              ×
+            </button>
+          </div>
+          <div className="map-options">
+            {items.map((m) => (
+              <button key={m.id} aria-pressed={map.id === m.id} onClick={() => pick(m.id)}>
+                <Preview map={m} />
+                {m.name}
+              </button>
+            ))}
+            {!items.length && <p>{tr("Карта не найдена")}</p>}
+          </div>
+        </section>
+      </dialog>
+    </>
+  );
+}
+
+function Shortcut({
+  label,
+  keyValue: key,
+  change: setKey,
+}: {
+  label: string;
+  keyValue: string;
+  change: (value: string) => void;
+}) {
+  return (
+    <label>
+      {label}
+      <input
+        className="shortcut"
+        readOnly
+        value={hotkeyLabel(key)}
+        title={tr("Нажмите сочетание клавиш")}
+        onKeyDown={(e) => {
+          if (e.key === "Tab" || e.key === "Escape") return;
+          e.preventDefault();
+          if (!/^(Key[A-Z]|Digit[0-9]|F([1-9]|1[0-2]))$/.test(e.code)) return;
+          if (!e.ctrlKey && !e.altKey && !e.code.startsWith("F")) return;
+          setKey(
+            [
+              e.ctrlKey && "CommandOrControl",
+              e.altKey && "Alt",
+              e.shiftKey && "Shift",
+              e.code.replace(/^(Key|Digit)/, ""),
+            ]
+              .filter(Boolean)
+              .join("+"),
+          );
+        }}
+      />
+    </label>
+  );
+}
+
+function Preview({ map }: { map: MapInfo }) {
+  const thumb = thumbs[map.image];
+  if (thumb) return <img className="preview" alt="" loading="lazy" src={"." + thumb} />;
+  const size = 4096;
+  const cols = Math.ceil(map.width / size);
+  const rows = Math.ceil(map.height / size);
+  return (
+    <span className="preview">
+      {Array.from({ length: cols * rows }, (_, i) => {
+        const x = i % cols,
+          y = Math.floor(i / cols);
+        return (
+          <img
+            key={i}
+            alt=""
+            loading="lazy"
+            src={`./tiles/${map.id}/0/${x}/${y}.webp`}
+            style={{
+              width: (100 * size) / map.width + "%",
+              height: (100 * size) / map.height + "%",
+              left: (100 * x * size) / map.width + "%",
+              top: (100 * y * size) / map.height + "%",
+            }}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+export function Options({
+  hotkey,
+  save,
+  grid,
+  names,
+}: {
+  hotkey: string;
+  save: (key: string, grid: boolean, names: boolean) => void;
+  grid: boolean;
+  names: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [pass, setPass] = useState("CommandOrControl+Shift+P");
+  const [key, setKey] = useState(hotkey);
+  const [error, setError] = useState(false);
+  const [language, setLanguage] = useState(localStorage.getItem("sqp:overlay-language") ?? "ru");
+  const [auto, setAuto] = useState(localStorage.getItem("sqp:overlay-squad") === "1");
+  const [lines, setLines] = useState(grid);
+  const [labels, setLabels] = useState(names);
+  async function submit() {
+    if (window.overlay && !(await window.overlay.setHotkey(key, pass))) {
+      setError(true);
+      return;
+    }
+    if (auto !== (localStorage.getItem("sqp:overlay-squad") === "1"))
+      window.overlay?.setAutostart(auto);
+    localStorage.setItem("sqp:overlay-squad", auto ? "1" : "0");
+    localStorage.setItem("sqp:overlay-hotkey", key);
+    localStorage.setItem("sqp:overlay-pass", pass);
+    localStorage.setItem("sqp:overlay-language", language);
+    localStorage.setItem("sqp:overlay-grid", String(lines));
+    localStorage.setItem("sqp:overlay-labels", String(labels));
+    save(key, lines, labels);
+    ref.current?.close();
+    if (document.documentElement.lang !== language) location.reload();
+  }
+  return (
+    <>
+      <button
+        className="settings"
+        title={tr("Настройки")}
+        onClick={() => {
+          setKey(hotkey);
+          setPass(localStorage.getItem("sqp:overlay-pass") ?? "CommandOrControl+Shift+P");
+          setLines(grid);
+          setLabels(names);
+          setError(false);
+          setLanguage(document.documentElement.lang);
+          setAuto(localStorage.getItem("sqp:overlay-squad") === "1");
+          ref.current?.showModal();
+        }}
+      >
+        <GearIcon />
+        <span>{tr("Настройки")}</span>
+      </button>
+      <dialog
+        ref={ref}
+        onClick={(e) => {
+          if (e.target === ref.current) ref.current.close();
+        }}
+      >
+        <section>
+          <div className="dialog-heading">
+            <h2>{tr("Настройки")}</h2>
+            <button title={tr("Закрыть")} onClick={() => ref.current?.close()}>
+              ×
+            </button>
+          </div>
+          <label>
+            {tr("Язык")}
+            <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label>
+            {tr("Сетка 300 м")}
+            <input type="checkbox" checked={lines} onChange={(e) => setLines(e.target.checked)} />
+          </label>
+          <label>
+            {tr("Названия точек")}
+            <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
+          </label>
+          {window.overlay && (
+            <>
+              <label>
+                {tr("Запускать вместе со Squad")}
+                <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+              </label>
+
+              <Shortcut label={tr("Показать или скрыть окно")} keyValue={key} change={setKey} />
+              <Shortcut label={tr("Клики сквозь окно")} keyValue={pass} change={setPass} />
+              {error && <p role="alert">{tr("Горячая клавиша недоступна")}</p>}
+            </>
+          )}
+          <button className="primary" onClick={submit}>
+            {tr("Сохранить")}
+          </button>
+        </section>
+      </dialog>
+    </>
+  );
+}
+
+export function Mortar({
+  plan,
+  compact,
+  toggle,
+  focus,
+  open,
+}: {
+  plan?: Plan;
+  compact: boolean;
+  toggle: () => void;
+  focus: (m: Target) => void;
+  open: () => void;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!compact || !ref.current) return;
+    const observer = new ResizeObserver(() =>
+      window.overlay?.compact(ref.current!.scrollHeight + 2),
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [compact]);
+  return (
+    <section className="mortar" ref={ref}>
+      <div className="section-title">
+        <h2>
+          <ToolIcon id="calc" />
+          {tr("Миномёт")}
+        </h2>
+        <button onClick={toggle} title={tr(compact ? "Развернуть карту" : "Свернуть карту")}>
+          {compact ? <MapIcon /> : <span className="collapse-icon" />}
+          {tr(compact ? "Карта" : "Только миномёт")}
+        </button>
+      </div>
+      {plan?.marks.length && plan.guns.length ? (
+        <>
+          <div className="shot headings">
+            <span>{tr("Цель")}</span>
+            <span>{tr("Прицел")}</span>
+            <span>{tr("Азимут")}</span>
+            <span>{tr("Дальность")}</span>
+          </div>
+          {plan.marks.map((m) => (
+            <button
+              className="shot"
+              key={m.id}
+              title={m.name || gridRef(m.x, m.y)}
+              disabled={compact}
+              onClick={() => focus(m)}
+              data-off={m.valid === false}
+            >
+              <span>
+                <b style={{ color: m.valid ? m.c : undefined }}>{m.n}</b>{" "}
+                {m.name || gridRef(m.x, m.y)}
+              </span>
+              {m.valid ? (
+                <>
+                  <strong style={{ color: m.c }}>{m.aim || "—"}</strong>
+                  <span>{m.bearing!.toFixed(1)}°</span>
+                  <span>
+                    {Math.round(m.dist!)} {tr("м")}
+                  </span>
+                </>
+              ) : (
+                <span className="unreachable">{tr("Не достать")}</span>
+              )}
+            </button>
+          ))}
+        </>
+      ) : (
+        <div className="empty">
+          <img src="./markers/default/deployables/deployable_mortars.svg" alt="" />
+          <p>{tr("Добавьте орудие и цели в планировщике.")}</p>
+          <button onClick={open}>{tr("Открыть планировщик")} ↗</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Candidates({
+  map,
+  ids,
+  next,
+  choose,
+  hover,
+}: {
+  map: MapInfo;
+  ids: number[];
+  next: number;
+  choose: (id: number) => void;
+  hover: (id: number | null) => void;
+}) {
+  return (
+    <section className="candidates">
+      <div className="section-title">
+        <h2>
+          {ids.length ? (
+            <>
+              <span className="step">{next}</span>
+              {tr("Следующая точка")}
+            </>
+          ) : (
+            tr("Точки выбраны")
+          )}
+        </h2>
+        {!!ids.length && <span className="count">{ids.length}</span>}
+      </div>
+      {ids.map((id) => {
+        const point = mapsInfo[map.id].points[id];
+        return (
+          <button
+            key={id}
+            className="candidate"
+            onClick={() => choose(id)}
+            onPointerEnter={() => hover(id)}
+            onPointerLeave={() => hover(null)}
+            onFocus={() => hover(id)}
+            onBlur={() => hover(null)}
+          >
+            <span
+              className="crop"
+              style={{
+                backgroundImage: "url(." + map.image + ")",
+                backgroundPosition: `${(100 * point.x) / map.width}% ${(100 * point.y) / map.height}%`,
+              }}
+            />
+            <span>
+              <strong>{point.name}</strong>
+              <small>{gridRef(point.x, point.y)}</small>
+            </span>
+            <span className="add">+</span>
+          </button>
+        );
+      })}
+    </section>
+  );
+}

@@ -31,6 +31,7 @@ import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
 import More from "./components/More";
+import OverlayOffer from "./components/OverlayOffer";
 import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
@@ -38,6 +39,7 @@ import {
   InfoIcon,
   LinkIcon,
   MenuIcon,
+  OverlayIcon,
   RedoIcon,
   TrashIcon,
   UndoIcon,
@@ -100,7 +102,8 @@ import CmdPicker from "./components/CmdPicker";
 import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
-import { legacy, useCalc, type Gun, type Mark } from "./calc";
+import { gunWeapon, legacy, useCalc, type Gun, type Mark } from "./calc";
+import { reach } from "./ballistics";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -352,6 +355,13 @@ export default function App({ me }: { me: Me | null }) {
   const [shut, setShut] = usePref("panels", { l: false, r: false }, isShut);
   const [rail, setRail] = usePref("rail", false, isBool);
   const [keys, setKeys] = useState(false);
+  const [offer, setOffer] = useState(false);
+  const [seenOverlay, setSeenOverlay] = usePref("seenOverlay", false, isBool);
+  const [connected, setConnected] = useState(false);
+  const showOverlay = () => {
+    setSeenOverlay(true);
+    setOffer(true);
+  };
   const [credits, setCredits] = useState(false);
   const [license, setLicense] = useState(false);
   const [tour, setTour] = useState(
@@ -417,6 +427,71 @@ export default function App({ me }: { me: Me | null }) {
   const objects = plans[pk] ?? EMPTY;
   const draws = lines[pk] ?? NO_LINES;
   const zoneList = zones[mapId] ?? NO_ZONES;
+  const [overlayId] = useState(() => crypto.randomUUID());
+  useEffect(() => {
+    const body = JSON.stringify({
+      type: "state",
+      overlayId,
+      picked,
+      side: us,
+      mapId,
+      layerId,
+      objects,
+      zones: zoneList,
+      guns: gunList.map((gun) => {
+        const w = gunWeapon(gun);
+        return { ...gun, radius: reach(w), min: w.shell.min };
+      }),
+      marks: markList.map((mark) => {
+        const row = calc.grid.get(mark.id) ?? [];
+        const shot = calc.gun
+          ? row.find((s) => s.g.id === calc.gun?.id)
+          : (row.find((s) => s.v) ?? row[0]);
+        if (!shot) return mark;
+        const { bearing, dist } = shot.s;
+        return { ...mark, c: shot.g.c, gun: shot.g.n, aim: shot.v, bearing, dist, valid: !!shot.v };
+      }),
+    });
+    const controller = new AbortController();
+    const send = () => {
+      if (document.hidden) return;
+      fetch("http://127.0.0.1:17321/state", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        signal: controller.signal,
+      })
+        .then((response) => {
+          if (!controller.signal.aborted) setConnected(response.status === 204);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setConnected(false);
+        });
+    };
+    const timer = window.setTimeout(send, 50);
+    document.addEventListener("visibilitychange", send);
+    window.addEventListener("focus", send);
+    window.addEventListener("overlay-connected", send);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      document.removeEventListener("visibilitychange", send);
+      window.removeEventListener("focus", send);
+      window.removeEventListener("overlay-connected", send);
+    };
+  }, [
+    overlayId,
+    picked,
+    us,
+    mapId,
+    layerId,
+    objects,
+    zoneList,
+    gunList,
+    markList,
+    calc.grid,
+    calc.gun,
+  ]);
   const cmdKeys = cmdChoices(teams);
   const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
@@ -693,6 +768,21 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
+  useEffect(() => {
+    if (!layer || !randomized(layer) || room?.view) return;
+    const stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
+    stream.onopen = () => window.dispatchEvent(new Event("overlay-connected"));
+    stream.onerror = () => setConnected(false);
+    stream.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.mapId !== mapId || data.layerId !== layerId || !Array.isArray(data.picked)) return;
+      if (data.side !== 0 && data.side !== 1) return;
+      if (data.side !== us) setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
+      setUs(data.side);
+      setPicked(nums(data.picked));
+    };
+    return () => stream.close();
+  }, [overlayId, mapId, layerId, layer, room?.view, us]);
   const invasion = oneSided(layer?.mode);
   const deckTeams = useMemo(() => {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
@@ -2318,6 +2408,18 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="isl">
             <button
+              className="wide overlay-entry"
+              data-connected={connected}
+              data-new={!seenOverlay && !connected}
+              title={connected ? tr("Оверлей подключён") : tr("Оверлей для Squad")}
+              aria-label={connected ? tr("Оверлей подключён") : tr("Оверлей для Squad")}
+              aria-haspopup="dialog"
+              onClick={showOverlay}
+            >
+              <OverlayIcon />
+              <span>{tr("Оверлей")}</span>
+            </button>
+            <button
               className="wide"
               title={tr("Тактики")}
               aria-pressed={!shut.r && panelTab === "tactics"}
@@ -2356,6 +2458,8 @@ export default function App({ me }: { me: Me | null }) {
               </button>
             )}
             <More
+              onOverlay={showOverlay}
+              newOverlay={!seenOverlay && !connected}
               hints={hints}
               langs={langs}
               onPng={png}
@@ -2819,6 +2923,7 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={closeDelete}
           />
         )}
+        {offer && <OverlayOffer connected={connected} onClose={() => setOffer(false)} />}
         {keys && (
           <KeysDialog
             sections={keySections}
