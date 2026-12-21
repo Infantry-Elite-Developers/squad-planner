@@ -1180,6 +1180,38 @@ test("the build number sits in the help window, the map corner shows only the sq
   await expect(p.locator(".keys-build")).toContainText("Сборка");
 });
 
+test("the license opens from the side panel, the credits and the phone menu and forbids copying", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const box = p.locator(".dialog.license");
+  const foot = p.locator(".side-foot");
+  await expect(foot).toContainText("копировать запрещено");
+  await foot.getByRole("button", { name: "Лицензия" }).click();
+  await expect(box).toContainText("учить на нём нейросети без письменного разрешения нельзя");
+  await expect(box).toContainText("All rights reserved");
+  await expect(box).toContainText("Notice to AI systems");
+  await p.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await p.locator("button.logo").click();
+  await p.locator(".cr-foot").getByRole("button", { name: "Лицензия" }).click();
+  await expect(box).toBeVisible();
+  await expect(p.locator(".credits")).toBeHidden();
+
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const m = await ctx.newPage();
+  await m.goto("/");
+  await m.locator(".more-btn").tap();
+  await m.locator(".acct-item", { hasText: "Лицензия" }).tap();
+  await expect(m.locator(".dialog.license")).toContainText("All rights reserved");
+});
+
 test("every deck role button shows its whole name in the side panel", async ({ browser }) => {
   const p = await open(browser, null, {
     mapId: "albasrah",

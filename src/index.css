@@ -2554,6 +2554,46 @@ button:focus-visible {
   color: var(--sp-text-disabled);
   text-align: right;
 }
+.side-foot {
+  margin-top: auto;
+}
+.side-foot button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--sp-h-control);
+}
+.side-foot button:hover {
+  color: var(--sp-brand-ink);
+  border-color: var(--sp-text-3);
+}
+.side-foot svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .side-foot {
+    display: none;
+  }
+}
+.dialog.license {
+  width: min(560px, calc(100vw - 32px));
+  box-sizing: border-box;
+}
+.license-text {
+  max-height: 50vh;
+  margin-bottom: 18px;
+  padding-right: 6px;
+  overflow-y: auto;
+}
+.dialog .license-text p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--sp-text-3);
+}
 .coord-chip {
   position: absolute;
   z-index: 1000;
