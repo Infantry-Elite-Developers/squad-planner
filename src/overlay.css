@@ -369,34 +369,10 @@ header button:hover:not(:disabled),
   outline-offset: 3px;
   z-index: 6500 !important;
 }
-.plan-object img,
-.gun img {
+.plan-object img {
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 1px 2px black);
-}
-.gun div {
-  border: 2px solid currentColor;
-  background: #111;
-  border-radius: 50%;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  padding: 3px;
-  text-align: center;
-  font-weight: bold;
-}
-.gun img {
-  filter: brightness(0) invert(1);
-}
-.gun b {
-  position: absolute;
-  right: -8px;
-  top: -6px;
-  background: #141414;
-  border: 1px solid;
-  border-radius: 10px;
-  padding: 0 4px;
 }
 .target svg {
   width: 28px;
@@ -559,7 +535,7 @@ h2 {
 .shot {
   display: grid;
   width: 100%;
-  grid-template-columns: 1fr 26% 32%;
+  grid-template-columns: minmax(0, 1fr) 54px 51px 67px;
   text-align: right;
   padding: 0 5px;
   align-items: center;
@@ -570,6 +546,11 @@ h2 {
 }
 .shot span:first-child {
   text-align: left;
+  white-space: nowrap;
+}
+.shot strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
 }
 .shot b {
   margin-right: 3px;
@@ -582,7 +563,7 @@ h2 {
   font-size: 12px;
 }
 .unreachable {
-  grid-column: span 2;
+  grid-column: span 3;
 }
 .compact {
   display: block;

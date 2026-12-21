@@ -5196,51 +5196,6 @@ i.lvl.high {
 .leaflet-marker-icon.calc-gun {
   cursor: grab;
 }
-.cg {
-  position: relative;
-  width: 38px;
-  height: 47px;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
-}
-.cg .cg-pin {
-  position: absolute;
-  inset: 0;
-  z-index: auto;
-  overflow: visible;
-}
-.cg-pin path {
-  fill: rgba(21, 20, 19, 0.9);
-  stroke: var(--gc, var(--sp-calc));
-  stroke-width: 1.5;
-}
-.calc-gun.mine .cg-pin path {
-  fill: color-mix(in srgb, var(--gc) 24%, rgba(21, 20, 19, 0.92));
-  stroke-width: 2.5;
-}
-.cg-pic {
-  position: absolute;
-  top: 6.5px;
-  left: 8px;
-  width: 22px;
-  height: 22px;
-  stroke: var(--gc, var(--sp-calc));
-  pointer-events: none;
-}
-.cg-n {
-  position: absolute;
-  top: -4px;
-  right: -6px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  box-sizing: border-box;
-  border-radius: 9px;
-  background: var(--gc);
-  box-shadow: 0 0 0 1.5px var(--sp-calc-halo);
-  color: var(--sp-text-on-light);
-  font: 700 11px/17px var(--sp-font);
-  text-align: center;
-}
 .cg-crew {
   position: absolute;
   top: calc(100% + 5px);

@@ -449,7 +449,7 @@ export default function App({ me }: { me: Me | null }) {
           : (row.find((s) => s.v) ?? row[0]);
         if (!shot) return mark;
         const { bearing, dist } = shot.s;
-        return { ...mark, c: shot.g.c, gun: shot.g.n, bearing, dist, valid: !!shot.v };
+        return { ...mark, c: shot.g.c, gun: shot.g.n, aim: shot.v, bearing, dist, valid: !!shot.v };
       }),
     });
     const controller = new AbortController();

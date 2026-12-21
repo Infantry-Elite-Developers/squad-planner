@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import thumbs from "virtual:thumbs";
 import { MapIcon, GearIcon } from "../components/Icons";
 import ToolIcon from "../components/ToolIcon";
 import { tr } from "../i18n";
@@ -120,6 +121,8 @@ function Shortcut({
 }
 
 function Preview({ map }: { map: MapInfo }) {
+  const thumb = thumbs[map.image];
+  if (thumb) return <img className="preview" alt="" loading="lazy" src={"." + thumb} />;
   const size = 4096;
   const cols = Math.ceil(map.width / size);
   const rows = Math.ceil(map.height / size);
@@ -289,6 +292,7 @@ export function Mortar({
         <>
           <div className="shot headings">
             <span>{tr("Цель")}</span>
+            <span>{tr("Прицел")}</span>
             <span>{tr("Азимут")}</span>
             <span>{tr("Дальность")}</span>
           </div>
@@ -307,6 +311,7 @@ export function Mortar({
               </span>
               {m.valid ? (
                 <>
+                  <strong style={{ color: m.c }}>{m.aim || "—"}</strong>
                   <span>{m.bearing!.toFixed(1)}°</span>
                   <span>
                     {Math.round(m.dist!)} {tr("м")}

@@ -16,6 +16,7 @@ export type Selection = {
 export type Target = Mark & {
   c?: string;
   gun?: number;
+  aim?: string;
   bearing?: number;
   dist?: number;
   valid?: boolean;
@@ -88,12 +89,14 @@ export function readPlan(data: Plan): Plan | null {
     objects: only(data.objects, okObj),
     zones: only(data.zones, okZone),
     guns: Array.isArray(data.guns)
-      ? data.guns.filter((g) => okGun(g) && Number.isFinite(g.radius))
+      ? data.guns.filter((g) => okGun(g) && Number.isFinite(g.radius) && Number.isFinite(g.min))
       : [],
     marks: Array.isArray(data.marks)
       ? data.marks.filter(
           (m) =>
             okMark(m) &&
+            (m.aim === undefined || (typeof m.aim === "string" && m.aim.length <= 12)) &&
+            (m.c === undefined || (typeof m.c === "string" && /^#[0-9a-f]{6}$/i.test(m.c))) &&
             (m.valid === undefined ||
               (typeof m.valid === "boolean" &&
                 Number.isFinite(m.bearing) &&

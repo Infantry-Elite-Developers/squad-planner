@@ -15,6 +15,7 @@ import { fireOutline } from "../components/FireZones";
 import { CRS, divIcon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Grid from "../components/Grid";
+import { gunIcon } from "../components/gunIcon";
 import { MapIcon, PlusIcon } from "../components/Icons";
 import { weapon } from "../ballistics";
 import { iconUrl, objName } from "../objects";
@@ -239,7 +240,13 @@ function Markers({ plan }: { plan: Plan }) {
           m.valid === false
             ? tr("Не достать")
             : m.valid
-              ? `${m.bearing!.toFixed(1)}° · ${Math.round(m.dist!)} ${tr("м")}`
+              ? [
+                  m.aim && `${tr("Прицел")} ${m.aim}`,
+                  `${m.bearing!.toFixed(1)}°`,
+                  `${Math.round(m.dist!)} ${tr("м")}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
               : "";
         return (
           <Marker
@@ -272,9 +279,6 @@ function GunMarker({
   position: ReturnType<typeof toLatLng>;
   icon: string;
 }) {
-  const node = document.createElement("div");
-  node.style.color = gun.c;
-  node.innerHTML = (icon ? `<img src="./markers/default/${icon}.svg">` : "+") + `<b>${gun.n}</b>`;
   return (
     <>
       <Circle
@@ -293,7 +297,7 @@ function GunMarker({
       )}
       <Marker
         position={position}
-        icon={divIcon({ className: "gun", html: node, iconSize: [30, 30] })}
+        icon={gunIcon(icon, gun.n, gun.c, [], true, ".")}
         zIndexOffset={4000}
         title={tr("Орудие") + " " + gun.n}
       />
