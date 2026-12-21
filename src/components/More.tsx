@@ -1,9 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
-import { ImageDownIcon, InfoIcon, MoreIcon, SaveIcon } from "./Icons";
+import { ImageDownIcon, InfoIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
+  onOverlay: () => void;
+  newOverlay: boolean;
   hints: boolean;
   langs: ReactNode;
   onPng: () => void;
@@ -11,7 +13,15 @@ type Props = {
   onHelp: () => void;
 };
 
-export default function More({ hints, langs, onPng, onHints, onHelp }: Props) {
+export default function More({
+  hints,
+  langs,
+  onPng,
+  onHints,
+  onHelp,
+  onOverlay,
+  newOverlay,
+}: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useDismiss(box, open, setOpen);
@@ -23,6 +33,7 @@ export default function More({ hints, langs, onPng, onHints, onHelp }: Props) {
     <div className="acct more" ref={box}>
       <button
         className="more-btn"
+        data-new={newOverlay}
         title={tr("Ещё")}
         aria-label={tr("Ещё")}
         aria-expanded={open}
@@ -32,19 +43,11 @@ export default function More({ hints, langs, onPng, onHints, onHelp }: Props) {
       </button>
       {open && (
         <div className="acct-pop">
-          <a
-            className="acct-item"
-            href={
-              import.meta.env.DEV
-                ? "/Squad-Planner-Overlay-Setup.exe"
-                : "https://github.com/Infantry-Elite-Developers/squad-planner/releases/latest/download/Squad-Planner-Overlay-Setup.exe"
-            }
-            download
-            onClick={() => setOpen(false)}
-          >
-            <SaveIcon />
-            {tr("Скачать оверлей (.exe)")}
-          </a>
+          <button className="acct-item" aria-haspopup="dialog" onClick={go(onOverlay)}>
+            <OverlayIcon />
+            {tr("Оверлей для Squad")}
+            <span className="overlay-os">Windows</span>
+          </button>
           <button className="acct-item" onClick={go(onPng)}>
             <ImageDownIcon />
             {tr("Сохранить картинкой")}

@@ -31,6 +31,7 @@ import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
 import More from "./components/More";
+import OverlayOffer from "./components/OverlayOffer";
 import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
@@ -38,6 +39,7 @@ import {
   InfoIcon,
   LinkIcon,
   MenuIcon,
+  OverlayIcon,
   RedoIcon,
   TrashIcon,
   UndoIcon,
@@ -352,6 +354,13 @@ export default function App({ me }: { me: Me | null }) {
   const [shut, setShut] = usePref("panels", { l: false, r: false }, isShut);
   const [rail, setRail] = usePref("rail", false, isBool);
   const [keys, setKeys] = useState(false);
+  const [offer, setOffer] = useState(false);
+  const [seenOverlay, setSeenOverlay] = usePref("seenOverlay", false, isBool);
+  const [connected, setConnected] = useState(false);
+  const showOverlay = () => {
+    setSeenOverlay(true);
+    setOffer(true);
+  };
   const [credits, setCredits] = useState(false);
   const [tour, setTour] = useState(
     () => !me && !localStorage.getItem("sqp:tour") && !location.hash,
@@ -449,7 +458,13 @@ export default function App({ me }: { me: Me | null }) {
         headers: { "content-type": "application/json" },
         body,
         signal: controller.signal,
-      }).catch(() => undefined);
+      })
+        .then((response) => {
+          if (!controller.signal.aborted) setConnected(response.status === 204);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setConnected(false);
+        });
     };
     const timer = window.setTimeout(send, 50);
     document.addEventListener("visibilitychange", send);
@@ -755,6 +770,7 @@ export default function App({ me }: { me: Me | null }) {
     if (!layer || !randomized(layer) || room?.view) return;
     const stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
     stream.onopen = () => window.dispatchEvent(new Event("overlay-connected"));
+    stream.onerror = () => setConnected(false);
     stream.onmessage = (event) => {
       const data = JSON.parse(event.data);
       if (data.mapId !== mapId || data.layerId !== layerId || !Array.isArray(data.picked)) return;
@@ -2390,6 +2406,18 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <div className="isl">
             <button
+              className="wide overlay-entry"
+              data-connected={connected}
+              data-new={!seenOverlay && !connected}
+              title={connected ? tr("Оверлей подключён") : tr("Оверлей для Squad")}
+              aria-label={connected ? tr("Оверлей подключён") : tr("Оверлей для Squad")}
+              aria-haspopup="dialog"
+              onClick={showOverlay}
+            >
+              <OverlayIcon />
+              <span>{tr("Оверлей")}</span>
+            </button>
+            <button
               className="wide"
               title={tr("Тактики")}
               aria-pressed={!shut.r && panelTab === "tactics"}
@@ -2428,6 +2456,8 @@ export default function App({ me }: { me: Me | null }) {
               </button>
             )}
             <More
+              onOverlay={showOverlay}
+              newOverlay={!seenOverlay && !connected}
               hints={hints}
               langs={langs}
               onPng={png}
@@ -2889,6 +2919,7 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={closeDelete}
           />
         )}
+        {offer && <OverlayOffer connected={connected} onClose={() => setOffer(false)} />}
         {keys && (
           <KeysDialog
             sections={keySections}

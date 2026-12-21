@@ -829,5 +829,15 @@
   "Нажмите сочетание клавиш": "Press a shortcut",
   "К карте сайта": "Use planner map",
   "Открыть на сайте": "Open on site",
-  "Скачать оверлей (.exe)": "Download overlay (.exe)"
+  "Оверлей": "Overlay",
+  "Оверлей подключён": "Overlay connected",
+  "Оверлей для Squad": "Squad overlay",
+  "Точки RAAS и цели миномёта на карте Black Coast": "RAAS objectives and mortar targets on Black Coast",
+  "Карта поверх игры. Выбранные точки и метки из планировщика появляются в оверлее автоматически.": "Keep the map over your game. Objectives and markers from the planner appear in the overlay automatically.",
+  "Следующие точки RAAS и Invasion": "Next objectives in RAAS and Invasion",
+  "Азимут и дальность до целей": "Bearing and range to targets",
+  "Скачать для Windows": "Download for Windows",
+  "Проверить загрузку ещё раз": "Retry download check",
+  "Установщик ещё не опубликован": "Installer not yet released",
+  "Проверяем доступность установщика…": "Checking installer availability…"
 }
