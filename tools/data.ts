@@ -44,7 +44,7 @@ for (const id of layers) {
       headers: { "user-agent": "squad-planner data tool" },
     }).catch(() => null);
     if (res?.status === 404) {
-      gone.push(id);
+      if (id !== "Anvil_TC_v1") gone.push(id);
       break;
     }
     const text = res?.ok ? await res.text() : "";

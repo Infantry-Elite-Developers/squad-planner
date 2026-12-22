@@ -4797,6 +4797,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "Kamdesh_AAS_v1",
       "Kamdesh_Invasion_v1",
       "Kamdesh_RAAS_v1",
@@ -6370,6 +6371,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "GooseBay_AAS_v1",
       "GooseBay_Invasion_v1",
       "GooseBay_Invasion_v2",
@@ -6639,6 +6641,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "GooseBay_AAS_v1",
       "GooseBay_Invasion_v1",
       "GooseBay_Invasion_v2",
@@ -6940,6 +6943,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "GooseBay_AAS_v1",
       "GooseBay_Invasion_v1",
       "GooseBay_Invasion_v2",
@@ -7262,6 +7266,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "GooseBay_AAS_v1",
       "GooseBay_Invasion_v1",
       "GooseBay_Invasion_v2",
@@ -7522,6 +7527,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "GooseBay_AAS_v1",
       "GooseBay_Invasion_v1",
       "GooseBay_Invasion_v2",
@@ -7799,6 +7805,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "GooseBay_AAS_v1",
       "GooseBay_Invasion_v1",
       "GooseBay_Invasion_v2",
@@ -8294,6 +8301,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -8574,6 +8582,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -8917,6 +8926,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -9280,6 +9290,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -9541,6 +9552,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -9881,6 +9893,7 @@
       "Anvil_Invasion_v1",
       "Anvil_RAAS_v1",
       "Anvil_RAAS_v2",
+      "Anvil_TC_v1",
       "Fallujah_AAS_v1",
       "Fallujah_Invasion_v1",
       "Fallujah_Invasion_v2",
@@ -17384,7 +17397,8 @@
         { "n": 1, "name": "HAB" },
         { "n": 1, "name": "Repair Station" }
       ]
-    }
+    },
+    "not": ["Anvil_TC_v1"]
   },
   {
     "id": "USA_CombinedArms",
@@ -18041,7 +18055,8 @@
         { "n": 1, "name": "HAB" },
         { "n": 1, "name": "Repair Station" }
       ]
-    }
+    },
+    "not": ["Anvil_TC_v1"]
   },
   {
     "id": "USA_Motorized",
@@ -18427,7 +18442,8 @@
         { "n": 2, "name": "HAB" },
         { "n": 1, "name": "Repair Station" }
       ]
-    }
+    },
+    "not": ["Anvil_TC_v1"]
   },
   {
     "id": "USA_CombinedArms_M",

@@ -165,6 +165,14 @@ for (const [map, data] of Object.entries(maps)) {
   for (const l of order) {
     const L = await layer(l.id);
     if (!L) {
+      if (l.id === "Anvil_TC_v1") {
+        const previous = JSON.parse(readFileSync(new URL("anvil.json", out), "utf8")) as Record<
+          string,
+          Shape[]
+        >;
+        for (const [key, shapes] of Object.entries(previous))
+          if (key.endsWith(":" + l.id)) found[key] = shapes;
+      }
       console.log(`  ${l.id}: no data`);
       continue;
     }

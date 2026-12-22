@@ -111,7 +111,17 @@ const modeLayers = (mode: string) =>
 
 test("territory control layers show the starting hexes of both teams inside the map", () => {
   const tc = modeLayers("TC");
-  assert.equal(tc.length, 18);
+  assert.equal(tc.length, 19);
+  const anvil = tc.find(({ l }) => l.id === "Anvil_TC_v1")!.l;
+  assert.equal(anvil.hex!.cells.length, 56);
+  assert.deepEqual(anvil.mains, [
+    [460, 234],
+    [2600, 412],
+  ]);
+  assert.deepEqual(
+    [0, 1, 2].map((team) => anvil.hex!.cells.filter((c) => c[2] === team).length),
+    [29, 17, 10],
+  );
   for (const { map, l } of tc) {
     const size = sizeOf(map);
     const cells = l.hex?.cells ?? [];
