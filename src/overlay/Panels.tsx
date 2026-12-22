@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import thumbs from "virtual:thumbs";
-import { MapIcon, GearIcon, HeartIcon } from "../components/Icons";
+import { MapIcon, GearIcon } from "../components/Icons";
 import ToolIcon from "../components/ToolIcon";
 import { tr } from "../i18n";
 import { mapsInfo, type MapInfo } from "../map/maps";
@@ -276,15 +276,6 @@ export function Options({
                 )
               )}
             </div>
-          )}
-          {window.overlay && (
-            <button
-              className="boost-link"
-              onClick={() => window.overlay?.openExternal("https://boosty.to/xreddead")}
-            >
-              <HeartIcon />
-              {tr("Поддержать на Boosty")} ↗
-            </button>
           )}
           <button className="primary" onClick={submit}>
             {tr("Сохранить")}

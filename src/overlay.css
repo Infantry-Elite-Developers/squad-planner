@@ -998,15 +998,6 @@ header .settings {
 .update-row button {
   font-size: 12px;
 }
-.boost-link {
-  width: 100%;
-  font-size: 13px;
-  background: transparent;
-  border: 1px solid #444;
-}
-.boost-link svg {
-  color: var(--accent);
-}
 @media (max-width: 850px) {
   header .sync-status span {
     display: none;

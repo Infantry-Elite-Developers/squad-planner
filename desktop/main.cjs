@@ -285,10 +285,6 @@ ipcMain.on("overlay-set-autostart", (_event, enabled) => {
 ipcMain.handle("overlay-set-hotkey", (_event, value, pass) => bindKeys([value, pass]));
 ipcMain.on("overlay-open-external", (event, url) => {
   if (event.sender !== windowRef?.webContents || typeof url !== "string") return;
-  if (url === "https://boosty.to/xreddead") {
-    void shell.openExternal(url);
-    return;
-  }
   const prefix = site + "/?overlay=1#p=";
   if (url.startsWith(prefix) && /^[A-Za-z0-9_-]+$/.test(url.slice(prefix.length)))
     shell.openExternal(url);

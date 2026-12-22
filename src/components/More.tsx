@@ -4,7 +4,7 @@ import { tr } from "../i18n";
 import { HistoryIcon, ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
-  onDrafts: () => void;
+  onDrafts?: () => void;
   storageError: boolean;
   onOverlay: () => void;
   newOverlay: boolean;
@@ -54,13 +54,15 @@ export default function More({
             {tr("Оверлей для Squad")}
             <span className="overlay-os">Windows</span>
           </button>
-          <button className="acct-item" onClick={go(onDrafts)}>
-            <HistoryIcon />
-            {tr("Черновики")}
-            <span className="overlay-os">
-              {storageError ? tr("Ошибка записи") : tr("Автосохранение")}
-            </span>
-          </button>
+          {onDrafts && (
+            <button className="acct-item" onClick={go(onDrafts)}>
+              <HistoryIcon />
+              {tr("Черновики")}
+              <span className="overlay-os">
+                {storageError ? tr("Ошибка записи") : tr("Автосохранение")}
+              </span>
+            </button>
+          )}
           <button className="acct-item" onClick={go(onPng)}>
             <ImageDownIcon />
             {tr("Сохранить картинкой")}

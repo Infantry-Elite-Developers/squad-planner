@@ -1,3 +1,4 @@
+import { open } from "./util.ts";
 import { expect, test } from "@playwright/test";
 
 type Plan = { marks: { aim?: string }[] };
@@ -86,7 +87,7 @@ test("the overlay offer uses a published installer and stays accessible on mobil
   await expect(dialog).toBeInViewport({ ratio: 1 });
 });
 
-test("guest mortar draft survives reload but a new tab starts clean", async ({ page, context }) => {
+test("guest mortar survives reload without creating a draft", async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
   await context.route("http://127.0.0.1:17321/**", (route) => route.abort());
   await page.goto("/");
@@ -107,14 +108,17 @@ test("guest mortar draft survives reload but a new tab starts clean", async ({ p
   await mortar(next);
   await expect(next.locator(".calc-gun")).toHaveCount(0);
   await next.locator(".more-btn").click();
-  await next.locator(".acct-item", { hasText: "Черновики" }).click();
-  await next.locator(".draft-row button").first().click();
-  await next.locator(".drafts .primary").click();
-  await expect(next.locator(".calc-gun")).toHaveCount(1);
-  await expect(next.locator(".calc-mark")).toHaveCount(1);
+  await expect(next.locator(".acct-pop")).toBeVisible();
+  await expect(next.locator(".acct-item", { hasText: "Черновики" })).toHaveCount(0);
+  expect(
+    await next.evaluate(() =>
+      Object.keys(localStorage).filter((key) => key.startsWith("sqp:draft:")),
+    ),
+  ).toEqual([]);
 });
 
-test("Sanxian mortar from a previous session is available only as a draft", async ({ page }) => {
+test("Sanxian mortar from a previous session is available only as a draft", async ({ browser }) => {
+  const page = await open(browser, "a");
   const sent: { guns: unknown[] }[] = [];
   await page.route("http://127.0.0.1:17321/**", async (route) => {
     if (route.request().method() !== "POST") return route.abort();
@@ -123,7 +127,7 @@ test("Sanxian mortar from a previous session is available only as a draft", asyn
   });
   await page.addInitScript(() => {
     localStorage.setItem("sqp:tour", "done");
-    if (localStorage.getItem("sqp:v1")) return;
+    sessionStorage.clear();
     localStorage.setItem(
       "sqp:v1",
       JSON.stringify({
@@ -150,4 +154,25 @@ test("Sanxian mortar from a previous session is available only as a draft", asyn
   await page.locator(".drafts .primary").click();
   await expect(page.locator(".calc-gun")).toHaveCount(1);
   await expect.poll(() => sent.at(-1)?.guns.length).toBe(1);
+});
+
+test("signed-in players can restore their own autosaved draft", async ({ browser }) => {
+  const page = await open(browser, "a");
+  const context = page.context();
+  await context.route("http://127.0.0.1:17321/**", (route) => route.abort());
+  await page.goto("/");
+  await page.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await page.locator(".leaflet-container").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator(".calc-gun")).toHaveCount(1);
+  const next = await context.newPage();
+  await page.close();
+  await next.goto("/");
+  await next.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await expect(next.locator(".calc-gun")).toHaveCount(0);
+  await next.locator(".more-btn").click();
+  await next.locator(".acct-item", { hasText: "Черновики" }).click();
+  await next.locator(".draft-row button").first().click();
+  await next.locator(".drafts .primary").click();
+  await expect(next.locator(".calc-gun")).toHaveCount(1);
 });

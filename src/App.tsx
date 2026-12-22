@@ -990,7 +990,7 @@ export default function App({ me }: { me: Me | null }) {
 
   useEffect(() => {
     try {
-      if (!migrated.current) {
+      if (me && !migrated.current) {
         migrateNotebooks(owner, init);
         migrated.current = true;
       }
@@ -1021,6 +1021,7 @@ export default function App({ me }: { me: Me | null }) {
     );
     if (!ok) storageFailed();
   }, [
+    me,
     owner,
     init,
     mapId,
@@ -1160,6 +1161,7 @@ export default function App({ me }: { me: Me | null }) {
 
   const previousDraft = useRef<{ map: string; value: string } | null>(null);
   useEffect(() => {
+    if (!me) return;
     const plan = snapshot();
     const value = JSON.stringify(plan);
     const prev = previousDraft.current;
@@ -1167,7 +1169,7 @@ export default function App({ me }: { me: Me | null }) {
     if (room || !prev || prev.map !== mapId || prev.value === value) return;
     if (blank && !picked.length && !Object.keys(hexOwn).length) return;
     if (!storeDraft(owner, plan)) storageFailed();
-  }, [snapshot, mapId, room, blank, picked, hexOwn, owner]);
+  }, [snapshot, mapId, room, blank, picked, hexOwn, owner, me]);
 
   const planSig = (s: Shared) =>
     JSON.stringify([
@@ -2543,7 +2545,7 @@ export default function App({ me }: { me: Me | null }) {
               </button>
             )}
             <More
-              onDrafts={() => setDraftsOpen(true)}
+              onDrafts={me ? () => setDraftsOpen(true) : undefined}
               storageError={storageError}
               onOverlay={showOverlay}
               newOverlay={!seenOverlay && !connected}
@@ -2909,7 +2911,7 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={() => setPend(null)}
           />
         )}
-        {draftsOpen && (
+        {me && draftsOpen && (
           <Drafts
             owner={owner}
             onClose={() => setDraftsOpen(false)}
