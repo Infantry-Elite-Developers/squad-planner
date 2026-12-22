@@ -1078,7 +1078,7 @@ button:focus-visible {
 .flag.cache .num {
   border-color: #f5a524;
 }
-.hexnum {
+.leaflet-marker-icon.hexnum {
   display: flex;
   align-items: center;
   justify-content: center;

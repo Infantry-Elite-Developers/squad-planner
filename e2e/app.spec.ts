@@ -1440,6 +1440,19 @@ test("a click anywhere on a hex changes its owner and a double click does not zo
   await p.locator("button.layers-btn").click();
   const count = p.locator(".hexcount");
   await expect(count).toHaveText("Наши 24Их 26Ничьи 14");
+  const offset = await p.locator(".hexnum").evaluateAll((markers) =>
+    Math.max(
+      ...markers.map((marker) => {
+        const box = marker.getBoundingClientRect();
+        const label = marker.querySelector("span")!.getBoundingClientRect();
+        return Math.hypot(
+          box.x + box.width / 2 - label.x - label.width / 2,
+          box.y + box.height / 2 - label.y - label.height / 2,
+        );
+      }),
+    ),
+  );
+  expect(offset).toBeLessThan(1);
   const at = async (n: number) => {
     const b = (await p.locator(".hexnum", { hasText: new RegExp(`^${n}$`) }).boundingBox())!;
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
