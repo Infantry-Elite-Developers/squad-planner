@@ -1,5 +1,4 @@
 import { useRef, useState, type ReactNode } from "react";
-import Support from "./Support";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
 import { HistoryIcon, ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
@@ -74,7 +73,6 @@ export default function More({
             <input type="checkbox" checked={hints} onChange={(e) => onHints(e.target.checked)} />
             {tr("Показывать подсказки")}
           </label>
-          <Support menu close={() => setOpen(false)} />
           <button className="acct-item" onClick={go(onLicense)}>
             <LockIcon />
             {tr("Лицензия")}

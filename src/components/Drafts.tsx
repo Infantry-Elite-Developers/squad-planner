@@ -33,7 +33,7 @@ export default function Drafts({ owner, onLoad, onClose }: Props) {
   }
   return (
     <dialog
-      className="support-dialog drafts"
+      className="drafts"
       ref={box}
       aria-label={tr("Черновики")}
       onClose={onClose}
@@ -44,7 +44,7 @@ export default function Drafts({ owner, onLoad, onClose }: Props) {
     >
       <section>
         <button
-          className="support-close"
+          className="draft-close"
           aria-label={tr("Закрыть")}
           onClick={() => box.current?.close()}
         >

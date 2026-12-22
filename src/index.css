@@ -2442,7 +2442,7 @@ button:focus-visible {
 .side-foot {
   margin-top: auto;
 }
-.side-foot > button {
+.side-foot button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2450,7 +2450,7 @@ button:focus-visible {
   width: 100%;
   height: var(--sp-h-control);
 }
-.side-foot > button:hover {
+.side-foot button:hover {
   color: var(--sp-brand-ink);
   border-color: var(--sp-text-3);
 }
@@ -6532,32 +6532,7 @@ button.cl-g:hover {
   }
 }
 
-.side-foot .support,
-.cr-body > .support {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--sp-text);
-  background: color-mix(in srgb, var(--sp-clan) 7%, var(--sp-bg-panel));
-  border: 1px solid color-mix(in srgb, var(--sp-clan) 30%, var(--sp-border));
-  height: 34px;
-}
-.side-foot .support {
-  margin-bottom: 6px;
-}
-.cr-body > .support {
-  margin-top: 16px;
-  padding-inline: 16px;
-}
-.support .icon,
-.support-dialog section > .icon {
-  color: var(--sp-clan);
-}
-.support:hover .icon {
-  fill: color-mix(in srgb, var(--sp-clan) 25%, transparent);
-}
-.support-dialog {
+.drafts {
   box-sizing: border-box;
   width: min(390px, calc(100vw - 28px));
   max-height: 88dvh;
@@ -6572,38 +6547,21 @@ button.cl-g:hover {
   letter-spacing: normal;
   text-transform: none;
 }
-.support-dialog::backdrop {
+.drafts::backdrop {
   background: #000a;
 }
-.support-dialog section {
+.drafts section {
   padding: 24px;
 }
-.support-dialog section > .icon {
-  width: 27px;
-  height: 27px;
-}
-.support-dialog h2 {
+.drafts h2 {
   margin: 8px 0;
   font: 700 26px/1.1 var(--sp-font-num);
 }
-.support-dialog p {
+.drafts p {
   color: var(--sp-text-2);
   margin: 10px 0 20px;
 }
-.support-dialog a {
-  display: block;
-  text-decoration: none;
-  background: var(--sp-primary-bg);
-  color: var(--sp-primary-fg);
-  text-align: center;
-  padding: 11px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-.support-dialog a:hover {
-  background: #fff;
-}
-.support-close {
+.draft-close {
   position: absolute;
   right: 10px;
   top: 10px;
@@ -6634,7 +6592,7 @@ button.cl-g:hover {
   font-size: 12px;
 }
 .draft-row button:hover,
-.support-close:hover {
+.draft-close:hover {
   background: var(--sp-bg-hover);
 }
 .draft-row button:last-child {

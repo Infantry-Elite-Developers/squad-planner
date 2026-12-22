@@ -114,18 +114,6 @@ test("guest mortar draft survives reload but a new tab starts clean", async ({ p
   await expect(next.locator(".calc-mark")).toHaveCount(1);
 });
 
-test("Boosty support opens only on request", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
-  await page.route("http://127.0.0.1:17321/**", (route) => route.abort());
-  await page.goto("/");
-  await page.locator(".side-foot .support").click();
-  const link = page.locator(".support-dialog[open] a");
-  await expect(link).toHaveAttribute("href", "https://boosty.to/xreddead");
-  await expect(link).toBeInViewport();
-  await page.keyboard.press("Escape");
-  await expect(link).toHaveCount(0);
-});
-
 test("Sanxian mortar from a previous session is available only as a draft", async ({ page }) => {
   const sent: { guns: unknown[] }[] = [];
   await page.route("http://127.0.0.1:17321/**", async (route) => {

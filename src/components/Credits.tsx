@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { createPortal } from "react-dom";
 import { LEADER, TEAM, type Person } from "../../shared/credits";
 import { tr } from "../i18n";
-import Support from "./Support";
 import "../credits.css";
 
 const GLYPHS = "ABCDEFGHKLMNPRSTVXZ0123456789#/<>[]";
@@ -336,7 +335,6 @@ export default function Credits({
             <Card key={p.name} p={p} i={half + i + 1} face={p.id ? faces[p.id] : undefined} />
           ))}
         </div>
-        <Support />
         <div className="cr-foot">
           [PE] 2026 · {tr("все права защищены")} ·{" "}
           <button onClick={onLicense}>{tr("Лицензия")}</button>
