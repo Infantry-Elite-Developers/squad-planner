@@ -5,7 +5,7 @@ import ToolIcon from "../components/ToolIcon";
 import { tr } from "../i18n";
 import { mapsInfo, type MapInfo } from "../map/maps";
 import { gridRef } from "../map/grid";
-import { hotkeyLabel, type Plan, type Target } from "./state";
+import { hotkeyLabel, type Plan, type Target, type UpdateState } from "./state";
 
 export function MapPicker({
   maps,
@@ -162,6 +162,8 @@ export function Options({
   names: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [update, setUpdate] = useState<UpdateState>();
+  useEffect(() => window.overlay?.onUpdate?.(setUpdate), []);
   const [pass, setPass] = useState("CommandOrControl+Shift+P");
   const [key, setKey] = useState(hotkey);
   const [error, setError] = useState(false);
@@ -190,6 +192,7 @@ export function Options({
     <>
       <button
         className="settings"
+        data-ready={update?.status === "ready"}
         title={tr("Настройки")}
         onClick={() => {
           setKey(hotkey);
@@ -245,6 +248,35 @@ export function Options({
               {error && <p role="alert">{tr("Горячая клавиша недоступна")}</p>}
             </>
           )}
+          {update && (
+            <div className="update-row">
+              <div>
+                Squad Planner • v{update.version}
+                <small>
+                  {update.status === "ready"
+                    ? tr("Готово к установке · {v}", { v: update.next! })
+                    : update.status === "downloading"
+                      ? tr("Загрузка обновления · {n}%", { n: update.percent ?? 0 })
+                      : update.status === "error"
+                        ? tr("Не удалось проверить обновление")
+                        : update.status === "current"
+                          ? tr("Последняя версия")
+                          : update.status === "dev"
+                            ? tr("Локальная сборка")
+                            : tr("Проверка обновлений…")}
+                </small>
+              </div>
+              {update.status === "ready" ? (
+                <button onClick={() => window.overlay?.installUpdate()}>
+                  {tr("Перезапустить")}
+                </button>
+              ) : (
+                ["current", "error"].includes(update.status) && (
+                  <button onClick={() => window.overlay?.checkUpdate()}>{tr("Проверить")}</button>
+                )
+              )}
+            </div>
+          )}
           <button className="primary" onClick={submit}>
             {tr("Сохранить")}
           </button>
@@ -254,13 +286,25 @@ export function Options({
   );
 }
 
+export function SyncStatus({ connected }: { connected: boolean }) {
+  const text = connected ? tr("Планировщик подключён") : tr("Нет связи с планировщиком");
+  return (
+    <span className="sync-status" data-on={connected} role="status" title={text} aria-label={text}>
+      <i />
+      <span>{connected ? tr("На связи") : tr("Нет связи")}</span>
+    </span>
+  );
+}
+
 export function Mortar({
+  connected,
   plan,
   compact,
   toggle,
   focus,
   open,
 }: {
+  connected: boolean;
   plan?: Plan;
   compact: boolean;
   toggle: () => void;
@@ -282,6 +326,7 @@ export function Mortar({
         <h2>
           <ToolIcon id="calc" />
           {tr("Миномёт")}
+          {compact && <SyncStatus connected={connected} />}
         </h2>
         <button onClick={toggle} title={tr(compact ? "Развернуть карту" : "Свернуть карту")}>
           {compact ? <MapIcon /> : <span className="collapse-icon" />}
@@ -326,7 +371,11 @@ export function Mortar({
       ) : (
         <div className="empty">
           <img src="./markers/default/deployables/deployable_mortars.svg" alt="" />
-          <p>{tr("Добавьте орудие и цели в планировщике.")}</p>
+          <p>
+            {connected
+              ? tr("Добавьте орудие и цели в планировщике.")
+              : tr("Откройте планировщик для синхронизации.")}
+          </p>
           <button onClick={open}>{tr("Открыть планировщик")} ↗</button>
         </div>
       )}

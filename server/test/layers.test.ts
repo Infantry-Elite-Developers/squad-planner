@@ -168,3 +168,21 @@ test("every zone on every map has all its sizes, so none is missing from the map
   );
   assert.deepEqual(broken, []);
 });
+
+test("Goose Bay Invasion tracks out-of-order flags in both directions", () => {
+  const layer = maps.goosebay.layers.find((l) => l.id === "GooseBay_Invasion_v1") as GameLayer;
+  const partial = solve(layer, [3, 48], 1);
+  assert.equal(partial.pinned.get(3), 5);
+  assert.equal(partial.pinned.get(48), 4);
+  assert.equal(partial.next, 1);
+  for (const side of [0, 1] as const) {
+    const solved = solve(layer, [47, 48, 3, 50, 59], side);
+    const order = [3, 48, 47, 50, 59];
+    if (side) order.reverse();
+    assert.deepEqual(
+      order.map((id) => solved.pinned.get(id)),
+      [1, 2, 3, 4, 5],
+    );
+    assert.equal(solved.next, 6);
+  }
+});

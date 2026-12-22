@@ -58,14 +58,21 @@ export function solve(layer: Layer, picked: number[], us: 0 | 1): Solved {
   const routes = layer.lanes.map((ln) => ln.clusters);
   const fromEnd = us === 1;
   const cons: Con[] = [];
+  let steps = run(routes, cons, fromEnd);
   for (const id of picked) {
-    const can = run(routes, cons, fromEnd).get(id);
+    const can = steps.get(id);
     if (!can?.size) continue;
     const next = nextOf(cons);
     cons.push({ id, step: can.has(next) ? next : null });
+    steps = run(routes, cons, fromEnd);
+    for (const c of cons) {
+      if (c.step !== null) continue;
+      const options = steps.get(c.id);
+      if (options?.size === 1) c.step = [...options][0];
+    }
   }
   return {
-    steps: run(routes, cons, fromEnd),
+    steps,
     pinned: new Map(cons.map((c) => [c.id, c.step])),
     next: nextOf(cons),
     last: Math.max(0, ...routes.map((r) => r.length)),

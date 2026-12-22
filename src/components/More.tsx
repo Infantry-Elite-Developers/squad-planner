@@ -1,9 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
-import { ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
+import { HistoryIcon, ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
+  onDrafts?: () => void;
+  storageError: boolean;
   onOverlay: () => void;
   newOverlay: boolean;
   hints: boolean;
@@ -22,6 +24,8 @@ export default function More({
   onHelp,
   onLicense,
   onOverlay,
+  onDrafts,
+  storageError,
   newOverlay,
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -50,6 +54,15 @@ export default function More({
             {tr("Оверлей для Squad")}
             <span className="overlay-os">Windows</span>
           </button>
+          {onDrafts && (
+            <button className="acct-item" onClick={go(onDrafts)}>
+              <HistoryIcon />
+              {tr("Черновики")}
+              <span className="overlay-os">
+                {storageError ? tr("Ошибка записи") : tr("Автосохранение")}
+              </span>
+            </button>
+          )}
           <button className="acct-item" onClick={go(onPng)}>
             <ImageDownIcon />
             {tr("Сохранить картинкой")}

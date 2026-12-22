@@ -6531,3 +6531,97 @@ button.cl-g:hover {
     color: var(--sp-text-3);
   }
 }
+
+.drafts {
+  box-sizing: border-box;
+  width: min(390px, calc(100vw - 28px));
+  max-height: 88dvh;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  color: var(--sp-text);
+  background: var(--sp-bg-panel);
+  box-shadow: var(--sp-shadow-pop);
+  text-align: left;
+  font: 14px/1.45 var(--sp-font);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.drafts::backdrop {
+  background: #000a;
+}
+.drafts section {
+  padding: 24px;
+}
+.drafts h2 {
+  margin: 8px 0;
+  font: 700 26px/1.1 var(--sp-font-num);
+}
+.drafts p {
+  color: var(--sp-text-2);
+  margin: 10px 0 20px;
+}
+.draft-close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: none;
+  border: 0;
+  font-size: 20px;
+}
+.draft-row {
+  display: flex;
+  align-items: center;
+  padding: 5px 0;
+  border-top: 1px solid var(--sp-border-strong);
+  gap: 6px;
+}
+.draft-row button {
+  border: none;
+  background: none;
+  padding: 8px;
+}
+.draft-row button:first-child {
+  text-align: left;
+  flex: 1;
+}
+.draft-row small {
+  display: block;
+  color: var(--sp-text-2);
+  margin-top: 5px;
+  font-size: 12px;
+}
+.draft-row button:hover,
+.draft-close:hover {
+  background: var(--sp-bg-hover);
+}
+.draft-row button:last-child {
+  color: var(--sp-text-2);
+}
+.draft-row button:last-child:hover {
+  color: var(--sp-danger-ink);
+}
+.overlay-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sp-text-3);
+}
+.overlay-entry[data-new="true"] .overlay-led {
+  display: none;
+}
+.overlay-entry[data-connected="true"] .overlay-led {
+  background: currentColor;
+  box-shadow: 0 0 0 3px #85d7a220;
+}
+@media (max-width: 1150px) {
+  .overlay-led {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+  }
+}
+.more .acct-pop {
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+}

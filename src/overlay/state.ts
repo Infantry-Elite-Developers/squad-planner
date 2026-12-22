@@ -32,16 +32,26 @@ export type Plan = {
   marks: Target[];
 };
 
+export type UpdateState = {
+  version: string;
+  status: "idle" | "dev" | "checking" | "current" | "error" | "downloading" | "ready";
+  next?: string;
+  percent?: number;
+};
+
 declare global {
   interface Window {
     overlay?: {
+      checkUpdate: () => void;
+      installUpdate: () => void;
+      onUpdate: (callback: (state: UpdateState) => void) => () => void;
       points: (selection: Selection) => void;
       hide: () => void;
       openExternal: (url: string) => void;
       setAutostart: (enabled: boolean) => void;
       setHotkey: (value: string, pass: string) => Promise<boolean>;
       compact: (height: number) => void;
-      onState: (callback: (state: Plan) => void) => () => void;
+      onState: (callback: (state: Plan | null) => void) => () => void;
     };
   }
 }

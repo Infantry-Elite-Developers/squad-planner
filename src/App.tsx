@@ -5,6 +5,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -30,6 +31,8 @@ import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
+import Drafts from "./components/Drafts";
+import { readNotebook, migrateNotebooks, storeDraft } from "./drafts";
 import More from "./components/More";
 import OverlayOffer from "./components/OverlayOffer";
 import Sidebar, { type Tab } from "./components/Sidebar";
@@ -268,7 +271,12 @@ export default function App({ me }: { me: Me | null }) {
     window.history.replaceState(null, "", "/");
     setNotFound(false);
   };
-  const [init] = useState(loadLocal);
+  const owner = me?.id ?? "guest";
+  const [init] = useState(() => loadLocal(owner));
+  const [draftsOpen, setDraftsOpen] = useState(false);
+  const migrated = useRef(false);
+  const [storageError, setStorageError] = useState(false);
+  const storageFailed = useEffectEvent(() => setStorageError(true));
   const [mapId, setMapId] = useState(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id);
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
@@ -340,9 +348,9 @@ export default function App({ me }: { me: Me | null }) {
     (v): v is number => typeof v === "number" && [2, 4, 7, 12].includes(v),
   );
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
-  const [old] = useState(() => (init?.guns || init?.marks ? null : legacy()));
-  const [guns, setGuns] = useState<Record<string, Gun[]>>(init?.guns ?? old?.guns ?? {});
-  const [marks, setMarks] = useState<Record<string, Mark[]>>(init?.marks ?? old?.marks ?? {});
+  const [notebook] = useState(() => readNotebook(owner, init) ?? legacy());
+  const [guns, setGuns] = useState<Record<string, Gun[]>>(notebook.guns);
+  const [marks, setMarks] = useState<Record<string, Mark[]>>(notebook.marks);
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(init?.gcols ?? {});
   const [phases, setPhases] = useState<Record<string, Phase[]>>(init?.phases ?? {});
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
@@ -454,7 +462,7 @@ export default function App({ me }: { me: Me | null }) {
     });
     const controller = new AbortController();
     const send = () => {
-      if (document.hidden) return;
+      if (document.hidden || /^#(p|s)=/.test(location.hash)) return;
       fetch("http://127.0.0.1:17321/state", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -496,7 +504,13 @@ export default function App({ me }: { me: Me | null }) {
   const cmdPick = cmdKeys.includes(cmdAbility) ? cmdAbility : (cmdKeys[0] ?? "");
   const ability = cmdPick.split(":").pop()!;
   const names = gnames[mapId] ?? NO_NAMES;
-  const blank = !objects.length && !draws.length && !zoneList.length && phs.length < 2;
+  const blank =
+    !objects.length &&
+    !draws.length &&
+    !zoneList.length &&
+    phs.length < 2 &&
+    !gunList.length &&
+    !markList.length;
 
   const [room, setRoom] = useState<Room | null>(() => (me ? readRoom() : null));
   useEffect(() => saveRoom(room), [room]);
@@ -506,7 +520,6 @@ export default function App({ me }: { me: Me | null }) {
     id?: string;
   } | null>(null);
   const [pend, setPend] = useState<{ to: string | null } | null>(null);
-  const [guestMap, setGuestMap] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const saved = useRef<Record<string, string>>({});
   const mark = useRef<string | null>(null);
@@ -768,21 +781,55 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
-  useEffect(() => {
+  const receivePoints = useEffectEvent((event: MessageEvent) => {
     if (!layer || !randomized(layer) || room?.view) return;
-    const stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
-    stream.onopen = () => window.dispatchEvent(new Event("overlay-connected"));
-    stream.onerror = () => setConnected(false);
-    stream.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if (data.mapId !== mapId || data.layerId !== layerId || !Array.isArray(data.picked)) return;
-      if (data.side !== 0 && data.side !== 1) return;
-      if (data.side !== us) setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
-      setUs(data.side);
-      setPicked(nums(data.picked));
+    let data;
+    try {
+      data = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    if (!data) return;
+    if (data.mapId !== mapId || data.layerId !== layerId || !Array.isArray(data.picked)) return;
+    if (data.side !== 0 && data.side !== 1) return;
+    if (data.side !== us) setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
+    setUs(data.side);
+    setPicked(nums(data.picked));
+  });
+  useEffect(() => {
+    let stream: EventSource | undefined;
+    let retry: number | undefined;
+    const resume = () => window.dispatchEvent(new Event("overlay-connected"));
+    const close = () => {
+      clearTimeout(retry);
+      stream?.close();
+      stream = undefined;
     };
-    return () => stream.close();
-  }, [overlayId, mapId, layerId, layer, room?.view, us]);
+    const connect = () => {
+      if (stream) return;
+      clearTimeout(retry);
+      stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
+      stream.onopen = resume;
+      stream.addEventListener("resume", resume);
+      stream.addEventListener("standby", () => setConnected(false));
+      stream.onmessage = (event) => receivePoints(event);
+      stream.onerror = () => {
+        close();
+        setConnected(false);
+        retry = window.setTimeout(connect, 10000);
+      };
+    };
+    connect();
+    window.addEventListener("pagehide", close);
+    window.addEventListener("pageshow", connect);
+    window.addEventListener("focus", connect);
+    return () => {
+      close();
+      window.removeEventListener("pagehide", close);
+      window.removeEventListener("pageshow", connect);
+      window.removeEventListener("focus", connect);
+    };
+  }, [overlayId]);
   const invasion = oneSided(layer?.mode);
   const deckTeams = useMemo(() => {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
@@ -942,25 +989,41 @@ export default function App({ me }: { me: Me | null }) {
   }, [hist, flash, inRoom, liveRedo]);
 
   useEffect(() => {
-    saveLocal({
-      mapId,
-      layerId,
-      us,
-      picked,
-      own: hexOwn,
-      plans,
-      lines,
-      teams,
-      gnames,
-      gcols,
-      zones,
-      guns,
-      marks,
-      losses,
-      phases,
-      phase: curPh,
-    });
+    try {
+      if (me && !migrated.current) {
+        migrateNotebooks(owner, init);
+        migrated.current = true;
+      }
+    } catch {
+      storageFailed();
+      return;
+    }
+    const ok = saveLocal(
+      {
+        mapId,
+        layerId,
+        us,
+        picked,
+        own: hexOwn,
+        plans,
+        lines,
+        teams,
+        gnames,
+        gcols,
+        zones,
+        guns,
+        marks,
+        losses,
+        phases,
+        phase: curPh,
+      },
+      owner,
+    );
+    if (!ok) storageFailed();
   }, [
+    me,
+    owner,
+    init,
     mapId,
     layerId,
     us,
@@ -983,7 +1046,7 @@ export default function App({ me }: { me: Me | null }) {
     if (!s || !hasMap(s.m)) return false;
     setRoom(null);
     setMapId(s.m);
-    setLayerId(typeof s.l === "string" ? s.l : firstLayer(s.m));
+    setLayerId(mapsInfo[s.m]?.layers.some((l) => l.id === s.l) ? s.l : firstLayer(s.m));
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
     setHexOwn(owners(s.hx));
@@ -1029,6 +1092,7 @@ export default function App({ me }: { me: Me | null }) {
         );
     load.then((s) => {
       history.replaceState(null, "", window.location.pathname + window.location.search);
+      window.setTimeout(() => window.dispatchEvent(new Event("overlay-connected")), 100);
       if (s === "gone") flash(tr("Ссылка устарела"));
       else flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
     });
@@ -1052,30 +1116,60 @@ export default function App({ me }: { me: Me | null }) {
     }
   };
 
-  const snapshot = (): Shared => ({
-    v: 1,
-    m: mapId,
-    l: layerId,
-    u: us,
-    p: picked,
-    o: plans[mapId] ?? EMPTY,
-    d: lines[mapId] ?? NO_LINES,
-    f:
-      phs.length > 1
-        ? phs.map((f) => ({
-            n: f.name,
-            o: plans[planKey(mapId, f.id)] ?? EMPTY,
-            d: lines[planKey(mapId, f.id)] ?? NO_LINES,
-          }))
-        : undefined,
-    t: teams,
-    gn: names,
-    gc: gcols[mapId],
-    z: zoneList,
-    hx: Object.keys(hexOwn).length ? hexOwn : undefined,
-    mg: gunList.length ? gunList : undefined,
-    mt: markList.length ? markList : undefined,
-  });
+  const snapshot = useCallback(
+    (): Shared => ({
+      v: 1,
+      m: mapId,
+      l: layerId,
+      u: us,
+      p: picked,
+      o: plans[mapId] ?? EMPTY,
+      d: lines[mapId] ?? NO_LINES,
+      f:
+        phs.length > 1
+          ? phs.map((f) => ({
+              n: f.name,
+              o: plans[planKey(mapId, f.id)] ?? EMPTY,
+              d: lines[planKey(mapId, f.id)] ?? NO_LINES,
+            }))
+          : undefined,
+      t: teams,
+      gn: names,
+      gc: gcols[mapId],
+      z: zoneList,
+      hx: Object.keys(hexOwn).length ? hexOwn : undefined,
+      mg: gunList.length ? gunList : undefined,
+      mt: markList.length ? markList : undefined,
+    }),
+    [
+      mapId,
+      layerId,
+      us,
+      picked,
+      plans,
+      lines,
+      phs,
+      teams,
+      names,
+      gcols,
+      zoneList,
+      hexOwn,
+      gunList,
+      markList,
+    ],
+  );
+
+  const previousDraft = useRef<{ map: string; value: string } | null>(null);
+  useEffect(() => {
+    if (!me) return;
+    const plan = snapshot();
+    const value = JSON.stringify(plan);
+    const prev = previousDraft.current;
+    previousDraft.current = { map: mapId, value };
+    if (room || !prev || prev.map !== mapId || prev.value === value) return;
+    if (blank && !picked.length && !Object.keys(hexOwn).length) return;
+    if (!storeDraft(owner, plan)) storageFailed();
+  }, [snapshot, mapId, room, blank, picked, hexOwn, owner, me]);
 
   const planSig = (s: Shared) =>
     JSON.stringify([
@@ -1095,18 +1189,8 @@ export default function App({ me }: { me: Me | null }) {
   const unsaved = () => !blank && saved.current[mapId] !== planSig(snapshot());
   const goMap = (id: string) => {
     if (id === mapId) return;
-    if (room) {
-      chMap(id);
-      return;
-    }
-    if (me) {
-      if (unsaved()) setPend({ to: id });
-      else chMap(id);
-    } else if (!blank) {
-      setGuestMap(id);
-    } else {
-      chMap(id);
-    }
+    if (!room && me && unsaved()) setPend({ to: id });
+    else chMap(id);
   };
   const fresh = () => {
     clear();
@@ -1941,6 +2025,8 @@ export default function App({ me }: { me: Me | null }) {
     setGnames((p) => ({ ...p, [mapId]: {} }));
     setGcols((p) => ({ ...p, [mapId]: {} }));
     setZones((p) => ({ ...p, [mapId]: [] }));
+    setGuns((p) => ({ ...p, [mapId]: [] }));
+    setMarks((p) => ({ ...p, [mapId]: [] }));
     setTac((t) => (t?.map === mapId ? null : t));
     setArmed(null);
     setSel([]);
@@ -2411,13 +2497,14 @@ export default function App({ me }: { me: Me | null }) {
               className="wide overlay-entry"
               data-connected={connected}
               data-new={!seenOverlay && !connected}
-              title={connected ? tr("Оверлей подключён") : tr("Оверлей для Squad")}
+              title={connected ? tr("Оверлей подключён") : tr("Оверлей не подключён")}
               aria-label={connected ? tr("Оверлей подключён") : tr("Оверлей для Squad")}
               aria-haspopup="dialog"
               onClick={showOverlay}
             >
               <OverlayIcon />
               <span>{tr("Оверлей")}</span>
+              <i className="overlay-led" />
             </button>
             <button
               className="wide"
@@ -2458,6 +2545,8 @@ export default function App({ me }: { me: Me | null }) {
               </button>
             )}
             <More
+              onDrafts={me ? () => setDraftsOpen(true) : undefined}
+              storageError={storageError}
               onOverlay={showOverlay}
               newOverlay={!seenOverlay && !connected}
               hints={hints}
@@ -2822,23 +2911,17 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={() => setPend(null)}
           />
         )}
-        {guestMap && (
-          <ConfirmDialog
-            title={tr("План на карте не сохранён")}
-            text={tr(
-              "В гостевом режиме нельзя сохранять тактики. При смене карты текущий план на {map} очистится. Войди через Discord, чтобы сохранять тактики в облако.",
-              { map: map.name },
-            )}
-            confirm={tr("Сбросить и сменить")}
-            onConfirm={() => {
-              clear();
-              chMap(guestMap);
-              setGuestMap(null);
+        {me && draftsOpen && (
+          <Drafts
+            owner={owner}
+            onClose={() => setDraftsOpen(false)}
+            onLoad={(plan) => {
+              if (apply(plan)) {
+                setTac(null);
+                setSel([]);
+                flash(tr("Черновик восстановлен"));
+              }
             }}
-            extra={tr("Войти через Discord")}
-            extraClass="discord"
-            onExtra={login}
-            onCancel={() => setGuestMap(null)}
           />
         )}
         {desk && (
@@ -2892,15 +2975,20 @@ export default function App({ me }: { me: Me | null }) {
           <ConfirmDialog
             title={tr("Очистить карту?")}
             text={undoText(
-              phs.length > 1
+              gunList.length || markList.length
                 ? tr(
-                    "С карты {map} будут удалены все фазы ({c}) со всеми объектами и линиями. Отменить можно через Ctrl+Z.",
-                    { map: map.name, c: phs.length },
+                    "Все фазы, объекты, линии, орудия и цели на карте {map} будут удалены. Отменить можно через Ctrl+Z.",
+                    { map: map.name },
                   )
-                : tr(
-                    "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
-                    { map: map.name, o: objects.length, d: draws.length },
-                  ),
+                : phs.length > 1
+                  ? tr(
+                      "С карты {map} будут удалены все фазы ({c}) со всеми объектами и линиями. Отменить можно через Ctrl+Z.",
+                      { map: map.name, c: phs.length },
+                    )
+                  : tr(
+                      "С карты {map} будут удалены все объекты: {o}, линии: {d}. Отменить можно через Ctrl+Z.",
+                      { map: map.name, o: objects.length, d: draws.length },
+                    ),
             )}
             confirm={tr("Очистить")}
             onConfirm={clear}

@@ -75,6 +75,18 @@ function bindKeys(keys) {
 }
 let overlayState;
 const planners = new Map();
+let disconnect;
+function checkPlanner(id) {
+  if (overlayState?.overlayId !== id) return;
+  clearTimeout(disconnect);
+  if (planners.has(id)) return;
+  disconnect = setTimeout(() => {
+    if (overlayState?.overlayId !== id || planners.has(id)) return;
+    overlayState = undefined;
+    windowRef?.webContents.send("overlay-state", null);
+    for (const stream of planners.values()) stream.write("event: resume\ndata: {}\n\n");
+  }, 1800);
+}
 ipcMain.on("overlay-points", (event, points) => {
   if (
     event.sender !== windowRef?.webContents ||
@@ -168,8 +180,10 @@ else
           });
           response.write("retry: 5000\n\n");
           planners.set(id, response);
+          checkPlanner(id);
           response.on("close", () => {
             if (planners.get(id) === response) planners.delete(id);
+            checkPlanner(id);
           });
           return;
         }
@@ -203,7 +217,11 @@ else
                 response.writeHead(400).end();
                 return;
               }
+              if (overlayState?.overlayId !== state.overlayId) {
+                planners.get(overlayState?.overlayId)?.write("event: standby\ndata: {}\n\n");
+              }
               overlayState = state;
+              checkPlanner(state.overlayId);
               windowRef?.webContents.send("overlay-state", overlayState);
               response.writeHead(204);
               response.end();
@@ -219,6 +237,7 @@ else
       })
       .listen(17321, "127.0.0.1");
     if (!watchOnly) createWindow();
+    require("./updates.cjs").setupUpdates(() => windowRef);
     if (watchOnly || app.getLoginItemSettings(login).openAtLogin) watchSquad(true);
     tray = new Tray(path.join(__dirname, "..", "public", "icon-192.png"));
     tray.setToolTip("Squad Planner Overlay");

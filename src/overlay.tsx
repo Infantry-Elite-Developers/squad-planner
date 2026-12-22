@@ -7,7 +7,7 @@ import { tr } from "./i18n";
 import { FlagIcon, LayersIcon, UndoIcon, HistoryIcon } from "./components/Icons";
 import ToolIcon from "./components/ToolIcon";
 import TacticalMap from "./overlay/TacticalMap";
-import { Candidates, Options, Mortar, MapPicker } from "./overlay/Panels";
+import { Candidates, Options, Mortar, MapPicker, SyncStatus } from "./overlay/Panels";
 import {
   hotkeyLabel,
   layersFor,
@@ -64,6 +64,11 @@ export default function Overlay() {
     }
 
     return window.overlay?.onState((data) => {
+      if (!data) {
+        setRemote(undefined);
+        setFocus(null);
+        return;
+      }
       const value = readPlan(data);
       if (!value) return;
       setRemote(value);
@@ -128,6 +133,7 @@ export default function Overlay() {
   }
   const mortar = (
     <Mortar
+      connected={!!remote}
       plan={compact ? remote : plan}
       compact={compact}
       toggle={toggle}
@@ -163,6 +169,7 @@ export default function Overlay() {
             {tr("Миномёт")}
           </button>
         </nav>
+        <SyncStatus connected={!!remote} />
         <Options
           hotkey={hotkey}
           grid={grid}
@@ -243,7 +250,7 @@ export default function Overlay() {
         </button>
         <div className="progress-title">
           <FlagIcon />
-          <span>{tr("Точки")}</span> {picked.length} / {result.last}
+          <span>{tr("Точки")}</span> {result.pinned.size} / {result.last}
         </div>
         <div className="progress">
           {Array.from({ length: result.last }, (_, i) => {

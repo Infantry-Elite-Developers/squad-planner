@@ -1,5 +1,10 @@
 appId: org.infantryelite.squadplanner.overlay
 productName: Squad Planner Overlay
+publish:
+  provider: github
+  owner: Infantry-Elite-Developers
+  repo: squad-planner
+  releaseType: release
 directories:
   output: release
 files:
