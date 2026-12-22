@@ -6601,24 +6601,34 @@ button.cl-g:hover {
 .draft-row button:last-child:hover {
   color: var(--sp-danger-ink);
 }
-.overlay-led {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sp-text-3);
+.overlay-os {
+  margin-left: auto;
+  color: var(--sp-text-3);
+  font-size: 12px;
 }
-.overlay-entry[data-new="true"] .overlay-led {
-  display: none;
+@media (min-width: 801px) and (max-width: 1020px) {
+  .topbar .dd-x,
+  .topbar .live-txt,
+  .topbar .live-name {
+    display: none;
+  }
+  .topbar .isl {
+    gap: 1px;
+  }
+  .topbar .isl > button:not(.primary) {
+    padding-inline: 5px;
+  }
+  .topbar .logo-txt {
+    font-size: 0;
+    gap: 0;
+  }
+  .topbar .logo-txt b {
+    font-size: 16px;
+  }
 }
-.overlay-entry[data-connected="true"] .overlay-led {
-  background: currentColor;
-  box-shadow: 0 0 0 3px #85d7a220;
-}
-@media (max-width: 1150px) {
-  .overlay-led {
-    position: absolute;
-    right: 2px;
-    top: 2px;
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .more .acct-pop {
+    width: min(300px, calc(100vw - 64px));
   }
 }
 .more .acct-pop {
