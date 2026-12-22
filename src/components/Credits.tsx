@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { LEADER, TEAM, type Person } from "../../shared/credits";
 import { tr } from "../i18n";
 import "../credits.css";
 
-const GLYPHS = "ABCDEFGHKLMNPRSTVXZ0123456789#/<>[]";
 const SWEEP = 7;
 const GAP = 28;
 
@@ -71,29 +70,6 @@ const paint = (el: HTMLElement | null | undefined, c: Contact) => {
   el.classList.add("hit");
 };
 
-function Scramble({ text, delay }: { text: string; delay: number }) {
-  const [out, setOut] = useState("");
-  useEffect(() => {
-    let raf = 0;
-    const t0 = performance.now() + delay;
-    const step = (now: number) => {
-      const k = (now - t0) / 650;
-      const n = Math.floor(k * text.length);
-      setOut(
-        k < 0
-          ? ""
-          : [...text]
-              .map((c, i) => (i < n || c === " " ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
-              .join(""),
-      );
-      if (n < text.length) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [text, delay]);
-  return <>{out}</>;
-}
-
 type Face = { name: string | null; avatar: string | null };
 
 const ICONS = {
@@ -107,31 +83,11 @@ const ICONS = {
 const LABELS = { youtube: "YouTube", twitch: "Twitch", discord: "Discord" };
 
 function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const tilt = (e: PointerEvent) => {
-    const el = ref.current!;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--rx", `${(0.5 - y) * 16}deg`);
-    el.style.setProperty("--ry", `${(x - 0.5) * 20}deg`);
-    el.style.setProperty("--gx", `${x * 100}%`);
-    el.style.setProperty("--gy", `${y * 100}%`);
-  };
-  const rest = () => {
-    ref.current!.style.setProperty("--rx", "0deg");
-    ref.current!.style.setProperty("--ry", "0deg");
-  };
   const src = face?.avatar && `${face.avatar}?size=256`;
   const name = p.name;
   return (
     <div className={lead ? "cr-slot lead" : "cr-slot"} style={{ "--i": i } as CSSProperties}>
-      <div
-        className={lead ? "cr-card cr-lead" : "cr-card"}
-        ref={ref}
-        onPointerMove={tilt}
-        onPointerLeave={rest}
-      >
+      <div className={lead ? "cr-card cr-lead" : "cr-card"}>
         {["tl", "tr", "bl", "br"].map((c) => (
           <span key={c} className={`cr-c ${c}`} />
         ))}
@@ -160,9 +116,7 @@ function Card({ p, i, face, lead }: { p: Person; i: number; face?: Face; lead?: 
         </div>
         <div className="cr-info">
           <div className="cr-label">{lead ? tr("Командование") : tr("Разработка")}</div>
-          <div className="cr-name">
-            <Scramble text={name} delay={1100 + i * 160} />
-          </div>
+          <div className="cr-name">{name}</div>
           <div className="cr-role">{tr(p.role)}</div>
           {p.work.length > 0 && (
             <ul className="cr-work">
@@ -207,16 +161,6 @@ export default function Credits({
   const half = Math.ceil(TEAM.length / 2);
   const [faces, setFaces] = useState<Record<string, Face>>({});
   const [out, setOut] = useState(false);
-  const dust = useMemo(
-    () =>
-      Array.from({ length: 28 }, () => ({
-        "--x": `${Math.random() * 100}%`,
-        "--dx": `${(Math.random() - 0.5) * 120}px`,
-        "--d": `${7 + Math.random() * 9}s`,
-        "--w": `${-Math.random() * 14}s`,
-      })) as CSSProperties[],
-    [],
-  );
   const [blips, setBlips] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const dots = useRef<(HTMLElement | null)[]>([]);
@@ -296,7 +240,39 @@ export default function Credits({
       onMouseDown={close}
     >
       <div className="cr-bg">
+        <svg className="cr-relief" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="cr-warp">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.004 0.006"
+                numOctaves="3"
+                seed="7"
+              />
+              <feDisplacementMap in="SourceGraphic" scale="120" />
+            </filter>
+          </defs>
+          <g filter="url(#cr-warp)" fill="none" stroke="#5c584f" strokeWidth="1" opacity="0.2">
+            <ellipse cx="600" cy="400" rx="120" ry="90" />
+            <ellipse cx="600" cy="400" rx="220" ry="165" />
+            <ellipse cx="600" cy="400" rx="330" ry="250" />
+            <ellipse cx="600" cy="400" rx="450" ry="340" />
+            <ellipse cx="600" cy="400" rx="580" ry="440" />
+            <ellipse cx="600" cy="400" rx="720" ry="560" />
+          </g>
+        </svg>
+        <div className="cr-stencil" aria-hidden="true">
+          ПЕХ ЭЛИТА
+        </div>
+        <div className="cr-mapgrid" />
+        <div className="cr-rings" />
         <div className="cr-radar" />
+        <div className="cr-compass" aria-hidden="true">
+          <b className="n">N</b>
+          <b className="e">E</b>
+          <b className="s">S</b>
+          <b className="w">W</b>
+        </div>
         <div className="cr-blips">
           {Array.from({ length: blips }, (_, i) => (
             <i
@@ -309,21 +285,52 @@ export default function Credits({
             </i>
           ))}
         </div>
-        <div className="cr-floor" />
-        <div className="cr-dust">
-          {dust.map((s, i) => (
-            <i key={i} style={s} />
-          ))}
+      </div>
+
+      <div className="cr-furniture" aria-hidden="true">
+        <i className="cr-corner tl" />
+        <i className="cr-corner tr" />
+        <i className="cr-corner bl" />
+        <i className="cr-corner br" />
+        <div className="cr-coord top">
+          <span>K09</span>
+          <span>K10</span>
+          <span>K11</span>
+          <span>K12</span>
+          <span>K13</span>
+        </div>
+        <div className="cr-coord left">
+          <span>3</span>
+          <span>5</span>
+          <span>7</span>
+          <span>9</span>
+          <span>11</span>
+        </div>
+        <div className="cr-scale">
+          <div className="cr-scale-bar">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="cr-scale-num">
+            <span>0</span>
+            <span>1</span>
+            <span>2 KM</span>
+          </div>
+        </div>
+        <div className="cr-stamp">
+          ПЕХ ЭЛИТА<small>{tr("Сов. секретно")}</small>
         </div>
       </div>
-      <div className="cr-scan" />
+
       <button className="cr-close" aria-label={tr("Закрыть")} onClick={close}>
         ✕
       </button>
       <div className="cr-body" onMouseDown={(e) => e.stopPropagation()}>
         <div className="cr-kicker">Squad Planner</div>
         <h1 className="cr-title">
-          <span className="cr-tag">PE</span> <Scramble text={tr("Пех Элита")} delay={350} />
+          <span className="cr-tag">PE</span> {tr("Пех Элита")}
         </h1>
         <div className="cr-sub">{tr("Кто это сделал")}</div>
         <div className="cr-team">
