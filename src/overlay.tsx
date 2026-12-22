@@ -250,7 +250,7 @@ export default function Overlay() {
         </button>
         <div className="progress-title">
           <FlagIcon />
-          <span>{tr("Точки")}</span> {picked.length} / {result.last}
+          <span>{tr("Точки")}</span> {result.pinned.size} / {result.last}
         </div>
         <div className="progress">
           {Array.from({ length: result.last }, (_, i) => {
