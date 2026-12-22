@@ -614,7 +614,7 @@ flowchart LR
 ## Авторы
 
 - **Denis** ([@mrklv01](https://github.com/mrklv01)), разработка · [Boosty](https://boosty.to/mrklv_vn)
-- **xreddead** ([@xreddead](https://github.com/xreddead)), разработка оверлея · [Boosty](https://boosty.to/xreddead)
+- **xreddead** ([@xreddead](https://github.com/xreddead)), разработка · [Boosty](https://boosty.to/xreddead)
 
 Кто что делал, можно посмотреть на самом сайте, если кликнуть по логотипу вверху слева.
 
