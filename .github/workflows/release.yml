@@ -49,7 +49,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: overlay
-          path: release/Squad-Planner-Overlay-Setup.exe
+          path: |
+            release/Squad-Planner-Overlay-Setup.exe
+            release/Squad-Planner-Overlay-Setup.exe.blockmap
+            release/latest.yml
           if-no-files-found: error
 
   release:
@@ -67,9 +70,10 @@ jobs:
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
-          file=Squad-Planner-Overlay-Setup.exe
+          files=(Squad-Planner-Overlay-Setup.exe Squad-Planner-Overlay-Setup.exe.blockmap latest.yml)
+          for file in "${files[@]}"; do test -s "$file"; done
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$file" --repo "$REPO" --clobber
+            gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
           else
-            gh release create "$TAG" "$file" --repo "$REPO" --title "$TAG" --generate-notes --verify-tag
+            gh release create "$TAG" "${files[@]}" --repo "$REPO" --title "$TAG" --generate-notes --verify-tag
           fi

@@ -20,6 +20,12 @@ function Svg({ children }: { children: ReactNode }) {
   );
 }
 
+export const HeartIcon = () => (
+  <Svg>
+    <path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z" strokeLinejoin="round" />
+  </Svg>
+);
+
 export const InfoIcon = () => (
   <Svg>
     <circle cx="12" cy="12" r="9" />

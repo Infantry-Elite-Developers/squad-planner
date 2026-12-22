@@ -1,7 +1,7 @@
 {
   "name": "squad-planner",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
@@ -34,6 +34,7 @@
     "@fastify/websocket": "^11.3.8",
     "@hocuspocus/provider": "^4.11.0",
     "@hocuspocus/server": "^4.11.0",
+    "electron-updater": "^6.8.11",
     "fastify": "^5.12.10",
     "html-to-image": "^1.11.13",
     "leaflet": "^1.9.4",
@@ -62,6 +63,9 @@
     "ws": "^8.23.3"
   },
   "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    },
     "app-builder-lib": {
       "semver@7": "^7.8.6",
       "minimatch@>=7": "^11.0.21",

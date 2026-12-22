@@ -20,6 +20,9 @@ export default class Crash extends Component<{ children: ReactNode }, State> {
       return;
     try {
       localStorage.removeItem("sqp:v1");
+      for (const key of Object.keys(sessionStorage)) {
+        if (key.startsWith("sqp:notebook:")) sessionStorage.removeItem(key);
+      }
     } finally {
       location.reload();
     }

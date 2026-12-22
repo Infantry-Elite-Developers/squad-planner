@@ -945,3 +945,75 @@ dialog input[type="checkbox"]:checked:before {
     display: none;
   }
 }
+
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--muted);
+  font:
+    500 12px "Fira Sans",
+    sans-serif;
+  -webkit-app-region: no-drag;
+}
+.sync-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px #ffffff0f;
+}
+.sync-status[data-on="true"] {
+  color: #81dba9;
+}
+header .sync-status {
+  margin-left: auto;
+}
+header .settings {
+  margin-left: 0;
+}
+.settings[data-ready="true"]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.update-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  padding: 12px 0;
+}
+.update-row small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.update-row button {
+  font-size: 12px;
+}
+.boost-link {
+  width: 100%;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid #444;
+}
+.boost-link svg {
+  color: var(--accent);
+}
+@media (max-width: 850px) {
+  header .sync-status span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .compact .sync-status span {
+    display: none;
+  }
+}

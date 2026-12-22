@@ -6,6 +6,7 @@ import { Name } from "../labels";
 import type { Loss } from "../losses";
 import type { Teams as TeamsState } from "../units";
 import { LockIcon } from "./Icons";
+import Support from "./Support";
 import Teams from "./Teams";
 
 type Props = {
@@ -191,6 +192,7 @@ export default function Sidebar({
         </section>
       )}
       <footer className="side-foot">
+        <Support />
         <button
           onClick={onLicense}
           title={tr(

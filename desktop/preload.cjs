@@ -1,6 +1,14 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("overlay", {
+  checkUpdate: () => ipcRenderer.send("update-check"),
+  installUpdate: () => ipcRenderer.send("update-install"),
+  onUpdate: (callback) => {
+    const receive = (_event, state) => callback(state);
+    ipcRenderer.on("update-status", receive);
+    ipcRenderer.send("update-status");
+    return () => ipcRenderer.off("update-status", receive);
+  },
   hide: () => ipcRenderer.send("overlay-hide"),
   points: (selection) => ipcRenderer.send("overlay-points", selection),
   toggleClickThrough: () => ipcRenderer.send("overlay-click-through"),

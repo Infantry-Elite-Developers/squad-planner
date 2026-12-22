@@ -8,6 +8,8 @@ import type { Teams } from "./units";
 import { okGun, okLine, okMark, okObj, okTeams, okZone, only } from "./valid";
 
 export type Saved = {
+  notebooksMigrated?: boolean;
+  owner?: string;
   mapId: string;
   layerId: string;
   us: 0 | 1;
@@ -28,11 +30,12 @@ export type Saved = {
 
 const KEY = "sqp:v1";
 
-export function loadLocal(): Saved | null {
+export function loadLocal(owner: string): Saved | null {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as Saved;
+    if (s.owner && s.owner !== owner) return null;
     const fix = <T>(rec: unknown, ok: (o: unknown) => o is T) =>
       Object.fromEntries(Object.entries(rec ?? {}).map(([k, v]) => [k, only(v, ok)]));
     return {
@@ -50,11 +53,17 @@ export function loadLocal(): Saved | null {
   }
 }
 
-export function saveLocal(s: Saved) {
+export function saveLocal(s: Saved, owner: string) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    const { guns, marks, ...plan } = s;
+    sessionStorage.setItem("sqp:notebook:" + owner, JSON.stringify({ guns, marks }));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ ...plan, owner, notebooksMigrated: true, guns: {}, marks: {} }),
+    );
+    return true;
   } catch {
-    return;
+    return false;
   }
 }
 
