@@ -3734,7 +3734,7 @@
         "icon": "map_transporthelo",
         "tickets": 5,
         "respawn": 5,
-        "seats": 11
+        "seats": 13
       },
       {
         "n": 1,
@@ -3830,7 +3830,7 @@
           "icon": "map_transporthelo",
           "tickets": 5,
           "respawn": 5,
-          "seats": 11
+          "seats": 13
         },
         {
           "n": 1,
@@ -3907,7 +3907,7 @@
         "icon": "map_transporthelo",
         "tickets": 5,
         "respawn": 5,
-        "seats": 11
+        "seats": 13
       },
       {
         "n": 1,
@@ -4002,7 +4002,7 @@
           "icon": "map_transporthelo",
           "tickets": 5,
           "respawn": 5,
-          "seats": 11
+          "seats": 13
         },
         {
           "n": 1,
@@ -4096,7 +4096,7 @@
         "icon": "map_transporthelo",
         "tickets": 5,
         "respawn": 5,
-        "seats": 11
+        "seats": 13
       },
       {
         "n": 1,
@@ -4200,7 +4200,7 @@
           "icon": "map_transporthelo",
           "tickets": 5,
           "respawn": 5,
-          "seats": 11
+          "seats": 13
         },
         {
           "n": 1,
@@ -4293,7 +4293,7 @@
         "icon": "map_transporthelo",
         "tickets": 5,
         "respawn": 5,
-        "seats": 11
+        "seats": 13
       },
       {
         "n": 1,
@@ -4401,7 +4401,7 @@
           "icon": "map_transporthelo",
           "tickets": 5,
           "respawn": 5,
-          "seats": 11
+          "seats": 13
         },
         {
           "n": 1,
@@ -8088,42 +8088,20 @@
     "type": "Combined Arms",
     "name": "1st Separate Guards Brigade",
     "size": "M",
-    "only": [
-      "Fallujah_TC_v1",
-      "FoolsRoad_AAS_v1",
-      "FoolsRoad_AAS_v2",
-      "FoolsRoad_Destruction_v1",
-      "FoolsRoad_Invasion_v1",
-      "FoolsRoad_RAAS_v1",
-      "FoolsRoad_TC_v1",
-      "Gorodok_Destruction_v1",
-      "Gorodok_TC_v1",
-      "Harju_AAS_v2",
-      "Harju_AAS_v3",
-      "Harju_RAAS_v3_CL",
-      "Harju_TC_v1",
-      "Kamdesh_TC_v1",
-      "Kohat_TC_v1",
-      "Lashkar_TC_v1",
-      "Lashkar_TC_v2",
-      "Logar_TC_v1",
-      "Mestia_AAS_v1",
-      "Mestia_AAS_v2",
-      "Mestia_Invasion_v1",
-      "Mestia_RAAS_v1",
-      "Mestia_TC_v1",
-      "Mutaha_TC_v1",
-      "Narva_Destruction_v1",
-      "Narva_RAAS_v2_CL",
-      "Narva_TC_v1",
-      "OskilRiver_Invasion_v1",
-      "OskilRiver_Invasion_v2",
-      "Sumari_TC_v1",
-      "Tallil_TC_v1",
-      "Yehorivka_Destruction_v1",
-      "Yehorivka_RAAS_v3_CL",
-      "Yehorivka_TC_v1",
-      "Yehorivka_TC_v2"
+    "not": [
+      "Chora_AAS_v1",
+      "Chora_AAS_v2",
+      "Chora_AAS_v3",
+      "Chora_Invasion_v1",
+      "Chora_Invasion_v2",
+      "Chora_RAAS_v1",
+      "Chora_TC_v1",
+      "Kokan_AAS_v1",
+      "Kokan_AAS_v2",
+      "Kokan_Invasion_v1",
+      "Kokan_RAAS_v1",
+      "Kokan_TC_v1",
+      "Sanxian_RAAS_v3_CL"
     ],
     "vehicles": [
       {
