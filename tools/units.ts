@@ -105,6 +105,18 @@ for (const id of Object.values(maps).flatMap((m) => m.layers.map((l) => l.id))) 
     const res = await fetch(API + encodeURIComponent(id), {
       headers: { "x-app-version": VERSION, "user-agent": "squad-planner units tool" },
     });
+    if (res.status === 404 && id === "Anvil_TC_v1") {
+      const layer = JSON.parse(readFileSync(new URL("src/data/layer_factions.json", root), "utf8"))[
+        id
+      ];
+      add("|", id);
+      for (const team of [layer.team1, layer.team2]) {
+        for (const faction of Object.values(team.factions) as { units: string[] }[]) {
+          for (const unit of faction.units) add(unit, id);
+        }
+      }
+      continue;
+    }
     if (!res.ok) continue;
     writeFileSync(f, await res.text());
   }

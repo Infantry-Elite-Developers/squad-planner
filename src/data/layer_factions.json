@@ -35842,6 +35842,521 @@
       }
     }
   },
+  "Anvil_TC_v1": {
+    "id": "Anvil_TC_v1",
+    "map": "anvil",
+    "gamemode": "TC",
+    "team1": {
+      "defaultFaction": "ADF",
+      "defaultUnit": "ADF_LO_CombinedArms",
+      "allowedFactions": [
+        "ADF",
+        "AFU",
+        "BAF",
+        "CAF",
+        "GFI",
+        "MEI",
+        "PLA",
+        "PLAAGF",
+        "PLANMC",
+        "RGF",
+        "TLF",
+        "USA",
+        "USMC",
+        "VDV",
+        "WPMC"
+      ],
+      "factions": {
+        "ADF": {
+          "defaultUnit": "ADF_LO_CombinedArms",
+          "units": ["ADF_LO_CombinedArms", "ADF_LO_AirAssault", "ADF_LO_Mechanized"],
+          "unitTypes": {
+            "ADF_LO_AirAssault": "AirAssault",
+            "ADF_LO_Mechanized": "Mechanized"
+          }
+        },
+        "AFU": {
+          "defaultUnit": "AFU_LO_CombinedArms",
+          "units": [
+            "AFU_LO_CombinedArms",
+            "AFU_LO_AirAssault",
+            "AFU_LO_Armored",
+            "AFU_LO_LightInfantry",
+            "AFU_LO_Mechanized",
+            "AFU_LO_Motorized",
+            "AFU_LO_Support"
+          ],
+          "unitTypes": {
+            "AFU_LO_AirAssault": "AirAssault",
+            "AFU_LO_Armored": "Armored",
+            "AFU_LO_LightInfantry": "LightInfantry",
+            "AFU_LO_Mechanized": "Mechanized",
+            "AFU_LO_Motorized": "Motorized",
+            "AFU_LO_Support": "Support"
+          }
+        },
+        "BAF": {
+          "defaultUnit": "BAF_LO_CombinedArms",
+          "units": [
+            "BAF_LO_CombinedArms",
+            "BAF_LO_AirAssault",
+            "BAF_LO_Armored",
+            "BAF_LO_Mechanized",
+            "BAF_LO_Support"
+          ],
+          "unitTypes": {
+            "BAF_LO_AirAssault": "AirAssault",
+            "BAF_LO_Armored": "Armored",
+            "BAF_LO_Mechanized": "Mechanized",
+            "BAF_LO_Support": "Support"
+          }
+        },
+        "CAF": {
+          "defaultUnit": "CAF_LO_CombinedArms",
+          "units": [
+            "CAF_LO_CombinedArms",
+            "CAF_LO_AirAssault",
+            "CAF_LO_Armored",
+            "CAF_LO_Mechanized",
+            "CAF_LO_Motorized",
+            "CAF_LO_Support"
+          ],
+          "unitTypes": {
+            "CAF_LO_AirAssault": "AirAssault",
+            "CAF_LO_Armored": "Armored",
+            "CAF_LO_Mechanized": "Mechanized",
+            "CAF_LO_Motorized": "Motorized",
+            "CAF_LO_Support": "Support"
+          }
+        },
+        "GFI": {
+          "defaultUnit": "GFI_LO_CombinedArms",
+          "units": [
+            "GFI_LO_CombinedArms",
+            "GFI_LO_AirAssault",
+            "GFI_LO_Armored",
+            "GFI_LO_LightInfantry",
+            "GFI_LO_Mechanized",
+            "GFI_LO_Support"
+          ],
+          "unitTypes": {
+            "GFI_LO_AirAssault": "AirAssault",
+            "GFI_LO_Armored": "Armored",
+            "GFI_LO_LightInfantry": "LightInfantry",
+            "GFI_LO_Mechanized": "Mechanized",
+            "GFI_LO_Support": "Support"
+          }
+        },
+        "MEI": {
+          "defaultUnit": "MEI_LO_CombinedArms",
+          "units": [
+            "MEI_LO_CombinedArms",
+            "MEI_LO_Armored",
+            "MEI_LO_LightInfantry",
+            "MEI_LO_Mechanized",
+            "MEI_LO_Motorized",
+            "MEI_LO_Support"
+          ],
+          "unitTypes": {
+            "MEI_LO_Armored": "Armored",
+            "MEI_LO_LightInfantry": "LightInfantry",
+            "MEI_LO_Mechanized": "Mechanized",
+            "MEI_LO_Motorized": "Motorized",
+            "MEI_LO_Support": "Support"
+          }
+        },
+        "PLA": {
+          "defaultUnit": "PLA_LO_CombinedArms",
+          "units": [
+            "PLA_LO_CombinedArms",
+            "PLA_LO_AirAssault",
+            "PLA_LO_Armored",
+            "PLA_LO_LightInfantry",
+            "PLA_LO_Motorized",
+            "PLA_LO_Support"
+          ],
+          "unitTypes": {
+            "PLA_LO_AirAssault": "AirAssault",
+            "PLA_LO_Armored": "Armored",
+            "PLA_LO_LightInfantry": "LightInfantry",
+            "PLA_LO_Motorized": "Motorized",
+            "PLA_LO_Support": "Support"
+          }
+        },
+        "PLAAGF": {
+          "defaultUnit": "PLAAGF_LO_CombinedArms",
+          "units": ["PLAAGF_LO_CombinedArms", "PLAAGF_LO_Armored", "PLAAGF_LO_Mechanized"],
+          "unitTypes": {
+            "PLAAGF_LO_Armored": "Armored",
+            "PLAAGF_LO_Mechanized": "Mechanized"
+          }
+        },
+        "PLANMC": {
+          "defaultUnit": "PLANMC_LO_CombinedArms",
+          "units": [
+            "PLANMC_LO_CombinedArms",
+            "PLANMC_LO_AirAssault",
+            "PLANMC_LO_Armored",
+            "PLANMC_LO_LightInfantry",
+            "PLANMC_LO_Motorized",
+            "PLANMC_LO_Support"
+          ],
+          "unitTypes": {
+            "PLANMC_LO_AirAssault": "AirAssault",
+            "PLANMC_LO_Armored": "Armored",
+            "PLANMC_LO_LightInfantry": "LightInfantry",
+            "PLANMC_LO_Motorized": "Motorized",
+            "PLANMC_LO_Support": "Support"
+          }
+        },
+        "RGF": {
+          "defaultUnit": "RGF_LO_CombinedArms",
+          "units": [
+            "RGF_LO_CombinedArms",
+            "RGF_LO_Armored",
+            "RGF_LO_LightInfantry",
+            "RGF_LO_Motorized",
+            "RGF_LO_Support",
+            "RGF_LO_Mechanized"
+          ],
+          "unitTypes": {
+            "RGF_LO_Armored": "Armored",
+            "RGF_LO_LightInfantry": "LightInfantry",
+            "RGF_LO_Motorized": "Motorized",
+            "RGF_LO_Support": "Support",
+            "RGF_LO_Mechanized": "Mechanized"
+          }
+        },
+        "TLF": {
+          "defaultUnit": "TLF_LO_CombinedArms",
+          "units": [
+            "TLF_LO_CombinedArms",
+            "TLF_LO_AirAssault",
+            "TLF_LO_Armored",
+            "TLF_LO_Mechanized",
+            "TLF_LO_Motorized",
+            "TLF_LO_Support"
+          ],
+          "unitTypes": {
+            "TLF_LO_AirAssault": "AirAssault",
+            "TLF_LO_Armored": "Armored",
+            "TLF_LO_Mechanized": "Mechanized",
+            "TLF_LO_Motorized": "Motorized",
+            "TLF_LO_Support": "Support"
+          }
+        },
+        "USA": {
+          "defaultUnit": "USA_LO_CombinedArms",
+          "units": [
+            "USA_LO_CombinedArms",
+            "USA_LO_AirAssault",
+            "USA_LO_LightInfantry",
+            "USA_LO_Motorized"
+          ],
+          "unitTypes": {
+            "USA_LO_AirAssault": "AirAssault",
+            "USA_LO_LightInfantry": "LightInfantry",
+            "USA_LO_Motorized": "Motorized"
+          }
+        },
+        "USMC": {
+          "defaultUnit": "USMC_LO_CombinedArms",
+          "units": [
+            "USMC_LO_CombinedArms",
+            "USMC_LO_Armored",
+            "USMC_LO_LightInfantry",
+            "USMC_LO_Motorized",
+            "USMC_LO_Support"
+          ],
+          "unitTypes": {
+            "USMC_LO_Armored": "Armored",
+            "USMC_LO_LightInfantry": "LightInfantry",
+            "USMC_LO_Motorized": "Motorized",
+            "USMC_LO_Support": "Support"
+          }
+        },
+        "VDV": {
+          "defaultUnit": "VDV_LO_CombinedArms",
+          "units": [
+            "VDV_LO_CombinedArms",
+            "VDV_LO_AirAssault",
+            "VDV_LO_Armored",
+            "VDV_LO_Mechanized",
+            "VDV_LO_Support"
+          ],
+          "unitTypes": {
+            "VDV_LO_AirAssault": "AirAssault",
+            "VDV_LO_Armored": "Armored",
+            "VDV_LO_Mechanized": "Mechanized",
+            "VDV_LO_Support": "Support"
+          }
+        },
+        "WPMC": {
+          "defaultUnit": "WPMC_LO_CombinedArms",
+          "units": ["WPMC_LO_CombinedArms", "WPMC_LO_AirAssault", "WPMC_LO_LightInfantry"],
+          "unitTypes": {
+            "WPMC_LO_AirAssault": "AirAssault",
+            "WPMC_LO_LightInfantry": "LightInfantry"
+          }
+        }
+      }
+    },
+    "team2": {
+      "defaultFaction": "MEI",
+      "defaultUnit": "MEI_LO_CombinedArms",
+      "allowedFactions": [
+        "ADF",
+        "AFU",
+        "BAF",
+        "CAF",
+        "GFI",
+        "MEI",
+        "PLA",
+        "PLAAGF",
+        "PLANMC",
+        "RGF",
+        "TLF",
+        "USA",
+        "USMC",
+        "VDV",
+        "WPMC"
+      ],
+      "factions": {
+        "ADF": {
+          "defaultUnit": "ADF_LO_CombinedArms",
+          "units": ["ADF_LO_CombinedArms", "ADF_LO_AirAssault", "ADF_LO_Mechanized"],
+          "unitTypes": {
+            "ADF_LO_AirAssault": "AirAssault",
+            "ADF_LO_Mechanized": "Mechanized"
+          }
+        },
+        "AFU": {
+          "defaultUnit": "AFU_LO_CombinedArms",
+          "units": [
+            "AFU_LO_CombinedArms",
+            "AFU_LO_AirAssault",
+            "AFU_LO_Armored",
+            "AFU_LO_LightInfantry",
+            "AFU_LO_Mechanized",
+            "AFU_LO_Motorized",
+            "AFU_LO_Support"
+          ],
+          "unitTypes": {
+            "AFU_LO_AirAssault": "AirAssault",
+            "AFU_LO_Armored": "Armored",
+            "AFU_LO_LightInfantry": "LightInfantry",
+            "AFU_LO_Mechanized": "Mechanized",
+            "AFU_LO_Motorized": "Motorized",
+            "AFU_LO_Support": "Support"
+          }
+        },
+        "BAF": {
+          "defaultUnit": "BAF_LO_CombinedArms",
+          "units": [
+            "BAF_LO_CombinedArms",
+            "BAF_LO_AirAssault",
+            "BAF_LO_Armored",
+            "BAF_LO_Mechanized",
+            "BAF_LO_Support"
+          ],
+          "unitTypes": {
+            "BAF_LO_AirAssault": "AirAssault",
+            "BAF_LO_Armored": "Armored",
+            "BAF_LO_Mechanized": "Mechanized",
+            "BAF_LO_Support": "Support"
+          }
+        },
+        "CAF": {
+          "defaultUnit": "CAF_LO_CombinedArms",
+          "units": [
+            "CAF_LO_CombinedArms",
+            "CAF_LO_AirAssault",
+            "CAF_LO_Armored",
+            "CAF_LO_Mechanized",
+            "CAF_LO_Motorized",
+            "CAF_LO_Support"
+          ],
+          "unitTypes": {
+            "CAF_LO_AirAssault": "AirAssault",
+            "CAF_LO_Armored": "Armored",
+            "CAF_LO_Mechanized": "Mechanized",
+            "CAF_LO_Motorized": "Motorized",
+            "CAF_LO_Support": "Support"
+          }
+        },
+        "GFI": {
+          "defaultUnit": "GFI_LO_CombinedArms",
+          "units": [
+            "GFI_LO_CombinedArms",
+            "GFI_LO_AirAssault",
+            "GFI_LO_Armored",
+            "GFI_LO_LightInfantry",
+            "GFI_LO_Mechanized",
+            "GFI_LO_Support"
+          ],
+          "unitTypes": {
+            "GFI_LO_AirAssault": "AirAssault",
+            "GFI_LO_Armored": "Armored",
+            "GFI_LO_LightInfantry": "LightInfantry",
+            "GFI_LO_Mechanized": "Mechanized",
+            "GFI_LO_Support": "Support"
+          }
+        },
+        "MEI": {
+          "defaultUnit": "MEI_LO_CombinedArms",
+          "units": [
+            "MEI_LO_CombinedArms",
+            "MEI_LO_Armored",
+            "MEI_LO_LightInfantry",
+            "MEI_LO_Mechanized",
+            "MEI_LO_Motorized",
+            "MEI_LO_Support"
+          ],
+          "unitTypes": {
+            "MEI_LO_Armored": "Armored",
+            "MEI_LO_LightInfantry": "LightInfantry",
+            "MEI_LO_Mechanized": "Mechanized",
+            "MEI_LO_Motorized": "Motorized",
+            "MEI_LO_Support": "Support"
+          }
+        },
+        "PLA": {
+          "defaultUnit": "PLA_LO_CombinedArms",
+          "units": [
+            "PLA_LO_CombinedArms",
+            "PLA_LO_AirAssault",
+            "PLA_LO_Armored",
+            "PLA_LO_LightInfantry",
+            "PLA_LO_Motorized",
+            "PLA_LO_Support"
+          ],
+          "unitTypes": {
+            "PLA_LO_AirAssault": "AirAssault",
+            "PLA_LO_Armored": "Armored",
+            "PLA_LO_LightInfantry": "LightInfantry",
+            "PLA_LO_Motorized": "Motorized",
+            "PLA_LO_Support": "Support"
+          }
+        },
+        "PLAAGF": {
+          "defaultUnit": "PLAAGF_LO_CombinedArms",
+          "units": ["PLAAGF_LO_CombinedArms", "PLAAGF_LO_Armored", "PLAAGF_LO_Mechanized"],
+          "unitTypes": {
+            "PLAAGF_LO_Armored": "Armored",
+            "PLAAGF_LO_Mechanized": "Mechanized"
+          }
+        },
+        "PLANMC": {
+          "defaultUnit": "PLANMC_LO_CombinedArms",
+          "units": [
+            "PLANMC_LO_CombinedArms",
+            "PLANMC_LO_AirAssault",
+            "PLANMC_LO_Armored",
+            "PLANMC_LO_LightInfantry",
+            "PLANMC_LO_Motorized",
+            "PLANMC_LO_Support"
+          ],
+          "unitTypes": {
+            "PLANMC_LO_AirAssault": "AirAssault",
+            "PLANMC_LO_Armored": "Armored",
+            "PLANMC_LO_LightInfantry": "LightInfantry",
+            "PLANMC_LO_Motorized": "Motorized",
+            "PLANMC_LO_Support": "Support"
+          }
+        },
+        "RGF": {
+          "defaultUnit": "RGF_LO_CombinedArms",
+          "units": [
+            "RGF_LO_CombinedArms",
+            "RGF_LO_Armored",
+            "RGF_LO_LightInfantry",
+            "RGF_LO_Motorized",
+            "RGF_LO_Support",
+            "RGF_LO_Mechanized"
+          ],
+          "unitTypes": {
+            "RGF_LO_Armored": "Armored",
+            "RGF_LO_LightInfantry": "LightInfantry",
+            "RGF_LO_Motorized": "Motorized",
+            "RGF_LO_Support": "Support",
+            "RGF_LO_Mechanized": "Mechanized"
+          }
+        },
+        "TLF": {
+          "defaultUnit": "TLF_LO_CombinedArms",
+          "units": [
+            "TLF_LO_CombinedArms",
+            "TLF_LO_AirAssault",
+            "TLF_LO_Armored",
+            "TLF_LO_Mechanized",
+            "TLF_LO_Motorized",
+            "TLF_LO_Support"
+          ],
+          "unitTypes": {
+            "TLF_LO_AirAssault": "AirAssault",
+            "TLF_LO_Armored": "Armored",
+            "TLF_LO_Mechanized": "Mechanized",
+            "TLF_LO_Motorized": "Motorized",
+            "TLF_LO_Support": "Support"
+          }
+        },
+        "USA": {
+          "defaultUnit": "USA_LO_CombinedArms",
+          "units": [
+            "USA_LO_CombinedArms",
+            "USA_LO_AirAssault",
+            "USA_LO_LightInfantry",
+            "USA_LO_Motorized"
+          ],
+          "unitTypes": {
+            "USA_LO_AirAssault": "AirAssault",
+            "USA_LO_LightInfantry": "LightInfantry",
+            "USA_LO_Motorized": "Motorized"
+          }
+        },
+        "USMC": {
+          "defaultUnit": "USMC_LO_CombinedArms",
+          "units": [
+            "USMC_LO_CombinedArms",
+            "USMC_LO_Armored",
+            "USMC_LO_LightInfantry",
+            "USMC_LO_Motorized",
+            "USMC_LO_Support"
+          ],
+          "unitTypes": {
+            "USMC_LO_Armored": "Armored",
+            "USMC_LO_LightInfantry": "LightInfantry",
+            "USMC_LO_Motorized": "Motorized",
+            "USMC_LO_Support": "Support"
+          }
+        },
+        "VDV": {
+          "defaultUnit": "VDV_LO_CombinedArms",
+          "units": [
+            "VDV_LO_CombinedArms",
+            "VDV_LO_AirAssault",
+            "VDV_LO_Armored",
+            "VDV_LO_Mechanized",
+            "VDV_LO_Support"
+          ],
+          "unitTypes": {
+            "VDV_LO_AirAssault": "AirAssault",
+            "VDV_LO_Armored": "Armored",
+            "VDV_LO_Mechanized": "Mechanized",
+            "VDV_LO_Support": "Support"
+          }
+        },
+        "WPMC": {
+          "defaultUnit": "WPMC_LO_CombinedArms",
+          "units": ["WPMC_LO_CombinedArms", "WPMC_LO_AirAssault", "WPMC_LO_LightInfantry"],
+          "unitTypes": {
+            "WPMC_LO_AirAssault": "AirAssault",
+            "WPMC_LO_LightInfantry": "LightInfantry"
+          }
+        }
+      }
+    }
+  },
   "Mestia_AAS_v1": {
     "id": "Mestia_AAS_v1",
     "map": "mestia",

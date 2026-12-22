@@ -46,6 +46,10 @@ for (const [map, data] of Object.entries(maps))
   for (const { id } of data.layers) {
     const f = new URL(`${id}.json`, cache);
     if (!existsSync(f)) {
+      if (id === "Anvil_TC_v1") {
+        out[id] = JSON.parse(readFileSync(file, "utf8"))[id];
+        continue;
+      }
       missing.push(id);
       continue;
     }
