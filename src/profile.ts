@@ -94,7 +94,8 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
   if (air && hit === null) {
     xs.forEach((x, i) => {
       const v = shell[i];
-      if (v === null || x < 10 || x > dist - 30) return;
+      if (v === null || x < 10 || x > dist - 10) return;
+      if (ground[i] <= gunZ + ((targetZ - gunZ) * x) / dist) return;
       if (!gap || v - ground[i] < gap.shell - gap.ground) gap = { x, ground: ground[i], shell: v };
     });
     const low = gap as Profile["gap"];

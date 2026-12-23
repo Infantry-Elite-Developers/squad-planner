@@ -66,6 +66,15 @@ test("a shell passing low over a hump reports how much room is left", () => {
   assert.ok(room >= 11 && room <= 13);
 });
 
+test("ground falling away from the gun gives no room note next to the gun", () => {
+  for (const d of [300, 700, 1000]) {
+    const p = profile(shot("mortar", d, true, (x) => 120 - Math.min(x, 200) * 0.3));
+    assert.equal(p.gap, null, String(d));
+  }
+  const q = profile(shot("mortar", 1000, true));
+  assert.equal(q.gap, null);
+});
+
 test("overshoots behind a hump are measured from the gun along the line", () => {
   const w = weapon("ub32");
   const hill = (x: number) => (x < 501 ? 20 * Math.min(1, x / 350) : 20 - (x - 501) * 0.05);
