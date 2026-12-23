@@ -166,14 +166,6 @@ function Moroz() {
       <path d="M29 42 Q29 8 50 8 Q71 8 71 42" fill="none" stroke={gear} strokeWidth="3.2" />
       <rect x="25" y="38" width="9" height="17" rx="3.5" fill={gear} />
       <rect x="66" y="38" width="9" height="17" rx="3.5" fill={gear} />
-      <path
-        d="M29 54 Q30 70 39 71"
-        fill="none"
-        stroke={gear}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <ellipse cx="40" cy="71" rx="2.4" ry="1.8" fill={gear} />
     </svg>
   );
 }
