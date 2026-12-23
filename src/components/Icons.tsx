@@ -142,6 +142,24 @@ export const PlusIcon = () => (
   </Svg>
 );
 
+export const PlayIcon = () => (
+  <Svg>
+    <path d="M7 5v14l11-7z" />
+  </Svg>
+);
+
+export const PauseIcon = () => (
+  <Svg>
+    <path d="M7 5h3v14H7zM14 5h3v14h-3z" />
+  </Svg>
+);
+
+export const StopIcon = () => (
+  <Svg>
+    <path d="M6 6h12v12H6z" />
+  </Svg>
+);
+
 export const PencilIcon = () => (
   <Svg>
     <path d="M15.5 3.5l5 5L9 20H4v-5z" />

@@ -2459,6 +2459,47 @@ test("a new route has no vehicle and opens the phase player only when one is pic
   await expect(p.locator(".sim-bar")).toHaveCount(0);
 });
 
+test("the phase player and a route stop draw their own icons, not emoji characters", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, {
+    mapId: "albasrah",
+    layerId: "AlBasrah_AAS_v1",
+    us: 0,
+    picked: [],
+    plans: {},
+    lines: {
+      albasrah: [
+        {
+          id: "r1",
+          kind: "route",
+          side: "blue",
+          mv: "track",
+          stops: { 1: 30 },
+          pts: [
+            { x: 1830, y: 2185 },
+            { x: 2020, y: 2130 },
+            { x: 2250, y: 2110 },
+          ],
+        },
+      ],
+    },
+  });
+  const glyphs = /[\u23f5-\u23f9\u25b6]/;
+  const play = p.locator(".sim-play");
+  const reset = p.locator(".sim-bar button[title='Сброс']");
+  await expect(play.locator("svg")).toBeVisible();
+  await expect(reset.locator("svg")).toBeVisible();
+  await expect(play).not.toHaveText(glyphs);
+  await expect(reset).not.toHaveText(glyphs);
+  await play.click();
+  await expect(play.locator("svg")).toBeVisible();
+  await expect(play).not.toHaveText(glyphs);
+  const stop = p.locator(".draw-eta span", { hasText: "0:30" });
+  await expect(stop.locator("svg")).toBeVisible();
+  await expect(stop).not.toHaveText(glyphs);
+});
+
 test("fire zone knobs show only while the cursor is on that zone", async ({ browser }) => {
   const p = await open(browser, null);
   const box = (await p.locator(".leaflet-container").boundingBox())!;

@@ -38,6 +38,8 @@ const headIcon = (a: Point, b: Point, color: string) => {
   });
 };
 
+const PAUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>`;
+
 const textIcon = (cls: string, text: string) =>
   divIcon({ className: cls, html: `<span>${text}</span>`, iconSize: [0, 0] });
 
@@ -426,7 +428,7 @@ function Line({
                 <Marker
                   key={`s${i}`}
                   position={toLatLng(p.x, p.y)}
-                  icon={textIcon("draw-eta", `⏸ ${fmtTime(s)}`)}
+                  icon={textIcon("draw-eta", `${PAUSE}${fmtTime(s)}`)}
                   interactive={false}
                 />
               ) : null;
