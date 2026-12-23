@@ -2449,7 +2449,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.22em;
-  font: 800 26px/1 var(--sp-font-num);
+  font: 800 18px/1 var(--sp-font-num);
   letter-spacing: 0.015em;
   text-transform: uppercase;
   color: var(--sp-text);
