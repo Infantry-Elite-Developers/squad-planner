@@ -334,6 +334,37 @@ function DragTolerance() {
 }
 const TYPING = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
+function Limits({ width, height }: { width: number; height: number }) {
+  const map = useMap();
+  useEffect(() => {
+    const fit = () => {
+      const size = map.getSize();
+      const k = 2 ** -map.getMinZoom();
+      const w = (s: string) =>
+        matchMedia(PHONE).matches ? 0 : (document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0);
+      map.setMaxBounds([
+        [
+          Math.min(-2 * height, -height / 2 - size.y * k),
+          Math.min(-width, width / 2 - (size.x - w(".sidebar")) * k),
+        ],
+        [
+          Math.max(height, -height / 2 + size.y * k),
+          Math.max(2 * width, width / 2 + (size.x - w(".leftbar")) * k),
+        ],
+      ]);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    for (const el of document.querySelectorAll(".leftbar, .sidebar")) watch.observe(el);
+    map.on("resize", fit);
+    return () => {
+      watch.disconnect();
+      map.off("resize", fit);
+    };
+  }, [map, width, height]);
+  return null;
+}
+
 function MapControls() {
   const map = useMap();
   useEffect(() => {
@@ -664,11 +695,7 @@ function GameMap({
       crs={CRS.Simple}
       renderer={renderer}
       bounds={bnd}
-      maxBounds={[
-        [-2 * height, -width],
-        [height, 2 * width],
-      ]}
-      maxBoundsViscosity={0.8}
+      maxBoundsViscosity={1}
       minZoom={-4}
       maxZoom={2}
       zoomSnap={0.25}
@@ -686,6 +713,7 @@ function GameMap({
       <DragTolerance />
       <MapControls />
       <Eraser tool={tool} objects={objects} drawings={drawings} zones={zones} onErase={onErase} />
+      <Limits width={width} height={height} />
       <Fit width={width} height={height} id={imageUrl} />
       <FramePreview frames={frames} />
       {tile ? (
