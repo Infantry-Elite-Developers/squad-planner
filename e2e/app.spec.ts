@@ -2328,3 +2328,45 @@ test("a browser in another language opens in english, russian and ukrainian ones
   expect(await lang("kk-KZ")).toBe("ru");
   expect(await lang("ru-RU")).toBe("ru");
 });
+
+test("the clan name behind the map shows only once the map is fully off it, never from under its edge", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const mark = p.locator(".map-mark");
+  await p.locator(".leaflet-container").waitFor();
+  const gap = () =>
+    p.evaluate(() => {
+      const at = (t: string) =>
+        [...document.querySelectorAll(".grid-label")]
+          .find((l) => l.textContent === t)!
+          .getBoundingClientRect();
+      const a = at("1");
+      const b = at("2");
+      const top = a.top + a.height / 2 - (b.top - a.top) / 2;
+      const bottom = Math.max(
+        ...[...document.querySelectorAll(".map-mark > *")].map(
+          (x) => x.getBoundingClientRect().bottom,
+        ),
+      );
+      return top - bottom;
+    });
+  await expect(async () => {
+    await p.mouse.move(700, 150);
+    await p.mouse.down();
+    await p.mouse.move(700, 740, { steps: 20 });
+    await p.mouse.up();
+    expect(await gap()).toBeGreaterThan(0);
+  }).toPass();
+  await expect(mark).toBeVisible();
+
+  await p.locator("button.dropdown[title='Сменить карту']").click();
+  await p.locator(".menu button", { hasText: /^Anvil$/ }).click();
+  const out = p.locator(".leaflet-control-zoom-out");
+  await p.mouse.move(683, 400);
+  await expect(async () => {
+    await p.mouse.wheel(0, 400);
+    await expect(out).toHaveAttribute("aria-disabled", "true", { timeout: 300 });
+  }).toPass();
+  await expect(mark).toBeHidden();
+});
