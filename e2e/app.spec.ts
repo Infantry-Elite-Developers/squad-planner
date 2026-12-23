@@ -599,6 +599,37 @@ test("a squad taken apart in phase 2 keeps its name and color in phase 1", async
   await expect.poll(looks).toEqual({ name: "Альфа", color: true });
 });
 
+test("palette icons appear all at once instead of popping in one by one", async ({ browser }) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1366, height: 768 },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const icon =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#4a8"/></svg>';
+  let held: (() => Promise<void>) | null = null;
+  const late = new Promise<void>((go) => {
+    void ctx.route(/\/markers\//, async (route) => {
+      const answer = () => route.fulfill({ contentType: "image/svg+xml", body: icon });
+      if (!held && route.request().url().includes("/markers/blue/vehicles/")) {
+        held = answer;
+        go();
+        return;
+      }
+      await answer();
+    });
+  });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await late;
+  const first = p.locator(".library .obj img").first();
+  await expect.poll(() => first.evaluate((i) => (i as HTMLImageElement).complete)).toBe(true);
+  await expect(first).toBeHidden();
+  await held!();
+  await expect(first).toBeVisible();
+  await ctx.close();
+});
+
 test("squad panels call a squad a squad and say what delete removes", async ({ browser }) => {
   const p = await open(browser, null);
   await place(p, 500, 400);
