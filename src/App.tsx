@@ -975,6 +975,7 @@ export default function App({ me }: { me: Me | null }) {
   }, [flash, apply]);
 
   const stage = useRef<HTMLDivElement>(null);
+  const clanMark = useRef<HTMLDivElement>(null);
   const png = async () => {
     if (!stage.current) return;
     try {
@@ -2477,12 +2478,13 @@ export default function App({ me }: { me: Me | null }) {
             data-tool={tool}
             onWheelCapture={onWheel}
           >
-            <div className="map-mark" aria-hidden="true">
+            <div className="map-mark" aria-hidden="true" ref={clanMark}>
               <b>ПЕХ</b>
               <span>ЭЛИТА</span>
             </div>
             <GameMap
               key={map.id}
+              mark={clanMark}
               mapId={map.id}
               selBar={narrow ? null : selBar}
               imageUrl={map.image}

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { MapContainer, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import { CRS, DomEvent, canvas, type LeafletMouseEvent } from "leaflet";
+import { CRS, DomEvent, canvas, type LeafletMouseEvent, type ZoomAnimEvent } from "leaflet";
 import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import { CARPET_WIDTH, isCircle, isFire, stripCorners, type FireMode, type Zone } from "../cmd";
@@ -113,6 +113,57 @@ function Capture() {
   return null;
 }
 
+function MarkClear({
+  mark,
+  width,
+  height,
+}: {
+  mark: RefObject<HTMLDivElement | null>;
+  width: number;
+  height: number;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    const el = mark.current;
+    if (!el) return;
+    let box = map.getContainer().getBoundingClientRect();
+    let parts: DOMRect[] = [];
+    const check = (center = map.getCenter(), zoom = map.getZoom()) => {
+      const mid = map.project(center, zoom).subtract(map.getSize().divideBy(2));
+      const a = map.project([-height, 0], zoom).subtract(mid);
+      const b = map.project([0, width], zoom).subtract(mid);
+      const clear = parts.every(
+        (r) =>
+          r.right <= box.left + a.x ||
+          r.left >= box.left + b.x ||
+          r.bottom <= box.top + b.y ||
+          r.top >= box.top + a.y,
+      );
+      el.classList.toggle("clear", clear);
+    };
+    const measure = () => {
+      box = map.getContainer().getBoundingClientRect();
+      parts = [...el.children].map((c) => c.getBoundingClientRect());
+      check();
+    };
+    const moved = () => check();
+    const zooming = (e: ZoomAnimEvent) => check(e.center, e.zoom);
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    for (const c of el.children) watch.observe(c);
+    map.on("move zoom", moved);
+    map.on("resize", measure);
+    map.on("zoomanim", zooming);
+    return () => {
+      watch.disconnect();
+      map.off("move zoom", moved);
+      map.off("resize", measure);
+      map.off("zoomanim", zooming);
+    };
+  }, [map, mark, width, height]);
+  return null;
+}
+
 type View = [number, number, number];
 const isView = (v: unknown): v is View =>
   Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && Number.isFinite(n));
@@ -203,6 +254,7 @@ type Props = {
   onErase: (hits: { objs: string[]; lines: string[]; zones: string[] }, more: boolean) => void;
   children?: ReactNode;
   selBar?: ReactNode;
+  mark?: RefObject<HTMLDivElement | null>;
 };
 
 type EventsProps = Pick<Props, "width" | "height" | "onCursor" | "onClick">;
@@ -591,6 +643,7 @@ function GameMap({
   onErase,
   children,
   selBar,
+  mark,
 }: Props) {
   const bnd = mapBounds(width, height);
   const tile = TILES[mapId];
@@ -651,6 +704,7 @@ function GameMap({
         <ImageOverlay url={imageUrl} bounds={bnd} />
       )}
       <Capture />
+      {mark && <MarkClear mark={mark} width={width} height={height} />}
       <Hold />
       <PlayableMask width={width} height={height} border={border} />
       {showGrid && <Grid grid100={grid100} grid33={grid33} height={height} width={width} />}
