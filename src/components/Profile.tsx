@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { arc, spreadHalf, type Fall, type Solution, type Weapon } from "../ballistics";
-import type { Calc, Gun, Mark } from "../calc";
+import { arc, spreadHalf } from "../ballistics";
+import { profileFor, type Calc } from "../calc";
 import { tr } from "../i18n";
-import { setProbe } from "../probe";
+import { setProbe, setSpan } from "../probe";
 import { profile, ticks } from "../profile";
 import "../profile.css";
 
@@ -15,23 +15,6 @@ type Props = {
   onClose: () => void;
 };
 
-type Pick = { m: Mark; g: Gun; w: Weapon; s: Solution; cloud?: Fall[]; ink: string };
-
-export function profileFor(calc: Calc, markId: string, gunId: string): Pick | null {
-  const m = calc.marks.find((t) => t.id === markId);
-  if (!m) return null;
-  if (calc.gun?.id === gunId) {
-    const s = calc.shots.get(markId);
-    if (!s) return null;
-    const cloud = calc.falls.get(markId)?.cloud;
-    return { m, g: calc.gun, w: calc.weapon, s, cloud, ink: calc.ink };
-  }
-  const row = calc.grid.get(markId)?.find((x) => x.g.id === gunId);
-  if (!row) return null;
-  const cloud = calc.lands.get(markId)?.find((x) => x.g.id === gunId)?.f.cloud;
-  return { m, g: row.g, w: row.w, s: row.s, cloud, ink: row.g.c };
-}
-
 const L = 48;
 const R = 18;
 const T = 18;
@@ -40,12 +23,18 @@ const B = 22;
 const meters = (z: number, d = 1) => `${z.toFixed(d)} ${tr("м")}`;
 
 export default function Profile({ calc, markId, gunId, phone, onClose }: Props) {
-  const pick = profileFor(calc, markId, gunId);
   const box = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cur, setCur] = useState<number | null>(null);
 
-  useEffect(() => () => setProbe(null), []);
+  useEffect(
+    () => () => {
+      setProbe(null);
+      setSpan(null);
+    },
+    [],
+  );
 
   useEffect(() => {
     const el = box.current;
@@ -67,16 +56,28 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
     return () => removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
-  const w = pick?.w;
-  const s = pick?.s;
-  const g = pick?.g;
-  const m = pick?.m;
-  const cloud = pick?.cloud;
-  const z = calc.z;
-  const p = useMemo(
-    () => (w && s && g && m ? profile({ w, s, gun: g, target: m, z, cloud }) : null),
-    [w, s, g, m, z, cloud],
+  const { marks, gun, shots, falls, grid, lands, weapon, ink, z } = calc;
+  const pick = useMemo(
+    () => profileFor({ marks, gun, shots, falls, grid, lands, weapon, ink }, markId, gunId),
+    [marks, gun, shots, falls, grid, lands, weapon, ink, markId, gunId],
   );
+  const p = useMemo(
+    () =>
+      pick
+        ? profile({ w: pick.w, s: pick.s, gun: pick.g, target: pick.m, z, cloud: pick.cloud })
+        : null,
+    [pick, z],
+  );
+  const ax = pick?.g.x;
+  const ay = pick?.g.y;
+  const bx = pick?.m.x;
+  const by = pick?.m.y;
+  useEffect(() => {
+    if (phone || ax === undefined || ay === undefined || bx === undefined || by === undefined)
+      return;
+    const top = root.current?.getBoundingClientRect().top ?? innerHeight;
+    setSpan({ key: `${markId}:${gunId}`, a: { x: ax, y: ay }, b: { x: bx, y: by }, top });
+  }, [phone, markId, gunId, ax, ay, bx, by]);
   if (!pick || !p) return null;
 
   const W = size.w;
@@ -123,14 +124,15 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
       : [];
   const ys = ticks(p.lo, p.hi, Math.max(3, Math.floor((H - T - B) / 45)));
   const xt = ticks(0, p.end, Math.max(4, Math.floor((W - L - R) / 110)));
-  const ink = { "--sp-calc": pick.ink, "--gc": pick.ink } as CSSProperties;
+  const look = { "--sp-calc": pick.ink, "--gc": pick.ink } as CSSProperties;
   const name = pick.m.name || tr("Цель {n}", { n: pick.m.n });
   const top = p.peak ? Math.round(p.peak.z - p.gunZ) : 0;
 
   const body = (
     <div
+      ref={root}
       className={phone ? "prof phone" : "prof"}
-      style={ink}
+      style={look}
       role="dialog"
       aria-label={tr("Как летит снаряд")}
     >
@@ -164,8 +166,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
           aria-hidden="true"
           onPointerMove={aim}
           onPointerDown={aim}
-          onPointerLeave={away}
-          onPointerUp={(e) => e.pointerType !== "mouse" && away()}
+          onPointerLeave={(e) => e.pointerType === "mouse" && away()}
         >
           <defs>
             <clipPath id="prof-clip">
@@ -208,7 +209,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
               </g>
               {p.clipped && p.peak && (
                 <text className="prof-lbl" x={px(p.peak.x)} y={T + 12} textAnchor="middle">
-                  {tr("+{top} м", { top })}
+                  {tr("подъём {m} м", { m: top })}
                 </text>
               )}
               {p.crest && (
@@ -259,7 +260,10 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                 <text
                   className="prof-lbl"
                   x={px(p.over[1])}
-                  y={py(p.ground[at(p.over[1])]) + 18}
+                  y={Math.max(
+                    T + 12,
+                    py(Math.max(...p.ground.slice(at(p.over[0]), at(p.over[1]) + 1))) - 10,
+                  )}
                   textAnchor="end"
                 >
                   {tr("перелёт {a}–{b} м за целью", {

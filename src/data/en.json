@@ -904,5 +904,6 @@
   "перелёт {a}–{b} м за целью": "overshoot {a}–{b} m past the target",
   "{d} м от орудия": "{d} m from the gun",
   "земля {z} м": "ground {z} m",
-  "снаряд на {h} м выше": "shell {h} m above"
+  "снаряд на {h} м выше": "shell {h} m above",
+  "подъём {m} м": "climbs {m} m"
 }

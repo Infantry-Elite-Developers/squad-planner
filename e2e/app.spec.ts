@@ -1874,13 +1874,13 @@ test("the mortar in the calculator turns toward the chosen target", async ({ bro
   await expect(gun).toHaveAttribute("style", /rotate\(45deg\)/);
 });
 
-const bigGraph = async (p: Page) => {
+const bigGraph = async (p: Page, dx = 150, dy = -60) => {
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   const box = (await p.locator(".leaflet-container").boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   await p.mouse.click(x, y);
-  await p.mouse.click(x + 150, y - 60);
+  await p.mouse.click(x + dx, y + dy);
   await p.locator(".calc-list li .calc-more").first().click();
   await p.locator(".calc-fly button", { hasText: "Крупно" }).click();
   return p.locator(".prof");
@@ -1912,7 +1912,26 @@ test("the flight graph opens large under the map with the ground heights and clo
   await expect(prof).toHaveCount(0);
 });
 
-test("on a phone the large flight graph takes the whole screen", async ({ browser }) => {
+test("the large flight graph moves the map so the target is not hidden under it", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p, -80, 300);
+  await expect(prof).toBeVisible();
+  const top = (await prof.boundingBox())!.y;
+  const pin = p.locator(".calc-mark", { hasText: /^1$/ });
+  await expect
+    .poll(async () => {
+      const b = (await pin.boundingBox())!;
+      return b.y + b.height;
+    })
+    .toBeLessThan(top);
+});
+
+test("on a phone the large flight graph takes the whole screen and a tap on it keeps the reading", async ({
+  browser,
+}) => {
   const ctx = await browser.newContext({
     baseURL: "http://localhost:5180",
     viewport: { width: 390, height: 844 },
@@ -1934,6 +1953,11 @@ test("on a phone the large flight graph takes the whole screen", async ({ browse
   const prof = p.locator(".prof.phone");
   await expect(prof).toBeVisible();
   expect(await prof.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  const svg = (await prof.locator("svg").boundingBox())!;
+  expect(svg.height).toBeLessThan(svg.width);
+  await p.touchscreen.tap(svg.x + svg.width / 2, svg.y + svg.height / 2);
+  await p.waitForTimeout(300);
+  await expect(prof.locator(".prof-read")).toContainText("м от орудия");
   await prof.locator("button[aria-label='Закрыть']").tap();
   await expect(prof).toHaveCount(0);
   await ctx.close();

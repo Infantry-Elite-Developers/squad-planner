@@ -20,6 +20,17 @@
   border: none;
   border-radius: 0;
 }
+.prof.phone .prof-read {
+  order: 3;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  min-height: 20px;
+}
+.prof.phone .prof-chart {
+  flex: 0 1 80vw;
+  margin: auto 0;
+}
 .prof-head {
   display: flex;
   flex-wrap: wrap;

@@ -15,6 +15,7 @@ import {
   DomUtil,
   canvas,
   divIcon,
+  latLngBounds,
   type DivIcon,
   type LatLng,
   type LatLngExpression,
@@ -47,7 +48,7 @@ import { endPreview, onPreview, preview } from "../drag";
 import { ArcIcon } from "./Icons";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
-import { useProbe } from "../probe";
+import { useProbe, useSpan } from "../probe";
 
 const RED = "#ff6b66";
 const HALO = "#0c0e11";
@@ -177,6 +178,34 @@ function ProbeRing() {
   const p = useProbe();
   if (!p) return null;
   return <Marker position={ll(p)} icon={PROBE} interactive={false} keyboard={false} />;
+}
+
+function KeepInView() {
+  const span = useSpan();
+  const map = useMap();
+  const last = useRef<string | null>(null);
+  useEffect(() => {
+    if (!span) {
+      last.current = null;
+      return;
+    }
+    if (span.key === last.current) return;
+    last.current = span.key;
+    const pad = 48;
+    const size = map.getSize();
+    const hide = Math.max(0, map.getContainer().getBoundingClientRect().bottom - span.top);
+    const seen = [span.a, span.b].every((q) => {
+      const c = map.latLngToContainerPoint(ll(q));
+      return c.x >= pad && c.x <= size.x - pad && c.y >= pad && c.y <= size.y - hide - pad;
+    });
+    if (seen) return;
+    map.fitBounds(latLngBounds([ll(span.a), ll(span.b)]), {
+      paddingTopLeft: [pad, pad],
+      paddingBottomRight: [pad, hide + pad],
+      maxZoom: map.getZoom(),
+    });
+  }, [span, map]);
+  return null;
 }
 
 function useSpot() {
@@ -638,6 +667,7 @@ export default function CalcLayer({
         />
       ))}
       <ProbeRing />
+      <KeepInView />
     </>
   );
 }
