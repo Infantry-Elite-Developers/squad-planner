@@ -1273,6 +1273,28 @@ test("the build number sits in the help window, the map corner shows only the sq
   await expect(p.locator(".keys-build")).toContainText("Сборка");
 });
 
+test("the north mark on the credits screen does not cover the grid letters", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator("button.logo").click();
+  await expect(p.locator(".cr-compass .n")).toBeAttached();
+  const hit = await p.evaluate(async () => {
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished),
+    );
+    const n = document.querySelector(".cr-compass .n")!.getBoundingClientRect();
+    return [...document.querySelectorAll(".cr-coord.top span")]
+      .map((s) => s.getBoundingClientRect())
+      .filter((r) => r.left < n.right && n.left < r.right && r.top < n.bottom && n.top < r.bottom)
+      .map((r) => Math.round(r.left));
+  });
+  expect(hit).toEqual([]);
+});
+
 test("the license opens from the side panel, the credits and the phone menu and forbids copying", async ({
   browser,
 }) => {
