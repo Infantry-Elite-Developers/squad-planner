@@ -100,6 +100,13 @@ export const ImageDownIcon = () => (
   </Svg>
 );
 
+export const OverlayIcon = () => (
+  <Svg>
+    <path d="M7 17H2V4h17v3" />
+    <rect x="10" y="10" width="12" height="10" rx="1" />
+  </Svg>
+);
+
 export const MapIcon = () => (
   <Svg>
     <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" />

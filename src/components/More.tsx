@@ -1,11 +1,13 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
-import { HistoryIcon, ImageDownIcon, InfoIcon, LockIcon, MoreIcon } from "./Icons";
+import { HistoryIcon, ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
   onDrafts?: () => void;
   storageError: boolean;
+  onOverlay: () => void;
+  newOverlay: boolean;
   hints: boolean;
   langs: ReactNode;
   onPng: () => void;
@@ -21,8 +23,10 @@ export default function More({
   onHints,
   onHelp,
   onLicense,
+  onOverlay,
   onDrafts,
   storageError,
+  newOverlay,
 }: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -35,6 +39,7 @@ export default function More({
     <div className="acct more" ref={box}>
       <button
         className="more-btn"
+        data-new={newOverlay}
         title={tr("Ещё")}
         aria-label={tr("Ещё")}
         aria-expanded={open}
@@ -44,6 +49,11 @@ export default function More({
       </button>
       {open && (
         <div className="acct-pop">
+          <button className="acct-item" aria-haspopup="dialog" onClick={go(onOverlay)}>
+            <OverlayIcon />
+            {tr("Оверлей для Squad")}
+            <span className="overlay-os">Windows</span>
+          </button>
           {onDrafts && (
             <button className="acct-item" onClick={go(onDrafts)}>
               <HistoryIcon />
