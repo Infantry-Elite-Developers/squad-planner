@@ -1412,6 +1412,28 @@ test("the map opens at its final scale right away on a computer and a phone, wit
   }
 });
 
+test("the new year theme picked in the more menu stays after a reload, the map works under it, the classic one brings the plain look back", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const html = p.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "classic");
+  await expect(p.locator(".winter")).toHaveCount(0);
+  await p.locator(".more-btn").click();
+  await p.locator(".more-theme button", { hasText: "Новогодняя" }).click();
+  await expect(html).toHaveAttribute("data-theme", "newyear");
+  await expect(p.locator(".winter .w-moroz")).toBeVisible();
+  await p.reload();
+  await expect(html).toHaveAttribute("data-theme", "newyear");
+  await expect(p.locator(".winter .w-moroz")).toBeVisible();
+  await place(p, 600, 480);
+  await expect.poll(() => count(p)).toBe(1);
+  await p.locator(".more-btn").click();
+  await p.locator(".more-theme button", { hasText: "Классическая" }).click();
+  await expect(html).toHaveAttribute("data-theme", "classic");
+  await expect(p.locator(".winter")).toHaveCount(0);
+});
+
 test("the build number sits in the help window, the map corner shows only the square under the mouse", async ({
   browser,
 }) => {
