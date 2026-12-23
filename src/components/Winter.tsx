@@ -6,6 +6,9 @@ const snow = "#e8eef5";
 const snowShade = "#c3cfdc";
 const fir = "#1d5a3c";
 const firShade = "#164a31";
+const mask = "#22262d";
+const bone = "#e4e6e3";
+const gear = "#2b3038";
 
 const tiers = [
   [
@@ -140,16 +143,37 @@ function Moroz() {
       <circle cx="24" cy="58" r="6" fill={snow} />
       <path d="M70 72 Q82 86 84 100 L76 104 Q72 90 64 82 Z" fill={shade} />
       <circle cx="83" cy="102" r="6" fill={snow} />
-      <path d="M34 44 H66 V64 Q50 70 34 64 Z" fill="#e9b9a0" />
-      <path d="M33 56 Q33 104 50 112 Q67 104 67 56 Q62 70 50 72 Q38 70 33 56 Z" fill="#eef3f8" />
-      <path d="M50 72 Q62 70 67 56 Q67 104 50 112 Z" fill="#cfd9e4" />
-      <path d="M40 63 Q46 59 50 63 Q54 59 60 63 Q56 69 50 66 Q44 69 40 63 Z" fill="#eef3f8" />
-      <circle cx="50" cy="60" r="3" fill="#e08a86" />
-      <circle cx="44" cy="54" r="1.6" fill="#1b2430" />
-      <circle cx="56" cy="54" r="1.6" fill="#1b2430" />
+      <path d="M33 72 Q33 108 50 116 Q67 108 67 72 Q60 78 50 78 Q40 78 33 72 Z" fill="#eef3f8" />
+      <path d="M50 78 Q60 78 67 72 Q67 108 50 116 Z" fill="#cfd9e4" />
+      <path d="M33 42 H67 V70 Q67 78 50 78 Q33 78 33 70 Z" fill={mask} />
+      <path d="M36 45 H64 V58 Q64 62 60 63 L59 67 H41 L40 63 Q36 62 36 58 Z" fill={bone} />
+      <ellipse cx="43.5" cy="53" rx="5" ry="4.6" fill="#0b0d10" />
+      <ellipse cx="56.5" cy="53" rx="5" ry="4.6" fill="#0b0d10" />
+      <circle cx="44" cy="53.4" r="1.5" fill="#d9cfc4" />
+      <circle cx="56" cy="53.4" r="1.5" fill="#d9cfc4" />
+      <circle cx="44" cy="53.4" r="0.6" fill="#7a1f24" />
+      <circle cx="56" cy="53.4" r="0.6" fill="#7a1f24" />
+      <path d="M50 57.5 L52.2 61.5 H47.8 Z" fill="#0b0d10" />
+      <rect x="40" y="66" width="20" height="5" rx="1" fill={bone} />
+      <path
+        d="M40 68.5 H60 M44 66 V71 M48 66 V71 M52 66 V71 M56 66 V71"
+        stroke={mask}
+        strokeWidth="0.9"
+      />
       <path d="M34 34 Q34 14 50 13 Q66 14 66 34 Z" fill={coat} />
       <path d="M50 13 Q66 14 66 34 L50 34 Z" fill={shade} />
-      <rect x="31" y="33" width="38" height="13" rx="6" fill={snow} />
+      <rect x="31" y="33" width="38" height="11" rx="5.5" fill={snow} />
+      <path d="M29 42 Q29 8 50 8 Q71 8 71 42" fill="none" stroke={gear} strokeWidth="3.2" />
+      <rect x="25" y="38" width="9" height="17" rx="3.5" fill={gear} />
+      <rect x="66" y="38" width="9" height="17" rx="3.5" fill={gear} />
+      <path
+        d="M29 54 Q30 70 39 71"
+        fill="none"
+        stroke={gear}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <ellipse cx="40" cy="71" rx="2.4" ry="1.8" fill={gear} />
     </svg>
   );
 }
