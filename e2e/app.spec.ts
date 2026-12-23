@@ -1299,6 +1299,39 @@ test("every font the first screen asks for is preloaded, so text does not jump t
   expect((await fonts()).filter((f) => !early.includes(f))).toEqual([]);
 });
 
+test("the map opens at its final scale right away on a computer and a phone, without zooming into place", async ({
+  browser,
+}) => {
+  for (const screen of [{ viewport: { width: 1366, height: 768 } }, devices["Pixel 7"]]) {
+    const ctx = await browser.newContext({ ...screen, baseURL: "http://localhost:5180" });
+    await ctx.addInitScript(() => {
+      localStorage.setItem("sqp:tour", "done");
+      const seen: number[] = [];
+      (window as unknown as { cells: number[] }).cells = seen;
+      const tick = () => {
+        const at = (t: string) =>
+          [...document.querySelectorAll(".grid-label")].find((l) => l.textContent === t);
+        const a = at("A");
+        const b = at("B");
+        if (a && b) {
+          const w = Math.round(b.getBoundingClientRect().left - a.getBoundingClientRect().left);
+          if (seen.at(-1) !== w) seen.push(w);
+        }
+        if (performance.now() < 3000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const p = await ctx.newPage();
+    await p.goto("/");
+    await p.locator(".leaflet-container").waitFor();
+    await p.waitForFunction(() => performance.now() > 3000);
+    expect(await p.evaluate(() => (window as unknown as { cells: number[] }).cells)).toHaveLength(
+      1,
+    );
+    await ctx.close();
+  }
+});
+
 test("the build number sits in the help window, the map corner shows only the square under the mouse", async ({
   browser,
 }) => {
