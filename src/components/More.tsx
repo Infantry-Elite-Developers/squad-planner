@@ -81,11 +81,14 @@ export default function More({
             <LockIcon />
             {tr("Лицензия")}
           </button>
-          <div className="more-theme">
+          <div className="more-group">
             <span>{tr("Тема")}</span>
             <div className="more-lang">{themes}</div>
           </div>
-          <div className="more-lang">{langs}</div>
+          <div className="more-group">
+            <span>{tr("Язык")}</span>
+            <div className="more-lang">{langs}</div>
+          </div>
         </div>
       )}
     </div>

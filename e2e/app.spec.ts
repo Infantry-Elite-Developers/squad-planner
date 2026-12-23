@@ -1541,14 +1541,15 @@ test("a new visitor gets the new year theme until 15 january and the classic one
   await place(p, 600, 480);
   await expect.poll(() => count(p)).toBe(1);
   await p.locator(".more-btn").click();
-  await p.locator(".more-theme button", { hasText: "Классическая" }).click();
+  await expect(p.locator(".more-group > span")).toHaveText(["Тема", "Язык"]);
+  await p.locator(".more-group button", { hasText: "Классическая" }).click();
   await expect(html).toHaveAttribute("data-theme", "classic");
   await expect(p.locator(".winter")).toHaveCount(0);
   await expect(p.locator("link[rel=icon]")).toHaveAttribute("href", "/favicon.svg");
   await p.reload();
   await expect(html).toHaveAttribute("data-theme", "classic");
   await p.locator(".more-btn").click();
-  await p.locator(".more-theme button", { hasText: "Новогодняя" }).click();
+  await p.locator(".more-group button", { hasText: "Новогодняя" }).click();
   await expect(p.locator(".winter .w-moroz")).toBeVisible();
   await p.context().close();
 });
