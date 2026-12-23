@@ -144,6 +144,7 @@ function Fit({ width, height, id }: { width: number; height: number; id: string 
       map.setView(
         toLatLng(width / 2, height / 2),
         map.getBoundsZoom(mapBounds(width, height), true),
+        { animate: false },
       );
       return;
     }
@@ -151,6 +152,7 @@ function Fit({ width, height, id }: { width: number; height: number; id: string 
     map.fitBounds(mapBounds(width, height), {
       paddingTopLeft: [w(".leftbar") + 24, 24],
       paddingBottomRight: [w(".sidebar") + 24, 24],
+      animate: false,
     });
   }, [map, width, height, id]);
   return null;
