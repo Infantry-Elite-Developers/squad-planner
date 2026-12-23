@@ -1254,6 +1254,29 @@ test("decks show the game vehicle icons, a small map vdv deck opens with its tur
   ).toBeVisible();
 });
 
+test("every font the first screen asks for is preloaded, so text does not jump to a smaller font", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".leaflet-container").waitFor();
+  const fonts = () =>
+    p.evaluate(() => [
+      ...new Set(
+        performance
+          .getEntriesByType("resource")
+          .map((e) => e.name)
+          .filter((n) => n.includes("/fonts/")),
+      ),
+    ]);
+  await expect.poll(async () => (await fonts()).length).toBeGreaterThan(3);
+  const early = await p.evaluate(() =>
+    [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')]
+      .filter((l) => l.crossOrigin !== null)
+      .map((l) => l.href),
+  );
+  expect((await fonts()).filter((f) => !early.includes(f))).toEqual([]);
+});
+
 test("the build number sits in the help window, the map corner shows only the square under the mouse", async ({
   browser,
 }) => {
