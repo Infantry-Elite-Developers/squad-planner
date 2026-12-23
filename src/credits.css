@@ -740,7 +740,8 @@
 
 @media (max-width: 760px) {
   .cr-coord,
-  .cr-scale {
+  .cr-scale,
+  .cr-compass {
     display: none;
   }
 }
