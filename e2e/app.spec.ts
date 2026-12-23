@@ -974,6 +974,51 @@ test("the tour shows on the first visit, can be skipped and replayed", async ({ 
   await ctx.close();
 });
 
+test("every tour step points at something on screen, the mortar and the decks included", async ({
+  browser,
+}) => {
+  const walk = async (phone: boolean) => {
+    const ctx = await browser.newContext({
+      ...(phone ? devices["Pixel 7"] : {}),
+      baseURL: "http://localhost:5180",
+      viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+    });
+    const p = await ctx.newPage();
+    await p.goto("/");
+    await p.locator(".tour-hero .tour-go").click();
+    const titles: string[] = [];
+    while (await p.locator(".tour-card").count()) {
+      await expect(p.locator(".tour-hole")).not.toHaveClass(/none/);
+      titles.push((await p.locator(".tour-card h3").textContent())!);
+      await p.locator(".tour-card .tour-go").click();
+    }
+    await expect(p.locator(".tour-hero h2")).toHaveText("Готово");
+    await ctx.close();
+    return titles;
+  };
+  expect(await walk(false)).toEqual([
+    "Вход через Discord",
+    "Карта",
+    "Значки",
+    "Рисование",
+    "Миномёт",
+    "Фазы",
+    "Фракции",
+    "Тактики",
+    "Поделиться",
+  ]);
+  expect(await walk(true)).toEqual([
+    "Вход через Discord",
+    "Карта",
+    "Значки",
+    "Рисование",
+    "Миномёт",
+    "Фазы",
+    "Деки и тактики",
+    "Поделиться",
+  ]);
+});
+
 test("a closed stream stays closed until the next broadcast or the live badge, ui settings survive a reload", async ({
   browser,
 }) => {
