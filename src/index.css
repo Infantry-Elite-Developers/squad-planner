@@ -2570,9 +2570,8 @@ button:focus-visible {
 .keys {
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
   max-width: 560px;
-  max-height: calc(100dvh - 16px);
+  max-height: calc(100dvh - 54px);
 }
 .keys > * {
   flex-shrink: 0;
