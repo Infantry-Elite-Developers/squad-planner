@@ -660,6 +660,42 @@ test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ 
   expect(await count(p)).toBe(1);
 });
 
+test("on opening, the map tiles download ahead of the palette icons", async ({ browser }) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1366, height: 768 },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(p);
+  const asked = new Map<string, { url: string; priority: string }>();
+  cdp.on("Network.requestWillBeSent", (e) =>
+    asked.set(e.requestId, { url: e.request.url, priority: e.request.initialPriority }),
+  );
+  cdp.on("Network.resourceChangedPriority", (e) => {
+    const r = asked.get(e.requestId);
+    if (r) r.priority = e.newPriority;
+  });
+  await cdp.send("Network.enable");
+  await p.goto("/");
+  const icons = p.locator(".library .obj img");
+  await expect(icons.first()).toBeVisible();
+  await p.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLImageElement>(".library .obj img")].every((i) => i.complete),
+  );
+  const palette = new Set(
+    await icons.evaluateAll((l) => l.map((i) => (i as HTMLImageElement).src)),
+  );
+  const all = [...asked.values()];
+  const tiles = all.filter((r) => r.url.includes("/tiles/")).map((r) => r.priority);
+  const shown = all.filter((r) => palette.has(r.url)).map((r) => r.priority);
+  expect(tiles.length).toBeGreaterThan(0);
+  expect(new Set(tiles)).toEqual(new Set(["High"]));
+  expect(shown.length).toBeGreaterThan(0);
+  expect(new Set(shown)).toEqual(new Set(["Low"]));
+  await ctx.close();
+});
+
 test("squad formations stay folded until asked for", async ({ browser }) => {
   const p = await open(browser, null);
   await p.click(".sqd-chip");

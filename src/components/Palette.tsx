@@ -58,7 +58,7 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
       onFocus={(e) => e.currentTarget.matches(":focus-visible") && show(o.name, e.currentTarget, 0)}
       onBlur={hide}
     >
-      <img src={iconUrl(o.id, side)} alt={o.name} />
+      <img src={iconUrl(o.id, side)} alt={o.name} fetchPriority="low" />
     </button>
   );
   const fold = (id: string) =>
