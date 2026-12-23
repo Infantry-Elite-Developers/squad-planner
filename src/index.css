@@ -1183,6 +1183,13 @@ button:focus-visible {
   font: 700 11px var(--sp-font);
   pointer-events: none;
 }
+.draw-eta svg {
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  fill: currentColor;
+}
 .eta-tip {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -1426,6 +1433,11 @@ button:focus-visible {
 .sim-bar .on {
   color: var(--sp-brand);
   border-color: var(--sp-brand);
+}
+.sim-bar .icon {
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
 }
 .sim-play {
   width: 34px;

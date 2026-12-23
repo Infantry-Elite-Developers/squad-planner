@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { endAt, lineMoves, type Drawing } from "../drawings";
 import { fmtTime } from "../speeds";
 import { pause, play, seek, setMount, setRate, stop, useSim } from "../sim";
+import { PauseIcon, PlayIcon, StopIcon } from "./Icons";
 
 const RATES = [1, 5, 10];
 
@@ -20,12 +21,13 @@ export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
       <button
         className="sim-play"
         title={playing ? tr("Пауза") : tr("Старт")}
+        aria-label={playing ? tr("Пауза") : tr("Старт")}
         onClick={() => (playing ? pause() : play(max))}
       >
-        {playing ? "⏸" : "▶"}
+        {playing ? <PauseIcon /> : <PlayIcon />}
       </button>
-      <button title={tr("Сброс")} disabled={t === null} onClick={stop}>
-        ⏹
+      <button title={tr("Сброс")} aria-label={tr("Сброс")} disabled={t === null} onClick={stop}>
+        <StopIcon />
       </button>
       <input
         type="range"
