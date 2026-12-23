@@ -79,30 +79,11 @@
   background: var(--sp-brand);
   transition: width 0.4s ease;
 }
-.tour-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
 .tour-n {
+  display: block;
+  margin: 4px 0 8px;
   font: 600 13px var(--sp-font-num);
   color: var(--sp-text-3);
-}
-.tour-x {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: none;
-  border-radius: var(--sp-radius-sm);
-  background: transparent;
-  color: var(--sp-text-3);
-  font-size: 18px;
-  line-height: 1;
-}
-.tour-x:hover {
-  background: var(--sp-bg-hover);
-  color: var(--sp-text);
 }
 .tour-card h3 {
   margin: 0 0 6px;
@@ -145,6 +126,10 @@
 .tour-skip:hover {
   background: var(--sp-bg-hover);
   color: var(--sp-text);
+}
+.tour-actions .tour-done {
+  margin: 0 auto 0 -8px;
+  padding: 0 8px;
 }
 
 .tour-hero {

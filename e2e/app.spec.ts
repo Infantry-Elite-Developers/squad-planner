@@ -1001,6 +1001,33 @@ test("the tour shows on the first visit, can be skipped and replayed", async ({ 
   await ctx.close();
 });
 
+test("the tour can be left from any step with the got it button and stays closed", async ({
+  browser,
+}) => {
+  for (const phone of [false, true]) {
+    const ctx = await browser.newContext({
+      ...(phone ? devices["Pixel 7"] : {}),
+      baseURL: "http://localhost:5180",
+      viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+    });
+    const p = await ctx.newPage();
+    await p.goto("/");
+    await p.locator(".tour-hero .tour-go").click();
+    await p.locator(".tour-card .tour-go").click();
+    await expect(p.locator(".tour-card h3")).toHaveText("Карта");
+    const done = p.locator(".tour-card button", { hasText: "Мне всё понятно" });
+    const row = (await p.locator(".tour-card .tour-go").boundingBox())!;
+    const box = (await done.boundingBox())!;
+    expect(Math.abs(box.y - row.y)).toBeLessThan(2);
+    await done.click();
+    await expect(p.locator(".tour")).toHaveCount(0);
+    await p.reload();
+    await expect(p.locator(".leaflet-container")).toBeVisible();
+    await expect(p.locator(".tour")).toHaveCount(0);
+    await ctx.close();
+  }
+});
+
 test("every tour step points at something on screen, the mortar and the decks included", async ({
   browser,
 }) => {
