@@ -1379,6 +1379,33 @@ test("every font the first screen asks for is preloaded, so text does not jump t
   expect((await fonts()).filter((f) => !early.includes(f))).toEqual([]);
 });
 
+test("a map zoomed all the way out follows the mouse and stays where it is dropped", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.mouse.move(683, 400);
+  await expect(async () => {
+    await p.mouse.wheel(0, 600);
+    await expect(p.locator(".leaflet-control-zoom-out")).toHaveAttribute("aria-disabled", "true", {
+      timeout: 300,
+    });
+  }).toPass();
+  await expect(p.locator(".leaflet-container")).not.toHaveClass(/leaflet-zoom-anim/);
+  const at = () =>
+    p.locator(".leaflet-map-pane").evaluate((el) => {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      return [Math.round(m.m41), Math.round(m.m42)];
+    });
+  const [x, y] = await at();
+  await p.mouse.move(683, 400);
+  await p.mouse.down();
+  await p.mouse.move(883, 550, { steps: 20 });
+  expect(await at()).toEqual([x + 200, y + 150]);
+  await p.mouse.up();
+  await p.waitForTimeout(600);
+  expect(await at()).toEqual([x + 200, y + 150]);
+});
+
 test("the map opens at its final scale right away on a computer and a phone, without zooming into place", async ({
   browser,
 }) => {
