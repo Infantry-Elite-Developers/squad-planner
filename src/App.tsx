@@ -105,6 +105,7 @@ import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import { gunWeapon, legacy, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
+import { warmHeights } from "./heights";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -403,6 +404,14 @@ export default function App({ me }: { me: Me | null }) {
     (f) => setMarks((p) => ({ ...p, [mapId]: f(p[mapId] ?? NO_MARKS) })),
   );
   const mortar = tool === "calc";
+  const mortarHere = gunList.length > 0 || markList.length > 0;
+  useEffect(() => {
+    if (!mortarHere) return;
+    const warm = () => void warmHeights(map.id);
+    if (document.readyState === "complete") warm();
+    else addEventListener("load", warm, { once: true });
+    return () => removeEventListener("load", warm);
+  }, [mortarHere, map.id]);
   const [book, setBook] = useState(false);
   const [calcFocus, setCalcFocus] = useState<string | null>(null);
   const [calcHot, setCalcHot] = useState<string | null>(null);
@@ -2628,6 +2637,7 @@ export default function App({ me }: { me: Me | null }) {
                 mortar={mortar}
                 count={calc.marks.length}
                 onChange={(m) => chTool(m ? "calc" : "pan")}
+                onWarm={() => void warmHeights(map.id)}
               />
               <Toolbar tool={tool} onChange={chTool} />
               <Phases

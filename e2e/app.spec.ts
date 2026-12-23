@@ -2098,6 +2098,37 @@ test("a guest with only mortar targets changes the map without a question and fi
   await expect(p.locator(".calc-mark")).toHaveCount(1);
 });
 
+test("pointing at the mortar button starts the map heights download before the click", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const mortar = p.locator(".mode-sw button", { hasText: "Миномёт" });
+  const asked = p.waitForRequest(/\/heights\/albasrah\.bin$/, { timeout: 5000 });
+  await mortar.hover();
+  await asked;
+  await expect(mortar).toHaveAttribute("aria-pressed", "false");
+});
+
+test("after a reload, a map with guns and targets downloads its heights with the page, before the mortar mode", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const mortar = p.locator(".mode-sw button", { hasText: "Миномёт" });
+  await mortar.click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 120, y);
+  await p.locator(".mode-sw button", { hasText: "План" }).click();
+  const asked = p.waitForRequest(/\/heights\/albasrah\.bin$/, { timeout: 10000 });
+  await p.reload();
+  await asked;
+  await expect(mortar).toHaveAttribute("aria-pressed", "false");
+  await mortar.click();
+  await expect(p.locator(".calc-gun")).toHaveCount(1);
+});
+
 test("the notebook kept in the browser before the update becomes gun 1 with its targets", async ({
   browser,
 }) => {

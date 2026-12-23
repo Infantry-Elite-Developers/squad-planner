@@ -51,13 +51,17 @@ async function load(id: string) {
   }
 }
 
+export const warmHeights = (id: string) => {
+  if (!loaded.has(id)) loaded.set(id, load(id));
+  return loaded.get(id)!;
+};
+
 export function useHeights(id: string, on: boolean) {
   const [got, setGot] = useState<{ id: string; h: Heights | null } | null>(null);
   useEffect(() => {
     if (!on) return;
     let live = true;
-    if (!loaded.has(id)) loaded.set(id, load(id));
-    void loaded.get(id)!.then((h) => {
+    void warmHeights(id).then((h) => {
       if (live) setGot({ id, h });
     });
     return () => {
