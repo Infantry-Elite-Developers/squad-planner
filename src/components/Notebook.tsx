@@ -44,26 +44,28 @@ function Guns({ calc, crews }: Pick<Props, "calc" | "crews">) {
         >
           {tr("Все")}
         </button>
-        {calc.guns.map((g) => {
-          const on = g.id === calc.gun?.id;
-          const crew = crews[g.id] ?? [];
-          return (
-            <button
-              key={g.id}
-              className={on ? "cg-chip on" : "cg-chip"}
-              style={gunInk(g.c)}
-              aria-pressed={on}
-              title={crew.map((p) => p.name).join(", ") || undefined}
-              onClick={() => calc.choose(g.id)}
-            >
-              <b>{g.n}</b>
-              <span>{tr(gunWeapon(g).name)}</span>
-              {crew.slice(0, 3).map((p) => (
-                <img key={p.id} src={avatar(p)} alt="" />
-              ))}
-            </button>
-          );
-        })}
+        {[...calc.guns]
+          .sort((a, b) => a.n - b.n)
+          .map((g) => {
+            const on = g.id === calc.gun?.id;
+            const crew = crews[g.id] ?? [];
+            return (
+              <button
+                key={g.id}
+                className={on ? "cg-chip on" : "cg-chip"}
+                style={gunInk(g.c)}
+                aria-pressed={on}
+                title={crew.map((p) => p.name).join(", ") || undefined}
+                onClick={() => calc.choose(g.id)}
+              >
+                <b>{g.n}</b>
+                <span>{tr(gunWeapon(g).name)}</span>
+                {crew.slice(0, 3).map((p) => (
+                  <img key={p.id} src={avatar(p)} alt="" />
+                ))}
+              </button>
+            );
+          })}
         <button
           className={calc.arm ? "cg-add on" : "cg-add"}
           aria-pressed={calc.arm}
@@ -97,12 +99,13 @@ export default function Notebook({
   const [fly, setFly] = useState<string | null>(null);
   const [flyGun, setFlyGun] = useState("");
   const w = calc.weapon;
+  const byN = [...calc.marks].sort((a, b) => a.n - b.n);
   const order = calc.gun
-    ? [...calc.marks].sort((a, b) => {
+    ? byN.sort((a, b) => {
         const ok = (id: string) => (aim(w, calc.shots.get(id)?.angle ?? NaN) ? 0 : 1);
         return ok(a.id) - ok(b.id);
       })
-    : calc.marks;
+    : byN;
 
   useEffect(() => {
     if (!sure) return;

@@ -1932,6 +1932,41 @@ test("a crew and the commander see where the shells land at every target", async
   expect(gap(all)).toBeGreaterThan(60);
 });
 
+test("a new target and a new gun take the smallest free number and the notebook lists them in order", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 120, y);
+  await p.mouse.click(x + 160, y + 60);
+  const names = p.locator(".calc-list li input");
+  await expect(names).toHaveCount(2);
+  await p
+    .locator(".calc-list li", { has: p.locator("input[placeholder='Цель 1']") })
+    .locator("button[aria-label='Удалить цель']")
+    .click();
+  await p.mouse.click(x + 100, y - 70);
+  await expect(names).toHaveCount(2);
+  expect(await names.evaluateAll((l) => l.map((i) => i.getAttribute("placeholder")))).toEqual([
+    "Цель 1",
+    "Цель 2",
+  ]);
+  const chips = p.locator(".cg-chip:not(.all) b");
+  await p.locator(".cg-add").click();
+  await p.mouse.click(x - 120, y + 40);
+  await expect(chips).toHaveText(["1", "2"]);
+  await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^1$/ }) }).click();
+  await p.locator(".calc-clear", { hasText: "Убрать орудие 1" }).click();
+  await expect(chips).toHaveText(["2"]);
+  await p.locator(".cg-add").click();
+  await p.mouse.click(x - 60, y + 120);
+  await expect(chips).toHaveText(["1", "2"]);
+});
+
 test("the mortar mode hides the plan tools, keeps its targets and stays on escape", async ({
   browser,
 }) => {
