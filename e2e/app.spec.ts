@@ -1254,6 +1254,28 @@ test("decks show the game vehicle icons, a small map vdv deck opens with its tur
   ).toBeVisible();
 });
 
+test("while the site code is still on its way, the dark screen shows the clan plate, then gives way to the planner", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1366, height: 768 },
+  });
+  let release = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  await ctx.route(/\/assets\/main-[\w-]+\.js$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const p = await ctx.newPage();
+  await p.goto("/", { waitUntil: "commit" });
+  await expect(p.locator(".boot")).toHaveCSS("opacity", "1");
+  await expect(p.locator(".boot svg")).toBeVisible();
+  release();
+  await expect(p.locator(".leaflet-container")).toBeVisible();
+  await expect(p.locator(".boot")).toHaveCount(0);
+});
+
 test("every font the first screen asks for is preloaded, so text does not jump to a smaller font", async ({
   browser,
 }) => {
