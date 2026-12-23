@@ -111,8 +111,8 @@ body,
 }
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --sp-cursor: url("/cursor.svg") 4 2, default;
-    --sp-cursor-link: url("/cursor-link.svg") 4 2, pointer;
+    --sp-cursor: url("./assets/cursor.svg") 4 2, default;
+    --sp-cursor-link: url("./assets/cursor-link.svg") 4 2, pointer;
   }
   html {
     cursor: var(--sp-cursor);
