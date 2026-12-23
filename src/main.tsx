@@ -9,6 +9,14 @@ import "leaflet/dist/leaflet.css";
 
 watch();
 track();
+addEventListener(
+  "load",
+  () =>
+    document.fonts.forEach((f) => {
+      f.load().catch(() => undefined);
+    }),
+  { once: true },
+);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

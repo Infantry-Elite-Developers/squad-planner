@@ -1282,14 +1282,19 @@ test("every font the first screen asks for is preloaded, so text does not jump t
   const p = await open(browser, null);
   await p.locator(".leaflet-container").waitFor();
   const fonts = () =>
-    p.evaluate(() => [
-      ...new Set(
-        performance
-          .getEntriesByType("resource")
-          .map((e) => e.name)
-          .filter((n) => n.includes("/fonts/")),
-      ),
-    ]);
+    p.evaluate(() => {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+      const loaded = nav.loadEventStart || Infinity;
+      return [
+        ...new Set(
+          performance
+            .getEntriesByType("resource")
+            .filter((e) => e.startTime < loaded)
+            .map((e) => e.name)
+            .filter((n) => n.includes("/fonts/")),
+        ),
+      ];
+    });
   await expect.poll(async () => (await fonts()).length).toBeGreaterThan(3);
   const early = await p.evaluate(() =>
     [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')]
@@ -1971,6 +1976,29 @@ test("a target and a gun dragged online follow the mouse for the others, not jum
     await a.mouse.up();
     await expect.poll(async () => Math.abs((await shift()) - 80) <= 2).toBe(true);
   }
+});
+
+test("the mortar notebook and the credits open with their fonts already there, so their text does not jump", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".leaflet-container").waitFor();
+  await expect
+    .poll(() => p.evaluate(() => [...document.fonts].filter((f) => f.status !== "loaded").length), {
+      timeout: 15000,
+    })
+    .toBe(0);
+  const fonts = () =>
+    p.evaluate(
+      () =>
+        performance.getEntriesByType("resource").filter((e) => e.name.includes("/fonts/")).length,
+    );
+  const before = await fonts();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await expect(p.locator(".calc-pick")).toBeVisible();
+  await p.locator("button.logo").click();
+  await expect(p.locator(".cr-title")).toBeVisible();
+  expect(await fonts()).toBe(before);
 });
 
 test("a guest with only mortar targets changes the map without a question and finds them back", async ({
