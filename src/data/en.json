@@ -897,5 +897,9 @@
   "Здесь выбираешь карту. Слой меняется кнопкой под ней.": "Pick the map here. The button under it changes the layer.",
   "Деки и тактики": "Decks and tactics",
   "Под шестерёнкой фракции с деками, значки на карте, тактики и вид карты. Тактики сохраняются в библиотеку, их можно править вместе онлайн.": "Under the gear: factions with their decks, the icons on the map, tactics and map view. Tactics are saved to the library and can be edited together live.",
-  "Выбери фракции своих и противника, и увидишь их деки на этом слое.": "Pick factions for your side and the enemy to see their decks on this layer."
+  "Выбери фракции своих и противника, и увидишь их деки на этом слое.": "Pick factions for your side and the enemy to see their decks on this layer.",
+  "Крупно": "Enlarge",
+  "запас {m} м": "{m} m clear",
+  "упрётся в склон": "hits the slope",
+  "перелёт {a}–{b} м за целью": "overshoot {a}–{b} m past the target"
 }

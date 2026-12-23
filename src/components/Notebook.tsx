@@ -28,6 +28,7 @@ type Props = {
   onFocused: () => void;
   onHot: (id: string | null) => void;
   onArm: () => void;
+  onProfile: (mark: string, gun: string) => void;
 };
 
 function Guns({ calc, crews }: Pick<Props, "calc" | "crews">) {
@@ -93,6 +94,7 @@ export default function Notebook({
   onFocused,
   onHot,
   onArm,
+  onProfile,
 }: Props) {
   const inputs = useRef(new Map<string, HTMLInputElement>());
   const [sure, setSure] = useState(false);
@@ -279,6 +281,7 @@ export default function Notebook({
                     falls={calc.falls.get(m.id)}
                     hi={hi}
                     id={m.id}
+                    onOpen={() => onProfile(m.id, calc.gun!.id)}
                   />
                 )}
                 {!calc.gun && seen && (
@@ -296,6 +299,7 @@ export default function Notebook({
                       hi={seen.w.both ? (m.hi ?? seen.w.high) : seen.w.high}
                       id={`${m.id}-${seen.g.id}`}
                       ink={seen.g.c}
+                      onOpen={() => onProfile(m.id, seen.g.id)}
                     />
                   </>
                 )}

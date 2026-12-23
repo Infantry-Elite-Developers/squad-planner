@@ -1874,6 +1874,80 @@ test("the mortar in the calculator turns toward the chosen target", async ({ bro
   await expect(gun).toHaveAttribute("style", /rotate\(45deg\)/);
 });
 
+const bigGraph = async (p: Page) => {
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 150, y - 60);
+  await p.locator(".calc-list li .calc-more").first().click();
+  await p.locator(".calc-fly button", { hasText: "Крупно" }).click();
+  return p.locator(".prof");
+};
+
+test("the flight graph opens large under the map with the ground heights and closes with escape", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  await expect(prof).toBeVisible();
+  await expect(prof.locator(".prof-gun")).toHaveText(/^\d+(\.\d)? м$/);
+  await expect(prof.locator(".prof-goal")).toHaveText(/^\d+(\.\d)? м$/);
+  const fits = async () => {
+    const svg = (await prof.locator("svg").boundingBox())!;
+    const chart = (await prof.locator(".prof-chart").boundingBox())!;
+    expect(Math.abs(svg.width - chart.width)).toBeLessThanOrEqual(1);
+  };
+  await fits();
+  await p.setViewportSize({ width: 1366, height: 768 });
+  await expect(async () => fits()).toPass();
+  await p.keyboard.press("Escape");
+  await expect(prof).toHaveCount(0);
+  await expect(p.locator(".mode-sw button.on")).toHaveText("Миномёт");
+  await p.locator(".calc-fly svg").click();
+  await expect(prof).toBeVisible();
+  await p.locator(".mode-sw button", { hasText: "План" }).click();
+  await expect(prof).toHaveCount(0);
+});
+
+test("on a phone the large flight graph takes the whole screen", async ({ browser }) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.touchscreen.tap(x, y);
+  await p.touchscreen.tap(x + 100, y);
+  await p.locator(".calc-strip").tap();
+  await p.locator(".calc-book.open .calc-list li .calc-more").first().tap();
+  await p.locator(".calc-fly button", { hasText: "Крупно" }).tap();
+  const prof = p.locator(".prof.phone");
+  await expect(prof).toBeVisible();
+  expect(await prof.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  await prof.locator("button[aria-label='Закрыть']").tap();
+  await expect(prof).toHaveCount(0);
+  await ctx.close();
+});
+
+test("the large flight graph closes when its target is removed", async ({ browser }) => {
+  const p = await open(browser, null);
+  const prof = await bigGraph(p);
+  await expect(prof).toBeVisible();
+  await p.locator(".calc-list li .calc-del").first().click();
+  await expect(prof).toHaveCount(0);
+  await expect(p.locator(".crash")).toHaveCount(0);
+});
+
 test("a gun dragged to a new spot stays there and its numbers change", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
