@@ -950,6 +950,33 @@ test("a problem report opens from the profile menu", async ({ browser }) => {
   await expect(p.locator(".dialog.report")).toBeVisible();
 });
 
+test("the controls window fits on a laptop screen and on a phone held sideways", async ({
+  browser,
+}) => {
+  for (const size of [
+    { width: 1366, height: 768, phone: false },
+    { width: 844, height: 390, phone: true },
+  ]) {
+    const ctx = await browser.newContext({
+      ...(size.phone ? devices["Pixel 7"] : {}),
+      baseURL: "http://localhost:5180",
+      viewport: { width: size.width, height: size.height },
+    });
+    await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+    const p = await ctx.newPage();
+    await p.goto("/");
+    await p.locator("button[aria-label='Управление (?)']:visible").first().click();
+    const help = p.locator(".dialog.keys");
+    await expect(help).toBeVisible();
+    const box = (await help.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    await help.locator("button", { hasText: "Закрыть" }).click();
+    await expect(help).toHaveCount(0);
+    await ctx.close();
+  }
+});
+
 test("the tour shows on the first visit, can be skipped and replayed", async ({ browser }) => {
   const ctx = await browser.newContext({
     baseURL: "http://localhost:5180",

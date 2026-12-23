@@ -2580,7 +2580,13 @@ button:focus-visible {
   left: 64px;
 }
 .keys {
+  display: flex;
+  flex-direction: column;
   max-width: 560px;
+  max-height: calc(100dvh - 54px);
+}
+.keys > * {
+  flex-shrink: 0;
 }
 .keys h2 {
   margin-bottom: 12px;
@@ -2588,9 +2594,11 @@ button:focus-visible {
 }
 .keys-list {
   display: grid;
+  flex-shrink: 1;
   grid-template-columns: minmax(64px, max-content) 1fr;
   align-items: center;
   gap: 6px 12px;
+  min-height: 80px;
   max-height: 60vh;
   padding-right: 6px;
   overflow-y: auto;
