@@ -107,7 +107,7 @@ import Notebook, { CalcStrip } from "./components/Notebook";
 import { gunWeapon, legacy, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
-import { THEMES, isTheme, themeName, type Theme } from "./themes";
+import { THEMES, isPicked, seasonTheme, themeName, type Theme } from "./themes";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -373,7 +373,9 @@ export default function App({ me }: { me: Me | null }) {
     localStorage.setItem("sqp:tour", "done");
     setTour(false);
   }, []);
-  const [theme, setTheme] = usePref<Theme>("theme", "classic", isTheme);
+  const [ownTheme, setTheme] = usePref<Theme | null>("theme", null, isPicked);
+  const [season] = useState(seasonTheme);
+  const theme = ownTheme ?? season;
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
