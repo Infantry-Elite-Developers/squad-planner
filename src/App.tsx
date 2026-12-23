@@ -2140,7 +2140,7 @@ export default function App({ me }: { me: Me | null }) {
       <HintRows
         rows={
           rows.length > 3
-            ? [...rows.slice(0, 3), [[], tr("Остальные подсказки в окне i внизу")]]
+            ? [...rows.slice(0, 3), [[], tr("Остальные подсказки под кнопкой ⓘ внизу")]]
             : rows
         }
       />,
