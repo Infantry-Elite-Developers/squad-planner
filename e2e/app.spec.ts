@@ -2246,6 +2246,38 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await ctx.close();
 });
 
+test("with nothing chosen the mortar bar shows the smallest target number, also after the chosen one is removed and after a reload", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  const strip = p.locator(".calc-strip");
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.touchscreen.tap(x, y);
+  await p.touchscreen.tap(x + 100, y);
+  await p.touchscreen.tap(x, y + 100);
+  await p.touchscreen.tap(x - 100, y);
+  await expect(strip.locator(".calc-n")).toHaveText("3");
+  await p.locator(".calc-mark", { hasText: /^3$/ }).dispatchEvent("contextmenu");
+  await expect(p.locator(".calc-mark")).toHaveCount(2);
+  await expect(strip.locator(".calc-n")).toHaveText("1");
+  await p.reload();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  await expect(p.locator(".calc-mark")).toHaveCount(2);
+  await expect(strip.locator(".calc-n")).toHaveText("1");
+  await ctx.close();
+});
+
 test("on a phone the top bar shows the whole map name, undo and clear sit by the tools, the rest is in the ⋯ menu", async ({
   browser,
 }) => {

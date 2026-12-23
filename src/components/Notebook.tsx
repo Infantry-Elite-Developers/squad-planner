@@ -5,6 +5,7 @@ import {
   NAME_MAX,
   arcHint,
   arrival,
+  current,
   gunInk,
   gunWeapon,
   reachers,
@@ -334,7 +335,7 @@ type StripProps = { calc: Calc; sel: string | null; onOpen: () => void };
 
 export function CalcStrip({ calc, sel, onOpen }: StripProps) {
   const w = calc.weapon;
-  const m = calc.marks.find((t) => t.id === sel) ?? calc.marks.at(-1);
+  const m = current(calc.marks, sel);
   const s = m && calc.shots.get(m.id);
   const v = s ? aim(w, s.angle) : "";
   const list = (m && calc.grid.get(m.id)) ?? [];

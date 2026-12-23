@@ -88,6 +88,10 @@ const retype = (g: Gun, w: string, def: Own): Gun => {
   return w === "own" ? { ...rest, w, own: was ?? def } : { ...rest, w };
 };
 
+export const current = (marks: Mark[], sel: string | null): Mark | undefined =>
+  marks.find((m) => m.id === sel) ??
+  marks.reduce<Mark | undefined>((a, m) => (!a || m.n < a.n ? m : a), undefined);
+
 export const reachers = (list: Shot[] | undefined) =>
   (list ?? []).filter((x) => x.v).map((x) => x.g.n);
 

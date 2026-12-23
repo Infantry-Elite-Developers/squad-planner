@@ -31,6 +31,7 @@ import {
   arcHint,
   arrival,
   bearing,
+  current,
   gunWeapon,
   type Calc,
   type Falls,
@@ -448,7 +449,7 @@ export default function CalcLayer({
   };
   const pick = drag?.id ?? hot ?? aimed;
   const focus = calc.marks.find((m) => m.id === pick);
-  const target = focus ?? calc.marks.at(-1);
+  const target = current(calc.marks, pick);
   const toward = target && at(target.id, target);
   const shaken = calc.guns.some((g) => stirred(g.id));
   const listOf = (m: Mark) =>
