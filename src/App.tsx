@@ -437,11 +437,7 @@ export default function App({ me }: { me: Me | null }) {
   const [calcHot, setCalcHot] = useState<string | null>(null);
   const [calcSel, setCalcSel] = useState<string | null>(null);
   const [profGun, setProfGun] = useState<string | null>(null);
-  const [probe, setProbe] = useState<Point | null>(null);
-  const closeProfile = useCallback(() => {
-    setProfGun(null);
-    setProbe(null);
-  }, []);
+  const closeProfile = useCallback(() => setProfGun(null), []);
   const openProfile = (mark: string, gun: string) => {
     setCalcSel(mark);
     setProfGun(gun);
@@ -2764,7 +2760,6 @@ export default function App({ me }: { me: Me | null }) {
                 gunId={profGun}
                 phone={narrow}
                 onClose={closeProfile}
-                onProbe={setProbe}
               />
             )}
             {settings && (

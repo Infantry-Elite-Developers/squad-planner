@@ -57,6 +57,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 .prof-grid {
   stroke: var(--sp-border);
@@ -95,4 +96,17 @@
 }
 .prof-gap {
   stroke-dasharray: 2 2;
+}
+.prof-cursor {
+  stroke: var(--sp-text-2);
+  stroke-width: 1;
+}
+.calc-probe {
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgba(12, 14, 17, 0.55),
+    inset 0 0 0 2px rgba(12, 14, 17, 0.55);
+  pointer-events: none;
 }

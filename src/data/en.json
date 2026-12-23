@@ -901,5 +901,8 @@
   "Крупно": "Enlarge",
   "запас {m} м": "{m} m clear",
   "упрётся в склон": "hits the slope",
-  "перелёт {a}–{b} м за целью": "overshoot {a}–{b} m past the target"
+  "перелёт {a}–{b} м за целью": "overshoot {a}–{b} m past the target",
+  "{d} м от орудия": "{d} m from the gun",
+  "земля {z} м": "ground {z} m",
+  "снаряд на {h} м выше": "shell {h} m above"
 }

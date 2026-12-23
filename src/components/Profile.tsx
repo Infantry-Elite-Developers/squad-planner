@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { arc, spreadHalf, type Fall, type Solution, type Weapon } from "../ballistics";
 import type { Calc, Gun, Mark } from "../calc";
 import { tr } from "../i18n";
-import type { Point } from "../map/coords";
+import { setProbe } from "../probe";
 import { profile, ticks } from "../profile";
 import "../profile.css";
 
@@ -13,7 +13,6 @@ type Props = {
   gunId: string;
   phone: boolean;
   onClose: () => void;
-  onProbe: (p: Point | null) => void;
 };
 
 type Pick = { m: Mark; g: Gun; w: Weapon; s: Solution; cloud?: Fall[]; ink: string };
@@ -44,6 +43,9 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const pick = profileFor(calc, markId, gunId);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const [cur, setCur] = useState<number | null>(null);
+
+  useEffect(() => () => setProbe(null), []);
 
   useEffect(() => {
     const el = box.current;
@@ -83,6 +85,17 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const py = (v: number) => T + ((p.hi - v) / (p.hi - p.lo)) * Math.max(1, H - T - B);
   const base = H - B;
   const at = (x: number) => Math.min(p.ground.length - 1, Math.max(0, Math.round(x / p.step)));
+  const aim = (e: PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const vx = ((e.clientX - r.left) * W) / Math.max(1, r.width);
+    const x = Math.min(p.end, Math.max(0, ((vx - L) / Math.max(1, W - L - R)) * p.end));
+    setCur(x);
+    setProbe(p.point(x));
+  };
+  const away = () => {
+    setCur(null);
+    setProbe(null);
+  };
   const line = (pts: [number, number][]) =>
     pts.map(([x, v], i) => `${i ? "L" : "M"}${px(x).toFixed(1)} ${py(v).toFixed(1)}`).join("");
   const xs = p.ground.map((_, i) => i * p.step);
@@ -126,13 +139,34 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
         <span className="prof-who">
           {tr("Орудие {n}: {w}", { n: pick.g.n, w: tr(pick.w.name) })}
         </span>
-        <span className="prof-read" />
+        <span className="prof-read">
+          {cur !== null && (
+            <>
+              <span>{tr("{d} м от орудия", { d: Math.round(cur) })}</span>
+              <span>{tr("земля {z} м", { z: Math.round(p.ground[at(cur)]) })}</span>
+              {p.shell[at(cur)] !== null && (
+                <span>
+                  {tr("снаряд на {h} м выше", {
+                    h: Math.round((p.shell[at(cur)] ?? 0) - p.ground[at(cur)]),
+                  })}
+                </span>
+              )}
+            </>
+          )}
+        </span>
         <button className="calc-x" aria-label={tr("Закрыть")} onClick={onClose}>
           ×
         </button>
       </header>
       <div className="prof-chart" ref={box}>
-        <svg viewBox={`0 0 ${Math.max(1, W)} ${Math.max(1, H)}`} aria-hidden="true">
+        <svg
+          viewBox={`0 0 ${Math.max(1, W)} ${Math.max(1, H)}`}
+          aria-hidden="true"
+          onPointerMove={aim}
+          onPointerDown={aim}
+          onPointerLeave={away}
+          onPointerUp={(e) => e.pointerType !== "mouse" && away()}
+        >
           <defs>
             <clipPath id="prof-clip">
               <rect x={L} y={T} width={Math.max(1, W - L - R)} height={Math.max(1, H - T - B)} />
@@ -234,6 +268,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                   })}
                 </text>
               )}
+              {cur !== null && <path className="prof-cursor" d={`M${px(cur)} ${T}V${base}`} />}
               <circle className="fly-gun" cx={px(0)} cy={py(p.gunZ)} r="4" />
               <text className="prof-lbl prof-gun" x={px(0) + 8} y={py(p.gunZ) - 8}>
                 {meters(p.gunZ)}

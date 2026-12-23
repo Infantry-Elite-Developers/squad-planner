@@ -47,6 +47,7 @@ import { endPreview, onPreview, preview } from "../drag";
 import { ArcIcon } from "./Icons";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
+import { useProbe } from "../probe";
 
 const RED = "#ff6b66";
 const HALO = "#0c0e11";
@@ -169,6 +170,14 @@ const Spread = memo(function Spread({ f, ink, r }: { f: Falls; ink: string; r: R
 });
 
 const PANE = { pointerEvents: "none" } as const;
+
+const PROBE = divIcon({ className: "calc-probe", iconSize: [14, 14] });
+
+function ProbeRing() {
+  const p = useProbe();
+  if (!p) return null;
+  return <Marker position={ll(p)} icon={PROBE} interactive={false} keyboard={false} />;
+}
 
 function useSpot() {
   const seen = useRef(new Map<string, { x: number; y: number; at: LatLngExpression }>());
@@ -628,6 +637,7 @@ export default function CalcLayer({
           calc={calc}
         />
       ))}
+      <ProbeRing />
     </>
   );
 }
