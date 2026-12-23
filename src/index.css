@@ -3175,17 +3175,17 @@ body:has(.acct-pop) .toast {
 .more-lang .mv.active {
   border-color: var(--sp-brand);
 }
-.more-theme {
+.more-group {
   display: grid;
   gap: 4px;
   margin-top: 4px;
 }
-.more-theme > span {
+.more-group > span {
   padding: 0 10px;
   color: var(--sp-text-3);
   font-size: var(--sp-fs-12);
 }
-.more-theme .more-lang {
+.more-group .more-lang {
   margin-top: 0;
 }
 .acct-item.out:hover {
