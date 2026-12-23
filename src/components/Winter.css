@@ -53,7 +53,7 @@
   text-align: center;
 }
 .w-land {
-  --h: clamp(120px, 25vh, 300px);
+  --h: clamp(120px, 40vh - 115px, 300px);
   bottom: 0;
   height: calc(var(--h) + 40px);
 }
