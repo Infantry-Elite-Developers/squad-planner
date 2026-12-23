@@ -76,7 +76,11 @@ const isClaims = (v: unknown): v is Record<string, string> =>
   !Array.isArray(v) &&
   Object.values(v).every((x) => typeof x === "string");
 
-const nextN = (l: { n: number }[]) => Math.max(0, ...l.map((x) => x.n)) + 1;
+const nextN = (l: { n: number }[]) => {
+  let n = 1;
+  while (l.some((x) => x.n === n)) n++;
+  return n;
+};
 const freeInk = (l: Gun[]) =>
   INKS.find((c) => !l.some((g) => g.c === c)) ?? INKS[(nextN(l) - 1) % INKS.length];
 const retype = (g: Gun, w: string, def: Own): Gun => {
