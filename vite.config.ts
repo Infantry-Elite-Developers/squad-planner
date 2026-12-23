@@ -94,8 +94,11 @@ export default defineConfig(({ command }) => ({
             n: git("rev-list --count HEAD"),
             sha: git("rev-parse --short HEAD"),
             date: git("log -1 --format=%cd --date=format:%d.%m.%Y"),
+            since: git("log --max-parents=0 --format=%ad --date=format:%Y-%m-%d")
+              .split("\n")
+              .at(-1),
           }
-        : { n: "", sha: "", date: "", branch: branch() },
+        : { n: "", sha: "", date: "", since: "", branch: branch() },
     ),
   },
   build: {

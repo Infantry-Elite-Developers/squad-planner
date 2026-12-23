@@ -2434,10 +2434,42 @@ button:focus-visible {
   pointer-events: none;
 }
 .keys-build {
-  margin: 10px 0 0;
-  font: 12px var(--sp-font-num);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: 16px;
+  row-gap: 4px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 2px solid var(--sp-border-strong);
+  color: var(--sp-text-3);
+  font-size: 13px;
+}
+.kb-name {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  font: 800 18px/1 var(--sp-font-num);
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--sp-text);
+}
+.kb-n {
+  padding: 0.04em 0.16em 0.05em;
+  border-radius: 3px;
+  background: var(--sp-text);
+  color: var(--sp-text-on-light);
+}
+.kb-since {
+  grid-column: 1;
+}
+.kb-meta {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-items: end;
+  font: 12px/1.45 var(--sp-font-num);
   color: var(--sp-text-disabled);
-  text-align: right;
 }
 .side-foot {
   margin-top: auto;

@@ -505,6 +505,8 @@
   "Респавн": "Respawn",
   "Мест": "Seats",
   "Сборка {n}": "Build {n}",
+  "Сборка": "Build",
+  "в работе с {d}": "in the works since {d}",
   "Сборка dev": "Dev build",
   "Место закончилось: удали старые тактики или ссылки": "Out of space: delete old tactics or links",
   "У автора тактики закончилось место": "The tactic's author is out of space",
