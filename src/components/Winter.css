@@ -90,11 +90,7 @@
 }
 .w-gifts {
   height: calc(var(--h) * 0.24);
-  margin-left: -16px;
-}
-.w-snowman {
-  height: calc(var(--h) * 0.68);
-  margin-left: 48px;
+  margin-left: calc(var(--h) * -0.34);
 }
 .w-moroz {
   height: calc(var(--h) * 0.94);
