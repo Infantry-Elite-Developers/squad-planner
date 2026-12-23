@@ -107,7 +107,7 @@ import Notebook, { CalcStrip } from "./components/Notebook";
 import { gunWeapon, legacy, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
-import { THEMES, isPicked, seasonTheme, themeName, type Theme } from "./themes";
+import { THEMES, isPicked, seasonTheme, themeIcon, themeName, type Theme } from "./themes";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -378,6 +378,8 @@ export default function App({ me }: { me: Me | null }) {
   const theme = ownTheme ?? season;
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const icon = document.querySelector<HTMLLinkElement>("link[rel=icon]");
+    if (icon) icon.href = themeIcon(theme);
   }, [theme]);
   const [hints, setHints] = useState(() => {
     try {
