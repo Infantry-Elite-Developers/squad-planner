@@ -2398,7 +2398,7 @@ test("a palette icon shows its name on hover and on a long press on a phone", as
   await ctx.close();
 });
 
-test("on a phone a tool card shows three tips and sends the rest to the i window", async ({
+test("on a phone a tool card shows three tips and sends the rest to the ⓘ button", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -2414,7 +2414,7 @@ test("on a phone a tool card shows three tips and sends the rest to the i window
   const rows = p.locator(".toast .hint-rows li");
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).toHaveText("Первое касание ставит орудие, следующие ставят цели");
-  await expect(rows.last()).toHaveText("Остальные подсказки в окне i внизу");
+  await expect(rows.last()).toHaveText("Остальные подсказки под кнопкой ⓘ внизу");
   await ctx.close();
 });
 
