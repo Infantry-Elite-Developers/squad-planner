@@ -51,6 +51,10 @@
   font: 600 20px/1.2 var(--sp-font);
   color: var(--sp-danger-ink);
 }
+.calc-aim.dim b,
+.calc-aim.dim > div:first-child b {
+  color: var(--sp-text-3);
+}
 .calc-meta {
   display: flex;
   flex-wrap: wrap;
@@ -72,6 +76,9 @@
   font-size: 13px;
   line-height: 1.4;
   color: var(--sp-danger-ink);
+}
+.calc-shells span {
+  display: block;
 }
 .calc-now .calc-who {
   font-size: 13px;

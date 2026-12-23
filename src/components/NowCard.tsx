@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { aim } from "../ballistics";
-import { NAME_MAX, arcHint, arrival, reachers, whoHits, type Calc, type Mark } from "../calc";
+import { NAME_MAX, arcHint, arrival, reachers, whoReaches, type Calc, type Mark } from "../calc";
 import { tr } from "../i18n";
 import Flight from "./Flight";
 import GunNums from "./GunNums";
@@ -76,7 +76,7 @@ function All({ calc, m, onProfile }: Part) {
       <div className="calc-sum-row">
         <GunNums list={list} on={seen?.g.id} onPick={setPick} />
       </div>
-      {!seen && <p className="calc-who">{whoHits([])}</p>}
+      {!seen && <p className="calc-who">{whoReaches([])}</p>}
       {seen && (
         <>
           <p className="calc-who">{tr("Орудие {n}: {w}", { n: seen.g.n, w: tr(seen.w.name) })}</p>
@@ -108,7 +108,7 @@ function Own({ calc, m, onProfile }: Part) {
   const others = reachers((calc.grid.get(m.id) ?? []).filter((x) => x.g.id !== gun.id));
   return (
     <>
-      <div className={v ? "calc-aim" : "calc-aim off"}>
+      <div className={!v ? "calc-aim off" : got.none ? "calc-aim dim" : "calc-aim"}>
         <div>
           <b>{v || tr("Не достать")}</b>
           {v && <small>{tr("прицел")}</small>}
@@ -136,8 +136,14 @@ function Own({ calc, m, onProfile }: Part) {
           </button>
         )}
       </div>
-      {!v && <p className="calc-who">{whoHits(others)}</p>}
-      {v && got.cut && <p className="calc-shells">{got.long}</p>}
+      {!v && <p className="calc-who">{whoReaches(others)}</p>}
+      {v && got.lines.length > 0 && (
+        <p className="calc-shells">
+          {got.lines.map((l) => (
+            <span key={l}>{l}</span>
+          ))}
+        </p>
+      )}
       <Flight
         calc={calc}
         w={w}

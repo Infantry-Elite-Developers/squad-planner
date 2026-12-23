@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { avatar } from "../auth";
 import { aim } from "../ballistics";
-import { current, gunInk, gunWeapon, reachers, whoHits, type Calc, type Mark } from "../calc";
+import { current, gunInk, gunWeapon, reachers, whoReaches, type Calc, type Mark } from "../calc";
 import type { Crews } from "../crews";
 import { tr } from "../i18n";
 import { TOUCH } from "../touch";
@@ -272,7 +272,7 @@ export function CalcStrip({ calc, sel, onOpen }: StripProps) {
               <small>
                 {v
                   ? `${title} · ${s.bearing.toFixed(1)}° · ${Math.round(s.dist)} ${tr("м")} · ${tr("{t} с", { t: Math.round(s.tof) })}`
-                  : `${title} · ${whoHits(others)}`}
+                  : `${title} · ${whoReaches(others)}`}
               </small>
             </span>
           </>
