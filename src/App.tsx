@@ -827,7 +827,12 @@ export default function App({ me }: { me: Me | null }) {
     const connect = () => {
       if (stream) return;
       clearTimeout(retry);
-      stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
+      try {
+        stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
+      } catch {
+        setConnected(false);
+        return;
+      }
       stream.onopen = resume;
       stream.addEventListener("resume", resume);
       stream.addEventListener("standby", () => setConnected(false));
