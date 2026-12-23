@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useReducer, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import { GROUPS, OBJECTS, SIDES, iconUrl, type Side } from "../objects";
@@ -13,11 +13,29 @@ type Props = {
 };
 
 const PICK = SIDES.filter((s) => s.id === "blue" || s.id === "red");
+const SHOWN = OBJECTS.filter((o) => GROUPS.some((g) => g.id === o.group));
+const ready = new Set<Side>();
+const loads = new Map<Side, Promise<unknown>>();
+const preload = (side: Side) => {
+  if (!loads.has(side))
+    loads.set(
+      side,
+      Promise.all(
+        SHOWN.map((o) => {
+          const img = new Image();
+          img.src = iconUrl(o.id, side);
+          return img.decode().catch(() => undefined);
+        }),
+      ),
+    );
+  return loads.get(side)!;
+};
 
 export default function Palette({ side, selected, recent, onSide, onSelect }: Props) {
   const [shut, setShut] = usePref("groups", [] as string[], isWords);
   const [peek, setPeek] = useState<{ name: string; x: number; y: number } | null>(null);
   const wait = useRef(0);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
 
   const show = (name: string, el: Element, delay: number) => {
     clearTimeout(wait.current);
@@ -31,6 +49,18 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
   };
 
   useEffect(() => () => clearTimeout(wait.current), []);
+  useEffect(() => {
+    if (ready.has(side)) return;
+    let live = true;
+    void preload(side).then(() => {
+      ready.add(side);
+      if (live) redraw();
+      for (const s of PICK) void preload(s.id).then(() => ready.add(s.id));
+    });
+    return () => {
+      live = false;
+    };
+  }, [side]);
   useEffect(() => {
     if (!peek) return;
     const off = () => {
@@ -66,7 +96,7 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
   const last = recent.flatMap((id) => OBJECTS.filter((o) => o.id === id));
 
   return (
-    <section className="library">
+    <section className={ready.has(side) ? "library" : "library loading"}>
       <div className="sides">
         {PICK.map((s) => (
           <button
