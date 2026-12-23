@@ -3,7 +3,6 @@ import "./Winter.css";
 const coat = "#b8323a";
 const shade = "#9c2a31";
 const snow = "#e8eef5";
-const snowShade = "#c3cfdc";
 const fir = "#1d5a3c";
 const firShade = "#164a31";
 const mask = "#22262d";
@@ -90,35 +89,6 @@ function Gifts() {
   );
 }
 
-function Snowman() {
-  return (
-    <svg className="w-snowman" viewBox="0 0 90 150">
-      <path
-        d="M24 76 L4 62 M10 66 L6 57 M62 70 L86 58 M80 61 L86 52"
-        stroke="#5a4030"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <circle cx="45" cy="118" r="30" fill={snow} />
-      <path d="M45 88 A30 30 0 0 1 45 148 A22 30 0 0 0 45 88" fill={snowShade} />
-      <circle cx="45" cy="72" r="21" fill={snow} />
-      <path d="M45 51 A21 21 0 0 1 45 93 A15 21 0 0 0 45 51" fill={snowShade} />
-      <circle cx="45" cy="38" r="15" fill={snow} />
-      <path d="M45 23 A15 15 0 0 1 45 53 A11 15 0 0 0 45 23" fill={snowShade} />
-      <path d="M33 26 L35 8 L55 8 L57 26 Z" fill="#3a4a5e" />
-      <rect x="31" y="24" width="28" height="4" fill="#2c394a" />
-      <path d="M46 40 L62 43 L46 45 Z" fill="#ff8a3c" />
-      <circle cx="40" cy="35" r="2" fill="#1b2430" />
-      <circle cx="51" cy="35" r="2" fill="#1b2430" />
-      <path d="M30 52 Q45 60 60 52 L60 58 Q45 66 30 58 Z" fill={coat} />
-      <path d="M52 58 L56 76 L50 76 L47 60 Z" fill={shade} />
-      <circle cx="45" cy="72" r="2.2" fill="#1b2430" />
-      <circle cx="45" cy="82" r="2.2" fill="#1b2430" />
-      <circle cx="45" cy="108" r="2.4" fill="#1b2430" />
-    </svg>
-  );
-}
-
 function Moroz() {
   return (
     <svg className="w-moroz" viewBox="-16 0 116 200">
@@ -185,7 +155,6 @@ export default function Winter() {
         <div className="w-left">
           <Tree />
           <Gifts />
-          <Snowman />
         </div>
         <div className="w-right">
           <Moroz />
