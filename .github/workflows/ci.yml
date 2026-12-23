@@ -36,6 +36,14 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.docs.outputs.only != '1'
+      - name: site fonts
+        if: steps.docs.outputs.only != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download fonts-2026-12 --repo "$GITHUB_REPOSITORY" --pattern fonts.zip --dir "$RUNNER_TEMP"
+          mkdir -p public/fonts
+          unzip -q "$RUNNER_TEMP/fonts.zip" -d public/fonts
       - name: workflow files parse
         if: steps.docs.outputs.only != '1'
         run: for f in .github/workflows/*.yml; do npx -y js-yaml@4 "$f" > /dev/null || exit 1; done
