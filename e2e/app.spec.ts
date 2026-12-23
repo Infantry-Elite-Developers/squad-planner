@@ -1273,6 +1273,50 @@ test("the build number sits in the help window, the map corner shows only the sq
   await expect(p.locator(".keys-build")).toContainText("Сборка");
 });
 
+test("the north mark on the credits screen covers no letters on a computer or a phone", async ({
+  browser,
+}) => {
+  const phone = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await phone.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const m = await phone.newPage();
+  await m.goto("/");
+  await m.locator(".more-btn").tap();
+  await m.locator(".acct-item", { hasText: "Управление и помощь" }).tap();
+  await m.locator(".credits-btn").tap();
+  const d = await open(browser, null);
+  await d.locator("button.logo").click();
+  for (const p of [d, m]) {
+    await expect(p.locator(".cr-compass .n")).toBeAttached();
+    const hit = await p.evaluate(async () => {
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => null)),
+      );
+      const n = document.querySelector(".cr-compass .n")!.getBoundingClientRect();
+      return [...document.querySelectorAll(".cr-coord.top span, .cr-kicker, .cr-title, .cr-sub")]
+        .filter((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            n.width > 0 &&
+            r.left < n.right &&
+            n.left < r.right &&
+            r.top < n.bottom &&
+            n.top < r.bottom
+          );
+        })
+        .map((e) => e.textContent);
+    });
+    expect(hit).toEqual([]);
+  }
+});
+
 test("the license opens from the side panel, the credits and the phone menu and forbids copying", async ({
   browser,
 }) => {
