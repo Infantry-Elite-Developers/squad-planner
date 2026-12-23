@@ -5980,14 +5980,11 @@ button.cl-g:hover {
 }
 .calc-clear {
   align-self: flex-start;
-  padding: 4px 6px;
-  background: transparent;
-  border-color: transparent;
-  color: var(--sp-text-3);
+  color: var(--sp-text-2);
 }
 .calc-clear:hover {
+  border-color: var(--sp-danger);
   color: var(--sp-danger-ink);
-  background: var(--sp-bg-hover);
 }
 .calc-clear.sure {
   border-color: var(--sp-danger);
