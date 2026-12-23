@@ -270,22 +270,17 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
           <div className="tour-bar">
             <i style={{ width: `${((i + 1) / last) * 100}%` }} />
           </div>
-          <div className="tour-head">
-            <span className="tour-n">
-              {i + 1} / {last}
-            </span>
-            <button
-              className="tour-x"
-              title={tr("Пропустить тур")}
-              aria-label={tr("Пропустить тур")}
-              onClick={onClose}
-            >
-              ×
-            </button>
-          </div>
+          <span className="tour-n">
+            {i + 1} / {last}
+          </span>
           <h3>{step.title}</h3>
           <p>{step.text}</p>
           <div className="tour-actions">
+            {i < last - 1 && (
+              <button className="tour-skip tour-done" onClick={onClose}>
+                {tr("Мне всё понятно")}
+              </button>
+            )}
             <button className="tour-skip" onClick={back}>
               {tr("Назад")}
             </button>
