@@ -176,3 +176,24 @@ test("signed-in players can restore their own autosaved draft", async ({ browser
   await next.locator(".drafts .primary").click();
   await expect(next.locator(".calc-gun")).toHaveCount(1);
 });
+
+test("the planner opens when safari refuses the connection to the overlay", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    const Real = window.EventSource;
+    window.EventSource = class extends Real {
+      constructor(url: string | URL, init?: EventSourceInit) {
+        if (String(url).startsWith("http://127.0.0.1:17321"))
+          throw new DOMException("The operation is insecure.", "SecurityError");
+        super(url, init);
+      }
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.waitForTimeout(300);
+  await expect(page.locator(".crash")).toHaveCount(0);
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+});
