@@ -889,5 +889,8 @@
   "Локальная сборка": "Local build",
   "Проверка обновлений…": "Checking for updates…",
   "Перезапустить": "Restart",
-  "Проверить": "Check now"
+  "Проверить": "Check now",
+  "Тема": "Theme",
+  "Классическая": "Classic",
+  "Новогодняя": "New Year"
 }

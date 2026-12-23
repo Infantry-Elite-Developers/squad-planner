@@ -81,6 +81,7 @@ import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import Strokes from "./components/Strokes";
 const Credits = lazy(() => import("./components/Credits"));
+const Winter = lazy(() => import("./components/Winter"));
 const LicenseDialog = lazy(() => import("./components/LicenseDialog"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
@@ -108,6 +109,7 @@ import Notebook, { CalcStrip } from "./components/Notebook";
 import { gunWeapon, legacy, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
+import { THEMES, isPicked, seasonTheme, themeIcon, themeName, type Theme } from "./themes";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -380,6 +382,14 @@ export default function App({ me }: { me: Me | null }) {
     localStorage.setItem("sqp:tour", "done");
     setTour(false);
   }, []);
+  const [ownTheme, setTheme] = usePref<Theme | null>("theme", null, isPicked);
+  const [season] = useState(seasonTheme);
+  const theme = ownTheme ?? season;
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const icon = document.querySelector<HTMLLinkElement>("link[rel=icon]");
+    if (icon) icon.href = themeIcon(theme);
+  }, [theme]);
   const [hints, setHints] = useState(() => {
     try {
       return localStorage.getItem("sqp:hints") !== "off";
@@ -2561,6 +2571,20 @@ export default function App({ me }: { me: Me | null }) {
               newOverlay={!seenOverlay && !connected}
               hints={hints}
               langs={langs}
+              themes={
+                <div className="lang">
+                  {THEMES.map((t) => (
+                    <button
+                      key={t}
+                      className={t === theme ? "mv active" : "mv"}
+                      aria-pressed={t === theme}
+                      onClick={() => setTheme(t)}
+                    >
+                      {themeName(t)}
+                    </button>
+                  ))}
+                </div>
+              }
               onPng={png}
               onHints={showHints}
               onHelp={() => setKeys(true)}
@@ -2626,6 +2650,11 @@ export default function App({ me }: { me: Me | null }) {
             data-tool={tool}
             onWheelCapture={onWheel}
           >
+            {theme === "newyear" && (
+              <Suspense fallback={null}>
+                <Winter />
+              </Suspense>
+            )}
             <div className="map-mark" aria-hidden="true" ref={clanMark}>
               <b>ПЕХ</b>
               <span>ЭЛИТА</span>

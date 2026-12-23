@@ -3155,6 +3155,19 @@ body:has(.acct-pop) .toast {
 .more-lang .mv.active {
   border-color: var(--sp-brand);
 }
+.more-theme {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+.more-theme > span {
+  padding: 0 10px;
+  color: var(--sp-text-3);
+  font-size: var(--sp-fs-12);
+}
+.more-theme .more-lang {
+  margin-top: 0;
+}
 .acct-item.out:hover {
   background: rgba(229, 72, 77, 0.1);
   color: var(--sp-danger-ink);
@@ -6686,4 +6699,61 @@ button.cl-g:hover {
 .more .acct-pop {
   max-height: calc(100dvh - 80px);
   overflow-y: auto;
+}
+
+:root[data-theme="newyear"] {
+  --sp-bg-app: #0e1622;
+  --sp-bg-panel: #131c28;
+  --sp-bg-raised: #1a2533;
+  --sp-bg-hover: #22303f;
+  --sp-bg-active: #2a3a4c;
+  --sp-border: #223040;
+  --sp-border-strong: #33465a;
+  --sp-text: #e6edf5;
+  --sp-text-2: #a8b5c4;
+  --sp-text-3: #7d8a9a;
+  --sp-text-disabled: #4f5c6b;
+  --sp-brand: #e6edf5;
+  --sp-brand-ink: #f3f7fb;
+  --sp-brand-soft: rgba(230, 237, 245, 0.1);
+  --sp-brand-line: rgba(230, 237, 245, 0.4);
+  --sp-primary-bg: #e6edf5;
+  --sp-primary-fg: #0e1622;
+  --sp-grid: rgba(230, 237, 245, 0.05);
+}
+:root[data-theme="newyear"] .main::before {
+  content: "";
+  position: absolute;
+  z-index: 1105;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 16px;
+  background: url("./assets/winter/garland.svg") 0 0 / 160px 16px repeat-x;
+  pointer-events: none;
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  :root[data-theme="newyear"] .main::before {
+    z-index: 1040;
+  }
+}
+@media (min-width: 801px) and (not ((pointer: coarse) and (max-height: 500px))) {
+  :root[data-theme="newyear"] .dock-bar,
+  :root[data-theme="newyear"] .layers-btn {
+    position: relative;
+  }
+  :root[data-theme="newyear"] .dock-bar::before,
+  :root[data-theme="newyear"] .layers-btn::before,
+  :root[data-theme="newyear"] .stage .leaflet-bar::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -5px;
+    right: -1px;
+    left: -1px;
+    height: 10px;
+    border-radius: 5px 5px 0 0;
+    background: url("./assets/winter/cap.svg") 0 0 / 97px 10px repeat-x;
+    pointer-events: none;
+  }
 }

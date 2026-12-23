@@ -1439,6 +1439,48 @@ test("the map opens at its final scale right away on a computer and a phone, wit
   }
 });
 
+test("a new visitor gets the new year theme until 15 january and the classic one after, a theme picked in the more menu stays", async ({
+  browser,
+}) => {
+  const visit = async (day: string) => {
+    const ctx = await browser.newContext({
+      baseURL: "http://localhost:5180",
+      viewport: { width: 1366, height: 768 },
+    });
+    await ctx.addInitScript((at) => {
+      localStorage.setItem("sqp:tour", "done");
+      const shift = at - Date.now();
+      const now = Date.now;
+      Date.now = () => now() + shift;
+    }, Date.parse(day));
+    const p = await ctx.newPage();
+    await p.goto("/");
+    return p;
+  };
+  const late = await visit("2027-01-20T12:00:00Z");
+  await expect(late.locator("html")).toHaveAttribute("data-theme", "classic");
+  await expect(late.locator(".winter")).toHaveCount(0);
+  await late.context().close();
+  const p = await visit("2026-12-28T12:00:00Z");
+  const html = p.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "newyear");
+  await expect(p.locator(".winter .w-moroz")).toBeVisible();
+  await expect(p.locator("link[rel=icon]")).toHaveAttribute("href", "/favicon-newyear.svg");
+  await place(p, 600, 480);
+  await expect.poll(() => count(p)).toBe(1);
+  await p.locator(".more-btn").click();
+  await p.locator(".more-theme button", { hasText: "Классическая" }).click();
+  await expect(html).toHaveAttribute("data-theme", "classic");
+  await expect(p.locator(".winter")).toHaveCount(0);
+  await expect(p.locator("link[rel=icon]")).toHaveAttribute("href", "/favicon.svg");
+  await p.reload();
+  await expect(html).toHaveAttribute("data-theme", "classic");
+  await p.locator(".more-btn").click();
+  await p.locator(".more-theme button", { hasText: "Новогодняя" }).click();
+  await expect(p.locator(".winter .w-moroz")).toBeVisible();
+  await p.context().close();
+});
+
 test("the build number sits in the help window, the map corner shows only the square under the mouse", async ({
   browser,
 }) => {

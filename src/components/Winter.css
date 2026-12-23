@@ -1,0 +1,112 @@
+.winter {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.w-snow {
+  --tile: 260px;
+  position: absolute;
+  top: calc(-1 * var(--tile));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: url("../assets/winter/snow-near.svg") 0 0 / var(--tile) var(--tile);
+  animation: w-fall 18s linear infinite;
+  will-change: transform;
+}
+.w-snow.far {
+  --tile: 180px;
+  background-image: url("../assets/winter/snow-far.svg");
+  animation-duration: 30s;
+}
+@keyframes w-fall {
+  to {
+    transform: translateY(var(--tile));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-snow {
+    animation: none;
+  }
+}
+.w-year,
+.w-land {
+  position: absolute;
+  right: var(--sp-w-inspector);
+  left: var(--sp-w-library);
+}
+.leftbar.shut ~ .stage .w-year,
+.leftbar.shut ~ .stage .w-land {
+  left: 0;
+}
+.main:has(.sidebar.shut) .w-year,
+.main:has(.sidebar.shut) .w-land {
+  right: 0;
+}
+.w-year {
+  top: 7%;
+  color: rgba(232, 238, 245, 0.07);
+  font: 800 clamp(72px, 11vw, 170px) / 1 var(--sp-font-num);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.w-land {
+  --h: clamp(120px, 40vh - 115px, 300px);
+  bottom: 0;
+  height: calc(var(--h) + 40px);
+}
+.w-forest {
+  position: absolute;
+  right: 0;
+  bottom: 40px;
+  left: 0;
+  height: 110px;
+  background: url("../assets/winter/forest.svg") 0 100% / 300px 110px repeat-x;
+}
+.w-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+}
+.w-left,
+.w-right {
+  position: absolute;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+}
+.w-left {
+  left: 6px;
+}
+.w-right {
+  right: 6px;
+}
+.w-tree {
+  height: var(--h);
+}
+.w-gifts {
+  height: calc(var(--h) * 0.24);
+  margin-left: -16px;
+}
+.w-snowman {
+  height: calc(var(--h) * 0.68);
+  margin-left: 48px;
+}
+.w-moroz {
+  height: calc(var(--h) * 0.94);
+}
+.w-year-tag {
+  fill: #e8eef5;
+  font: 800 13px / 1 var(--sp-font-num);
+}
+@media (max-width: 800px) {
+  .winter .w-year,
+  .winter .w-land {
+    right: 0;
+    left: 0;
+  }
+}

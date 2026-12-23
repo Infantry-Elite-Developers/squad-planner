@@ -10,6 +10,7 @@ type Props = {
   newOverlay: boolean;
   hints: boolean;
   langs: ReactNode;
+  themes: ReactNode;
   onPng: () => void;
   onHints: (v: boolean) => void;
   onHelp: () => void;
@@ -19,6 +20,7 @@ type Props = {
 export default function More({
   hints,
   langs,
+  themes,
   onPng,
   onHints,
   onHelp,
@@ -79,6 +81,10 @@ export default function More({
             <LockIcon />
             {tr("Лицензия")}
           </button>
+          <div className="more-theme">
+            <span>{tr("Тема")}</span>
+            <div className="more-lang">{themes}</div>
+          </div>
           <div className="more-lang">{langs}</div>
         </div>
       )}
