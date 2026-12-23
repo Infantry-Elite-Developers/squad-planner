@@ -13,14 +13,22 @@ test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
 });
 
-test("a computer gets the chevron cursor, gold over buttons, a phone keeps the usual one", async ({
+test("a computer gets the chevron cursor, gold over buttons, with no wait for a download, a phone keeps the usual one", async ({
   browser,
 }) => {
   const cursor = (l: Locator) => l.first().evaluate((e) => getComputedStyle(e).cursor);
   const undo = ".topbar button[aria-label='Отменить (Ctrl+Z)']";
   const pc = await open(browser, null);
-  await expect.poll(() => cursor(pc.locator(".leaflet-container"))).toContain("/cursor.svg");
-  expect(await cursor(pc.locator(undo))).toContain("/cursor-link.svg");
+  await expect.poll(() => cursor(pc.locator(".leaflet-container"))).toContain("data:image/svg+xml");
+  expect(await cursor(pc.locator(".leaflet-container"))).toContain("fff");
+  expect(await cursor(pc.locator(undo))).toContain("f0c14b");
+  await pc.locator(undo).hover();
+  expect(
+    await pc.evaluate(
+      () =>
+        performance.getEntriesByType("resource").filter((e) => e.name.includes("cursor")).length,
+    ),
+  ).toBe(0);
   const ctx = await browser.newContext({
     ...devices["Pixel 7"],
     baseURL: "http://localhost:5180",
