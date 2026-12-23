@@ -130,6 +130,9 @@
   padding-top: 12px;
   border-top: 1px solid var(--sp-border);
 }
+.calc-set .calc-clear {
+  justify-self: start;
+}
 .calc-set h4 {
   margin: 0;
   font: 700 14px var(--sp-font-num);
