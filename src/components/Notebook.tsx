@@ -1,31 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { avatar } from "../auth";
 import { aim } from "../ballistics";
-import {
-  NAME_MAX,
-  arcHint,
-  arrival,
-  current,
-  gunInk,
-  gunWeapon,
-  reachers,
-  whoHits,
-  type Calc,
-} from "../calc";
+import { current, gunInk, gunWeapon, reachers, whoHits, type Calc, type Mark } from "../calc";
 import type { Crews } from "../crews";
 import { tr } from "../i18n";
 import { TOUCH } from "../touch";
-import { CalcExtras, WeaponPick } from "./CalcPicker";
-import Flight from "./Flight";
+import { CalcExtras, GunInks, WeaponPick } from "./CalcPicker";
 import GunNums from "./GunNums";
-import { ArcIcon, BookIcon, GunPic } from "./Icons";
+import { BookIcon, GunPic } from "./Icons";
+import NowCard from "./NowCard";
+import "../notebook.css";
 
 type Props = {
   calc: Calc;
   crews: Crews;
   open: boolean;
+  sel: string | null;
   focus: string | null;
   onOpen: (open: boolean) => void;
+  onSel: (id: string) => void;
   onFocused: () => void;
   onHot: (id: string | null) => void;
   onArm: () => void;
@@ -90,41 +83,25 @@ export default function Notebook({
   calc,
   crews,
   open,
+  sel,
   focus,
   onOpen,
+  onSel,
   onFocused,
   onHot,
   onArm,
   onProfile,
 }: Props) {
-  const inputs = useRef(new Map<string, HTMLInputElement>());
   const [sure, setSure] = useState(false);
-  const [fly, setFly] = useState<string | null>(null);
-  const [flyGun, setFlyGun] = useState("");
-  const w = calc.weapon;
+  const now = current(calc.marks, sel);
   const byN = [...calc.marks].sort((a, b) => a.n - b.n);
-  const order = calc.gun
-    ? byN.sort((a, b) => {
-        const ok = (id: string) => (aim(w, calc.shots.get(id)?.angle ?? NaN) ? 0 : 1);
-        return ok(a.id) - ok(b.id);
-      })
-    : byN;
+  const placing = !calc.guns.length || calc.arm;
 
   useEffect(() => {
     if (!sure) return;
     const t = setTimeout(() => setSure(false), 3000);
     return () => clearTimeout(t);
   }, [sure]);
-
-  useEffect(() => {
-    if (!open || !focus) return;
-    const el = inputs.current.get(focus);
-    if (el) {
-      el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: "nearest" });
-    }
-    onFocused();
-  }, [open, focus, onFocused]);
 
   return (
     <>
@@ -145,173 +122,57 @@ export default function Notebook({
           </button>
         </header>
         <Guns calc={calc} crews={crews} />
-        {calc.arm && calc.guns.length > 0 && (
-          <span className="muted">{tr("Какое орудие ставим")}</span>
-        )}
-        {(calc.gun || !calc.guns.length || calc.arm) && (
-          <WeaponPick calc={calc} onPicked={calc.fresh ? onArm : undefined} />
-        )}
-        {!calc.guns.length || calc.arm ? (
-          <p className="muted">
-            {TOUCH
-              ? tr("Тапни по карте, чтобы поставить орудие")
-              : tr("Кликни по карте, чтобы поставить орудие")}
-          </p>
-        ) : (
-          !calc.marks.length && (
+        {placing ? (
+          <>
+            {calc.arm && calc.guns.length > 0 && (
+              <span className="muted">{tr("Какое орудие ставим")}</span>
+            )}
+            <WeaponPick calc={calc} onPicked={calc.fresh ? onArm : undefined} />
             <p className="muted">
               {TOUCH
-                ? tr("Тапни по карте, чтобы поставить цель")
-                : tr("Кликни по карте, чтобы поставить цель")}
+                ? tr("Тапни по карте, чтобы поставить орудие")
+                : tr("Кликни по карте, чтобы поставить орудие")}
             </p>
-          )
+          </>
+        ) : now ? (
+          <NowCard
+            calc={calc}
+            m={now}
+            open={open}
+            focus={focus}
+            onFocused={onFocused}
+            onProfile={onProfile}
+          />
+        ) : (
+          <p className="muted">
+            {TOUCH
+              ? tr("Тапни по карте, чтобы поставить цель")
+              : tr("Кликни по карте, чтобы поставить цель")}
+          </p>
         )}
-        {calc.gun && w.both && calc.marks.length > 0 && (
-          <p className="muted">{tr("Дуга у цели: навесом или настилом. Нажми, чтобы сменить")}</p>
-        )}
-        <ol className="calc-list">
-          {order.map((m) => {
-            const s = calc.shots.get(m.id);
-            const v = s ? aim(w, s.angle) : "";
-            const hi = calc.arc(m);
-            const got = arrival(w, calc.falls.get(m.id));
-            const list = calc.grid.get(m.id) ?? [];
-            const others = reachers(list.filter((x) => x.g.id !== calc.gun?.id));
-            const none = !calc.gun && list.length > 0 && !reachers(list).length;
-            const seen =
-              fly === m.id && !calc.gun
-                ? (list.find((x) => x.v && x.g.id === flyGun) ?? list.find((x) => x.v))
-                : undefined;
-            return (
-              <li
+        {byN.length > 0 && (
+          <ol className="calc-list">
+            {byN.map((m) => (
+              <Row
                 key={m.id}
-                className={(s && !v) || none ? "away" : undefined}
-                onMouseEnter={() => onHot(m.id)}
-                onMouseLeave={() => onHot(null)}
-              >
-                <span className="calc-n">{m.n}</span>
-                <input
-                  ref={(el) => {
-                    if (el) inputs.current.set(m.id, el);
-                    else inputs.current.delete(m.id);
-                  }}
-                  value={m.name}
-                  maxLength={NAME_MAX}
-                  placeholder={tr("Цель {n}", { n: m.n })}
-                  aria-label={tr("Название цели")}
-                  onChange={(e) => calc.rename(m.id, e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key !== "Enter" && e.key !== "Escape") return;
-                    e.stopPropagation();
-                    e.currentTarget.blur();
-                  }}
-                />
-                <button
-                  className="calc-del"
-                  title={tr("Удалить цель")}
-                  aria-label={tr("Удалить цель")}
-                  onClick={() => calc.remove(m.id)}
-                >
-                  ×
-                </button>
-                {s && (
-                  <div className={v ? "calc-nums" : "calc-nums off"}>
-                    {w.both && (
-                      <button
-                        className={hi ? "calc-flip" : "calc-flip low"}
-                        title={arcHint(hi)}
-                        aria-label={hi ? tr("Навесная") : tr("Настильная")}
-                        onClick={() => calc.flip(m.id)}
-                      >
-                        <ArcIcon high={hi} />
-                      </button>
-                    )}
-                    <b>{v || tr("Не достать")}</b>
-                    <span>{s.bearing.toFixed(1)}°</span>
-                    <span>
-                      {Math.round(s.dist)} {tr("м")}
-                    </span>
-                    {v && <span className="muted">{tr("{t} с", { t: Math.round(s.tof) })}</span>}
-                    <button
-                      className={fly === m.id ? "calc-more open" : "calc-more"}
-                      aria-expanded={fly === m.id}
-                      title={tr("Как летит снаряд")}
-                      aria-label={tr("Как летит снаряд")}
-                      onClick={() => setFly(fly === m.id ? null : m.id)}
-                    >
-                      <i className="chev" />
-                    </button>
-                  </div>
-                )}
-                {s && !v && <p className="calc-who">{whoHits(others)}</p>}
-                {!calc.gun && list.length > 0 && (
-                  <div className="calc-sum">
-                    <div className="calc-sum-row">
-                      <GunNums
-                        list={list}
-                        on={fly === m.id ? seen?.g.id : undefined}
-                        onPick={(g) => {
-                          const same = fly === m.id && seen?.g.id === g;
-                          setFly(same ? null : m.id);
-                          setFlyGun(g);
-                        }}
-                      />
-                      {!none && (
-                        <button
-                          className={fly === m.id ? "calc-more open" : "calc-more"}
-                          aria-expanded={fly === m.id}
-                          title={tr("Как летит снаряд")}
-                          aria-label={tr("Как летит снаряд")}
-                          onClick={() => setFly(fly === m.id ? null : m.id)}
-                        >
-                          <i className="chev" />
-                        </button>
-                      )}
-                    </div>
-                    {none && <p className="calc-who">{whoHits([])}</p>}
-                  </div>
-                )}
-                {v && got.cut && <p className="calc-pct">{got.long}</p>}
-                {s && calc.gun && fly === m.id && (
-                  <Flight
-                    calc={calc}
-                    w={w}
-                    gun={calc.gun}
-                    m={m}
-                    s={s}
-                    falls={calc.falls.get(m.id)}
-                    hi={hi}
-                    id={m.id}
-                    onOpen={() => onProfile(m.id, calc.gun!.id)}
-                  />
-                )}
-                {!calc.gun && seen && (
-                  <>
-                    <p className="calc-who">
-                      {tr("Орудие {n}: {w}", { n: seen.g.n, w: tr(seen.w.name) })}
-                    </p>
-                    <Flight
-                      calc={calc}
-                      w={seen.w}
-                      gun={seen.g}
-                      m={m}
-                      s={seen.s}
-                      falls={calc.lands.get(m.id)?.find((x) => x.g.id === seen.g.id)?.f}
-                      hi={seen.w.both ? (m.hi ?? seen.w.high) : seen.w.high}
-                      id={`${m.id}-${seen.g.id}`}
-                      ink={seen.g.c}
-                      onOpen={() => onProfile(m.id, seen.g.id)}
-                    />
-                  </>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        {calc.gun && (
-          <button className="calc-clear" onClick={() => calc.dropGun(calc.gun!.id)}>
-            {tr("Убрать орудие {n}", { n: calc.gun.n })}
-          </button>
+                calc={calc}
+                m={m}
+                on={!placing && m.id === now?.id}
+                onSel={onSel}
+                onHot={onHot}
+              />
+            ))}
+          </ol>
+        )}
+        {calc.gun && !calc.arm && (
+          <section className="calc-set">
+            <h4>{tr("Орудие {n}", { n: calc.gun.n })}</h4>
+            <WeaponPick calc={calc} onPicked={calc.fresh ? onArm : undefined} />
+            <GunInks calc={calc} />
+            <button className="calc-clear" onClick={() => calc.dropGun(calc.gun!.id)}>
+              {tr("Убрать орудие {n}", { n: calc.gun.n })}
+            </button>
+          </section>
         )}
         {calc.marks.length > 0 && (
           <button
@@ -325,9 +186,45 @@ export default function Notebook({
             {sure ? tr("Точно убрать все цели?") : tr("Убрать все цели")}
           </button>
         )}
-        <CalcExtras calc={calc} />
+        <CalcExtras />
       </aside>
     </>
+  );
+}
+
+type RowProps = {
+  calc: Calc;
+  m: Mark;
+  on: boolean;
+  onSel: (id: string) => void;
+  onHot: (id: string | null) => void;
+};
+
+function Row({ calc, m, on, onSel, onHot }: RowProps) {
+  const s = calc.shots.get(m.id);
+  const v = s ? aim(calc.weapon, s.angle) : "";
+  const list = calc.grid.get(m.id) ?? [];
+  const away = calc.gun ? !!s && !v : list.length > 0 && !reachers(list).length;
+  const cls = [on && "now", away && "away"].filter(Boolean).join(" ");
+  return (
+    <li
+      className={cls || undefined}
+      onMouseEnter={() => onHot(m.id)}
+      onMouseLeave={() => onHot(null)}
+    >
+      <button className="calc-row" aria-pressed={on} onClick={() => onSel(m.id)}>
+        <span className="calc-n">{m.n}</span>
+        <span className="calc-name">{m.name || tr("Цель {n}", { n: m.n })}</span>
+        {calc.gun
+          ? s && (
+              <span className={v ? "calc-nums" : "calc-nums off"}>
+                <b>{v || tr("Не достать")}</b>
+                {v && <span>{s.bearing.toFixed(1)}°</span>}
+              </span>
+            )
+          : list.length > 0 && <GunNums list={list} />}
+      </button>
+    </li>
   );
 }
 

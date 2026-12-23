@@ -1,10 +1,10 @@
 import { Fragment, useRef, useState } from "react";
 import { WEAPONS, own, reach, type Group, type Weapon } from "../ballistics";
-import { INKS, arcHint, heightsNote, type Calc } from "../calc";
+import { INKS, heightsNote, type Calc } from "../calc";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
 import CalcLegend from "./CalcLegend";
-import { ArcIcon, GunPic } from "./Icons";
+import { GunPic } from "./Icons";
 
 const GROUPS: [Group, string][] = [
   ["mortar", "Миномёты"],
@@ -156,38 +156,31 @@ export function WeaponPick({ calc, onPicked }: PickProps) {
   );
 }
 
-export function CalcExtras({ calc }: { calc: Calc }) {
+export function GunInks({ calc }: { calc: Calc }) {
+  if (!calc.gun) return null;
+  const label = tr("Цвет орудия {n}", { n: calc.gun.n });
+  return (
+    <div className="calc-inks">
+      <span className="muted">{label}</span>
+      {INKS.map((c) => (
+        <button
+          key={c}
+          className={c === calc.ink ? "sqd-col on" : "sqd-col"}
+          style={{ background: c }}
+          title={label}
+          aria-label={label}
+          aria-pressed={c === calc.ink}
+          onClick={() => calc.setInk(c)}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function CalcExtras() {
   const [legend, setLegend] = useState(false);
   return (
     <div className="calc-extras">
-      {calc.weapon.both && (
-        <ul className="calc-arcs">
-          <li>
-            <ArcIcon high />
-            {arcHint(true)}
-          </li>
-          <li>
-            <ArcIcon high={false} />
-            {arcHint(false)}
-          </li>
-        </ul>
-      )}
-      {calc.gun && (
-        <div className="calc-inks">
-          <span className="muted">{tr("Цвет орудия {n}", { n: calc.gun.n })}</span>
-          {INKS.map((c) => (
-            <button
-              key={c}
-              className={c === calc.ink ? "sqd-col on" : "sqd-col"}
-              style={{ background: c }}
-              title={tr("Цвет орудия {n}", { n: calc.gun!.n })}
-              aria-label={tr("Цвет орудия {n}", { n: calc.gun!.n })}
-              aria-pressed={c === calc.ink}
-              onClick={() => calc.setInk(c)}
-            />
-          ))}
-        </div>
-      )}
       <button className="calc-what" aria-expanded={legend} onClick={() => setLegend(!legend)}>
         {tr("Что значат круги и линии")}
         <i className="chev" />
