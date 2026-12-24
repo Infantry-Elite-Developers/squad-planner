@@ -189,6 +189,17 @@ test("ground falling away from the gun gives no room note next to the gun", () =
   assert.equal(q.gap, null);
 });
 
+test("a small bump right next to the gun gives no room note", () => {
+  const p = profile(shot("mortar", 1000, true, (x) => (Math.abs(x - 11) < 2 ? 1.5 : 0)));
+  assert.equal(p.gap, null);
+});
+
+test("a wall right next to the gun still gets its room note", () => {
+  const p = profile(shot("mortar", 1000, true, (x) => (Math.abs(x - 11) < 2 ? 12 : 0)));
+  assert.ok(p.gap);
+  assert.ok(p.gap.x >= 9 && p.gap.x <= 13);
+});
+
 test("overshoots behind a hump are measured from the gun along the line", () => {
   const w = weapon("ub32");
   const hill = (x: number) => (x < 501 ? 20 * Math.min(1, x / 350) : 20 - (x - 501) * 0.05);

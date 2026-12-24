@@ -117,6 +117,8 @@ export function spread(boxes: Box[], pad = 2): number[] {
   });
 }
 
+const BUMP = 3;
+
 const range = (xs: number[]): [number, number] | null =>
   xs.length ? [Math.floor(Math.min(...xs)), Math.ceil(Math.max(...xs))] : null;
 
@@ -172,7 +174,7 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
     xs.forEach((x, i) => {
       const v = shell[i];
       if (v === null || x < 10 || x > dist - 10) return;
-      if (ground[i] <= gunZ + ((targetZ - gunZ) * x) / dist) return;
+      if (ground[i] < gunZ + ((targetZ - gunZ) * x) / dist + BUMP) return;
       if (!gap || v - ground[i] < gap.shell - gap.ground) gap = { x, ground: ground[i], shell: v };
     });
     const low = gap as Profile["gap"];
