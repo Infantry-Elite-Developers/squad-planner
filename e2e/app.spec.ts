@@ -7,7 +7,7 @@ import {
   type Page,
   type WebSocketRoute,
 } from "@playwright/test";
-import { api, count, online, open, place, plan, tactics, uniq } from "./util.ts";
+import { api, count, online, open, place, plan, steps, tactics, uniq } from "./util.ts";
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
@@ -1875,6 +1875,7 @@ test("the mortar in the calculator turns toward the chosen target", async ({ bro
 });
 
 const bigGraph = async (p: Page, dx = 150, dy = -60) => {
+  await steps(p);
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   const box = (await p.locator(".leaflet-container").boundingBox())!;
   const x = box.x + box.width / 2;
@@ -1939,6 +1940,7 @@ test("on a phone the large flight graph takes the whole screen and a tap on it k
     isMobile: true,
   });
   await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  await steps(ctx);
   const p = await ctx.newPage();
   await p.goto("/");
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
