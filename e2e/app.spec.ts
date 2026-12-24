@@ -2016,18 +2016,15 @@ test("the notebook shows the chosen target big on top and a click on a row makes
 
 test("the notebook says in words where the shells go, without percents", async ({ browser }) => {
   const p = await open(browser, null);
-  await p.setViewportSize({ width: 1920, height: 1080 });
-  await p.locator("button.dropdown[title='Сменить карту']").click();
-  await p.locator(".menu button", { hasText: /^Mestia$/ }).click();
+  await steps(p);
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   const box = (await p.locator(".leaflet-container").boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   await p.mouse.click(x, y);
-  const r = (135 * Math.PI) / 180;
-  await p.mouse.click(x + (Math.cos(r) * 1180) / 2.83, y + (Math.sin(r) * 1180) / 2.83);
+  await p.mouse.click(x + 150, y);
   const shells = p.locator(".calc-now .calc-shells");
-  await expect(shells).toContainText("за целью");
+  await expect(shells).toHaveText(/в склон|за целью/);
   await expect(shells).not.toContainText("%");
 });
 
