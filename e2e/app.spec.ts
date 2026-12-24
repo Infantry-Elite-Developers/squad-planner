@@ -1544,24 +1544,29 @@ test("the map opens at its final scale right away on a computer and a phone, wit
     await ctx.addInitScript(() => {
       localStorage.setItem("sqp:tour", "done");
       const seen: number[] = [];
-      (window as unknown as { cells: number[] }).cells = seen;
+      const win = window as unknown as { cells: number[]; watched: boolean };
+      win.cells = seen;
+      win.watched = false;
+      let first = 0;
       const tick = () => {
         const at = (t: string) =>
           [...document.querySelectorAll(".grid-label")].find((l) => l.textContent === t);
         const a = at("A");
         const b = at("B");
         if (a && b) {
+          first ||= performance.now();
           const w = Math.round(b.getBoundingClientRect().left - a.getBoundingClientRect().left);
           if (seen.at(-1) !== w) seen.push(w);
         }
-        if (performance.now() < 3000) requestAnimationFrame(tick);
+        if (first && performance.now() - first > 2000) win.watched = true;
+        else requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     });
     const p = await ctx.newPage();
     await p.goto("/");
     await p.locator(".leaflet-container").waitFor();
-    await p.waitForFunction(() => performance.now() > 3000);
+    await p.waitForFunction(() => (window as unknown as { watched: boolean }).watched);
     expect(await p.evaluate(() => (window as unknown as { cells: number[] }).cells)).toHaveLength(
       1,
     );
