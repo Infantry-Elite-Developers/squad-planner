@@ -21,10 +21,7 @@ export default function NowCard({ calc, m, open, focus, onFocused, onProfile }: 
   useEffect(() => {
     if (!open || !focus) return;
     const el = name.current;
-    if (el && focus === m.id) {
-      el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: "nearest" });
-    }
+    if (el && focus === m.id) el.scrollIntoView({ block: "nearest" });
     onFocused();
   }, [open, focus, m.id, onFocused]);
 
