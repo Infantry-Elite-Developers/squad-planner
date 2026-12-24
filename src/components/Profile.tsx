@@ -215,6 +215,14 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const left = (l: Label) =>
     l.anchor === "start" ? l.x : l.anchor === "end" ? l.x - wide(l) : l.x - wide(l) / 2;
   const lifted = spread(labels.map((l) => ({ x: left(l), y: l.y - 12, w: wide(l), h: 15 })));
+  const key = [
+    { on: true, text: tr("высота орудия"), cls: "k-gun" },
+    { on: true, text: tr("высота цели"), cls: "k-goal" },
+    { on: !!p.crest, text: tr("высота гребня"), cls: "k-mark" },
+    { on: !!p.land, text: tr("попадание"), cls: "k-band" },
+    { on: !!p.over, text: tr("перелёт"), cls: "k-band over" },
+    { on: !!p.short, text: tr("недолёт"), cls: "k-band short" },
+  ].filter((k) => k.on);
 
   const body = (
     <div
@@ -336,6 +344,14 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
             ))}
           </div>
         )}
+      </div>
+      <div className="prof-key">
+        {key.map((k) => (
+          <span key={k.text}>
+            <i className={k.cls} />
+            {k.text}
+          </span>
+        ))}
       </div>
     </div>
   );

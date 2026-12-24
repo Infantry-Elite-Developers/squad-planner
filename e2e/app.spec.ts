@@ -2028,7 +2028,7 @@ test("the large flight graph moves the map so the target is not hidden under it"
     .toBeLessThan(top);
 });
 
-test("on a phone the large flight graph takes the whole screen and a tap on it keeps the reading", async ({
+test("on a phone the large flight graph takes the whole screen with its key right under it, and a tap on it keeps the reading", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -2054,6 +2054,8 @@ test("on a phone the large flight graph takes the whole screen and a tap on it k
   expect(await prof.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
   const svg = (await prof.locator("svg").boundingBox())!;
   expect(svg.height).toBeLessThan(svg.width);
+  const key = (await prof.locator(".prof-key").boundingBox())!;
+  expect(key.y - (svg.y + svg.height)).toBeLessThan(10);
   await p.touchscreen.tap(svg.x + svg.width / 2, svg.y + svg.height / 2);
   await p.waitForTimeout(300);
   await expect(prof.locator(".prof-read")).toContainText("м от орудия");
@@ -2173,6 +2175,42 @@ test("the large flight graph marks where the shells land with flat bars along th
   const goal = (await prof.locator(".fly-goal").boundingBox())!;
   const label = (await prof.locator(".prof-goal").boundingBox())!;
   expect(label.x).toBeGreaterThan(goal.x + goal.width);
+});
+
+test("under the large flight graph a key names the gun, the target and each kind of mark that is drawn, in the same colors", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  const key = prof.locator(".prof-key");
+  await expect(prof.locator(".prof-chart .prof-band").first()).toBeAttached();
+  const ink = (sel: string) =>
+    prof
+      .locator(sel)
+      .first()
+      .evaluate((e) => {
+        const s = getComputedStyle(e);
+        const svg = s.fill !== "none" ? s.fill : s.stroke;
+        const css = s.borderTopStyle !== "none" ? s.borderTopColor : s.backgroundColor;
+        return `${e instanceof SVGElement ? svg : css} ${s.opacity}`;
+      });
+  for (const [word, mark, sign] of [
+    ["высота орудия", ".fly-gun", ".k-gun"],
+    ["высота цели", ".fly-goal", ".k-goal"],
+    ["высота гребня", ".prof-mark", ".k-mark"],
+    ["попадание", ".prof-band:not(.over):not(.short)", ".k-band:not(.over):not(.short)"],
+    ["перелёт", ".prof-band.over", ".k-band.over"],
+    ["недолёт", ".prof-band.short", ".k-band.short"],
+  ]) {
+    const drawn = (await prof.locator(mark).count()) > 0;
+    await expect(key.getByText(word, { exact: true })).toHaveCount(drawn ? 1 : 0);
+    if (drawn) expect(await ink(`.prof-key ${sign}`)).toBe(await ink(mark));
+  }
+  const chart = (await prof.locator(".prof-chart").boundingBox())!;
+  const row = (await key.boundingBox())!;
+  expect(row.y).toBeGreaterThanOrEqual(chart.y + chart.height - 1);
+  expect(row.height).toBeLessThan(24);
 });
 
 test("the large flight graph closes when its target is removed", async ({ browser }) => {
