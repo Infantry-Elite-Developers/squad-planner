@@ -448,6 +448,54 @@ test("the tactics button in the top bar opens the tactics tab and closes it agai
   await expect(p.locator(".panel.sidebar.shut, .sidebar.shut")).toHaveCount(1);
 });
 
+test("the gear opens the panel on its last tab other than tactics, and each top bar button is lit only for its own tabs", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const tac = p.locator(".topbar button[title='Тактики']");
+  const gear = p.locator(".topbar button[aria-label='Слой и настройки']");
+  const tab = p.locator(".sidebar .tab.active");
+  const shut = p.locator(".sidebar.shut");
+  await p.locator(".sidebar .tab", { hasText: "Объекты" }).click();
+  await expect(gear).toHaveAttribute("aria-pressed", "true");
+  await expect(tac).toHaveAttribute("aria-pressed", "false");
+  await tac.click();
+  await expect(tab).toHaveText("Тактики");
+  await expect(gear).toHaveAttribute("aria-pressed", "false");
+  await gear.click();
+  await expect(shut).toHaveCount(0);
+  await expect(tab).toHaveText(/^Объекты/);
+  await expect(gear).toHaveAttribute("aria-pressed", "true");
+  await expect(tac).toHaveAttribute("aria-pressed", "false");
+  await tac.click();
+  await tac.click();
+  await expect(shut).toHaveCount(1);
+  await gear.click();
+  await expect(tab).toHaveText(/^Объекты/);
+  await expect(tac).toHaveAttribute("aria-pressed", "false");
+  await gear.click();
+  await expect(shut).toHaveCount(1);
+  await expect(gear).toHaveAttribute("aria-pressed", "false");
+});
+
+test("in mortar mode on a computer the top bar has neither tactics nor the gear, and the notebook opens and closes by its own buttons", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const book = p.locator(".calc-book");
+  await expect(book).toBeVisible();
+  await expect(p.locator(".topbar button[title='Тактики']")).toBeHidden();
+  await expect(p.locator(".topbar button[aria-label='Слой и настройки']")).toBeHidden();
+  await book.locator(".calc-x").click();
+  await expect(book).toBeHidden();
+  await p.locator(".calc-tab").click();
+  await expect(book).toBeVisible();
+  await p.locator(".mode-sw button", { hasText: "План" }).click();
+  await expect(p.locator(".topbar button[title='Тактики']")).toBeVisible();
+  await expect(p.locator(".topbar button[aria-label='Слой и настройки']")).toBeVisible();
+});
+
 test("a squad picked on the map is picked in the squads menu, and picked there it is selected on the map", async ({
   browser,
 }) => {
