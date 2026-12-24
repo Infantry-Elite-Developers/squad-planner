@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { arc, spreadHalf } from "../ballistics";
 import { profileFor, type Calc } from "../calc";
 import { tr } from "../i18n";
 import { setProbe, setSpan } from "../probe";
@@ -118,43 +117,20 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const path = (pts: [number, number][]) => pts.map((q, i) => `${i ? "L" : "M"}${num(q)}`).join("");
   const xs = p.ground.map((_, i) => i * p.step);
   const ground = line(xs.map((x, i) => [x, p.ground[i]]));
-  const strip = (r: [number, number]) =>
-    line(
-      xs.flatMap((x, i) => (x >= r[0] && x <= r[1] ? [[x, p.ground[i]] as [number, number]] : [])),
-    );
+  const bar = (r: [number, number]) =>
+    `M${px(r[0]).toFixed(1)} ${base - 3}H${Math.max(px(r[1]), px(r[0]) + 2).toFixed(1)}`;
   const air = xs.flatMap((_, i) => (p.shell[i] === null ? [] : [i]));
-  const trail = air.map((i): [number, number] => [xs[i], p.shell[i] as number]);
+  const trail = p.flight;
   const fly = trail.length > 1 ? squeeze(trail, py, T + (1 - axis.top) * tall) : null;
   const sy: (number | null)[] = xs.map(() => null);
-  if (fly)
-    fly(
-      trail,
-      air.map((i) => p.ground[i]),
-    ).forEach((y, k) => (sy[air[k]] = y));
-  const flight = fly ? path(air.map((i) => [px(xs[i]), sy[i] as number])) : "";
-  const half = spreadHalf(pick.w);
-  const peakX = p.peak?.x ?? 0;
-  const edges =
-    fly && half > 0
-      ? [-half, half].map((off) => {
-          const f = arc(pick.w, pick.s, p.gunZ, off);
-          const pts: [number, number][] = [];
-          const floor: number[] = [];
-          for (let i = 0; i < xs.length; i++) {
-            const v = f(xs[i]);
-            pts.push([xs[i], v]);
-            floor.push(p.ground[i]);
-            if (xs[i] > 4 && v < p.ground[i]) break;
-          }
-          const ys = fly(pts, floor);
-          const low = p.tall ? p.hi : Infinity;
-          return path(
-            pts.flatMap(([x], i): [number, number][] =>
-              x > peakX && pts[i][1] <= low ? [[px(x), ys[i]]] : [],
-            ),
-          );
-        })
-      : [];
+  const ys = fly
+    ? fly(
+        trail,
+        trail.map((_, k) => (k < air.length ? p.ground[air[k]] : p.targetZ)),
+      )
+    : [];
+  air.forEach((i, k) => (sy[i] = ys[k]));
+  const flight = fly ? path(trail.map(([x], k) => [px(x), ys[k]])) : "";
   const gapY = p.gap ? (sy[at(p.gap.x)] ?? py(p.gap.shell)) : 0;
   const crown = p.tall
     ? air.reduce<[number, number] | null>((best, i) => {
@@ -170,9 +146,9 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
     { text: meters(p.gunZ), x: px(0) + 8, y: py(p.gunZ) - 8, anchor: "start", cls: "prof-gun" },
     {
       text: meters(p.targetZ),
-      x: px(p.dist),
-      y: py(p.targetZ) - 12,
-      anchor: "middle",
+      x: px(p.dist) + 11,
+      y: py(p.targetZ) + 4,
+      anchor: "start",
       cls: "prof-goal",
     },
   ];
@@ -212,7 +188,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
         b: Math.max(0, Math.round(p.over[1] - p.dist)),
       }),
       x: px(p.over[1]),
-      y: Math.max(T + 12, py(Math.max(...p.ground.slice(at(p.over[0]), at(p.over[1]) + 1))) - 10),
+      y: base - 9,
       anchor: "end",
     });
   const reading =
@@ -310,12 +286,9 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                   width={Math.max(0, px(p.end) - px(p.dist))}
                   height={Math.max(0, base - T)}
                 />
-                {p.land && <path className="prof-band" d={strip(p.land)} />}
-                {p.over && <path className="prof-band over" d={strip(p.over)} />}
-                {p.short && <path className="prof-band short" d={strip(p.short)} />}
-                {edges.map((d, i) => (
-                  <path key={i} className="fly-edge" d={d} />
-                ))}
+                {p.land && <path className="prof-band" d={bar(p.land)} />}
+                {p.over && <path className="prof-band over" d={bar(p.over)} />}
+                {p.short && <path className="prof-band short" d={bar(p.short)} />}
                 {flight && <path className="fly-arc" d={flight} />}
               </g>
               {p.crest && (

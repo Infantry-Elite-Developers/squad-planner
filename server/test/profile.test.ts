@@ -162,6 +162,17 @@ test("labels at fractional heights are lifted once and do not hang", () => {
   assert.ok(ys[1] <= 0.1 - 15);
 });
 
+test("the flight ends exactly on the target when nothing is in the way", () => {
+  const p = profile(shot("mortar", 1000, true));
+  assert.deepEqual(p.flight.at(-1), [p.dist, p.targetZ]);
+  assert.equal(p.flight.filter(([x]) => x === p.dist).length, 1);
+});
+
+test("a flight stopped by a wall ends where it hits the wall", () => {
+  const p = profile(shot("hellcannon", 400, false, (x) => (x > 160 && x < 240 ? 30 : 0)));
+  assert.equal(p.flight.at(-1)?.[0], p.hit);
+});
+
 test("a wall in the way gives the spot where the shell hits it", () => {
   const p = profile(shot("hellcannon", 400, false, (x) => (x > 160 && x < 240 ? 30 : 0)));
   assert.ok(p.hit !== null && p.hit >= 155 && p.hit <= 245);

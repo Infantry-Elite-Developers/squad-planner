@@ -16,6 +16,7 @@ export type Profile = {
   step: number;
   ground: number[];
   shell: (number | null)[];
+  flight: [number, number][];
   lo: number;
   hi: number;
   tall: boolean;
@@ -147,6 +148,11 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
   const hit = idx > 0 ? xs[idx] : null;
   const stop = hit ?? dist;
   const shell = xs.map((x) => (air && x <= stop ? air(x) : null));
+  const flight = xs.flatMap((x, i): [number, number][] =>
+    shell[i] === null ? [] : [[x, shell[i] as number]],
+  );
+  if (air && hit === null && flight.length && flight[flight.length - 1][0] < dist)
+    flight.push([dist, targetZ]);
 
   let peak: Profile["peak"] = null;
   shell.forEach((v, i) => {
@@ -187,6 +193,7 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
     step,
     ground,
     shell,
+    flight,
     lo,
     hi,
     tall,
