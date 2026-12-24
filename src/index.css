@@ -219,6 +219,12 @@ body {
 .isl > button:hover:not(:disabled) {
   background: var(--sp-bg-hover);
 }
+.isl > button[aria-pressed="true"] {
+  background: var(--sp-bg-active);
+}
+.isl > .in-mortar {
+  display: none;
+}
 .isl > .primary,
 .isl > .primary:hover:not(:disabled) {
   padding: 0 14px;
@@ -2774,6 +2780,9 @@ button:focus-visible {
   .layers,
   .dock-bar > .tool {
     display: none;
+  }
+  .isl > .in-mortar {
+    display: inline-flex;
   }
   .m-only {
     display: block;

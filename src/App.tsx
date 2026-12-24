@@ -290,6 +290,11 @@ export default function App({ me }: { me: Me | null }) {
     "teams",
     oneOf("teams", "objects", "tactics", "layers"),
   );
+  const [rest, setRest] = useState<Tab>(() => (panelTab === "tactics" ? "teams" : panelTab));
+  const pickTab = (t: Tab) => {
+    setPanelTab(t);
+    if (t !== "tactics") setRest(t);
+  };
   const [mvs, setMvs] = usePref<MoveClass[]>("lineMoves", [], isMoves);
   const [selected, setSelected] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
@@ -2539,18 +2544,20 @@ export default function App({ me }: { me: Me | null }) {
               <span>{tr("Оверлей")}</span>
               <i className="overlay-led" />
             </button>
-            <button
-              className="wide"
-              title={tr("Тактики")}
-              aria-pressed={!shut.r && panelTab === "tactics"}
-              onClick={() => {
-                const on = !shut.r && panelTab === "tactics";
-                if (!on) setPanelTab("tactics");
-                setShut((s) => ({ ...s, r: on }));
-              }}
-            >
-              <span className="txt">{tr("Тактики")}</span>
-            </button>
+            {!mortar && (
+              <button
+                className="wide"
+                title={tr("Тактики")}
+                aria-pressed={!shut.r && panelTab === "tactics"}
+                onClick={() => {
+                  const on = !shut.r && panelTab === "tactics";
+                  if (!on) setPanelTab("tactics");
+                  setShut((s) => ({ ...s, r: on }));
+                }}
+              >
+                <span className="txt">{tr("Тактики")}</span>
+              </button>
+            )}
             <button className="primary" title={tr("Поделиться")} onClick={share}>
               <span className="ic">
                 <LinkIcon />
@@ -2604,9 +2611,16 @@ export default function App({ me }: { me: Me | null }) {
               onLicense={() => setLicense(true)}
             />
             <button
+              className={mortar ? "in-mortar" : undefined}
               title={tr("Слой и настройки")}
               aria-label={tr("Слой и настройки")}
-              onClick={() => flip("r")}
+              aria-pressed={narrow ? drawer === "r" : !shut.r && panelTab !== "tactics"}
+              onClick={() => {
+                if (matchMedia(PHONE).matches) return flip("r");
+                const on = !shut.r && panelTab !== "tactics";
+                if (!on) setPanelTab(rest);
+                setShut((s) => ({ ...s, r: on }));
+              }}
             >
               <GearIcon />
             </button>
@@ -2913,7 +2927,7 @@ export default function App({ me }: { me: Me | null }) {
             onClose={() => setDrawer(null)}
             shut={shut.r}
             tab={panelTab}
-            onTab={setPanelTab}
+            onTab={pickTab}
             onLicense={() => setLicense(true)}
             editor={
               selGroup && selGroup > 0 ? (
