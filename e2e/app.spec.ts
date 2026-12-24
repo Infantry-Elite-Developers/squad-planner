@@ -1980,7 +1980,7 @@ test("the flight graph opens large under the map with the ground heights and clo
   await expect(prof.locator(".prof-gun")).toHaveText(/^\d+(\.\d)? м$/);
   await expect(prof.locator(".prof-goal")).toHaveText(/^\d+(\.\d)? м$/);
   const fits = async () => {
-    const svg = (await prof.locator("svg").boundingBox())!;
+    const svg = (await prof.locator(".prof-chart svg").boundingBox())!;
     const chart = (await prof.locator(".prof-chart").boundingBox())!;
     expect(Math.abs(svg.width - chart.width)).toBeLessThanOrEqual(1);
   };
@@ -2002,7 +2002,7 @@ test("the large flight graph draws the whole flight of a high mortar shell with 
   const p = await open(browser, null);
   await p.setViewportSize({ width: 1920, height: 1080 });
   const prof = await bigGraph(p);
-  const svg = (await prof.locator("svg").boundingBox())!;
+  const svg = (await prof.locator(".prof-chart svg").boundingBox())!;
   const flight = (await prof.locator(".fly-arc").boundingBox())!;
   expect(flight.y).toBeGreaterThanOrEqual(svg.y);
   expect(flight.y + flight.height).toBeLessThanOrEqual(svg.y + svg.height);
@@ -2052,7 +2052,7 @@ test("on a phone the large flight graph takes the whole screen with its key righ
   const prof = p.locator(".prof.phone");
   await expect(prof).toBeVisible();
   expect(await prof.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
-  const svg = (await prof.locator("svg").boundingBox())!;
+  const svg = (await prof.locator(".prof-chart svg").boundingBox())!;
   expect(svg.height).toBeLessThan(svg.width);
   const key = (await prof.locator(".prof-key").boundingBox())!;
   expect(key.y - (svg.y + svg.height)).toBeLessThan(10);
@@ -2070,7 +2070,7 @@ test("pointing at the large flight graph shows the distance and the ground heigh
   const p = await open(browser, null);
   await p.setViewportSize({ width: 1920, height: 1080 });
   const prof = await bigGraph(p);
-  const svg = (await prof.locator("svg").boundingBox())!;
+  const svg = (await prof.locator(".prof-chart svg").boundingBox())!;
   await p.mouse.move(svg.x + svg.width / 2, svg.y + svg.height / 2);
   const flag = prof.locator(".prof-flag");
   await expect(flag).toContainText("м от орудия");
@@ -2087,7 +2087,7 @@ test("on a computer the reading of the large graph sits in a flag by the cursor 
   const p = await open(browser, null);
   await p.setViewportSize({ width: 1920, height: 1080 });
   const prof = await bigGraph(p);
-  const svg = (await prof.locator("svg").boundingBox())!;
+  const svg = (await prof.locator(".prof-chart svg").boundingBox())!;
   const flag = prof.locator(".prof-flag");
   const a = svg.x + svg.width * 0.3;
   await p.mouse.move(a, svg.y + svg.height / 2);
@@ -2118,7 +2118,7 @@ test("the large graph reads the spot under the mouse even when the mouse moves t
   await p.mouse.click(x + 150, y - 60);
   await p.evaluate(() => {
     new MutationObserver((_, watch) => {
-      const svg = document.querySelector(".prof svg");
+      const svg = document.querySelector(".prof-chart svg");
       if (!svg) return;
       watch.disconnect();
       const r = svg.getBoundingClientRect();
@@ -2142,7 +2142,7 @@ test("pointing past the target on the large graph says how far past it and shows
   const p = await open(browser, null);
   await p.setViewportSize({ width: 1920, height: 1080 });
   const prof = await bigGraph(p);
-  const svg = (await prof.locator("svg").boundingBox())!;
+  const svg = (await prof.locator(".prof-chart svg").boundingBox())!;
   const goal = (await prof.locator(".fly-goal").boundingBox())!;
   const past = (await prof.locator(".prof-past").boundingBox())!;
   expect(Math.abs(past.x - (goal.x + goal.width / 2))).toBeLessThan(2);
@@ -2163,7 +2163,7 @@ test("the large flight graph marks where the shells land with flat bars along th
   const p = await open(browser, null);
   await p.setViewportSize({ width: 1920, height: 1080 });
   const prof = await bigGraph(p);
-  const svg = (await prof.locator("svg").boundingBox())!;
+  const svg = (await prof.locator(".prof-chart svg").boundingBox())!;
   const bands = prof.locator(".prof-band");
   await expect(bands.first()).toBeAttached();
   for (const b of await bands.all()) {
@@ -2211,6 +2211,106 @@ test("under the large flight graph a key names the gun, the target and each kind
   const row = (await key.boundingBox())!;
   expect(row.y).toBeGreaterThanOrEqual(chart.y + chart.height - 1);
   expect(row.height).toBeLessThan(24);
+});
+
+test("the how to read button on the large graph opens a guide of four scenes paged with next and back, and escape closes only the guide", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  await prof.locator("button", { hasText: "Как читать график" }).click();
+  const guide = p.locator(".prof-guide");
+  await expect(guide).toBeVisible();
+  const titles: string[] = [];
+  for (let k = 0; k < 4; k++) {
+    await expect(guide.locator(".prof-guide-n")).toHaveText(`${k + 1} / 4`);
+    titles.push((await guide.locator("h3").textContent())!);
+    if (k < 3) await guide.getByRole("button", { name: "Далее" }).click();
+  }
+  expect(titles).toEqual([
+    "Навесом и настилом",
+    "Гребень и запас",
+    "Цель на склоне",
+    "Курсор и карта",
+  ]);
+  await expect(guide.getByRole("button", { name: "Далее" })).toHaveCount(0);
+  await guide.getByRole("button", { name: "Назад" }).click();
+  await expect(guide.locator("h3")).toHaveText("Цель на склоне");
+  await p.keyboard.press("Escape");
+  await expect(guide).toHaveCount(0);
+  await expect(prof).toBeVisible();
+  await prof.locator("button", { hasText: "Как читать график" }).click();
+  await expect(guide.locator("h3")).toHaveText("Навесом и настилом");
+  for (let k = 0; k < 3; k++) await p.keyboard.press("ArrowRight");
+  await expect(guide.locator("h3")).toHaveText("Курсор и карта");
+  await guide.getByRole("button", { name: "Понятно" }).click();
+  await expect(guide).toHaveCount(0);
+  await expect(prof).toBeVisible();
+});
+
+test("the graph guide scenes play, and with reduced motion they hold a still frame with the whole flight drawn", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  const help = prof.locator("button", { hasText: "Как читать график" });
+  const trail = p.locator(".prof-guide .g-trail").first();
+  const ghost = p.locator(".prof-guide .g-ghost").first();
+  await help.click();
+  const a = await trail.getAttribute("d");
+  await p.waitForTimeout(400);
+  expect(await trail.getAttribute("d")).not.toBe(a);
+  await p.keyboard.press("Escape");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await help.click();
+  const b = await trail.getAttribute("d");
+  await p.waitForTimeout(400);
+  expect(await trail.getAttribute("d")).toBe(b);
+  expect(b).toBe(await ghost.getAttribute("d"));
+});
+
+test("on a phone the graph guide opens above the full screen graph, pages with a swipe and ends on the cursor scene", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  await steps(ctx);
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await p.touchscreen.tap(box.x + box.width / 2 + 100, box.y + box.height / 2);
+  await p.locator(".calc-strip").tap();
+  await p.locator(".calc-book.open .calc-now .calc-fly button", { hasText: "Крупно" }).tap();
+  await p.locator(".prof.phone button[aria-label='Как читать график']").tap();
+  const guide = p.locator(".prof-guide");
+  const title = guide.locator("h3");
+  await expect(title).toHaveText("Навесом и настилом");
+  await guide.getByRole("button", { name: "Далее" }).tap();
+  await expect(title).toHaveText("Гребень и запас");
+  const stage = (await guide.locator(".prof-guide-stage").boundingBox())!;
+  const swipe = async (from: number, to: number) => {
+    const y = stage.y + stage.height / 2;
+    await p.mouse.move(stage.x + from, y);
+    await p.mouse.down();
+    await p.mouse.move(stage.x + to, y, { steps: 5 });
+    await p.mouse.up();
+  };
+  await swipe(stage.width - 20, 20);
+  await expect(title).toHaveText("Цель на склоне");
+  await swipe(stage.width - 20, 20);
+  await expect(title).toHaveText("Курсор");
+  await swipe(20, stage.width - 20);
+  await expect(title).toHaveText("Цель на склоне");
+  await ctx.close();
 });
 
 test("the large flight graph closes when its target is removed", async ({ browser }) => {
