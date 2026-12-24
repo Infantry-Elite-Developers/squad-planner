@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CLOUD, arc, scatter, solve, weapon } from "../../src/ballistics.ts";
-import { profile, ticks } from "../../src/profile.ts";
+import { heightAxis, profile, spread, squeeze, ticks } from "../../src/profile.ts";
 
 const at = (x: number, y: number, z = 0) => ({ x, y, z });
 const flat = () => 0;
@@ -33,10 +33,10 @@ test("a ridge between the gun and the target is marked with its height", () => {
   assert.equal(p.targetZ, 0);
 });
 
-test("a high mortar arc leaves the top and the heights follow the ground", () => {
+test("a high mortar arc is marked tall and the heights follow the ground", () => {
   const p = profile(shot("mortar", 1100, true, (x) => 20 * Math.sin(x / 150) + 20));
   assert.ok(p.peak && p.peak.z > 300);
-  assert.equal(p.clipped, true);
+  assert.equal(p.tall, true);
   assert.ok(p.hi < 100);
   assert.ok(p.lo <= 0);
 });
@@ -44,8 +44,122 @@ test("a high mortar arc leaves the top and the heights follow the ground", () =>
 test("a low grenade launcher arc stays inside the chart", () => {
   const p = profile(shot("hellcannon", 400, false));
   assert.ok(p.peak);
-  assert.equal(p.clipped, false);
+  assert.equal(p.tall, false);
   assert.ok(p.hi >= p.peak.z);
+});
+
+test("a high mortar arc keeps the ground to scale in the lower part of the chart", () => {
+  const p = profile(shot("mortar", 1100, true, (x) => 20 * Math.sin(x / 150) + 20));
+  const a = heightAxis(p, 240);
+  assert.ok(p.peak);
+  assert.equal(a.y(p.lo), 0);
+  assert.ok(Math.abs(a.y(p.hi) - 0.65) < 1e-9);
+  assert.ok(a.top > a.y(p.hi) && a.top < 1);
+  const near = (v: number) => a.y(v + 10) - a.y(v);
+  assert.ok(Math.abs(near(p.lo) - near(p.hi - 10)) < 1e-9);
+});
+
+test("a low arc keeps one straight height scale", () => {
+  const p = profile(shot("hellcannon", 400, false));
+  const a = heightAxis(p, 240);
+  assert.equal(a.y(p.lo), 0);
+  assert.ok(Math.abs(a.y(p.hi) - 1) < 1e-9);
+  assert.ok(Math.abs(a.y((p.lo + p.hi) / 2) - 0.5) < 1e-9);
+});
+
+test("height marks stop where the chart stops being to scale", () => {
+  const p = profile(shot("mortar", 1100, true, (x) => 20 * Math.sin(x / 150) + 20));
+  const a = heightAxis(p, 240);
+  assert.ok(a.ticks.length >= 2);
+  assert.ok(a.ticks.every((v) => v >= p.lo && v <= p.hi));
+  const ys = a.ticks.map((v) => a.y(v) * 240);
+  ys.slice(1).forEach((y, i) => assert.ok(y - ys[i] >= 28, `${y} ${ys[i]}`));
+});
+
+const dome = (h: number, a = 10, b = 30, n = 100): [number, number][] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    return [t * 1000, a + (b - a) * t + 4 * h * t * (1 - t)];
+  });
+const py = (v: number) => 300 - 3 * v;
+const line = (i: number) => py(10 + (20 * i) / 100);
+
+test("a high flight is drawn as a dome squeezed under the top of the chart, from the gun to the target", () => {
+  const f = dome(500);
+  const ys = squeeze(f, py, 20)(f);
+  assert.equal(ys[0], py(10));
+  assert.equal(ys[100], py(30));
+  assert.ok(ys.every((y) => y >= 20 - 1e-9));
+  assert.ok(Math.min(...ys) < 20.5);
+  const apex = ys.indexOf(Math.min(...ys));
+  assert.ok(apex > 40 && apex < 60, String(apex));
+  ys.slice(1, apex + 1).forEach((y, i) => assert.ok(y < ys[i]));
+  ys.slice(apex + 1).forEach((y, i) => assert.ok(y > ys[apex + i]));
+});
+
+test("the squeezed flight stays round like a real one instead of a box with straight sides", () => {
+  const f = dome(500);
+  const ys = squeeze(f, py, 20)(f);
+  const rise = (i: number) => line(i) - ys[i];
+  assert.ok(rise(10) / rise(50) < 0.6, String(rise(10) / rise(50)));
+});
+
+test("a low flight is drawn to the same scale as the ground", () => {
+  const f = dome(20);
+  const ys = squeeze(f, py, 20)(f);
+  ys.forEach((y, i) => assert.ok(Math.abs(y - py(f[i][1])) < 1e-9));
+});
+
+test("the squeezed flight is never drawn higher over the ground than it really flies", () => {
+  const f = dome(500);
+  const ys = squeeze(f, py, 20)(f);
+  ys.forEach((y, i) => {
+    const u = f[i][1] - (10 + (20 * i) / 100);
+    assert.ok(line(i) - y <= 3 * u + 1e-9, `${i}`);
+  });
+});
+
+test("a squeezed flight is not drawn into a hill it flies over", () => {
+  const f = dome(500);
+  const floor = f.map(([x]) => (x > 900 && x < 1000 ? 60 : 0));
+  const fly = squeeze(f, py, 20);
+  assert.ok(fly(f)[95] > py(60));
+  const ys = fly(f, floor);
+  ys.forEach((y, i) => {
+    if (f[i][1] > floor[i]) assert.ok(y <= py(floor[i]) - 1.5 + 1e-9, `${i}`);
+  });
+});
+
+test("another shell of the spread is squeezed the same way from the gun to where it lands", () => {
+  const f = dome(500);
+  const other = dome(520, 10, 25).map(([x, v]): [number, number] => [x * 1.03, v]);
+  const ys = squeeze(f, py, 20)(other);
+  assert.equal(ys[0], py(10));
+  assert.ok(Math.abs(ys[100] - py(25)) < 1e-9);
+  assert.ok(Math.min(...ys) < 25);
+});
+
+test("labels that would overlap are lifted above the earlier ones", () => {
+  const ys = spread([
+    { x: 600, y: 100, w: 40, h: 14 },
+    { x: 610, y: 104, w: 60, h: 14 },
+    { x: 200, y: 104, w: 40, h: 14 },
+    { x: 590, y: 98, w: 30, h: 14 },
+  ]);
+  assert.equal(ys[0], 100);
+  assert.ok(ys[1] + 14 <= 100);
+  assert.equal(ys[2], 104);
+  assert.ok(ys[3] + 14 <= ys[1] || ys[3] >= ys[1] + 14);
+  assert.ok(ys[3] + 14 <= 100);
+});
+
+test("labels at fractional heights are lifted once and do not hang", () => {
+  const ys = spread([
+    { x: 0, y: 0.1, w: 10, h: 15 },
+    { x: 0, y: 0.2, w: 10, h: 15 },
+  ]);
+  assert.equal(ys[0], 0.1);
+  assert.ok(ys[1] <= 0.1 - 15);
 });
 
 test("a wall in the way gives the spot where the shell hits it", () => {

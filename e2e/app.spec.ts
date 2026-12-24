@@ -1943,6 +1943,21 @@ test("the flight graph opens large under the map with the ground heights and clo
   await expect(prof).toHaveCount(0);
 });
 
+test("the large flight graph draws the whole flight of a high mortar shell with its rise over the top", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  const svg = (await prof.locator("svg").boundingBox())!;
+  const flight = (await prof.locator(".fly-arc").boundingBox())!;
+  expect(flight.y).toBeGreaterThanOrEqual(svg.y);
+  expect(flight.y + flight.height).toBeLessThanOrEqual(svg.y + svg.height);
+  await expect(prof.locator(".prof-lbl", { hasText: "подъём" })).toBeVisible();
+  const label = (await prof.locator(".prof-lbl", { hasText: "подъём" }).boundingBox())!;
+  expect(label.y + label.height).toBeLessThanOrEqual(flight.y + 2);
+});
+
 test("the large flight graph moves the map so the target is not hidden under it", async ({
   browser,
 }) => {

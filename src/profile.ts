@@ -18,7 +18,7 @@ export type Profile = {
   shell: (number | null)[];
   lo: number;
   hi: number;
-  clipped: boolean;
+  tall: boolean;
   gunZ: number;
   targetZ: number;
   peak: { x: number; z: number } | null;
@@ -38,6 +38,83 @@ export function ticks(lo: number, hi: number, n = 5) {
   const out: number[] = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
   return out;
+}
+
+export type Axis = {
+  y: (v: number) => number;
+  ticks: number[];
+  top: number;
+};
+
+const GROUND = 0.65;
+const TOP = 0.94;
+
+export function heightAxis(p: Pick<Profile, "lo" | "hi" | "peak" | "tall">, px: number): Axis {
+  const { lo, hi } = p;
+  const count = (h: number) => Math.max(2, Math.floor(h / 45));
+  if (!p.tall || !p.peak) {
+    return {
+      y: (v) => (v - lo) / (hi - lo),
+      ticks: ticks(lo, hi, count(px)),
+      top: 1,
+    };
+  }
+  return {
+    y: (v) => ((v - lo) * GROUND) / (hi - lo),
+    ticks: ticks(lo, hi, count(px * GROUND)),
+    top: TOP,
+  };
+}
+
+type Pt = [number, number];
+
+const BEND = 0.65;
+
+const chord = (pts: Pt[]) => {
+  const [x0, v0] = pts[0];
+  const [x1, v1] = pts[pts.length - 1];
+  return (x: number) => (x1 === x0 ? v0 : v0 + ((v1 - v0) * (x - x0)) / (x1 - x0));
+};
+
+export function squeeze(flight: Pt[], py: (v: number) => number, top: number, bend = BEND) {
+  const g = py(0) - py(1);
+  const on = chord(flight);
+  const peak = Math.max(0, ...flight.map(([x, v]) => v - on(x)));
+  let room = Infinity;
+  for (const [x, v] of flight) {
+    const u = v - on(x);
+    if (u > 0) room = Math.min(room, Math.max(0, py(on(x)) - top) / (u / peak) ** bend);
+  }
+  const lift = (u: number) => (u > 0 ? Math.min(g * u, room * (u / peak) ** bend) : g * u);
+  return (pts: Pt[], floor?: number[]) => {
+    const c = chord(pts);
+    return pts.map(([x, v], i) => {
+      const y = py(c(x)) - lift(v - c(x));
+      const f = floor?.[i];
+      return f !== undefined && v > f ? Math.min(y, py(f) - 1.5) : y;
+    });
+  };
+}
+
+export type Box = { x: number; y: number; w: number; h: number };
+
+export function spread(boxes: Box[], pad = 2): number[] {
+  const placed: Box[] = [];
+  return boxes.map((b) => {
+    let y = b.y;
+    for (let moved = true; moved;) {
+      moved = false;
+      for (const q of placed) {
+        const up = q.y - b.h - pad;
+        if (b.x < q.x + q.w && q.x < b.x + b.w && up < y && y < q.y + q.h + pad) {
+          y = up;
+          moved = true;
+        }
+      }
+    }
+    placed.push({ ...b, y });
+    return y;
+  });
 }
 
 const range = (xs: number[]): [number, number] | null =>
@@ -79,8 +156,8 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
   const span = Math.max(20, top - bottom);
   const lo = bottom - 0.12 * span;
   const high = peak as Profile["peak"];
-  const clipped = !!high && high.z - top > 1.5 * span;
-  const hi = clipped ? top + 0.8 * span : Math.max(top, high?.z ?? top) + 0.12 * span;
+  const tall = !!high && high.z - top > 1.5 * span;
+  const hi = tall ? top + Math.max(0.25 * span, 25) : Math.max(top, high?.z ?? top) + 0.12 * span;
 
   let crest: Profile["crest"] = null;
   xs.forEach((x, i) => {
@@ -110,7 +187,7 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
     shell,
     lo,
     hi,
-    clipped,
+    tall,
     gunZ,
     targetZ,
     peak: high,
