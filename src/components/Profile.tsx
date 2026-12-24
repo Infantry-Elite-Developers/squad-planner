@@ -19,6 +19,7 @@ const L = 48;
 const R = 18;
 const T = 18;
 const B = 22;
+const FLAG = 190;
 
 const meters = (z: number) => `${Math.round(z)} ${tr("м")}`;
 const num = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
@@ -36,6 +37,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cur, setCur] = useState<number | null>(null);
+  const [curY, setCurY] = useState(0);
 
   useEffect(
     () => () => {
@@ -99,10 +101,13 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const at = (x: number) => Math.min(p.ground.length - 1, Math.max(0, Math.round(x / p.step)));
   const aim = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const vx = ((e.clientX - r.left) * W) / Math.max(1, r.width);
-    const x = Math.min(p.end, Math.max(0, ((vx - L) / Math.max(1, W - L - R)) * p.end));
+    const x = Math.min(
+      p.end,
+      Math.max(0, ((e.clientX - r.left - L) / Math.max(1, r.width - L - R)) * p.end),
+    );
     setCur(x);
-    setProbe(p.point(x));
+    setCurY(e.clientY - r.top);
+    setProbe({ at: p.point(x), from: p.point(0), to: p.point(p.end) });
   };
   const away = () => {
     setCur(null);
@@ -210,6 +215,26 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
       y: Math.max(T + 12, py(Math.max(...p.ground.slice(at(p.over[0]), at(p.over[1]) + 1))) - 10),
       anchor: "end",
     });
+  const reading =
+    cur === null
+      ? []
+      : [
+          Math.round(cur - p.dist) >= 1
+            ? tr("{d} м за целью", { d: Math.round(cur - p.dist) })
+            : tr("{d} м от орудия", { d: Math.round(cur) }),
+          tr("земля {z} м", { z: Math.round(p.ground[at(cur)]) }),
+          ...(p.shell[at(cur)] === null
+            ? []
+            : [
+                tr("снаряд на {h} м выше", {
+                  h: Math.round((p.shell[at(cur)] ?? 0) - p.ground[at(cur)]),
+                }),
+              ]),
+        ];
+  const fx = cur === null ? 0 : px(cur);
+  const fy = Math.max(T, Math.min(curY - 28, base - 62));
+  const flag: CSSProperties =
+    fx + 8 + FLAG > W - R ? { right: W - fx + 8, top: fy } : { left: fx + 8, top: fy };
   const wide = (l: Label) => l.text.length * 7 + 4;
   const left = (l: Label) =>
     l.anchor === "start" ? l.x : l.anchor === "end" ? l.x - wide(l) : l.x - wide(l) / 2;
@@ -228,21 +253,13 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
         <span className="prof-who">
           {tr("Орудие {n}: {w}", { n: pick.g.n, w: tr(pick.w.name) })}
         </span>
-        <span className="prof-read">
-          {cur !== null && (
-            <>
-              <span>{tr("{d} м от орудия", { d: Math.round(cur) })}</span>
-              <span>{tr("земля {z} м", { z: Math.round(p.ground[at(cur)]) })}</span>
-              {p.shell[at(cur)] !== null && (
-                <span>
-                  {tr("снаряд на {h} м выше", {
-                    h: Math.round((p.shell[at(cur)] ?? 0) - p.ground[at(cur)]),
-                  })}
-                </span>
-              )}
-            </>
-          )}
-        </span>
+        {phone && (
+          <span className="prof-read">
+            {reading.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </span>
+        )}
         <button className="calc-x" aria-label={tr("Закрыть")} onClick={onClose}>
           ×
         </button>
@@ -285,6 +302,13 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                 <path
                   className="fly-ground"
                   d={`${ground}L${px(p.end)} ${base}L${px(0)} ${base}Z`}
+                />
+                <rect
+                  className="prof-past"
+                  x={px(p.dist)}
+                  y={T}
+                  width={Math.max(0, px(p.end) - px(p.dist))}
+                  height={Math.max(0, base - T)}
                 />
                 {p.land && <path className="prof-band" d={strip(p.land)} />}
                 {p.over && <path className="prof-band over" d={strip(p.over)} />}
@@ -332,6 +356,13 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
             </>
           )}
         </svg>
+        {!phone && cur !== null && W > 0 && (
+          <div className="prof-flag" style={flag}>
+            {reading.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

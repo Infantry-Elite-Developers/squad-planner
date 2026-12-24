@@ -108,6 +108,24 @@
 .prof-gap {
   stroke-dasharray: 2 2;
 }
+.prof-past {
+  fill: var(--sp-bg-panel);
+  opacity: 0.55;
+}
+.prof-flag {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  background: var(--sp-bg-panel);
+  border: 1px solid var(--sp-border-strong);
+  border-radius: var(--sp-radius-sm);
+  color: var(--sp-text);
+  font: 500 12px var(--sp-font-num);
+  white-space: nowrap;
+  pointer-events: none;
+}
 .prof-cursor {
   stroke: var(--sp-text-2);
   stroke-width: 1;
