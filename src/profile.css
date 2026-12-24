@@ -99,6 +99,11 @@
 .prof-band.short {
   stroke: var(--sp-danger-ink);
 }
+.prof-break {
+  fill: none;
+  stroke: var(--sp-text-3);
+  stroke-width: 1.5;
+}
 .prof-mark,
 .prof-gap {
   fill: none;

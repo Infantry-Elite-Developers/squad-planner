@@ -18,7 +18,7 @@ export type Profile = {
   shell: (number | null)[];
   lo: number;
   hi: number;
-  clipped: boolean;
+  tall: boolean;
   gunZ: number;
   targetZ: number;
   peak: { x: number; z: number } | null;
@@ -38,6 +38,82 @@ export function ticks(lo: number, hi: number, n = 5) {
   const out: number[] = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
   return out;
+}
+
+export type Axis = {
+  y: (v: number, up?: boolean) => number;
+  ticks: number[];
+  split: number | null;
+};
+
+const GROUND = 0.6;
+const TOP = 0.94;
+const BREAK = 8;
+const APART = 28;
+
+export function heightAxis(p: Pick<Profile, "lo" | "hi" | "peak" | "tall">, px: number): Axis {
+  const { lo, hi, peak } = p;
+  const count = (h: number) => Math.max(2, Math.floor(h / 45));
+  if (!p.tall || !peak) {
+    return { y: (v) => (v - lo) / (hi - lo), ticks: ticks(lo, hi, count(px)), split: null };
+  }
+  const base = GROUND + BREAK / Math.max(1, px);
+  const sky = (TOP - base) / (peak.z - hi);
+  const y = (v: number, up = false) =>
+    v > hi || (up && v === hi) ? base + (v - hi) * sky : ((v - lo) * GROUND) / (hi - lo);
+  const marks = ticks(lo, hi, count(px * GROUND));
+  let last = marks.length ? y(marks[marks.length - 1]) * px : -Infinity;
+  for (const v of ticks(hi, peak.z, count(px * (TOP - base)) + 2)) {
+    if (v <= hi || y(v) * px - last < APART) continue;
+    marks.push(v);
+    last = y(v) * px;
+  }
+  return { y, ticks: marks, split: hi };
+}
+
+export function trace(
+  xs: number[],
+  vs: number[],
+  split: number | null,
+): [number, number, boolean][][] {
+  const side = (v: number) => split !== null && v > split;
+  const pieces: [number, number, boolean][][] = [];
+  let cur: [number, number, boolean][] = [];
+  xs.forEach((x, i) => {
+    const v = vs[i];
+    if (i && split !== null && side(v) !== side(vs[i - 1])) {
+      const x0 = xs[i - 1];
+      const v0 = vs[i - 1];
+      const xc = x0 + ((x - x0) * (split - v0)) / (v - v0);
+      cur.push([xc, split, side(v0)]);
+      pieces.push(cur);
+      cur = [[xc, split, side(v)]];
+    }
+    cur.push([x, v, side(v)]);
+  });
+  if (cur.length) pieces.push(cur);
+  return pieces;
+}
+
+export type Box = { x: number; y: number; w: number; h: number };
+
+export function spread(boxes: Box[], pad = 2): number[] {
+  const placed: Box[] = [];
+  return boxes.map((b) => {
+    let y = b.y;
+    for (let moved = true; moved;) {
+      moved = false;
+      for (const q of placed) {
+        const up = q.y - b.h - pad;
+        if (b.x < q.x + q.w && q.x < b.x + b.w && up < y && y < q.y + q.h + pad) {
+          y = up;
+          moved = true;
+        }
+      }
+    }
+    placed.push({ ...b, y });
+    return y;
+  });
 }
 
 const range = (xs: number[]): [number, number] | null =>
@@ -79,8 +155,8 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
   const span = Math.max(20, top - bottom);
   const lo = bottom - 0.12 * span;
   const high = peak as Profile["peak"];
-  const clipped = !!high && high.z - top > 1.5 * span;
-  const hi = clipped ? top + 0.8 * span : Math.max(top, high?.z ?? top) + 0.12 * span;
+  const tall = !!high && high.z - top > 1.5 * span;
+  const hi = tall ? top + Math.max(0.25 * span, 25) : Math.max(top, high?.z ?? top) + 0.12 * span;
 
   let crest: Profile["crest"] = null;
   xs.forEach((x, i) => {
@@ -110,7 +186,7 @@ export function profile({ w, s, gun, target, z, cloud = [] }: ProfileInput): Pro
     shell,
     lo,
     hi,
-    clipped,
+    tall,
     gunZ,
     targetZ,
     peak: high,

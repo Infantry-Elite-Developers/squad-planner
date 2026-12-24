@@ -4,7 +4,7 @@ import { arc, spreadHalf } from "../ballistics";
 import { profileFor, type Calc } from "../calc";
 import { tr } from "../i18n";
 import { setProbe, setSpan } from "../probe";
-import { profile, ticks } from "../profile";
+import { heightAxis, profile, spread, ticks, trace } from "../profile";
 import "../profile.css";
 
 type Props = {
@@ -20,7 +20,15 @@ const R = 18;
 const T = 18;
 const B = 22;
 
-const meters = (z: number, d = 1) => `${z.toFixed(d)} ${tr("м")}`;
+const meters = (z: number) => `${Math.round(z)} ${tr("м")}`;
+
+type Label = {
+  text: string;
+  x: number;
+  y: number;
+  anchor: "start" | "middle" | "end";
+  cls?: string;
+};
 
 export default function Profile({ calc, markId, gunId, phone, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -82,8 +90,10 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
 
   const W = size.w;
   const H = size.h;
+  const tall = Math.max(1, H - T - B);
+  const axis = heightAxis(p, tall);
   const px = (x: number) => L + (x / p.end) * Math.max(1, W - L - R);
-  const py = (v: number) => T + ((p.hi - v) / (p.hi - p.lo)) * Math.max(1, H - T - B);
+  const py = (v: number, up?: boolean) => T + (1 - axis.y(v, up)) * tall;
   const base = H - B;
   const at = (x: number) => Math.min(p.ground.length - 1, Math.max(0, Math.round(x / p.step)));
   const aim = (e: PointerEvent<SVGSVGElement>) => {
@@ -99,9 +109,21 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   };
   const line = (pts: [number, number][]) =>
     pts.map(([x, v], i) => `${i ? "L" : "M"}${px(x).toFixed(1)} ${py(v).toFixed(1)}`).join("");
+  const pieces = (pts: [number, number][]) =>
+    trace(
+      pts.map(([x]) => x),
+      pts.map(([, v]) => v),
+      axis.split,
+    )
+      .map((piece) =>
+        piece
+          .map(([x, v, up], i) => `${i ? "L" : "M"}${px(x).toFixed(1)} ${py(v, up).toFixed(1)}`)
+          .join(""),
+      )
+      .join("");
   const xs = p.ground.map((_, i) => i * p.step);
   const ground = line(xs.map((x, i) => [x, p.ground[i]]));
-  const flight = line(
+  const flight = pieces(
     xs.flatMap((x, i) => (p.shell[i] === null ? [] : [[x, p.shell[i]] as [number, number]])),
   );
   const strip = (r: [number, number]) =>
@@ -119,14 +141,67 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
             pts.push([xs[i], v]);
             if (xs[i] > 4 && v < p.ground[i]) break;
           }
-          return line(pts);
+          return pieces(pts);
         })
       : [];
-  const ys = ticks(p.lo, p.hi, Math.max(3, Math.floor((H - T - B) / 45)));
   const xt = ticks(0, p.end, Math.max(4, Math.floor((W - L - R) / 110)));
   const look = { "--sp-calc": pick.ink, "--gc": pick.ink } as CSSProperties;
   const name = pick.m.name || tr("Цель {n}", { n: pick.m.n });
   const top = p.peak ? Math.round(p.peak.z - p.gunZ) : 0;
+  const gapY = axis.split === null ? null : [py(axis.split, true), py(axis.split)];
+  const labels: Label[] = [
+    { text: meters(p.gunZ), x: px(0) + 8, y: py(p.gunZ) - 8, anchor: "start", cls: "prof-gun" },
+    {
+      text: meters(p.targetZ),
+      x: px(p.dist),
+      y: py(p.targetZ) - 12,
+      anchor: "middle",
+      cls: "prof-goal",
+    },
+  ];
+  if (p.hit !== null)
+    labels.push({
+      text: tr("упрётся в склон"),
+      x: px(p.hit),
+      y: py(p.ground[at(p.hit)]) - 12,
+      anchor: "middle",
+      cls: "bad",
+    });
+  if (p.gap)
+    labels.push({
+      text: tr("запас {m} м", { m: Math.round(p.gap.shell - p.gap.ground) }),
+      x: px(p.gap.x) + 6,
+      y: (py(p.gap.ground) + py(p.gap.shell)) / 2 + 4,
+      anchor: "start",
+    });
+  if (p.crest)
+    labels.push({
+      text: meters(p.crest.z),
+      x: px(p.crest.x),
+      y: py(p.crest.z) - 12,
+      anchor: "middle",
+    });
+  if (p.tall && p.peak)
+    labels.push({
+      text: tr("подъём {m} м", { m: top }),
+      x: px(p.peak.x),
+      y: py(p.peak.z, true) - 8,
+      anchor: "middle",
+    });
+  if (p.over)
+    labels.push({
+      text: tr("перелёт {a}–{b} м за целью", {
+        a: Math.max(0, Math.round(p.over[0] - p.dist)),
+        b: Math.max(0, Math.round(p.over[1] - p.dist)),
+      }),
+      x: px(p.over[1]),
+      y: Math.max(T + 12, py(Math.max(...p.ground.slice(at(p.over[0]), at(p.over[1]) + 1))) - 10),
+      anchor: "end",
+    });
+  const wide = (l: Label) => l.text.length * 7 + 4;
+  const left = (l: Label) =>
+    l.anchor === "start" ? l.x : l.anchor === "end" ? l.x - wide(l) : l.x - wide(l) / 2;
+  const lifted = spread(labels.map((l) => ({ x: left(l), y: l.y - 12, w: wide(l), h: 15 })));
 
   const body = (
     <div
@@ -175,14 +250,20 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
           </defs>
           {W > 0 && H > 0 && (
             <>
-              {ys.map((v) => (
+              {axis.ticks.map((v) => (
                 <g key={v}>
                   <path className="prof-grid" d={`M${L} ${py(v)}H${W - R}`} />
                   <text className="prof-txt" x={L - 6} y={py(v) + 4} textAnchor="end">
-                    {meters(v, 0)}
+                    {meters(v)}
                   </text>
                 </g>
               ))}
+              {gapY && (
+                <path
+                  className="prof-break"
+                  d={`M${L - 5} ${gapY[0] + 4}l10 -4M${L - 5} ${gapY[1]}l10 -4`}
+                />
+              )}
               {xt.map((x, i) => (
                 <text
                   key={x}
@@ -191,7 +272,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                   y={H - 6}
                   textAnchor={i ? "middle" : "start"}
                 >
-                  {i === xt.length - 1 ? meters(x, 0) : x}
+                  {i === xt.length - 1 ? meters(x) : x}
                 </text>
               ))}
               <g clipPath="url(#prof-clip)">
@@ -207,76 +288,23 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                 ))}
                 {flight && <path className="fly-arc" d={flight} />}
               </g>
-              {p.clipped && p.peak && (
-                <text className="prof-lbl" x={px(p.peak.x)} y={T + 12} textAnchor="middle">
-                  {tr("подъём {m} м", { m: top })}
-                </text>
-              )}
               {p.crest && (
-                <>
-                  <path className="prof-mark" d={`M${px(p.crest.x)} ${py(p.crest.z) - 3}v-6`} />
-                  <text
-                    className="prof-lbl"
-                    x={px(p.crest.x)}
-                    y={py(p.crest.z) - 12}
-                    textAnchor="middle"
-                  >
-                    {meters(p.crest.z, 0)}
-                  </text>
-                </>
+                <path className="prof-mark" d={`M${px(p.crest.x)} ${py(p.crest.z) - 3}v-6`} />
               )}
               {p.gap && (
-                <>
-                  <path
-                    className="prof-gap"
-                    d={`M${px(p.gap.x)} ${py(p.gap.ground)}V${py(p.gap.shell)}`}
-                  />
-                  <text
-                    className="prof-lbl"
-                    x={px(p.gap.x) + 6}
-                    y={(py(p.gap.ground) + py(p.gap.shell)) / 2 + 4}
-                  >
-                    {tr("запас {m} м", { m: Math.round(p.gap.shell - p.gap.ground) })}
-                  </text>
-                </>
+                <path
+                  className="prof-gap"
+                  d={`M${px(p.gap.x)} ${py(p.gap.ground)}V${py(p.gap.shell)}`}
+                />
               )}
               {p.hit !== null && (
-                <>
-                  <path
-                    className="fly-hit"
-                    d={`M${px(p.hit) - 5} ${py(p.ground[at(p.hit)]) - 5}l10 10m0-10l-10 10`}
-                  />
-                  <text
-                    className="prof-lbl bad"
-                    x={px(p.hit)}
-                    y={py(p.ground[at(p.hit)]) - 12}
-                    textAnchor="middle"
-                  >
-                    {tr("упрётся в склон")}
-                  </text>
-                </>
-              )}
-              {p.over && (
-                <text
-                  className="prof-lbl"
-                  x={px(p.over[1])}
-                  y={Math.max(
-                    T + 12,
-                    py(Math.max(...p.ground.slice(at(p.over[0]), at(p.over[1]) + 1))) - 10,
-                  )}
-                  textAnchor="end"
-                >
-                  {tr("перелёт {a}–{b} м за целью", {
-                    a: Math.max(0, Math.round(p.over[0] - p.dist)),
-                    b: Math.max(0, Math.round(p.over[1] - p.dist)),
-                  })}
-                </text>
+                <path
+                  className="fly-hit"
+                  d={`M${px(p.hit) - 5} ${py(p.ground[at(p.hit)]) - 5}l10 10m0-10l-10 10`}
+                />
               )}
               {cur !== null && <path className="prof-cursor" d={`M${px(cur)} ${T}V${base}`} />}
               <circle className="fly-gun" cx={px(0)} cy={py(p.gunZ)} r="4" />
-              <text className="prof-lbl prof-gun" x={px(0) + 8} y={py(p.gunZ) - 8}>
-                {meters(p.gunZ)}
-              </text>
               <rect
                 className="fly-goal"
                 x={px(p.dist) - 5}
@@ -284,14 +312,17 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                 width="10"
                 height="10"
               />
-              <text
-                className="prof-lbl prof-goal"
-                x={px(p.dist)}
-                y={py(p.targetZ) - 12}
-                textAnchor="middle"
-              >
-                {meters(p.targetZ)}
-              </text>
+              {labels.map((l, i) => (
+                <text
+                  key={`${i}:${l.text}`}
+                  className={l.cls ? `prof-lbl ${l.cls}` : "prof-lbl"}
+                  x={l.x}
+                  y={lifted[i] + 12}
+                  textAnchor={l.anchor}
+                >
+                  {l.text}
+                </text>
+              ))}
             </>
           )}
         </svg>
