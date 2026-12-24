@@ -10,7 +10,16 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { MapContainer, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import { CRS, DomEvent, canvas, type LeafletMouseEvent, type ZoomAnimEvent } from "leaflet";
+import {
+  CRS,
+  DomEvent,
+  Renderer,
+  canvas,
+  type Bounds,
+  type LayerEvent,
+  type LeafletMouseEvent,
+  type ZoomAnimEvent,
+} from "leaflet";
 import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import { CARPET_WIDTH, isCircle, isFire, stripCorners, type FireMode, type Zone } from "../cmd";
@@ -101,6 +110,41 @@ function FramePreview({ frames }: { frames: RefObject<Map<string, Frame>> }) {
 function Hold() {
   const map = useMap();
   useEffect(() => (TOUCH ? holdToMenu(map.getContainer()) : undefined), [map]);
+  return null;
+}
+
+type Drawn = { _bounds?: Bounds; _update: () => void };
+
+function KeepDrawn() {
+  const map = useMap();
+  useEffect(() => {
+    const drawn = new Set<Renderer>();
+    map.eachLayer((l) => {
+      if (l instanceof Renderer) drawn.add(l);
+    });
+    const added = (e: LayerEvent) => {
+      if (e.layer instanceof Renderer) drawn.add(e.layer);
+    };
+    const removed = (e: LayerEvent) => {
+      if (e.layer instanceof Renderer) drawn.delete(e.layer);
+    };
+    const moved = () => {
+      const a = map.containerPointToLayerPoint([0, 0]);
+      const b = map.containerPointToLayerPoint(map.getSize());
+      for (const r of drawn) {
+        const own = r as unknown as Drawn;
+        if (own._bounds && !(own._bounds.contains(a) && own._bounds.contains(b))) own._update();
+      }
+    };
+    map.on("layeradd", added);
+    map.on("layerremove", removed);
+    map.on("move", moved);
+    return () => {
+      map.off("layeradd", added);
+      map.off("layerremove", removed);
+      map.off("move", moved);
+    };
+  }, [map]);
   return null;
 }
 
@@ -711,6 +755,7 @@ function GameMap({
       bounceAtZoomLimits={false}
     >
       <DragTolerance />
+      <KeepDrawn />
       <MapControls />
       <Eraser tool={tool} objects={objects} drawings={drawings} zones={zones} onErase={onErase} />
       <Limits width={width} height={height} />
