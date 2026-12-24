@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Layer as GameLayer } from "../../src/data/types.ts";
+import { fit } from "../../src/map/border.ts";
 import { randomized, solve } from "../../src/map/solver.ts";
 
 type Team = { allowedFactions: string[] };
@@ -195,4 +196,28 @@ test("Goose Bay Invasion tracks out-of-order flags in both directions", () => {
     );
     assert.equal(solved.next, 6);
   }
+});
+
+const picture = (map: string) => {
+  const src = readFileSync(new URL("src/map/maps.ts", root), "utf8");
+  const m = new RegExp(`id: "${map}"[\\s\\S]*?width: (\\d+),\\s*height: (\\d+)`).exec(src);
+  return [Number(m?.[1]), Number(m?.[2])] as const;
+};
+const borders = read("src/data/borders.json") as Record<string, [number, number][]>;
+
+test("the sanxian playable border ends at the right edge of the map picture", () => {
+  const [w, h] = picture("sanxian");
+  assert.deepEqual([w, h], [4600, 4600]);
+  const b = fit(borders.sanxian, w, h);
+  assert.ok(b.every(([x, y]) => x >= 0 && x <= w && y >= 0 && y <= h));
+  assert.equal(Math.max(...b.map(([x]) => x)), w);
+});
+
+test("a playable border that lies on the map picture is drawn as the game gives it", () => {
+  const inside = Object.entries(borders).filter(([map, b]) => {
+    const [w, h] = picture(map);
+    return b.every(([x, y]) => x >= 0 && x <= w && y >= 0 && y <= h);
+  });
+  assert.ok(inside.length >= 10);
+  for (const [map, b] of inside) assert.deepEqual(fit(b, ...picture(map)), b, map);
 });
