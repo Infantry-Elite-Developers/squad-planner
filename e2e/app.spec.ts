@@ -2155,6 +2155,26 @@ test("pointing past the target on the large graph says how far past it and shows
   await expect(track).toHaveCount(0);
 });
 
+test("the large flight graph marks where the shells land with flat bars along the bottom and keeps the target height beside the target", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  const svg = (await prof.locator("svg").boundingBox())!;
+  const bands = prof.locator(".prof-band");
+  await expect(bands.first()).toBeAttached();
+  for (const b of await bands.all()) {
+    const r = (await b.boundingBox())!;
+    expect(r.height).toBeLessThan(6);
+    expect(svg.y + svg.height - (r.y + r.height)).toBeLessThan(30);
+  }
+  await expect(prof.locator(".fly-edge")).toHaveCount(0);
+  const goal = (await prof.locator(".fly-goal").boundingBox())!;
+  const label = (await prof.locator(".prof-goal").boundingBox())!;
+  expect(label.x).toBeGreaterThan(goal.x + goal.width);
+});
+
 test("the large flight graph closes when its target is removed", async ({ browser }) => {
   const p = await open(browser, null);
   const prof = await bigGraph(p);
