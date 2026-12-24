@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   width: min(1100px, calc(100vw - 2 * var(--sp-w-inspector) - 48px));
-  height: 300px;
+  height: 320px;
   padding: 6px 8px 4px 12px;
   background: var(--sp-bg-panel);
   border: 1px solid var(--sp-border-strong);
@@ -29,7 +29,10 @@
 }
 .prof.phone .prof-chart {
   flex: 0 1 80vw;
-  margin: auto 0;
+  margin: auto 0 0;
+}
+.prof.phone .prof-key {
+  margin-bottom: auto;
 }
 .prof-head {
   display: flex;
@@ -125,6 +128,51 @@
   font: 500 12px var(--sp-font-num);
   white-space: nowrap;
   pointer-events: none;
+}
+.prof-key {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 2px;
+  padding: 2px 0 0 48px;
+  color: var(--sp-text-2);
+  font: 500 12px var(--sp-font-num);
+}
+.prof-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.prof-key i {
+  box-sizing: border-box;
+  flex: none;
+}
+.k-gun {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sp-calc);
+}
+.k-goal {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--sp-calc);
+}
+.k-mark {
+  width: 2px;
+  height: 7px;
+  background: var(--sp-text-2);
+}
+.k-band {
+  width: 12px;
+  height: 4px;
+  background: var(--sp-calc);
+}
+.k-band.over {
+  opacity: 0.5;
+}
+.k-band.short {
+  background: var(--sp-danger-ink);
 }
 .prof-cursor {
   stroke: var(--sp-text-2);
