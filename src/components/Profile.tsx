@@ -101,10 +101,12 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const at = (x: number) => Math.min(p.ground.length - 1, Math.max(0, Math.round(x / p.step)));
   const aim = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const vx = ((e.clientX - r.left) * W) / Math.max(1, r.width);
-    const x = Math.min(p.end, Math.max(0, ((vx - L) / Math.max(1, W - L - R)) * p.end));
+    const x = Math.min(
+      p.end,
+      Math.max(0, ((e.clientX - r.left - L) / Math.max(1, r.width - L - R)) * p.end),
+    );
     setCur(x);
-    setCurY(((e.clientY - r.top) * H) / Math.max(1, r.height));
+    setCurY(e.clientY - r.top);
     setProbe({ at: p.point(x), from: p.point(0), to: p.point(p.end) });
   };
   const away = () => {
