@@ -57,8 +57,86 @@
   color: var(--sp-text-2);
   font: 500 13px var(--sp-font-num);
 }
-.prof-head .calc-x {
+.prof-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: var(--sp-text-2);
+  background: transparent;
+  border-color: transparent;
+}
+.prof-help:hover {
+  color: var(--sp-brand-ink);
+  background: var(--sp-bg-hover);
+}
+.prof-help svg {
+  width: 16px;
+  height: 16px;
+}
+.prof-guide {
+  width: min(440px, calc(100vw - 24px));
+  box-sizing: border-box;
+}
+.prof-guide-stage {
+  margin-bottom: 10px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-sm);
+  touch-action: pan-y;
+  user-select: none;
+}
+.prof-guide-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.prof-guide-n {
+  display: block;
+  margin-bottom: 4px;
+  font: 600 13px var(--sp-font-num);
+  color: var(--sp-text-3);
+}
+.prof-guide h3 {
+  margin: 0 0 4px;
+  font: 700 16px / 1.2 var(--sp-font-num);
+}
+.prof-guide p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sp-text-2);
+}
+.g-ghost {
+  opacity: 0.3;
+}
+.g-shell {
+  fill: var(--sp-text);
+}
+.g-flag {
+  fill: var(--sp-bg-panel);
+  stroke: var(--sp-border-strong);
+}
+.g-flag-t {
+  fill: var(--sp-text);
+  font: 500 10px var(--sp-font-num);
+}
+.g-map {
+  fill: var(--sp-bg-hover);
+  stroke: var(--sp-border);
+}
+.g-track {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: 0.9;
+}
+.g-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
 }
 .prof-chart {
   position: relative;

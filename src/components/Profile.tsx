@@ -5,6 +5,8 @@ import { tr } from "../i18n";
 import { setProbe, setSpan } from "../probe";
 import { heightAxis, profile, spread, squeeze, ticks } from "../profile";
 import "../profile.css";
+import GraphGuide from "./GraphGuide";
+import { HelpIcon } from "./Icons";
 
 type Props = {
   calc: Calc;
@@ -37,6 +39,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cur, setCur] = useState<number | null>(null);
   const [curY, setCurY] = useState(0);
+  const [help, setHelp] = useState(false);
 
   useEffect(
     () => () => {
@@ -58,13 +61,13 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || help) return;
       e.stopPropagation();
       onClose();
     };
     addEventListener("keydown", onKey, true);
     return () => removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  }, [onClose, help]);
 
   const { marks, gun, shots, falls, grid, lands, weapon, ink, z } = calc;
   const pick = useMemo(
@@ -244,6 +247,15 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
             ))}
           </span>
         )}
+        <button
+          className="prof-help"
+          title={tr("Как читать график")}
+          aria-label={tr("Как читать график")}
+          onClick={() => setHelp(true)}
+        >
+          <HelpIcon />
+          {!phone && <span>{tr("Как читать график")}</span>}
+        </button>
         <button className="calc-x" aria-label={tr("Закрыть")} onClick={onClose}>
           ×
         </button>
@@ -353,6 +365,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
           </span>
         ))}
       </div>
+      {help && <GraphGuide ink={pick.ink} phone={phone} onClose={() => setHelp(false)} />}
     </div>
   );
   return phone ? createPortal(body, document.body) : body;
