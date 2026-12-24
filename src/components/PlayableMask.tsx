@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { Polygon } from "react-leaflet";
 import type { PathOptions } from "leaflet";
+import { fit } from "../map/border";
 import { toLatLng } from "../map/coords";
 
 const SHADE: PathOptions = { stroke: false, fillColor: "#08090c", fillOpacity: 0.72 };
@@ -15,8 +16,11 @@ type Props = {
 
 function PlayableMask({ width, height, border }: Props) {
   const hole = useMemo(
-    () => (border && border.length >= 3 ? border.map(([x, y]) => toLatLng(x, y)) : null),
-    [border],
+    () =>
+      border && border.length >= 3
+        ? fit(border, width, height).map(([x, y]) => toLatLng(x, y))
+        : null,
+    [border, width, height],
   );
   const mask = useMemo(() => {
     if (!hole) return null;
