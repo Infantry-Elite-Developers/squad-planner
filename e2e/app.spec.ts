@@ -1912,13 +1912,12 @@ test("the flight graph opens large under the map with the ground heights and clo
   await expect(prof).toHaveCount(0);
 });
 
-test("the large flight graph shows the whole flight of a high mortar shell with a break in the height scale", async ({
+test("the large flight graph draws the whole flight of a high mortar shell with its rise over the top", async ({
   browser,
 }) => {
   const p = await open(browser, null);
   await p.setViewportSize({ width: 1920, height: 1080 });
   const prof = await bigGraph(p);
-  await expect(prof.locator(".prof-break")).toHaveCount(1);
   const svg = (await prof.locator("svg").boundingBox())!;
   const flight = (await prof.locator(".fly-arc").boundingBox())!;
   expect(flight.y).toBeGreaterThanOrEqual(svg.y);

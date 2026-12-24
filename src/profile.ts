@@ -41,58 +41,59 @@ export function ticks(lo: number, hi: number, n = 5) {
 }
 
 export type Axis = {
-  y: (v: number, up?: boolean) => number;
+  y: (v: number) => number;
   ticks: number[];
-  split: number | null;
+  top: number;
 };
 
-const GROUND = 0.6;
+const GROUND = 0.65;
 const TOP = 0.94;
-const BREAK = 8;
-const APART = 28;
 
 export function heightAxis(p: Pick<Profile, "lo" | "hi" | "peak" | "tall">, px: number): Axis {
-  const { lo, hi, peak } = p;
+  const { lo, hi } = p;
   const count = (h: number) => Math.max(2, Math.floor(h / 45));
-  if (!p.tall || !peak) {
-    return { y: (v) => (v - lo) / (hi - lo), ticks: ticks(lo, hi, count(px)), split: null };
+  if (!p.tall || !p.peak) {
+    return {
+      y: (v) => (v - lo) / (hi - lo),
+      ticks: ticks(lo, hi, count(px)),
+      top: 1,
+    };
   }
-  const base = GROUND + BREAK / Math.max(1, px);
-  const sky = (TOP - base) / (peak.z - hi);
-  const y = (v: number, up = false) =>
-    v > hi || (up && v === hi) ? base + (v - hi) * sky : ((v - lo) * GROUND) / (hi - lo);
-  const marks = ticks(lo, hi, count(px * GROUND));
-  let last = marks.length ? y(marks[marks.length - 1]) * px : -Infinity;
-  for (const v of ticks(hi, peak.z, count(px * (TOP - base)) + 2)) {
-    if (v <= hi || y(v) * px - last < APART) continue;
-    marks.push(v);
-    last = y(v) * px;
-  }
-  return { y, ticks: marks, split: hi };
+  return {
+    y: (v) => ((v - lo) * GROUND) / (hi - lo),
+    ticks: ticks(lo, hi, count(px * GROUND)),
+    top: TOP,
+  };
 }
 
-export function trace(
-  xs: number[],
-  vs: number[],
-  split: number | null,
-): [number, number, boolean][][] {
-  const side = (v: number) => split !== null && v > split;
-  const pieces: [number, number, boolean][][] = [];
-  let cur: [number, number, boolean][] = [];
-  xs.forEach((x, i) => {
-    const v = vs[i];
-    if (i && split !== null && side(v) !== side(vs[i - 1])) {
-      const x0 = xs[i - 1];
-      const v0 = vs[i - 1];
-      const xc = x0 + ((x - x0) * (split - v0)) / (v - v0);
-      cur.push([xc, split, side(v0)]);
-      pieces.push(cur);
-      cur = [[xc, split, side(v)]];
-    }
-    cur.push([x, v, side(v)]);
-  });
-  if (cur.length) pieces.push(cur);
-  return pieces;
+type Pt = [number, number];
+
+const BEND = 0.65;
+
+const chord = (pts: Pt[]) => {
+  const [x0, v0] = pts[0];
+  const [x1, v1] = pts[pts.length - 1];
+  return (x: number) => (x1 === x0 ? v0 : v0 + ((v1 - v0) * (x - x0)) / (x1 - x0));
+};
+
+export function squeeze(flight: Pt[], py: (v: number) => number, top: number, bend = BEND) {
+  const g = py(0) - py(1);
+  const on = chord(flight);
+  const peak = Math.max(0, ...flight.map(([x, v]) => v - on(x)));
+  let room = Infinity;
+  for (const [x, v] of flight) {
+    const u = v - on(x);
+    if (u > 0) room = Math.min(room, Math.max(0, py(on(x)) - top) / (u / peak) ** bend);
+  }
+  const lift = (u: number) => (u > 0 ? Math.min(g * u, room * (u / peak) ** bend) : g * u);
+  return (pts: Pt[], floor?: number[]) => {
+    const c = chord(pts);
+    return pts.map(([x, v], i) => {
+      const y = py(c(x)) - lift(v - c(x));
+      const f = floor?.[i];
+      return f !== undefined && v > f ? Math.min(y, py(f) - 1.5) : y;
+    });
+  };
 }
 
 export type Box = { x: number; y: number; w: number; h: number };

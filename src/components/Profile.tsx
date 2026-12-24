@@ -4,7 +4,7 @@ import { arc, spreadHalf } from "../ballistics";
 import { profileFor, type Calc } from "../calc";
 import { tr } from "../i18n";
 import { setProbe, setSpan } from "../probe";
-import { heightAxis, profile, spread, ticks, trace } from "../profile";
+import { heightAxis, profile, spread, squeeze, ticks } from "../profile";
 import "../profile.css";
 
 type Props = {
@@ -21,6 +21,7 @@ const T = 18;
 const B = 22;
 
 const meters = (z: number) => `${Math.round(z)} ${tr("м")}`;
+const num = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 type Label = {
   text: string;
@@ -93,7 +94,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   const tall = Math.max(1, H - T - B);
   const axis = heightAxis(p, tall);
   const px = (x: number) => L + (x / p.end) * Math.max(1, W - L - R);
-  const py = (v: number, up?: boolean) => T + (1 - axis.y(v, up)) * tall;
+  const py = (v: number) => T + (1 - axis.y(v)) * tall;
   const base = H - B;
   const at = (x: number) => Math.min(p.ground.length - 1, Math.max(0, Math.round(x / p.step)));
   const aim = (e: PointerEvent<SVGSVGElement>) => {
@@ -109,46 +110,57 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   };
   const line = (pts: [number, number][]) =>
     pts.map(([x, v], i) => `${i ? "L" : "M"}${px(x).toFixed(1)} ${py(v).toFixed(1)}`).join("");
-  const pieces = (pts: [number, number][]) =>
-    trace(
-      pts.map(([x]) => x),
-      pts.map(([, v]) => v),
-      axis.split,
-    )
-      .map((piece) =>
-        piece
-          .map(([x, v, up], i) => `${i ? "L" : "M"}${px(x).toFixed(1)} ${py(v, up).toFixed(1)}`)
-          .join(""),
-      )
-      .join("");
+  const path = (pts: [number, number][]) => pts.map((q, i) => `${i ? "L" : "M"}${num(q)}`).join("");
   const xs = p.ground.map((_, i) => i * p.step);
   const ground = line(xs.map((x, i) => [x, p.ground[i]]));
-  const flight = pieces(
-    xs.flatMap((x, i) => (p.shell[i] === null ? [] : [[x, p.shell[i]] as [number, number]])),
-  );
   const strip = (r: [number, number]) =>
     line(
       xs.flatMap((x, i) => (x >= r[0] && x <= r[1] ? [[x, p.ground[i]] as [number, number]] : [])),
     );
+  const air = xs.flatMap((_, i) => (p.shell[i] === null ? [] : [i]));
+  const trail = air.map((i): [number, number] => [xs[i], p.shell[i] as number]);
+  const fly = trail.length > 1 ? squeeze(trail, py, T + (1 - axis.top) * tall) : null;
+  const sy: (number | null)[] = xs.map(() => null);
+  if (fly)
+    fly(
+      trail,
+      air.map((i) => p.ground[i]),
+    ).forEach((y, k) => (sy[air[k]] = y));
+  const flight = fly ? path(air.map((i) => [px(xs[i]), sy[i] as number])) : "";
   const half = spreadHalf(pick.w);
+  const peakX = p.peak?.x ?? 0;
   const edges =
-    p.peak && half > 0
+    fly && half > 0
       ? [-half, half].map((off) => {
           const f = arc(pick.w, pick.s, p.gunZ, off);
           const pts: [number, number][] = [];
+          const floor: number[] = [];
           for (let i = 0; i < xs.length; i++) {
             const v = f(xs[i]);
             pts.push([xs[i], v]);
+            floor.push(p.ground[i]);
             if (xs[i] > 4 && v < p.ground[i]) break;
           }
-          return pieces(pts);
+          const ys = fly(pts, floor);
+          const low = p.tall ? p.hi : Infinity;
+          return path(
+            pts.flatMap(([x], i): [number, number][] =>
+              x > peakX && pts[i][1] <= low ? [[px(x), ys[i]]] : [],
+            ),
+          );
         })
       : [];
+  const gapY = p.gap ? (sy[at(p.gap.x)] ?? py(p.gap.shell)) : 0;
+  const crown = p.tall
+    ? air.reduce<[number, number] | null>((best, i) => {
+        const y = sy[i] as number;
+        return !best || y < best[1] ? [px(xs[i]), y] : best;
+      }, null)
+    : null;
   const xt = ticks(0, p.end, Math.max(4, Math.floor((W - L - R) / 110)));
   const look = { "--sp-calc": pick.ink, "--gc": pick.ink } as CSSProperties;
   const name = pick.m.name || tr("Цель {n}", { n: pick.m.n });
   const top = p.peak ? Math.round(p.peak.z - p.gunZ) : 0;
-  const gapY = axis.split === null ? null : [py(axis.split, true), py(axis.split)];
   const labels: Label[] = [
     { text: meters(p.gunZ), x: px(0) + 8, y: py(p.gunZ) - 8, anchor: "start", cls: "prof-gun" },
     {
@@ -171,7 +183,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
     labels.push({
       text: tr("запас {m} м", { m: Math.round(p.gap.shell - p.gap.ground) }),
       x: px(p.gap.x) + 6,
-      y: (py(p.gap.ground) + py(p.gap.shell)) / 2 + 4,
+      y: (py(p.gap.ground) + gapY) / 2 + 4,
       anchor: "start",
     });
   if (p.crest)
@@ -181,11 +193,11 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
       y: py(p.crest.z) - 12,
       anchor: "middle",
     });
-  if (p.tall && p.peak)
+  if (crown)
     labels.push({
       text: tr("подъём {m} м", { m: top }),
-      x: px(p.peak.x),
-      y: py(p.peak.z, true) - 8,
+      x: crown[0],
+      y: crown[1] - 11,
       anchor: "middle",
     });
   if (p.over)
@@ -258,12 +270,6 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
                   </text>
                 </g>
               ))}
-              {gapY && (
-                <path
-                  className="prof-break"
-                  d={`M${L - 5} ${gapY[0] + 4}l10 -4M${L - 5} ${gapY[1]}l10 -4`}
-                />
-              )}
               {xt.map((x, i) => (
                 <text
                   key={x}
@@ -294,7 +300,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
               {p.gap && (
                 <path
                   className="prof-gap"
-                  d={`M${px(p.gap.x)} ${py(p.gap.ground)}V${py(p.gap.shell)}`}
+                  d={`M${px(p.gap.x)} ${py(p.gap.ground)}V${gapY.toFixed(1)}`}
                 />
               )}
               {p.hit !== null && (
