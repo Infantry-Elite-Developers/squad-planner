@@ -106,7 +106,8 @@ import CmdPicker from "./components/CmdPicker";
 import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
-import { gunWeapon, legacy, useCalc, type Gun, type Mark } from "./calc";
+import Profile from "./components/Profile";
+import { gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
 import { THEMES, isPicked, seasonTheme, themeIcon, themeName, type Theme } from "./themes";
@@ -435,6 +436,12 @@ export default function App({ me }: { me: Me | null }) {
   const [calcFocus, setCalcFocus] = useState<string | null>(null);
   const [calcHot, setCalcHot] = useState<string | null>(null);
   const [calcSel, setCalcSel] = useState<string | null>(null);
+  const [profGun, setProfGun] = useState<string | null>(null);
+  const closeProfile = useCallback(() => setProfGun(null), []);
+  const openProfile = (mark: string, gun: string) => {
+    setCalcSel(mark);
+    setProfGun(gun);
+  };
   const calcFocused = useCallback(() => setCalcFocus(null), []);
   const bookOpen = () => (matchMedia(PHONE).matches ? book : !shut.r);
   const openBook = (v: boolean) =>
@@ -2133,6 +2140,7 @@ export default function App({ me }: { me: Me | null }) {
   };
   const chTool = (t: ToolId) => {
     setTool(t);
+    if (t !== "calc") closeProfile();
     setDrawer(null);
     if (!hints || !matchMedia(PHONE).matches) return;
     const seen = readPref("tipsSeen");
@@ -2745,6 +2753,15 @@ export default function App({ me }: { me: Me | null }) {
             <Coord />
           </div>
           <div className="dock">
+            {mortar && profGun && calcSel && profileFor(calc, calcSel, profGun) && (
+              <Profile
+                calc={calc}
+                markId={calcSel}
+                gunId={profGun}
+                phone={narrow}
+                onClose={closeProfile}
+              />
+            )}
             {settings && (
               <div className={popShut ? "dock-pop shut" : "dock-pop"}>
                 <button
@@ -2935,6 +2952,7 @@ export default function App({ me }: { me: Me | null }) {
               onOpen={openBook}
               onFocused={calcFocused}
               onHot={setCalcHot}
+              onProfile={openProfile}
             />
           )}
         </div>

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, BrowserContext, Page } from "@playwright/test";
 
 const base = "http://localhost:5180";
 let sids: { a: string[]; b: string[] } | null = null;
@@ -13,6 +13,30 @@ const seed = () =>
       .split("\n")
       .pop()!,
   ));
+
+const N = 256;
+
+const terrain = () => {
+  const head = Buffer.alloc(16);
+  head.writeUInt16LE(N, 0);
+  head.writeUInt16LE(N, 2);
+  head.writeFloatLE(N, 4);
+  head.writeFloatLE(N, 8);
+  head.writeFloatLE(1, 12);
+  const lo = Buffer.alloc(N * N);
+  const hi = Buffer.alloc(N * N);
+  for (let i = 0; i < N; i++) {
+    const z = 20 + 8 * (5 - (i % 6));
+    lo[i] = z & 0xff;
+    hi[i] = z >> 8;
+  }
+  return Buffer.concat([head, lo, hi]);
+};
+
+export const steps = (p: Page | BrowserContext) =>
+  p.route("**/heights/*.bin", (r) =>
+    r.fulfill({ body: terrain(), contentType: "application/octet-stream" }),
+  );
 
 let logins = 0;
 let guests = 0;

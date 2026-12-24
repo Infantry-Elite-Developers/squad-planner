@@ -365,3 +365,22 @@ export const heightsNote = (calc: Calc) =>
     : calc.heights
       ? tr("С учётом высот")
       : tr("Без высот: для этой карты их нет");
+
+export type Track = { m: Mark; g: Gun; w: Weapon; s: Solution; cloud?: Fall[]; ink: string };
+
+type Source = Pick<Calc, "marks" | "gun" | "shots" | "falls" | "grid" | "lands" | "weapon" | "ink">;
+
+export function profileFor(calc: Source, markId: string, gunId: string): Track | null {
+  const m = calc.marks.find((t) => t.id === markId);
+  if (!m) return null;
+  if (calc.gun?.id === gunId) {
+    const s = calc.shots.get(markId);
+    if (!s) return null;
+    const cloud = calc.falls.get(markId)?.cloud;
+    return { m, g: calc.gun, w: calc.weapon, s, cloud, ink: calc.ink };
+  }
+  const row = calc.grid.get(markId)?.find((x) => x.g.id === gunId);
+  if (!row) return null;
+  const cloud = calc.lands.get(markId)?.find((x) => x.g.id === gunId)?.f.cloud;
+  return { m, g: row.g, w: row.w, s: row.s, cloud, ink: row.g.c };
+}

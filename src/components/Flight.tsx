@@ -23,12 +23,13 @@ type Props = {
   hi: boolean;
   id: string;
   ink?: string;
+  onOpen?: () => void;
 };
 
 const deg = (r: number) => (r * 180) / Math.PI;
 const meters = (z: number, d = 1) => `${z.toFixed(d)} ${tr("м")}`;
 
-export default function Flight({ calc, w, gun, m, s, falls, hi, id, ink }: Props) {
+export default function Flight({ calc, w, gun, m, s, falls, hi, id, ink, onOpen }: Props) {
   const [near, setNear] = useState(false);
   const [tall, setTall] = useState(false);
   const dist = Math.max(s.dist, 1);
@@ -122,6 +123,7 @@ export default function Flight({ calc, w, gun, m, s, falls, hi, id, ink }: Props
   const stretch = Math.round(sy / sx);
   const got = arrival(w, falls);
   const showHit = hit > 0 && hit >= x0 && hit <= x1;
+  const big = calc.heights ? onOpen : undefined;
   return (
     <div className="calc-fly" style={ink ? ({ "--sp-calc": ink } as CSSProperties) : undefined}>
       <div className="fly-modes">
@@ -131,8 +133,19 @@ export default function Flight({ calc, w, gun, m, s, falls, hi, id, ink }: Props
         <button className={near ? "mv active" : "mv"} onClick={() => setNear(true)}>
           {tr("У цели")}
         </button>
+        {big && (
+          <button className="mv" onClick={big}>
+            {tr("Крупно")}
+          </button>
+        )}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Как летит снаряд")}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={tr("Как летит снаряд")}
+        className={big ? "fly-open" : undefined}
+        onClick={big}
+      >
         <defs>
           <clipPath id={`fly-${id}`}>
             <rect x="0" y={TOP} width={W} height={h} />

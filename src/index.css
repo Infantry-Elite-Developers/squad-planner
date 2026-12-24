@@ -6023,6 +6023,9 @@ button.cl-g:hover {
   min-height: 0;
   font-size: 12px;
 }
+.fly-open {
+  cursor: zoom-in;
+}
 .fly-tall {
   justify-self: start;
   min-height: 0;
