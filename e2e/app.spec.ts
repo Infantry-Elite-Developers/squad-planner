@@ -2710,6 +2710,25 @@ test("on a phone a tool card shows three tips and sends the rest to the ⓘ butt
   await ctx.close();
 });
 
+test("the mortar tips say a click on a target opens it in the notebook, and a click does that", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await expect(p.getByText("Щёлкнуть по цели, чтобы открыть её в блокноте")).toBeVisible();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 150, y - 60);
+  await p.mouse.click(x - 120, y - 80);
+  const now = p.locator(".calc-now .calc-n");
+  await expect(now).toHaveText("2");
+  await p.locator(".calc-mark").first().click();
+  await expect(now).toHaveText("1");
+});
+
 test("in safari the zoomed map is smoothed, not drawn in hard squares", async ({ browser }) => {
   const p = await open(browser, null);
   const tile = p.locator(".leaflet-tile").first();

@@ -651,7 +651,7 @@
   "Первый клик ставит орудие, следующие ставят цели": "The first click places the weapon, the next ones place targets",
   "Первое касание ставит орудие, следующие ставят цели": "The first tap places the weapon, the next ones place targets",
   "Тянуть орудие или цель": "Drag the weapon or a target",
-  "Щёлкнуть по цели, чтобы назвать её в блокноте": "Click a target to name it in the notebook",
+  "Щёлкнуть по цели, чтобы открыть её в блокноте": "Click a target to open it in the notebook",
   "Удалить цель или орудие": "Delete a target or the weapon",
   "Не достать": "Out of range",
   "Загружаю высоты карты…": "Loading map heights…",
