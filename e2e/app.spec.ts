@@ -2017,13 +2017,57 @@ test("pointing at the large flight graph shows the distance and the ground heigh
   const prof = await bigGraph(p);
   const svg = (await prof.locator("svg").boundingBox())!;
   await p.mouse.move(svg.x + svg.width / 2, svg.y + svg.height / 2);
-  const read = prof.locator(".prof-read");
-  await expect(read).toContainText("м от орудия");
-  await expect(read).toContainText("земля");
+  const flag = prof.locator(".prof-flag");
+  await expect(flag).toContainText("м от орудия");
+  await expect(flag).toContainText("земля");
   await expect(p.locator(".calc-probe")).toHaveCount(1);
   await p.mouse.move(svg.x + svg.width / 2, 120);
   await expect(p.locator(".calc-probe")).toHaveCount(0);
-  await expect(read).toHaveText("");
+  await expect(flag).toHaveCount(0);
+});
+
+test("on a computer the reading of the large graph sits in a flag by the cursor line and moves to its left near the right edge", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  const svg = (await prof.locator("svg").boundingBox())!;
+  const flag = prof.locator(".prof-flag");
+  const a = svg.x + svg.width * 0.3;
+  await p.mouse.move(a, svg.y + svg.height / 2);
+  await expect(flag).toContainText("м от орудия");
+  const left = (await flag.boundingBox())!;
+  expect(left.x).toBeGreaterThan(a);
+  expect(left.x - a).toBeLessThan(30);
+  const b = svg.x + svg.width - 30;
+  await p.mouse.move(b, svg.y + svg.height / 2);
+  await expect(flag).toContainText("земля");
+  const right = (await flag.boundingBox())!;
+  expect(right.x + right.width).toBeLessThan(b);
+  expect(b - right.x - right.width).toBeLessThan(30);
+  await expect(prof.locator(".prof-read")).toHaveCount(0);
+});
+
+test("pointing past the target on the large graph says how far past it and shows the line to the end of the graph on the map", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const prof = await bigGraph(p);
+  const svg = (await prof.locator("svg").boundingBox())!;
+  const goal = (await prof.locator(".fly-goal").boundingBox())!;
+  const past = (await prof.locator(".prof-past").boundingBox())!;
+  expect(Math.abs(past.x - (goal.x + goal.width / 2))).toBeLessThan(2);
+  await p.mouse.move(svg.x + svg.width - 25, svg.y + svg.height / 2);
+  await expect(prof.locator(".prof-flag")).toContainText(/^\d+ м за целью/);
+  const track = p.locator(".calc-track");
+  await expect(track).toHaveCount(1);
+  const line = (await track.boundingBox())!;
+  const mark = (await p.locator(".calc-mark").boundingBox())!;
+  expect(line.x + line.width).toBeGreaterThan(mark.x + mark.width / 2 + 10);
+  await p.mouse.move(svg.x + svg.width / 2, 120);
+  await expect(track).toHaveCount(0);
 });
 
 test("the large flight graph closes when its target is removed", async ({ browser }) => {

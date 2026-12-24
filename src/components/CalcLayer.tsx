@@ -16,6 +16,7 @@ import {
   canvas,
   divIcon,
   latLngBounds,
+  svg,
   type DivIcon,
   type LatLng,
   type LatLngExpression,
@@ -175,10 +176,35 @@ const PANE = { pointerEvents: "none" } as const;
 
 const PROBE = divIcon({ className: "calc-probe", iconSize: [14, 14] });
 
+const TRACK: PathOptions = {
+  color: "#fff",
+  weight: 1.5,
+  opacity: 0.9,
+  dashArray: "6 5",
+};
+
 function ProbeRing() {
   const p = useProbe();
+  const line = useMemo(() => svg({ pane: "calc-aim", padding: 0.5 }), []);
+  useEffect(
+    () => () => {
+      line.remove();
+    },
+    [line],
+  );
   if (!p) return null;
-  return <Marker position={ll(p)} icon={PROBE} interactive={false} keyboard={false} />;
+  return (
+    <>
+      <Polyline
+        positions={[ll(p.from), ll(p.to)]}
+        pathOptions={TRACK}
+        className="calc-track"
+        renderer={line}
+        interactive={false}
+      />
+      <Marker position={ll(p.at)} icon={PROBE} interactive={false} keyboard={false} />
+    </>
+  );
 }
 
 function KeepInView() {

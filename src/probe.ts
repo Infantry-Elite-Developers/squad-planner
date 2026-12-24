@@ -21,5 +21,7 @@ function store<T>() {
   return [set, use] as const;
 }
 
-export const [setProbe, useProbe] = store<Point>();
+export type Probe = { at: Point; from: Point; to: Point };
+
+export const [setProbe, useProbe] = store<Probe>();
 export const [setSpan, useSpan] = store<Span>();
