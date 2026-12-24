@@ -5431,23 +5431,10 @@ button.cl-g:hover {
 .cl-g.off b {
   opacity: 0.55;
 }
-.calc-sum {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-left: 6px;
-}
 .calc-who {
-  grid-column: 1 / -1;
   margin: 0;
-  padding-left: 6px;
   font-size: 12px;
   color: var(--sp-text-2);
-}
-.calc-sum .calc-who {
-  padding-left: 0;
-  color: var(--sp-danger-ink);
 }
 .calc-list li.away .calc-n,
 .calc-n.off {
@@ -5537,22 +5524,6 @@ button.cl-g:hover {
 .calc-units .mv {
   flex: 1;
 }
-.calc-arcs {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 12px;
-}
-.calc-arcs li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.calc-arcs .arc-ic {
-  color: var(--sp-calc);
-}
 .calc-label.off .cl-aim {
   font: 600 12px var(--sp-font);
   color: var(--sp-danger-ink);
@@ -5560,13 +5531,6 @@ button.cl-g:hover {
 .cl-pct {
   font-size: 11px;
   font-weight: 600;
-  color: var(--sp-danger-ink);
-}
-.calc-pct {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding-left: 6px;
-  font-size: 12px;
   color: var(--sp-danger-ink);
 }
 .cl-sub {
@@ -5883,24 +5847,13 @@ button.cl-g:hover {
 .calc-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .calc-list li {
-  display: grid;
-  grid-template-columns: 22px 1fr 28px;
-  align-items: center;
-  gap: 4px 6px;
-  padding: 6px;
-  background: var(--sp-bg-raised);
-  border: 1px solid var(--sp-border);
-  border-radius: var(--sp-radius-md);
-}
-.calc-list li:hover,
-.calc-list li:focus-within {
-  border-color: var(--sp-brand-line);
+  margin: 0;
 }
 .calc-n {
   display: grid;
@@ -5914,60 +5867,19 @@ button.cl-g:hover {
   font-size: 11px;
   font-weight: 700;
 }
-.calc-list input {
-  min-width: 0;
-  height: 28px;
-  padding: 2px 6px;
-  background: transparent;
-  border-color: transparent;
-  font-weight: 600;
-}
-.calc-list input:hover,
-.calc-list input:focus {
-  border-color: var(--sp-border-strong);
-  background: var(--sp-bg-app);
-}
 .calc-nums {
-  grid-column: 2 / 4;
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding-left: 6px;
+  gap: 10px;
   font: 500 14px var(--sp-font-num);
   color: var(--sp-text-2);
 }
 .calc-nums span {
+  min-width: 50px;
+  text-align: right;
   white-space: nowrap;
 }
-.calc-more {
-  display: grid;
-  place-items: center;
-  align-self: center;
-  width: 26px;
-  height: 24px;
-  margin-left: auto;
-  padding: 0;
-  background: transparent;
-  border-color: transparent;
-  color: var(--sp-text-3);
-}
-.calc-more:hover {
-  background: var(--sp-bg-hover);
-  color: var(--sp-text);
-}
-.calc-more .chev {
-  width: 6px;
-  height: 6px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s;
-}
-.calc-more.open .chev {
-  transform: translateY(2px) rotate(-135deg);
-}
 .calc-fly {
-  grid-column: 1 / -1;
   display: grid;
   gap: 4px;
 }
@@ -5998,40 +5910,8 @@ button.cl-g:hover {
 .fly-peak {
   fill: var(--sp-calc);
 }
-.fly-data {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 12px;
-  margin: 0;
-  font-size: 12px;
-}
-.fly-data dt {
-  color: var(--sp-text-2);
-}
-.fly-data dd {
-  margin: 0;
-  font-family: var(--sp-font-num);
-  font-size: 14px;
-  text-align: right;
-}
-.fly-modes {
-  display: flex;
-  gap: 4px;
-}
-.fly-modes .mv {
-  flex: 1;
-  min-height: 0;
-  font-size: 12px;
-}
 .fly-open {
   cursor: zoom-in;
-}
-.fly-tall {
-  justify-self: start;
-  min-height: 0;
-  padding: 2px 8px;
-  background: transparent;
-  font-size: 12px;
 }
 .fly-arc {
   fill: none;
@@ -6069,9 +5949,8 @@ button.cl-g:hover {
   color: var(--sp-danger-ink);
 }
 .calc-nums b {
-  min-width: 52px;
   white-space: nowrap;
-  font-size: 18px;
+  font-size: 17px;
   color: var(--sp-calc);
 }
 .calc-nums.off b {

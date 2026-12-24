@@ -16,7 +16,8 @@ import {
   type Weapon,
 } from "./ballistics";
 import { heightAt, useHeights } from "./heights";
-import { tr } from "./i18n";
+import { locale, tr } from "./i18n";
+import { band, type Band } from "./shells";
 import type { Point } from "./map/coords";
 import { readPref, usePref, writePref } from "./prefs";
 import { okKind, okMark, okOwn } from "./valid";
@@ -88,14 +89,18 @@ const retype = (g: Gun, w: string, def: Own): Gun => {
   return w === "own" ? { ...rest, w, own: was ?? def } : { ...rest, w };
 };
 
+export const current = (marks: Mark[], sel: string | null): Mark | undefined =>
+  marks.find((m) => m.id === sel) ??
+  marks.reduce<Mark | undefined>((a, m) => (!a || m.n < a.n ? m : a), undefined);
+
 export const reachers = (list: Shot[] | undefined) =>
   (list ?? []).filter((x) => x.v).map((x) => x.g.n);
 
-export function whoHits(list: number[]) {
-  if (!list.length) return tr("Никто не достаёт");
+export function whoReaches(list: number[]) {
+  if (!list.length) return tr("Не достаёт ни одно орудие");
   return list.length === 1
-    ? tr("Бьёт орудие {n}", { n: list[0] })
-    : tr("Бьют орудия {n}", { n: list.join(", ") });
+    ? tr("Достаёт орудие {n}", { n: list[0] })
+    : tr("Достают орудия {n}", { n: list.join(", ") });
 }
 
 export const bearing = (a: Point, b: Point) =>
@@ -111,34 +116,66 @@ export type Falls = {
   graze: Point[];
 };
 
+const slope = (b: Band, where: string) =>
+  ({
+    all: () => tr("Все снаряды упрутся в склон {where}", { where }),
+    most: () => tr("Почти все снаряды упрутся в склон {where}", { where }),
+    "over-half": () => tr("Больше половины снарядов упрётся в склон {where}", { where }),
+    half: () => tr("Около половины снарядов упрётся в склон {where}", { where }),
+    third: () => tr("Каждый третий снаряд упрётся в склон {where}", { where }),
+    quarter: () => tr("Каждый четвёртый снаряд упрётся в склон {where}", { where }),
+    few: () => tr("Несколько снарядов упрутся в склон {where}", { where }),
+  })[b]();
+
+const past = (b: Band, d: string) =>
+  ({
+    all: () => tr("Все снаряды перелетят и упадут в {d} м за целью", { d }),
+    most: () => tr("Почти все снаряды перелетят и упадут в {d} м за целью", { d }),
+    "over-half": () => tr("Больше половины снарядов перелетит и упадёт в {d} м за целью", { d }),
+    half: () => tr("Около половины снарядов перелетит и упадёт в {d} м за целью", { d }),
+    third: () => tr("Каждый третий снаряд перелетит и упадёт в {d} м за целью", { d }),
+    quarter: () => tr("Каждый четвёртый снаряд перелетит и упадёт в {d} м за целью", { d }),
+    few: () => tr("Несколько снарядов перелетят и упадут в {d} м за целью", { d }),
+  })[b]();
+
+const one = (k: number) => new Intl.PluralRules(locale).select(k) === "one";
+
+const rocketsSlope = (k: number, n: number, where: string) =>
+  k >= n
+    ? tr("Все ракеты упрутся в склон {where}", { where })
+    : one(k)
+      ? tr("{k} из {n} ракет упрётся в склон {where}", { k, n, where })
+      : tr("{k} из {n} ракет упрутся в склон {where}", { k, n, where });
+
+const rocketsPast = (k: number, n: number, d: string) =>
+  k >= n
+    ? tr("Все ракеты перелетят и упадут в {d} м за целью", { d })
+    : one(k)
+      ? tr("{k} из {n} ракет перелетит и упадёт в {d} м за целью", { k, n, d })
+      : tr("{k} из {n} ракет перелетят и упадут в {d} м за целью", { k, n, d });
+
 export function arrival(w: Weapon, f?: Falls) {
   const c = f?.cloud ?? [];
   const n = w.salvo ?? 100;
   const part = (k: number) => Math.round((n * k) / (c.length || 1));
-  const slope = part(c.filter((p) => !p.ok).length);
+  const short = part(c.filter((p) => !p.ok).length);
   const over = part(c.filter((p) => p.over).length);
-  const hit = Math.max(0, n - slope - over);
-  const k = (v: number) => (w.salvo ? String(v) : `${v}%`);
-  const head = w.salvo
-    ? tr("Из {n} ракет у цели {k}.", { n, k: hit })
-    : tr("У цели {p}% снарядов.", { p: hit });
+  const hit = Math.max(0, n - short - over);
+  const where =
+    (f?.short?.[1] ?? 0) <= 30
+      ? tr("прямо у орудия")
+      : tr("в {d} м от орудия", { d: span(f?.short) });
+  const bs = band(short, n);
+  const bo = band(over, n);
   const lines = [
-    head,
-    !slope
-      ? ""
-      : (f?.short?.[1] ?? 0) <= 30
-        ? tr("Не долетят {k}, упрутся в рельеф прямо у орудия.", { k: k(slope) })
-        : tr("Не долетят {k}, упрутся в рельеф в {d} м от орудия.", {
-            k: k(slope),
-            d: span(f?.short),
-          }),
-    over ? tr("Перелетят {k}, упадут в {d} м за целью.", { k: k(over), d: span(f?.past) }) : "",
-  ];
+    bs && (w.salvo ? rocketsSlope(short, n, where) : slope(bs, where)),
+    bo && (w.salvo ? rocketsPast(over, n, span(f?.past)) : past(bo, span(f?.past))),
+  ].filter((x): x is string => !!x);
   return {
     cut: hit < n,
+    none: c.length > 0 && hit === 0,
+    lines,
     short: w.salvo ? tr("у цели {k} из {n}", { k: hit, n }) : tr("у цели {p}%", { p: hit }),
-    count: w.salvo ? tr("{k} из {n}", { k: hit, n }) : `${hit}%`,
-    long: lines.filter(Boolean).join(" "),
   };
 }
 

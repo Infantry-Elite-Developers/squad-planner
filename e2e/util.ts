@@ -26,7 +26,7 @@ const terrain = () => {
   const lo = Buffer.alloc(N * N);
   const hi = Buffer.alloc(N * N);
   for (let i = 0; i < N; i++) {
-    const z = 20 + 8 * (5 - (i % 6));
+    const z = i % 2 ? 20 : 100;
     lo[i] = z & 0xff;
     hi[i] = z >> 8;
   }

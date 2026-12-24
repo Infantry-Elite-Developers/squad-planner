@@ -31,6 +31,7 @@ import {
   arcHint,
   arrival,
   bearing,
+  current,
   gunWeapon,
   type Calc,
   type Falls,
@@ -38,7 +39,7 @@ import {
   type Mark,
   type Shot,
   reachers,
-  whoHits,
+  whoReaches,
 } from "../calc";
 import GunNums from "./GunNums";
 import type { Crews } from "../crews";
@@ -275,7 +276,7 @@ function Label({ calc, m, s, off, list }: LabelProps) {
       {!calc.gun && list.length > 0 && (
         <>
           <GunNums list={list} />
-          {off && <span className="cl-sub">{whoHits([])}</span>}
+          {off && <span className="cl-sub">{whoReaches([])}</span>}
         </>
       )}
       {s && (
@@ -295,7 +296,7 @@ function Label({ calc, m, s, off, list }: LabelProps) {
             <b className="cl-aim">{value || tr("Не достать")}</b>
           </span>
           <span className="cl-sub">
-            {value ? `${s.bearing.toFixed(1)}° · ${meters(s.dist)}` : whoHits(others)}
+            {value ? `${s.bearing.toFixed(1)}° · ${meters(s.dist)}` : whoReaches(others)}
           </span>
           {value && got.cut && <span className="cl-pct">{got.short}</span>}
         </>
@@ -448,7 +449,7 @@ export default function CalcLayer({
   };
   const pick = drag?.id ?? hot ?? aimed;
   const focus = calc.marks.find((m) => m.id === pick);
-  const target = focus ?? calc.marks.at(-1);
+  const target = current(calc.marks, pick);
   const toward = target && at(target.id, target);
   const shaken = calc.guns.some((g) => stirred(g.id));
   const listOf = (m: Mark) =>

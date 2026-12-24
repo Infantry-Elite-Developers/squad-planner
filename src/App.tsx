@@ -2948,8 +2948,10 @@ export default function App({ me }: { me: Me | null }) {
               crews={crews}
               onArm={() => matchMedia(PHONE).matches && setBook(false)}
               open={narrow ? book : !shut.r}
+              sel={calcSel}
               focus={calcFocus}
               onOpen={openBook}
+              onSel={setCalcSel}
               onFocused={calcFocused}
               onHot={setCalcHot}
               onProfile={openProfile}

@@ -1882,8 +1882,7 @@ const bigGraph = async (p: Page, dx = 150, dy = -60) => {
   const y = box.y + box.height / 2;
   await p.mouse.click(x, y);
   await p.mouse.click(x + dx, y + dy);
-  await p.locator(".calc-list li .calc-more").first().click();
-  await p.locator(".calc-fly button", { hasText: "Крупно" }).click();
+  await p.locator(".calc-now .calc-fly button", { hasText: "Крупно" }).click();
   return p.locator(".prof");
 };
 
@@ -1950,8 +1949,7 @@ test("on a phone the large flight graph takes the whole screen and a tap on it k
   await p.touchscreen.tap(x, y);
   await p.touchscreen.tap(x + 100, y);
   await p.locator(".calc-strip").tap();
-  await p.locator(".calc-book.open .calc-list li .calc-more").first().tap();
-  await p.locator(".calc-fly button", { hasText: "Крупно" }).tap();
+  await p.locator(".calc-book.open .calc-now .calc-fly button", { hasText: "Крупно" }).tap();
   const prof = p.locator(".prof.phone");
   await expect(prof).toBeVisible();
   expect(await prof.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
@@ -1986,9 +1984,48 @@ test("the large flight graph closes when its target is removed", async ({ browse
   const p = await open(browser, null);
   const prof = await bigGraph(p);
   await expect(prof).toBeVisible();
-  await p.locator(".calc-list li .calc-del").first().click();
+  await p.locator(".calc-now .calc-del").click();
   await expect(prof).toHaveCount(0);
   await expect(p.locator(".crash")).toHaveCount(0);
+});
+
+test("the notebook shows the chosen target big on top and a click on a row makes it current", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 150, y - 60);
+  await p.mouse.click(x - 120, y - 80);
+  const now = p.locator(".calc-now");
+  await expect(now.locator(".calc-n")).toHaveText("2");
+  await expect(now.locator(".calc-aim b").first()).toHaveText(/^\d+$/);
+  await expect(now.locator(".calc-aim b").nth(1)).toHaveText(/^\d+\.\d°$/);
+  await expect(now.locator(".calc-fly svg")).toBeVisible();
+  const rows = p.locator(".calc-list li");
+  await expect(rows.locator(".calc-n")).toHaveText(["1", "2"]);
+  await expect(p.locator(".calc-list li.now .calc-n")).toHaveText("2");
+  await rows.first().locator(".calc-row").click();
+  await expect(now.locator(".calc-n")).toHaveText("1");
+  await expect(p.locator(".calc-list li.now .calc-n")).toHaveText("1");
+});
+
+test("the notebook says in words where the shells go, without percents", async ({ browser }) => {
+  const p = await open(browser, null);
+  await steps(p);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 150, y);
+  const shells = p.locator(".calc-now .calc-shells");
+  await expect(shells).toHaveText(/в склон|за целью/);
+  await expect(shells).not.toContainText("%");
 });
 
 test("a gun dragged to a new spot stays there and its numbers change", async ({ browser }) => {
@@ -2029,21 +2066,25 @@ test("the commander sees every gun's numbers on a target, a crew learns which gu
   await expect(p.locator(".cg-chip.on b")).toHaveText("2");
   await expect(rows.first().locator(".calc-n")).toHaveText("1");
   await expect(rows.nth(1)).toHaveClass(/away/);
-  await expect(rows.nth(1).locator(".calc-who")).toHaveText("Никто не достаёт");
+  const now = p.locator(".calc-now");
+  await expect(now.locator(".calc-n")).toHaveText("2");
+  await expect(now.locator(".calc-who")).toHaveText("Не достаёт ни одно орудие");
   await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^1$/ }) }).click();
-  await expect(rows.first().locator(".calc-who")).toHaveText("Бьёт орудие 2");
+  await rows.first().locator(".calc-row").click();
+  await expect(now.locator(".calc-who")).toHaveText("Достаёт орудие 2");
   await p.locator(".cg-chip.all").click();
   await expect(p.locator(".cg-chip.all")).toHaveClass(/on/);
   await expect(rows.first().locator(".cl-g")).toHaveCount(2);
   await expect(rows.first().locator(".cl-g.off")).toHaveText(/^1/);
-  await expect(rows.nth(1).locator(".calc-sum .calc-who")).toHaveText("Никто не достаёт");
+  await rows.nth(1).locator(".calc-row").click();
+  await expect(now.locator(".calc-who")).toHaveText("Не достаёт ни одно орудие");
   await expect(p.locator(".calc-label .cl-guns")).toHaveCount(2);
   await expect(p.locator(".calc-mark.off")).toHaveCount(1);
-  await expect(rows.first().locator("button.cl-g")).toHaveCount(1);
-  await rows.first().locator(".calc-more").click();
-  await expect(rows.first().locator(".calc-fly svg")).toBeVisible();
-  await expect(rows.first().locator(".calc-who", { hasText: /^Орудие 2:/ })).toBeVisible();
-  await expect(rows.first().locator("button.cl-g.on b")).toHaveText("2");
+  await rows.first().locator(".calc-row").click();
+  await expect(now.locator("button.cl-g")).toHaveCount(1);
+  await expect(now.locator(".calc-fly svg")).toBeVisible();
+  await expect(now.locator(".calc-who", { hasText: /^Орудие 2:/ })).toBeVisible();
+  await expect(now.locator("button.cl-g.on b")).toHaveText("2");
   await p.locator(".calc-gun", { has: p.locator(".cg-n", { hasText: /^1$/ }) }).click();
   await expect(p.locator(".cg-chip.on b")).toHaveText("1");
 });
@@ -2160,18 +2201,12 @@ test("a new target and a new gun take the smallest free number and the notebook 
   await p.mouse.click(x, y);
   await p.mouse.click(x + 120, y);
   await p.mouse.click(x + 160, y + 60);
-  const names = p.locator(".calc-list li input");
+  const names = p.locator(".calc-list li .calc-name");
   await expect(names).toHaveCount(2);
-  await p
-    .locator(".calc-list li", { has: p.locator("input[placeholder='Цель 1']") })
-    .locator("button[aria-label='Удалить цель']")
-    .click();
+  await p.locator(".calc-list li", { hasText: "Цель 1" }).locator(".calc-row").click();
+  await p.locator(".calc-now button[aria-label='Удалить цель']").click();
   await p.mouse.click(x + 100, y - 70);
-  await expect(names).toHaveCount(2);
-  expect(await names.evaluateAll((l) => l.map((i) => i.getAttribute("placeholder")))).toEqual([
-    "Цель 1",
-    "Цель 2",
-  ]);
+  await expect(names).toHaveText(["Цель 1", "Цель 2"]);
   const chips = p.locator(".cg-chip:not(.all) b");
   await p.locator(".cg-add").click();
   await p.mouse.click(x - 120, y + 40);
@@ -2246,6 +2281,38 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await ctx.close();
 });
 
+test("with nothing chosen the mortar bar shows the smallest target number, also after the chosen one is removed and after a reload", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  const strip = p.locator(".calc-strip");
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.touchscreen.tap(x, y);
+  await p.touchscreen.tap(x + 100, y);
+  await p.touchscreen.tap(x, y + 100);
+  await p.touchscreen.tap(x - 100, y);
+  await expect(strip.locator(".calc-n")).toHaveText("3");
+  await p.locator(".calc-mark", { hasText: /^3$/ }).dispatchEvent("contextmenu");
+  await expect(p.locator(".calc-mark")).toHaveCount(2);
+  await expect(strip.locator(".calc-n")).toHaveText("1");
+  await p.reload();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  await expect(p.locator(".calc-mark")).toHaveCount(2);
+  await expect(strip.locator(".calc-n")).toHaveText("1");
+  await ctx.close();
+});
+
 test("on a phone the top bar shows the whole map name, undo and clear sit by the tools, the rest is in the ⋯ menu", async ({
   browser,
 }) => {
@@ -2315,7 +2382,7 @@ test("two crews online share the targets and each gets the numbers for their own
   const y = box.y + box.height / 2;
   const gun = (p: Page, n: number) =>
     p.locator(".calc-gun", { has: p.locator(".cg-n", { hasText: new RegExp(`^${n}$`) }) });
-  const nums = (p: Page) => p.locator(".calc-list li .calc-nums").first().textContent();
+  const nums = (p: Page) => p.locator(".calc-now .calc-meta").textContent();
   await a.mouse.click(x - 150, y);
   await expect(b.locator(".calc-gun")).toHaveCount(1);
   await b.locator(".cg-add").click();
@@ -2333,11 +2400,14 @@ test("two crews online share the targets and each gets the numbers for their own
   await expect.poll(() => nums(b)).toBe(mine);
   await expect(gun(a, 1).locator(".cg-crew")).toHaveText("Alpha +1");
   await expect(gun(a, 2).locator(".cg-crew")).toHaveCount(0);
+  await b.mouse.click(x + 60, y - 200);
+  await expect(a.locator(".calc-mark")).toHaveCount(2);
+  await expect(a.locator(".calc-now .calc-n")).toHaveText("1");
   await a.reload();
   await expect(a.locator(".live-bar .live-txt")).toHaveText("Онлайн");
   await a.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   await expect(a.locator(".calc-gun")).toHaveCount(2);
-  await expect(a.locator(".calc-mark")).toHaveCount(1);
+  await expect(a.locator(".calc-mark")).toHaveCount(2);
 });
 
 test("a target and a gun dragged online follow the mouse for the others, not jump at the end", async ({
@@ -2478,7 +2548,7 @@ test("the notebook kept in the browser before the update becomes gun 1 with its 
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   await expect(p.locator(".calc-gun")).toHaveCount(1);
   await expect(p.locator(".cg-chip.on")).toHaveText(/1UB-32/);
-  await expect(p.locator(".calc-list li input")).toHaveValue("Склад");
+  await expect(p.locator(".calc-list li .calc-name")).toHaveText("Склад");
   await ctx.close();
 });
 
