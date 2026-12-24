@@ -1505,6 +1505,37 @@ test("a map zoomed all the way out follows the mouse and stays where it is dropp
   expect(await at()).toEqual([x + 200, y + 150]);
 });
 
+test("dragging the map far to one side and back keeps the grid and borders drawn before the button is let go", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".leaflet-container canvas").first().waitFor();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const covered = () =>
+    p.evaluate(() => {
+      const c = document.querySelector(".leaflet-container")!.getBoundingClientRect();
+      return [...document.querySelectorAll(".leaflet-container canvas")].every((e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          r.left <= c.left + 1 &&
+          r.top <= c.top + 1 &&
+          r.right >= c.right - 1 &&
+          r.bottom >= c.bottom - 1
+        );
+      });
+    });
+  const x = box.x + 120;
+  const y = box.y + box.height - 100;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + 1000, y - 520, { steps: 30 });
+  expect(await covered()).toBe(true);
+  await p.mouse.move(x + 350, y - 180, { steps: 30 });
+  expect(await covered()).toBe(true);
+  await p.mouse.up();
+});
+
 test("the map opens at its final scale right away on a computer and a phone, without zooming into place", async ({
   browser,
 }) => {
