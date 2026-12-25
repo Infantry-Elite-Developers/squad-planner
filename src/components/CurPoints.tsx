@@ -6,7 +6,7 @@ import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
 import { allPts } from "../map/lanes";
 import { randomized, solve } from "../map/solver";
-import { apart, center, outline, type Zones } from "../map/shapes";
+import { apart, around, center, outline, rim, within, type Zones } from "../map/shapes";
 import { tr } from "../i18n";
 import { Caches, Hexes } from "./ModeShapes";
 
@@ -21,6 +21,7 @@ type Props = {
   onToggle: (i: number) => void;
   onUs: (us: 0 | 1) => void;
   zones?: Zones;
+  edge: [number, number][];
 };
 
 const flagIcon = (num: string, name: string, cls: string) =>
@@ -45,8 +46,8 @@ const mainIcon = (cls: string, faction: string) => {
 const partIcon = (cls: string) =>
   divIcon({
     className: "flag-icon",
-    html: `<div class="main-part ${cls}">${tr("Часть мейна")}</div>`,
-    iconSize: [0, 0],
+    html: `<div class="main-part ${cls}" title="${tr("Часть мейна")}">M</div>`,
+    iconSize: [22, 22],
   });
 
 export default function CurPoints({
@@ -57,6 +58,7 @@ export default function CurPoints({
   onToggle,
   onUs,
   zones,
+  edge,
   teams,
   own,
   onHex,
@@ -76,13 +78,16 @@ export default function CurPoints({
       ([0, 1] as const).map((i) => {
         const safe = zones?.[`m${i}:${layer.id}`];
         const lock = zones?.[`n${i}:${layer.id}`];
+        const body = safe ? within(safe, edge) : null;
         return {
-          safe: safe ? outline(safe) : null,
-          lock: lock ? outline(lock) : null,
-          parts: safe ? apart(safe, layer.mains[i]) : [],
+          safe: body,
+          line: body ? rim(body, edge) : [],
+          band: lock && safe ? around(lock, safe, edge) : null,
+          limit: lock ? rim(within(lock, edge), edge) : [],
+          parts: safe ? apart(safe, layer.mains[i], edge) : [],
         };
       }),
-    [zones, layer],
+    [zones, layer, edge],
   );
   const [m1, m2] = layer.mains;
   const centers = useMemo(
@@ -127,38 +132,41 @@ export default function CurPoints({
         const color = tint[mCls(i as 0 | 1)];
         return (
           <Fragment key={`base${i}`}>
-            {b.lock && (
+            {b.band && (
               <Polygon
-                positions={b.lock}
+                positions={b.band}
                 interactive={false}
-                pathOptions={{
-                  color,
-                  weight: 1.5,
-                  opacity: 0.8,
-                  dashArray: "8 10",
-                  fill: false,
-                }}
+                pathOptions={{ stroke: false, fillColor: color, fillOpacity: 0.1 }}
               />
             )}
+            <Polyline
+              positions={b.limit}
+              interactive={false}
+              pathOptions={{ color, weight: 1, opacity: 0.6 }}
+            />
             {b.safe && (
               <Polygon
                 positions={b.safe}
                 interactive={false}
-                pathOptions={{
-                  color,
-                  weight: 2,
-                  opacity: 0.9,
-                  fillColor: color,
-                  fillOpacity: 0.08,
-                }}
+                pathOptions={{ stroke: false, fillColor: color, fillOpacity: 0.22 }}
               />
             )}
+            <Polyline
+              positions={b.line}
+              interactive={false}
+              pathOptions={{ color: "#0c0e11", weight: 4.5, opacity: 0.55 }}
+            />
+            <Polyline
+              positions={b.line}
+              interactive={false}
+              pathOptions={{ color, weight: 2, opacity: 1 }}
+            />
             {b.parts.map((at, k) => (
               <Marker
                 key={k}
                 position={toLatLng(...at)}
                 icon={partIcon(mCls(i as 0 | 1))}
-                interactive={false}
+                eventHandlers={{ click: () => onUs(i as 0 | 1) }}
               />
             ))}
           </Fragment>

@@ -1798,9 +1798,11 @@ test("a far piece of a main is labelled as part of that main", async ({ browser 
   const kohat = await at("kohat", "Kohat_AAS_v1");
   const parts = kohat.locator(".main-part");
   await expect(parts).toHaveCount(2);
-  await expect(parts.first()).toHaveText("Часть мейна");
+  await expect(parts.first()).toHaveAttribute("title", "Часть мейна");
   await expect(kohat.locator(".main-part.us")).toHaveCount(1);
   await expect(kohat.locator(".main-part.them")).toHaveCount(1);
+  await kohat.locator(".main-part.them").click();
+  await expect(kohat.locator(".mainpt").first()).toHaveClass(/them/);
   const basrah = await at("albasrah", "AlBasrah_AAS_v1");
   await expect(basrah.locator(".mainpt")).toHaveCount(2);
   await expect(basrah.locator(".main-part")).toHaveCount(0);
