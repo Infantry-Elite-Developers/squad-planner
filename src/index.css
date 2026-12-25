@@ -4921,6 +4921,45 @@ i.lvl.high {
   content-visibility: auto;
   contain-intrinsic-size: auto 58px;
 }
+.uk-progress {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.uk-progress span {
+  display: flex;
+  justify-content: space-between;
+}
+.uk-progress progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: var(--sp-radius-pill);
+  overflow: hidden;
+  background: var(--sp-bg-raised);
+  appearance: none;
+}
+.uk-progress progress::-webkit-progress-bar {
+  background: var(--sp-bg-raised);
+}
+.uk-progress progress::-webkit-progress-value {
+  background: #2fbf71;
+}
+.uk-progress progress::-moz-progress-bar {
+  background: #2fbf71;
+}
+.uk-ru {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.uk-ok::before {
+  content: "✓";
+  color: #7ee2a8;
+  font-weight: 700;
+}
 .uk-src {
   overflow: hidden;
   white-space: nowrap;

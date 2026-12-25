@@ -20,28 +20,35 @@ export function ukRoute(app: FastifyInstance, db: Db) {
   const uk = read("uk");
   const known = new Set([...uk.keys(), ...read("en").keys()]);
 
+  const edits = () => db.ukEdits().filter((e) => known.has(e.key));
+
   app.get("/api/uk", async (_req, reply) => {
     reply.header("cache-control", "no-cache");
     return Object.fromEntries(
-      db
-        .ukEdits()
-        .filter((e) => known.has(e.key))
+      edits()
+        .filter((e) => e.value !== uk.get(e.key))
         .map((e) => [e.key, e.value]),
     );
   });
 
-  app.post<{ Body: { key: string; value: string } }>(
+  app.get("/api/uk/work", async (req, reply) => {
+    if (!isTranslator(req.user!)) return reply.code(403).send({ error: "translators only" });
+    return Object.fromEntries(edits().map((e) => [e.key, { value: e.value, done: e.done === 1 }]));
+  });
+
+  app.post<{ Body: { key: string; value: string; done: boolean } }>(
     "/api/uk",
     {
       config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
       schema: {
         body: {
           type: "object",
-          required: ["key", "value"],
+          required: ["key", "value", "done"],
           additionalProperties: false,
           properties: {
             key: { type: "string", minLength: 1, maxLength: UK_MAX },
             value: { type: "string", maxLength: UK_MAX },
+            done: { type: "boolean" },
           },
         },
       },
@@ -49,16 +56,19 @@ export function ukRoute(app: FastifyInstance, db: Db) {
     async (req, reply) => {
       const me = req.user!;
       if (!isTranslator(me)) return reply.code(403).send({ error: "translators only" });
-      const { key } = req.body;
+      const { key, done } = req.body;
       const value = req.body.value.trim();
       if (!known.has(key)) return reply.code(404).send({ error: "unknown string" });
-      if (!value || value === uk.get(key)) db.dropUk(key);
+      if (!value || (!done && value === uk.get(key))) db.dropUk(key);
       else {
         const bad = ukError(key, value);
         if (bad) return reply.code(400).send({ error: bad });
-        db.saveUk(key, value, me.id);
+        db.saveUk(key, value, done, me.id);
       }
-      req.log.info({ src: "srv", ev: "uk", user: me.id, key, value }, "ukrainian string changed");
+      req.log.info(
+        { src: "srv", ev: "uk", user: me.id, key, value, done },
+        "ukrainian string changed",
+      );
       return reply.code(204).send();
     },
   );

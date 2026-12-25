@@ -3382,16 +3382,24 @@ test("the translator fixes a ukrainian string on the site and every visitor sees
   await b.locator(".acct-btn").click();
   await b.locator(".acct-item", { hasText: "Украинский перевод" }).click();
   const page = b.locator(".uk-ed");
+  const progress = page.locator(".uk-progress");
+  await expect(progress).toContainText(/Готово 0 из \d+0%/);
+  await expect(page.locator("li button").first()).toContainText("Нет перевода");
+  const row = page.locator("li button").filter({
+    has: b.locator(".tadmin-text", { hasText: /^Поделиться$/ }),
+  });
   await page.locator(".tadmin-q").fill("Поделиться");
-  await page.locator("li button", { hasText: "Поділитися" }).first().click();
-  const save = page.locator("button", { hasText: "Сохранить и дальше" });
-  await expect(save).toBeDisabled();
-  await page.locator("textarea").fill("Прибрати {n} <b>");
+  await row.click();
+  const done = page.locator(".dialog-actions .primary");
+  await expect(done).toBeEnabled();
+  await page.locator("textarea").fill("Скинути <b>");
   await expect(page.locator(".uk-wrong")).toBeVisible();
-  await expect(save).toBeDisabled();
+  await expect(done).toBeDisabled();
   await page.locator("textarea").fill("Скинути");
-  await save.click();
-  await expect(page.locator("li button", { hasText: "Скинути" })).toBeVisible();
+  await done.click();
+  await expect(row).toHaveCount(0);
+  await expect(progress).toContainText("Готово 1 из");
+  await expect(page.locator(".uk-orig dd").first()).not.toHaveText("Поделиться");
 
   const guest = await open(browser, null);
   const seen = () =>
@@ -3403,8 +3411,10 @@ test("the translator fixes a ukrainian string on the site and every visitor sees
   await guest.reload();
   await expect(guest.locator(".topbar button.primary[title='Скинути']")).toBeVisible();
 
-  await page.locator("li button", { hasText: "Скинути" }).click();
+  await page.locator(".tadmin-filters button", { hasText: /^Готово$/ }).click();
+  await row.click();
+  await expect(done).toBeDisabled();
   await page.locator("button", { hasText: "Вернуть как было" }).click();
-  await expect(page.locator("li button", { hasText: "Поділитися" }).first()).toBeVisible();
+  await expect(progress).toContainText("Готово 0 из");
   expect(await seen()).toBeUndefined();
 });

@@ -166,6 +166,7 @@ export function open(file: string) {
     create table if not exists uk (
       key text primary key,
       value text not null,
+      done integer not null,
       by text not null,
       at integer not null
     );
@@ -228,9 +229,9 @@ export function open(file: string) {
   if (!scols.some((c) => c.name === "checked"))
     db.exec(`alter table sessions add column checked integer not null default 0`);
   const q = {
-    ukEdits: db.prepare("select key, value from uk order by at"),
+    ukEdits: db.prepare("select key, value, done from uk order by at"),
     saveUk: db.prepare(
-      "insert into uk (key, value, by, at) values (?, ?, ?, ?) on conflict (key) do update set value = excluded.value, by = excluded.by, at = excluded.at",
+      "insert into uk (key, value, done, by, at) values (?, ?, ?, ?, ?) on conflict (key) do update set value = excluded.value, done = excluded.done, by = excluded.by, at = excluded.at",
     ),
     dropUk: db.prepare("delete from uk where key = ?"),
     own: db.prepare(
@@ -725,9 +726,9 @@ export function open(file: string) {
       return r && { ...r, admin: r.admin === 1, clan: r.clan === 1 };
     },
     logout: (sid: string) => void q.logout.run(sid),
-    ukEdits: () => q.ukEdits.all() as { key: string; value: string }[],
-    saveUk: (key: string, value: string, by: string) =>
-      void q.saveUk.run(key, value, by, Date.now()),
+    ukEdits: () => q.ukEdits.all() as { key: string; value: string; done: number }[],
+    saveUk: (key: string, value: string, done: boolean, by: string) =>
+      void q.saveUk.run(key, value, done ? 1 : 0, by, Date.now()),
     dropUk: (key: string) => void q.dropUk.run(key),
     ping: () => !!db.prepare("select 1 as n").get(),
     close: () => db.close(),
