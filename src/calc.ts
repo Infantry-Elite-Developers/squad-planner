@@ -103,6 +103,20 @@ export function whoReaches(list: number[]) {
     : tr("Достают орудия {n}", { n: list.join(", ") });
 }
 
+type Height = (p: Point) => number;
+
+export function otherArc(w: Weapon, from: Point, to: Point, hi: boolean, z: Height) {
+  if (!w.both) return null;
+  const a = { x: from.x, y: from.y, z: z(from) };
+  const b = { x: to.x, y: to.y, z: z(to) };
+  if (aim(w, solve(w, a, b, hi).angle)) return null;
+  const v = aim(w, solve(w, a, b, !hi).angle);
+  if (!v) return null;
+  return hi
+    ? { no: tr("Навесом не достать"), yes: tr("Настилом {v}", { v }) }
+    : { no: tr("Настилом не достать"), yes: tr("Навесом {v}", { v }) };
+}
+
 export const bearing = (a: Point, b: Point) =>
   ((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 450) % 360;
 
@@ -172,10 +186,8 @@ export function arrival(w: Weapon, f?: Falls) {
     bo && (w.salvo ? rocketsPast(over, n, span(f?.past)) : past(bo, span(f?.past))),
   ].filter((x): x is string => !!x);
   return {
-    cut: hit < n,
     none: c.length > 0 && hit === 0,
     lines,
-    short: w.salvo ? tr("у цели {k} из {n}", { k: hit, n }) : tr("у цели {p}%", { p: hit }),
   };
 }
 
@@ -406,6 +418,12 @@ export const heightsNote = (calc: Calc) =>
 export type Track = { m: Mark; g: Gun; w: Weapon; s: Solution; cloud?: Fall[]; ink: string };
 
 type Source = Pick<Calc, "marks" | "gun" | "shots" | "falls" | "grid" | "lands" | "weapon" | "ink">;
+
+export function graphGun(calc: Pick<Calc, "gun" | "grid">, markId: string, opened: string) {
+  if (calc.gun) return calc.gun.id;
+  const able = (calc.grid.get(markId) ?? []).filter((x) => x.v);
+  return (able.find((x) => x.g.id === opened) ?? able[0])?.g.id ?? opened;
+}
 
 export function profileFor(calc: Source, markId: string, gunId: string): Track | null {
   const m = calc.marks.find((t) => t.id === markId);

@@ -55,7 +55,9 @@ import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
-import { loadZones, type Zones } from "./map/zones";
+import type { Zones } from "./map/shapes";
+import { fit } from "./map/border";
+import { loadZones } from "./map/zones";
 import { advance, click, randomized } from "./map/solver";
 import borders from "./data/borders.json";
 import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
@@ -108,7 +110,7 @@ import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import Profile from "./components/Profile";
-import { gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
+import { graphGun, gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
 import { THEMES, isPicked, seasonTheme, themeIcon, themeName, type Theme } from "./themes";
@@ -445,6 +447,7 @@ export default function App({ me }: { me: Me | null }) {
   const [calcHot, setCalcHot] = useState<string | null>(null);
   const [calcSel, setCalcSel] = useState<string | null>(null);
   const [profGun, setProfGun] = useState<string | null>(null);
+  const shownGun = profGun && calcSel ? graphGun(calc, calcSel, profGun) : null;
   const closeProfile = useCallback(() => setProfGun(null), []);
   const openProfile = (mark: string, gun: string) => {
     setCalcSel(mark);
@@ -815,6 +818,18 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
+  const border = BORDERS[layerId] ?? BORDERS[mapId];
+  const edge = useMemo<[number, number][]>(() => {
+    const { width: w, height: h } = MAPS.find((m) => m.id === mapId)!;
+    return border
+      ? fit(border, w, h)
+      : [
+          [0, 0],
+          [w, 0],
+          [w, h],
+          [0, h],
+        ];
+  }, [border, mapId]);
   const receivePoints = useEffectEvent((event: MessageEvent) => {
     if (!layer || !randomized(layer) || room?.view) return;
     let data;
@@ -1369,6 +1384,7 @@ export default function App({ me }: { me: Me | null }) {
           onToggle={toggle}
           onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
+          edge={edge}
           teams={deckTeams}
         />
       ) : null,
@@ -1384,6 +1400,7 @@ export default function App({ me }: { me: Me | null }) {
       toggle,
       pickMain,
       caps,
+      edge,
       mapId,
       deckTeams,
     ],
@@ -2751,7 +2768,7 @@ export default function App({ me }: { me: Me | null }) {
               imageUrl={map.image}
               width={map.width}
               height={map.height}
-              border={BORDERS[map.id]}
+              border={border}
               showGrid={showGrid}
               grid100={grid100}
               grid33={grid33}
@@ -2824,11 +2841,11 @@ export default function App({ me }: { me: Me | null }) {
             <Coord />
           </div>
           <div className="dock">
-            {mortar && profGun && calcSel && profileFor(calc, calcSel, profGun) && (
+            {mortar && shownGun && calcSel && profileFor(calc, calcSel, shownGun) && (
               <Profile
                 calc={calc}
                 markId={calcSel}
-                gunId={profGun}
+                gunId={shownGun}
                 phone={narrow}
                 onClose={closeProfile}
               />
