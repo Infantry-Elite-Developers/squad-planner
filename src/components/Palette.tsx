@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../i18n";
 import { GROUPS, OBJECTS, SIDES, iconUrl, type Side } from "../objects";
@@ -39,7 +39,7 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
   const [shut, setShut] = usePref("groups", [] as string[], isWords);
   const [peek, setPeek] = useState<{ name: string; x: number; y: number } | null>(null);
   const wait = useRef(0);
-  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  const [loaded, setLoaded] = useState(() => [...ready]);
 
   const show = (name: string, el: Element, delay: number) => {
     clearTimeout(wait.current);
@@ -54,13 +54,13 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
 
   useEffect(() => () => clearTimeout(wait.current), []);
   useEffect(() => {
-    if (ready.has(side)) return;
     let live = true;
-    void preload(side).then(() => {
-      ready.add(side);
-      if (live) redraw();
-      for (const s of PICK) void preload(s.id).then(() => ready.add(s.id));
-    });
+    const load = (s: Side) =>
+      preload(s).then(() => {
+        ready.add(s);
+        if (live) setLoaded((l) => (l.includes(s) ? l : [...l, s]));
+      });
+    void load(side).then(() => PICK.forEach((s) => void load(s.id)));
     return () => {
       live = false;
     };
@@ -100,7 +100,7 @@ export default function Palette({ side, selected, recent, onSide, onSelect }: Pr
   const last = recent.flatMap((id) => OBJECTS.filter((o) => o.id === id));
 
   return (
-    <section className={ready.has(side) ? "library" : "library loading"}>
+    <section className={loaded.includes(side) ? "library" : "library loading"}>
       <div className="sides">
         {PICK.map((s) => (
           <button
