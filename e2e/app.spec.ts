@@ -3369,3 +3369,47 @@ test("the clan name behind the map shows only once the map is fully off it, neve
   }).toPass();
   await expect(mark).toBeHidden();
 });
+
+test("travel time playback brings every vehicle to the end and survives a hidden tab", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, {
+    mapId: "albasrah",
+    layerId: "AlBasrah_AAS_v1",
+    us: 0,
+    picked: [],
+    plans: {},
+    lines: {
+      albasrah: [
+        {
+          id: "r1",
+          kind: "route",
+          side: "blue",
+          mvs: ["logi", "truck", "wheel"],
+          pts: [
+            { x: 1830, y: 2185 },
+            { x: 2430, y: 2185 },
+          ],
+        },
+      ],
+    },
+  });
+  const play = p.locator(".sim-play");
+  const mount = p.locator(".sim-bar button", { hasText: "Посадка" });
+  const time = p.locator(".sim-time");
+  await mount.click();
+  await p.clock.install();
+  await play.click();
+  await p.clock.runFor(2000);
+  await p.clock.fastForward(600000);
+  await expect(time).toHaveText(/^0:0[23] /);
+  await mount.click();
+  await p.clock.runFor(55000);
+  await expect(play).toHaveAttribute("title", "Пауза");
+  await p.clock.runFor(30000);
+  await expect(play).toHaveAttribute("title", "Старт");
+  const [now, end] = (await time.innerText()).split(" / ");
+  expect(now).toBe(end);
+  await expect(p.locator(".sim-unit")).toHaveCount(3);
+  await expect(p.locator(".sim-unit.done")).toHaveCount(3);
+});
