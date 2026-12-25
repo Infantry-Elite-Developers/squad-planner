@@ -55,6 +55,7 @@ import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import type { Zones } from "./map/shapes";
+import { fit } from "./map/border";
 import { loadZones } from "./map/zones";
 import { advance, click, randomized } from "./map/solver";
 import borders from "./data/borders.json";
@@ -814,6 +815,18 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
+  const border = BORDERS[layerId] ?? BORDERS[mapId];
+  const edge = useMemo<[number, number][]>(() => {
+    const { width: w, height: h } = MAPS.find((m) => m.id === mapId)!;
+    return border
+      ? fit(border, w, h)
+      : [
+          [0, 0],
+          [w, 0],
+          [w, h],
+          [0, h],
+        ];
+  }, [border, mapId]);
   const receivePoints = useEffectEvent((event: MessageEvent) => {
     if (!layer || !randomized(layer) || room?.view) return;
     let data;
@@ -1368,6 +1381,7 @@ export default function App({ me }: { me: Me | null }) {
           onToggle={toggle}
           onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
+          edge={edge}
           teams={deckTeams}
         />
       ) : null,
@@ -1383,6 +1397,7 @@ export default function App({ me }: { me: Me | null }) {
       toggle,
       pickMain,
       caps,
+      edge,
       mapId,
       deckTeams,
     ],
@@ -2696,7 +2711,7 @@ export default function App({ me }: { me: Me | null }) {
               imageUrl={map.image}
               width={map.width}
               height={map.height}
-              border={BORDERS[map.id]}
+              border={border}
               showGrid={showGrid}
               grid100={grid100}
               grid33={grid33}
