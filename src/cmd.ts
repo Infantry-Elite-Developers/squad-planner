@@ -1,6 +1,6 @@
 import { tr } from "./i18n";
 import type { Point } from "./map/coords";
-import type { Teams } from "./units";
+import type { Team, Teams } from "./units";
 
 export type CmdKind = "arty" | "carpet" | "plane" | "uav" | "mortar";
 export type CmdZone = {
@@ -184,17 +184,17 @@ export const ABILITIES: Ability[] = [
 const NATO = ["arty", "creep"];
 const EAST = ["arty152", "creep152"];
 
-export const FACTION_CMD: Record<string, string[]> = {
+const FACTION_CMD: Record<string, string[]> = {
   USA: [...NATO, "a10", "mq9"],
   BAF: [...NATO, "a10", "mq9"],
-  CAF: [...NATO, "cf18", "mq9"],
-  USMC: [...NATO, "f18", "mq9"],
+  CAF: [...NATO, "a10", "mq9"],
+  USMC: [...NATO, "a10", "mq9"],
   ADF: [...NATO, "f18", "mq9"],
   RGF: [...EAST, "su25", "pchela"],
   VDV: [...EAST, "su25", "pchela"],
   GFI: [...EAST, "su25", "pchela"],
-  AFU: [...NATO, "su25", "su25b", "tb2"],
-  TLF: [...NATO, "f16", "tb2"],
+  AFU: [...EAST, "su25", "su25b", "tb2"],
+  TLF: [...EAST, "f16", "tb2"],
   PLA: [...EAST, "jh7a", "ch4a"],
   PLANMC: [...EAST, "jh7a", "ch4a"],
   PLAAGF: [...EAST, "jh7a", "ch4a"],
@@ -204,13 +204,19 @@ export const FACTION_CMD: Record<string, string[]> = {
   CRF: ["mortar"],
 };
 
+const CAF_ARMORED = [...NATO, "cf18", "mq9"];
+export const teamCmd = (t: Team) =>
+  t.faction === "CAF" && t.type === "Armored" && !t.def
+    ? CAF_ARMORED
+    : (FACTION_CMD[t.faction] ?? []);
+
 export const cmdSides = (teams: Teams) =>
   (["blue", "red"] as const).filter((s) => teams[s].faction);
 
 export function cmdChoices(teams: Teams) {
   const sides = cmdSides(teams);
   if (!sides.length) return ABILITIES.map((a) => a.id);
-  return sides.flatMap((s) => (FACTION_CMD[teams[s].faction] ?? []).map((id) => `${s}:${id}`));
+  return sides.flatMap((s) => teamCmd(teams[s]).map((id) => `${s}:${id}`));
 }
 
 export const abilityInfo = (id: string) => ABILITIES.find((a) => a.id === id) ?? ABILITIES[0];

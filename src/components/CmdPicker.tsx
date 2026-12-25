@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { tr } from "../i18n";
 import {
   ABILITIES,
-  FACTION_CMD,
   abilityIcon,
   abilityInfo,
   abilityRange,
   cmdSides,
   isCircle,
+  teamCmd,
 } from "../cmd";
 import { sideInfo } from "../objects";
 import type { Teams } from "../units";
@@ -72,7 +72,7 @@ export default function CmdPicker({ pick, teams, size, onChange, onSize }: Props
       <h3>{tr("Абилки командира")}</h3>
       {sides.length ? (
         sides.map((s) => {
-          const ids = FACTION_CMD[teams[s].faction] ?? [];
+          const ids = teamCmd(teams[s]);
           return (
             <div key={s}>
               <h4>

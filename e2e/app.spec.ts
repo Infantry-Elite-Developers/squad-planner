@@ -3754,8 +3754,8 @@ test("the commander gets the abilities his faction has in the game", async ({ br
   await p.click(".tool[aria-label='Абилки командира']:visible");
   const picks = p.locator(".cmd-btn:visible");
   await expect(picks).toHaveText([
-    "155mm Artillery Static Barrage",
-    "155mm Artillery Creeping Barrage",
+    "152mm Artillery Static Barrage",
+    "152mm Artillery Creeping Barrage",
     "Su-25 Grach Rocket Airstrike",
     "Su-25 Grach Precision Bombing",
     "TB-2 UAV Recon",
@@ -3768,4 +3768,26 @@ test("the commander gets the abilities his faction has in the game", async ({ br
   await expect(p.locator(".cmd-label")).toHaveCount(1);
   await p.mouse.click(910, 420);
   await expect(p.locator(".cmd-label")).toContainText("Су-25 бомбы 120 м");
+});
+
+test("a CAF armored deck flies the CF-18, the other CAF decks and the USMC the A-10", async ({
+  browser,
+}) => {
+  const planes = async (blue: string, red: string) => {
+    const p = await open(browser, null, {
+      ...invasion("goosebay", "GooseBay_AAS_v1"),
+      us: 0,
+      teams: { blue: { faction: "CAF", type: blue }, red: { faction: "USMC", type: red } },
+    });
+    await p.click(".tool[aria-label='Абилки командира']:visible");
+    return p.locator(".cmd-btn:visible", { hasText: /Strike|Airstrike/ });
+  };
+  await expect(await planes("Armored", "Armored")).toHaveText([
+    "CF-18 Rocket Strike",
+    "A-10 Warthog Airstrike",
+  ]);
+  await expect(await planes("Support", "Armored")).toHaveText([
+    "A-10 Warthog Airstrike",
+    "A-10 Warthog Airstrike",
+  ]);
 });
