@@ -6829,14 +6829,14 @@ button.cl-g:hover {
   text-shadow: none;
 }
 .sign {
-  width: clamp(300px, 27vw, 540px);
+  width: clamp(230px, 19vw, 370px);
   overflow: visible;
   transform: rotate(-3deg);
 }
 .sign path {
   fill: none;
   stroke-linejoin: round;
-  stroke-linecap: square;
+  stroke-linecap: round;
 }
 .sign .edge {
   stroke: #2a4c9c;
@@ -6847,22 +6847,11 @@ button.cl-g:hover {
   stroke: #c5302a;
 }
 .sign .body {
-  stroke: #e4e1da;
-}
-.sign .marker .body {
-  stroke: #f7c531;
-}
-.sign rect.blue {
-  fill: #2a4c9c;
-}
-.sign rect.red {
-  fill: #c5302a;
+  stroke: #dbd8d1;
 }
 .sign .cross {
-  stroke-width: 8;
-  stroke-linecap: round;
+  stroke-width: 5;
 }
 .sign .under {
-  stroke-width: 3;
-  stroke-linecap: round;
+  stroke-width: 2.6;
 }
