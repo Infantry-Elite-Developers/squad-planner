@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { profileFor, type Calc } from "../calc";
+import { otherArc, profileFor, type Calc } from "../calc";
 import { tr } from "../i18n";
 import { setProbe, setSpan } from "../probe";
 import { heightAxis, profile, spread, squeeze, ticks } from "../profile";
@@ -93,6 +93,8 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   }, [phone, markId, gunId, ax, ay, bx, by]);
   if (!pick || !p) return null;
 
+  const hi = pick.w.both ? (pick.m.hi ?? pick.w.high) : pick.w.high;
+  const swap = otherArc(pick.w, pick.g, pick.m, hi, z);
   const W = size.w;
   const H = size.h;
   const tall = Math.max(1, H - T - B);
@@ -349,6 +351,9 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
             </>
           )}
         </svg>
+        {isNaN(pick.s.angle) && (
+          <p className="prof-none">{swap ? `${swap.no}. ${swap.yes}` : tr("Не достать")}</p>
+        )}
         {!phone && cur !== null && W > 0 && (
           <div className="prof-flag" style={flag}>
             {reading.map((t) => (

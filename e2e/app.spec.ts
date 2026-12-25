@@ -2313,6 +2313,38 @@ test("on a phone the graph guide opens above the full screen graph, pages with a
   await ctx.close();
 });
 
+test("a near target the low arc cannot reach names the high arc and its elevation, on the map, in the notebook and on the graph", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await steps(p);
+  await p.evaluate(() => localStorage.setItem("sqp:ui", JSON.stringify({ calcGun: "hellcannon" })));
+  await p.reload();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 3;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x, y + 65);
+  const now = p.locator(".calc-now");
+  const sight = now.locator(".calc-aim b").first();
+  await expect(sight).toHaveText(/^\d+\.\d$/);
+  const high = await sight.textContent();
+  await now.locator(".calc-flip").click();
+  await expect(sight).toHaveText("Настилом не достать");
+  await expect(now.locator(".calc-who")).toHaveText(`Навесом ${high}`);
+  await expect(p.locator(".calc-label.full")).toHaveCount(1);
+  await expect(p.locator(".calc-label.full")).toContainText("Настилом не достать");
+  await expect(p.locator(".calc-label.full .cl-sub")).toHaveText(`Навесом ${high}`);
+  await now.locator(".calc-fly button", { hasText: "Крупно" }).click();
+  const none = p.locator(".prof .prof-none");
+  await expect(none).toHaveText(`Настилом не достать. Навесом ${high}`);
+  await now.locator(".calc-flip").click();
+  await expect(sight).toHaveText(high!);
+  await expect(none).toHaveCount(0);
+});
+
 test("the large flight graph closes when its target is removed", async ({ browser }) => {
   const p = await open(browser, null);
   const prof = await bigGraph(p);

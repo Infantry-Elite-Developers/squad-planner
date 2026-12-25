@@ -47,7 +47,7 @@
   font-size: 12px;
   color: var(--sp-text-3);
 }
-.calc-aim.off b {
+.calc-aim.off > div:first-child b {
   font: 600 20px/1.2 var(--sp-font);
   color: var(--sp-danger-ink);
 }

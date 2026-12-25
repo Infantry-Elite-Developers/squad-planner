@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import { avatar } from "../auth";
 import { aim } from "../ballistics";
-import { current, gunInk, gunWeapon, reachers, whoReaches, type Calc, type Mark } from "../calc";
+import {
+  current,
+  gunInk,
+  gunWeapon,
+  otherArc,
+  reachers,
+  whoReaches,
+  type Calc,
+  type Mark,
+} from "../calc";
 import type { Crews } from "../crews";
 import { tr } from "../i18n";
 import { TOUCH } from "../touch";
@@ -235,6 +244,7 @@ export function CalcStrip({ calc, sel, onOpen }: StripProps) {
   const m = current(calc.marks, sel);
   const s = m && calc.shots.get(m.id);
   const v = s ? aim(w, s.angle) : "";
+  const swap = m && calc.gun && !v ? otherArc(w, calc.gun, m, calc.arc(m), calc.z) : null;
   const list = (m && calc.grid.get(m.id)) ?? [];
   const others = reachers(list.filter((x) => x.g.id !== calc.gun?.id));
   const title = m && (m.name || tr("Цель {n}", { n: m.n }));
@@ -268,11 +278,11 @@ export function CalcStrip({ calc, sel, onOpen }: StripProps) {
           <>
             <span className={v ? "calc-n" : "calc-n off"}>{m.n}</span>
             <span className="cs-main">
-              <b className={v ? "" : "off"}>{v || tr("Не достать")}</b>
+              <b className={v ? "" : "off"}>{v || swap?.no || tr("Не достать")}</b>
               <small>
                 {v
                   ? `${title} · ${s.bearing.toFixed(1)}° · ${Math.round(s.dist)} ${tr("м")} · ${tr("{t} с", { t: Math.round(s.tof) })}`
-                  : `${title} · ${whoReaches(others)}`}
+                  : `${title} · ${swap?.yes ?? whoReaches(others)}`}
               </small>
             </span>
           </>

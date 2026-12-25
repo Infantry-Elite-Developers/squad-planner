@@ -103,6 +103,20 @@ export function whoReaches(list: number[]) {
     : tr("Достают орудия {n}", { n: list.join(", ") });
 }
 
+type Height = (p: Point) => number;
+
+export function otherArc(w: Weapon, from: Point, to: Point, hi: boolean, z: Height) {
+  if (!w.both) return null;
+  const a = { x: from.x, y: from.y, z: z(from) };
+  const b = { x: to.x, y: to.y, z: z(to) };
+  if (aim(w, solve(w, a, b, hi).angle)) return null;
+  const v = aim(w, solve(w, a, b, !hi).angle);
+  if (!v) return null;
+  return hi
+    ? { no: tr("Навесом не достать"), yes: tr("Настилом {v}", { v }) }
+    : { no: tr("Настилом не достать"), yes: tr("Навесом {v}", { v }) };
+}
+
 export const bearing = (a: Point, b: Point) =>
   ((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 450) % 360;
 
