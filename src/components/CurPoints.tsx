@@ -6,7 +6,7 @@ import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
 import { allPts } from "../map/lanes";
 import { randomized, solve } from "../map/solver";
-import { apart, outline, type Zones } from "../map/zones";
+import { apart, center, outline, type Zones } from "../map/shapes";
 import { tr } from "../i18n";
 import { Caches, Hexes } from "./ModeShapes";
 
@@ -85,7 +85,12 @@ export default function CurPoints({
     [zones, layer],
   );
   const [m1, m2] = layer.mains;
-  const pos = (i: number) => toLatLng(points[i].x, points[i].y);
+  const centers = useMemo(
+    () =>
+      new Map([...shapes].map(([i, z]) => [i, center(z, [-points[i].y, points[i].x])] as const)),
+    [shapes, points],
+  );
+  const pos = (i: number) => centers.get(i) ?? toLatLng(points[i].x, points[i].y);
   const rnd = randomized(layer);
   const side = us ?? 0;
   const res = useMemo(() => solve(layer, picked, side), [layer, picked, side]);
