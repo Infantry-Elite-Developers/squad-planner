@@ -6820,6 +6820,12 @@ button.cl-g:hover {
     linear-gradient(90deg, rgba(70, 124, 166, 0.42) 1px, transparent 1px) 0 0 / 24px 24px,
     #d6d3ce;
 }
+:root[data-theme="chinchilla"] .logo-txt {
+  font: 800 21px / 1 var(--sp-font-num);
+}
+:root[data-theme="chinchilla"] .logo-txt b {
+  font-size: 15px;
+}
 .map-base {
   display: none;
 }
