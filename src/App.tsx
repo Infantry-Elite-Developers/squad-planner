@@ -87,6 +87,7 @@ const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
 const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
 const Stats = lazy(() => import("./components/Stats"));
+const UkEditor = lazy(() => import("./components/UkEditor"));
 const Tour = lazy(() => import("./components/Tour"));
 import { readRoom, saveRoom, useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
@@ -318,6 +319,8 @@ export default function App({ me }: { me: Me | null }) {
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
   const [stats, setStats] = useState(false);
   const closeStats = useCallback(() => setStats(false), []);
+  const [ukEditor, setUkEditor] = useState(false);
+  const closeUk = useCallback(() => setUkEditor(false), []);
   const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
@@ -2572,6 +2575,7 @@ export default function App({ me }: { me: Me | null }) {
                 onMine={() => setMine(true)}
                 onTickets={(id) => setDesk({ id })}
                 onStats={() => setStats(true)}
+                onUk={() => setUkEditor(true)}
               />
             ) : (
               <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
@@ -3019,6 +3023,11 @@ export default function App({ me }: { me: Me | null }) {
         {stats && (
           <Suspense fallback={null}>
             <Stats onClose={closeStats} />
+          </Suspense>
+        )}
+        {ukEditor && (
+          <Suspense fallback={null}>
+            <UkEditor onClose={closeUk} onDone={flash} />
           </Suspense>
         )}
         {mine && (

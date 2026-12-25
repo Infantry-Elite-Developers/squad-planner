@@ -3369,3 +3369,42 @@ test("the clan name behind the map shows only once the map is fully off it, neve
   }).toPass();
   await expect(mark).toBeHidden();
 });
+
+test("the translator fixes a ukrainian string on the site and every visitor sees it", async ({
+  browser,
+}) => {
+  const a = await open(browser, "a");
+  await a.locator(".acct-btn").click();
+  await expect(a.locator(".acct-pop")).toBeVisible();
+  await expect(a.locator(".acct-item", { hasText: "Украинский перевод" })).toHaveCount(0);
+
+  const b = await open(browser, "b");
+  await b.locator(".acct-btn").click();
+  await b.locator(".acct-item", { hasText: "Украинский перевод" }).click();
+  const page = b.locator(".uk-ed");
+  await page.locator(".tadmin-q").fill("Поделиться");
+  await page.locator("li button", { hasText: "Поділитися" }).first().click();
+  const save = page.locator("button", { hasText: "Сохранить и дальше" });
+  await expect(save).toBeDisabled();
+  await page.locator("textarea").fill("Прибрати {n} <b>");
+  await expect(page.locator(".uk-wrong")).toBeVisible();
+  await expect(save).toBeDisabled();
+  await page.locator("textarea").fill("Скинути");
+  await save.click();
+  await expect(page.locator("li button", { hasText: "Скинути" })).toBeVisible();
+
+  const guest = await open(browser, null);
+  const seen = () =>
+    guest.evaluate(async () => {
+      localStorage.setItem("sqp:lang", "uk");
+      return ((await (await fetch("/api/uk")).json()) as Record<string, string>)["Поделиться"];
+    });
+  expect(await seen()).toBe("Скинути");
+  await guest.reload();
+  await expect(guest.locator(".topbar button.primary[title='Скинути']")).toBeVisible();
+
+  await page.locator("li button", { hasText: "Скинути" }).click();
+  await page.locator("button", { hasText: "Вернуть как было" }).click();
+  await expect(page.locator("li button", { hasText: "Поділитися" }).first()).toBeVisible();
+  expect(await seen()).toBeUndefined();
+});

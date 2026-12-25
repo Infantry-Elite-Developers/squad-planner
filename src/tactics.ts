@@ -111,6 +111,8 @@ export type Stats = {
     tactics: number;
   }[];
 };
+export const getUk = () => call<Record<string, string>>("/api/uk");
+export const saveUk = (key: string, value: string) => call<void>("/api/uk", "POST", { key, value });
 export const getStats = (days: number) => call<Stats>(`/api/stats?days=${days}`);
 export const listTickets = (status: string, q: string) =>
   call<TicketRow[]>(`/api/reports?status=${status}&q=${encodeURIComponent(q)}`);

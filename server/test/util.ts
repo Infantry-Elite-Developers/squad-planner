@@ -10,6 +10,7 @@ Object.assign(process.env, {
   DISCORD_ROLE: "squad-role",
   DISCORD_ADMIN: "boss-role",
   DISCORD_ADMINS: "777",
+  DISCORD_TRANSLATORS: "555, 556",
 });
 
 export const H = { host: "localhost:5173", origin: "http://localhost:5173" };

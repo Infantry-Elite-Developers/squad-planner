@@ -5,6 +5,7 @@ export type Me = {
   admin: boolean;
   clan: boolean;
   staff?: boolean;
+  translator?: boolean;
 };
 
 const NEXT = "sqp:next";
