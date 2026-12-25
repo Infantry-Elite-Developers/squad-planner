@@ -655,6 +655,24 @@ test("a squad taken apart in phase 2 keeps its name and color in phase 1", async
   await expect.poll(looks).toEqual({ name: "Альфа", color: true });
 });
 
+test("one stuck palette icon does not keep the others hidden", async ({ browser }) => {
+  const ctx = await browser.newContext({ baseURL: "http://localhost:5180" });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  const icons = p.locator(".library .obj img");
+  await expect(icons.first()).toBeVisible();
+  const src = (await icons.last().getAttribute("src"))!;
+  let stuck = 0;
+  await p.route(`**${src}`, () => {
+    stuck++;
+  });
+  await p.reload({ waitUntil: "commit" });
+  await expect(icons.first()).toBeVisible({ timeout: 9000 });
+  expect(stuck).toBeGreaterThan(0);
+  await ctx.close();
+});
+
 test("palette icons appear all at once instead of popping in one by one", async ({ browser }) => {
   const ctx = await browser.newContext({
     baseURL: "http://localhost:5180",
