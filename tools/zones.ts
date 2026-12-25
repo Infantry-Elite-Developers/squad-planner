@@ -4,6 +4,7 @@ import { origin } from "./origin.ts";
 type Box = {
   extent_x: number;
   extent_y: number;
+  extent_z: number;
   rotation_x: number;
   rotation_y: number;
   rotation_z: number;
@@ -90,7 +91,12 @@ function shape(o: Obj, c0: Corner): Shape | null {
     };
   if (o.isCapsule) {
     const r = Number(o.capsuleRadius ?? o.sphereRadius);
-    const len = Number(o.capsuleLength ?? r);
+    if (o.capsuleLength === undefined) {
+      const lying = Math.abs(b.rotation_y) > 45 && Math.abs(b.rotation_y) < 135;
+      const half = lying ? b.extent_z - r : 0;
+      return { p: [x, y, m(r), m(half), half ? Math.round((b.rotation_z + 90) * 10) / 10 : 0] };
+    }
+    const len = Number(o.capsuleLength);
     return { p: [x, y, m(r), m(len - r), len !== r ? turn(b) : 0] };
   }
   return null;
@@ -150,15 +156,20 @@ async function layer(id: string) {
     mapTextureCorners: Corner[];
     border?: BorderPt[];
     objectives: Record<string, Objective | { points: Objective[] }>;
+    capturePoints?: { points?: { objectives?: Objective[] } };
     mapAssets?: { protectionZones?: Protection[] };
   };
 }
+
+const far = (a: [number, number][], b: [number, number][]) =>
+  Math.max(...a.map(([x, y]) => Math.min(...b.map(([u, v]) => Math.hypot(x - u, y - v)))));
 
 let requests = 0;
 for (const [map, data] of Object.entries(maps)) {
   if (only.length && !only.includes(map)) continue;
   const found: Record<string, Shape[]> = {};
   let border: [number, number][] | null = null;
+  const own: [string, [number, number][]][] = [];
   const order = [...data.layers].sort(
     (a, b) => Number(b.mode === "RAAS") - Number(a.mode === "RAAS"),
   );
@@ -177,7 +188,11 @@ for (const [map, data] of Object.entries(maps)) {
       continue;
     }
     const c0 = origin(l.id, L.mapTextureCorners);
-    if (!border && (L.border?.length ?? 0) >= 3) border = spline(L.border!, c0);
+    if ((L.border?.length ?? 0) >= 3) {
+      const line = spline(L.border!, c0);
+      border ??= line;
+      own.push([l.id, line]);
+    }
     const all = Object.values(L.objectives).flatMap((v) => ("points" in v ? v.points : [v]));
     const used = new Set(l.lanes.flatMap((lane) => lane.clusters.flat()));
     for (const o of all) {
@@ -211,6 +226,18 @@ for (const [map, data] of Object.entries(maps)) {
     const L = await layer(l.id);
     if (!L || l.mains.length < 2) continue;
     const c0 = origin(l.id, L.mapTextureCorners);
+    const base = (team: string) => {
+      const o = (L.objectives[team === "1" ? "00-Team1 Main" : "Z-Team2 Main"] ??
+        L.capturePoints?.points?.objectives?.find((p) =>
+          p.objectName?.includes(`Team${team}Main`),
+        )) as Objective | undefined;
+      if (!o) return undefined;
+      const x = m(o.location_x - c0.location_x);
+      const y = m(o.location_y - c0.location_y);
+      return l.mains
+        .map(([mx, my], i) => [Math.hypot(mx - x, my - y), i])
+        .sort((p, q) => p[0] - q[0])[0][1];
+    };
     for (const z of L.mapAssets?.protectionZones ?? []) {
       if (z.teamid === "0" || Math.abs(z.objects[0]?.boxExtent?.extent_x ?? 0) < 100) continue;
       const lock = m(Number(z.deployableLockDistance ?? 0));
@@ -219,15 +246,23 @@ for (const [map, data] of Object.entries(maps)) {
         if (!sh) continue;
         const x = m(o.location_x - c0.location_x);
         const y = m(o.location_y - c0.location_y);
-        const k = l.mains
-          .map(([mx, my], i) => [Math.hypot(mx - x, my - y), i])
-          .sort((p, q) => p[0] - q[0])[0][1];
+        const k =
+          base(z.teamid) ??
+          l.mains
+            .map(([mx, my], i) => [Math.hypot(mx - x, my - y), i])
+            .sort((p, q) => p[0] - q[0])[0][1];
         (found[`m${k}:${l.id}`] ??= []).push(sh);
         if (lock) (found[`n${k}:${l.id}`] ??= []).push(grow(sh, lock));
       }
     }
   }
-  if (border) borders[map] = border;
+  if (border) {
+    borders[map] = border;
+    for (const [id, line] of own) {
+      delete borders[id];
+      if (Math.max(far(line, border), far(border, line)) > 20) borders[id] = line;
+    }
+  }
   writeFileSync(new URL(`${map}.json`, out), JSON.stringify(found) + "\n");
   console.log(
     `${map}: ${Object.keys(found).filter((k) => /^\d+$/.test(k)).length}/${data.points.length} points, by layer ${Object.keys(found).filter((k) => /^[A-Za-z].*:\d+$/.test(k)).length}, mains ${Object.keys(found).filter((k) => k.startsWith("m")).length}${border ? `, border ${border.length}` : ""}`,

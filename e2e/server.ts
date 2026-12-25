@@ -7,6 +7,7 @@ process.env.DISCORD_ID = "e2e";
 process.env.DISCORD_SECRET = "e2e";
 process.env.DISCORD_GUILD = "e2e";
 process.env.DISCORD_ROLE = "e2e";
+process.env.DISCORD_TRANSLATORS = "2";
 const API = "https://discord.com/api/v10";
 const people: Record<string, { id: string; name: string }> = {
   "Bearer e2e-alpha": { id: "1", name: "Alpha" },

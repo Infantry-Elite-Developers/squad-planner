@@ -30,8 +30,33 @@ const read = (): Lang => {
 
 export const lang = read();
 document.documentElement.lang = lang;
-const dicts: Record<Lang, Record<string, string>> = { ru, en, uk };
-const dict = dicts[lang];
+type Dict = Record<string, string>;
+export const dicts: { ru: Dict; en: Dict; ukFile: Dict } = { ru, en, ukFile: uk };
+
+const EDITS = "sqp:uk";
+
+const ukEdits = async (): Promise<Dict> => {
+  try {
+    const r = await fetch("/api/uk", { signal: AbortSignal.timeout(1500) });
+    if (!r.ok) throw new Error(String(r.status));
+    const text = await r.text();
+    const edits = JSON.parse(text) as Dict;
+    try {
+      localStorage.setItem(EDITS, text);
+    } catch {
+      return edits;
+    }
+    return edits;
+  } catch {
+    try {
+      return JSON.parse(localStorage.getItem(EDITS) ?? "{}") as Dict;
+    } catch {
+      return {};
+    }
+  }
+};
+
+const dict: Dict = lang === "uk" ? { ...uk, ...(await ukEdits()) } : dicts[lang];
 
 export const locale = { ru: "ru-RU", en: "en-GB", uk: "uk-UA" }[lang];
 

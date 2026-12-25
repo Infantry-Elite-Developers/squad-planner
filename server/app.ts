@@ -16,6 +16,7 @@ import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
 import { reportRoute } from "./report.ts";
 import { statsRoute } from "./stats.ts";
 import { streamRoute } from "./stream.ts";
+import { ukRoute } from "./uk.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -177,7 +178,7 @@ export async function build(
         "/api/reports/check",
         "/api/reports/hook",
       ].includes(req.url) ||
-      (req.method === "GET" && req.url.startsWith("/api/share/"));
+      (req.method === "GET" && (req.url === "/api/uk" || req.url.startsWith("/api/share/")));
     if (checked === "unavailable" && (!isOpen || req.url === "/api/me"))
       return reply.code(503).send({ error: "discord unavailable" });
     if (!req.user && !isOpen) return reply.code(401).send({ error: "login required" });
@@ -185,6 +186,7 @@ export async function build(
   statsRoute(app, db);
   auth(app, db);
   streamRoute(app);
+  ukRoute(app, db);
   app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
     if (err.statusCode && err.statusCode < 500) return reply.send(err);
     req.log.error({ src: "srv", user: req.user?.id, err }, "server error");

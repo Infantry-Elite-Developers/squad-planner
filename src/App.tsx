@@ -39,6 +39,7 @@ import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
   CollabIcon,
+  CopyIcon,
   GearIcon,
   InfoIcon,
   LinkIcon,
@@ -55,7 +56,9 @@ import type { Point } from "./map/coords";
 import CurPoints from "./components/CurPoints";
 import { PING_LIFE, type Ping } from "./components/Pings";
 import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
-import { loadZones, type Zones } from "./map/zones";
+import type { Zones } from "./map/shapes";
+import { fit } from "./map/border";
+import { loadZones } from "./map/zones";
 import { advance, click, randomized } from "./map/solver";
 import borders from "./data/borders.json";
 import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
@@ -91,6 +94,7 @@ const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
 const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
 const Stats = lazy(() => import("./components/Stats"));
+const UkEditor = lazy(() => import("./components/UkEditor"));
 const Tour = lazy(() => import("./components/Tour"));
 import { readRoom, saveRoom, useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
@@ -111,7 +115,7 @@ import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import Profile from "./components/Profile";
-import { gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
+import { graphGun, gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
 import {
@@ -147,7 +151,8 @@ const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   isBool((v as { r: unknown }).r);
 import { stop, setMapK } from "./sim";
 import { savePng } from "./exportImage.ts";
-import { Coord, setCursor } from "./cursor";
+import { Coord, cursorAt, setCursor } from "./cursor";
+import { copyOf, regroup, shiftBeside, shiftTo, type Clip } from "./clip";
 import { LabelsCtx } from "./labels";
 import { okLoss, type Loss } from "./losses";
 import { useHistory } from "./history";
@@ -162,6 +167,7 @@ const LANGS = [
   ["en", "EN", "English"],
   ["uk", "UA", "Українська"],
 ] as const;
+const COPY_GAP = 30;
 const NO_NAMES: Record<number, string> = {};
 const NO_LINES: Drawing[] = [];
 const upsert = <T extends { id: string }>(list: T[] | undefined, id: string, v: T | undefined) => {
@@ -330,6 +336,8 @@ export default function App({ me }: { me: Me | null }) {
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
   const [stats, setStats] = useState(false);
   const closeStats = useCallback(() => setStats(false), []);
+  const [ukEditor, setUkEditor] = useState(false);
+  const closeUk = useCallback(() => setUkEditor(false), []);
   const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
@@ -456,6 +464,7 @@ export default function App({ me }: { me: Me | null }) {
   const [calcHot, setCalcHot] = useState<string | null>(null);
   const [calcSel, setCalcSel] = useState<string | null>(null);
   const [profGun, setProfGun] = useState<string | null>(null);
+  const shownGun = profGun && calcSel ? graphGun(calc, calcSel, profGun) : null;
   const closeProfile = useCallback(() => setProfGun(null), []);
   const openProfile = (mark: string, gun: string) => {
     setCalcSel(mark);
@@ -826,6 +835,18 @@ export default function App({ me }: { me: Me | null }) {
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
+  const border = BORDERS[layerId] ?? BORDERS[mapId];
+  const edge = useMemo<[number, number][]>(() => {
+    const { width: w, height: h } = MAPS.find((m) => m.id === mapId)!;
+    return border
+      ? fit(border, w, h)
+      : [
+          [0, 0],
+          [w, 0],
+          [w, h],
+          [0, h],
+        ];
+  }, [border, mapId]);
   const receivePoints = useEffectEvent((event: MessageEvent) => {
     if (!layer || !randomized(layer) || room?.view) return;
     let data;
@@ -1380,6 +1401,7 @@ export default function App({ me }: { me: Me | null }) {
           onToggle={toggle}
           onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
+          edge={edge}
           teams={deckTeams}
         />
       ) : null,
@@ -1395,6 +1417,7 @@ export default function App({ me }: { me: Me | null }) {
       toggle,
       pickMain,
       caps,
+      edge,
       mapId,
       deckTeams,
     ],
@@ -1733,6 +1756,53 @@ export default function App({ me }: { me: Me | null }) {
         if (onMap(k, mapId)) for (const o of list) if (o.g && o.g > 0) out.add(o.g);
     return out;
   }, [plans, lines, mapId]);
+  const clip = useRef<Clip<Placed, Drawing> | null>(null);
+  const copySel = (): Clip<Placed, Drawing> => ({
+    map: mapId,
+    objs: objects.filter((o) => selAll.has(o.id)),
+    lines: draws.filter((d) => selAll.has(d.id)),
+  });
+  const paste = (from: Clip<Placed, Drawing>, at: Point | null) => {
+    const here = new Set([...objects, ...draws].flatMap((o) => (o.g ? [o.g] : [])));
+    const used = new Set([...squadNums, ...mapNums]);
+    const { to, full } = regroup(from, here, used, from.map === mapId);
+    const by = at
+      ? shiftTo(from, at, map.width, map.height)
+      : shiftBeside(from, COPY_GAP, map.width);
+    const out = copyOf(from, by, to, () => crypto.randomUUID());
+    const fresh = [...to.values()];
+    editNames((m) => {
+      for (const g of fresh) if (g > 0 && !(g in m)) m[g] = "";
+    });
+    setBoth([...objects, ...out.objs], [...draws, ...out.lines]);
+    const all = [...out.objs, ...out.lines];
+    for (const g of fresh)
+      if (!here.has(g))
+        claim(
+          g,
+          all.filter((o) => o.g === g).map((o) => o.id),
+        );
+    setArmed(null);
+    setSel(all.map((o) => o.id));
+    if (full) flash(tr("Максимум 9 отрядов"));
+  };
+  const copyKeys = (e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || toolRef.current === "calc") return;
+    if ((e.target as Element).closest?.("input, textarea")) return;
+    if (e.code === "KeyC" && selAll.size && !getSelection()?.toString()) {
+      e.preventDefault();
+      clip.current = copySel();
+      flash(tr("Скопировано: {n}", { n: selAll.size }));
+    }
+    if (e.code === "KeyV" && clip.current) {
+      e.preventDefault();
+      paste(clip.current, cursorAt());
+    }
+  };
+  useEffect(() => {
+    window.addEventListener("keydown", copyKeys);
+    return () => window.removeEventListener("keydown", copyKeys);
+  });
   const custom = gcols[mapId] ?? NO_NAMES;
   const numsKey = squadNums.join(",");
   const colors = useMemo(() => {
@@ -2301,6 +2371,13 @@ export default function App({ me }: { me: Me | null }) {
       {(selGroup || !redSel || selAll.size > 1) && (
         <button onClick={toggleGroup}>{groupLabel}</button>
       )}
+      <button
+        title={tr("Копия рядом (Ctrl+C, Ctrl+V)")}
+        aria-label={tr("Копия рядом")}
+        onClick={() => paste(copySel(), null)}
+      >
+        <CopyIcon />
+      </button>
       {selIds.size > 0 && (
         <>
           <button title={tr("Повернуть влево на 15°")} onClick={() => turnSel(-15)}>
@@ -2591,6 +2668,7 @@ export default function App({ me }: { me: Me | null }) {
                 onMine={() => setMine(true)}
                 onTickets={(id) => setDesk({ id })}
                 onStats={() => setStats(true)}
+                onUk={() => setUkEditor(true)}
               />
             ) : (
               <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
@@ -2726,7 +2804,7 @@ export default function App({ me }: { me: Me | null }) {
               imageUrl={map.image}
               width={map.width}
               height={map.height}
-              border={BORDERS[map.id]}
+              border={border}
               showGrid={showGrid}
               grid100={grid100}
               grid33={grid33}
@@ -2804,11 +2882,11 @@ export default function App({ me }: { me: Me | null }) {
                 <Guest head />
               </Suspense>
             )}
-            {mortar && profGun && calcSel && profileFor(calc, calcSel, profGun) && (
+            {mortar && shownGun && calcSel && profileFor(calc, calcSel, shownGun) && (
               <Profile
                 calc={calc}
                 markId={calcSel}
-                gunId={profGun}
+                gunId={shownGun}
                 phone={narrow}
                 onClose={closeProfile}
               />
@@ -3056,6 +3134,11 @@ export default function App({ me }: { me: Me | null }) {
         {stats && (
           <Suspense fallback={null}>
             <Stats onClose={closeStats} />
+          </Suspense>
+        )}
+        {ukEditor && (
+          <Suspense fallback={null}>
+            <UkEditor onClose={closeUk} onDone={flash} />
           </Suspense>
         )}
         {mine && (

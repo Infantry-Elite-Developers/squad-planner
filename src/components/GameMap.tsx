@@ -19,7 +19,6 @@ import {
   point,
   type Bounds,
   type LayerEvent,
-  type LeafletMouseEvent,
   type ZoomAnimEvent,
 } from "leaflet";
 import { PHONE, TOUCH } from "../touch";
@@ -376,23 +375,15 @@ function DragTolerance() {
       if (d) d.options.clickTolerance = dbl ? DOUBLE_TOLERANCE : DRAG_TOLERANCE;
     };
     const up = () => (last = performance.now());
-    const dblclick = (e: LeafletMouseEvent) => {
-      if (zooming || !map.doubleClickZoom.enabled()) return;
-      const delta = map.options.zoomDelta ?? 0.5;
-      const next = map.getZoom() + (e.originalEvent.shiftKey ? -delta : delta);
-      map.setZoomAround(e.containerPoint, next, { animate: true });
-    };
     el.addEventListener("pointerdown", down, true);
     el.addEventListener("pointerup", up, true);
     map.on("zoomstart", onZoomStart);
     map.on("zoomend", onZoomEnd);
-    map.on("dblclick", dblclick);
     return () => {
       el.removeEventListener("pointerdown", down, true);
       el.removeEventListener("pointerup", up, true);
       map.off("zoomstart", onZoomStart);
       map.off("zoomend", onZoomEnd);
-      map.off("dblclick", dblclick);
       if (reenable) map.dragging.enable();
     };
   }, [map]);
@@ -767,7 +758,6 @@ function GameMap({
       zoomSnap={0.25}
       zoomDelta={0.5}
       inertia={false}
-      doubleClickZoom={false}
       tapHold={false}
       boxZoom={false}
       attributionControl={false}

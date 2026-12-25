@@ -1104,20 +1104,17 @@ button:focus-visible {
   letter-spacing: 0.04em;
 }
 .main-part {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  pointer-events: none;
-  padding: 1px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
   border-radius: 4px;
-  border: 1px solid #c9ced6;
-  background: rgba(21, 20, 19, 0.78);
+  border: 2px solid #c9ced6;
+  background: rgba(21, 20, 19, 0.85);
   color: #fff;
-  font: 700 10px var(--sp-font);
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 3px #000;
+  font: 700 12px/1 var(--sp-font);
 }
 .main-part.us {
   border-color: #1e9ce6;
@@ -2082,7 +2079,6 @@ button:focus-visible {
   width: 30px;
   padding: 4px 0;
   font-weight: 700;
-  box-shadow: -8px 0 8px var(--sp-bg-panel);
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .ph-n,
@@ -4926,6 +4922,106 @@ i.lvl.high {
   padding: 8px 10px;
   resize: vertical;
 }
+.uk-ed .tadmin-filters {
+  align-items: center;
+}
+.uk-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.uk-ed .tadmin-list ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.uk-ed .tadmin-list li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
+}
+.uk-progress {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.uk-progress span {
+  display: flex;
+  justify-content: space-between;
+}
+.uk-progress progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: var(--sp-radius-pill);
+  overflow: hidden;
+  background: var(--sp-bg-raised);
+  appearance: none;
+}
+.uk-progress progress::-webkit-progress-bar {
+  background: var(--sp-bg-raised);
+}
+.uk-progress progress::-webkit-progress-value {
+  background: #2fbf71;
+}
+.uk-progress progress::-moz-progress-bar {
+  background: #2fbf71;
+}
+.uk-ru {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.uk-ok::before {
+  content: "✓";
+  color: #7ee2a8;
+  font-weight: 700;
+}
+.uk-src {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.uk-none,
+.uk-draft,
+.dialog .uk-wrong {
+  color: var(--sp-danger-ink);
+}
+.uk-draft {
+  font-size: 12px;
+}
+.tadmin-one .uk-orig {
+  display: block;
+  margin: 0 0 14px;
+}
+.uk-orig dd {
+  margin: 2px 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.uk-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  font: 500 14px var(--sp-font-num);
+  color: var(--sp-text-3);
+}
+.uk-field textarea {
+  color: var(--sp-text);
+  font-family: var(--sp-font);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 110px;
+  padding: 8px 10px;
+  resize: vertical;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.uk-field textarea[aria-invalid="true"] {
+  border-color: var(--sp-danger);
+}
+.uk-ed .dialog-actions {
+  margin: 4px 0 8px;
+}
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .dialog.tadmin {
     width: calc(100vw - 16px);
@@ -5472,6 +5568,18 @@ button.cl-g:hover {
 .leaflet-tooltip.calc-label::before {
   display: none;
 }
+.stage .leaflet-tooltip.calc-label.full {
+  z-index: 1;
+}
+.stage .leaflet-tooltip.calc-label.small {
+  padding: 1px 6px 2px;
+}
+.calc-label.small .cl-aim {
+  font-size: 15px;
+}
+.calc-label.hid {
+  visibility: hidden;
+}
 .calc-label.off {
   border-color: rgba(229, 72, 77, 0.55);
 }
@@ -5554,11 +5662,6 @@ button.cl-g:hover {
 }
 .calc-label.off .cl-aim {
   font: 600 12px var(--sp-font);
-  color: var(--sp-danger-ink);
-}
-.cl-pct {
-  font-size: 11px;
-  font-weight: 600;
   color: var(--sp-danger-ink);
 }
 .cl-sub {
