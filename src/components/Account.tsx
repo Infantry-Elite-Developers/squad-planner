@@ -3,7 +3,7 @@ import { useDismiss } from "../dismiss";
 import { avatar, logout, type Me } from "../auth";
 import { locale, tr } from "../i18n";
 import { markRead, useNotices } from "../notices";
-import { ChartIcon, FlagIcon, InboxIcon, LogOutIcon, ShieldIcon } from "./Icons";
+import { ChartIcon, FlagIcon, GlobeIcon, InboxIcon, LogOutIcon, ShieldIcon } from "./Icons";
 
 const when = (t: number) =>
   new Date(t).toLocaleString(locale, {
@@ -19,6 +19,7 @@ export default function Account({
   onMine,
   onTickets,
   onStats,
+  onUk,
   waiting,
 }: {
   me: Me;
@@ -26,6 +27,7 @@ export default function Account({
   onMine: () => void;
   onTickets: (id?: number) => void;
   onStats: () => void;
+  onUk: () => void;
   waiting: number;
 }) {
   const [open, setOpen] = useState(false);
@@ -108,6 +110,12 @@ export default function Account({
             <button className="acct-item" onClick={go(onStats)}>
               <ChartIcon />
               {tr("Статистика")}
+            </button>
+          )}
+          {me.translator && (
+            <button className="acct-item" onClick={go(onUk)}>
+              <GlobeIcon />
+              {tr("Украинский перевод")}
             </button>
           )}
           <button className="acct-item out" onClick={logout}>

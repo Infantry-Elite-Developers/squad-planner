@@ -3521,6 +3521,93 @@ test("the clan name behind the map shows only once the map is fully off it, neve
   await expect(mark).toBeHidden();
 });
 
+test("the translator fixes a ukrainian string on the site and every visitor sees it", async ({
+  browser,
+}) => {
+  const a = await open(browser, "a");
+  await a.locator(".acct-btn").click();
+  await expect(a.locator(".acct-pop")).toBeVisible();
+  await expect(a.locator(".acct-item", { hasText: "Украинский перевод" })).toHaveCount(0);
+
+  const b = await open(browser, "b");
+  await b.locator(".acct-btn").click();
+  await b.locator(".acct-item", { hasText: "Украинский перевод" }).click();
+  const page = b.locator(".uk-ed");
+  const progress = page.locator(".uk-progress");
+  await expect(progress).toContainText(/Готово 0 из \d+0%/);
+  await expect(page.locator("li button").first()).toContainText("Нет перевода");
+  const row = page.locator("li button").filter({
+    has: b.locator(".tadmin-text", { hasText: /^Поделиться$/ }),
+  });
+  await page.locator(".tadmin-q").fill("Поделиться");
+  await row.click();
+  const done = page.locator(".dialog-actions .primary");
+  await expect(done).toBeEnabled();
+  await page.locator("textarea").fill("Скинути <b>");
+  await expect(page.locator(".uk-wrong")).toBeVisible();
+  await expect(done).toBeDisabled();
+  await page.locator("textarea").fill("Скинути");
+  await done.click();
+  await expect(row).toHaveCount(0);
+  await expect(progress).toContainText("Готово 1 из");
+  await expect(page.locator(".uk-orig dd").first()).not.toHaveText("Поделиться");
+
+  const guest = await open(browser, null);
+  const seen = () =>
+    guest.evaluate(async () => {
+      localStorage.setItem("sqp:lang", "uk");
+      return ((await (await fetch("/api/uk")).json()) as Record<string, string>)["Поделиться"];
+    });
+  expect(await seen()).toBe("Скинути");
+  await guest.reload();
+  await expect(guest.locator(".topbar button.primary[title='Скинути']")).toBeVisible();
+
+  await page.locator(".tadmin-filters button", { hasText: /^Готово$/ }).click();
+  await row.click();
+  await expect(done).toBeDisabled();
+  await page.locator("button", { hasText: "Вернуть как было" }).click();
+  await expect(progress).toContainText("Готово 0 из");
+  expect(await seen()).toBeUndefined();
+});
+
+test("a squad is copied with its formation under the cursor or next to itself", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const spots = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return (Object.values(s.plans ?? {}) as { x: number; y: number; g?: number }[][])
+        .flat()
+        .map((o) => ({ x: o.x, y: o.y, g: o.g ?? 0 }));
+    });
+  for (const [x, y] of [
+    [500, 300],
+    [560, 330],
+    [530, 380],
+  ])
+    await place(p, x, y);
+  await ctrlBox(p, 470, 270, 590, 410);
+  await p.keyboard.press("g");
+  await p.keyboard.press("Control+c");
+  await p.mouse.move(750, 500);
+  await p.keyboard.press("Control+v");
+  await expect.poll(async () => (await spots()).map((o) => o.g)).toEqual([1, 1, 1, 2, 2, 2]);
+  const all = await spots();
+  const shape = (l: typeof all) =>
+    l.map((o) => [Math.round(o.x - l[0].x), Math.round(o.y - l[0].y)]);
+  expect(shape(all.slice(3))).toEqual(shape(all.slice(0, 3)));
+  await expect(p.locator(".sel-bar .sel-n")).toHaveText("Выделено: 3");
+  await p.keyboard.press("Control+z");
+  await expect.poll(async () => (await spots()).length).toBe(3);
+  await p.mouse.click(500, 300);
+  await p.locator(".sel-bar button[aria-label='Копия рядом']").click();
+  await expect.poll(async () => (await spots()).map((o) => o.g)).toEqual([1, 1, 1, 2, 2, 2]);
+  const next = await spots();
+  expect(shape(next.slice(3))).toEqual(shape(next.slice(0, 3)));
+  expect(next[3].x).toBeGreaterThan(next[1].x);
+});
+
 test("travel time playback brings every vehicle to the end and survives a hidden tab", async ({
   browser,
 }) => {

@@ -4903,6 +4903,106 @@ i.lvl.high {
   padding: 8px 10px;
   resize: vertical;
 }
+.uk-ed .tadmin-filters {
+  align-items: center;
+}
+.uk-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.uk-ed .tadmin-list ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.uk-ed .tadmin-list li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
+}
+.uk-progress {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.uk-progress span {
+  display: flex;
+  justify-content: space-between;
+}
+.uk-progress progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: var(--sp-radius-pill);
+  overflow: hidden;
+  background: var(--sp-bg-raised);
+  appearance: none;
+}
+.uk-progress progress::-webkit-progress-bar {
+  background: var(--sp-bg-raised);
+}
+.uk-progress progress::-webkit-progress-value {
+  background: #2fbf71;
+}
+.uk-progress progress::-moz-progress-bar {
+  background: #2fbf71;
+}
+.uk-ru {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.uk-ok::before {
+  content: "✓";
+  color: #7ee2a8;
+  font-weight: 700;
+}
+.uk-src {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.uk-none,
+.uk-draft,
+.dialog .uk-wrong {
+  color: var(--sp-danger-ink);
+}
+.uk-draft {
+  font-size: 12px;
+}
+.tadmin-one .uk-orig {
+  display: block;
+  margin: 0 0 14px;
+}
+.uk-orig dd {
+  margin: 2px 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.uk-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  font: 500 14px var(--sp-font-num);
+  color: var(--sp-text-3);
+}
+.uk-field textarea {
+  color: var(--sp-text);
+  font-family: var(--sp-font);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 110px;
+  padding: 8px 10px;
+  resize: vertical;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.uk-field textarea[aria-invalid="true"] {
+  border-color: var(--sp-danger);
+}
+.uk-ed .dialog-actions {
+  margin: 4px 0 8px;
+}
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .dialog.tadmin {
     width: calc(100vw - 16px);
