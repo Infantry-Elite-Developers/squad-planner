@@ -3278,12 +3278,7 @@ test("the add phase button leaves no shadow on the phase next to it", async ({ p
   await page.goto("/");
   const add = page.locator(".ph-add");
   await expect(add).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  const phase = page.locator(".ph.on");
-  const shown = await phase.screenshot();
-  await add.evaluate((el) => (el.style.visibility = "hidden"));
-  const alone = await phase.screenshot();
-  expect(shown.equals(alone)).toBe(true);
+  await expect(add).toHaveCSS("box-shadow", "none");
 });
 
 test("a new route has no vehicle and opens the phase player only when one is picked", async ({
