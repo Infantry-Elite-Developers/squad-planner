@@ -14,19 +14,23 @@ type Props = {
 
 const PICK = SIDES.filter((s) => s.id === "blue" || s.id === "red");
 const SHOWN = OBJECTS.filter((o) => GROUPS.some((g) => g.id === o.group));
+const PATIENCE = 4000;
 const ready = new Set<Side>();
 const loads = new Map<Side, Promise<unknown>>();
 const preload = (side: Side) => {
   if (!loads.has(side))
     loads.set(
       side,
-      Promise.all(
-        SHOWN.map((o) => {
-          const img = new Image();
-          img.src = iconUrl(o.id, side);
-          return img.decode().catch(() => undefined);
-        }),
-      ),
+      Promise.race([
+        Promise.all(
+          SHOWN.map((o) => {
+            const img = new Image();
+            img.src = iconUrl(o.id, side);
+            return img.decode().catch(() => undefined);
+          }),
+        ),
+        new Promise((done) => setTimeout(done, PATIENCE)),
+      ]),
     );
   return loads.get(side)!;
 };
