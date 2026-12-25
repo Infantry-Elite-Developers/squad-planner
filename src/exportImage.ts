@@ -9,6 +9,7 @@ const SKIP = [
   "sel-anchor",
   "peer-cursor",
   "leaflet-tile",
+  "map-base",
 ];
 const PAD = 24;
 const TARGET = TOUCH ? 1200 : 2200;

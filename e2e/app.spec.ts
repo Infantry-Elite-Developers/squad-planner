@@ -3369,3 +3369,78 @@ test("the clan name behind the map shows only once the map is fully off it, neve
   }).toPass();
   await expect(mark).toBeHidden();
 });
+
+test("a link with the chinchilla theme turns it on, cleans the address and stays until another theme is picked", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1920, height: 1080 },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.clock.install();
+  await p.goto("/?theme=chinchilla");
+  const html = p.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "chinchilla");
+  expect(new URL(p.url()).search).toBe("");
+  const hop = p.locator(".guest-btn.up");
+  await expect(hop).toHaveCount(1);
+  await p.clock.fastForward(20100);
+  await expect(hop).toHaveCount(0);
+  const ears = await p.locator(".guest-btn").evaluate(async (btn) => {
+    const img = btn.querySelector("img")!;
+    await Promise.all(img.getAnimations().map((a) => a.finished));
+    return btn.getBoundingClientRect().bottom - img.getBoundingClientRect().top;
+  });
+  expect(ears).toBeGreaterThan(8);
+  await p.clock.fastForward(1600);
+  await expect(hop).toHaveCount(1);
+  const gap = await p.locator(".guest-btn").evaluate((btn) => {
+    const img = btn.querySelector("img")!;
+    const [jump] = img.getAnimations();
+    jump.pause();
+    return Math.max(
+      ...Array.from({ length: 50 }, (_, i) => {
+        jump.currentTime = i * 10;
+        return btn.getBoundingClientRect().bottom - img.getBoundingClientRect().bottom;
+      }),
+    );
+  });
+  expect(gap).toBeLessThan(0.6);
+  await expect(hop).toHaveCount(1);
+  await p.locator(".guest-btn").click();
+  const card = p.locator(".guest-card");
+  await expect(card.locator("a")).toHaveCount(3);
+  await expect(card.locator("a").first()).toHaveAttribute(
+    "href",
+    "https://www.youtube.com/@chinchillasquad",
+  );
+  await p.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(p.locator(".map-mark")).toHaveText("ПЕХЭЛИТАCHIN CHILLA");
+  await expect(p.locator(".map-base")).toHaveCSS("background-color", "rgb(21, 20, 19)");
+  const notes = p.locator(".doodle");
+  await expect(notes.first()).toBeAttached();
+  const first = await notes.first().elementHandle();
+  for (let i = 0; i < 5; i++) await p.clock.fastForward(10000);
+  await expect.poll(() => first?.evaluate((el) => el.isConnected)).toBe(false);
+  await expect(notes.first()).toBeAttached();
+  const next = await p.evaluate(() => Number(localStorage.getItem("sqp:doodle")));
+  expect(next).toBeGreaterThan(5);
+  await place(p, 800, 480);
+  await expect.poll(() => count(p)).toBe(1);
+  await p.reload();
+  await expect(html).toHaveAttribute("data-theme", "chinchilla");
+  await expect
+    .poll(() => p.evaluate(() => Number(localStorage.getItem("sqp:doodle"))))
+    .toBe(next + 1);
+  await p.locator(".more-btn").click();
+  await p.locator(".more-group button", { hasText: "Классическая" }).click();
+  await expect(p.locator(".guest")).toHaveCount(0);
+  await expect(notes).toHaveCount(0);
+  await expect(p.locator(".map-mark")).toHaveText("ПЕХЭЛИТА");
+  await p.goto("/?theme=nothing");
+  await expect(html).toHaveAttribute("data-theme", "classic");
+  await ctx.close();
+});
