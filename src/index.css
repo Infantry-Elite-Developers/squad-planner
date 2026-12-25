@@ -2068,7 +2068,6 @@ button:focus-visible {
   width: 30px;
   padding: 4px 0;
   font-weight: 700;
-  box-shadow: -8px 0 8px var(--sp-bg-panel);
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .ph-n,
