@@ -5,7 +5,7 @@ import {
   BUFFER,
   CARPET_WIDTH,
   clampEnd,
-  cmdInfo,
+  abilityRange,
   abilityIcon,
   abilityInfo,
   isCircle,
@@ -152,7 +152,7 @@ function Maker({
   onAdd: (z: Zone) => void;
 }) {
   const { kind } = abilityInfo(ability);
-  const info = cmdInfo(kind);
+  const info = abilityRange(ability);
   const circle = isCircle(kind);
   const fixedSize = info.min === info.max ? info.min : size;
   const map = useMap();
@@ -178,7 +178,7 @@ function Maker({
         : { x: start.x + r, y: start.y };
       return fit(raw, width, height);
     }
-    return fit(clampEnd(kind, start, to), width, height);
+    return fit(clampEnd(ability, start, to), width, height);
   };
 
   useMapEvents({

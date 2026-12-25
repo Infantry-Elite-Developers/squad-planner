@@ -3741,3 +3741,31 @@ test("travel time playback brings every vehicle to the end and survives a hidden
   await expect(p.locator(".sim-unit")).toHaveCount(3);
   await expect(p.locator(".sim-unit.done")).toHaveCount(3);
 });
+
+test("the commander gets the abilities his faction has in the game", async ({ browser }) => {
+  const p = await open(browser, null, {
+    ...invasion("goosebay", "GooseBay_AAS_v1"),
+    us: 0,
+    teams: {
+      blue: { faction: "AFU", type: "Combined Arms" },
+      red: { faction: "CRF", type: "Combined Arms" },
+    },
+  });
+  await p.click(".tool[aria-label='Абилки командира']:visible");
+  const picks = p.locator(".cmd-btn:visible");
+  await expect(picks).toHaveText([
+    "155mm Artillery Static Barrage",
+    "155mm Artillery Creeping Barrage",
+    "Su-25 Grach Rocket Airstrike",
+    "Su-25 Grach Precision Bombing",
+    "TB-2 UAV Recon",
+    "Heavy Mortar Barrage",
+  ]);
+  await picks.nth(3).click();
+  await p.locator(".fire-pick button:visible", { hasText: "120 м" }).click();
+  await p.mouse.click(870, 420);
+  await p.mouse.move(890, 420);
+  await expect(p.locator(".cmd-label")).toHaveCount(1);
+  await p.mouse.click(910, 420);
+  await expect(p.locator(".cmd-label")).toContainText("Су-25 бомбы 120 м");
+});
