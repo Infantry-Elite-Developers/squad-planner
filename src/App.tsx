@@ -85,6 +85,10 @@ import Cursors from "./components/Cursors";
 import Strokes from "./components/Strokes";
 const Credits = lazy(() => import("./components/Credits"));
 const Winter = lazy(() => import("./components/Winter"));
+const Guest = lazy(() => import("./components/Guest"));
+const Doodles = lazy(() => import("./components/Doodles"));
+const DoodleSign = lazy(() => import("./components/DoodleSign"));
+themeFromLink();
 const LicenseDialog = lazy(() => import("./components/LicenseDialog"));
 const Report = lazy(() => import("./components/Report"));
 const MyReports = lazy(() => import("./components/MyReports"));
@@ -114,7 +118,15 @@ import Profile from "./components/Profile";
 import { graphGun, gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
-import { THEMES, isPicked, seasonTheme, themeIcon, themeName, type Theme } from "./themes";
+import {
+  THEMES,
+  isPicked,
+  seasonTheme,
+  themeFromLink,
+  themeIcon,
+  themeName,
+  type Theme,
+} from "./themes";
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
@@ -402,7 +414,9 @@ export default function App({ me }: { me: Me | null }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     const icon = document.querySelector<HTMLLinkElement>("link[rel=icon]");
-    if (icon) icon.href = themeIcon(theme);
+    if (!icon) return;
+    icon.href = themeIcon(theme);
+    icon.type = icon.href.endsWith(".png") ? "image/png" : "image/svg+xml";
   }, [theme]);
   const [hints, setHints] = useState(() => {
     try {
@@ -2560,6 +2574,11 @@ export default function App({ me }: { me: Me | null }) {
                 Squad Planner <b>PE</b>
               </span>
             </button>
+            {theme === "chinchilla" && !narrow && (
+              <Suspense fallback={null}>
+                <Guest />
+              </Suspense>
+            )}
             <Dropdown
               value={mapId}
               options={MAP_OPTIONS}
@@ -2760,9 +2779,22 @@ export default function App({ me }: { me: Me | null }) {
                 <Winter />
               </Suspense>
             )}
+            {theme === "chinchilla" && !narrow && (
+              <Suspense fallback={null}>
+                <Doodles />
+              </Suspense>
+            )}
             <div className="map-mark" aria-hidden="true" ref={clanMark}>
-              <b>ПЕХ</b>
-              <span>ЭЛИТА</span>
+              {theme === "chinchilla" ? (
+                <Suspense fallback={null}>
+                  <DoodleSign />
+                </Suspense>
+              ) : (
+                <>
+                  <b>ПЕХ</b>
+                  <span>ЭЛИТА</span>
+                </>
+              )}
             </div>
             <GameMap
               key={map.id}
@@ -2845,6 +2877,11 @@ export default function App({ me }: { me: Me | null }) {
             <Coord />
           </div>
           <div className="dock">
+            {theme === "chinchilla" && narrow && (
+              <Suspense fallback={null}>
+                <Guest head />
+              </Suspense>
+            )}
             {mortar && shownGun && calcSel && profileFor(calc, calcSel, shownGun) && (
               <Profile
                 calc={calc}

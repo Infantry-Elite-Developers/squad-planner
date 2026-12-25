@@ -1,0 +1,177 @@
+.guest {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.guest > .collab-ic {
+  width: 17px;
+  color: #f4efe4;
+}
+.guest-btn {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  height: var(--sp-h-control);
+  padding: 0 12px 0 54px;
+  border: 1px solid var(--sp-brand);
+  border-radius: 6px;
+  background: var(--sp-brand-soft);
+  color: var(--sp-brand);
+  font: 700 17px / 1 var(--sp-font-num);
+  white-space: nowrap;
+}
+.guest-btn:hover,
+.guest-btn[aria-expanded="true"] {
+  background: var(--sp-brand);
+  color: var(--sp-primary-fg);
+}
+.guest-btn img {
+  position: absolute;
+  bottom: -1px;
+  left: 4px;
+  width: 46px;
+  transform: translateY(56%);
+  transform-origin: 50% 100%;
+  transition: transform 0.25s ease-in;
+}
+.guest-btn:hover img,
+.guest-btn.up img {
+  transform: none;
+  animation: guest-hop 0.5s;
+}
+@keyframes guest-hop {
+  0% {
+    transform: translateY(56%);
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: scaleY(1.14);
+  }
+  72% {
+    transform: scaleY(0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+.guest-card {
+  position: absolute;
+  z-index: 1400;
+  top: calc(100% + 12px);
+  left: 0;
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  width: min(300px, 100vw - 16px);
+  padding: 8px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-lg);
+  background: var(--sp-bg-panel);
+  box-shadow: var(--sp-shadow-pop);
+}
+.gc-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: -8px -8px 0;
+  padding: 14px 14px 12px;
+  border-radius: var(--sp-radius-lg) var(--sp-radius-lg) 0 0;
+  background: var(--sp-brand);
+}
+.gc-face {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  border: 3px solid #ece8de;
+  background: 50% 6% / 134% no-repeat;
+  transform: rotate(-3deg);
+}
+.gc-top b {
+  color: #151413;
+  font: 800 33px / 0.92 var(--sp-font-num);
+  text-transform: uppercase;
+}
+.guest-card p {
+  margin: 10px 8px;
+  color: var(--sp-text-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.guest-card a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--sp-text);
+  text-decoration: none;
+}
+.guest-card a:hover {
+  background: var(--sp-bg-hover);
+}
+.guest-card svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--sp-text-2);
+}
+.gc-play {
+  fill: var(--sp-bg-panel);
+}
+.guest-card .gc-main {
+  background: var(--sp-brand);
+  color: #151413;
+  font-weight: 600;
+}
+.guest-card .gc-main:hover {
+  background: var(--sp-brand-ink);
+}
+.guest-card .gc-main svg {
+  color: #151413;
+}
+.gc-main .gc-play {
+  fill: var(--sp-brand);
+}
+.guest-dock {
+  position: absolute;
+  right: 8px;
+  bottom: 100%;
+}
+.guest-dock .guest-btn {
+  width: 86px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.guest-dock .guest-btn img {
+  bottom: 0;
+  left: 6px;
+  width: 74px;
+}
+.guest-dock .guest-card {
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: auto;
+}
+@media (max-width: 1250px) {
+  .guest-btn span {
+    display: none;
+  }
+  .guest:not(.guest-dock) .guest-btn {
+    padding-right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest-btn img,
+  .guest-btn.up img {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+}

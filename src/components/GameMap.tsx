@@ -15,6 +15,8 @@ import {
   DomEvent,
   Renderer,
   canvas,
+  latLngBounds,
+  point,
   type Bounds,
   type LayerEvent,
   type ZoomAnimEvent,
@@ -228,6 +230,26 @@ function Fit({ width, height, id }: { width: number; height: number; id: string 
       map.off("moveend", keep);
     };
   }, [map, id]);
+  useEffect(() => {
+    const measure = () => {
+      const w = (s: string) => document.querySelector<HTMLElement>(s)?.offsetWidth ?? 0;
+      const panels = w(".leftbar") + w(".sidebar");
+      const bounds = latLngBounds(mapBounds(width, height) as [number, number][]);
+      const zoom = map.getBoundsZoom(bounds, false, point(panels + 48, 48));
+      const shown =
+        map.project(bounds.getNorthEast(), zoom).x - map.project(bounds.getSouthWest(), zoom).x;
+      const side = Math.max(0, Math.floor((map.getSize().x - panels - shown) / 2));
+      map
+        .getContainer()
+        .closest<HTMLElement>(".stage")
+        ?.style.setProperty("--map-side", `${side}px`);
+    };
+    measure();
+    map.on("resize", measure);
+    return () => {
+      map.off("resize", measure);
+    };
+  }, [map, width, height]);
   useEffect(() => {
     const seen = views()[id];
     if (isView(seen)) {
@@ -751,6 +773,13 @@ function GameMap({
       <Limits width={width} height={height} />
       <Fit width={width} height={height} id={imageUrl} />
       <FramePreview frames={frames} />
+      <ImageOverlay
+        url="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        className="map-base"
+        pane="tilePane"
+        zIndex={0}
+        bounds={bnd}
+      />
       {tile ? (
         <TileLayer
           url={tileUrl(mapId, tile)}

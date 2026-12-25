@@ -3174,6 +3174,11 @@ body:has(.acct-pop) .toast {
   border-color: transparent;
   border-radius: 4px;
 }
+.more-group .more-lang .mv {
+  flex: auto;
+  padding: 0 4px;
+  white-space: nowrap;
+}
 .more-lang .mv:hover {
   background: var(--sp-bg-hover);
 }
@@ -6769,4 +6774,84 @@ button.cl-g:hover {
     background: url("./assets/winter/cap.svg") 0 0 / 97px 10px repeat-x;
     pointer-events: none;
   }
+}
+
+:root[data-theme="chinchilla"] {
+  --sp-bg-app: #111111;
+  --sp-bg-panel: #171717;
+  --sp-bg-raised: #222222;
+  --sp-bg-hover: #2d2d2d;
+  --sp-bg-active: #3b3215;
+  --sp-border: #2e2e2e;
+  --sp-border-strong: #4a4a4a;
+  --sp-text: #f4f4f2;
+  --sp-text-2: #b9b9b6;
+  --sp-text-3: #8c8c88;
+  --sp-text-disabled: #5c5c59;
+  --sp-clan: #f5b80e;
+  --sp-brand: #f5b80e;
+  --sp-brand-ink: #ffd04a;
+  --sp-brand-soft: rgba(245, 184, 14, 0.14);
+  --sp-brand-line: rgba(245, 184, 14, 0.5);
+  --sp-primary-bg: #f5b80e;
+  --sp-primary-fg: #111111;
+}
+:root[data-theme="chinchilla"] .stage {
+  --field: calc(var(--sp-w-inspector) + 48px);
+  background:
+    radial-gradient(ellipse at center, transparent 45%, rgba(20, 17, 14, 0.5)),
+    linear-gradient(rgba(206, 58, 52, 0.75), rgba(206, 58, 52, 0.75)) right var(--field) top / 2px
+      100% no-repeat,
+    linear-gradient(rgba(70, 124, 166, 0.42) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(70, 124, 166, 0.42) 1px, transparent 1px) 0 0 / 24px 24px,
+    #d6d3ce;
+}
+:root[data-theme="chinchilla"] .logo-txt {
+  font: 800 21px / 1 var(--sp-font-num);
+}
+:root[data-theme="chinchilla"] .logo-txt b {
+  font-size: 15px;
+}
+.map-base {
+  display: none;
+}
+:root[data-theme="chinchilla"] .leaflet-container .map-base {
+  display: block;
+  background: #151413;
+}
+:root[data-theme="chinchilla"] .main:has(.sidebar.shut) .stage {
+  --field: 48px;
+}
+:root[data-theme="chinchilla"] .grid-label {
+  font-weight: 700;
+  -webkit-text-stroke: 3px #111;
+  paint-order: stroke fill;
+  text-shadow: none;
+}
+.sign {
+  width: clamp(230px, 19vw, 370px);
+  overflow: visible;
+  transform: rotate(-3deg);
+}
+.sign path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sign .edge {
+  stroke: #2a4c9c;
+}
+.sign .red .edge,
+.sign .cross,
+.sign .under {
+  stroke: #c5302a;
+}
+.sign .body {
+  stroke: #dbd8d1;
+}
+.sign .cross {
+  stroke-width: 5;
+}
+.sign .under {
+  stroke-width: 2.6;
 }

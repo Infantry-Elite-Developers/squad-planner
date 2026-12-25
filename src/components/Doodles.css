@@ -1,0 +1,80 @@
+.doodles {
+  position: absolute;
+  top: 0;
+  right: var(--sp-w-inspector);
+  bottom: 0;
+  left: var(--sp-w-library);
+  overflow: hidden;
+  pointer-events: none;
+}
+.leftbar.shut ~ .stage .doodles {
+  left: 0;
+}
+.main:has(.sidebar.shut) .doodles {
+  right: 0;
+}
+.doodle {
+  position: absolute;
+  transform: rotate(var(--tilt));
+}
+.doodle.left {
+  left: 10px;
+  width: min(var(--map-side, 200px) - 22px, 280px);
+}
+.doodle.right {
+  right: 54px;
+  width: min(var(--map-side, 200px) - 62px, 280px);
+}
+.doodle .ink {
+  transition: opacity 0.5s;
+}
+.doodle.leave .ink {
+  opacity: 0;
+}
+.doodle svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  stroke-width: 2;
+}
+.doodle .ink path {
+  fill: none;
+  stroke: #2a4c9c;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.doodle .ink .red {
+  stroke: #c5302a;
+}
+.doodle .ink .green {
+  stroke: #23803a;
+}
+.doodle .rub {
+  fill: none;
+  stroke: #1e1e1e;
+  stroke-width: 42;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.doodle .eraser {
+  opacity: 0;
+  stroke: #3a3634;
+  stroke-width: 1.4;
+}
+@media (max-width: 1500px) {
+  .doodle.left,
+  .doodle.right {
+    width: min(var(--map-side, 200px) - 12px, 280px);
+  }
+  .doodle.left {
+    left: 6px;
+  }
+  .doodle.right {
+    right: 6px;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .doodles {
+    display: none;
+  }
+}

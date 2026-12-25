@@ -1,11 +1,29 @@
 import { tr } from "./i18n";
-import { oneOf } from "./prefs";
+import { oneOf, writePref } from "./prefs";
 
-export const THEMES = ["classic", "newyear"] as const;
+export const THEMES = ["classic", "newyear", "chinchilla"] as const;
 export type Theme = (typeof THEMES)[number];
 export const isTheme = oneOf<Theme>(...THEMES);
 export const isPicked = (v: unknown): v is Theme | null => v === null || isTheme(v);
 export const seasonTheme = (): Theme =>
   Date.now() < Date.UTC(2027, 0, 15) ? "newyear" : "classic";
-export const themeIcon = (t: Theme) => (t === "newyear" ? "/favicon-newyear.svg" : "/favicon.svg");
-export const themeName = (t: Theme) => (t === "newyear" ? tr("Новогодняя") : tr("Классическая"));
+const ICONS: Record<Theme, string> = {
+  classic: "/favicon.svg",
+  newyear: "/favicon-newyear.svg",
+  chinchilla: "/favicon-chinchilla.png",
+};
+const NAMES: Record<Theme, string> = {
+  classic: tr("Классическая"),
+  newyear: tr("Новогодняя"),
+  chinchilla: "Chin Chilla",
+};
+export const themeIcon = (t: Theme) => ICONS[t];
+export const themeName = (t: Theme) => NAMES[t];
+export function themeFromLink() {
+  const url = new URL(location.href);
+  const t = url.searchParams.get("theme");
+  if (t === null) return;
+  if (isTheme(t)) writePref("theme", t);
+  url.searchParams.delete("theme");
+  history.replaceState(null, "", url);
+}

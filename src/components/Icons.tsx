@@ -231,6 +231,13 @@ export const FlagIcon = () => (
   </Svg>
 );
 
+export const CollabIcon = () => (
+  <svg className="collab-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M1 6 6.500.500 23 17.500 18 23.500z" />
+    <path d="M17.500 1 23 6.500 6 23 .500 18z" />
+  </svg>
+);
+
 export const InboxIcon = () => (
   <Svg>
     <path d="M3 13h5l1.5 3h5l1.5-3h5" />
