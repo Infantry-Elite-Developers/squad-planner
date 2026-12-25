@@ -405,6 +405,12 @@ export type Track = { m: Mark; g: Gun; w: Weapon; s: Solution; cloud?: Fall[]; i
 
 type Source = Pick<Calc, "marks" | "gun" | "shots" | "falls" | "grid" | "lands" | "weapon" | "ink">;
 
+export function graphGun(calc: Pick<Calc, "gun" | "grid">, markId: string, opened: string) {
+  if (calc.gun) return calc.gun.id;
+  const able = (calc.grid.get(markId) ?? []).filter((x) => x.v);
+  return (able.find((x) => x.g.id === opened) ?? able[0])?.g.id ?? opened;
+}
+
 export function profileFor(calc: Source, markId: string, gunId: string): Track | null {
   const m = calc.marks.find((t) => t.id === markId);
   if (!m) return null;
