@@ -2313,6 +2313,28 @@ test("on a phone the graph guide opens above the full screen graph, pages with a
   await ctx.close();
 });
 
+test("the large flight graph follows the chosen gun, not the one it was opened for", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await steps(p);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 3;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 130, y);
+  await p.locator(".cg-add").click();
+  await p.mouse.click(x + 20, y + 90);
+  await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^1$/ }) }).click();
+  await p.locator(".calc-now .calc-fly button", { hasText: "Крупно" }).click();
+  const who = p.locator(".prof .prof-who");
+  await expect(who).toHaveText(/^Орудие 1:/);
+  await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^2$/ }) }).click();
+  await expect(who).toHaveText(/^Орудие 2:/);
+});
+
 test("the large flight graph closes when its target is removed", async ({ browser }) => {
   const p = await open(browser, null);
   const prof = await bigGraph(p);

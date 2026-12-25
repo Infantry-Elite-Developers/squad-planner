@@ -107,7 +107,7 @@ import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import Profile from "./components/Profile";
-import { gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
+import { graphGun, gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
 import { THEMES, isPicked, seasonTheme, themeIcon, themeName, type Theme } from "./themes";
@@ -442,6 +442,7 @@ export default function App({ me }: { me: Me | null }) {
   const [calcHot, setCalcHot] = useState<string | null>(null);
   const [calcSel, setCalcSel] = useState<string | null>(null);
   const [profGun, setProfGun] = useState<string | null>(null);
+  const shownGun = profGun && calcSel ? graphGun(calc, calcSel, profGun) : null;
   const closeProfile = useCallback(() => setProfGun(null), []);
   const openProfile = (mark: string, gun: string) => {
     setCalcSel(mark);
@@ -2767,11 +2768,11 @@ export default function App({ me }: { me: Me | null }) {
             <Coord />
           </div>
           <div className="dock">
-            {mortar && profGun && calcSel && profileFor(calc, calcSel, profGun) && (
+            {mortar && shownGun && calcSel && profileFor(calc, calcSel, shownGun) && (
               <Profile
                 calc={calc}
                 markId={calcSel}
-                gunId={profGun}
+                gunId={shownGun}
                 phone={narrow}
                 onClose={closeProfile}
               />
