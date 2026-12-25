@@ -3369,3 +3369,41 @@ test("the clan name behind the map shows only once the map is fully off it, neve
   }).toPass();
   await expect(mark).toBeHidden();
 });
+
+test("a squad is copied with its formation under the cursor or next to itself", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const spots = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return (Object.values(s.plans ?? {}) as { x: number; y: number; g?: number }[][])
+        .flat()
+        .map((o) => ({ x: o.x, y: o.y, g: o.g ?? 0 }));
+    });
+  for (const [x, y] of [
+    [500, 300],
+    [560, 330],
+    [530, 380],
+  ])
+    await place(p, x, y);
+  await ctrlBox(p, 470, 270, 590, 410);
+  await p.keyboard.press("g");
+  await p.keyboard.press("Control+c");
+  await p.mouse.move(750, 500);
+  await p.keyboard.press("Control+v");
+  await expect.poll(async () => (await spots()).map((o) => o.g)).toEqual([1, 1, 1, 2, 2, 2]);
+  const all = await spots();
+  const shape = (l: typeof all) =>
+    l.map((o) => [Math.round(o.x - l[0].x), Math.round(o.y - l[0].y)]);
+  expect(shape(all.slice(3))).toEqual(shape(all.slice(0, 3)));
+  await expect(p.locator(".sel-bar .sel-n")).toHaveText("Выделено: 3");
+  await p.keyboard.press("Control+z");
+  await expect.poll(async () => (await spots()).length).toBe(3);
+  await p.mouse.click(500, 300);
+  await p.locator(".sel-bar button[aria-label='Копия рядом']").click();
+  await expect.poll(async () => (await spots()).map((o) => o.g)).toEqual([1, 1, 1, 2, 2, 2]);
+  const next = await spots();
+  expect(shape(next.slice(3))).toEqual(shape(next.slice(0, 3)));
+  expect(next[3].x).toBeGreaterThan(next[1].x);
+});
