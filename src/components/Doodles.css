@@ -13,6 +13,16 @@
 .main:has(.sidebar.shut) .doodles {
   right: 0;
 }
+.dancer {
+  position: absolute;
+  bottom: 38px;
+  left: -18px;
+  width: min(var(--map-side, 200px) + 14px, 210px);
+  transition: bottom 0.3s;
+}
+:root:has(.dock-hint) .dancer {
+  bottom: 88px;
+}
 .doodle {
   position: absolute;
   transform: rotate(var(--tilt));

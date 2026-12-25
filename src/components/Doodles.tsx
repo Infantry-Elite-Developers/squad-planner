@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import "./Doodles.css";
 import DoodleArt from "./DoodleArt";
+import dance from "../assets/chinchilla/dance.webp";
 
 const NEXT = 10000;
 const LIFE = 19800;
 const DRAW = 8000;
 const RUB = 2600;
 const THROW = 950;
-const PLACES = [17, 42, 56, 30];
+const PLACES = [17, 42, 38, 30];
 const TILTS = [-3, 2, 3, -2, 1];
 const KEY = "sqp:doodle";
 
@@ -139,6 +140,7 @@ export default function Doodles() {
   }, [still]);
   return (
     <div className="doodles" aria-hidden="true">
+      {!still && <img className="dancer" src={dance} alt="" fetchPriority="low" />}
       {Array.from({ length: Math.max(0, span.to - span.from) }, (_, i) => span.from + i).map(
         (turn) => (
           <Doodle key={turn} n={start + turn} turn={turn} gone={gone} still={still} />
