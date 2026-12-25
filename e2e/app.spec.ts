@@ -3586,6 +3586,7 @@ test("a link with the chinchilla theme turns it on, cleans the address and stays
   await expect(p.locator("link[rel=icon]")).toHaveAttribute("href", "/favicon-chinchilla.png");
   await expect(p.locator(".map-base")).toHaveCSS("background-color", "rgb(21, 20, 19)");
   const notes = p.locator(".doodle");
+  await expect(p.locator(".dancer")).toBeVisible();
   await expect(notes.first()).toBeAttached();
   const first = await notes.first().elementHandle();
   for (let i = 0; i < 5; i++) await p.clock.fastForward(10000);
