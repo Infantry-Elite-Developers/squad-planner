@@ -2387,6 +2387,59 @@ test("the notebook says in words where the shells go, without percents", async (
   await expect(shells).not.toContainText("%");
 });
 
+test("targets close together keep their labels apart: the chosen one has all the numbers, the others only the elevation", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await steps(p);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2 - 100;
+  const y = box.y + box.height / 2;
+  await p.mouse.click(x, y);
+  const spots = [
+    [120, 0],
+    [122, -42],
+    [118, 34],
+    [90, 14],
+    [150, 10],
+  ];
+  for (const [dx, dy] of spots) await p.mouse.click(x + dx, y + dy);
+  await expect(p.locator(".calc-mark")).toHaveCount(5);
+  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  const full = p.locator(".calc-label.full");
+  const small = p.locator(".calc-label.small:not(.hid)");
+  await expect(full).toHaveCount(1);
+  await expect(full).toContainText("°");
+  const apart = async () => {
+    const boxes = await p.locator(".calc-label:not(.hid)").evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { l: r.left, r: r.right, t: r.top, b: r.bottom };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(1);
+    boxes.forEach((a, i) =>
+      boxes.slice(i + 1).forEach((b) => {
+        expect(a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b).toBe(false);
+      }),
+    );
+  };
+  await expect(apart).toPass();
+  await expect(small.first()).toHaveText(/^\d+$/);
+  const rows = p.locator(".calc-list li");
+  await rows.nth(1).locator(".calc-row").click();
+  const second = await rows.nth(1).locator(".calc-nums b").first().textContent();
+  await expect(full.locator(".cl-aim")).toHaveText(second!);
+  await p.mouse.move(box.x + 30, box.y + box.height - 30);
+  await expect(apart).toPass();
+  await p.mouse.move(x + 90, y);
+  const fourth = await rows.nth(3).locator(".calc-nums b").first().textContent();
+  await expect(full.locator(".cl-aim")).toHaveText(fourth!);
+  await expect(full).toHaveCount(1);
+  await expect(apart).toPass();
+});
+
 test("a gun dragged to a new spot stays there and its numbers change", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
@@ -2437,7 +2490,7 @@ test("the commander sees every gun's numbers on a target, a crew learns which gu
   await expect(rows.first().locator(".cl-g.off")).toHaveText(/^1/);
   await rows.nth(1).locator(".calc-row").click();
   await expect(now.locator(".calc-who")).toHaveText("Не достаёт ни одно орудие");
-  await expect(p.locator(".calc-label .cl-guns")).toHaveCount(2);
+  await expect(p.locator(".calc-label .cl-guns")).toHaveCount(1);
   await expect(p.locator(".calc-mark.off")).toHaveCount(1);
   await rows.first().locator(".calc-row").click();
   await expect(now.locator("button.cl-g")).toHaveCount(1);

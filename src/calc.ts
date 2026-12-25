@@ -172,10 +172,8 @@ export function arrival(w: Weapon, f?: Falls) {
     bo && (w.salvo ? rocketsPast(over, n, span(f?.past)) : past(bo, span(f?.past))),
   ].filter((x): x is string => !!x);
   return {
-    cut: hit < n,
     none: c.length > 0 && hit === 0,
     lines,
-    short: w.salvo ? tr("у цели {k} из {n}", { k: hit, n }) : tr("у цели {p}%", { p: hit }),
   };
 }
 
