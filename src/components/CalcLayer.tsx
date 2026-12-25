@@ -1,4 +1,13 @@
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Circle,
   CircleMarker,
@@ -25,15 +34,16 @@ import {
   type Marker as LeafletMarker,
   type PathOptions,
   type Renderer,
+  type Tooltip as LeafletTooltip,
 } from "leaflet";
 import { aim, blast, reach, type Fall, type Solution } from "../ballistics";
 import { gunIcon } from "./gunIcon";
 import {
   arcHint,
-  arrival,
   bearing,
   current,
   gunWeapon,
+  otherArc,
   type Calc,
   type Falls,
   type Gun,
@@ -51,6 +61,8 @@ import { ArcIcon } from "./Icons";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { useProbe, useSpan } from "../probe";
+import { TAG_GAP, arrange, type Side } from "../tags";
+import { TOUCH } from "../touch";
 
 const RED = "#ff6b66";
 const HALO = "#0c0e11";
@@ -146,7 +158,9 @@ const Dots = memo(
 
 const hits = (f: Fall[]) => f.filter((p) => p.ok);
 
-const Spread = memo(function Spread({ f, ink, r }: { f: Falls; ink: string; r: Renderer }) {
+type SpreadProps = { f: Falls; ink: string; r: Renderer; dots: boolean };
+
+const Spread = memo(function Spread({ f, ink, r, dots }: SpreadProps) {
   const outer = hits(f.outer);
   const inner = hits(f.inner);
   return (
@@ -167,7 +181,7 @@ const Spread = memo(function Spread({ f, ink, r }: { f: Falls; ink: string; r: R
           closed
         />
       )}
-      <Dots pts={f.cloud.filter((p) => !p.ok)} r={r} />
+      {dots && <Dots pts={f.cloud.filter((p) => !p.ok)} r={r} />}
     </>
   );
 });
@@ -283,21 +297,110 @@ const noMap = (el: HTMLElement | null) => {
   if (el) DomEvent.disableClickPropagation(el);
 };
 
-type LabelProps = { calc: Calc; m: Mark; s?: Solution; off: boolean; list: Shot[] };
+type Tags = Map<string, { tip: LeafletTooltip; n: number; full: boolean }>;
 
-function Label({ calc, m, s, off, list }: LabelProps) {
+const PUSH = TAG_GAP - 6;
+
+function turn(tip: LeafletTooltip, side: Side) {
+  if (tip.options.direction === side) return;
+  tip.options.direction = side;
+  tip.options.offset = [side === "right" ? PUSH : -PUSH, 0];
+  tip.update();
+}
+
+function settle(map: LeafletMap, tags: Tags) {
+  const list = [...tags.values()]
+    .filter((t) => t.tip.getElement()?.isConnected && t.tip.getLatLng())
+    .sort((a, b) => a.n - b.n);
+  const tagOf = ({ tip }: { tip: LeafletTooltip }) => {
+    const p = map.latLngToLayerPoint(tip.getLatLng()!);
+    const el = tip.getElement()!;
+    return { x: p.x, y: p.y - 22, w: el.offsetWidth, h: el.offsetHeight };
+  };
+  const pins = [
+    ...map.getPane("markerPane")!.querySelectorAll<HTMLElement>(".calc-mark, .calc-gun"),
+  ].map((el) => {
+    const p = DomUtil.getPosition(el);
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    return { x: p.x - w / 2, y: p.y - h, w, h };
+  });
+  const o = map.containerPointToLayerPoint([0, 0]);
+  const size = map.getSize();
+  const main = list.find((t) => t.full);
+  const small = list.filter((t) => !t.full);
+  const got = arrange(main ? tagOf(main) : null, small.map(tagOf), pins, {
+    x: o.x,
+    y: o.y,
+    w: size.x,
+    h: size.y,
+  });
+  if (main) turn(main.tip, got.main);
+  small.forEach(({ tip }, i) => {
+    const side = got.rest[i];
+    tip.getElement()!.classList.toggle("hid", !side);
+    if (side) turn(tip, side);
+  });
+}
+
+function Shown({ run }: { run: () => void }) {
+  useLayoutEffect(run);
+  return null;
+}
+
+type LabelProps = {
+  calc: Calc;
+  m: Mark;
+  s?: Solution;
+  from?: Point;
+  to: Point;
+  off: boolean;
+  list: Shot[];
+  full: boolean;
+  tags: Tags;
+  run: () => void;
+};
+
+function Label({ calc, m, s, from, to, off, list, full, tags, run }: LabelProps) {
   const value = s ? aim(calc.weapon, s.angle) : "";
   const hi = calc.arc(m);
-  const got = arrival(calc.weapon, calc.falls.get(m.id));
+  const swap = s && !value && from ? otherArc(calc.weapon, from, to, hi, calc.z) : null;
+  const { id, n } = m;
+  const keep = useCallback(
+    (tip: LeafletTooltip | null) => {
+      if (!tip) return;
+      tags.set(id, { tip, n, full });
+      return () => {
+        if (tags.get(id)?.tip === tip) tags.delete(id);
+      };
+    },
+    [tags, id, n, full],
+  );
   const others = reachers(list.filter((x) => x.g.id !== calc.gun?.id));
+  if (!full)
+    return value ? (
+      <Tooltip
+        key="small"
+        ref={keep}
+        permanent
+        direction="right"
+        offset={[PUSH, 0]}
+        className="calc-label small"
+      >
+        <b className="cl-aim">{value}</b>
+        <Shown run={run} />
+      </Tooltip>
+    ) : null;
   return (
     <Tooltip
       key={off ? "off" : "on"}
+      ref={keep}
       permanent
-      direction="auto"
-      offset={[16, 0]}
-      className={off ? "calc-label off" : "calc-label"}
+      direction="right"
+      offset={[PUSH, 0]}
+      className={off ? "calc-label full off" : "calc-label full"}
     >
+      <Shown run={run} />
       {m.name && <span className="cl-name">{m.name}</span>}
       {!calc.gun && list.length > 0 && (
         <>
@@ -319,12 +422,13 @@ function Label({ calc, m, s, off, list }: LabelProps) {
                 <ArcIcon high={hi} />
               </button>
             )}
-            <b className="cl-aim">{value || tr("Не достать")}</b>
+            <b className="cl-aim">{value || swap?.no || tr("Не достать")}</b>
           </span>
           <span className="cl-sub">
-            {value ? `${s.bearing.toFixed(1)}° · ${meters(s.dist)}` : whoReaches(others)}
+            {value
+              ? `${s.bearing.toFixed(1)}° · ${meters(s.dist)}`
+              : (swap?.yes ?? whoReaches(others))}
           </span>
-          {value && got.cut && <span className="cl-pct">{got.short}</span>}
         </>
       )}
     </Tooltip>
@@ -476,6 +580,16 @@ export default function CalcLayer({
   const pick = drag?.id ?? hot ?? aimed;
   const focus = calc.marks.find((m) => m.id === pick);
   const target = current(calc.marks, pick);
+  const [over, setOver] = useState<string | null>(null);
+  const full = current(calc.marks, drag?.id ?? over ?? pick)?.id;
+  const [tags] = useState<Tags>(() => new Map());
+  const frame = useRef(0);
+  const run = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => settle(map, tags));
+  }, [map, tags]);
+  useLayoutEffect(run);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const toward = target && at(target.id, target);
   const shaken = calc.guns.some((g) => stirred(g.id));
   const listOf = (m: Mark) =>
@@ -484,6 +598,9 @@ export default function CalcLayer({
       : (calc.grid.get(m.id) ?? []);
 
   useMapEvents({
+    zoomend: run,
+    moveend: run,
+    resize: run,
     click(e) {
       const p = fromLatLng(e.latlng);
       if (p.x < 0 || p.y < 0 || p.x > width || p.y > height) return;
@@ -559,7 +676,7 @@ export default function CalcLayer({
                 {ok && (
                   <>
                     {f ? (
-                      <Spread f={f} ink={ink} r={aim} />
+                      <Spread f={f} ink={ink} r={aim} dots={m.id === target?.id} />
                     ) : (
                       s0.moa > 0 && (
                         <>
@@ -620,7 +737,7 @@ export default function CalcLayer({
                   .filter(({ g }) => !stirred(g.id))
                   .map(({ g, f }) => (
                     <Fragment key={`${m.id}|${g.id}`}>
-                      <Spread f={f} ink={g.c} r={aim} />
+                      <Spread f={f} ink={g.c} r={aim} dots={m.id === target?.id} />
                       {f.hurt.length > 2 && (
                         <Line pts={f.hurt} o={{ ...dash(g.c), weight: 1.5 }} r={aim} closed />
                       )}
@@ -653,6 +770,10 @@ export default function CalcLayer({
             keyboard={false}
             zIndexOffset={900}
             eventHandlers={{
+              mouseover: () => {
+                if (!TOUCH) setOver(m.id);
+              },
+              mouseout: () => setOver(null),
               click: () => {
                 onAim(m.id);
                 onPick(m.id, false);
@@ -674,7 +795,18 @@ export default function CalcLayer({
             }}
           >
             {(m.name || s || (!calc.gun && calc.guns.length > 0)) && (
-              <Label calc={calc} m={m} s={s} off={off} list={list} />
+              <Label
+                calc={calc}
+                m={m}
+                s={s}
+                from={gun ?? undefined}
+                to={at(m.id, m)}
+                off={off}
+                list={list}
+                full={m.id === full}
+                tags={tags}
+                run={run}
+              />
             )}
           </Marker>
         );

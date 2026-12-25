@@ -1,7 +1,14 @@
 import { tr } from "../i18n";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Marker, Polygon, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import { divIcon, DomEvent, LineUtil, point, type LeafletMouseEvent } from "leaflet";
+import {
+  divIcon,
+  DomEvent,
+  LineUtil,
+  point,
+  type LeafletMouseEvent,
+  type Map as LeafletMap,
+} from "leaflet";
 import { suppressNextClick } from "../dom";
 import { TrashIcon } from "./Icons";
 import { endPreview, onPreview, preview } from "../drag";
@@ -22,7 +29,7 @@ import { fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
 import { toggleMove } from "./LineSpeed";
 import { useSim } from "../sim";
-import { curve, strike } from "../strike";
+import { bends, curve, strike } from "../strike";
 const clamp = (p: Point, w: number, h: number): Point => ({
   x: Math.min(Math.max(p.x, 0), w - 1),
   y: Math.min(Math.max(p.y, 0), h - 1),
@@ -196,6 +203,7 @@ function Line({
       : base.map((p, k) => (k === vx.i ? vx.p : p));
   const color = tint ?? d.color ?? sideInfo(d.side).color;
   const hit = d.kind === "strike";
+  const scale = useScale(map);
   const free = d.kind === "brush";
   const weight = d.width ?? 3.5;
   const pos = ll(hit ? curve(pts) : pts);
@@ -256,11 +264,11 @@ function Line({
   const spots = useMemo(
     () => ({
       c: base.map((p) => toLatLng(p.x, p.y)),
-      m: base.slice(1).map((p, i) => toLatLng((p.x + base[i].x) / 2, (p.y + base[i].y) / 2)),
+      m: hit ? ll(bends(base)) : [],
     }),
-    [base],
+    [base, hit],
   );
-  const body = hit ? ll(strike(pts)) : [];
+  const body = hit ? ll(strike(pts, scale)) : [];
   const Hit = hit ? Polygon : Polyline;
   const bend = (i: number, q: Point) => [...d.pts.slice(0, i), q, ...d.pts.slice(i)];
   return (
@@ -532,6 +540,17 @@ function Line({
   );
 }
 
+function useScale(map: LeafletMap) {
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useEffect(() => {
+    const sync = () => setZoom(map.getZoom());
+    sync();
+    map.on("zoomend", sync);
+    return () => void map.off("zoomend", sync);
+  }, [map]);
+  return map.getZoomScale(zoom, 0);
+}
+
 type DrawerProps = {
   tool: ToolId;
   side: Side;
@@ -562,6 +581,7 @@ function Drawer({
   const on = tool === "arrow" || tool === "route" || tool === "strike";
   const brush = tool === "brush";
   const many = tool === "route" || tool === "strike";
+  const scale = useScale(map);
   const { mount, mapK } = useSim();
 
   useEffect(() => {
@@ -787,7 +807,7 @@ function Drawer({
     <>
       {tool === "strike" && all.length > 1 && (
         <Polygon
-          positions={ll(strike(all))}
+          positions={ll(strike(all, scale))}
           interactive={false}
           pathOptions={{
             color: "#111",

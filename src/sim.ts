@@ -32,9 +32,10 @@ export const useSim = () => useSyncExternalStore(sub, () => st);
 
 let raf = 0;
 let last = 0;
+const FRAME = 0.25;
 
 const tick = (now: number) => {
-  const dt = (now - last) / 1000;
+  const dt = Math.min((now - last) / 1000, FRAME);
   last = now;
   const t = Math.min((st.t ?? 0) + dt * st.rate, st.max);
   const on = t < st.max;
@@ -62,6 +63,9 @@ export const stop = () => {
 };
 
 export const seek = (t: number, max: number) => emit({ t, max });
+export const setMax = (max: number) => {
+  if (st.max !== max) emit({ max });
+};
 export const setRate = (rate: number) => emit({ rate });
 export const setMount = (mount: boolean) => emit({ mount });
 export const setMapK = (mapK: number) => emit({ mapK });
