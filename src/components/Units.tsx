@@ -3,8 +3,8 @@ import { Marker } from "react-leaflet";
 import { divIcon, type DivIcon } from "leaflet";
 import { toLatLng } from "../map/coords";
 import { iconUrl } from "../objects";
-import { lineMoves, posAtTime, startAt, type Drawing } from "../drawings";
-import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
+import { lagOf, lineMoves, posAtTime, startAt, type Drawing } from "../drawings";
+import { fmtTime, type MoveClass } from "../speeds";
 import { useSim } from "../sim";
 
 const UNIT: Record<MoveClass, string> = {
@@ -44,15 +44,9 @@ function Units({ drawings }: { drawings: Drawing[] }) {
   return drawings.flatMap((d) => {
     const mvs = lineMoves(d);
     return mvs.map((mv, i) => {
-      const m = moveInfo(mv);
       const go = startAt(d, mount, mv);
       const cd = t < go ? Math.ceil(go - t) : 0;
-      const kmh = moveKmh(mv, mapK);
-      const dup = mvs.slice(0, i).filter((x) => {
-        const y = moveInfo(x);
-        return moveKmh(x, mapK) === kmh && y.start === m.start;
-      }).length;
-      const lag = dup ? (dup * 28) / (kmh / 3.6) : 0;
+      const lag = lagOf(mvs, i, mapK);
       const p = posAtTime(d.pts, Math.max(0, t - go - lag), mv, mapK, d.stops);
       return (
         <Marker

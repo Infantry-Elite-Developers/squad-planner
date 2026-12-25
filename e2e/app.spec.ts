@@ -1798,9 +1798,11 @@ test("a far piece of a main is labelled as part of that main", async ({ browser 
   const kohat = await at("kohat", "Kohat_AAS_v1");
   const parts = kohat.locator(".main-part");
   await expect(parts).toHaveCount(2);
-  await expect(parts.first()).toHaveText("Часть мейна");
+  await expect(parts.first()).toHaveAttribute("title", "Часть мейна");
   await expect(kohat.locator(".main-part.us")).toHaveCount(1);
   await expect(kohat.locator(".main-part.them")).toHaveCount(1);
+  await kohat.locator(".main-part.them").click();
+  await expect(kohat.locator(".mainpt").first()).toHaveClass(/them/);
   const basrah = await at("albasrah", "AlBasrah_AAS_v1");
   await expect(basrah.locator(".mainpt")).toHaveCount(2);
   await expect(basrah.locator(".main-part")).toHaveCount(0);
@@ -1882,6 +1884,36 @@ test("territory control shows hexes and destruction shows cache zones by phase",
   await expect(p.locator(".layers-pop .tip")).toContainText("Номер зоны означает фазу");
   await expect(p.locator(".flag.cache")).toHaveCount(6);
   await expect(p.locator(".flag.cache .num").last()).toHaveText("3");
+});
+
+test("a double click zooms the map smoothly", async ({ browser }) => {
+  const p = await open(browser, null);
+  await expect(p.locator(".grid-label").first()).toBeVisible();
+  const widths = await p.evaluate(async () => {
+    const labels = [...document.querySelectorAll(".grid-label")];
+    const left = (name: string) =>
+      labels.find((l) => l.textContent === name)!.getBoundingClientRect().left;
+    const gap = () => Math.round(left("B") - left("A"));
+    const map = document.querySelector(".leaflet-container")!;
+    const box = map.getBoundingClientRect();
+    const at = {
+      bubbles: true,
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    };
+    const seen = [gap()];
+    map.dispatchEvent(new MouseEvent("dblclick", at));
+    const start = performance.now();
+    while (performance.now() - start < 600) {
+      await new Promise(requestAnimationFrame);
+      seen.push(gap());
+    }
+    return seen;
+  });
+  const from = widths[0];
+  const to = widths.at(-1)!;
+  expect(to / from).toBeCloseTo(Math.SQRT2, 1);
+  expect(widths.filter((w) => w > from + 2 && w < to - 2).length).toBeGreaterThan(1);
 });
 
 test("a click anywhere on a hex changes its owner and a double click does not zoom", async ({
@@ -2343,6 +2375,28 @@ test("a near target the low arc cannot reach names the high arc and its elevatio
   await now.locator(".calc-flip").click();
   await expect(sight).toHaveText(high!);
   await expect(none).toHaveCount(0);
+});
+
+test("the large flight graph follows the chosen gun, not the one it was opened for", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await steps(p);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 3;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x + 130, y);
+  await p.locator(".cg-add").click();
+  await p.mouse.click(x + 20, y + 90);
+  await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^1$/ }) }).click();
+  await p.locator(".calc-now .calc-fly button", { hasText: "Крупно" }).click();
+  const who = p.locator(".prof .prof-who");
+  await expect(who).toHaveText(/^Орудие 1:/);
+  await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^2$/ }) }).click();
+  await expect(who).toHaveText(/^Орудие 2:/);
 });
 
 test("the large flight graph closes when its target is removed", async ({ browser }) => {
@@ -3220,6 +3274,18 @@ test("the layer is picked next to the map name, on a phone in the corner of the 
   await ctx.close();
 });
 
+test("the add phase button leaves no shadow on the phase next to it", async ({ page }) => {
+  await page.goto("/");
+  const add = page.locator(".ph-add");
+  await expect(add).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const phase = page.locator(".ph.on");
+  const shown = await phase.screenshot();
+  await add.evaluate((el) => (el.style.visibility = "hidden"));
+  const alone = await phase.screenshot();
+  expect(shown.equals(alone)).toBe(true);
+});
+
 test("a new route has no vehicle and opens the phase player only when one is picked", async ({
   browser,
 }) => {
@@ -3453,4 +3519,48 @@ test("the clan name behind the map shows only once the map is fully off it, neve
     await expect(out).toHaveAttribute("aria-disabled", "true", { timeout: 300 });
   }).toPass();
   await expect(mark).toBeHidden();
+});
+
+test("travel time playback brings every vehicle to the end and survives a hidden tab", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, {
+    mapId: "albasrah",
+    layerId: "AlBasrah_AAS_v1",
+    us: 0,
+    picked: [],
+    plans: {},
+    lines: {
+      albasrah: [
+        {
+          id: "r1",
+          kind: "route",
+          side: "blue",
+          mvs: ["logi", "truck", "wheel"],
+          pts: [
+            { x: 1830, y: 2185 },
+            { x: 2430, y: 2185 },
+          ],
+        },
+      ],
+    },
+  });
+  const play = p.locator(".sim-play");
+  const mount = p.locator(".sim-bar button", { hasText: "Посадка" });
+  const time = p.locator(".sim-time");
+  await mount.click();
+  await p.clock.install();
+  await play.click();
+  await p.clock.runFor(2000);
+  await p.clock.fastForward(600000);
+  await expect(time).toHaveText(/^0:0[23] /);
+  await mount.click();
+  await p.clock.runFor(55000);
+  await expect(play).toHaveAttribute("title", "Пауза");
+  await p.clock.runFor(30000);
+  await expect(play).toHaveAttribute("title", "Старт");
+  const [now, end] = (await time.innerText()).split(" / ");
+  expect(now).toBe(end);
+  await expect(p.locator(".sim-unit")).toHaveCount(3);
+  await expect(p.locator(".sim-unit.done")).toHaveCount(3);
 });
