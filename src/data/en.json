@@ -706,8 +706,6 @@
   "Красные точки: снаряды, которые заденут рельеф по пути и упадут там": "Red dots: shells that clip the terrain on the way and land there",
   "+{top} м": "+{top} m",
   "На сколько снаряд уходит от оси ствола, в угловых минутах: 60 это 1°. Миномёт 50, адская пушка 100, UB-32 300": "How far a shell strays from the barrel, in minutes of angle: 60 is 1°. Mortar 50, Hell Cannon 100, UB-32 300",
-  "у цели {k} из {n}": "{k} of {n} near the target",
-  "у цели {p}%": "{p}% near the target",
   "Пунктир: самый низкий и самый высокий снаряд в разбросе": "Dashed: the lowest and the highest shell in the spread",
   "План": "Plan",
   "Режим": "Mode",

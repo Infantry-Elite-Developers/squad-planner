@@ -5453,6 +5453,18 @@ button.cl-g:hover {
 .leaflet-tooltip.calc-label::before {
   display: none;
 }
+.stage .leaflet-tooltip.calc-label.full {
+  z-index: 1;
+}
+.stage .leaflet-tooltip.calc-label.small {
+  padding: 1px 6px 2px;
+}
+.calc-label.small .cl-aim {
+  font-size: 15px;
+}
+.calc-label.hid {
+  visibility: hidden;
+}
 .calc-label.off {
   border-color: rgba(229, 72, 77, 0.55);
 }
@@ -5535,11 +5547,6 @@ button.cl-g:hover {
 }
 .calc-label.off .cl-aim {
   font: 600 12px var(--sp-font);
-  color: var(--sp-danger-ink);
-}
-.cl-pct {
-  font-size: 11px;
-  font-weight: 600;
   color: var(--sp-danger-ink);
 }
 .cl-sub {
