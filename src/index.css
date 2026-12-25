@@ -308,20 +308,6 @@ body {
 .map-mark b {
   color: var(--sp-brand-ink);
 }
-.map-mark i {
-  display: flex;
-  gap: 0.28em;
-  align-items: center;
-  color: var(--sp-brand);
-  font-style: normal;
-}
-.map-mark .collab-ic {
-  width: 0.72em;
-  color: #f4efe4;
-}
-.map-mark i:empty {
-  margin-left: -0.28em;
-}
 .map-mark span {
   padding: 0.06em 0.22em 0.1em;
   border-radius: 0.08em;
@@ -6842,26 +6828,41 @@ button.cl-g:hover {
   paint-order: stroke fill;
   text-shadow: none;
 }
-:root[data-theme="chinchilla"] .map-mark {
-  display: grid;
-  grid-template-columns: min-content auto;
-  align-content: center;
-  gap: 0.12em 0.24em;
-  font-size: clamp(24px, 3vw, 46px);
+.sign {
+  width: clamp(300px, 27vw, 540px);
+  overflow: visible;
+  transform: rotate(-3deg);
 }
-:root[data-theme="chinchilla"] .map-mark i {
-  grid-column: 1 / 3;
-  justify-self: center;
+.sign path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: square;
 }
-:root[data-theme="chinchilla"] .map-mark span {
-  justify-self: start;
+.sign .edge {
+  stroke: #2a4c9c;
 }
-:root[data-theme="chinchilla"] .map-mark b,
-:root[data-theme="chinchilla"] .map-mark i {
-  color: #fff;
-  -webkit-text-stroke: 0.2em #111;
-  paint-order: stroke fill;
+.sign .red .edge,
+.sign .cross,
+.sign .under {
+  stroke: #c5302a;
 }
-:root[data-theme="chinchilla"] .map-mark .collab-ic {
-  color: #111;
+.sign .body {
+  stroke: #e4e1da;
+}
+.sign .marker .body {
+  stroke: #f7c531;
+}
+.sign rect.blue {
+  fill: #2a4c9c;
+}
+.sign rect.red {
+  fill: #c5302a;
+}
+.sign .cross {
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.sign .under {
+  stroke-width: 3;
+  stroke-linecap: round;
 }

@@ -3569,7 +3569,7 @@ test("a link with the chinchilla theme turns it on, cleans the address and stays
   );
   await p.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
-  await expect(p.locator(".map-mark")).toHaveText("ПЕХЭЛИТАCHIN CHILLA");
+  await expect(p.locator(".map-mark .sign")).toBeAttached();
   await expect(p.locator("link[rel=icon]")).toHaveAttribute("href", "/favicon-chinchilla.png");
   await expect(p.locator(".map-base")).toHaveCSS("background-color", "rgb(21, 20, 19)");
   const notes = p.locator(".doodle");

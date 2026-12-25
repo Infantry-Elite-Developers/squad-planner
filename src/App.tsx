@@ -38,7 +38,6 @@ import OverlayOffer from "./components/OverlayOffer";
 import Sidebar, { type Tab } from "./components/Sidebar";
 import SimBar from "./components/SimBar";
 import {
-  CollabIcon,
   CopyIcon,
   GearIcon,
   InfoIcon,
@@ -88,6 +87,7 @@ const Credits = lazy(() => import("./components/Credits"));
 const Winter = lazy(() => import("./components/Winter"));
 const Guest = lazy(() => import("./components/Guest"));
 const Doodles = lazy(() => import("./components/Doodles"));
+const DoodleSign = lazy(() => import("./components/DoodleSign"));
 themeFromLink();
 const LicenseDialog = lazy(() => import("./components/LicenseDialog"));
 const Report = lazy(() => import("./components/Report"));
@@ -2785,16 +2785,16 @@ export default function App({ me }: { me: Me | null }) {
               </Suspense>
             )}
             <div className="map-mark" aria-hidden="true" ref={clanMark}>
-              <b>ПЕХ</b>
-              <span>ЭЛИТА</span>
-              <i>
-                {theme === "chinchilla" && (
-                  <>
-                    <CollabIcon />
-                    CHIN CHILLA
-                  </>
-                )}
-              </i>
+              {theme === "chinchilla" ? (
+                <Suspense fallback={null}>
+                  <DoodleSign />
+                </Suspense>
+              ) : (
+                <>
+                  <b>ПЕХ</b>
+                  <span>ЭЛИТА</span>
+                </>
+              )}
             </div>
             <GameMap
               key={map.id}
