@@ -1,8 +1,8 @@
 import { tr } from "../i18n";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { endAt, lineMoves, type Drawing } from "../drawings";
 import { fmtTime } from "../speeds";
-import { pause, play, seek, setMount, setRate, stop, useSim } from "../sim";
+import { pause, play, seek, setMax, setMount, setRate, stop, useSim } from "../sim";
 import { PauseIcon, PlayIcon, StopIcon } from "./Icons";
 
 const RATES = [1, 5, 10];
@@ -14,7 +14,12 @@ export default function SimBar({ drawings: all }: { drawings: Drawing[] }) {
     () => drawings.reduce((m, d) => Math.max(m, endAt(d, mount, mapK)), 0),
     [drawings, mount, mapK],
   );
-  if (!drawings.length) return null;
+  const none = !drawings.length;
+  useEffect(() => {
+    if (none) stop();
+    else setMax(max);
+  }, [none, max]);
+  if (none) return null;
   const cur = Math.min(t ?? 0, max);
   return (
     <div className="sim-bar">

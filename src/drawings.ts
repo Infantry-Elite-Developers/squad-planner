@@ -137,8 +137,18 @@ export const startAt = (d: Drawing, mount: boolean, mv: MoveClass = d.mv ?? "log
 export const arriveAt = (d: Drawing, mount: boolean, mv: MoveClass, mapK = 1) =>
   startAt(d, mount, mv) + travelTime(d.pts, mv, mapK, d.stops);
 
+const GAP = 28;
+export const lagOf = (mvs: MoveClass[], i: number, mapK = 1) => {
+  const kmh = moveKmh(mvs[i], mapK);
+  const { start } = moveInfo(mvs[i]);
+  const ahead = mvs
+    .slice(0, i)
+    .filter((x) => moveKmh(x, mapK) === kmh && moveInfo(x).start === start).length;
+  return (ahead * GAP) / (kmh / 3.6);
+};
+
 export const endAt = (d: Drawing, mount: boolean, mapK = 1) =>
-  Math.max(...lineMoves(d).map((mv) => arriveAt(d, mount, mv, mapK)));
+  Math.max(...lineMoves(d).map((mv, i, all) => arriveAt(d, mount, mv, mapK) + lagOf(all, i, mapK)));
 
 export const turnPts = (pts: Point[], deg: number) => {
   const xs = pts.map((p) => p.x);
