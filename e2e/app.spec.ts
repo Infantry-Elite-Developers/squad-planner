@@ -1884,6 +1884,36 @@ test("territory control shows hexes and destruction shows cache zones by phase",
   await expect(p.locator(".flag.cache .num").last()).toHaveText("3");
 });
 
+test("a double click zooms the map smoothly", async ({ browser }) => {
+  const p = await open(browser, null);
+  await expect(p.locator(".grid-label").first()).toBeVisible();
+  const widths = await p.evaluate(async () => {
+    const labels = [...document.querySelectorAll(".grid-label")];
+    const left = (name: string) =>
+      labels.find((l) => l.textContent === name)!.getBoundingClientRect().left;
+    const gap = () => Math.round(left("B") - left("A"));
+    const map = document.querySelector(".leaflet-container")!;
+    const box = map.getBoundingClientRect();
+    const at = {
+      bubbles: true,
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    };
+    const seen = [gap()];
+    map.dispatchEvent(new MouseEvent("dblclick", at));
+    const start = performance.now();
+    while (performance.now() - start < 600) {
+      await new Promise(requestAnimationFrame);
+      seen.push(gap());
+    }
+    return seen;
+  });
+  const from = widths[0];
+  const to = widths.at(-1)!;
+  expect(to / from).toBeCloseTo(Math.SQRT2, 1);
+  expect(widths.filter((w) => w > from + 2 && w < to - 2).length).toBeGreaterThan(1);
+});
+
 test("a click anywhere on a hex changes its owner and a double click does not zoom", async ({
   browser,
 }) => {
