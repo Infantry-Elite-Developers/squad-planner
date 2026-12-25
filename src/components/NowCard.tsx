@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { aim } from "../ballistics";
-import { NAME_MAX, arcHint, arrival, reachers, whoReaches, type Calc, type Mark } from "../calc";
+import {
+  NAME_MAX,
+  arcHint,
+  arrival,
+  otherArc,
+  reachers,
+  whoReaches,
+  type Calc,
+  type Mark,
+} from "../calc";
 import { tr } from "../i18n";
 import Flight from "./Flight";
 import GunNums from "./GunNums";
@@ -101,13 +110,14 @@ function Own({ calc, m, onProfile }: Part) {
   if (!s) return null;
   const v = aim(w, s.angle);
   const hi = calc.arc(m);
+  const swap = v ? null : otherArc(w, gun, m, hi, calc.z);
   const got = arrival(w, calc.falls.get(m.id));
   const others = reachers((calc.grid.get(m.id) ?? []).filter((x) => x.g.id !== gun.id));
   return (
     <>
       <div className={!v ? "calc-aim off" : got.none ? "calc-aim dim" : "calc-aim"}>
         <div>
-          <b>{v || tr("Не достать")}</b>
+          <b>{v || swap?.no || tr("Не достать")}</b>
           {v && <small>{tr("прицел")}</small>}
         </div>
         {v && (
@@ -133,7 +143,7 @@ function Own({ calc, m, onProfile }: Part) {
           </button>
         )}
       </div>
-      {!v && <p className="calc-who">{whoReaches(others)}</p>}
+      {!v && <p className="calc-who">{swap?.yes ?? whoReaches(others)}</p>}
       {v && got.lines.length > 0 && (
         <p className="calc-shells">
           {got.lines.map((l) => (

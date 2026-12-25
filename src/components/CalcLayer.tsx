@@ -43,6 +43,7 @@ import {
   bearing,
   current,
   gunWeapon,
+  otherArc,
   type Calc,
   type Falls,
   type Gun,
@@ -351,6 +352,8 @@ type LabelProps = {
   calc: Calc;
   m: Mark;
   s?: Solution;
+  from?: Point;
+  to: Point;
   off: boolean;
   list: Shot[];
   full: boolean;
@@ -358,9 +361,10 @@ type LabelProps = {
   run: () => void;
 };
 
-function Label({ calc, m, s, off, list, full, tags, run }: LabelProps) {
+function Label({ calc, m, s, from, to, off, list, full, tags, run }: LabelProps) {
   const value = s ? aim(calc.weapon, s.angle) : "";
   const hi = calc.arc(m);
+  const swap = s && !value && from ? otherArc(calc.weapon, from, to, hi, calc.z) : null;
   const { id, n } = m;
   const keep = useCallback(
     (tip: LeafletTooltip | null) => {
@@ -418,10 +422,12 @@ function Label({ calc, m, s, off, list, full, tags, run }: LabelProps) {
                 <ArcIcon high={hi} />
               </button>
             )}
-            <b className="cl-aim">{value || tr("Не достать")}</b>
+            <b className="cl-aim">{value || swap?.no || tr("Не достать")}</b>
           </span>
           <span className="cl-sub">
-            {value ? `${s.bearing.toFixed(1)}° · ${meters(s.dist)}` : whoReaches(others)}
+            {value
+              ? `${s.bearing.toFixed(1)}° · ${meters(s.dist)}`
+              : (swap?.yes ?? whoReaches(others))}
           </span>
         </>
       )}
@@ -793,6 +799,8 @@ export default function CalcLayer({
                 calc={calc}
                 m={m}
                 s={s}
+                from={gun ?? undefined}
+                to={at(m.id, m)}
                 off={off}
                 list={list}
                 full={m.id === full}

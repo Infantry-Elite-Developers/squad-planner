@@ -151,6 +151,17 @@
   height: 100%;
   touch-action: none;
 }
+.prof-none {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font: 600 15px var(--sp-font);
+  color: var(--sp-danger-ink);
+  pointer-events: none;
+}
 .prof-grid {
   stroke: var(--sp-border);
   stroke-width: 1;

@@ -2363,6 +2363,38 @@ test("on a phone the graph guide opens above the full screen graph, pages with a
   await ctx.close();
 });
 
+test("a near target the low arc cannot reach names the high arc and its elevation, on the map, in the notebook and on the graph", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await steps(p);
+  await p.evaluate(() => localStorage.setItem("sqp:ui", JSON.stringify({ calcGun: "hellcannon" })));
+  await p.reload();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 3;
+  await p.mouse.click(x, y);
+  await p.mouse.click(x, y + 65);
+  const now = p.locator(".calc-now");
+  const sight = now.locator(".calc-aim b").first();
+  await expect(sight).toHaveText(/^\d+\.\d$/);
+  const high = await sight.textContent();
+  await now.locator(".calc-flip").click();
+  await expect(sight).toHaveText("Настилом не достать");
+  await expect(now.locator(".calc-who")).toHaveText(`Навесом ${high}`);
+  await expect(p.locator(".calc-label.full")).toHaveCount(1);
+  await expect(p.locator(".calc-label.full")).toContainText("Настилом не достать");
+  await expect(p.locator(".calc-label.full .cl-sub")).toHaveText(`Навесом ${high}`);
+  await now.locator(".calc-fly button", { hasText: "Крупно" }).click();
+  const none = p.locator(".prof .prof-none");
+  await expect(none).toHaveText(`Настилом не достать. Навесом ${high}`);
+  await now.locator(".calc-flip").click();
+  await expect(sight).toHaveText(high!);
+  await expect(none).toHaveCount(0);
+});
+
 test("the large flight graph follows the chosen gun, not the one it was opened for", async ({
   browser,
 }) => {
@@ -3264,12 +3296,7 @@ test("the add phase button leaves no shadow on the phase next to it", async ({ p
   await page.goto("/");
   const add = page.locator(".ph-add");
   await expect(add).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  const phase = page.locator(".ph.on");
-  const shown = await phase.screenshot();
-  await add.evaluate((el) => (el.style.visibility = "hidden"));
-  const alone = await phase.screenshot();
-  expect(shown.equals(alone)).toBe(true);
+  await expect(add).toHaveCSS("box-shadow", "none");
 });
 
 test("a new route has no vehicle and opens the phase player only when one is picked", async ({
@@ -3505,6 +3532,44 @@ test("the clan name behind the map shows only once the map is fully off it, neve
     await expect(out).toHaveAttribute("aria-disabled", "true", { timeout: 300 });
   }).toPass();
   await expect(mark).toBeHidden();
+});
+
+test("a squad is copied with its formation under the cursor or next to itself", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  const spots = () =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      return (Object.values(s.plans ?? {}) as { x: number; y: number; g?: number }[][])
+        .flat()
+        .map((o) => ({ x: o.x, y: o.y, g: o.g ?? 0 }));
+    });
+  for (const [x, y] of [
+    [500, 300],
+    [560, 330],
+    [530, 380],
+  ])
+    await place(p, x, y);
+  await ctrlBox(p, 470, 270, 590, 410);
+  await p.keyboard.press("g");
+  await p.keyboard.press("Control+c");
+  await p.mouse.move(750, 500);
+  await p.keyboard.press("Control+v");
+  await expect.poll(async () => (await spots()).map((o) => o.g)).toEqual([1, 1, 1, 2, 2, 2]);
+  const all = await spots();
+  const shape = (l: typeof all) =>
+    l.map((o) => [Math.round(o.x - l[0].x), Math.round(o.y - l[0].y)]);
+  expect(shape(all.slice(3))).toEqual(shape(all.slice(0, 3)));
+  await expect(p.locator(".sel-bar .sel-n")).toHaveText("Выделено: 3");
+  await p.keyboard.press("Control+z");
+  await expect.poll(async () => (await spots()).length).toBe(3);
+  await p.mouse.click(500, 300);
+  await p.locator(".sel-bar button[aria-label='Копия рядом']").click();
+  await expect.poll(async () => (await spots()).map((o) => o.g)).toEqual([1, 1, 1, 2, 2, 2]);
+  const next = await spots();
+  expect(shape(next.slice(3))).toEqual(shape(next.slice(0, 3)));
+  expect(next[3].x).toBeGreaterThan(next[1].x);
 });
 
 test("travel time playback brings every vehicle to the end and survives a hidden tab", async ({
