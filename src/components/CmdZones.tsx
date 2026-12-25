@@ -10,6 +10,7 @@ import {
   abilityInfo,
   isCircle,
   isFire,
+  strikeOf,
   stripCorners,
   zoneLabel,
   zoneAbility,
@@ -17,6 +18,7 @@ import {
   type Zone,
 } from "../cmd";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
+import { capsule } from "../map/bombs";
 import type { ToolId } from "../tools";
 
 const RED = "#e3343b";
@@ -49,6 +51,10 @@ const head = (deg: number) =>
     html: `<div style="transform: rotate(${deg}deg); border-left-color: ${RED}"></div>`,
     iconSize: [20, 20],
   });
+
+const CROSS = 3.5;
+const cross = ({ x, y }: Point) =>
+  [CROSS, -CROSS].map((d) => [ll({ x: x - CROSS, y: y - d }), ll({ x: x + CROSS, y: y + d })]);
 
 type ShapeProps = {
   z: CmdZone;
@@ -84,9 +90,15 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
     fillColor: RED,
     fillOpacity: preview ? 0.1 : 0.2,
   };
-  const at = circle
-    ? { x: z.a.x, y: z.a.y - r - (z.kind === "arty" ? BUFFER : 0) }
-    : { x: (z.a.x + z.b.x) / 2, y: (z.a.y + z.b.y) / 2 };
+  const strike = z.kind === "plane" ? strikeOf(z) : null;
+  const at = strike
+    ? {
+        x: (strike.a.x + strike.b.x) / 2,
+        y: Math.max(strike.a.y, strike.b.y) + (strike.hurt ?? strike.kill),
+      }
+    : circle
+      ? { x: z.a.x, y: z.a.y - r - (z.kind === "arty" ? BUFFER : 0) }
+      : { x: (z.a.x + z.b.x) / 2, y: (z.a.y + z.b.y) / 2 };
   const deg = (Math.atan2(z.b.y - z.a.y, z.b.x - z.a.x) * 180) / Math.PI;
 
   return (
@@ -118,15 +130,36 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
           eventHandlers={on}
         />
       )}
-      {z.kind === "plane" && (
+      {strike && (
         <>
+          {strike.hurt && (
+            <Polygon
+              positions={capsule(strike.a, strike.b, strike.hurt).map(ll)}
+              pathOptions={halo}
+              interactive={false}
+            />
+          )}
+          <Polygon
+            positions={capsule(strike.a, strike.b, strike.kill).map(ll)}
+            pathOptions={{ ...opts, dashArray: undefined }}
+            interactive={!preview}
+            eventHandlers={on}
+          />
           <Polyline
             positions={[ll(z.a), ll(z.b)]}
-            pathOptions={{ color: RED, weight: 6, opacity: 0.9 }}
+            pathOptions={{ color: RED, weight: strike.drops.length ? 3 : 6, opacity: 0.9 }}
             interactive={!preview}
             eventHandlers={on}
           />
           <Marker position={ll(z.b)} icon={head(deg)} interactive={false} />
+          {strike.drops.map((d, i) => (
+            <Polyline
+              key={i}
+              positions={cross(d)}
+              pathOptions={{ color: "#fff", weight: 3 }}
+              interactive={false}
+            />
+          ))}
         </>
       )}
       <Marker

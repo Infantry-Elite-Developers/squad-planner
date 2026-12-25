@@ -1,5 +1,6 @@
 import { tr } from "./i18n";
 import type { Point } from "./map/coords";
+import { bombDrops } from "./map/bombs";
 import type { Team, Teams } from "./units";
 
 export type CmdKind = "arty" | "carpet" | "plane" | "uav" | "mortar";
@@ -62,6 +63,9 @@ type Ability = {
   icon: string;
   max?: number;
   hint?: string;
+  kill?: number;
+  hurt?: number;
+  bombs?: number;
 };
 
 export const ABILITIES: Ability[] = [
@@ -99,6 +103,7 @@ export const ABILITIES: Ability[] = [
     name: "A-10 Warthog Airstrike",
     short: "A-10",
     icon: "T_tactical_a10gunrun",
+    kill: 9,
   },
   {
     id: "f18",
@@ -128,7 +133,12 @@ export const ABILITIES: Ability[] = [
     short: tr("Су-25 бомбы"),
     icon: "T_tactical_su25gunrun",
     max: 120,
-    hint: tr("Заход 20-120 м по направлению стрелки"),
+    kill: 28,
+    hurt: 57,
+    bombs: 2,
+    hint: tr(
+      "Бомбы падают в начало линии: в красной зоне насмерть, до пунктира ранит. На склоне место сместится",
+    ),
   },
   {
     id: "jh7a",
@@ -263,6 +273,12 @@ export function stripCorners(a: Point, b: Point, width: number, pad = 0): Point[
     { x: e.x - nx, y: e.y - ny },
     { x: s.x - nx, y: s.y - ny },
   ];
+}
+
+export function strikeOf(z: Pick<CmdZone, "kind" | "a" | "b" | "v">) {
+  const { kill = 10, hurt, bombs = 0 } = zoneAbility(z);
+  const drops = bombDrops(z.a, z.b, bombs);
+  return { a: z.a, b: drops.at(-1) ?? z.b, kill, hurt, drops };
 }
 
 export const zoneLabel = (z: Pick<CmdZone, "kind" | "a" | "b" | "v">) => {

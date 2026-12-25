@@ -23,7 +23,15 @@ import {
 } from "leaflet";
 import { PHONE, TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
-import { CARPET_WIDTH, isCircle, isFire, stripCorners, type FireMode, type Zone } from "../cmd";
+import {
+  CARPET_WIDTH,
+  isCircle,
+  isFire,
+  strikeOf,
+  stripCorners,
+  type FireMode,
+  type Zone,
+} from "../cmd";
 import type { Drawing, Stroke } from "../drawings";
 import { shiftFrames, type Frame } from "../frames";
 import { onPreview } from "../drag";
@@ -624,7 +632,8 @@ function Eraser({ tool, objects, drawings, zones, onErase }: EraserProps) {
                 poly.some((v, i) => segDist(q, v, poly[(i + 1) % poly.length]) <= rLine)
               );
             }
-            return segDist(q, z.a, z.b) <= rLine + 4;
+            const s = strikeOf(z);
+            return segDist(q, z.a, z.b) <= rLine + 4 || segDist(q, s.a, s.b) <= s.kill + rLine;
           }),
         )
         .map((z) => z.id);
