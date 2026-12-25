@@ -406,7 +406,9 @@ export default function App({ me }: { me: Me | null }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     const icon = document.querySelector<HTMLLinkElement>("link[rel=icon]");
-    if (icon) icon.href = themeIcon(theme);
+    if (!icon) return;
+    icon.href = themeIcon(theme);
+    icon.type = icon.href.endsWith(".png") ? "image/png" : "image/svg+xml";
   }, [theme]);
   const [hints, setHints] = useState(() => {
     try {

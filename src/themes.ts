@@ -10,7 +10,7 @@ export const seasonTheme = (): Theme =>
 const ICONS: Record<Theme, string> = {
   classic: "/favicon.svg",
   newyear: "/favicon-newyear.svg",
-  chinchilla: "/favicon-chinchilla.svg",
+  chinchilla: "/favicon-chinchilla.png",
 };
 const NAMES: Record<Theme, string> = {
   classic: tr("Классическая"),
