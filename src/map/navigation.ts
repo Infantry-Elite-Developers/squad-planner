@@ -1,7 +1,14 @@
 import { heightAt, type Heights } from "../heights.ts";
 import type { Point } from "./coords.ts";
+import type { Surface } from "./navigationSurfaces.ts";
 
-export type Mobility = { kmh: number; uphill: number; downhill: number; start: number };
+export type Mobility = {
+  kmh: number;
+  uphill: number;
+  downhill: number;
+  start: number;
+  offRoad?: number;
+};
 export type Route = { points: Point[]; metres: number; seconds: number };
 type Entry = { id: number; score: number };
 
@@ -55,9 +62,15 @@ export function navigate(
   mobility: Mobility,
   start: Point,
   finish: Point,
+  surface?: (point: Point) => Surface,
 ): Route | null {
   const valid = (p: Point) =>
-    p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height && inside(p, border);
+    p.x >= 0 &&
+    p.y >= 0 &&
+    p.x <= width &&
+    p.y <= height &&
+    inside(p, border) &&
+    surface?.(p) !== "water";
   if (!valid(start) || !valid(finish)) return null;
   if (start.x === finish.x && start.y === finish.y)
     return { points: [start], metres: 0, seconds: 0 };
@@ -80,16 +93,23 @@ export function navigate(
     if (!distance) return 0;
     const samples = Math.ceil(distance / 3);
     let z = elevation(a);
+    let previousSurface = surface?.(a);
     let total = 0;
     for (let i = 1; i <= samples; i++) {
       const p = { x: a.x + (dx * i) / samples, y: a.y + (dy * i) / samples };
       if (!valid(p)) return Infinity;
       const next = elevation(p);
       const run = distance / samples;
-      const grade = (next - z) / run;
+      const currentSurface = surface?.(p);
+      const grade =
+        currentSurface === "bridge" || previousSurface === "bridge" ? 0 : (next - z) / run;
       if (Math.abs(grade) > (grade < 0 ? mobility.downhill : mobility.uphill)) return Infinity;
-      total += (Math.hypot(run, next - z) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) / speed;
+      const offRoad = surface && (previousSurface === "ground" || currentSurface === "ground");
+      total +=
+        (run * Math.hypot(1, grade) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) /
+        (speed * (offRoad ? (mobility.offRoad ?? 1) : 1));
       z = next;
+      previousSurface = currentSurface;
     }
     return total;
   };
