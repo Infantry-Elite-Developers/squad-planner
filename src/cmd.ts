@@ -1,6 +1,6 @@
 import { tr } from "./i18n";
 import type { Point } from "./map/coords";
-import type { Teams } from "./units";
+import type { Team, Teams } from "./units";
 
 export type CmdKind = "arty" | "carpet" | "plane" | "uav" | "mortar";
 export type CmdZone = {
@@ -60,20 +60,36 @@ type Ability = {
   name: string;
   short: string;
   icon: string;
+  max?: number;
+  hint?: string;
 };
 
 export const ABILITIES: Ability[] = [
   {
     id: "arty",
     kind: "arty",
-    name: "155mm Artillery, Static",
+    name: "155mm Artillery Static Barrage",
     short: tr("Арта"),
     icon: "T_tactical_artillery",
   },
   {
     id: "creep",
     kind: "carpet",
-    name: "155mm Artillery, Creeping",
+    name: "155mm Artillery Creeping Barrage",
+    short: tr("Ковёр"),
+    icon: "T_tactical_artillery",
+  },
+  {
+    id: "arty152",
+    kind: "arty",
+    name: "152mm Artillery Static Barrage",
+    short: tr("Арта"),
+    icon: "T_tactical_artillery",
+  },
+  {
+    id: "creep152",
+    kind: "carpet",
+    name: "152mm Artillery Creeping Barrage",
     short: tr("Ковёр"),
     icon: "T_tactical_artillery",
   },
@@ -87,21 +103,37 @@ export const ABILITIES: Ability[] = [
   {
     id: "f18",
     kind: "plane",
-    name: "F/A-18 Hornet Airstrike",
+    name: "F/A-18 Hornet Rocket Strike",
     short: "F/A-18",
+    icon: "T_tactical_f18gunrun",
+  },
+  {
+    id: "cf18",
+    kind: "plane",
+    name: "CF-18 Rocket Strike",
+    short: "CF-18",
     icon: "T_tactical_f18gunrun",
   },
   {
     id: "su25",
     kind: "plane",
-    name: "Su-25 Grach Airstrike",
+    name: "Su-25 Grach Rocket Airstrike",
     short: "Su-25",
     icon: "T_tactical_su25gunrun",
   },
   {
+    id: "su25b",
+    kind: "plane",
+    name: "Su-25 Grach Precision Bombing",
+    short: tr("Су-25 бомбы"),
+    icon: "T_tactical_su25gunrun",
+    max: 120,
+    hint: tr("Заход 20-120 м по направлению стрелки"),
+  },
+  {
     id: "jh7a",
     kind: "plane",
-    name: "JH-7A Airstrike",
+    name: "JH-7A Rocket Airstrike",
     short: "JH-7A",
     icon: "T_JH7A_AbilityIcon",
   },
@@ -122,7 +154,7 @@ export const ABILITIES: Ability[] = [
   {
     id: "f16",
     kind: "plane",
-    name: "F-16 Falcon Airstrike",
+    name: "F-16 Falcon Rocket Strike",
     short: "F-16",
     icon: "T_tactical_f18gunrun",
   },
@@ -149,26 +181,34 @@ export const ABILITIES: Ability[] = [
   },
 ];
 
-const CONV = ["arty", "creep"];
+const NATO = ["arty", "creep"];
+const EAST = ["arty152", "creep152"];
 
-export const FACTION_CMD: Record<string, string[]> = {
-  USA: [...CONV, "a10", "mq9"],
-  BAF: [...CONV, "a10", "mq9"],
-  CAF: [...CONV, "a10", "mq9"],
-  USMC: [...CONV, "f18", "mq9"],
-  ADF: [...CONV, "f18", "mq9"],
-  RGF: [...CONV, "su25", "pchela"],
-  VDV: [...CONV, "su25", "pchela"],
-  GFI: [...CONV, "su25", "pchela"],
-  AFU: [...CONV, "su25", "tb2"],
-  TLF: [...CONV, "f16", "tb2"],
-  PLA: [...CONV, "jh7a", "ch4a"],
-  PLANMC: [...CONV, "jh7a", "ch4a"],
-  PLAAGF: [...CONV, "jh7a", "ch4a"],
-  WPMC: ["f16"],
+const FACTION_CMD: Record<string, string[]> = {
+  USA: [...NATO, "a10", "mq9"],
+  BAF: [...NATO, "a10", "mq9"],
+  CAF: [...NATO, "a10", "mq9"],
+  USMC: [...NATO, "a10", "mq9"],
+  ADF: [...NATO, "f18", "mq9"],
+  RGF: [...EAST, "su25", "pchela"],
+  VDV: [...EAST, "su25", "pchela"],
+  GFI: [...EAST, "su25", "pchela"],
+  AFU: [...EAST, "su25", "su25b", "tb2"],
+  TLF: [...EAST, "f16", "tb2"],
+  PLA: [...EAST, "jh7a", "ch4a"],
+  PLANMC: [...EAST, "jh7a", "ch4a"],
+  PLAAGF: [...EAST, "jh7a", "ch4a"],
+  WPMC: ["mortar", "f16"],
   IMF: ["mortar"],
   MEI: ["mortar"],
+  CRF: ["mortar"],
 };
+
+const CAF_ARMORED = [...NATO, "cf18", "mq9"];
+export const teamCmd = (t: Team) =>
+  t.faction === "CAF" && t.type === "Armored" && !t.def
+    ? CAF_ARMORED
+    : (FACTION_CMD[t.faction] ?? []);
 
 export const cmdSides = (teams: Teams) =>
   (["blue", "red"] as const).filter((s) => teams[s].faction);
@@ -176,7 +216,7 @@ export const cmdSides = (teams: Teams) =>
 export function cmdChoices(teams: Teams) {
   const sides = cmdSides(teams);
   if (!sides.length) return ABILITIES.map((a) => a.id);
-  return sides.flatMap((s) => (FACTION_CMD[teams[s].faction] ?? []).map((id) => `${s}:${id}`));
+  return sides.flatMap((s) => teamCmd(teams[s]).map((id) => `${s}:${id}`));
 }
 
 export const abilityInfo = (id: string) => ABILITIES.find((a) => a.id === id) ?? ABILITIES[0];
@@ -185,6 +225,11 @@ export const zoneAbility = (z: Pick<CmdZone, "kind" | "v">) =>
 export const abilityIcon = (id: string) => `/markers/cmd/${abilityInfo(id).icon}.webp`;
 
 export const cmdInfo = (k: CmdKind) => CMD.find((c) => c.id === k)!;
+export const abilityRange = (id: string) => {
+  const a = abilityInfo(id);
+  const k = cmdInfo(a.kind);
+  return { ...k, max: a.max ?? k.max, hint: a.hint ?? k.hint };
+};
 export const isCircle = (k: CmdKind) => k === "arty" || k === "uav" || k === "mortar";
 
 const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -192,9 +237,9 @@ const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 export const zoneSize = (z: Pick<CmdZone, "kind" | "a" | "b">) =>
   dist(z.a, z.b) * (isCircle(z.kind) ? 2 : 1);
 
-export function clampEnd(kind: CmdKind, a: Point, b: Point): Point {
-  const { min, max } = cmdInfo(kind);
-  const k = isCircle(kind) ? 2 : 1;
+export function clampEnd(ability: string, a: Point, b: Point): Point {
+  const { id, min, max } = abilityRange(ability);
+  const k = isCircle(id) ? 2 : 1;
   const d = dist(a, b);
   const want = Math.min(Math.max(Math.round((d * k) / STEP) * STEP, min), max) / k;
   if (!d) return { x: a.x + want, y: a.y };

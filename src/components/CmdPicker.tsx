@@ -2,13 +2,12 @@ import type { ReactNode } from "react";
 import { tr } from "../i18n";
 import {
   ABILITIES,
-  FACTION_CMD,
   abilityIcon,
   abilityInfo,
-  cmdInfo,
+  abilityRange,
   cmdSides,
   isCircle,
-  type CmdKind,
+  teamCmd,
 } from "../cmd";
 import { sideInfo } from "../objects";
 import type { Teams } from "../units";
@@ -27,8 +26,8 @@ const KINDS = [
   { name: "Разведка БПЛА", kinds: ["uav"] },
 ];
 
-const sizeSteps = (kind: CmdKind) => {
-  const { min, max } = cmdInfo(kind);
+const sizeSteps = (ability: string) => {
+  const { min, max } = abilityRange(ability);
   if (min === max) return [min];
   const mid1 = Math.round((min + (max - min) / 3) / 5) * 5;
   const mid2 = Math.round((min + ((max - min) * 2) / 3) / 5) * 5;
@@ -49,8 +48,8 @@ const grouped = (ids: string[], f: (id: string) => ReactNode) =>
 export default function CmdPicker({ pick, teams, size, onChange, onSize }: Props) {
   const sides = cmdSides(teams);
   const ability = pick.split(":").pop()!;
-  const info = ability ? cmdInfo(abilityInfo(ability).kind) : null;
-  const steps = info ? sizeSteps(info.id) : [];
+  const info = ability ? abilityRange(ability) : null;
+  const steps = info ? sizeSteps(ability) : [];
   const fixed = info ? info.min === info.max : false;
   const activeSize = fixed && info ? info.min : size;
   const btn = (id: string, key = id) => (
@@ -59,8 +58,7 @@ export default function CmdPicker({ pick, teams, size, onChange, onSize }: Props
       className={key === pick ? "mv cmd-btn active" : "mv cmd-btn"}
       onClick={() => {
         onChange(key);
-        const k = abilityInfo(id).kind;
-        const c = cmdInfo(k);
+        const c = abilityRange(id);
         if (c.min === c.max) onSize(c.min);
         else if (size && (size < c.min || size > c.max)) onSize(0);
       }}
@@ -74,7 +72,7 @@ export default function CmdPicker({ pick, teams, size, onChange, onSize }: Props
       <h3>{tr("Абилки командира")}</h3>
       {sides.length ? (
         sides.map((s) => {
-          const ids = FACTION_CMD[teams[s].faction] ?? [];
+          const ids = teamCmd(teams[s]);
           return (
             <div key={s}>
               <h4>
