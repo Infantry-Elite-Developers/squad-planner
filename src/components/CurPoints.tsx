@@ -150,7 +150,7 @@ function Names() {
       });
       spread(signs).forEach(({ x, y }, i) => {
         const { el, pin, text } = signs[i];
-        el.style.translate = x || y ? `${x}px ${y}px` : "";
+        el.parentElement!.style.translate = x || y ? `${x}px ${y}px` : "";
         pin.x += x;
         pin.y += y;
         text.x += x;

@@ -953,17 +953,11 @@ button:focus-visible {
   background: none;
   border: none;
 }
-.leaflet-marker-icon.leaflet-interactive.flag-icon {
-  pointer-events: none;
-}
 .flag-icon.dim > .flag {
   opacity: 0.25;
 }
 .flag-icon.dim .nm {
   visibility: hidden;
-}
-.leaflet-interactive.flag-icon > * {
-  pointer-events: auto;
 }
 
 .flag,
