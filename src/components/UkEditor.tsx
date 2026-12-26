@@ -10,7 +10,6 @@ import { getUk, saveUk, type UkWork } from "../tactics";
 type Filter = "todo" | "done" | "all";
 type Row = { key: string; ru: string; en: string; find: string };
 
-
 const [en, ru, ukFile]: Record<string, string>[] = [enJson, ruJson, ukJson];
 
 const ROWS: Row[] = [...new Set([...Object.keys(en), ...Object.keys(ukFile)])].map((key) => {
