@@ -1457,6 +1457,44 @@ test("a RAAS point shows its chance and a picked point changes the chances of th
   await expect(p.locator(".flag.pk b")).toHaveCount(0);
 });
 
+test("RAAS point names never cover each other, and pointing at a point widens its zone and shows its name", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("albasrah", "AlBasrah_RAAS_v1"), us: 0 });
+  const hidden = p.locator(".flag.tight");
+  await expect(hidden.first()).toBeAttached();
+  const overlaps = await p.locator(".flag:not(.tight) .nm").evaluateAll((els) => {
+    const boxes = els.map((e) => e.getBoundingClientRect());
+    return boxes.filter((a, i) =>
+      boxes.some(
+        (b, j) =>
+          j > i &&
+          a.left < b.right - 1 &&
+          b.left < a.right - 1 &&
+          a.top < b.bottom - 1 &&
+          b.top < a.bottom - 1,
+      ),
+    ).length;
+  });
+  expect(overlaps).toBe(0);
+  const zones = () =>
+    p.locator(".leaflet-overlay-pane canvas").evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  const calm = await zones();
+  const [x, y] = await p.locator(".flag.tight .num").evaluateAll((els) => {
+    for (const e of els) {
+      const b = e.getBoundingClientRect();
+      const at = [b.x + b.width / 2, b.y + b.height / 2];
+      if (document.elementFromPoint(at[0], at[1]) === e) return at;
+    }
+    return [0, 0];
+  });
+  await p.mouse.move(x, y);
+  await expect.poll(async () => (await zones()) === calm).toBe(false);
+  await expect(p.locator(".flag-icon:hover .nm")).toHaveCSS("visibility", "visible");
+  await p.mouse.move(5, 400);
+  await expect.poll(async () => (await zones()) === calm).toBe(true);
+});
+
 test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({
   browser,
 }) => {
