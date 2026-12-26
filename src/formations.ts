@@ -68,7 +68,7 @@ export function line(inf: Unit[], step: number, bendAfter: number, bendDir: 1 | 
   });
 }
 
-export function spearhead(veh: Unit[], inf: Unit[], step: number): Spot[] {
+export function spearhead(veh: Unit[], inf: Unit[], step: number, byClass: boolean): Spot[] {
   const rad = ((veh[0].angle ?? 0) * Math.PI) / 180;
   const bx = -Math.sin(rad);
   const by = Math.cos(rad);
@@ -76,13 +76,15 @@ export function spearhead(veh: Unit[], inf: Unit[], step: number): Spot[] {
   const ry = Math.sin(rad);
   const proj = (o: Unit) => o.x * rx + o.y * ry;
 
-  const tanks: Unit[] = [];
-  [...veh]
-    .sort((a, b) => hull(a.type).rank - hull(b.type).rank || proj(a) - proj(b))
-    .forEach((o, i) => {
-      if (i % 2 === 1) tanks.push(o);
-      else tanks.unshift(o);
-    });
+  const inRow = [...veh].sort((a, b) => proj(a) - proj(b));
+  const tanks: Unit[] = byClass ? [] : inRow;
+  if (byClass)
+    inRow
+      .sort((a, b) => hull(a.type).rank - hull(b.type).rank)
+      .forEach((o, i) => {
+        if (i % 2 === 1) tanks.push(o);
+        else tanks.unshift(o);
+      });
 
   let across = 0;
   const row = tanks.map((o, i) => {

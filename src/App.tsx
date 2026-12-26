@@ -1649,7 +1649,7 @@ export default function App({ me }: { me: Me | null }) {
     }
     arrange(inf, line(inf, step, bendAfter, bendDir), soft);
   };
-  const spearheadSquad = (n: number, step = 20, soft = false) => {
+  const spearheadSquad = (n: number, step = 20, byClass = true, soft = false) => {
     const veh = objects.filter((o) => o.g === n && isGroundVehicle(o.type));
     const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
     const all = [...veh, ...inf];
@@ -1659,7 +1659,7 @@ export default function App({ me }: { me: Me | null }) {
       }
       return;
     }
-    arrange(all, spearhead(veh, inf, step), soft);
+    arrange(all, spearhead(veh, inf, step, byClass), soft);
   };
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;

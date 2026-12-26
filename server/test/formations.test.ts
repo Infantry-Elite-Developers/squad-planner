@@ -37,12 +37,22 @@ test("the spearhead keeps armor in the middle and infantry behind it", () => {
     unit("ifv", "map_ifv", 90, 0),
   ];
   const inf = [unit("man", "map_infantry", 0, 40)];
-  assert.deepEqual(round(spearhead(veh, inf, 20)), [
+  assert.deepEqual(round(spearhead(veh, inf, 20, true)), [
     ["truck", 0, 0],
     ["tank", 23.15, 0],
     ["ifv", 46.5, 0],
     ["man", 0, 13.5],
   ]);
+  assert.deepEqual(
+    spearhead(veh, inf, 20, false)
+      .slice(0, 3)
+      .map((p) => p.id),
+    ["truck", "tank", "ifv"],
+  );
+  const mixed = [veh[1], { ...veh[0], x: 70 }, veh[2]];
+  const order = (byClass: boolean) => spearhead(mixed, [], 20, byClass).map((p) => p.id);
+  assert.deepEqual(order(true), ["truck", "tank", "ifv"]);
+  assert.deepEqual(order(false), ["tank", "truck", "ifv"]);
 });
 
 test("a formation stays around its units and never leaves the map", () => {
