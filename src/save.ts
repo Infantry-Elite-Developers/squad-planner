@@ -5,7 +5,7 @@ import { okLoss, type Loss } from "./losses";
 import type { Placed } from "./objects";
 import type { Phase } from "./phases";
 import type { Teams } from "./units";
-import { okGun, okLine, okMark, okObj, okTeams, okZone, only } from "./valid";
+import { okGun, okLine, okMark, okObj, okZone, only, teamsOf } from "./valid";
 
 export type Saved = {
   notebooksMigrated?: boolean;
@@ -46,7 +46,7 @@ export function loadLocal(owner: string): Saved | null {
       guns: s.guns && fix(s.guns, okGun),
       marks: s.marks && fix(s.marks, okMark),
       losses: only(s.losses, okLoss),
-      teams: okTeams(s.teams) ? s.teams : undefined,
+      teams: teamsOf(s.teams),
     };
   } catch {
     return null;

@@ -2,6 +2,7 @@ import { divIcon, marker, type LeafletMouseEvent, type Marker } from "leaflet";
 import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import type { Awareness } from "y-protocols/awareness";
+import { okPing } from "../../shared/ping";
 import { onPreview, preview } from "../drag";
 import { color } from "../live";
 import { toLatLng } from "../map/coords";
@@ -9,7 +10,6 @@ import { toLatLng } from "../map/coords";
 type Cursor = { x: number; y: number };
 type Drag = { ph: string; ids: string[]; dx: number; dy: number; rot?: number };
 type User = { id: string; name: string };
-type PingState = { x: number; y: number; color: string; ph: string; t: number };
 
 function icon(u: User) {
   const el = document.createElement("div");
@@ -36,7 +36,10 @@ export default function Cursors({
   useEffect(() => {
     const seen = new Map<number, number>();
     const states = aw.getStates();
-    const last = (by: number) => (states.get(by)?.ping as PingState | null | undefined) ?? null;
+    const last = (by: number) => {
+      const p: unknown = states.get(by)?.ping;
+      return okPing(p) ? p : null;
+    };
     states.forEach((_, by) => seen.set(by, last(by)?.t ?? 0));
     const sync = ({ added, updated }: { added: number[]; updated: number[] }) => {
       for (const by of added) seen.set(by, last(by)?.t ?? 0);

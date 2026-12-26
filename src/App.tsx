@@ -74,10 +74,10 @@ import {
   okMark,
   okObj,
   okTeam,
-  okTeams,
   okZone,
   only,
   owners,
+  teamsOf,
   texts,
 } from "./valid";
 import LiveBar from "./components/LiveBar";
@@ -630,7 +630,7 @@ export default function App({ me }: { me: Me | null }) {
     setUs(s.u === 1 ? 1 : 0);
     setPicked(nums(s.p));
     setHexOwn(owners(s.hx));
-    setTeams(okTeams(s.t) ? s.t : NO_TEAMS);
+    setTeams(teamsOf(s.t) ?? NO_TEAMS);
     setPhases((p) => ({ ...p, [m]: s.phases }));
     setPlans((p) => {
       const o = dropPhases(p, m);
@@ -719,7 +719,7 @@ export default function App({ me }: { me: Me | null }) {
       if (key === "l") setLayerId(v as string);
       if (key === "u") setUs(v === 1 ? 1 : 0);
       if (key === "p") setPicked(nums(v));
-      if (key === "t") setTeams(okTeams(v) ? v : NO_TEAMS);
+      if (key === "t") setTeams(teamsOf(v) ?? NO_TEAMS);
     }
     const byId = <T extends { id: string }>(
       n: string,
@@ -1142,7 +1142,8 @@ export default function App({ me }: { me: Me | null }) {
     });
     setPhases((p) => ({ ...p, [s.m]: list }));
     setCurPh((p) => ({ ...p, [s.m]: "0" }));
-    if (okTeams(s.t)) setTeams(s.t);
+    const sides = teamsOf(s.t);
+    if (sides) setTeams(sides);
     setGnames((p) => ({ ...p, [s.m]: texts(s.gn) }));
     setGcols((p) => ({ ...p, [s.m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [s.m]: only(s.z, okZone) }));

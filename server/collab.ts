@@ -1,6 +1,7 @@
 import { Hocuspocus } from "@hocuspocus/server";
 import * as Y from "yjs";
 import { fromPlan, read, toPlan, write, type Plan } from "../shared/doc.ts";
+import { okPing } from "../shared/ping.ts";
 import { refreshSession } from "./auth.ts";
 import type { Db, User } from "./db.ts";
 
@@ -19,8 +20,10 @@ export function rooms(
     maxDebounce: debounce * 5,
     async beforeHandleAwareness({ context, states }) {
       const u = context?.user;
-      if (u)
-        for (const st of states.values()) st.user = { id: u.id, name: u.name, avatar: u.avatar };
+      for (const st of states.values()) {
+        if (u) st.user = { id: u.id, name: u.name, avatar: u.avatar };
+        if (st.ping && !okPing(st.ping)) st.ping = null;
+      }
     },
     async onAuthenticate({ context, documentName, connectionConfig }) {
       if (db.canEdit(documentName, context.user)) return;

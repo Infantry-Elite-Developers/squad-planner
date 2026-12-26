@@ -80,6 +80,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
   );
   let mirror: Flat = new Map();
   let ready = false;
+  let dropped = "";
   const claims = new Map<string, { ids: string[]; t: number }>();
 
   doc.on("afterTransaction", (tr) => {
@@ -154,7 +155,10 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
       if (!ready) return;
       const ops = diff(mirror, flatten(snap));
       if (view) {
-        if (ops.length) cb.current.full(read(doc));
+        const key = ops.length ? JSON.stringify(ops) : "";
+        const again = key === dropped;
+        dropped = key;
+        if (!again) cb.current.full(read(doc));
       } else push(doc, mirror, ops);
     },
     claim(n: number, ids: string[]) {
