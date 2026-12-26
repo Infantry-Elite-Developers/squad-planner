@@ -1,4 +1,3 @@
-3164 /tmp/land.cs
 using System.IO.Compression;
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Versions;
