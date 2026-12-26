@@ -1458,6 +1458,38 @@ test("a RAAS point shows its chance and a picked point changes the chances of th
   await expect(p.locator(".flag.pk b")).toHaveCount(0);
 });
 
+test("pointing at a RAAS point dims the points that cannot come with it and shows the chances after it", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("manicouagan", "Manicouagan_RAAS_v2"), us: 0 });
+  const all = p.locator(".flag");
+  const dim = p.locator(".flag-icon.dim");
+  const garrison = p.locator(".flag", { hasText: "Old Van Doo Garrison" }).locator(".num");
+  await expect(garrison).toBeVisible();
+  const total = await all.count();
+  await expect(dim).toHaveCount(0);
+  await garrison.hover();
+  await expect(dim).not.toHaveCount(0);
+  const lit = await p
+    .locator(".flag-icon:not(.dim) > .flag .nm")
+    .evaluateAll((els) => els.map((e) => e.textContent).sort());
+  await expect(all).toHaveCount(total);
+  await garrison.click();
+  await expect(dim).toHaveCount(0);
+  const left = await all.locator(".nm").evaluateAll((els) => els.map((e) => e.textContent).sort());
+  const named = (list: (string | null)[]) => list.filter((s) => !s!.startsWith("Old Van Doo"));
+  expect(named(lit)).toEqual(named(left));
+  await p.mouse.move(5, 400);
+  await garrison.click();
+  await expect(all).toHaveCount(total);
+  await expect(dim).toHaveCount(0);
+  await p.mouse.move(5, 400);
+  await garrison.hover();
+  await expect(dim).not.toHaveCount(0);
+  await p.mouse.move(5, 400);
+  await expect(dim).toHaveCount(0);
+});
+
 test("RAAS points in the same place stand side by side and each can be pointed at", async ({
   browser,
 }) => {

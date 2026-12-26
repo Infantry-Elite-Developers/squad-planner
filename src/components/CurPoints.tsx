@@ -6,7 +6,7 @@ import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
 import { inkOf, readable, ringOf, spread } from "../map/flags";
 import { allPts } from "../map/lanes";
-import { odds, randomized, solve } from "../map/solver";
+import { click, odds, randomized, solve } from "../map/solver";
 import { apart, around, center, outline, rim, within, type Zones } from "../map/shapes";
 import { tr } from "../i18n";
 import { TOUCH } from "../touch";
@@ -28,9 +28,16 @@ type Props = {
 
 const percent = (p: number) => (p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`);
 
-const flagIcon = (steps: number[], name: string, cls: string, chance = "", hint = "") =>
+const flagIcon = (
+  steps: number[],
+  name: string,
+  cls: string,
+  chance = "",
+  hint = "",
+  dim = false,
+) =>
   divIcon({
-    className: "flag-icon",
+    className: dim ? "flag-icon dim" : "flag-icon",
     html: `<div class="flag ${cls}" style="--ink:${inkOf(steps[0])};--ring:${ringOf(steps)}"${hint && ` title="${hint}"`}><span class="num">${steps.join("/")}</span><span class="nm">${name}${chance && `<b>${chance.replaceAll("<", "&lt;")}</b>`}</span></div>`,
     iconSize: [26, 26],
   });
@@ -44,27 +51,42 @@ type FlagProps = {
   cls: string;
   chance?: string;
   hint?: string;
+  dim?: boolean;
+  onAim: (on: boolean) => void;
   onClick: () => void;
 };
 
+const AIM = 120;
 const HALO: PathOptions = { color: "#0c0e11", opacity: 0.45, fill: false };
 
-function Flag({ at, zone, radius, steps, name, cls, chance, hint, onClick }: FlagProps) {
+function Flag({
+  at,
+  zone,
+  radius,
+  steps,
+  name,
+  cls,
+  chance,
+  hint,
+  dim,
+  onAim,
+  onClick,
+}: FlagProps) {
   const [over, setOver] = useState(false);
   const icon = useMemo(
-    () => flagIcon(steps.split("/").map(Number), name, cls, chance, hint),
-    [steps, name, cls, chance, hint],
+    () => flagIcon(steps.split("/").map(Number), name, cls, chance, hint, dim),
+    [steps, name, cls, chance, hint, dim],
   );
   const ink = cls === "fixed" ? "#ffffff" : inkOf(parseInt(steps));
   const weight = over ? 5 : cls === "pk" ? 3 : 2;
   const line: PathOptions = {
     color: ink,
     weight,
-    opacity: over || cls ? 1 : 0.7,
+    opacity: dim ? 0.15 : over || cls ? 1 : 0.7,
     fillColor: ink,
-    fillOpacity: over ? 0.3 : cls === "pk" ? 0.25 : 0.1,
+    fillOpacity: dim ? 0.02 : over ? 0.3 : cls === "pk" ? 0.25 : 0.1,
   };
-  const edge = { ...HALO, weight: weight + 2.5 };
+  const edge = { ...HALO, weight: weight + 2.5, opacity: dim ? 0.1 : HALO.opacity };
   return (
     <>
       {[edge, line].map((o, i) =>
@@ -80,10 +102,15 @@ function Flag({ at, zone, radius, steps, name, cls, chance, hint, onClick }: Fla
         riseOnHover
         eventHandlers={{
           click: onClick,
-          mouseover: () => {
-            if (!TOUCH) setOver(true);
+          mouseover: (e) => {
+            if (TOUCH) return;
+            setOver(true);
+            if (!e.originalEvent.buttons) onAim(true);
           },
-          mouseout: () => setOver(false),
+          mouseout: () => {
+            setOver(false);
+            onAim(false);
+          },
         }}
       />
     </>
@@ -91,7 +118,7 @@ function Flag({ at, zone, radius, steps, name, cls, chance, hint, onClick }: Fla
 }
 
 const rankOf = (el: Element) =>
-  el.matches(".mainpt, .pk, .fixed") ? 0 : el.classList.contains("next") ? 1 : 2;
+  el.matches(".mainpt, .pk, .fixed") ? 0 : el.matches(".dim > *") ? 3 : el.matches(".next") ? 1 : 2;
 
 function Names() {
   const map = useMap();
@@ -226,6 +253,21 @@ export default function CurPoints({
     () => (layer.mode === "RAAS" ? odds(layer, res, side) : null),
     [layer, res, side],
   );
+  const [aim, setAim] = useState<number | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const point = (id: number | null) => {
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setAim(id), AIM);
+  };
+  const after = useMemo(() => {
+    if (aim === null || !rnd || res.pinned.has(aim)) return null;
+    const then = solve(layer, click(layer, picked, side, aim), side);
+    return {
+      steps: then.steps,
+      chances: layer.mode === "RAAS" ? odds(layer, then, side) : null,
+    };
+  }, [aim, rnd, res, layer, picked, side]);
   const home = side === 0 ? m1 : m2;
   const far = side === 0 ? m2 : m1;
   const chain = [...res.steps]
@@ -323,7 +365,10 @@ export default function CurPoints({
         const p = points[idx];
         const pk = rnd && res.pinned.has(idx);
         const next = rnd && !pk && st.has(res.next);
-        const odd = pk ? undefined : chances?.get(idx);
+        const dim = !!after && !after.steps.has(idx);
+        const odd = pk
+          ? undefined
+          : (idx !== aim && !dim && after?.chances ? after.chances : chances)?.get(idx);
         return (
           <Flag
             key={idx}
@@ -341,7 +386,14 @@ export default function CurPoints({
                   ? tr("Шанс, что эта точка следующая")
                   : tr("Шанс, что эта точка выпадет")
             }
-            onClick={() => rnd && onToggle(idx)}
+            dim={dim}
+            onAim={(on) => rnd && point(on ? idx : null)}
+            onClick={() => {
+              if (!rnd) return;
+              clearTimeout(timer.current);
+              setAim(null);
+              onToggle(idx);
+            }}
           />
         );
       })}

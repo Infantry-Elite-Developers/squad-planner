@@ -956,6 +956,12 @@ button:focus-visible {
   background: none;
   border: none;
 }
+.flag-icon.dim > .flag {
+  opacity: 0.25;
+}
+.flag-icon.dim .nm {
+  visibility: hidden;
+}
 
 .flag,
 .mainpt {
