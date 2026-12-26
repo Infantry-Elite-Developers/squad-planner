@@ -317,13 +317,16 @@ export default function TacticalMap(props: Props) {
       maxBoundsViscosity={1}
       minZoom={-6}
       maxZoom={1}
-      zoomSnap={0}
+      zoomSnap={0.25}
       zoomDelta={0.5}
+      wheelDebounceTime={30}
+      wheelPxPerZoomLevel={60}
+      bounceAtZoomLimits={false}
       attributionControl={false}
       zoomControl={false}
       className="tactical-map"
     >
-      <ImageOverlay url={"." + map.image} bounds={bounds} />
+      <ImageOverlay url={"." + map.image.replace(/\.webp$/i, ".avif")} bounds={bounds} />
       {props.grid && <Grid width={map.width} height={map.height} grid100 />}
       <PointMarkers {...props} />
       {plan && <Markers plan={plan} />}

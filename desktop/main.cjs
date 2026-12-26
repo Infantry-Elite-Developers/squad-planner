@@ -13,7 +13,12 @@ const http = require("node:http");
 const devUrl = !app.isPackaged && process.env.SQP_OVERLAY_URL;
 const site = /^http:\/\/(localhost|127\.0\.0\.1):5173$/.test(devUrl)
   ? devUrl
-  : "https://elite.myftp.org";
+  : "https://elitehub.ru";
+const allowedOrigins = new Set([
+  "https://elitehub.ru",
+  "https://www.elitehub.ru",
+  "https://elite.myftp.org",
+]);
 
 let windowRef;
 let tray;
@@ -159,7 +164,7 @@ else
         if (
           request.headers.host !== "127.0.0.1:17321" ||
           !origin ||
-          (origin !== "https://elite.myftp.org" &&
+          (!allowedOrigins.has(origin) &&
             (app.isPackaged || !/^http:\/\/(localhost|127\.0\.0\.1):5173$/.test(origin)))
         ) {
           response.writeHead(403).end();

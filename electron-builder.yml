@@ -9,6 +9,7 @@ directories:
   output: release
 files:
   - dist/**/*
+  - "!dist/maps/*.webp"
   - "!dist/heights/**/*"
   - "!dist/tiles/**/*"
   - desktop/**/*
@@ -17,6 +18,10 @@ win:
   target: nsis
   icon: public/icon-512.png
   artifactName: Squad-Planner-Overlay-Setup.exe
+  electronLanguages:
+    - en-US
+    - ru
+    - uk
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true

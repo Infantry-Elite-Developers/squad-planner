@@ -23,7 +23,9 @@ for (const file of files) {
   const inp = path.join(inDir, file);
   const out = path.join(outDir, `${cleanName(file)}.webp`);
   try {
-    await sharp(inp, { limitInputPixels: false }).webp({ lossless: true }).toFile(out);
+    await sharp(inp, { limitInputPixels: false })
+      .webp({ quality: 80, effort: 5, smartSubsample: true })
+      .toFile(out);
     const a = (await stat(inp)).size;
     const b = (await stat(out)).size;
     before += a;

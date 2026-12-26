@@ -710,6 +710,10 @@ dialog input[type="checkbox"]:checked:before {
   cursor: pointer;
 }
 
+.leaflet-zoom-anim .leaflet-zoom-animated {
+  transition: transform 0.15s cubic-bezier(0, 0, 0.25, 1);
+}
+
 .primary {
   width: 100%;
   margin-top: 12px;

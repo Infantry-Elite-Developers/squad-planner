@@ -23,7 +23,7 @@ import type { Point } from "./map/coords";
 import "./fonts.css";
 import "./overlay.css";
 
-const site = "https://elite.myftp.org";
+const site = "https://elitehub.ru";
 
 export default function Overlay() {
   const [state, setState] = useState(readSelection);

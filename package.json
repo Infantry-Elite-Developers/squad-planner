@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "maps:list": "node tools/list-maps.js",
     "maps:convert": "node tools/convert-maps.js",
+    "maps:compress": "node tools/compress-maps.js",
     "zones": "node tools/zones.ts",
     "factions": "node tools/factions.ts",
     "layers": "node tools/layers.ts",
@@ -27,8 +28,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "overlay:build": "npm run build && electron desktop/main.cjs",
-    "overlay:dev": "node desktop/dev.cjs",
-    "overlay:package": "npm run build && electron-builder --win nsis --publish never"
+    "overlay:dev": "npm run maps:compress && node desktop/dev.cjs",
+    "overlay:package": "npm run maps:compress && npm run build && electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
