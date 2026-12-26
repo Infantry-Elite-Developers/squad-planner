@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 import { tr } from "../i18n";
 import { useNotices } from "../notices";
 import type { Hint } from "../hints";
@@ -33,13 +33,7 @@ export default function KeysDialog({
   onCredits,
 }: Props) {
   const unread = useNotices().filter((n) => !n.read).length;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   return createPortal(
     <div className="backdrop" onMouseDown={onClose}>

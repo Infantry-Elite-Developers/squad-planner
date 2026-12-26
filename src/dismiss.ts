@@ -24,3 +24,13 @@ export function useDismiss(
     };
   }, [box, open, setOpen, keep]);
 }
+
+export function useEscape(close: () => void) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [close]);
+}

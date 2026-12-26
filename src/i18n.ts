@@ -67,6 +67,13 @@ const load = async (): Promise<Dict> => {
 const dict = await load();
 
 export const locale = { ru: "ru-RU", en: "en-GB", uk: "uk-UA" }[lang];
+export const when = (t: number) =>
+  new Date(t).toLocaleString(locale, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 export const tr = (s: string, vars: Record<string, string | number> = {}) => {
   let out = dict[s] ?? s;

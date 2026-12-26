@@ -1,4 +1,4 @@
-import { locale, tr } from "../i18n";
+import { tr, when } from "../i18n";
 import type { TicketEvent } from "../tactics";
 
 const WHAT = {
@@ -7,14 +7,6 @@ const WHAT = {
   done: tr("Готово"),
   nobug: tr("Не баг"),
 };
-
-const when = (t: number) =>
-  new Date(t).toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 export default function TicketLog({ log }: { log: TicketEvent[] }) {
   return (
