@@ -50,7 +50,7 @@ declare global {
       openExternal: (url: string) => void;
       setAutostart: (enabled: boolean) => void;
       setHotkey: (value: string, pass: string) => Promise<boolean>;
-      compact: (height: number) => void;
+      compact: (height: number, width?: number) => void;
       onState: (callback: (state: Plan | null) => void) => () => void;
     };
   }

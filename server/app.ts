@@ -13,6 +13,7 @@ import type { Plan as Full } from "../shared/doc.ts";
 import { auth, faces, refreshSession, type Seen } from "./auth.ts";
 import { kick, recheck, replace, rooms, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
+import { organizationRoutes } from "./organizations.ts";
 import { reportRoute } from "./report.ts";
 import { statsRoute } from "./stats.ts";
 import { streamRoute } from "./stream.ts";
@@ -60,7 +61,8 @@ type Member = { Params: { id: string; user: string } };
 function mayEdit(db: Db, req: FastifyRequest<Id>, reply: FastifyReply, own = false) {
   const owner = db.owner(req.params.id);
   const me = req.user!;
-  if (owner === undefined) return reply.code(404).send({ error: "not found" });
+  if (owner === undefined || !db.canAccessOrganization(req.params.id, me.id))
+    return reply.code(404).send({ error: "not found" });
   if (owner === me.id || me.admin || (!own && db.isEditor(req.params.id, me.id))) return;
   return reply.code(403).send({ error: "not yours" });
 }
@@ -228,7 +230,9 @@ export async function build(
     },
   );
 
-  app.get<{ Querystring: { map: string; scope: "mine" | "clan" | "public" } }>(
+  app.get<{
+    Querystring: { map: string; scope: "mine" | "clan" | "public"; organization?: string };
+  }>(
     "/api/tactics",
     {
       schema: {
@@ -236,6 +240,7 @@ export async function build(
           type: "object",
           properties: {
             map: { type: "string", maxLength: 64 },
+            organization: { type: "string", format: "uuid" },
             scope: {
               type: "string",
               enum: ["mine", "clan", "public"],
@@ -248,7 +253,10 @@ export async function build(
     async (req, reply) => {
       const { map = "", scope } = req.query;
       if (scope === "clan" && !ours(req.user!)) return reply.code(403).send({ error: "clan only" });
-      return db.list(map, req.user!.id, scope);
+      const org = req.query.organization;
+      if (org && !db.orgs.isMember(org, req.user!.id))
+        return reply.code(403).send({ error: "organization only" });
+      return db.list(map, req.user!.id, scope, org);
     },
   );
 
@@ -258,7 +266,7 @@ export async function build(
     return t;
   });
 
-  app.post<{ Body: { name: string; plan: Plan; vis?: Vis } }>(
+  app.post<{ Body: { name: string; plan: Plan; vis?: Vis; organization?: string } }>(
     "/api/tactics",
     {
       config: writes,
@@ -266,12 +274,15 @@ export async function build(
         body: {
           type: "object",
           required: ["name", "plan"],
-          properties: { name, plan, vis },
+          properties: { name, plan, vis, organization: { type: "string", format: "uuid" } },
         },
       },
     },
     async (req, reply) => {
-      const v = req.body.vis ?? "private";
+      const org = req.body.organization;
+      if (org && !db.orgs.isMember(org, req.user!.id))
+        return reply.code(403).send({ error: "organization only" });
+      const v = org ? "private" : (req.body.vis ?? "private");
       if (v === "clan" && !ours(req.user!)) return reply.code(403).send({ error: "clan only" });
       const u = req.user!;
       if (db.count() >= max * part(u)) return reply.code(507).send({ error: "library is full" });
@@ -279,7 +290,7 @@ export async function build(
       if (full(u)) return reply.code(507).send({ error: "server full" });
       if (!fits(req.user!.id, bytes(req.body.plan)))
         return reply.code(403).send({ error: "quota" });
-      const t = db.add(req.body.name.trim(), req.body.plan, req.user!.id, v);
+      const t = db.add(req.body.name.trim(), req.body.plan, req.user!.id, v, org ?? null);
       req.log.info(
         { src: "srv", ev: "tactic-add", user: req.user!.id, tactic: t.id },
         "tactic added",
@@ -309,6 +320,8 @@ export async function build(
         const room = space(req.params.id, req.user!.id, bytes(plan));
         if (room) return reply.code(room.code).send({ error: room.error });
       }
+      if (v !== undefined && db.organizationOf(req.params.id))
+        return reply.code(403).send({ error: "organization visibility is fixed" });
       if (v !== undefined) {
         db.setVis(req.params.id, v);
         recheck(live, db, req.params.id);
@@ -385,6 +398,8 @@ export async function build(
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
       const { id, user } = req.params;
+      if (!db.canAccessOrganization(id, user))
+        return reply.code(403).send({ error: "organization only" });
       if (!db.hasUser(user)) return reply.code(404).send({ error: "no such user" });
       if (db.owner(id) !== user && !db.isEditor(id, user)) {
         db.invite(id, user, req.user!.id);
@@ -411,7 +426,11 @@ export async function build(
     { config: writes, schema: { params: byId } },
     async (req, reply) => {
       const me = req.user!.id;
-      if (!db.hasInvite(req.params.id, me) || db.owner(req.params.id) === undefined)
+      if (
+        !db.hasInvite(req.params.id, me) ||
+        db.owner(req.params.id) === undefined ||
+        !db.canAccessOrganization(req.params.id, me)
+      )
         return reply.code(404).send({ error: "no such invite" });
       db.addEditor(req.params.id, me);
       db.dismiss(req.params.id, me);
@@ -425,6 +444,8 @@ export async function build(
     async (req, reply) => {
       const deny = mayEdit(db, req, reply, true);
       if (deny) return deny;
+      if (db.organizationOf(req.params.id))
+        return reply.code(403).send({ error: "organization only" });
       return db.makeLink(req.params.id, req.user!.id);
     },
   );
@@ -436,7 +457,9 @@ export async function build(
   };
   const inviteLink = (token: string, user: string) => {
     const link = db.link(token);
-    return link && !db.isRevokedEditor(link.id, user) ? link : undefined;
+    return link && db.canAccessOrganization(link.id, user) && !db.isRevokedEditor(link.id, user)
+      ? link
+      : undefined;
   };
 
   app.get<{ Params: { token: string } }>(
@@ -473,6 +496,14 @@ export async function build(
   );
 
   reportRoute(app, db);
+  organizationRoutes(
+    app,
+    db,
+    (org, tactics = db.organizationTactics(org)) => {
+      for (const { id } of tactics) recheck(live, db, id);
+    },
+    (id) => streams.has(id),
+  );
 
   app.get("/api/usage", async (req) => ({
     used: db.usage(req.user!.id),
@@ -595,6 +626,8 @@ export async function build(
       if (deny) return deny;
       const { id, user } = req.params;
       if (!db.hasUser(user)) return reply.code(404).send({ error: "no such user" });
+      if (!db.canAccessOrganization(id, user))
+        return reply.code(403).send({ error: "organization only" });
       if (db.owner(id) !== user) db.addEditor(id, user);
       return db.get(id);
     },
@@ -606,7 +639,9 @@ export async function build(
     async (req, reply) => {
       const { id, user } = req.params;
       const deny =
-        user === req.user!.id && db.isEditor(id, user) ? null : mayEdit(db, req, reply, true);
+        user === req.user!.id && db.isEditor(id, user) && db.canAccessOrganization(id, user)
+          ? null
+          : mayEdit(db, req, reply, true);
       if (deny) return deny;
       db.delEditor(id, user);
       db.dismiss(id, user);

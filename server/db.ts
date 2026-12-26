@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { organizations } from "./organizations-db.ts";
 
 export type Ticket = {
   id: number;
@@ -30,6 +31,7 @@ export type Tactic = {
   by: string | null;
   pic: string | null;
   vis: Vis;
+  organization: string | null;
   created: number;
   updated: number;
   editors: Person[];
@@ -70,7 +72,7 @@ const shareId = (json: string) =>
   createHash("sha256").update(json).digest("base64url").slice(0, 10);
 
 const COLS =
-  "t.id, t.map, t.layer, t.name, t.author, u.name as by, u.avatar as pic, t.vis, t.created, t.updated";
+  "t.id, t.map, t.layer, t.name, t.author, u.name as by, u.avatar as pic, t.vis, t.organization, t.created, t.updated";
 const FROM = "tactics t left join users u on u.id = t.author";
 
 export function open(file: string) {
@@ -188,6 +190,7 @@ export function open(file: string) {
     ["public", "integer not null default 0"],
     ["editor", "text"],
     ["deleted", "integer"],
+    ["organization", "text"],
   ])
     if (!cols.some((c) => c.name === col)) db.exec(`alter table tactics add column ${col} ${def}`);
   if (!cols.some((c) => c.name === "vis")) {
@@ -229,14 +232,21 @@ export function open(file: string) {
   if (!scols.some((c) => c.name === "token")) db.exec(`alter table sessions add column token text`);
   if (!scols.some((c) => c.name === "checked"))
     db.exec(`alter table sessions add column checked integer not null default 0`);
+  const orgs = organizations(db);
+  db.exec("create index if not exists tactics_organization on tactics (organization, map)");
   const q = {
+    organization: db.prepare(
+      `select ${COLS} from ${FROM} where t.organization = ? and (? = '' or t.map = ?) and t.deleted is null order by t.updated desc`,
+    ),
+    orgOf: db.prepare("select organization from tactics where id = ?"),
+    orgTactics: db.prepare("select id from tactics where organization = ? and deleted is null"),
     ukEdits: db.prepare("select key, value, done from uk order by at"),
     saveUk: db.prepare(
       "insert into uk (key, value, done, by, at) values (?, ?, ?, ?, ?) on conflict (key) do update set value = excluded.value, done = excluded.done, by = excluded.by, at = excluded.at",
     ),
     dropUk: db.prepare("delete from uk where key = ?"),
     own: db.prepare(
-      `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
+      `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and t.organization is null and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
     ),
     clan: db.prepare(
       `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and t.vis = 'clan' order by t.updated desc`,
@@ -265,7 +275,7 @@ export function open(file: string) {
     version: db.prepare("select plan from versions where id = ? and tactic = ?"),
     dropVersions: db.prepare("delete from versions where tactic = ?"),
     add: db.prepare(
-      "insert into tactics (id, map, layer, name, plan, author, editor, vis, created, updated) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "insert into tactics (id, map, layer, name, plan, author, editor, vis, organization, created, updated) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     ),
     name: db.prepare("update tactics set name = ?, updated = ? where id = ?"),
     plan: db.prepare(
@@ -444,21 +454,47 @@ export function open(file: string) {
     q.dropVersions.run(id);
     q.del.run(id);
   };
+  const organizationOf = (id: string) =>
+    (q.orgOf.get(id) as { organization: string | null } | undefined)?.organization ?? null;
+  const canAccessOrganization = (id: string, user: string) => {
+    const org = organizationOf(id);
+    return !org || orgs.isMember(org, user);
+  };
   const canEdit = (id: string, u: User | null) => {
-    if (!u) return false;
+    if (!u || !canAccessOrganization(id, u.id)) return false;
     const owner = (q.owner.get(id) as { author: string | null } | undefined)?.author;
     return owner !== undefined && (owner === u.id || u.admin || !!q.isEditor.get(id, u.id));
   };
 
   return {
-    list(map: string, user: string | null, scope: "mine" | "clan" | "public") {
+    orgs,
+    organizationOf,
+    canAccessOrganization,
+    organizationTactics: (org: string) => q.orgTactics.all(org) as { id: string }[],
+    deleteOrganization(id: string, owner: string) {
+      db.exec("begin immediate");
+      try {
+        const tactics = db.prepare("select id from tactics where organization = ?").all(id) as {
+          id: string;
+        }[];
+        for (const tactic of tactics) purge(tactic.id);
+        orgs.delete(id, owner);
+        db.exec("commit");
+        return tactics;
+      } catch (error) {
+        db.exec("rollback");
+        throw error;
+      }
+    },
+    list(map: string, user: string | null, scope: "mine" | "clan" | "public", org?: string) {
       if (scope === "mine" && !user) return [];
       const team = q.team.all(map, map) as (Person & { tactic: string })[];
       const asked = q.invited.all(map, map) as (Person & { tactic: string })[];
       const of = (l: (Person & { tactic: string })[], id: string) =>
         l.filter((e) => e.tactic === id).map(({ id, name, avatar }) => ({ id, name, avatar }));
-      const rows =
-        scope === "public"
+      const rows = org
+        ? q.organization.all(org, map, map)
+        : scope === "public"
           ? q.pub.all(map, map)
           : scope === "clan"
             ? q.clan.all(map, map)
@@ -471,10 +507,28 @@ export function open(file: string) {
     },
     get,
     setVis: (id: string, v: Vis) => void q.setVis.run(v, id),
-    add(name: string, plan: Plan, author: string, vis: Vis = "private") {
+    add(
+      name: string,
+      plan: Plan,
+      author: string,
+      vis: Vis = "private",
+      organization: string | null = null,
+    ) {
       const id = crypto.randomUUID();
       const now = Date.now();
-      q.add.run(id, plan.m, plan.l, name, JSON.stringify(plan), author, author, vis, now, now);
+      q.add.run(
+        id,
+        plan.m,
+        plan.l,
+        name,
+        JSON.stringify(plan),
+        author,
+        author,
+        vis,
+        organization,
+        now,
+        now,
+      );
       return get(id)!;
     },
     edit(id: string, name?: string, plan?: Plan, user?: string) {
@@ -493,12 +547,17 @@ export function open(file: string) {
     },
     restore: (id: string) => void q.bin.run(null, id),
     trash: (map: string, u: User) =>
-      (q.trash.all(map, map, u.id, u.admin ? 1 : 0) as unknown as Omit<Tactic, "editors">[]).map(
-        (t) => ({ ...t, editors: [] }),
-      ),
+      (q.trash.all(map, map, u.id, u.admin ? 1 : 0) as unknown as Omit<Tactic, "editors">[])
+        .filter((t) => canAccessOrganization(t.id, u.id))
+        .map((t) => ({ ...t, editors: [] })),
     canRestore(id: string, u: User) {
       const r = q.ownerAny.get(id) as { author: string | null; deleted: number | null } | undefined;
-      return !!r && r.deleted !== null && (r.author === u.id || u.admin);
+      return (
+        !!r &&
+        canAccessOrganization(id, u.id) &&
+        r.deleted !== null &&
+        (r.author === u.id || u.admin)
+      );
     },
     versions: (id: string) => q.versions.all(id) as unknown as Version[],
     version(id: string, vid: number) {
@@ -516,7 +575,8 @@ export function open(file: string) {
       q.delEditor.run(id, user);
     },
     invite: (id: string, user: string, by: string) => void q.invite.run(id, user, by, Date.now()),
-    invites: (user: string) => q.invites.all(user) as unknown as Invite[],
+    invites: (user: string) =>
+      (q.invites.all(user) as unknown as Invite[]).filter((t) => canAccessOrganization(t.id, user)),
     hasInvite: (id: string, user: string) => !!q.hasInvite.get(id, user),
     makeLink(id: string, by: string) {
       const now = Date.now();
@@ -696,6 +756,8 @@ export function open(file: string) {
     canView(id: string, u: User | null) {
       const r = q.visOf.get(id) as { vis: Vis } | undefined;
       if (!r) return false;
+      const org = organizationOf(id);
+      if (org) return !!u && orgs.isMember(org, u.id);
       if (r.vis === "public") return true;
       if (!u) return false;
       if (r.vis === "clan" && (u.clan || u.admin)) return true;
