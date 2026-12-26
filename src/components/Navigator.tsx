@@ -120,6 +120,7 @@ export default function Navigator({ map, border, onClose }: Props) {
       start: moveInfo(move).start,
       uphill,
       downhill,
+      offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,
     };
     worker.onmessage = ({ data }: MessageEvent<Route | null | "missing">) =>
       setResult({ start, finish, vehicle, route: data });
@@ -152,7 +153,7 @@ export default function Navigator({ map, border, onClose }: Props) {
           : route === "missing"
             ? "Не удалось загрузить данные высот"
             : route === null
-              ? "По рельефу маршрут не найден"
+              ? "Проходимый маршрут не найден"
               : "Нажми на карту, чтобы начать новый маршрут";
 
   return (
@@ -261,7 +262,11 @@ export default function Navigator({ map, border, onClose }: Props) {
         )}
       </MapContainer>
       <footer>
-        {tr("Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.")}{" "}
+        {tr(
+          id === "albasrah"
+            ? "Учтены основное русло, два моста и основные дороги. Коллизии и мелкие каналы ещё не учтены."
+            : "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.",
+        )}{" "}
         {tr(
           speedLimit(vehicle)
             ? "Оценка скорости ограничена параметрами машины из SDK."

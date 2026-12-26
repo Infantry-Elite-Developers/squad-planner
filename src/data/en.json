@@ -1034,6 +1034,8 @@
   "Нажми на карту, чтобы начать новый маршрут": "Click the map to start a new route",
   "Финиш": "Finish",
   "Сбросить": "Reset",
+  "Проходимый маршрут не найден": "No passable route found",
+  "Учтены основное русло, два моста и основные дороги. Коллизии и мелкие каналы ещё не учтены.": "Includes the main river, two bridges and major roads. Collisions and minor canals are not included yet.",
   "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.": "Terrain-based estimate. Water, surfaces and collisions are not included yet.",
   "Оценка скорости ограничена параметрами машины из SDK.": "Speed estimate uses the vehicle’s SDK gearing.",
   "Скорость оценена по классу движения.": "Speed is estimated by movement class."
