@@ -29,13 +29,20 @@ export type Saved = {
 };
 
 const KEY = "sqp:v1";
+const moved = (owner: string) => "sqp:moved:" + owner;
+
+function savedBy(owner: string) {
+  for (const key of [moved(owner), KEY]) {
+    const s = JSON.parse(localStorage.getItem(key) ?? "null") as Saved | null;
+    if (s && (!s.owner || s.owner === owner)) return s;
+  }
+  return null;
+}
 
 export function loadLocal(owner: string): Saved | null {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as Saved;
-    if (s.owner && s.owner !== owner) return null;
+    const s = savedBy(owner);
+    if (!s) return null;
     const fix = <T>(rec: unknown, ok: (o: unknown) => o is T) =>
       Object.fromEntries(Object.entries(rec ?? {}).map(([k, v]) => [k, only(v, ok)]));
     return {
@@ -61,6 +68,7 @@ export function saveLocal(s: Saved, owner: string) {
       KEY,
       JSON.stringify({ ...plan, owner, notebooksMigrated: true, guns: {}, marks: {} }),
     );
+    localStorage.removeItem(moved(owner));
     return true;
   } catch {
     return false;

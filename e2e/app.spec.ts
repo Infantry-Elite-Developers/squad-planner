@@ -3,6 +3,7 @@ import {
   expect,
   test,
   type Browser,
+  type BrowserContext,
   type Locator,
   type Page,
   type WebSocketRoute,
@@ -4030,14 +4031,8 @@ test("the chinchilla sheet shows up together with the map, not as a white frame 
   await ctx.close();
 });
 
-test("the old address opens the new one with the same plan, link and settings, and nobody else can slip a plan in", async ({
-  browser,
-}) => {
-  const ctx = await browser.newContext({
-    viewport: { width: 1366, height: 768 },
-    extraHTTPHeaders: { "x-forwarded-for": `10.79.0.${1 + Math.floor(Math.random() * 250)}` },
-  });
-  await ctx.route(/^https:\/\/(elite\.myftp\.org|elitehub\.ru|evil\.example)\//, async (r) => {
+const bothSites = async (ctx: BrowserContext) =>
+  ctx.route(/^https:\/\/(elite\.myftp\.org|elitehub\.ru|evil\.example)\//, async (r) => {
     const u = new URL(r.request().url());
     if (u.pathname === "/blank") return r.fulfill({ contentType: "text/html", body: "ok" });
     if (u.host !== "elitehub.ru" && !["/", "/move.js"].includes(u.pathname)) return r.abort();
@@ -4053,6 +4048,15 @@ test("the old address opens the new one with the same plan, link and settings, a
       if (!/disposed|closed|already handled/.test(String(e))) throw e;
     }
   });
+
+test("the old address opens the new one with the same plan, link and settings, and nobody else can slip a plan in", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 768 },
+    extraHTTPHeaders: { "x-forwarded-for": `10.79.0.${1 + Math.floor(Math.random() * 250)}` },
+  });
+  await bothSites(ctx);
   const plan = JSON.stringify({ mapId: "gorodok", plans: {}, lines: {} });
   const read = (p: Page, k: string) => p.evaluate((key) => localStorage.getItem(key), k);
   const p = await ctx.newPage();
@@ -4089,6 +4093,53 @@ test("the old address opens the new one with the same plan, link and settings, a
   await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
   await p.locator(".leaflet-container").waitFor();
   expect(await read(p, "sqp:alien")).toBeNull();
+  await ctx.unrouteAll({ behavior: "ignoreErrors" });
+  await ctx.close();
+});
+
+test("someone logged in on the old address gets the plan after logging in on the new one", async ({
+  browser,
+}) => {
+  const home = await open(browser, "a");
+  const me = await home.evaluate(async () => (await (await fetch("/api/me")).json()).id as string);
+  const sid = (await home.context().cookies()).find((c) => c.name === "sid")!.value;
+  await home.context().close();
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 768 },
+    extraHTTPHeaders: { "x-forwarded-for": `10.79.1.${1 + Math.floor(Math.random() * 250)}` },
+  });
+  await bothSites(ctx);
+  const p = await ctx.newPage();
+  await p.goto("https://elitehub.ru/");
+  await p.locator(".leaflet-container").waitFor();
+  await p.goto("https://elite.myftp.org/blank");
+  await p.evaluate(
+    (owner) =>
+      localStorage.setItem(
+        "sqp:v1",
+        JSON.stringify({
+          owner,
+          mapId: "gorodok",
+          notebooksMigrated: true,
+          plans: { gorodok: [{ id: "a1", type: "map_tank", side: "blue", x: 900, y: 900 }] },
+          lines: {},
+        }),
+      ),
+    me,
+  );
+  await p.goto("https://elite.myftp.org/", { waitUntil: "commit" });
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
+  await p.locator(".leaflet-container").waitFor();
+  await expect(p.locator(".topbar")).not.toContainText("Gorodok");
+  await ctx.addCookies([
+    { name: "sid", value: sid, url: "https://elitehub.ru" },
+    { name: "sid", value: sid, url: "http://localhost:5180" },
+  ]);
+  for (let i = 0; i < 2; i++) {
+    await p.reload();
+    await expect(p.locator(".topbar")).toContainText("Gorodok");
+    expect(await count(p)).toBe(1);
+  }
   await ctx.unrouteAll({ behavior: "ignoreErrors" });
   await ctx.close();
 });
