@@ -3886,6 +3886,42 @@ test("a viewer opens a published tactic even if one of its objects is broken", a
   await expect(b.locator(".mainpt")).toHaveCount(2);
 });
 
+test("the site asks who you are before its code loads, and only once", async ({ browser }) => {
+  for (const who of ["a", null] as const) {
+    const p = await open(browser, who);
+    const asked: string[] = [];
+    p.on("request", (r) => asked.push(new URL(r.url()).pathname));
+    await p.reload();
+    await p.locator(".leaflet-container").waitFor();
+    expect(asked.filter((u) => u === "/api/me")).toHaveLength(1);
+    const timing = await p.evaluate(() => {
+      const at = (part: string) =>
+        performance.getEntriesByType("resource").find((e) => e.name.includes(part))!;
+      return [
+        at("/api/me").startTime,
+        (at("/assets/main-") as PerformanceResourceTiming).responseEnd,
+      ];
+    });
+    expect(timing[0]).toBeLessThan(timing[1]);
+  }
+});
+
+test("english and ukrainian visitors load only their own language", async ({ browser }) => {
+  for (const [lang, own, other] of [
+    ["en", /\/en-[^/]+\.js/, /\/uk-[^/]+\.js/],
+    ["uk", /\/uk-[^/]+\.js/, /\/en-[^/]+\.js/],
+  ] as const) {
+    const p = await open(browser, null);
+    await p.evaluate((l) => localStorage.setItem("sqp:lang", l), lang);
+    const asked: string[] = [];
+    p.on("request", (r) => asked.push(r.url()));
+    await p.reload();
+    await p.locator(".leaflet-container").waitFor();
+    expect(asked.some((u) => own.test(u))).toBe(true);
+    expect(asked.some((u) => other.test(u))).toBe(false);
+  }
+});
+
 test("in the controls window the keys of every section stand right next to their text", async ({
   browser,
 }) => {
