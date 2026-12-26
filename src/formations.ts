@@ -1,6 +1,4 @@
-import type { Placed } from "./objects";
-
-type Unit = Pick<Placed, "id" | "type" | "x" | "y" | "angle">;
+type Unit = { id: string; type: string; x: number; y: number; angle?: number };
 export type Spot = { id: string; x: number; y: number };
 
 const HULL: Record<string, { rank: number; len: number; width: number }> = {

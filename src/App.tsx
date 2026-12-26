@@ -12,7 +12,6 @@ import {
   useRef,
   useState,
   type Dispatch,
-  type ReactNode,
   type SetStateAction,
   type WheelEvent,
 } from "react";
@@ -26,7 +25,6 @@ import Invites from "./components/Invites";
 import { pathLen, turnPts, type Drawing, type Stroke } from "./drawings";
 import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
-import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
@@ -110,8 +108,7 @@ import {
   type Side,
 } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
-import { cmdChoices, type FireMode, type Zone } from "./cmd";
-import CmdPicker from "./components/CmdPicker";
+import { cmdChoices, type Zone } from "./cmd";
 import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
@@ -131,20 +128,18 @@ import {
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
-import { changed, desk as fetchDesk } from "./tickets";
-import { addNotice, useNotices } from "./notices";
-import Toast, { type ToastItem, type ToastKind } from "./components/Toast";
+import { useDeskNotices } from "./deskNotices";
+import { useNotices } from "./notices";
+import Toast from "./components/Toast";
+import ToolSettings from "./components/ToolSettings";
+import { useToolPrefs } from "./toolPrefs";
+import { useToast } from "./useToast";
 import UpdateBar from "./components/UpdateBar";
 
-const BAD =
-  /^(Не удалось|Не получилось|Ошибка|Слишком часто|Сайт недоступен|Отправка пока|Нет прав|Could not|Failed|Error|Too often|No rights)/i;
-const GOOD =
-  /(сохранен|скопирован|принято|загружен|удален|отправлено|спасибо|Готово|saved|copied|received|loaded|deleted|sent|thanks|Done)/i;
-import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
+import { isBool, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
   Array.isArray(v) && v.every((m) => MOVES.some((x) => x.id === m));
-const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
 const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   !!v &&
   typeof v === "object" &&
@@ -243,7 +238,6 @@ export default function App({ me }: { me: Me | null }) {
   const closeStats = useCallback(() => setStats(false), []);
   const [ukEditor, setUkEditor] = useState(false);
   const closeUk = useCallback(() => setUkEditor(false), []);
-  const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -253,34 +247,9 @@ export default function App({ me }: { me: Me | null }) {
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
   const [losses, setLosses] = useState<Loss[]>(init?.losses ?? []);
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
-  const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
-  const [fireMode, setFireMode] = usePref<FireMode>(
-    "fireMode",
-    "mortar",
-    oneOf("mortar", "rocket", "sector"),
-  );
-  const [fireColor, setFireColor] = usePref<string | undefined>("fireColor", undefined, isColor);
-  const [cmdSize, setCmdSize] = usePref<number>(
-    "cmdSize",
-    0,
-    (v): v is number => typeof v === "number" && v >= 0 && v <= 1000,
-  );
-  const [fireSize, setFireSize] = usePref<number>(
-    "fireSize",
-    0,
-    (v): v is number => typeof v === "number" && v >= 0 && v <= 2000,
-  );
-  const [fireAngle, setFireAngle] = usePref<number>(
-    "fireAngle",
-    20,
-    (v): v is number => typeof v === "number" && v >= 5 && v <= 90,
-  );
-  const [brushColor, setBrushColor] = usePref("brushColor", "#1e9ce6", isText);
-  const [brushWidth, setBrushWidth] = usePref<number>(
-    "brushWidth",
-    4,
-    (v): v is number => typeof v === "number" && [2, 4, 7, 12].includes(v),
-  );
+  const prefs = useToolPrefs();
+  const { cmdAbility, cmdSize, fireMode, fireColor, fireSize, fireAngle, brushColor, brushWidth } =
+    prefs;
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [notebook] = useState(() => readNotebook(owner, init) ?? legacy());
   const [guns, setGuns] = useState<Record<string, Gun[]>>(notebook.guns);
@@ -288,8 +257,7 @@ export default function App({ me }: { me: Me | null }) {
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(init?.gcols ?? {});
   const [phases, setPhases] = useState<Record<string, Phase[]>>(init?.phases ?? {});
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
-  const [toast, setToast] = useState<ToastItem | null>(null);
-  const closeToast = useCallback(() => setToast(null), []);
+  const { toast, closeToast, flash } = useToast();
   const unread = useNotices().filter((n) => !n.read).length;
   const [showPts, setShowPts] = usePref("points", true, isBool);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
@@ -855,84 +823,7 @@ export default function App({ me }: { me: Me | null }) {
     label: l.id.replace(/^[^_]+_/, "").replace(/_/g, " "),
   }));
 
-  const flash = useCallback((text: ReactNode, want?: ToastKind, ms?: number) => {
-    const s = typeof text === "string" ? text : "";
-    const kind = want ?? (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
-    setToast({
-      key: Date.now(),
-      body: text,
-      kind,
-      ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)),
-    });
-  }, []);
-
-  useEffect(() => {
-    const names = {
-      open: tr("Открыто"),
-      work: tr("В работе"),
-      done: tr("Готово"),
-      nobug: tr("Не баг"),
-    };
-    const check = () =>
-      changed().then(
-        (list) => {
-          const texts = list.map(
-            (t) =>
-              `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
-          );
-          list.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id }));
-          if (texts[0]) flash(texts[0], "ok", 9000);
-        },
-        () => undefined,
-      );
-    check();
-    const id = window.setInterval(check, 5 * 60 * 1000);
-    return () => clearInterval(id);
-  }, [flash]);
-
-  const staff = !!me?.staff;
-  const checkDesk = useCallback(
-    (quiet?: boolean) => {
-      if (!staff) return;
-      const levels = {
-        low: tr("Мелочь"),
-        mid: tr("Мешает"),
-        high: tr("Не работает"),
-      };
-      fetchDesk().then(
-        ({ open, fresh }) => {
-          setWaiting(open);
-          const texts = fresh.map((t) => {
-            const body = t.body.replace(/\s+/g, " ").trim();
-            return `${tr("Новое обращение #{id} · {level}", { id: t.id, level: levels[t.level] ?? t.level })}: ${body.length > 90 ? `${body.slice(0, 90)}…` : body}`;
-          });
-          fresh.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id, desk: true }));
-          if (texts.length && !quiet)
-            flash(
-              texts.length === 1 ? texts[0] : tr("Новых обращений: {n}", { n: texts.length }),
-              "info",
-              9000,
-            );
-        },
-        () => undefined,
-      );
-    },
-    [staff, flash],
-  );
-
-  useEffect(() => {
-    if (!staff) return;
-    checkDesk();
-    const id = window.setInterval(checkDesk, 60 * 1000);
-    const back = () => {
-      if (document.visibilityState === "visible") checkDesk();
-    };
-    document.addEventListener("visibilitychange", back);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", back);
-    };
-  }, [staff, checkDesk]);
+  const { waiting, checkDesk } = useDeskNotices(!!me?.staff, flash);
 
   useEffect(() => {
     stop();
@@ -2245,107 +2136,16 @@ export default function App({ me }: { me: Me | null }) {
     </div>
   );
 
-  const settings =
-    tool === "arrow" || tool === "route" ? (
-      <LineSpeed mvs={mvs} onChange={setMvs} />
-    ) : tool === "cmd" ? (
-      <CmdPicker
-        pick={cmdPick}
-        teams={teams}
-        size={cmdSize}
-        onChange={setCmdAbility}
-        onSize={setCmdSize}
-      />
-    ) : tool === "fire" ? (
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div className="fire-pick">
-          {(["mortar", "rocket", "sector"] as const).map((k) => (
-            <button
-              key={k}
-              className={k === fireMode ? "mv active" : "mv"}
-              onClick={() => {
-                setFireMode(k);
-                setFireSize(0);
-              }}
-            >
-              {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
-            </button>
-          ))}
-          <span className="fire-cols">
-            {[undefined, "#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff"].map((c) => (
-              <button
-                key={c ?? "auto"}
-                className={c === fireColor ? "sqd-col on" : "sqd-col"}
-                style={{
-                  background: c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)",
-                }}
-                title={c ? tr("Цвет новой зоны") : tr("Цвет по умолчанию")}
-                onClick={() => setFireColor(c)}
-              />
-            ))}
-          </span>
-        </div>
-        <div className="fire-pick">
-          <span className="muted" style={{ fontSize: 12 }}>
-            {fireMode === "sector" ? tr("Дальность") : tr("Диаметр")}:
-          </span>
-          {(fireMode === "sector" ? [0, 150, 300, 600, 1000] : [0, 50, 100, 200, 300]).map((v) => (
-            <button
-              key={v}
-              className={fireSize === v ? "mv active" : "mv"}
-              onClick={() => setFireSize(v)}
-            >
-              {v ? `${v} ${tr("м")}` : tr("Авто")}
-            </button>
-          ))}
-        </div>
-        {fireMode === "sector" && (
-          <div className="fire-pick">
-            <span className="muted" style={{ fontSize: 12 }}>
-              {tr("Угол")}:
-            </span>
-            {[15, 20, 30, 45, 60].map((w) => (
-              <button
-                key={w}
-                className={fireAngle === w ? "mv active" : "mv"}
-                onClick={() => setFireAngle(w)}
-              >
-                {w}°
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    ) : tool === "brush" ? (
-      <div className="fire-pick">
-        {[
-          { w: 2, label: "S" },
-          { w: 4, label: "M" },
-          { w: 7, label: "L" },
-          { w: 12, label: "XL" },
-        ].map(({ w, label }) => (
-          <button
-            key={w}
-            className={w === brushWidth ? "mv active" : "mv"}
-            title={tr("Толщина кисти")}
-            onClick={() => setBrushWidth(w)}
-          >
-            {label}
-          </button>
-        ))}
-        <span className="fire-cols">
-          {["#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff", "#ffffff"].map((c) => (
-            <button
-              key={c}
-              className={c === brushColor ? "sqd-col on" : "sqd-col"}
-              style={{ background: c }}
-              title={tr("Цвет кисти")}
-              onClick={() => setBrushColor(c)}
-            />
-          ))}
-        </span>
-      </div>
-    ) : null;
+  const settings = ["arrow", "route", "cmd", "fire", "brush"].includes(tool) ? (
+    <ToolSettings
+      tool={tool}
+      prefs={prefs}
+      mvs={mvs}
+      onMvs={setMvs}
+      cmdPick={cmdPick}
+      teams={teams}
+    />
+  ) : null;
 
   return (
     <LabelsCtx.Provider value={labels}>
