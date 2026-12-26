@@ -112,5 +112,5 @@ test("the visits of one person are found without reading everybody's", async (t)
     db.prepare("explain query plan select max(last) from visits where who = ?").all("1"),
   );
   db.close();
-  assert.match(plan, /SEARCH visits/);
+  assert.match(plan, /SEARCH visits USING INDEX/);
 });
