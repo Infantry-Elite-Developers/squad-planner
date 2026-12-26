@@ -3885,3 +3885,30 @@ test("a viewer opens a published tactic even if one of its objects is broken", a
   await expect.poll(() => count(b)).toBe(1);
   await expect(b.locator(".mainpt")).toHaveCount(2);
 });
+
+test("the chinchilla sheet shows up together with the map, not as a white frame around a black square", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1920, height: 1080 },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const px = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+  let go = () => {};
+  const held = new Promise<void>((ok) => (go = ok));
+  await ctx.route(/\/(tiles|maps)\/|assets\/thumb-/, async (r) => {
+    await held;
+    await r.fulfill({ contentType: "image/gif", body: px });
+  });
+  const p = await ctx.newPage();
+  await p.goto("/?theme=chinchilla");
+  await p.locator(".leaflet-container").waitFor();
+  const sheet = () =>
+    p.locator(".stage").evaluate((el) => Number(getComputedStyle(el, "::before").opacity));
+  await p.waitForTimeout(500);
+  expect(await sheet()).toBe(0);
+  go();
+  await expect.poll(sheet).toBe(1);
+  await ctx.close();
+});
