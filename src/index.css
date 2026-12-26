@@ -257,7 +257,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 700 17px / 1 var(--sp-font-num);
+  font: 800 21px / 1 var(--sp-font-num);
   letter-spacing: 0.005em;
 }
 .patch {
@@ -280,6 +280,9 @@ body {
   color: var(--sp-text-on-light);
   font: 800 13px / 1 var(--sp-font-num);
   letter-spacing: 0.02em;
+}
+.logo b {
+  font-size: 15px;
 }
 .dialog-actions .credits-btn {
   display: inline-flex;
@@ -6766,12 +6769,6 @@ button.cl-g:hover {
 }
 :root[data-theme="chinchilla"] .stage[data-shown]::before {
   opacity: 1;
-}
-:root[data-theme="chinchilla"] .logo-txt {
-  font: 800 21px / 1 var(--sp-font-num);
-}
-:root[data-theme="chinchilla"] .logo-txt b {
-  font-size: 15px;
 }
 .map-base {
   display: none;
