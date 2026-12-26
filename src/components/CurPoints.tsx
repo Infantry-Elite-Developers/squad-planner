@@ -31,7 +31,7 @@ const percent = (p: number) => (p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`);
 const flagIcon = (steps: number[], name: string, cls: string, chance = "", hint = "") =>
   divIcon({
     className: "flag-icon",
-    html: `<div class="flag ${cls}" style="--ink:${inkOf(steps[0])};--ring:${ringOf(steps)}"${hint && ` title="${hint}"`}><span class="num">${steps.join("/")}</span><span class="nm">${name}${chance && `<b>${chance.replace("<", "&lt;")}</b>`}</span></div>`,
+    html: `<div class="flag ${cls}" style="--ink:${inkOf(steps[0])};--ring:${ringOf(steps)}"${hint && ` title="${hint}"`}><span class="num">${steps.join("/")}</span><span class="nm">${name}${chance && `<b>${chance.replaceAll("<", "&lt;")}</b>`}</span></div>`,
     iconSize: [26, 26],
   });
 
