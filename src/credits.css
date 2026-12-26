@@ -676,6 +676,9 @@
 .cr-discord {
   background: var(--sp-discord);
 }
+.cr-boosty {
+  background: #c9481c;
+}
 .cr-links svg {
   width: 16px;
   height: 16px;

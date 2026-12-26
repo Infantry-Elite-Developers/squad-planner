@@ -3885,3 +3885,16 @@ test("a viewer opens a published tactic even if one of its objects is broken", a
   await expect.poll(() => count(b)).toBe(1);
   await expect(b.locator(".mainpt")).toHaveCount(2);
 });
+
+test("the credits link to the Boosty page of each developer", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator("button.logo").click();
+  for (const [name, page] of [
+    ["mrklv_vn", "mrklv_vn"],
+    ["xreddead", "xreddead"],
+  ]) {
+    const link = p.locator(".cr-card", { hasText: name }).locator("a", { hasText: "Boosty" });
+    await expect(link).toHaveAttribute("href", `https://boosty.to/${page}`);
+    await expect(link).toBeInViewport();
+  }
+});
