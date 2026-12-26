@@ -1,3 +1,4 @@
+import { hex } from "../shared/ping";
 import { WEAPONS, type Own } from "./ballistics";
 import type { Gun, Mark } from "./calc";
 import { ABILITIES, type Zone } from "./cmd";
@@ -5,7 +6,7 @@ import type { Drawing } from "./drawings";
 import type { Point } from "./map/coords";
 import { OBJECTS, type Placed } from "./objects";
 import { MOVES } from "./speeds";
-import type { Teams } from "./units";
+import { FACTIONS, NO_TEAMS, type Team, type Teams } from "./units";
 
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown) => typeof v === "string" && v.length > 0;
@@ -16,7 +17,6 @@ const pt = (p: unknown) => !!p && num((p as Point).x) && num((p as Point).y);
 const side = (v: unknown) => v === "blue" || v === "red";
 const types = OBJECTS.map((o) => o.id);
 const move = one(MOVES.map((m) => m.id));
-const hex = (v: unknown) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
 
 export const okObj = (o: unknown): o is Placed => {
   const p = o as Placed;
@@ -121,9 +121,23 @@ export const okMark = (o: unknown): o is Mark => {
   );
 };
 
-export const okTeams = (t: unknown): t is Teams => {
-  const x = t as Teams;
-  return !!x && typeof x.blue === "object" && !!x.blue && typeof x.red === "object" && !!x.red;
+const okSide = (v: unknown): v is Team => {
+  const t = v as Team;
+  return (
+    !!t &&
+    (t.faction === "" || one(FACTIONS)(t.faction)) &&
+    opt(t.type, (x) => typeof x === "string")
+  );
+};
+
+export const teamsOf = (v: unknown): Teams | undefined => {
+  const t = v as Teams;
+  if (!t || typeof t !== "object") return undefined;
+  if (okSide(t.blue) && okSide(t.red)) return t;
+  return {
+    blue: okSide(t.blue) ? t.blue : NO_TEAMS.blue,
+    red: okSide(t.red) ? t.red : NO_TEAMS.red,
+  };
 };
 
 export const only = <T>(list: unknown, ok: (o: unknown) => o is T): T[] =>

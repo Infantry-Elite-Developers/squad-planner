@@ -3810,3 +3810,46 @@ test("a CAF armored deck flies the CF-18, the other CAF decks and the USMC the A
     "A-10 Warthog Airstrike",
   ]);
 });
+
+test("a plan with an unknown faction opens without it and keeps the real one", async ({
+  browser,
+}) => {
+  const a = await open(browser, "a");
+  const t = await api(a, "POST", "/api/tactics", {
+    name: uniq("factions"),
+    vis: "public",
+    plan: {
+      ...plan(),
+      t: { blue: { faction: "NOPE", type: "" }, red: { faction: "RGF", type: "" } },
+    },
+  });
+  const b = await open(browser, "b");
+  await b.evaluate(
+    (r) => sessionStorage.setItem("sqp:room", r),
+    JSON.stringify({ id: t!.id, name: "factions", map: "albasrah", view: true }),
+  );
+  await b.reload();
+  await expect(b.locator(".mainpt img[alt='RGF']")).toHaveCount(1);
+  await expect(b.locator(".mainpt .nm", { hasText: "NOPE" })).toHaveCount(0);
+  await expect(b.locator(".mainpt .nm", { hasText: "Main Base" })).toHaveCount(1);
+});
+
+test("a viewer opens a published tactic even if one of its objects is broken", async ({
+  browser,
+}) => {
+  const a = await open(browser, "a");
+  const p = plan();
+  const t = await api(a, "POST", "/api/tactics", {
+    name: uniq("broken"),
+    vis: "public",
+    plan: { ...p, o: [...p.o, { ...p.o[0], id: "two", type: "no_such_icon" }] },
+  });
+  const b = await open(browser, "b");
+  await b.evaluate(
+    (r) => sessionStorage.setItem("sqp:room", r),
+    JSON.stringify({ id: t!.id, name: "broken", map: "albasrah", view: true }),
+  );
+  await b.reload();
+  await expect.poll(() => count(b)).toBe(1);
+  await expect(b.locator(".mainpt")).toHaveCount(2);
+});

@@ -203,6 +203,22 @@ test("live rooms", async (t) => {
     assert.ok(!seen.includes("Fake author"));
   });
 
+  await t.test("a ping reaches others only with a real place and color", async () => {
+    const seen = () =>
+      [...ra.prov.awareness!.getStates().values()]
+        .filter((v) => v.user?.name === "friend")
+        .map((v) => v.ping);
+    const good = { x: 10, y: 20, color: "#3d7bf2", ph: "0", t: 1 };
+    rf.prov.setAwarenessField("ping", good);
+    await wait(300);
+    assert.deepEqual(seen(), [good]);
+    for (const bad of [{ color: "red" }, { x: "10" }, { y: null }, { ph: 0 }]) {
+      rf.prov.setAwarenessField("ping", { ...good, t: 2, ...bad });
+      await wait(300);
+      assert.deepEqual(seen(), [null], JSON.stringify(bad));
+    }
+  });
+
   await t.test("a removed editor can not come back", async () => {
     await s.call(a, "DELETE", `/api/tactics/${tac.id}/editors/2`);
     await wait(200);

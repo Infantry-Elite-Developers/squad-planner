@@ -34,13 +34,25 @@ const flagIcon = (num: string, name: string, cls: string, chance = "", hint = ""
   });
 
 const mainIcon = (cls: string, faction: string) => {
-  const tag = faction || "Main Base";
-  const badge = faction
-    ? `<img src="/factions/${faction}.webp" alt="${faction}" onerror="this.style.display='none';this.nextElementSibling.style.display=''" /><span style="display:none">M</span>`
-    : `<span>M</span>`;
+  const el = document.createElement("div");
+  el.className = `mainpt ${cls}${faction ? " fl" : ""}`;
+  el.innerHTML = '<span class="sq"><span>M</span></span><span class="nm"></span>';
+  el.querySelector(".nm")!.textContent = faction || "Main Base";
+  if (faction) {
+    const letter = el.querySelector<HTMLElement>(".sq span")!;
+    const img = document.createElement("img");
+    img.src = `/factions/${encodeURIComponent(faction)}.webp`;
+    img.alt = faction;
+    letter.style.display = "none";
+    img.onerror = () => {
+      img.style.display = "none";
+      letter.style.display = "";
+    };
+    letter.before(img);
+  }
   return divIcon({
     className: "flag-icon",
-    html: `<div class="mainpt ${cls}${faction ? " fl" : ""}"><span class="sq">${badge}</span><span class="nm">${tag}</span></div>`,
+    html: el,
     iconSize: faction ? [52, 28] : [36, 36],
   });
 };
