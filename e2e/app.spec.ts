@@ -1336,7 +1336,7 @@ const full = {
     { name: "Карта", value: "Gorodok · RAAS v2" },
     { name: "Сборка", value: "#495 · 2bf9f37" },
     { name: "Браузер", value: "Chrome 158 · Windows" },
-    { name: "План", value: "[открыть](https://elite.myftp.org/#s=abcdefghij)" },
+    { name: "План", value: "[открыть](https://elitehub.ru/#s=abcdefghij)" },
     {
       name: "Диагностика",
       value:
@@ -4027,5 +4027,59 @@ test("the chinchilla sheet shows up together with the map, not as a white frame 
   expect(await sheet()).toBe(0);
   go();
   await expect.poll(sheet).toBe(1);
+  await ctx.close();
+});
+
+test("the old address opens the new one with the same plan, link and settings, and nobody else can slip a plan in", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  await ctx.route(/^https:\/\/(elite\.myftp\.org|elitehub\.ru|evil\.example)\//, async (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/blank") return r.fulfill({ contentType: "text/html", body: "ok" });
+    const response = await r.fetch({ url: `http://localhost:5180${u.pathname}${u.search}` });
+    const headers = {
+      ...response.headers(),
+      "content-security-policy": "script-src 'self'",
+      "referrer-policy": "strict-origin-when-cross-origin",
+    };
+    await r.fulfill({ response, headers });
+  });
+  const plan = JSON.stringify({ mapId: "gorodok", plans: {}, lines: {} });
+  const read = (p: Page, k: string) => p.evaluate((key) => localStorage.getItem(key), k);
+  const p = await ctx.newPage();
+  await p.goto("https://elite.myftp.org/blank");
+  await p.evaluate((s) => {
+    localStorage.setItem("sqp:v1", s);
+    localStorage.setItem("sqp:tour", "done");
+    localStorage.setItem("sqp:draft:проба", "план");
+    localStorage.setItem("other", "1");
+  }, plan);
+  await p.goto("https://elite.myftp.org/?login=failed#t=1");
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//);
+  await p.locator(".leaflet-container").waitFor();
+  expect(p.url()).not.toContain("move=");
+  expect(new URL(p.url()).hash).toBe("#t=1");
+  await expect(p.locator(".topbar")).toContainText("Gorodok");
+  expect(await read(p, "sqp:tour")).toBe("done");
+  expect(await read(p, "sqp:draft:проба")).toBe("план");
+  expect(await read(p, "other")).toBeNull();
+
+  await p.evaluate(() => localStorage.removeItem("sqp:draft:проба"));
+  await p.goto("https://elite.myftp.org/");
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//);
+  await p.locator(".leaflet-container").waitFor();
+  expect(await read(p, "sqp:draft:проба")).toBeNull();
+
+  await p.evaluate(() => localStorage.removeItem("sqp:moved"));
+  await p.goto("https://evil.example/blank");
+  const pack = { hash: "", local: [["sqp:alien", "1"]], session: [] };
+  await p.evaluate(
+    (v) => location.replace("https://elitehub.ru/#move=" + encodeURIComponent(JSON.stringify(v))),
+    pack,
+  );
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//);
+  await p.locator(".leaflet-container").waitFor();
+  expect(await read(p, "sqp:alien")).toBeNull();
   await ctx.close();
 });

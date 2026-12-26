@@ -11,14 +11,14 @@
 Делаем его для клана ПЕХ ЭЛИТА [PE]. Ставишь отряды и технику на карту, рисуешь маршруты, смотришь, кто куда и когда доедет, и обсуждаешь план с остальными прямо на сайте.</p>
 
 <p>
-  <a href="https://elite.myftp.org"><img alt="Открыть сайт" src="https://img.shields.io/badge/-%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8C%20%D1%81%D0%B0%D0%B9%D1%82-d4a73a?style=for-the-badge&logo=googlemaps&logoColor=white"></a>
+  <a href="https://elitehub.ru"><img alt="Открыть сайт" src="https://img.shields.io/badge/-%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8C%20%D1%81%D0%B0%D0%B9%D1%82-d4a73a?style=for-the-badge&logo=googlemaps&logoColor=white"></a>
   <a href="https://discord.gg/sqMyPJzgAD"><img alt="Discord" src="https://img.shields.io/discord/1470006100035371144?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=5865F2"></a>
 </p>
 
 <p>
   <a href="https://github.com/Infantry-Elite-Developers/squad-planner/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Infantry-Elite-Developers/squad-planner/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/Infantry-Elite-Developers/squad-planner/actions/workflows/deploy.yml"><img alt="Deploy" src="https://github.com/Infantry-Elite-Developers/squad-planner/actions/workflows/deploy.yml/badge.svg"></a>
-  <a href="https://elite.myftp.org"><img alt="Сайт" src="https://img.shields.io/website?url=https%3A%2F%2Felite.myftp.org&style=flat-square&label=%D1%81%D0%B0%D0%B9%D1%82&up_message=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D0%B5%D1%82&down_message=%D0%BB%D0%B5%D0%B6%D0%B8%D1%82"></a>
+  <a href="https://elitehub.ru"><img alt="Сайт" src="https://img.shields.io/website?url=https%3A%2F%2Felitehub.ru&style=flat-square&label=%D1%81%D0%B0%D0%B9%D1%82&up_message=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D0%B5%D1%82&down_message=%D0%BB%D0%B5%D0%B6%D0%B8%D1%82"></a>
   <img alt="Последний коммит" src="https://img.shields.io/github/last-commit/Infantry-Elite-Developers/squad-planner?style=flat-square&label=%D0%BA%D0%BE%D0%BC%D0%BC%D0%B8%D1%82">
   <img alt="Язык" src="https://img.shields.io/badge/%D1%8F%D0%B7%D1%8B%D0%BA-RU%20%7C%20EN%20%7C%20UA-d4a73a?style=flat-square">
 </p>
@@ -190,7 +190,7 @@
 
 ## Оверлей для Windows
 
-1. На [сайте](https://elite.myftp.org) нажми **Оверлей** или скачай `Squad-Planner-Overlay-Setup.exe` из [релизов](https://github.com/Infantry-Elite-Developers/squad-planner/releases). Установи и запусти приложение.
+1. На [сайте](https://elitehub.ru) нажми **Оверлей** или скачай `Squad-Planner-Overlay-Setup.exe` из [релизов](https://github.com/Infantry-Elite-Developers/squad-planner/releases). Установи и запусти приложение.
 2. Открой планировщик на том же компьютере. Если браузер запросит доступ к локальной сети, разреши его для сайта. Зелёный индикатор и надпись **На связи** в оверлее подтверждают подключение. Вход через Discord для этого не нужен.
 3. Выбери карту и слой. В RAAS и Invasion точки и направление можно менять и на сайте, и в оверлее. В режиме просмотра чужой тактики изменения из оверлея на сайт не передаются.
 4. В режиме **Миномёт** поставь на сайте орудие и цели. В оверлее появятся метки и радиус действия. Нажми **Только миномёт**, чтобы оставить поверх игры таблицу с прицелом, азимутом и дальностью. Недоступные цели отмечены серым.
