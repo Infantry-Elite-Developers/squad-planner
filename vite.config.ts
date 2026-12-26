@@ -2,6 +2,10 @@ import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { brotliCompress } from "node:zlib";
 import sharp from "sharp";
 import { defineConfig, type Plugin } from "vite";
 
@@ -59,6 +63,20 @@ const thumbs = (): Plugin => {
   };
 };
 
+const packed = (): Plugin => ({
+  name: "packed",
+  apply: "build",
+  async writeBundle({ dir }, bundle) {
+    const files = Object.keys(bundle).filter((f) => /\.(js|css|html)$/.test(f));
+    await Promise.all(
+      files.map(async (f) => {
+        const path = join(dir!, f);
+        await writeFile(`${path}.br`, await promisify(brotliCompress)(await readFile(path)));
+      }),
+    );
+  },
+});
+
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
   base: "./",
@@ -66,6 +84,7 @@ export default defineConfig(({ command }) => ({
     react(),
     version(),
     thumbs(),
+    packed(),
     {
       name: "overlay-download",
       configureServer(server) {
