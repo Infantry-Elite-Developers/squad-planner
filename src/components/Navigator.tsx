@@ -1,0 +1,273 @@
+import { useEffect, useRef, useState } from "react";
+import { CRS } from "leaflet";
+import {
+  CircleMarker,
+  ImageOverlay,
+  MapContainer,
+  Polyline,
+  TileLayer,
+  Tooltip,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
+import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
+import { mapSpeed, type MapInfo } from "../map/maps";
+import { tileUrl, type TileInfo } from "../map/tiles";
+import { inside, type Mobility, type Route } from "../map/navigation";
+import { speedLimit } from "../map/navigationProfiles";
+import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
+import { locale, tr } from "../i18n";
+import units from "../data/units.json";
+import tiles from "../data/tiles.json";
+import "./navigator.css";
+
+type Props = { map: MapInfo; border?: [number, number][]; onClose: () => void };
+type Vehicle = { name: string; icon: string };
+const terrainLimits: Partial<Record<MoveClass, [number, number]>> = {
+  inf: [0.85, 1],
+  truck: [0.4, 0.55],
+  logi: [0.4, 0.55],
+  jeep: [0.48, 0.65],
+  moto: [0.5, 0.65],
+  wheel: [0.5, 0.65],
+  track: [0.6, 0.75],
+  tank: [0.56, 0.72],
+};
+
+function moveClass(icon: string): MoveClass | undefined {
+  if (/helo|helicopter|boat/i.test(icon)) return;
+  if (/tank$/.test(icon)) return "tank";
+  if (/track/.test(icon)) return "track";
+  if (/truck/.test(icon)) return /logistics/.test(icon) ? "logi" : "truck";
+  if (/moto/.test(icon)) return "moto";
+  if (/jeep/.test(icon)) return "jeep";
+  if (/apc|ifv|wheeled|mgs|antiair/.test(icon)) return "wheel";
+}
+
+function Clicks({ select }: { select: (point: Point) => void }) {
+  useMapEvents({ click: (event) => select(fromLatLng(event.latlng)) });
+  return null;
+}
+
+function FitMap({ width, height }: { width: number; height: number }) {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    let fitted = false;
+    const observer = new ResizeObserver(() => {
+      if (!container.clientWidth || !container.clientHeight) return;
+      map.invalidateSize();
+      if (!fitted) {
+        map.fitBounds(mapBounds(width, height), { animate: false });
+        fitted = true;
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map, width, height]);
+  return null;
+}
+
+export default function Navigator({ map, border, onClose }: Props) {
+  const box = useRef<HTMLDialogElement>(null);
+  const [vehicles] = useState(() => {
+    const catalog = new Map<string, MoveClass>();
+    const visit = (item: unknown) => {
+      if (!item || typeof item !== "object") return;
+      const { name, icon } = item as Partial<Vehicle>;
+      if (typeof name === "string" && typeof icon === "string") {
+        const move = moveClass(icon);
+        if (move) catalog.set(name, move);
+      }
+      Object.values(item).forEach(visit);
+    };
+    visit(units);
+    return [...catalog].sort(([a], [b]) => a.localeCompare(b, locale));
+  });
+  const [vehicle, setVehicle] = useState("");
+  const [start, setStart] = useState<Point>();
+  const [finish, setFinish] = useState<Point>();
+  const [invalid, setInvalid] = useState(false);
+  const [result, setResult] = useState<{
+    start: Point;
+    finish: Point;
+    vehicle: string;
+    route: Route | null | "missing";
+  }>();
+  const { width, height, id } = map;
+  const bounds = mapBounds(width, height);
+  const tile = (tiles as Record<string, TileInfo>)[id];
+  const route =
+    result?.start === start && result?.finish === finish && result?.vehicle === vehicle
+      ? result?.route
+      : undefined;
+
+  useEffect(() => {
+    box.current?.showModal();
+  }, []);
+
+  useEffect(() => {
+    if (!start || !finish) return;
+    const worker = new Worker(new URL("../map/navigation.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    const move = vehicles.find(([name]) => name === vehicle)?.[1] ?? "inf";
+    const [uphill, downhill] = terrainLimits[move] ?? [0.4, 0.55];
+    const limit = speedLimit(vehicle);
+    const kmh = moveKmh(move, mapSpeed(id));
+    const mobility: Mobility = {
+      kmh: limit ? Math.min(kmh * 1.15, limit * 0.7 * mapSpeed(id)) : kmh,
+      start: moveInfo(move).start,
+      uphill,
+      downhill,
+    };
+    worker.onmessage = ({ data }: MessageEvent<Route | null | "missing">) =>
+      setResult({ start, finish, vehicle, route: data });
+    worker.onerror = () => setResult({ start, finish, vehicle, route: "missing" });
+    worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
+    return () => worker.terminate();
+  }, [start, finish, vehicle, vehicles, id, width, height, border]);
+
+  function select(point: Point) {
+    const { x, y } = point;
+    const valid = x >= 0 && y >= 0 && x <= width && y <= height && inside(point, border ?? []);
+    setInvalid(!valid);
+    if (!valid) return;
+    if (!start || finish) {
+      setStart(point);
+      setFinish(undefined);
+    } else {
+      setFinish(point);
+    }
+  }
+
+  const status = invalid
+    ? "Выбери точку внутри игровой зоны"
+    : !start
+      ? "Поставь точку старта"
+      : !finish
+        ? "Поставь точку финиша"
+        : route === undefined
+          ? "Прокладываем маршрут…"
+          : route === "missing"
+            ? "Не удалось загрузить данные высот"
+            : route === null
+              ? "По рельефу маршрут не найден"
+              : "Нажми на карту, чтобы начать новый маршрут";
+
+  return (
+    <dialog
+      className="navigator"
+      ref={box}
+      onClose={onClose}
+      onKeyDown={(e) => e.stopPropagation()}
+      aria-label={tr("Навигатор")}
+    >
+      <header>
+        <h2>
+          {tr("Навигатор")} <small>{map.name}</small>
+        </h2>
+        <button type="button" aria-label={tr("Закрыть")} onClick={() => box.current?.close()}>
+          ×
+        </button>
+      </header>
+      <div className="navigator-controls">
+        <label>
+          {tr("Профиль движения")}
+          <select value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
+            <option value="">{tr("Пехота")}</option>
+            {vehicles.map(([name]) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+        <span role="status">{tr(status)}</span>
+        {route && route !== "missing" && (
+          <strong>
+            ≈ {fmtTime(route.seconds)} · {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
+          </strong>
+        )}
+        <button
+          type="button"
+          disabled={!start}
+          onClick={() => {
+            setStart(undefined);
+            setFinish(undefined);
+            setInvalid(false);
+          }}
+        >
+          {tr("Сбросить")}
+        </button>
+      </div>
+      <MapContainer
+        crs={CRS.Simple}
+        bounds={bounds}
+        maxBounds={bounds}
+        minZoom={-6}
+        maxZoom={2}
+        zoomSnap={0.25}
+        zoomDelta={0.5}
+        attributionControl={false}
+      >
+        {tile ? (
+          <TileLayer
+            url={tileUrl(id, tile)}
+            bounds={bounds}
+            noWrap
+            zoomOffset={4}
+            minZoom={-6}
+            maxZoom={2}
+            minNativeZoom={tile.minZ}
+            maxNativeZoom={tile.maxZ}
+          />
+        ) : (
+          <ImageOverlay url={map.image} bounds={bounds} />
+        )}
+        <FitMap width={width} height={height} />
+        <Clicks select={select} />
+        {border && border.length >= 3 && (
+          <Polyline
+            positions={[...border, border[0]].map(([x, y]) => toLatLng(x, y))}
+            interactive={false}
+            pathOptions={{ color: "#ed765c", weight: 1.5, dashArray: "5 4" }}
+          />
+        )}
+        {route && route !== "missing" && (
+          <Polyline
+            positions={route.points.map(({ x, y }) => toLatLng(x, y))}
+            interactive={false}
+            pathOptions={{ color: "#ffd250", weight: 4 }}
+          />
+        )}
+        {[start, finish].map(
+          (point, index) =>
+            point && (
+              <CircleMarker
+                key={index}
+                interactive={false}
+                center={toLatLng(point.x, point.y)}
+                radius={7}
+                pathOptions={{
+                  color: "#fff",
+                  fillColor: index ? "#ff8c56" : "#ffd250",
+                  fillOpacity: 1,
+                }}
+              >
+                <Tooltip permanent direction="top">
+                  {tr(index ? "Финиш" : "Старт")}
+                </Tooltip>
+              </CircleMarker>
+            ),
+        )}
+      </MapContainer>
+      <footer>
+        {tr("Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.")}{" "}
+        {tr(
+          speedLimit(vehicle)
+            ? "Оценка скорости ограничена параметрами машины из SDK."
+            : "Скорость оценена по классу движения.",
+        )}
+      </footer>
+    </dialog>
+  );
+}

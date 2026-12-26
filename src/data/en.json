@@ -1022,5 +1022,19 @@
   "Одобрить": "Approve",
   "В библиотеке организации пока пусто": "The organization’s library is empty",
   "В твоих организациях пока нет тактик": "There are no tactics in your organizations yet",
-  "Видят только участники организации": "Visible only to organization members"
+  "Видят только участники организации": "Visible only to organization members",
+  "Навигатор": "Navigator",
+  "Профиль движения": "Movement profile",
+  "Выбери точку внутри игровой зоны": "Choose a point inside the playable area",
+  "Поставь точку старта": "Set the start point",
+  "Поставь точку финиша": "Set the finish point",
+  "Прокладываем маршрут…": "Calculating route…",
+  "Не удалось загрузить данные высот": "Could not load elevation data",
+  "По рельефу маршрут не найден": "No route found across this terrain",
+  "Нажми на карту, чтобы начать новый маршрут": "Click the map to start a new route",
+  "Финиш": "Finish",
+  "Сбросить": "Reset",
+  "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.": "Terrain-based estimate. Water, surfaces and collisions are not included yet.",
+  "Оценка скорости ограничена параметрами машины из SDK.": "Speed estimate uses the vehicle’s SDK gearing.",
+  "Скорость оценена по классу движения.": "Speed is estimated by movement class."
 }
