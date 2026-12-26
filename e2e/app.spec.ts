@@ -4143,3 +4143,46 @@ test("someone logged in on the old address gets the plan after logging in on the
   await ctx.unrouteAll({ behavior: "ignoreErrors" });
   await ctx.close();
 });
+
+test("the armor wedge keeps the row as it stands when ordering by class is off", async ({
+  browser,
+}) => {
+  const unit = (id: string, type: string, x: number) => ({
+    id,
+    type,
+    side: "blue",
+    x,
+    y: 1500,
+    angle: 0,
+    g: 1,
+  });
+  const p = await open(browser, null, {
+    mapId: "gorodok",
+    plans: {
+      gorodok: [
+        unit("tank", "map_tank", 1400),
+        unit("jeep", "map_jeep", 1500),
+        unit("ifv", "map_ifv", 1600),
+      ],
+    },
+    lines: {},
+  });
+  const row = () =>
+    p.evaluate(() =>
+      (JSON.parse(localStorage.getItem("sqp:v1")!).plans.gorodok as { id: string; x: number }[])
+        .sort((a, b) => a.x - b.x)
+        .map((o) => o.id)
+        .join(" "),
+    );
+  await p.click(".sqd-chip");
+  await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
+  await p.locator(".sqd-fold").click();
+  await p.getByRole("button", { name: "Бронестрела" }).click();
+  const box = p.locator(".sqd-check input");
+  await box.uncheck();
+  await p.getByRole("button", { name: "Создать построение" }).click();
+  await p.waitForTimeout(300);
+  expect(await row()).toBe("tank jeep ifv");
+  await box.check();
+  await expect.poll(row).toBe("jeep tank ifv");
+});
