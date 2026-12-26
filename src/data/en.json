@@ -692,7 +692,7 @@
   "Гранатомёты": "Grenade launchers",
   "Своё орудие": "Your own gun",
   "Пунктир: снаряд может нанести 100 урона, этого хватает убить пехотинца": "Dashed: a shell can deal 100 damage, enough to kill a soldier",
-  "Мелкий пунктир: 25 урона, ранит": "Fine dashes: 25 damage, wounds",
+  "Мелкий пунктир: 25 урона, ранит. Издалека часть контуров скрыта, они появятся при приближении": "Fine dashes: 25 damage, wounds. From far away some outlines are hidden, they come back as you zoom in",
   "Большой круг у орудия: дальше не достаёт": "Big circle around the weapon: it cannot reach further",
   "Красный круг у орудия: ближе стрелять нельзя": "Red circle around the weapon: it cannot fire closer",
   "Линия от орудия к цели, красная: цель не достать": "Line from the weapon to a target, red: out of range",

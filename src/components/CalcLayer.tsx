@@ -61,6 +61,8 @@ import { ArcIcon } from "./Icons";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { useProbe, useSpan } from "../probe";
+import { between, visible } from "../rings";
+import { useScale } from "../scale";
 import { TAG_GAP, arrange, type Side } from "../tags";
 import { TOUCH } from "../touch";
 
@@ -158,9 +160,9 @@ const Dots = memo(
 
 const hits = (f: Fall[]) => f.filter((p) => p.ok);
 
-type SpreadProps = { f: Falls; ink: string; r: Renderer; dots: boolean };
+type SpreadProps = { f: Falls; ink: string; r: Renderer; dots: boolean; half: boolean };
 
-const Spread = memo(function Spread({ f, ink, r, dots }: SpreadProps) {
+const Spread = memo(function Spread({ f, ink, r, dots, half }: SpreadProps) {
   const outer = hits(f.outer);
   const inner = hits(f.inner);
   return (
@@ -173,7 +175,7 @@ const Spread = memo(function Spread({ f, ink, r, dots }: SpreadProps) {
           closed
         />
       )}
-      {inner.length > 2 && (
+      {half && inner.length > 2 && (
         <Line
           pts={inner}
           o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
@@ -527,6 +529,7 @@ export default function CalcLayer({
   onPick,
 }: Props) {
   const map = useMap();
+  const scale = useScale(map);
   const rings = useMemo(() => canvas({ pane: "calc-rings", padding: 0.5 }), []);
   const aim = useMemo(() => canvas({ pane: "calc-aim", padding: 0.5 }), []);
   useEffect(
@@ -664,6 +667,11 @@ export default function CalcLayer({
             const s = shot(m);
             const ok = !!s && !isNaN(s.angle);
             const f = moving || stirred(m.id) ? undefined : calc.falls.get(m.id);
+            const thin = s ? (Math.min(s.across, s.along) / 2) * (1 - Math.SQRT1_2) : 0;
+            const see = visible(
+              { inner: f ? between(f.outer, f.inner) : thin, hurt: r100, graze: r25 },
+              scale,
+            );
             return (
               <Fragment key={m.id}>
                 {m.id === focus?.id && (
@@ -676,7 +684,7 @@ export default function CalcLayer({
                 {ok && (
                   <>
                     {f ? (
-                      <Spread f={f} ink={ink} r={aim} dots={m.id === target?.id} />
+                      <Spread f={f} ink={ink} r={aim} dots={m.id === target?.id} half={see.inner} />
                     ) : (
                       s0.moa > 0 && (
                         <>
@@ -686,43 +694,43 @@ export default function CalcLayer({
                             r={aim}
                             closed
                           />
-                          <Line
-                            pts={ellipse(
-                              p,
-                              s.bearing,
-                              (s.across / 2) * Math.SQRT1_2,
-                              (s.along / 2) * Math.SQRT1_2,
-                            )}
-                            o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
-                            r={aim}
-                            closed
-                          />
+                          {see.inner && (
+                            <Line
+                              pts={ellipse(
+                                p,
+                                s.bearing,
+                                (s.across / 2) * Math.SQRT1_2,
+                                (s.along / 2) * Math.SQRT1_2,
+                              )}
+                              o={{ color: ink, weight: 1, fillColor: ink, fillOpacity: 0.3 }}
+                              r={aim}
+                              closed
+                            />
+                          )}
                         </>
                       )
                     )}
-                    {s0.dmg > 0 && (
-                      <>
-                        <Line
-                          pts={
-                            f
-                              ? f.hurt
-                              : ellipse(p, s.bearing, s.across / 2 + r100, s.along / 2 + r100)
-                          }
-                          o={{ ...dashed, weight: 1.5 }}
-                          r={aim}
-                          closed
-                        />
-                        <Line
-                          pts={
-                            f
-                              ? f.graze
-                              : ellipse(p, s.bearing, s.across / 2 + r25, s.along / 2 + r25)
-                          }
-                          o={{ ...dashed, weight: 1, dashArray: "3 6" }}
-                          r={aim}
-                          closed
-                        />
-                      </>
+                    {see.hurt && (
+                      <Line
+                        pts={
+                          f
+                            ? f.hurt
+                            : ellipse(p, s.bearing, s.across / 2 + r100, s.along / 2 + r100)
+                        }
+                        o={{ ...dashed, weight: 1.5 }}
+                        r={aim}
+                        closed
+                      />
+                    )}
+                    {see.graze && (
+                      <Line
+                        pts={
+                          f ? f.graze : ellipse(p, s.bearing, s.across / 2 + r25, s.along / 2 + r25)
+                        }
+                        o={{ ...dashed, weight: 1, dashArray: "3 6" }}
+                        r={aim}
+                        closed
+                      />
                     )}
                   </>
                 )}
@@ -735,22 +743,39 @@ export default function CalcLayer({
               ? null
               : (calc.lands.get(m.id) ?? [])
                   .filter(({ g }) => !stirred(g.id))
-                  .map(({ g, f }) => (
-                    <Fragment key={`${m.id}|${g.id}`}>
-                      <Spread f={f} ink={g.c} r={aim} dots={m.id === target?.id} />
-                      {f.hurt.length > 2 && (
-                        <Line pts={f.hurt} o={{ ...dash(g.c), weight: 1.5 }} r={aim} closed />
-                      )}
-                      {f.graze.length > 2 && (
-                        <Line
-                          pts={f.graze}
-                          o={{ ...dash(g.c), weight: 1, dashArray: "3 6" }}
+                  .map(({ g, f }) => {
+                    const w = gunWeapon(g).shell;
+                    const see = visible(
+                      {
+                        inner: between(f.outer, f.inner),
+                        hurt: w.dmg ? blast(w, 100) : 0,
+                        graze: w.dmg ? blast(w, 25) : 0,
+                      },
+                      scale,
+                    );
+                    return (
+                      <Fragment key={`${m.id}|${g.id}`}>
+                        <Spread
+                          f={f}
+                          ink={g.c}
                           r={aim}
-                          closed
+                          dots={m.id === target?.id}
+                          half={see.inner}
                         />
-                      )}
-                    </Fragment>
-                  )),
+                        {see.hurt && f.hurt.length > 2 && (
+                          <Line pts={f.hurt} o={{ ...dash(g.c), weight: 1.5 }} r={aim} closed />
+                        )}
+                        {see.graze && f.graze.length > 2 && (
+                          <Line
+                            pts={f.graze}
+                            o={{ ...dash(g.c), weight: 1, dashArray: "3 6" }}
+                            r={aim}
+                            closed
+                          />
+                        )}
+                      </Fragment>
+                    );
+                  }),
           )}
       </Pane>
       {calc.marks.map((m) => {

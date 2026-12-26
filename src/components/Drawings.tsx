@@ -1,14 +1,8 @@
 import { tr } from "../i18n";
+import { useScale } from "../scale";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Marker, Polygon, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import {
-  divIcon,
-  DomEvent,
-  LineUtil,
-  point,
-  type LeafletMouseEvent,
-  type Map as LeafletMap,
-} from "leaflet";
+import { divIcon, DomEvent, LineUtil, point, type LeafletMouseEvent } from "leaflet";
 import { suppressNextClick } from "../dom";
 import { TrashIcon } from "./Icons";
 import { endPreview, onPreview, preview } from "../drag";
@@ -538,17 +532,6 @@ function Line({
         })}
     </>
   );
-}
-
-function useScale(map: LeafletMap) {
-  const [zoom, setZoom] = useState(() => map.getZoom());
-  useEffect(() => {
-    const sync = () => setZoom(map.getZoom());
-    sync();
-    map.on("zoomend", sync);
-    return () => void map.off("zoomend", sync);
-  }, [map]);
-  return map.getZoomScale(zoom, 0);
 }
 
 type DrawerProps = {
