@@ -1,0 +1,136 @@
+import { heightAt, type Heights } from "../heights.ts";
+import type { Point } from "./coords.ts";
+
+export type Mobility = { kmh: number; uphill: number; downhill: number; start: number };
+export type Route = { points: Point[]; metres: number; seconds: number };
+type Entry = { id: number; score: number };
+
+class Queue {
+  private items: Entry[] = [];
+
+  push(entry: Entry) {
+    let i = this.items.length;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.items[parent].score <= entry.score) break;
+      this.items[i] = this.items[parent];
+      i = parent;
+    }
+    this.items[i] = entry;
+  }
+
+  pop(): Entry | undefined {
+    const first = this.items[0];
+    const last = this.items.pop();
+    if (!last || !this.items.length) return first;
+    let i = 0;
+    while (2 * i + 1 < this.items.length) {
+      let child = 2 * i + 1;
+      if (this.items[child + 1]?.score < this.items[child].score) child++;
+      if (this.items[child].score >= last.score) break;
+      this.items[i] = this.items[child];
+      i = child;
+    }
+    this.items[i] = last;
+    return first;
+  }
+}
+
+export function inside({ x, y }: Point, border: [number, number][]) {
+  if (border.length < 3) return true;
+  let within = false;
+  for (let i = 0, j = border.length - 1; i < border.length; j = i++) {
+    const [a, b] = border[i];
+    const [c, d] = border[j];
+    if (b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b)) within = !within;
+  }
+  return within;
+}
+
+export function navigate(
+  heights: Heights,
+  width: number,
+  height: number,
+  border: [number, number][],
+  mobility: Mobility,
+  start: Point,
+  finish: Point,
+): Route | null {
+  const valid = (p: Point) =>
+    p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height && inside(p, border);
+  if (!valid(start) || !valid(finish)) return null;
+  if (start.x === finish.x && start.y === finish.y)
+    return { points: [start], metres: 0, seconds: 0 };
+  const step = Math.max(10, Math.ceil(Math.max(width, height) / 440));
+  const cols = Math.floor(width / step) + 1;
+  const rows = Math.floor(height / step) + 1;
+  const first = cols * rows;
+  const last = first + 1;
+  const point = (id: number) => {
+    if (id === first) return start;
+    if (id === last) return finish;
+    return { x: (id % cols) * step, y: Math.floor(id / cols) * step };
+  };
+  const elevation = ({ x, y }: Point) => heightAt(heights, x, y, width, height);
+  const speed = mobility.kmh / 3.6;
+  const cost = (a: Point, b: Point) => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const distance = Math.hypot(dx, dy);
+    if (!distance) return 0;
+    const samples = Math.ceil(distance / 3);
+    let z = elevation(a);
+    let total = 0;
+    for (let i = 1; i <= samples; i++) {
+      const p = { x: a.x + (dx * i) / samples, y: a.y + (dy * i) / samples };
+      if (!valid(p)) return Infinity;
+      const next = elevation(p);
+      const run = distance / samples;
+      const grade = (next - z) / run;
+      if (Math.abs(grade) > (grade < 0 ? mobility.downhill : mobility.uphill)) return Infinity;
+      total += (Math.hypot(run, next - z) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) / speed;
+      z = next;
+    }
+    return total;
+  };
+  const distances = new Float64Array(last + 1).fill(Infinity);
+  const previous = new Int32Array(last + 1).fill(-1);
+  const visited = new Uint8Array(last + 1);
+  const queue = new Queue();
+  distances[first] = 0;
+  queue.push({ id: first, score: 0 });
+
+  for (let entry = queue.pop(); entry; entry = queue.pop()) {
+    const { id } = entry;
+    if (visited[id]) continue;
+    if (id === last) {
+      const points = [finish];
+      let metres = 0;
+      for (let next = id; previous[next] >= 0; next = previous[next]) {
+        const a = point(next);
+        const b = point(previous[next]);
+        metres += Math.hypot(a.x - b.x, a.y - b.y);
+        points.push(b);
+      }
+      return { points: points.reverse(), metres, seconds: distances[last] + mobility.start };
+    }
+    visited[id] = 1;
+    const a = point(id);
+    const relax = (next: number, b: Point) => {
+      if (visited[next]) return;
+      const time = distances[id] + cost(a, b);
+      if (time >= distances[next]) return;
+      distances[next] = time;
+      previous[next] = id;
+      queue.push({ id: next, score: time + Math.hypot(finish.x - b.x, finish.y - b.y) / speed });
+    };
+    if (Math.hypot(finish.x - a.x, finish.y - a.y) <= step * 2) relax(last, finish);
+    const x = Math.round(a.x / step);
+    const y = Math.round(a.y / step);
+    for (let row = y - 1; row <= y + 1; row++)
+      for (let col = x - 1; col <= x + 1; col++)
+        if (row >= 0 && row < rows && col >= 0 && col < cols)
+          relax(row * cols + col, { x: col * step, y: row * step });
+  }
+  return null;
+}

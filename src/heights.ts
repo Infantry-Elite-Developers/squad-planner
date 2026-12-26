@@ -71,11 +71,18 @@ export function decode(buf: Uint8Array, format = 2): Heights | null {
 
 async function load(id: string) {
   try {
-    const res = await fetch(`/heights/${HEIGHTS}/${id}.bin`);
-    if (!res.ok) return null;
-    let buf = new Uint8Array(await res.arrayBuffer());
-    if (buf[0] === 0x1f && buf[1] === 0x8b) buf = await gunzip(buf);
-    return decode(buf);
+    for (const [url, format] of [
+      [`/heights/${HEIGHTS}/${id}.bin`, 2],
+      [`/heights/${id}.bin`, 1],
+    ] as const) {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      let buf = new Uint8Array(await res.arrayBuffer());
+      if (buf[0] === 0x1f && buf[1] === 0x8b) buf = await gunzip(buf);
+      const data = decode(buf, format);
+      if (data) return data;
+    }
+    return null;
   } catch {
     return null;
   }
