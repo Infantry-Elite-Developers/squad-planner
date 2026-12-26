@@ -25,6 +25,12 @@ test("overlay zoom survives resizing and selecting an objective in compact mode"
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem("sqp:overlay-guide-seen", "1"));
+  await page.route("**/maps/*.avif", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    }),
+  );
   await page.goto("/overlay.html");
   await page.locator(".candidate-heading-actions button").click();
   await page.setViewportSize({ width: 438, height: 500 });
