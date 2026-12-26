@@ -541,6 +541,15 @@ export default function Tactics({
     setHome(false);
   };
   const title = tabs.find((t) => t.id === curScope)?.label ?? tr("Публичные");
+  const help = (
+    <>
+      <button className="tac-guide-link" onClick={() => setGuide(true)}>
+        <HelpIcon />
+        {tr("Как работают тактики")}
+      </button>
+      {guide && <TacticsGuide onClose={() => setGuide(false)} />}
+    </>
+  );
   if (!me)
     return (
       <section className="tactics">
@@ -550,14 +559,10 @@ export default function Tactics({
             {tr("Войти через Discord")}
           </button>
         </div>
-        <button className="tac-guide-link" onClick={() => setGuide(true)}>
-          <HelpIcon />
-          {tr("Как работают тактики")}
-        </button>
-        {guide && <TacticsGuide onClose={() => setGuide(false)} />}
+        {help}
       </section>
     );
-  if (me && home)
+  if (home)
     return (
       <section className="tactics">
         <div className="tac-menu-tiles">
@@ -578,32 +583,16 @@ export default function Tactics({
             </button>
           ))}
         </div>
-        <button className="tac-guide-link" onClick={() => setGuide(true)}>
-          <HelpIcon />
-          {tr("Как работают тактики")}
-        </button>
-        {guide && <TacticsGuide onClose={() => setGuide(false)} />}
+        {help}
       </section>
     );
 
   return (
     <section className="tactics">
-      {!me && (
-        <div className="tac-guest">
-          <p className="muted">
-            {tr("Войди через Discord, чтобы сохранять свои тактики и редактировать их с командой.")}
-          </p>
-          <button className="discord" onClick={login}>
-            {tr("Войти через Discord")}
-          </button>
-        </div>
-      )}
       <div className="tac-scope">
-        {me && (
-          <button className="mv tac-back" title={tr("К разделам")} onClick={() => setHome(true)}>
-            ‹
-          </button>
-        )}
+        <button className="mv tac-back" title={tr("К разделам")} onClick={() => setHome(true)}>
+          ‹
+        </button>
         <b className="tac-title">{title}</b>
         <button className={all ? "mv active tac-all" : "mv tac-all"} onClick={() => setAll(!all)}>
           {all ? "✓ " : ""}
@@ -618,7 +607,7 @@ export default function Tactics({
           <HelpIcon />
         </button>
       </div>
-      {me && curScope !== "trash" && (
+      {curScope !== "trash" && (
         <form
           className="tac-save"
           onSubmit={(e) => {
@@ -679,8 +668,8 @@ export default function Tactics({
       ) : (
         <ul className="tac-list">
           {list.map((t) => {
-            const own = !!me && (me.admin || t.author === me.id);
-            const editor = !!me && t.editors.some((e) => e.id === me.id);
+            const own = me.admin || t.author === me.id;
+            const editor = t.editors.some((e) => e.id === me.id);
             return (
               <li
                 key={t.id}
@@ -733,7 +722,7 @@ export default function Tactics({
                   <button className="tac-back" disabled={busy} onClick={() => back(t)}>
                     {tr("Восстановить")}
                   </button>
-                ) : me ? (
+                ) : (
                   <div className="tac-more" ref={menu === t.id ? anchor : undefined}>
                     <button
                       title={tr("Действия")}
@@ -861,7 +850,7 @@ export default function Tactics({
                         document.body,
                       )}
                   </div>
-                ) : null}
+                )}
                 {hist?.id === t.id && (
                   <div className="tac-team">
                     <div className="tac-team-h">
@@ -1003,7 +992,7 @@ export default function Tactics({
           })}
         </ul>
       )}
-      {me && curScope === "mine" && use && (
+      {curScope === "mine" && use && (
         <p
           className={use.used > use.quota * 0.9 ? "muted tac-use warn" : "muted tac-use"}
           title={tr(
