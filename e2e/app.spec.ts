@@ -3904,3 +3904,43 @@ test("in the controls window the keys of every section stand right next to their
   expect(gaps.length).toBeGreaterThan(3);
   for (const gap of gaps) expect(gap).toBeLessThan(16);
 });
+
+test("the credits link to the Boosty page of each developer", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator("button.logo").click();
+  for (const [name, page] of [
+    ["mrklv_vn", "mrklv_vn"],
+    ["xreddead", "xreddead"],
+  ]) {
+    const link = p.locator(".cr-card", { hasText: name }).locator("a", { hasText: "Boosty" });
+    await expect(link).toHaveAttribute("href", `https://boosty.to/${page}`);
+    await expect(link).toBeInViewport();
+  }
+});
+
+test("the chinchilla sheet shows up together with the map, not as a white frame around a black square", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1920, height: 1080 },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const px = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+  let go = () => {};
+  const held = new Promise<void>((ok) => (go = ok));
+  await ctx.route(/\/(tiles|maps)\/|assets\/thumb-/, async (r) => {
+    await held;
+    await r.fulfill({ contentType: "image/gif", body: px });
+  });
+  const p = await ctx.newPage();
+  await p.goto("/?theme=chinchilla");
+  await p.locator(".leaflet-container").waitFor();
+  const sheet = () =>
+    p.locator(".stage").evaluate((el) => Number(getComputedStyle(el, "::before").opacity));
+  await p.waitForTimeout(500);
+  expect(await sheet()).toBe(0);
+  go();
+  await expect.poll(sheet).toBe(1);
+  await ctx.close();
+});

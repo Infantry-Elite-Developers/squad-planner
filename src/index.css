@@ -6817,6 +6817,16 @@ button.cl-g:hover {
 }
 :root[data-theme="chinchilla"] .stage {
   --field: calc(var(--sp-w-inspector) + 48px);
+}
+:root[data-theme="chinchilla"] .stage:not([data-shown]) > :is(.doodles, .map-mark) {
+  opacity: 0;
+}
+:root[data-theme="chinchilla"] .stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
   background:
     radial-gradient(ellipse at center, transparent 45%, rgba(20, 17, 14, 0.5)),
     linear-gradient(rgba(206, 58, 52, 0.75), rgba(206, 58, 52, 0.75)) right var(--field) top / 2px
@@ -6824,6 +6834,9 @@ button.cl-g:hover {
     linear-gradient(rgba(70, 124, 166, 0.42) 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(90deg, rgba(70, 124, 166, 0.42) 1px, transparent 1px) 0 0 / 24px 24px,
     #d6d3ce;
+}
+:root[data-theme="chinchilla"] .stage[data-shown]::before {
+  opacity: 1;
 }
 :root[data-theme="chinchilla"] .logo-txt {
   font: 800 21px / 1 var(--sp-font-num);
