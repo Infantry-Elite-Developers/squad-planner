@@ -1458,6 +1458,22 @@ test("a RAAS point shows its chance and a picked point changes the chances of th
   await expect(p.locator(".flag.pk b")).toHaveCount(0);
 });
 
+test("RAAS points in the same place stand side by side and each can be pointed at", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("albasrah", "AlBasrah_RAAS_v1"), us: 0 });
+  await expect(p.locator(".flag").first()).toBeVisible();
+  const unreachable = () =>
+    p.locator(".flag .num").evaluateAll(
+      (els) =>
+        els.filter((e) => {
+          const b = e.getBoundingClientRect();
+          return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) !== e;
+        }).length,
+    );
+  await expect.poll(unreachable).toBe(0);
+});
+
 test("RAAS point names never cover each other, and pointing at a point widens its zone and shows its name", async ({
   browser,
 }) => {

@@ -953,6 +953,12 @@ button:focus-visible {
   background: none;
   border: none;
 }
+.leaflet-marker-icon.leaflet-interactive.flag-icon {
+  pointer-events: none;
+}
+.leaflet-interactive.flag-icon > * {
+  pointer-events: auto;
+}
 
 .flag,
 .mainpt {
