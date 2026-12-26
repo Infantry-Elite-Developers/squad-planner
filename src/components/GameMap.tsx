@@ -9,7 +9,15 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { MapContainer, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  ImageOverlay,
+  TileLayer,
+  useMap,
+  useMapEvents,
+  type ImageOverlayProps,
+  type TileLayerProps,
+} from "react-leaflet";
 import {
   CRS,
   DomEvent,
@@ -120,6 +128,33 @@ function Hold() {
   const map = useMap();
   useEffect(() => (TOUCH ? holdToMenu(map.getContainer()) : undefined), [map]);
   return null;
+}
+
+const SHOW_MS = 4000;
+
+function useShown() {
+  const map = useMap();
+  return useMemo(() => {
+    const show = () => map.getContainer().closest(".stage")?.setAttribute("data-shown", "");
+    return { load: show, error: show };
+  }, [map]);
+}
+
+function Shown() {
+  const { load } = useShown();
+  useEffect(() => {
+    const timer = setTimeout(load, SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [load]);
+  return null;
+}
+
+function Tiles(props: TileLayerProps) {
+  return <TileLayer {...props} eventHandlers={useShown()} />;
+}
+
+function Picture(props: ImageOverlayProps) {
+  return <ImageOverlay {...props} eventHandlers={useShown()} />;
 }
 
 type Drawn = { _bounds?: Bounds; _update: () => void };
@@ -777,6 +812,7 @@ function GameMap({
     >
       <DragTolerance />
       <KeepDrawn />
+      <Shown />
       <MapControls />
       <Eraser tool={tool} objects={objects} drawings={drawings} zones={zones} onErase={onErase} />
       <Limits width={width} height={height} />
@@ -790,7 +826,7 @@ function GameMap({
         bounds={bnd}
       />
       {tile ? (
-        <TileLayer
+        <Tiles
           url={tileUrl(mapId, tile)}
           tileSize={256}
           noWrap
@@ -804,7 +840,7 @@ function GameMap({
           updateWhenZooming={false}
         />
       ) : (
-        <ImageOverlay url={imageUrl} bounds={bnd} />
+        <Picture url={imageUrl} bounds={bnd} />
       )}
       <Capture />
       {mark && <MarkClear mark={mark} width={width} height={height} />}

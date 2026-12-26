@@ -6,7 +6,11 @@ on:
     types: [completed]
     branches: [main]
 
-concurrency: deploy
+permissions: {}
+
+concurrency:
+  group: deploy
+  queue: max
 
 jobs:
   deploy:
@@ -34,7 +38,8 @@ jobs:
               return 1
             }
             build() {
-              runuser -u sqp-build -- env -i HOME=/var/lib/sqp-build PATH="$PATH" "$@"
+              runuser -u sqp-build -- env -i HOME=/var/lib/sqp-build PATH="$PATH" \
+                GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$PWD" "$@"
             }
             release() {
               git reset --hard "$1" &&
@@ -70,6 +75,11 @@ jobs:
               echo "snapshot $snap.gz"
             ); fi
             if release "$target"; then
+              live=$(sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p' /var/www/squad-planner/version.json)
+              if [ -z "$live" ] || [ "${target#"$live"}" = "$target" ]; then
+                echo "the site shows version '$live' instead of $target"
+                exit 1
+              fi
               echo "deployed $(git rev-parse --short HEAD)"
             else
               echo "deploy failed, rolling back to $(git rev-parse --short "$prev")"
