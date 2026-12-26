@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+export const HEIGHTS = "v2";
+
 export type Heights = {
   w: number;
   h: number;
@@ -18,17 +20,45 @@ const gunzip = async (buf: Uint8Array<ArrayBuffer>) =>
     ).arrayBuffer(),
   );
 
-export function decode(buf: Uint8Array): Heights | null {
-  if (buf.length < 16) return null;
+const HEAD = 16;
+
+export function encode({ w, h, fx, fy, k, z }: Heights) {
+  const n = w * h;
+  const buf = new Uint8Array(HEAD + 2 * n);
+  const v = new DataView(buf.buffer);
+  v.setUint16(0, w, true);
+  v.setUint16(2, h, true);
+  v.setFloat32(4, fx, true);
+  v.setFloat32(8, fy, true);
+  v.setFloat32(12, k, true);
+  const at = (x: number, y: number) => (x < 0 || y < 0 ? 0 : z[y * w + x]);
+  for (let i = 0; i < n; i++) {
+    const x = i % w;
+    const y = (i - x) / w;
+    const d = ((at(x, y) - at(x, y - 1) - at(x - 1, y) + at(x - 1, y - 1)) << 16) >> 16;
+    const u = (d << 1) ^ (d >> 31);
+    buf[HEAD + i] = u;
+    buf[HEAD + n + i] = u >> 8;
+  }
+  return buf;
+}
+
+export function decode(buf: Uint8Array, format = 2): Heights | null {
+  if (buf.length < HEAD) return null;
   const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const w = v.getUint16(0, true);
   const h = v.getUint16(2, true);
   const n = w * h;
-  if (!n || buf.length !== 16 + 2 * n) return null;
-  const lo = buf.subarray(16, 16 + n);
-  const hi = buf.subarray(16 + n);
+  if (!n || buf.length !== HEAD + 2 * n) return null;
+  const lo = buf.subarray(HEAD, HEAD + n);
+  const hi = buf.subarray(HEAD + n);
   const z = new Uint16Array(n);
-  for (let i = 0; i < n; i++) z[i] = ((i < w ? 0 : z[i - w]) + (lo[i] | (hi[i] << 8))) & 0xffff;
+  for (let i = 0, row = 0; i < n; i++) {
+    const u = lo[i] | (hi[i] << 8);
+    if (i % w === 0) row = 0;
+    row += (u >> 1) ^ -(u & 1);
+    z[i] = (i < w ? 0 : z[i - w]) + (format === 1 ? u : row);
+  }
   return {
     w,
     h,
@@ -41,7 +71,7 @@ export function decode(buf: Uint8Array): Heights | null {
 
 async function load(id: string) {
   try {
-    const res = await fetch(`/heights/${id}.bin`);
+    const res = await fetch(`/heights/${HEIGHTS}/${id}.bin`);
     if (!res.ok) return null;
     let buf = new Uint8Array(await res.arrayBuffer());
     if (buf[0] === 0x1f && buf[1] === 0x8b) buf = await gunzip(buf);

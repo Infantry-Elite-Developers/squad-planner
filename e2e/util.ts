@@ -1,3 +1,4 @@
+import { encode } from "../src/heights.ts";
 import { execFileSync } from "node:child_process";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 
@@ -16,25 +17,20 @@ const seed = () =>
 
 const N = 256;
 
-const terrain = () => {
-  const head = Buffer.alloc(16);
-  head.writeUInt16LE(N, 0);
-  head.writeUInt16LE(N, 2);
-  head.writeFloatLE(N, 4);
-  head.writeFloatLE(N, 8);
-  head.writeFloatLE(1, 12);
-  const lo = Buffer.alloc(N * N);
-  const hi = Buffer.alloc(N * N);
-  for (let i = 0; i < N; i++) {
-    const z = i % 2 ? 20 : 100;
-    lo[i] = z & 0xff;
-    hi[i] = z >> 8;
-  }
-  return Buffer.concat([head, lo, hi]);
-};
+const terrain = () =>
+  Buffer.from(
+    encode({
+      w: N,
+      h: N,
+      fx: N,
+      fy: N,
+      k: 1,
+      z: Uint16Array.from({ length: N * N }, (_, i) => (i % 2 ? 20 : 100)),
+    }),
+  );
 
 export const steps = (p: Page | BrowserContext) =>
-  p.route("**/heights/*.bin", (r) =>
+  p.route("**/heights/**/*.bin", (r) =>
     r.fulfill({ body: terrain(), contentType: "application/octet-stream" }),
   );
 

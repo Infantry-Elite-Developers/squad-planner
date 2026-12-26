@@ -16,7 +16,7 @@ import {
   weapon,
   zone,
 } from "../../src/ballistics.ts";
-import { decode, heightAt } from "../../src/heights.ts";
+import { decode, encode, heightAt } from "../../src/heights.ts";
 
 const at = (x: number, y: number, z = 0) => ({ x, y, z });
 
@@ -224,27 +224,16 @@ test("weapons show elevation in their own units", () => {
 });
 
 test("a heightmap file decodes and is read between its samples", () => {
-  const w = 3;
-  const h = 2;
-  const z = [10, 20, 30, 40, 50, 60];
-  const buf = new Uint8Array(16 + 2 * w * h);
-  const v = new DataView(buf.buffer);
-  v.setUint16(0, w, true);
-  v.setUint16(2, h, true);
-  v.setFloat32(4, 2, true);
-  v.setFloat32(8, 1, true);
-  v.setFloat32(12, 0.5, true);
-  z.forEach((n, i) => {
-    const d = (n - (i < w ? 0 : z[i - w])) & 0xffff;
-    buf[16 + i] = d & 0xff;
-    buf[16 + w * h + i] = d >> 8;
-  });
+  const z = Uint16Array.of(10, 20, 30, 40, 50, 60);
+  const buf = encode({ w: 3, h: 2, fx: 2, fy: 1, k: 0.5, z });
   const m = decode(buf);
   assert.ok(m);
   assert.equal(heightAt(m, 0, 0, 100, 100), 5);
   assert.equal(heightAt(m, 50, 0, 100, 100), 10);
   assert.equal(heightAt(m, 25, 50, 100, 100), 15);
   assert.equal(decode(buf.subarray(0, 20)), null);
+  const steep = Uint16Array.of(65535, 0, 3, 40000, 65535, 1);
+  assert.deepEqual(decode(encode({ w: 3, h: 2, fx: 2, fy: 1, k: 1, z: steep }))!.z, steep);
 });
 
 test("every map on the list gets heights from the heights tool", () => {
