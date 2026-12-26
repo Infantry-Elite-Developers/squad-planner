@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as Key } from "react";
 import { createPortal } from "react-dom";
 import { UK_MAX, ukError } from "../../shared/uk";
-import { dicts, tr } from "../i18n";
+import enJson from "../data/en.json";
+import ruJson from "../data/ru.json";
+import ukJson from "../data/uk.json";
+import { tr } from "../i18n";
 import { getUk, saveUk, type UkWork } from "../tactics";
 
 type Filter = "todo" | "done" | "all";
 type Row = { key: string; ru: string; en: string; find: string };
 
-const { ru, en, ukFile } = dicts;
+
+const [en, ru, ukFile]: Record<string, string>[] = [enJson, ruJson, ukJson];
 
 const ROWS: Row[] = [...new Set([...Object.keys(en), ...Object.keys(ukFile)])].map((key) => {
   const row = key in en ? { ru: key, en: en[key] } : { ru: ru[key] ?? key, en: key };
