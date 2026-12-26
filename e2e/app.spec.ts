@@ -4033,17 +4033,25 @@ test("the chinchilla sheet shows up together with the map, not as a white frame 
 test("the old address opens the new one with the same plan, link and settings, and nobody else can slip a plan in", async ({
   browser,
 }) => {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 768 },
+    extraHTTPHeaders: { "x-forwarded-for": `10.79.0.${1 + Math.floor(Math.random() * 250)}` },
+  });
   await ctx.route(/^https:\/\/(elite\.myftp\.org|elitehub\.ru|evil\.example)\//, async (r) => {
     const u = new URL(r.request().url());
     if (u.pathname === "/blank") return r.fulfill({ contentType: "text/html", body: "ok" });
-    const response = await r.fetch({ url: `http://localhost:5180${u.pathname}${u.search}` });
-    const headers = {
-      ...response.headers(),
-      "content-security-policy": "script-src 'self'",
-      "referrer-policy": "strict-origin-when-cross-origin",
-    };
-    await r.fulfill({ response, headers });
+    if (u.host !== "elitehub.ru" && !["/", "/move.js"].includes(u.pathname)) return r.abort();
+    try {
+      const response = await r.fetch({ url: `http://localhost:5180${u.pathname}${u.search}` });
+      const headers = {
+        ...response.headers(),
+        "content-security-policy": "script-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin",
+      };
+      await r.fulfill({ response, headers });
+    } catch (e) {
+      if (!/disposed|closed|already handled/.test(String(e))) throw e;
+    }
   });
   const plan = JSON.stringify({ mapId: "gorodok", plans: {}, lines: {} });
   const read = (p: Page, k: string) => p.evaluate((key) => localStorage.getItem(key), k);
@@ -4055,8 +4063,8 @@ test("the old address opens the new one with the same plan, link and settings, a
     localStorage.setItem("sqp:draft:проба", "план");
     localStorage.setItem("other", "1");
   }, plan);
-  await p.goto("https://elite.myftp.org/?login=failed#t=1");
-  await p.waitForURL(/^https:\/\/elitehub\.ru\//);
+  await p.goto("https://elite.myftp.org/?login=failed#t=1", { waitUntil: "commit" });
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
   await p.locator(".leaflet-container").waitFor();
   expect(p.url()).not.toContain("move=");
   expect(new URL(p.url()).hash).toBe("#t=1");
@@ -4066,8 +4074,8 @@ test("the old address opens the new one with the same plan, link and settings, a
   expect(await read(p, "other")).toBeNull();
 
   await p.evaluate(() => localStorage.removeItem("sqp:draft:проба"));
-  await p.goto("https://elite.myftp.org/");
-  await p.waitForURL(/^https:\/\/elitehub\.ru\//);
+  await p.goto("https://elite.myftp.org/", { waitUntil: "commit" });
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
   await p.locator(".leaflet-container").waitFor();
   expect(await read(p, "sqp:draft:проба")).toBeNull();
 
@@ -4078,8 +4086,9 @@ test("the old address opens the new one with the same plan, link and settings, a
     (v) => location.replace("https://elitehub.ru/#move=" + encodeURIComponent(JSON.stringify(v))),
     pack,
   );
-  await p.waitForURL(/^https:\/\/elitehub\.ru\//);
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
   await p.locator(".leaflet-container").waitFor();
   expect(await read(p, "sqp:alien")).toBeNull();
+  await ctx.unrouteAll({ behavior: "ignoreErrors" });
   await ctx.close();
 });
