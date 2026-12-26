@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 import { tr } from "../i18n";
 import type { Shared } from "../save";
 import { addShare, sendReport, type ReportInfo, type ReportLevel } from "../tactics";
@@ -30,13 +31,7 @@ export default function Report({ canShare, info, plan, onClose, onDone }: Props)
   const [level, setLevel] = useState<ReportLevel>("mid");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   const send = async () => {
     setBusy(true);

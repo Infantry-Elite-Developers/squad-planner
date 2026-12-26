@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 import { tr } from "../i18n";
 import {
   CopyIcon,
@@ -107,12 +108,8 @@ export default function TacticsGuide({ onClose }: { onClose: () => void }) {
   const ok = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     ok.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+  useEscape(onClose);
 
   return createPortal(
     <div className="backdrop" onMouseDown={onClose}>

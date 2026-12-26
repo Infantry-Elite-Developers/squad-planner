@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 import { tr } from "../i18n";
 
 type Props = {
@@ -15,13 +16,7 @@ export default function SaveDialog({ text, named, busy, onSave, onDrop, onCancel
   const [name, setName] = useState("");
   const ok = named || !!name.trim();
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  useEscape(onCancel);
 
   return createPortal(
     <div className="backdrop" onMouseDown={onCancel}>

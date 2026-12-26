@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 import { appLink, getMe, keepPlace, sendCode, webLogin } from "../auth";
 import { tr } from "../i18n";
 
@@ -16,13 +17,7 @@ export default function LoginDialog({ onClose }: Props) {
     appLink().then(setLink);
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   useEffect(() => {
     if (!waiting) return;

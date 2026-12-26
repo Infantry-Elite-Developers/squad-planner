@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { locale, tr } from "../i18n";
+import { useEscape } from "../dismiss";
+import { tr, when } from "../i18n";
 import type { TicketInfo } from "../tactics";
 import { markRead } from "../notices";
 import { fetchMine } from "../tickets";
@@ -12,14 +13,6 @@ const NAMES = {
   done: tr("Готово"),
   nobug: tr("Не баг"),
 };
-
-const when = (t: number) =>
-  new Date(t).toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 export default function MyReports({ onClose, onNew }: { onClose: () => void; onNew: () => void }) {
   const [list, setList] = useState<TicketInfo[] | null | "err">(null);
@@ -36,13 +29,7 @@ export default function MyReports({ onClose, onNew }: { onClose: () => void; onN
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   return createPortal(
     <div className="backdrop" onMouseDown={onClose}>

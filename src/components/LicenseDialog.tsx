@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 import text from "../../LICENSE?raw";
 import { tr } from "../i18n";
 
@@ -9,13 +9,7 @@ const PARAS = text
   .map((p) => p.replace(/\s*\n\s*/g, " "));
 
 export default function LicenseDialog({ onClose }: { onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   return createPortal(
     <div className="backdrop" onMouseDown={onClose}>

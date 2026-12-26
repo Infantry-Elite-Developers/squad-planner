@@ -1,7 +1,8 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 import { avatar } from "../auth";
-import { locale, tr } from "../i18n";
+import { locale, tr, when } from "../i18n";
 import { getStats, type Kind, type StatDay, type Stats as Data } from "../tactics";
 
 const RANGES = [1, 7, 30, 90];
@@ -37,12 +38,7 @@ const seen = (t: number) => {
   );
   if (ago === 0) return tr("сегодня, {t}", { t: time });
   if (ago === 1) return tr("вчера, {t}", { t: time });
-  return d.toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return when(t);
 };
 const ceil = (max: number) => {
   if (max <= 4) return 4;
@@ -256,13 +252,7 @@ export default function Stats({ onClose }: { onClose: () => void }) {
     };
   }, [range]);
 
-  useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   const body = () => {
     if (data === null) return <p className="muted">{tr("Загрузка...")}</p>;

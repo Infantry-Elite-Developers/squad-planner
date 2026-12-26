@@ -9,7 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { avatar, login, type Me } from "../auth";
-import { locale, tr } from "../i18n";
+import { locale, tr, when } from "../i18n";
 import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
 import { undoText } from "../touch";
@@ -162,14 +162,6 @@ const date = (t: number) =>
   new Date(t).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
-  });
-
-const when = (t: number) =>
-  new Date(t).toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 
 export default function Tactics({
