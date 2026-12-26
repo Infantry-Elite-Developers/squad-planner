@@ -3383,6 +3383,38 @@ test("the phase player and a route stop draw their own icons, not emoji characte
   await expect(stop).not.toHaveText(glyphs);
 });
 
+test("route times match how fast vehicles drive on each map", async ({ browser }) => {
+  const two = (id: string) => [
+    {
+      id,
+      kind: "route",
+      side: "blue",
+      mvs: ["logi", "tank"],
+      pts: [
+        { x: 1000, y: 2000 },
+        { x: 3000, y: 2000 },
+      ],
+    },
+  ];
+  for (const [mapId, layerId, logi, tank] of [
+    ["gorodok", "Gorodok_AAS_v1", "2:14", "3:08"],
+    ["narva", "Narva_AAS_v1", "1:55", "2:41"],
+  ]) {
+    const p = await open(browser, null, {
+      mapId,
+      layerId,
+      us: 0,
+      picked: [],
+      plans: {},
+      lines: { [mapId]: two("r1") },
+    });
+    const eta = p.locator(".draw-eta").first();
+    await expect(eta).toContainText(`Лог ${logi}`);
+    await expect(eta).toContainText(`Танк ${tank}`);
+    await p.context().close();
+  }
+});
+
 test("fire zone knobs show only while the cursor is on that zone", async ({ browser }) => {
   const p = await open(browser, null);
   const box = (await p.locator(".leaflet-container").boundingBox())!;
@@ -3751,7 +3783,7 @@ test("travel time playback brings every vehicle to the end and survives a hidden
   await p.clock.fastForward(600000);
   await expect(time).toHaveText(/^0:0[23] /);
   await mount.click();
-  await p.clock.runFor(55000);
+  await p.clock.runFor(45000);
   await expect(play).toHaveAttribute("title", "Пауза");
   await p.clock.runFor(30000);
   await expect(play).toHaveAttribute("title", "Старт");
