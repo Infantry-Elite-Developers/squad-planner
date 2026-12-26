@@ -964,5 +964,7 @@
   "прицел": "elevation",
   "азимут": "bearing",
   "навесом": "high arc",
-  "настилом": "low arc"
+  "настилом": "low arc",
+  "Шанс, что эта точка следующая": "Chance this point is next",
+  "Шанс, что эта точка выпадет": "Chance this point comes up"
 }

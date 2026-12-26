@@ -1441,6 +1441,22 @@ const invasion = (map: string, layer: string) => ({
   },
 });
 
+test("a RAAS point shows its chance and a picked point changes the chances of the rest", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("manicouagan", "Manicouagan_RAAS_v2"), us: 0 });
+  const next = p.locator(".flag.next .nm");
+  await expect(next).toHaveText([
+    "Antenna Compound33%",
+    "Fermont17%",
+    "Patrol Base17%",
+    "Old Van Doo Garrison33%",
+  ]);
+  await p.locator(".flag.next", { hasText: "Old Van Doo Garrison" }).locator(".num").click();
+  await expect(next.locator("b")).toHaveText(["50%", "50%"]);
+  await expect(p.locator(".flag.pk b")).toHaveCount(0);
+});
+
 test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({
   browser,
 }) => {

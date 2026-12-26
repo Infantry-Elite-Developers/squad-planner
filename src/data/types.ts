@@ -6,6 +6,7 @@ export type CapturePoint = {
 };
 export type Lane = {
   name: string;
+  weight?: number;
   clusters: number[][];
 };
 export type CacheArea = {

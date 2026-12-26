@@ -5,7 +5,7 @@ import type { CapturePoint, Layer } from "../data/types";
 import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
 import { allPts } from "../map/lanes";
-import { randomized, solve } from "../map/solver";
+import { odds, randomized, solve } from "../map/solver";
 import { apart, around, center, outline, rim, within, type Zones } from "../map/shapes";
 import { tr } from "../i18n";
 import { Caches, Hexes } from "./ModeShapes";
@@ -24,10 +24,12 @@ type Props = {
   edge: [number, number][];
 };
 
-const flagIcon = (num: string, name: string, cls: string) =>
+const percent = (p: number) => (p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`);
+
+const flagIcon = (num: string, name: string, cls: string, chance = "", hint = "") =>
   divIcon({
     className: "flag-icon",
-    html: `<div class="flag ${cls}"><span class="num">${num}</span><span class="nm">${name}</span></div>`,
+    html: `<div class="flag ${cls}"${hint && ` title="${hint}"`}><span class="num">${num}</span><span class="nm">${name}${chance && `<b>${chance.replace("<", "&lt;")}</b>`}</span></div>`,
     iconSize: [26, 26],
   });
 
@@ -99,6 +101,10 @@ export default function CurPoints({
   const rnd = randomized(layer);
   const side = us ?? 0;
   const res = useMemo(() => solve(layer, picked, side), [layer, picked, side]);
+  const chances = useMemo(
+    () => (layer.mode === "RAAS" ? odds(layer, res, side) : null),
+    [layer, res, side],
+  );
   const home = side === 0 ? m1 : m2;
   const far = side === 0 ? m2 : m1;
   const chain = [...res.steps]
@@ -198,6 +204,8 @@ export default function CurPoints({
         const next = rnd && !pk && st.has(res.next);
         const num = [...st].sort((a, b) => a - b).join("/");
         const cls = !rnd ? "fixed" : pk ? "pk" : next ? "next" : "";
+        const odd = pk ? undefined : chances?.get(idx);
+        const hint = next ? tr("Шанс, что эта точка следующая") : tr("Шанс, что эта точка выпадет");
         const style = {
           color: pk ? "#ffd24a" : "#ffffff",
           weight: pk ? 2.5 : 1.5,
@@ -215,7 +223,11 @@ export default function CurPoints({
             )}
             <Marker
               position={pos(idx)}
-              icon={flagIcon(num, p.name, cls)}
+              icon={
+                odd === undefined
+                  ? flagIcon(num, p.name, cls)
+                  : flagIcon(num, p.name, cls, percent(odd), hint)
+              }
               eventHandlers={{ click: () => rnd && onToggle(idx) }}
             />
           </Fragment>
