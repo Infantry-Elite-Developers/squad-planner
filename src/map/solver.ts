@@ -99,3 +99,52 @@ export function click(layer: Layer, picked: number[], us: 0 | 1, id: number): nu
   const at = depth(id);
   return picked.filter((p) => s.pinned.has(p) && depth(p) < at);
 }
+
+type Case = { p: number; pools: number[][] };
+
+const share = (pool: number[], id: number) => pool.filter((i) => i === id).length / pool.length;
+
+const take = ({ p, pools }: Case, k: number, id: number): Case => ({
+  p: p * share(pools[k], id),
+  pools: pools.map((pool, i) => (i === k ? [id] : pool)),
+});
+
+const skip = ({ p, pools }: Case, k: number, id: number): Case => ({
+  p: p * (1 - share(pools[k], id)),
+  pools: pools.map((pool, i) => (i === k ? pool.filter((o) => o !== id) : pool)),
+});
+
+const possible = (c: Case) => c.p > 0;
+
+export function odds(layer: Layer, { pinned, next }: Solved, us: 0 | 1): Map<number, number> {
+  const chance = new Map<number, number>();
+  const coming = new Map<number, number>();
+  const add = (to: Map<number, number>, id: number, p: number) => to.set(id, (to.get(id) ?? 0) + p);
+  let total = 0;
+  for (const { clusters, weight = 1 } of layer.lanes) {
+    const step = (k: number) => (us === 1 ? clusters.length - k : k + 1);
+    let cases: Case[] = [{ p: weight, pools: clusters }];
+    for (const [id, at] of pinned)
+      cases = cases.flatMap((c) => {
+        const out: Case[] = [];
+        let rest = c;
+        for (let k = 0; k < clusters.length && possible(rest); k++) {
+          if (at !== null && step(k) !== at) continue;
+          out.push(take(rest, k, id));
+          rest = skip(rest, k, id);
+        }
+        return out.filter(possible);
+      });
+    for (const { p, pools } of cases) {
+      total += p;
+      for (const id of new Set(pools.flat())) {
+        const miss = pools.reduce((m, pool) => m * (1 - share(pool, id)), 1);
+        add(chance, id, p * (1 - miss));
+      }
+      pools.forEach((pool, k) => {
+        if (step(k) === next) for (const id of new Set(pool)) add(coming, id, p * share(pool, id));
+      });
+    }
+  }
+  return new Map([...chance].map(([id, p]) => [id, (coming.get(id) ?? p) / total]));
+}

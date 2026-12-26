@@ -999,6 +999,17 @@ button:focus-visible {
   display: none;
 }
 
+.flag .nm b {
+  display: block;
+  margin-top: 1px;
+  text-align: center;
+  font: 700 12px/1.1 var(--sp-font-num);
+  color: #c9ced6;
+}
+.flag.next .nm b {
+  color: #ffd24a;
+}
+
 .flag .nm,
 .mainpt .nm {
   position: absolute;
