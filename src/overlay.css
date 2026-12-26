@@ -101,7 +101,7 @@ nav,
   align-items: center;
 }
 header {
-  height: 62px;
+  height: 53px;
   flex-shrink: 0;
   padding: 0 24px;
   gap: 18px;
@@ -156,12 +156,24 @@ header button:hover:not(:disabled),
 .settings {
   margin-left: auto;
 }
+.overlay-help {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid #494949;
+  border-radius: 50%;
+  color: #ddd;
+  font-weight: 700;
+}
+.overlay-help:hover:not(:disabled) {
+  border-color: var(--accent);
+}
 .hide {
   font: 22px system-ui;
 }
 .toolbar {
   gap: 12px;
-  padding: 17px 24px;
+  padding: 10px 24px;
   flex-shrink: 0;
 }
 .map-pick {
@@ -257,9 +269,20 @@ header button:hover:not(:disabled),
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(254px, 31%, 360px);
   padding: 0 24px 20px;
-  gap: 24px;
+  gap: 14px;
   min-height: 0;
   flex: 1;
+}
+.workspace > aside {
+  padding: 8px 10px;
+  border: 1px solid #2b2b2b;
+  border-radius: 8px;
+  background: #191919;
+}
+.workspace .candidate {
+  padding-inline: 5px;
+  border-bottom: 1px solid #292929;
+  border-radius: 4px;
 }
 .tactical-map {
   height: 100%;
@@ -272,6 +295,9 @@ header button:hover:not(:disabled),
 }
 .tactical-map .leaflet-image-layer {
   filter: brightness(0.93) saturate(0.91);
+}
+.tactical-map .leaflet-overlay-pane > svg {
+  overflow: visible;
 }
 .leaflet-container .leaflet-marker-icon {
   outline: none;
@@ -506,6 +532,20 @@ h2 {
   font-weight: 500;
   padding-right: 2px;
 }
+.candidate-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.candidate-heading-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.candidate-heading-actions svg {
+  width: 14px;
+  height: 14px;
+}
 .collapse-icon {
   width: 12px;
   height: 11px;
@@ -568,9 +608,13 @@ h2 {
 .compact {
   display: block;
   overflow: auto;
-  max-width: 380px;
+  width: 438px;
+  max-width: min(438px, 100vw);
   max-height: 100dvh;
   height: fit-content;
+}
+.compact:has(> .mortar) {
+  width: 340px;
 }
 .compact .mortar {
   margin: 0;
@@ -584,6 +628,184 @@ h2 {
 .compact .shot:not(.headings) {
   font-size: 16px;
   border-top: 1px solid #272727;
+}
+.compact-route {
+  height: 100dvh;
+  overflow: hidden;
+}
+.compact-objectives {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px 10px 10px;
+}
+.compact-objectives-map {
+  flex: 1 1 245px;
+  min-height: 120px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.compact-objectives-map .tactical-map {
+  border-radius: 0;
+  background: #171717;
+}
+.compact-objectives-heading h2 svg {
+  color: #ffcf4c;
+}
+.compact-objectives-heading {
+  flex: 0 0 auto;
+  gap: 9px;
+}
+.compact-objectives-heading h2 {
+  margin-right: auto;
+}
+.compact-objectives-heading strong,
+.compact-objectives-heading small {
+  display: block;
+}
+.compact-objectives-heading small,
+.compact-objectives-next span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.compact-objectives-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.compact-objectives-count button {
+  min-height: 25px;
+  padding: 0 6px;
+  background: transparent;
+}
+.compact-objectives-count button:disabled {
+  opacity: 0.3;
+}
+.compact-objectives-count b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.compact-objectives-progress {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+.compact-objectives-progress button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  height: 24px;
+  border-radius: 4px;
+  background: #373737;
+  color: #aaa;
+  font-size: 12px;
+}
+.compact-objectives-progress .done {
+  background: #ffd24a;
+  color: #151515;
+}
+button.done:hover:not(:disabled) {
+  background: #ffe083;
+  color: #151515;
+}
+.compact-objectives-progress .current {
+  background: var(--accent);
+  color: white;
+}
+.compact-objectives-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0 5px;
+}
+.compact-objectives-next strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.compact-objectives-candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  flex: 0 0 auto;
+  gap: 6px;
+  max-height: 104px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.compact-candidate {
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px;
+  gap: 7px;
+  border: 1px solid var(--line);
+  background: #202020;
+}
+.compact-candidate .crop {
+  width: 32px;
+  height: 32px;
+}
+.compact-candidate strong {
+  font-size: 12px;
+  white-space: normal;
+}
+.compact-candidate small {
+  margin-top: 2px;
+  font-size: 11px;
+}
+.compact-candidate .add {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 14px;
+  height: 20px;
+  background: transparent;
+  font-size: 15px;
+}
+.overlay-guide {
+  line-height: 1.45;
+}
+.overlay-guide > p {
+  color: #ccc;
+  margin: 10px 0;
+}
+.guide-shortcuts {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.guide-shortcuts > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-shortcuts kbd {
+  flex: 0 0 142px;
+  border: 1px solid #444;
+  border-radius: 5px;
+  padding: 5px 7px;
+  text-align: center;
+  background: #242424;
+}
+.guide-shortcuts span {
+  color: #ddd;
+  font-size: 13px;
+}
+.overlay-guide ul {
+  padding-left: 19px;
+  color: #ddd;
+  font-size: 13px;
+}
+.overlay-guide li + li {
+  margin-top: 7px;
 }
 footer {
   padding: 0 24px;
@@ -708,10 +930,6 @@ dialog input[type="checkbox"]:checked:before {
   width: 135px;
   text-align: center;
   cursor: pointer;
-}
-
-.leaflet-zoom-anim .leaflet-zoom-animated {
-  transition: transform 0.15s cubic-bezier(0, 0, 0.25, 1);
 }
 
 .primary {
@@ -843,7 +1061,7 @@ dialog input[type="checkbox"]:checked:before {
     overflow: auto;
     gap: 10px;
   }
-  .tactical-map {
+  .workspace > .tactical-map {
     flex: none;
     height: clamp(265px, calc(100dvh - 310px), 100vw);
   }

@@ -7,7 +7,16 @@ import { tr } from "./i18n";
 import { FlagIcon, LayersIcon, UndoIcon, HistoryIcon } from "./components/Icons";
 import ToolIcon from "./components/ToolIcon";
 import TacticalMap from "./overlay/TacticalMap";
-import { Candidates, Options, Mortar, MapPicker, SyncStatus } from "./overlay/Panels";
+import {
+  Candidates,
+  CompactObjectives,
+  ObjectiveProgress,
+  Options,
+  Mortar,
+  MapPicker,
+  OverlayGuide,
+  SyncStatus,
+} from "./overlay/Panels";
 import {
   hotkeyLabel,
   layersFor,
@@ -20,6 +29,8 @@ import {
   type Plan,
 } from "./overlay/state";
 import type { Point } from "./map/coords";
+import { loadZones } from "./map/zones";
+import type { Zones } from "./map/shapes";
 import "./fonts.css";
 import "./overlay.css";
 
@@ -30,9 +41,11 @@ export default function Overlay() {
   const { mapId, layerId, mode, picked, side } = state;
   const [history, setHistory] = useState<number[][]>([]);
   const [remote, setRemote] = useState<Plan>();
-  const [compact, setCompact] = useState(false);
+  const [compact, setCompact] = useState<"full" | "mortar" | "objectives">("full");
   const [hover, setHover] = useState<number | null>(null);
-  const [focus, setFocus] = useState<Point | null>(null);
+  const [focus, setFocus] = useState<Point | { objective: number } | null>(null);
+  const [loadedZones, setZones] = useState<{ mapId: string; zones: Zones }>();
+  const zones = loadedZones?.mapId === mapId ? loadedZones.zones : undefined;
   const [hotkey, setHotkey] = useState(
     () => localStorage.getItem("sqp:overlay-hotkey") ?? "CommandOrControl+Shift+O",
   );
@@ -48,6 +61,20 @@ export default function Overlay() {
     .map(([id]) => id);
   const plan = remote?.mapId === mapId ? remote : undefined;
   const other = remote && !plan ? MAPS.find((m) => m.id === remote.mapId) : undefined;
+  useEffect(() => {
+    let active = true;
+    void loadZones(mapId).then(
+      (zones) => {
+        if (active) setZones({ mapId, zones });
+      },
+      () => {
+        if (active) setZones(undefined);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [mapId]);
   useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(state));
   }, [state]);
@@ -104,6 +131,7 @@ export default function Overlay() {
     panel.current?.scrollTo(0, 0);
   }
   const choose = (id: number) => change(click(layer, picked, side, id));
+  const focusPoint = (id: number) => setFocus({ objective: id });
   const reverse = () => reset({ layerId, side: side === 1 ? 0 : 1 });
   function undo() {
     const updated = { ...state, picked: history.at(-1) ?? picked.slice(0, -1) };
@@ -112,10 +140,16 @@ export default function Overlay() {
     setHistory((prev) => prev.slice(0, -1));
     setHover(null);
   }
-  function toggle() {
-    if (compact) window.overlay?.compact(0);
-    setCompact(!compact);
+  function toggleCompact(view: "mortar" | "objectives") {
+    if (compact === view) {
+      window.overlay?.compact(0);
+      setCompact("full");
+    } else {
+      if (view === "objectives") window.overlay?.compact(500, 438);
+      setCompact(view);
+    }
     setHover(null);
+    setFocus(null);
   }
   async function open() {
     const code = await encodeShare({
@@ -134,9 +168,9 @@ export default function Overlay() {
   const mortar = (
     <Mortar
       connected={!!remote}
-      plan={compact ? remote : plan}
-      compact={compact}
-      toggle={toggle}
+      plan={compact === "mortar" ? remote : plan}
+      compact={compact === "mortar"}
+      toggle={() => toggleCompact("mortar")}
       focus={(m) => {
         setFocus({ ...m });
         document.querySelector(".workspace")?.scrollTo(0, 0);
@@ -144,7 +178,44 @@ export default function Overlay() {
       open={open}
     />
   );
-  if (compact) return <main className="compact">{mortar}</main>;
+  if (compact === "mortar") return <main className="compact">{mortar}</main>;
+  if (compact === "objectives")
+    return (
+      <main className="compact compact-route">
+        <CompactObjectives
+          map={map}
+          mode={mode}
+          layerName={layer.id.slice(layer.id.indexOf(mode)).replaceAll("_", " ")}
+          result={result}
+          candidates={next}
+          connected={!!remote}
+          choose={choose}
+          hover={setHover}
+          focusPoint={focusPoint}
+          expand={() => toggleCompact("objectives")}
+          undo={undo}
+          canUndo={!!(picked.length || history.length)}
+          mapView={
+            <TacticalMap
+              {...{
+                map,
+                layer,
+                result,
+                side,
+                plan,
+                hover,
+                focus,
+                choose,
+                reverse,
+                grid,
+                names,
+                zones,
+              }}
+            />
+          }
+        />
+      </main>
+    );
   return (
     <main className="shell">
       <header>
@@ -164,7 +235,7 @@ export default function Overlay() {
               {m}
             </button>
           ))}
-          <button onClick={toggle} title={tr("Только миномёт")}>
+          <button onClick={() => toggleCompact("mortar")} title={tr("Только миномёт")}>
             <ToolIcon id="calc" />
             {tr("Миномёт")}
           </button>
@@ -180,6 +251,7 @@ export default function Overlay() {
             setNames(labels);
           }}
         />
+        <OverlayGuide hotkey={hotkey} />
         {window.overlay && (
           <button
             className="hide"
@@ -225,7 +297,7 @@ export default function Overlay() {
       </div>
       <div className="workspace">
         <TacticalMap
-          {...{ map, layer, result, side, plan, hover, focus, choose, reverse, grid, names }}
+          {...{ map, layer, result, side, plan, hover, focus, choose, reverse, grid, names, zones }}
         />
         <aside ref={panel}>
           {other && mapsFor(mode).some((m) => m.id === other.id) && (
@@ -237,7 +309,15 @@ export default function Overlay() {
               {tr("К карте сайта")} · {other.name} ↗
             </button>
           )}
-          <Candidates map={map} ids={next} next={result.next} choose={choose} hover={setHover} />
+          <Candidates
+            map={map}
+            ids={next}
+            next={result.next}
+            choose={choose}
+            hover={setHover}
+            compact={false}
+            toggleCompact={() => toggleCompact("objectives")}
+          />
           {mortar}
         </aside>
       </div>
@@ -252,24 +332,7 @@ export default function Overlay() {
           <FlagIcon />
           <span>{tr("Точки")}</span> {result.pinned.size} / {result.last}
         </div>
-        <div className="progress">
-          {Array.from({ length: result.last }, (_, i) => {
-            const id = [...result.pinned].find(([, step]) => step === i + 1)?.[0];
-            return (
-              <button
-                key={i}
-                className={id != null ? "done" : result.next === i + 1 ? "current" : ""}
-                disabled={id == null}
-                title={id != null ? mapsInfo[mapId].points[id].name : String(i + 1)}
-                onClick={() => {
-                  if (id != null) setFocus({ ...mapsInfo[mapId].points[id] });
-                }}
-              >
-                {i + 1}
-              </button>
-            );
-          })}
-        </div>
+        <ObjectiveProgress {...{ map, result, focusPoint }} className="progress" />
         {window.overlay && (
           <button
             className="keys"

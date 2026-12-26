@@ -3,6 +3,58 @@ import { expect, test } from "@playwright/test";
 
 type Plan = { marks: { aim?: string }[] };
 
+test("the overlay keeps wheel input received during zoom out", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("sqp:overlay-guide-seen", "1"));
+  await page.goto("/overlay.html");
+  const map = page.locator(".tactical-map");
+  const image = map.locator(".leaflet-image-layer");
+  const width = () => image.evaluate((img: HTMLImageElement) => img.offsetWidth);
+  const wheel = (deltaY: number) => map.dispatchEvent("wheel", { deltaY, deltaMode: 0 });
+  await map.locator(".map-tools button").last().click();
+  const overview = await width();
+  await wheel(-1200);
+  await expect.poll(width).toBeGreaterThan(overview * 3);
+  const zoomed = await width();
+  await wheel(72);
+  const animation = map.locator(".leaflet-zoom-anim");
+  await expect(animation).toHaveCount(1);
+  await wheel(72);
+  await wheel(72);
+  await expect.poll(width).toBeLessThan(zoomed * 0.63);
+});
+
+test("overlay zoom survives resizing and selecting an objective in compact mode", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("sqp:overlay-guide-seen", "1"));
+  await page.goto("/overlay.html");
+  await page.locator(".candidate-heading-actions button").click();
+  await page.setViewportSize({ width: 438, height: 500 });
+  const map = page.locator(".tactical-map");
+  const image = map.locator(".leaflet-image-layer");
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  const width = () => image.evaluate((img) => img.getBoundingClientRect().width);
+  const box = (await map.boundingBox())!;
+  const initial = await width();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
+  await page.mouse.wheel(0, -240);
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.offsetWidth))
+    .toBeGreaterThan(initial * 1.5);
+  const zoomed = await width();
+  expect(zoomed).toBeGreaterThan(initial * 1.5);
+  await page.setViewportSize({ width: 438, height: 520 });
+  await page.locator(".compact-candidate").first().click();
+  await expect(map.locator(".objective.picked")).toHaveCount(1);
+  expect(await width()).toBeCloseTo(zoomed, 0);
+  await page.locator(".compact-objectives-count button").click();
+  await expect(map.locator(".objective.picked")).toHaveCount(0);
+  await map.locator(".map-tools button").last().click();
+  await expect.poll(width).toBeLessThan(zoomed);
+});
+
 test("the overlay keeps the planner sight and gun marker in sync", async ({ page }) => {
   let plan: Plan | undefined;
   await page.addInitScript(() => localStorage.setItem("sqp:tour", "done"));

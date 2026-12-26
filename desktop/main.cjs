@@ -246,6 +246,11 @@ else
     if (watchOnly || app.getLoginItemSettings(login).openAtLogin) watchSquad(true);
     tray = new Tray(path.join(__dirname, "..", "public", "icon-192.png"));
     tray.setToolTip("Squad Planner Overlay");
+    tray.on("click", () => {
+      if (!windowRef) createWindow();
+      if (windowRef.isMinimized()) windowRef.restore();
+      windowRef.show();
+    });
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: "Show / hide overlay", click: toggleWindow },
@@ -260,14 +265,14 @@ else
 ipcMain.on("overlay-ready", (event) => {
   if (overlayState) event.sender.send("overlay-state", overlayState);
 });
-ipcMain.on("overlay-compact", (_, height) => {
+ipcMain.on("overlay-compact", (_, height, width = 340) => {
   if (!windowRef || !Number.isFinite(height)) return;
   const bounds = windowRef.getBounds();
   const area = screen.getDisplayMatching(bounds).workArea;
   if (height > 0) {
     fullSize ??= windowRef.getSize();
     windowRef.setMinimumSize(300, 100);
-    windowRef.setSize(340, Math.min(500, Math.max(108, Math.ceil(height))));
+    windowRef.setSize(Math.min(520, Math.max(300, width)), Math.min(500, Math.max(108, Math.ceil(height))));
   } else if (fullSize) {
     const [width, height] = fullSize;
     windowRef.setMinimumSize(360, 520);
