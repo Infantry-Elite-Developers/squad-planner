@@ -787,7 +787,7 @@
     "faction": "AFU",
     "type": "Mechanized (Amphibious)",
     "name": "35th Marine Brigade",
-    "only": ["BlackCoast_Invasion_v3", "BlackCoast_Invasion_v4_CL", "Skorpo_Invasion_v2"],
+    "only": ["BlackCoast_Invasion_v3", "Skorpo_Invasion_v2"],
     "vehicles": [
       {
         "n": 3,
@@ -4964,8 +4964,7 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1",
-      "Skorpo_RAAS_v2_CL"
+      "Skorpo_RAAS_v1"
     ],
     "vehicles": [
       {
@@ -5197,8 +5196,7 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1",
-      "Skorpo_RAAS_v2_CL"
+      "Skorpo_RAAS_v1"
     ],
     "vehicles": [
       {
@@ -5470,8 +5468,7 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1",
-      "Skorpo_RAAS_v2_CL"
+      "Skorpo_RAAS_v1"
     ],
     "vehicles": [
       {
@@ -5732,8 +5729,7 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1",
-      "Skorpo_RAAS_v2_CL"
+      "Skorpo_RAAS_v1"
     ],
     "vehicles": [
       {
@@ -5981,8 +5977,7 @@
       "Skorpo_Invasion_v1",
       "Skorpo_Invasion_v2",
       "Skorpo_Invasion_v3",
-      "Skorpo_RAAS_v1",
-      "Skorpo_RAAS_v2_CL"
+      "Skorpo_RAAS_v1"
     ],
     "vehicles": [
       {
@@ -6202,7 +6197,8 @@
       "Harju_AAS_v3",
       "Harju_RAAS_v3_CL",
       "Harju_TC_v1",
-      "Sanxian_RAAS_v3_CL"
+      "Sanxian_RAAS_v3_CL",
+      "Skorpo_RAAS_v2_CL"
     ],
     "vehicles": [
       {
@@ -11898,7 +11894,6 @@
     "name": "14th Amphibious Combined Arms Brigade",
     "only": [
       "BlackCoast_Invasion_v3",
-      "BlackCoast_Invasion_v4_CL",
       "GooseBay_Invasion_v2",
       "Sanxian_Invasion_v2",
       "Sanxian_Invasion_v3",
@@ -12973,7 +12968,6 @@
     "name": "5th Marine Brigade",
     "only": [
       "BlackCoast_Invasion_v3",
-      "BlackCoast_Invasion_v4_CL",
       "GooseBay_Invasion_v2",
       "Sanxian_Invasion_v2",
       "Sanxian_Invasion_v3",
@@ -14271,12 +14265,7 @@
     "faction": "RGF",
     "type": "Mechanized (Amphibious)",
     "name": "336th Guards Naval Infantry Brigade",
-    "only": [
-      "BlackCoast_Invasion_v3",
-      "BlackCoast_Invasion_v4_CL",
-      "Sanxian_Invasion_v2",
-      "Skorpo_Invasion_v2"
-    ],
+    "only": ["BlackCoast_Invasion_v3", "Sanxian_Invasion_v2", "Skorpo_Invasion_v2"],
     "vehicles": [
       {
         "n": 3,
@@ -17204,6 +17193,7 @@
     "faction": "USA",
     "type": "Armored",
     "name": "37th Armored Regiment",
+    "not": ["Anvil_TC_v1"],
     "vehicles": [
       {
         "n": 3,
@@ -17375,8 +17365,7 @@
         { "n": 1, "name": "HAB" },
         { "n": 1, "name": "Repair Station" }
       ]
-    },
-    "not": ["Anvil_TC_v1"]
+    }
   },
   {
     "id": "USA_CombinedArms",
@@ -17822,6 +17811,7 @@
     "faction": "USA",
     "type": "Mechanized",
     "name": "1st Cavalry Regiment",
+    "not": ["Anvil_TC_v1"],
     "vehicles": [
       {
         "n": 3,
@@ -18033,8 +18023,7 @@
         { "n": 1, "name": "HAB" },
         { "n": 1, "name": "Repair Station" }
       ]
-    },
-    "not": ["Anvil_TC_v1"]
+    }
   },
   {
     "id": "USA_Motorized",
@@ -18245,6 +18234,7 @@
     "faction": "USA",
     "type": "Support",
     "name": "497th Combat Sustainment Support Battalion",
+    "not": ["Anvil_TC_v1"],
     "vehicles": [
       {
         "n": 3,
@@ -18420,8 +18410,7 @@
         { "n": 2, "name": "HAB" },
         { "n": 1, "name": "Repair Station" }
       ]
-    },
-    "not": ["Anvil_TC_v1"]
+    }
   },
   {
     "id": "USA_CombinedArms_M",
@@ -19821,12 +19810,7 @@
     "faction": "VDV",
     "type": "Mechanized (Amphibious + MGS)",
     "name": "7th Guards Mountain Air Assault Division",
-    "only": [
-      "BlackCoast_Invasion_v3",
-      "BlackCoast_Invasion_v4_CL",
-      "Sanxian_Invasion_v2",
-      "Skorpo_Invasion_v2"
-    ],
+    "only": ["BlackCoast_Invasion_v3", "Sanxian_Invasion_v2", "Skorpo_Invasion_v2"],
     "vehicles": [
       {
         "n": 3,
