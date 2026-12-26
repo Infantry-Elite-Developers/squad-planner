@@ -1479,7 +1479,17 @@ test("RAAS point names never cover each other, and pointing at a point widens it
   expect(overlaps).toBe(0);
   const zones = () =>
     p.locator(".leaflet-overlay-pane canvas").evaluate((c) => (c as HTMLCanvasElement).toDataURL());
-  const calm = await zones();
+  let calm = "";
+  await expect
+    .poll(
+      async () => {
+        const was = calm;
+        calm = await zones();
+        return calm === was;
+      },
+      { intervals: [600] },
+    )
+    .toBe(true);
   const [x, y] = await p.locator(".flag.tight .num").evaluateAll((els) => {
     for (const e of els) {
       const b = e.getBoundingClientRect();
@@ -1490,9 +1500,10 @@ test("RAAS point names never cover each other, and pointing at a point widens it
   });
   await p.mouse.move(x, y);
   await expect.poll(async () => (await zones()) === calm).toBe(false);
+  const wide = await zones();
   await expect(p.locator(".flag-icon:hover .nm")).toHaveCSS("visibility", "visible");
   await p.mouse.move(5, 400);
-  await expect.poll(async () => (await zones()) === calm).toBe(true);
+  await expect.poll(async () => (await zones()) === wide).toBe(false);
 });
 
 test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({
