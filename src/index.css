@@ -923,11 +923,6 @@ button:focus-visible {
 .grow {
   flex: 1;
 }
-
-.row {
-  display: flex;
-  justify-content: space-between;
-}
 .check {
   display: flex;
   align-items: center;
@@ -941,10 +936,6 @@ button:focus-visible {
 }
 .muted {
   color: var(--sp-text-3);
-}
-.coord {
-  min-width: 70px;
-  font-variant-numeric: tabular-nums;
 }
 
 .grid-label {
@@ -1050,23 +1041,6 @@ button:focus-visible {
   text-shadow:
     0 0 3px #000,
     0 0 3px #000;
-}
-
-.mainpt .sq {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  border: 2px solid #fff;
-  font: 800 13px var(--sp-font);
-  color: #fff;
-  box-shadow: 0 1px 4px #000a;
-  cursor: var(--sp-cursor-link);
-}
-.mainpt.none .sq {
-  background: #6b665e;
 }
 .mainpt.us .sq {
   background: #1e9ce6;
@@ -1330,11 +1304,6 @@ button:focus-visible {
   color: var(--sp-text-3);
 }
 
-.flash {
-  color: var(--sp-brand-ink);
-  font-weight: 600;
-}
-
 .shade,
 .ic {
   display: none;
@@ -1370,8 +1339,7 @@ button:focus-visible {
     height: 100dvh;
   }
   .isl > .logo,
-  .txt,
-  .coord {
+  .txt {
     display: none;
   }
   .ic {
@@ -1381,7 +1349,6 @@ button:focus-visible {
     position: static;
     justify-content: flex-start;
     align-items: center;
-    gap: 6px;
     padding: 6px 4px;
     pointer-events: auto;
     background: var(--sp-bg-panel);
@@ -1421,10 +1388,6 @@ button:focus-visible {
     left: 0;
     transform: translateX(-100%);
   }
-  .sidebar {
-    right: 0;
-    transform: translateX(100%);
-  }
   .panel.open {
     transform: none;
     box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
@@ -1435,11 +1398,6 @@ button:focus-visible {
     inset: 0;
     z-index: 1050;
     background: rgba(0, 0, 0, 0.4);
-  }
-  .hint {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
   }
   .dialog {
     max-width: calc(100vw - 32px);
@@ -1924,8 +1882,6 @@ button:focus-visible {
   }
   .isl > button {
     flex-shrink: 0;
-    width: 36px;
-    height: 34px;
     padding: 0;
   }
 }
@@ -2270,20 +2226,10 @@ button:focus-visible {
   }
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
-  .dock {
-    z-index: 1000;
-    top: 8px;
-    bottom: auto;
-    max-width: calc(100% - 104px);
-  }
   .rail-btn {
     display: none;
   }
   .dock-bar {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    padding: 0;
-    background: none;
     box-shadow: none;
   }
   .dock-bar > * + * {
@@ -2510,13 +2456,6 @@ button:focus-visible {
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 6px 14px;
-  font-size: 13px;
-  color: var(--sp-brand-ink);
-  background: var(--sp-bg-panel);
-  border-radius: var(--sp-radius-md);
-  box-shadow: var(--sp-shadow-pop);
-  pointer-events: none;
 }
 .keys-build {
   display: grid;
@@ -2667,7 +2606,6 @@ button:focus-visible {
   transform: scale(0.7);
 }
 .keys .check {
-  margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--sp-border);
   font-size: 13px;
@@ -2787,7 +2725,6 @@ button:focus-visible {
   }
 }
 
-.m-more,
 .m-only {
   display: none;
 }
@@ -2821,21 +2758,6 @@ button:focus-visible {
   .m-undo {
     display: flex;
     gap: 2px;
-  }
-  .m-more {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .m-more > button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-  }
-  .m-more .lang .mv {
-    flex: 1;
-    min-height: 44px;
   }
   .isl > button {
     width: 40px;
@@ -2964,7 +2886,6 @@ button:focus-visible {
     min-height: 44px;
   }
   .dock-bar > section:has(.tools) {
-    order: 0;
     flex: 1 1 100%;
     min-width: 0;
   }
@@ -3054,7 +2975,6 @@ button:focus-visible {
     max-width: calc(100% - 16px);
   }
   .toast {
-    max-width: calc(100% - 32px);
     box-sizing: border-box;
     white-space: normal;
     text-align: center;
@@ -3750,7 +3670,6 @@ img.tac-ava {
 
 .tac-back {
   margin-right: 4px;
-  padding: 4px 10px;
 }
 
 .tac-scope {
@@ -4106,11 +4025,6 @@ img.tac-ava {
 @keyframes live-dot {
   50% {
     opacity: 0.55;
-  }
-}
-@media (pointer: coarse) {
-  .leaflet-control-zoom {
-    display: none;
   }
 }
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
