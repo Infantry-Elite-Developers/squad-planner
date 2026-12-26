@@ -87,14 +87,17 @@ async function resolveYouTube(): Promise<PlatformStream | undefined> {
   const channelId = process.env.YOUTUBE_CHANNEL_ID?.trim() || "UCyz_cdgAymk0gBd6RZBXKaw";
   if (!apiKey) return undefined;
 
-  const rssRes = await fetch(
-    `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`,
-    { signal: AbortSignal.timeout(4000) },
-  );
-  if (!rssRes.ok) return undefined;
-
-  const xml = await rssRes.text();
-  const ids = [...xml.matchAll(/<yt:videoId>([^<]+)<\/yt:videoId>/g)].map((m) => m[1]).slice(0, 5);
+  const listUrl = new URL("https://www.googleapis.com/youtube/v3/playlistItems");
+  listUrl.searchParams.set("part", "contentDetails");
+  listUrl.searchParams.set("maxResults", "5");
+  listUrl.searchParams.set("playlistId", channelId.replace(/^UC/, "UU"));
+  listUrl.searchParams.set("key", apiKey);
+  const listRes = await fetch(listUrl, { signal: AbortSignal.timeout(4000) });
+  if (!listRes.ok) return undefined;
+  const list = (await listRes.json()) as {
+    items?: Array<{ contentDetails?: { videoId?: string } }>;
+  };
+  const ids = (list.items ?? []).flatMap((v) => v.contentDetails?.videoId ?? []);
   if (ids.length === 0) return undefined;
 
   const apiUrl = new URL("https://www.googleapis.com/youtube/v3/videos");
