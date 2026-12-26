@@ -57,7 +57,10 @@ test("overlay zoom survives resizing and selecting an objective in compact mode"
 
 test("the overlay keeps the planner sight and gun marker in sync", async ({ page }) => {
   let plan: Plan | undefined;
-  await page.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  await page.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    localStorage.setItem("sqp:overlay-guide-seen", "1");
+  });
   await page.route("http://127.0.0.1:17321/**", async (route) => {
     if (route.request().method() !== "POST") return route.abort();
     plan = route.request().postDataJSON();

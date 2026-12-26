@@ -3554,6 +3554,301 @@ img.tac-ava {
   padding-top: 8px;
   border-top: 1px solid var(--sp-border);
 }
+.tac-org-nav,
+.tac-org-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tac-org-nav {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sp-border);
+}
+.tac-org-nav button {
+  flex: 1 1 auto;
+}
+.tac-org-nav button[aria-pressed="true"] {
+  color: var(--sp-brand-ink);
+  border-color: var(--sp-brand-line);
+  background: var(--sp-bg-raised);
+}
+.tac-org-create {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tac-org-save {
+  flex-wrap: wrap;
+}
+.tac-org-save .tac-org-select {
+  width: 100%;
+}
+.tac-organizations,
+.tac-org-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tac-org-card {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-sm);
+  background: var(--sp-bg-panel);
+}
+.tac-org-row {
+  justify-content: space-between;
+}
+.tac-organizations > .primary {
+  justify-self: start;
+}
+.tac-organizations p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.tac-organizations textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+.tac-org-label {
+  color: var(--sp-brand-ink);
+}
+.tac-org-results {
+  max-height: 15rem;
+  overflow: auto;
+}
+.dialog.tadmin.org-dialog {
+  --org-accent: var(--sp-clan);
+  box-sizing: border-box;
+  width: min(680px, calc(100vw - 32px));
+  height: auto;
+  max-height: min(88dvh, 720px);
+  padding: 0;
+  overflow: hidden;
+}
+.org-dialog .tadmin-head {
+  margin: 0;
+  padding: 6px 10px;
+  gap: 12px;
+  border-bottom: 1px solid var(--sp-border);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--org-accent) 9%, var(--sp-bg-raised)),
+    var(--sp-bg-panel) 65%
+  );
+}
+.org-heading,
+.org-card-title,
+.org-dialog .tadmin-filters button,
+.org-dialog .org-create-button,
+.org-dialog .org-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.org-heading {
+  gap: 12px;
+  min-width: 0;
+}
+.org-dialog h2 {
+  color: var(--sp-text);
+  font: 700 22px/1.05 var(--sp-font-num);
+}
+.org-emblem {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--org-accent) 35%, var(--sp-border));
+  border-radius: var(--sp-radius-md);
+  color: var(--org-accent);
+  background: color-mix(in srgb, var(--org-accent) 11%, var(--sp-bg-panel));
+}
+.org-heading .org-emblem {
+  width: 32px;
+  height: 32px;
+}
+.org-dialog svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.org-heading svg,
+.org-empty > svg {
+  width: 21px;
+  height: 21px;
+}
+.org-dialog .tadmin-x {
+  flex: 0 0 34px;
+}
+.org-dialog .tadmin-filters {
+  margin: 0;
+  padding: 4px 10px;
+  gap: 6px;
+  border-bottom: 1px solid var(--sp-border);
+}
+.org-dialog .tadmin-filters .active {
+  border-color: color-mix(in srgb, var(--org-accent) 50%, var(--sp-border));
+  background: color-mix(in srgb, var(--org-accent) 12%, var(--sp-bg-panel));
+  color: var(--sp-text);
+}
+.org-dialog .tadmin-filters .active svg,
+.org-card-title svg {
+  color: var(--org-accent);
+}
+.org-dialog .tadmin-body {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  overflow: auto;
+}
+.org-dialog .tac-org-card,
+.org-dialog .org-membership {
+  padding: 8px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-md);
+  background: var(--sp-bg-raised);
+}
+.org-dialog .org-membership {
+  padding: 0;
+  min-width: 0;
+}
+.org-membership-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 8px;
+  background: transparent;
+  border: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.org-membership-toggle .org-emblem {
+  width: 26px;
+  height: 26px;
+}
+.org-dialog .org-delete {
+  justify-self: start;
+  color: var(--sp-danger-ink);
+}
+.org-dialog details > .org-delete {
+  margin-top: 6px;
+}
+.org-chevron {
+  margin-inline-start: auto;
+  color: var(--sp-text-2);
+}
+.org-membership-toggle[aria-expanded="true"] .org-chevron {
+  transform: rotate(90deg);
+}
+.org-membership-body,
+.org-invite-tools {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--sp-border);
+}
+.org-invite-tools {
+  padding-inline: 0;
+}
+.org-dialog .tac-people {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.org-dialog .tac-people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.org-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--sp-danger-ink);
+  overflow-wrap: anywhere;
+}
+.org-player[data-online="true"] {
+  color: #82cf99;
+}
+.org-player-dot {
+  flex: 0 0 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.org-dialog .tac-org-card:has(> summary) > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.org-dialog .tac-org-card > summary::before {
+  content: "›";
+  color: var(--sp-text-2);
+}
+.org-dialog details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.org-dialog summary .tac-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: auto;
+}
+.org-dialog .org-invite {
+  border-inline-start: 2px solid var(--org-accent);
+}
+.org-dialog .org-empty,
+.org-dialog .org-feedback {
+  padding: 12px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-md);
+  background: var(--sp-bg-raised);
+}
+.org-dialog .org-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sp-text-2);
+}
+.org-dialog .org-empty > svg {
+  color: var(--org-accent);
+}
+.org-dialog .org-create-button,
+.org-dialog .org-link-button,
+.org-dialog .org-invite > button {
+  justify-self: start;
+}
+.org-dialog .tac-people .grow {
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .dialog.tadmin.org-dialog {
+    width: calc(100vw - 16px);
+    max-height: 92dvh;
+  }
+  .org-dialog .tadmin-head,
+  .org-dialog .tadmin-filters,
+  .org-dialog .tadmin-body {
+    padding-inline: 12px;
+  }
+  .org-dialog .tac-people li {
+    flex-wrap: wrap;
+  }
+}
 .tac-team-h {
   display: flex;
   align-items: center;

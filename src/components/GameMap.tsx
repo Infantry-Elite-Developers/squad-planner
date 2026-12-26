@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { MapContainer, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, ImageOverlay, Pane, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import {
   CRS,
   DomEvent,
@@ -810,7 +810,11 @@ function GameMap({
       {mark && <MarkClear mark={mark} width={width} height={height} />}
       <Hold />
       <PlayableMask width={width} height={height} border={border} />
-      {showGrid && <Grid grid100={grid100} grid33={grid33} height={height} width={width} />}
+      {showGrid && (
+        <Pane name="gridPane" style={{ zIndex: 350 }}>
+          <Grid grid100={grid100} grid33={grid33} height={height} width={width} />
+        </Pane>
+      )}
       {children}
       {selBar && (
         <SelAnchor objects={objects} drawings={drawings} selected={selected} below={selBelow}>

@@ -63,6 +63,7 @@ import borders from "./data/borders.json";
 import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
 import { login, type Me } from "./auth";
 import Account from "./components/Account";
+import Organizations from "./components/Organizations";
 import Tactics from "./components/Tactics";
 import { addShare, addTactic, editTactic, getShare } from "./tactics";
 import {
@@ -333,6 +334,9 @@ export default function App({ me }: { me: Me | null }) {
   const [toDelete, setToDelete] = useState<string[] | null>(null);
   const [reporting, setReporting] = useState(false);
   const [mine, setMine] = useState(false);
+  const [organizationManager, setOrganizationManager] = useState(() =>
+    /^#organization=[\da-f-]{36}$/.test(location.hash),
+  );
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
   const [stats, setStats] = useState(false);
   const closeStats = useCallback(() => setStats(false), []);
@@ -2670,6 +2674,7 @@ export default function App({ me }: { me: Me | null }) {
                 onTickets={(id) => setDesk({ id })}
                 onStats={() => setStats(true)}
                 onUk={() => setUkEditor(true)}
+                onOrganizations={() => setOrganizationManager(true)}
               />
             ) : (
               <button className="discord-in" title={tr("Войти через Discord")} onClick={login}>
@@ -3134,6 +3139,9 @@ export default function App({ me }: { me: Me | null }) {
               onDone={flash}
             />
           </Suspense>
+        )}
+        {organizationManager && me && (
+          <Organizations me={me} onClose={() => setOrganizationManager(false)} />
         )}
         {stats && (
           <Suspense fallback={null}>
