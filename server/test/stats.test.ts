@@ -103,3 +103,14 @@ test("the first login date stays when the name changes", async (t) => {
   assert.deepEqual({ ...joined() }, { name: "new", joined: first.joined });
   db.close();
 });
+
+test("the visits of one person are found without reading everybody's", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const db = new DatabaseSync(s.file);
+  const plan = JSON.stringify(
+    db.prepare("explain query plan select max(last) from visits where who = ?").all("1"),
+  );
+  db.close();
+  assert.match(plan, /SEARCH visits USING INDEX/);
+});
