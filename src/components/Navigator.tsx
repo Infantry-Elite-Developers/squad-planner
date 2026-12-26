@@ -121,6 +121,14 @@ export default function Navigator({ map, border, onClose }: Props) {
       uphill,
       downhill,
       offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,
+      fordingDepth:
+        move === "moto"
+          ? 0.25
+          : move === "inf"
+            ? 0.65
+            : move === "tank" || move === "track"
+              ? 0.85
+              : 0.55,
     };
     worker.onmessage = ({ data }: MessageEvent<Route | null | "missing">) =>
       setResult({ start, finish, vehicle, route: data });
