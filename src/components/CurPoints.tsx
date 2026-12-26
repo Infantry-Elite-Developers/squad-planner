@@ -4,7 +4,7 @@ import { DomUtil, divIcon, type LatLngExpression, type PathOptions } from "leafl
 import type { CapturePoint, Layer } from "../data/types";
 import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
-import { inkOf, readable, ringOf } from "../map/flags";
+import { inkOf, readable, ringOf, spread } from "../map/flags";
 import { allPts } from "../map/lanes";
 import { odds, randomized, solve } from "../map/solver";
 import { apart, around, center, outline, rim, within, type Zones } from "../map/shapes";
@@ -105,7 +105,8 @@ function Names() {
         const nm = el.querySelector<HTMLElement>(".nm");
         if (!nm) return [];
         const p = DomUtil.getPosition(el.parentElement!);
-        const [w, h] = [el.offsetWidth, el.offsetHeight];
+        const pin = el.querySelector<HTMLElement>(".num") ?? el;
+        const [w, h] = [pin.offsetWidth, pin.offsetHeight];
         return [
           {
             el,
@@ -119,6 +120,14 @@ function Names() {
             },
           },
         ];
+      });
+      spread(signs).forEach(({ x, y }, i) => {
+        const { el, pin, text } = signs[i];
+        el.parentElement!.style.translate = x || y ? `${x}px ${y}px` : "";
+        pin.x += x;
+        pin.y += y;
+        text.x += x;
+        text.y += y;
       });
       const shown = readable(signs);
       for (const s of signs) s.el.classList.toggle("tight", s.rank > 0 && !shown.has(s));
