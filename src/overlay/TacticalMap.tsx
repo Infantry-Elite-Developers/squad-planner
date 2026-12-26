@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
   ImageOverlay,
@@ -12,7 +12,7 @@ import {
 } from "react-leaflet";
 import { CARPET_WIDTH, stripCorners, isFire } from "../cmd";
 import { fireOutline } from "../components/FireZones";
-import { CRS, divIcon } from "leaflet";
+import { CRS, DomEvent, divIcon, type Point as Pixel } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Grid from "../components/Grid";
 import { gunIcon } from "../components/gunIcon";
@@ -21,9 +21,11 @@ import { weapon } from "../ballistics";
 import { iconUrl, objName } from "../objects";
 import { mapBounds, toLatLng, type Point } from "../map/coords";
 import { mapsInfo, type MapInfo } from "../map/maps";
-import type { Solved } from "../map/solver";
+import { randomized, type Solved } from "../map/solver";
 import type { Layer } from "../data/types";
 import { gridRef } from "../map/grid";
+import { allPts } from "../map/lanes";
+import { center, outline, type Zones } from "../map/shapes";
 import { tr } from "../i18n";
 import type { Plan } from "./state";
 
@@ -34,43 +36,100 @@ type Props = {
   side: number;
   plan?: Plan;
   hover: number | null;
-  focus: Point | null;
+  focus: Point | { objective: number } | null;
   choose: (id: number) => void;
   reverse: () => void;
   grid: boolean;
   names: boolean;
+  zones?: Zones;
 };
 
-function Controls({ map, focus }: Pick<Props, "map" | "focus">) {
+const zoomSnap = 0.25;
+const zoomDelta = 0.5;
+
+function useWheelZoom() {
   const view = useMap();
-  const bounds = mapBounds(map.width, map.height);
   useEffect(() => {
+    const container = view.getContainer();
+    let delta = 0;
+    let anchor: Pixel;
+    let busy = false;
+    let timer: number | undefined;
+
+    const apply = () => {
+      timer = undefined;
+      if (busy || !delta) return;
+      const current = view.getZoom();
+      const steps = Math.max(1, Math.round(Math.abs(delta) / 30));
+      const change = Math.sign(delta) * Math.min(4, steps * zoomSnap);
+      delta = 0;
+      const target = Math.min(view.getMaxZoom(), Math.max(view.getMinZoom(), current + change));
+      if (target === current) return;
+      busy = true;
+      view.setZoomAround(anchor, target, { animate: true });
+    };
+    const zoomStart = () => {
+      busy = true;
+    };
+    const zoomEnd = () => {
+      busy = false;
+      if (delta && timer === undefined) timer = window.setTimeout(apply, 0);
+    };
+    const wheel = (event: WheelEvent) => {
+      const amount = DomEvent.getWheelDelta(event);
+      if (!amount) return;
+      event.preventDefault();
+      anchor = view.mouseEventToContainerPoint(event);
+      delta += amount;
+      if (!busy && timer === undefined) timer = window.setTimeout(apply, 30);
+    };
+    container.addEventListener("wheel", wheel, { passive: false });
+    view.on("zoomstart", zoomStart);
+    view.on("zoomend", zoomEnd);
+    return () => {
+      container.removeEventListener("wheel", wheel);
+      window.clearTimeout(timer);
+      view.off("zoomstart", zoomStart);
+      view.off("zoomend", zoomEnd);
+    };
+  }, [view]);
+}
+
+function Controls({ map, focus, geometry }: Pick<GeometryProps, "map" | "focus" | "geometry">) {
+  const view = useMap();
+  useWheelZoom();
+  useEffect(() => {
+    let fittedZoom: number | undefined;
     const observer = new ResizeObserver(() => {
-      view.invalidateSize({ pan: false });
-      const box = mapBounds(map.width, map.height);
+      const wasFitted = fittedZoom === undefined || view.getZoom() <= fittedZoom;
+      view.invalidateSize({ debounceMoveend: true });
       const { x, y } = view.getSize();
+      if (x <= 20 || y <= 20) return;
       const zoom = Math.log2(Math.min((x - 20) / map.width, (y - 20) / map.height));
-      view.setMinZoom(zoom);
-      view.fitBounds(box, { padding: [10, 10], animate: false });
+      fittedZoom = Math.floor(zoom / zoomSnap) * zoomSnap;
+      view.setMinZoom(fittedZoom);
+      if (wasFitted) view.setView(boundsCenter(map), fittedZoom, { animate: false });
     });
     observer.observe(view.getContainer());
     return () => observer.disconnect();
   }, [map, view]);
   useEffect(() => {
-    if (focus)
-      view.setView(toLatLng(focus.x, focus.y), Math.max(view.getZoom(), view.getMinZoom() + 1.5));
-  }, [focus, view]);
+    if (!focus) return;
+    const at =
+      "objective" in focus ? geometry.get(focus.objective)?.at : toLatLng(focus.x, focus.y);
+    if (at) view.setView(at, Math.max(view.getZoom(), view.getMinZoom() + 1.5));
+  }, [focus, geometry, view]);
   return (
     <div className="map-tools" onDoubleClick={(e) => e.stopPropagation()}>
-      <button title={tr("Увеличить")} onClick={() => view.zoomIn()}>
+      <button title={tr("Увеличить")} onClick={() => view.zoomIn(zoomDelta, { animate: true })}>
         <PlusIcon />
       </button>
-      <button title={tr("Уменьшить")} onClick={() => view.zoomOut()}>
+      <button title={tr("Уменьшить")} onClick={() => view.zoomOut(zoomDelta, { animate: true })}>
         −
       </button>
       <button
         title={tr("Масштаб по умолчанию")}
-        onClick={() => view.fitBounds(bounds, { padding: [10, 10] })}
+        onClick={() => view.setView(boundsCenter(map), view.getMinZoom())}
       >
         <MapIcon />
       </button>
@@ -78,7 +137,34 @@ function Controls({ map, focus }: Pick<Props, "map" | "focus">) {
   );
 }
 
-function PointMarkers({ map, layer, result, side, hover, choose, reverse, names }: Props) {
+const boundsCenter = (map: MapInfo) => toLatLng(map.width / 2, map.height / 2);
+
+function captureGeometry(map: MapInfo, layer: Layer, zones?: Zones) {
+  const points = mapsInfo[map.id].points;
+  return new Map(
+    allPts(layer).map((id) => {
+      const { x, y } = points[id];
+      const zone = zones?.[`${layer.id}:${id}`] ?? zones?.[id];
+      const shape = zone && outline(zone);
+      const flag: [number, number] = [-y, x];
+      return [id, { shape, at: shape ? center(shape, flag) : flag }] as const;
+    }),
+  );
+}
+
+type GeometryProps = Props & { geometry: ReturnType<typeof captureGeometry> };
+
+function PointMarkers({
+  map,
+  layer,
+  result,
+  side,
+  hover,
+  choose,
+  reverse,
+  names,
+  geometry,
+}: GeometryProps) {
   const view = useMap();
   const [zoom, setZoom] = useState(view.getZoom());
   useMapEvents({ zoomend: () => setZoom(view.getZoom()) });
@@ -91,7 +177,7 @@ function PointMarkers({ map, layer, result, side, hover, choose, reverse, names 
     <>
       {layer.mains.map(([x, y], i) => (
         <Marker
-          key={i}
+          key={`base-${i}`}
           position={toLatLng(x, y)}
           zIndexOffset={400}
           icon={divIcon({
@@ -114,8 +200,9 @@ function PointMarkers({ map, layer, result, side, hover, choose, reverse, names 
         const num =
           result.pinned.get(id) ??
           (next ? result.next : [...steps].sort((a, b) => a - b).join("/"));
-        const x = p.x * 2 ** zoom,
-          y = p.y * 2 ** zoom,
+        const { at } = geometry.get(id)!;
+        const x = at[1] * 2 ** zoom,
+          y = -at[0] * 2 ** zoom,
           w = p.name.length * 3.1 + 4;
         const active = hover === id;
         const priority = selected || next || active;
@@ -148,7 +235,7 @@ function PointMarkers({ map, layer, result, side, hover, choose, reverse, names 
         return (
           <Marker
             key={id}
-            position={toLatLng(p.x, p.y)}
+            position={at}
             title={p.name + " · " + gridRef(p.x, p.y)}
             zIndexOffset={rank(id) * 1000}
             icon={divIcon({
@@ -163,6 +250,81 @@ function PointMarkers({ map, layer, result, side, hover, choose, reverse, names 
           />
         );
       })}
+    </>
+  );
+}
+
+function LayerGeometry({ map, layer, result, side, geometry }: GeometryProps) {
+  const points = mapsInfo[map.id].points;
+  const home = side === 0 ? layer.mains[0] : layer.mains[1];
+  const far = side === 0 ? layer.mains[1] : layer.mains[0];
+  const chain = [...result.steps]
+    .filter(([id, steps]) => !randomized(layer) || (result.pinned.has(id) && steps.size === 1))
+    .map(([id, steps]) => ({ step: Math.min(...steps), at: geometry.get(id)!.at }))
+    .sort((a, b) => a.step - b.step);
+  const runs: (typeof chain)[] = [];
+  let run: typeof chain = [];
+  const full = [{ step: 0, at: [-home[1], home[0]] as [number, number] }, ...chain];
+  if (chain.some((entry) => entry.step === result.last))
+    full.push({ step: result.last + 1, at: [-far[1], far[0]] });
+  full.forEach((entry, index) => {
+    if (index && entry.step !== full[index - 1].step + 1) {
+      if (run.length > 1) runs.push(run);
+      run = [];
+    }
+    run.push(entry);
+  });
+  if (run.length > 1) runs.push(run);
+  return (
+    <>
+      {[...result.steps].map(([id, steps]) => {
+        const point = points[id];
+        const { shape, at } = geometry.get(id)!;
+        const pinned = result.pinned.has(id);
+        const next = !pinned && steps.has(result.next);
+        const pathOptions = {
+          color: pinned ? "#ffd24a" : "#f4f4f4",
+          weight: pinned ? 2.5 : 1.5,
+          opacity: pinned || next ? 0.75 : 0.4,
+          fillColor: pinned ? "#ffd24a" : "#fff",
+          fillOpacity: pinned ? 0.18 : next ? 0.08 : 0.035,
+        };
+        return shape ? (
+          <Polygon
+            key={`area-${id}`}
+            noClip
+            positions={shape}
+            interactive={false}
+            pathOptions={pathOptions}
+          />
+        ) : (
+          <Circle
+            key={`area-${id}`}
+            center={at}
+            radius={point.r}
+            interactive={false}
+            pathOptions={pathOptions}
+          />
+        );
+      })}
+      {runs.map((part, index) => (
+        <Polyline
+          key={`lane-shadow-${index}`}
+          noClip
+          positions={part.map((entry) => entry.at)}
+          interactive={false}
+          pathOptions={{ color: "#090a0d", weight: 4, opacity: 0.65, lineCap: "round" }}
+        />
+      ))}
+      {runs.map((part, index) => (
+        <Polyline
+          key={`lane-${index}`}
+          noClip
+          positions={part.map((entry) => entry.at)}
+          interactive={false}
+          pathOptions={{ color: "#e8e8e8", weight: 2, opacity: 0.6, lineCap: "round" }}
+        />
+      ))}
     </>
   );
 }
@@ -195,6 +357,7 @@ function Markers({ plan }: { plan: Plan }) {
           return (
             <Polyline
               key={id}
+              noClip
               positions={[a, b].map(position)}
               pathOptions={options}
               interactive={false}
@@ -205,6 +368,7 @@ function Markers({ plan }: { plan: Plan }) {
           return (
             <Polygon
               key={id}
+              noClip
               positions={points.map(position)}
               pathOptions={options}
               interactive={false}
@@ -306,7 +470,8 @@ function GunMarker({
 }
 
 export default function TacticalMap(props: Props) {
-  const { map, plan } = props;
+  const { map, layer, plan, zones } = props;
+  const geometry = useMemo(() => captureGeometry(map, layer, zones), [map, layer, zones]);
   const bounds = mapBounds(map.width, map.height);
   return (
     <MapContainer
@@ -317,17 +482,21 @@ export default function TacticalMap(props: Props) {
       maxBoundsViscosity={1}
       minZoom={-6}
       maxZoom={1}
-      zoomSnap={0}
-      zoomDelta={0.5}
+      zoomSnap={zoomSnap}
+      zoomDelta={zoomDelta}
+      scrollWheelZoom={false}
+      bounceAtZoomLimits={false}
       attributionControl={false}
       zoomControl={false}
+      trackResize={false}
       className="tactical-map"
     >
-      <ImageOverlay url={"." + map.image} bounds={bounds} />
-      {props.grid && <Grid width={map.width} height={map.height} grid100 />}
-      <PointMarkers {...props} />
+      <ImageOverlay url={"." + map.image.replace(/\.webp$/i, ".avif")} bounds={bounds} />
+      {props.grid && <Grid width={map.width} height={map.height} grid100 noClip />}
+      <LayerGeometry {...props} geometry={geometry} />
+      <PointMarkers {...props} geometry={geometry} />
       {plan && <Markers plan={plan} />}
-      <Controls map={map} focus={props.focus} />
+      <Controls map={map} focus={props.focus} geometry={geometry} />
     </MapContainer>
   );
 }

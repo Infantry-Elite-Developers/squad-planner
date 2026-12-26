@@ -1,11 +1,75 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import thumbs from "virtual:thumbs";
-import { MapIcon, GearIcon } from "../components/Icons";
+import { FlagIcon, MapIcon, GearIcon, UndoIcon } from "../components/Icons";
 import ToolIcon from "../components/ToolIcon";
 import { tr } from "../i18n";
 import { mapsInfo, type MapInfo } from "../map/maps";
 import { gridRef } from "../map/grid";
 import { hotkeyLabel, type Plan, type Target, type UpdateState } from "./state";
+import type { Solved } from "../map/solver";
+
+export function OverlayGuide({ hotkey }: { hotkey: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [pass, setPass] = useState("CommandOrControl+Shift+P");
+  const open = () => {
+    setPass(localStorage.getItem("sqp:overlay-pass") ?? "CommandOrControl+Shift+P");
+    ref.current?.showModal();
+  };
+  useEffect(() => {
+    if (localStorage.getItem("sqp:overlay-guide-seen") === "1") return;
+    const timer = window.setTimeout(() => ref.current?.showModal(), 450);
+    localStorage.setItem("sqp:overlay-guide-seen", "1");
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <>
+      <button className="overlay-help" title={tr("Гайд по оверлею")} onClick={open}>
+        ?
+      </button>
+      <dialog
+        ref={ref}
+        onClick={(event) => {
+          if (event.target === ref.current) ref.current.close();
+        }}
+      >
+        <section className="overlay-guide">
+          <div className="dialog-heading">
+            <h2>{tr("Гайд по оверлею")}</h2>
+            <button title={tr("Закрыть")} onClick={() => ref.current?.close()}>
+              ×
+            </button>
+          </div>
+          <p>{tr("Оверлей показывает точки RAAS и миномётные данные поверх игры.")}</p>
+          <div className="guide-shortcuts">
+            <div>
+              <kbd>{hotkeyLabel(hotkey)}</kbd>
+              <span>{tr("Показать или скрыть окно")}</span>
+            </div>
+            {window.overlay && (
+              <div>
+                <kbd>{hotkeyLabel(pass)}</kbd>
+                <span>{tr("Клики сквозь окно")}</span>
+              </div>
+            )}
+          </div>
+          <p>
+            {tr(
+              "Когда сквозные клики включены, нажатия уходят в игру. Нажмите сочетание ещё раз, чтобы управлять оверлеем.",
+            )}
+          </p>
+          <ul>
+            <li>{tr("Клик по точке выбирает её в маршруте.")}</li>
+            <li>{tr("Перетаскивайте карту для перемещения, колесо мыши меняет масштаб.")}</li>
+            <li>{tr("Точки и миномётные метки синхронизируются с открытым планировщиком.")}</li>
+          </ul>
+          <button className="primary" onClick={() => ref.current?.close()}>
+            {tr("Понятно")}
+          </button>
+        </section>
+      </dialog>
+    </>
+  );
+}
 
 export function MapPicker({
   maps,
@@ -296,6 +360,132 @@ export function SyncStatus({ connected }: { connected: boolean }) {
   );
 }
 
+export function ObjectiveProgress({
+  map,
+  result,
+  focusPoint,
+  className,
+}: {
+  map: MapInfo;
+  result: Solved;
+  focusPoint: (id: number) => void;
+  className: string;
+}) {
+  const steps = new Map([...result.pinned].map(([id, step]) => [step, id]));
+  return (
+    <div className={className}>
+      {Array.from({ length: result.last }, (_, index) => {
+        const step = index + 1;
+        const id = steps.get(step);
+        return (
+          <button
+            key={step}
+            className={id != null ? "done" : step === result.next ? "current" : ""}
+            disabled={id == null}
+            title={id != null ? mapsInfo[map.id].points[id].name : String(step)}
+            onClick={() => {
+              if (id != null) focusPoint(id);
+            }}
+          >
+            {step}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function CompactObjectives({
+  map,
+  mode,
+  layerName,
+  result,
+  candidates,
+  connected,
+  choose,
+  hover,
+  focusPoint,
+  expand,
+  undo,
+  canUndo,
+  mapView,
+}: {
+  map: MapInfo;
+  mode: string;
+  layerName: string;
+  result: Solved;
+  candidates: number[];
+  connected: boolean;
+  choose: (id: number) => void;
+  hover: (id: number | null) => void;
+  focusPoint: (id: number) => void;
+  expand: () => void;
+  undo: () => void;
+  canUndo: boolean;
+  mapView: ReactNode;
+}) {
+  return (
+    <section className="compact-objectives">
+      <div className="section-title compact-objectives-heading">
+        <h2>
+          <FlagIcon />
+          <span>
+            <strong>{map.name}</strong>
+            <small>{layerName || mode}</small>
+          </span>
+        </h2>
+        <SyncStatus connected={connected} />
+        <button onClick={expand} title={tr("Развернуть карту")}>
+          <MapIcon />
+        </button>
+      </div>
+      <div className="compact-objectives-map">{mapView}</div>
+      <div className="compact-objectives-count">
+        <b>
+          {tr("Выбрано точек")} · {result.pinned.size} / {result.last}
+        </b>
+        <button title={tr("Отменить")} disabled={!canUndo} onClick={undo}>
+          <UndoIcon />
+        </button>
+      </div>
+      <ObjectiveProgress {...{ map, result, focusPoint }} className="compact-objectives-progress" />
+      <div className="compact-objectives-next">
+        <strong>{tr(candidates.length ? "Следующая точка" : "Точки выбраны")}</strong>
+        {!!candidates.length && <span>{candidates.length}</span>}
+      </div>
+      <div className="compact-objectives-candidates">
+        {candidates.map((id) => {
+          const point = mapsInfo[map.id].points[id];
+          return (
+            <button
+              key={id}
+              className="candidate compact-candidate"
+              onClick={() => choose(id)}
+              onPointerEnter={() => hover(id)}
+              onPointerLeave={() => hover(null)}
+              onFocus={() => hover(id)}
+              onBlur={() => hover(null)}
+            >
+              <span
+                className="crop"
+                style={{
+                  backgroundImage: "url(." + map.image.replace(/\.webp$/i, ".avif") + ")",
+                  backgroundPosition: `${(100 * point.x) / map.width}% ${(100 * point.y) / map.height}%`,
+                }}
+              />
+              <span>
+                <strong>{point.name}</strong>
+                <small>{gridRef(point.x, point.y)}</small>
+              </span>
+              <span className="add">+</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function Mortar({
   connected,
   plan,
@@ -389,12 +579,16 @@ export function Candidates({
   next,
   choose,
   hover,
+  compact,
+  toggleCompact,
 }: {
   map: MapInfo;
   ids: number[];
   next: number;
   choose: (id: number) => void;
   hover: (id: number | null) => void;
+  compact: boolean;
+  toggleCompact: () => void;
 }) {
   return (
     <section className="candidates">
@@ -409,7 +603,13 @@ export function Candidates({
             tr("Точки выбраны")
           )}
         </h2>
-        {!!ids.length && <span className="count">{ids.length}</span>}
+        <div className="candidate-heading-actions">
+          {!!ids.length && <span className="count">{ids.length}</span>}
+          <button onClick={toggleCompact} title={tr(compact ? "Развернуть карту" : "Только точки")}>
+            {compact ? <MapIcon /> : <span className="collapse-icon" />}
+            {tr(compact ? "Карта" : "Только точки")}
+          </button>
+        </div>
       </div>
       {ids.map((id) => {
         const point = mapsInfo[map.id].points[id];

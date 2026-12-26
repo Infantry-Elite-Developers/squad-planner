@@ -3,7 +3,15 @@ import { useDismiss } from "../dismiss";
 import { avatar, logout, type Me } from "../auth";
 import { tr, when } from "../i18n";
 import { markRead, useNotices } from "../notices";
-import { ChartIcon, FlagIcon, GlobeIcon, InboxIcon, LogOutIcon, ShieldIcon } from "./Icons";
+import {
+  ChartIcon,
+  FlagIcon,
+  GlobeIcon,
+  InboxIcon,
+  LogOutIcon,
+  ShieldIcon,
+  UsersIcon,
+} from "./Icons";
 
 export default function Account({
   me,
@@ -12,6 +20,7 @@ export default function Account({
   onTickets,
   onStats,
   onUk,
+  onOrganizations,
   waiting,
 }: {
   me: Me;
@@ -20,6 +29,7 @@ export default function Account({
   onTickets: (id?: number) => void;
   onStats: () => void;
   onUk: () => void;
+  onOrganizations: () => void;
   waiting: number;
 }) {
   const [open, setOpen] = useState(false);
@@ -98,6 +108,10 @@ export default function Account({
               )}
             </button>
           )}
+          <button className="acct-item" onClick={go(onOrganizations)}>
+            <UsersIcon />
+            {tr("Мои организации")}
+          </button>
           {me.staff && (
             <button className="acct-item" onClick={go(onStats)}>
               <ChartIcon />

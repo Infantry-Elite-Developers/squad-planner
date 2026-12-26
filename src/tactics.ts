@@ -15,6 +15,7 @@ export type Tactic = {
   created: number;
   updated: number;
   vis: Vis;
+  organization?: string | null;
   deleted?: number;
   editors: Person[];
   invited?: Person[];
@@ -90,6 +91,63 @@ export type TicketFull = TicketRow & {
   pic: string | null;
   fields: { name: string; value: string }[];
 };
+export type Organization = { id: string; name: string; owner: string | null };
+export type OrganizationInvite = { id: string; name: string; invitedBy: string };
+export type Application = {
+  id: number;
+  name: string;
+  description: string;
+  status: "pending" | "approved" | "rejected";
+  reply: string | null;
+  applicantName?: string;
+};
+export const getOrganizations = () =>
+  call<{
+    organizations: Organization[];
+    application: Application | null;
+    invitations: OrganizationInvite[];
+  }>("/api/organizations");
+export const applyOrganization = (name: string, description: string) =>
+  call<{ id: number; notified: boolean; notification: "disabled" | "sent" | "failed" }>(
+    "/api/organizations/applications",
+    "POST",
+    {
+      name,
+      description,
+    },
+  );
+export const organizationApplications = () =>
+  call<Application[]>("/api/organizations/applications");
+export const allOrganizations = () =>
+  call<Array<Organization & { count: number; members: Person[] }>>("/api/organizations/all");
+export const reviewOrganization = (id: number, status: "approved" | "rejected", reply: string) =>
+  call<{ ok: boolean }>(`/api/organizations/applications/${id}`, "PATCH", { status, reply });
+export const organizationMembers = (id: string) =>
+  call<Person[]>(`/api/organizations/${id}/members`);
+export const deleteOrganization = (id: string) => call<null>(`/api/organizations/${id}`, "DELETE");
+export const organizationUsers = (id: string) => call<Person[]>(`/api/organizations/${id}/users`);
+export const organizationInvitations = (id: string) =>
+  call<Person[]>(`/api/organizations/${id}/invitations`);
+export const cancelOrganizationInvite = (id: string, user: string) =>
+  call<null>(`/api/organizations/${id}/invitations/${encodeURIComponent(user)}`, "DELETE");
+export const makeOrganizationLink = (id: string) =>
+  call<{ token: string }>(`/api/organizations/${id}/link`, "POST");
+export const organizationLink = (token: string, join = false) =>
+  call<{ name: string }>(`/api/organizations/links/${token}`, join ? "POST" : "GET");
+export const changeOrganizationMember = (id: string, user: string, add: boolean) =>
+  call<Person[]>(
+    `/api/organizations/${id}/members/${encodeURIComponent(user)}`,
+    add ? "PUT" : "DELETE",
+  );
+export const inviteOrganizationMember = (id: string, user: string) =>
+  call<null>(`/api/organizations/${id}/invitations`, "POST", { user });
+export const respondOrganizationInvite = (id: string, accept: boolean) =>
+  call<null>(
+    `/api/organizations/${id}/invitations`,
+    accept ? "PATCH" : "DELETE",
+    accept ? {} : undefined,
+  );
+
 export type Kind = "guest" | "user" | "clan" | "admin";
 export type StatDay = { day: string; guests: number; users: number; clan: number; hits: number };
 export type Stats = {
@@ -147,11 +205,13 @@ export const makeLink = (id: string) =>
 export const getLink = (token: string) => call<Omit<Invite, "at">>(`/api/links/${token}`);
 export const acceptLink = (token: string) => call<Tactic>(`/api/links/${token}/accept`, "POST");
 
-export const listTactics = (map: string, scope: Scope) =>
-  call<Tactic[]>(`/api/tactics?map=${encodeURIComponent(map)}&scope=${scope}`);
+export const listTactics = (map: string, scope: Scope, organization?: string) =>
+  call<Tactic[]>(
+    `/api/tactics?${new URLSearchParams({ map, scope, ...(organization ? { organization } : {}) })}`,
+  );
 export const getTactic = (id: string) => call<Tactic & { plan: Shared }>(`/api/tactics/${id}`);
-export const addTactic = (name: string, plan: Shared, vis?: Vis) =>
-  call<Tactic>("/api/tactics", "POST", { name, plan, vis });
+export const addTactic = (name: string, plan: Shared, vis?: Vis, organization?: string) =>
+  call<Tactic>("/api/tactics", "POST", { name, plan, vis, organization });
 export const editTactic = (id: string, patch: { name?: string; plan?: Shared; vis?: Vis }) =>
   call<Tactic>(`/api/tactics/${id}`, "PATCH", patch);
 export const delTactic = (id: string) => call<null>(`/api/tactics/${id}`, "DELETE");

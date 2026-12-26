@@ -10,6 +10,7 @@ type Props = {
   height: number;
   grid100?: boolean;
   grid33?: boolean;
+  noClip?: boolean;
 };
 
 type ViewBox = { x0: number; y0: number; x1: number; y1: number; zoom: number };
@@ -19,11 +20,13 @@ function SubGrid({
   height,
   grid100,
   grid33,
+  noClip,
 }: {
   width: number;
   height: number;
   grid100: boolean;
   grid33: boolean;
+  noClip?: boolean;
 }) {
   const map = useMap();
   const [box, setBox] = useState<ViewBox>(() => ({
@@ -55,25 +58,26 @@ function SubGrid({
   }, [map, width, height]);
 
   const { lines100, lines33 } = useMemo(() => {
+    const area = noClip ? { x0: 0, y0: 0, x1: width, y1: height } : box;
     const pxPer300 = STEP * 2 ** box.zoom;
     const lines100: LatLngExpression[][] = [];
     const lines33: LatLngExpression[][] = [];
 
     const fill = (out: LatLngExpression[][], step: number, skipEvery: number) => {
-      if (box.x1 <= box.x0 || box.y1 <= box.y0) return;
-      const i0 = Math.max(1, Math.ceil(box.x0 / step));
-      const i1 = Math.min(Math.floor(width / step), Math.floor(box.x1 / step));
+      if (area.x1 <= area.x0 || area.y1 <= area.y0) return;
+      const i0 = Math.max(1, Math.ceil(area.x0 / step));
+      const i1 = Math.min(Math.floor(width / step), Math.floor(area.x1 / step));
       for (let i = i0; i <= i1; i++) {
         if (i % skipEvery === 0) continue;
         const x = i * step;
-        out.push([toLatLng(x, box.y0), toLatLng(x, box.y1)]);
+        out.push([toLatLng(x, area.y0), toLatLng(x, area.y1)]);
       }
-      const j0 = Math.max(1, Math.ceil(box.y0 / step));
-      const j1 = Math.min(Math.floor(height / step), Math.floor(box.y1 / step));
+      const j0 = Math.max(1, Math.ceil(area.y0 / step));
+      const j1 = Math.min(Math.floor(height / step), Math.floor(area.y1 / step));
       for (let j = j0; j <= j1; j++) {
         if (j % skipEvery === 0) continue;
         const y = j * step;
-        out.push([toLatLng(box.x0, y), toLatLng(box.x1, y)]);
+        out.push([toLatLng(area.x0, y), toLatLng(area.x1, y)]);
       }
     };
 
@@ -81,13 +85,14 @@ function SubGrid({
     if (grid33 && pxPer300 >= 220) fill(lines33, STEP / 9, grid100 ? 3 : 9);
 
     return { lines100, lines33 };
-  }, [box, width, height, grid100, grid33]);
+  }, [box, width, height, grid100, grid33, noClip]);
 
   return (
     <>
       {lines100.length > 0 && (
         <Polyline
           positions={lines100}
+          noClip={noClip}
           pathOptions={{ color: "#000", weight: 1.1, opacity: 0.38 }}
           interactive={false}
         />
@@ -95,6 +100,7 @@ function SubGrid({
       {lines33.length > 0 && (
         <Polyline
           positions={lines33}
+          noClip={noClip}
           pathOptions={{ color: "#fff", weight: 1, opacity: 0.24 }}
           interactive={false}
         />
@@ -103,7 +109,7 @@ function SubGrid({
   );
 }
 
-function Grid({ width, height, grid100, grid33 }: Props) {
+function Grid({ width, height, grid100, grid33, noClip }: Props) {
   const { cols, rows, lines } = useMemo(() => {
     const cols = Math.ceil(width / STEP);
     const rows = Math.ceil(height / STEP);
@@ -129,10 +135,12 @@ function Grid({ width, height, grid100, grid33 }: Props) {
           height={height}
           grid100={Boolean(grid100)}
           grid33={Boolean(grid33)}
+          noClip={noClip}
         />
       )}
       <Polyline
         positions={lines}
+        noClip={noClip}
         pathOptions={{ color: "#000", weight: 1.4, opacity: 0.5 }}
         interactive={false}
       />
