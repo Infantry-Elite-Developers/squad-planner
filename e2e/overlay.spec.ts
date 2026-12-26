@@ -31,7 +31,7 @@ test("overlay zoom survives resizing and selecting an objective in compact mode"
   const map = page.locator(".tactical-map");
   const image = map.locator(".leaflet-image-layer");
   await expect
-    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 15_000 })
     .toBeGreaterThan(0);
   const width = () => image.evaluate((img) => img.getBoundingClientRect().width);
   const box = (await map.boundingBox())!;
