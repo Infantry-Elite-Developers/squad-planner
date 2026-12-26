@@ -1,3 +1,4 @@
+import game from "./data/game.json";
 import { locale, tr } from "./i18n";
 
 declare const __BUILD__: {
@@ -26,3 +27,8 @@ export const BUILD_META = sha ? [date, sha] : [branch].filter((x): x is string =
 export const BUILD_TAG = sha ? `#${n} · ${sha}` : ["dev", branch].filter(Boolean).join(" · ");
 
 export const SHA = sha;
+
+export const PATCH = game.patch;
+export const PATCH_NOTE = tr("Карты, точки, деки и орудия на сайте из патча {v}", {
+  v: game.patch,
+});

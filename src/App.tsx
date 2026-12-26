@@ -1,5 +1,5 @@
 import { lang, setLang, tr } from "./i18n";
-import { BUILD_TAG } from "./build";
+import { BUILD_TAG, PATCH, PATCH_NOTE } from "./build";
 import {
   lazy,
   Suspense,
@@ -2721,6 +2721,9 @@ export default function App({ me }: { me: Me | null }) {
             >
               <GearIcon />
             </button>
+            <span className="patch" title={PATCH_NOTE}>
+              {PATCH}
+            </span>
           </div>
         </header>
         <div className={mortar ? "main mortar" : "main"}>

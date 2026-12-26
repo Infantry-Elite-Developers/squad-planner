@@ -1700,6 +1700,9 @@ test("the build number sits in the help window, the map corner shows only the sq
     .toMatch(/^[A-Z]+\d+-\d-\d$/);
   await p.locator(".dock button[aria-label='Управление (?)']").click();
   await expect(p.locator(".keys-build")).toContainText("Сборка");
+  const patch = (await p.locator(".topbar .patch").textContent())!;
+  expect(patch).toMatch(/^\d+(\.\d+)+$/);
+  await expect(p.locator(".keys-build")).toContainText(`из патча ${patch}`);
 });
 
 test("the north mark on the credits screen covers no letters on a computer or a phone", async ({
