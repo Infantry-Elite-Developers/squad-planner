@@ -22,6 +22,7 @@
     "units": "node tools/units.ts",
     "weapons": "node tools/weapons.ts",
     "data": "node tools/data.ts",
+    "game": "node tools/game/build.ts",
     "uk": "node tools/uk.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

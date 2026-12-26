@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { load } from "./source.ts";
 
 type SqVehicle = {
   type: string;
@@ -39,7 +40,6 @@ type Old = Deck & {
 };
 
 const root = new URL("../", import.meta.url);
-const cache = new URL("node_modules/.cache/zones/", root);
 const file = new URL("src/data/units.json", root);
 
 const TANK_SEATS = 3;
@@ -79,14 +79,10 @@ const PERKS: Record<string, string> = {
   "HellCannon+": "Extra Hell Cannon",
 };
 
-const API = "https://squadcalc.app/api/get/layer?name=";
-const VERSION = process.env.SQC_VERSION ?? "46.2.0";
 const maps = JSON.parse(readFileSync(new URL("src/data/layers.json", root), "utf8")) as Record<
   string,
   { layers: { id: string }[] }
 >;
-mkdirSync(cache, { recursive: true });
-let requests = 0;
 const ROLES: Record<string, { size: string; def?: string }> = {
   LO: { size: "", def: "LD" },
   MO: { size: "M", def: "MD" },
@@ -99,30 +95,22 @@ const seen = new Map<string, Set<string>>();
 const sizes: Record<string, string> = {};
 const add = (key: string, layer: string) => seen.set(key, (seen.get(key) ?? new Set()).add(layer));
 for (const id of Object.values(maps).flatMap((m) => m.layers.map((l) => l.id))) {
-  const f = new URL(`${id}.json`, cache);
-  if (!existsSync(f)) {
-    if (requests++) await new Promise((r) => setTimeout(r, 1500));
-    const res = await fetch(API + encodeURIComponent(id), {
-      headers: { "x-app-version": VERSION, "user-agent": "squad-planner units tool" },
-    });
-    if (res.status === 404 && id === "Anvil_TC_v1") {
-      const layer = JSON.parse(readFileSync(new URL("src/data/layer_factions.json", root), "utf8"))[
-        id
-      ];
-      add("|", id);
-      for (const team of [layer.team1, layer.team2]) {
-        for (const faction of Object.values(team.factions) as { units: string[] }[]) {
-          for (const unit of faction.units) add(unit, id);
-        }
+  const L = await load<{ units?: Record<string, SqUnit[]> }>(id);
+  if (!L) {
+    if (id !== "Anvil_TC_v1") continue;
+    const layer = JSON.parse(readFileSync(new URL("src/data/layer_factions.json", root), "utf8"))[
+      id
+    ];
+    add("|", id);
+    for (const team of [layer.team1, layer.team2]) {
+      for (const faction of Object.values(team.factions) as { units: string[] }[]) {
+        for (const unit of faction.units) add(unit, id);
       }
-      continue;
     }
-    if (!res.ok) continue;
-    writeFileSync(f, await res.text());
+    continue;
   }
-  const L = JSON.parse(readFileSync(f, "utf8"));
   for (const side of ["team1Units", "team2Units"])
-    for (const u of (L.units?.[side] ?? []) as SqUnit[]) {
+    for (const u of L.units?.[side] ?? []) {
       const key = u.unitObjectName.replace(/\W+$/, "");
       const size = SIZE[key.split("_")[1]];
       units.set(key, u);

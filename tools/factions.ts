@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { format, resolveConfig } from "prettier";
+import { load } from "./source.ts";
 
 type Unit = {
   factionID: string;
@@ -17,7 +18,6 @@ type Layer = {
 };
 
 const root = new URL("../", import.meta.url);
-const cache = new URL("node_modules/.cache/zones/", root);
 const file = new URL("src/data/layer_factions.json", root);
 const maps = JSON.parse(readFileSync(new URL("src/data/layers.json", root), "utf8")) as Record<
   string,
@@ -44,8 +44,8 @@ const out: Record<string, object> = {};
 const missing: string[] = [];
 for (const [map, data] of Object.entries(maps))
   for (const { id } of data.layers) {
-    const f = new URL(`${id}.json`, cache);
-    if (!existsSync(f)) {
+    const L = await load<Layer>(id);
+    if (!L) {
       if (id === "Anvil_TC_v1") {
         out[id] = JSON.parse(readFileSync(file, "utf8"))[id];
         continue;
@@ -53,7 +53,6 @@ for (const [map, data] of Object.entries(maps))
       missing.push(id);
       continue;
     }
-    const L = JSON.parse(readFileSync(f, "utf8")) as Layer;
     const t = L.teamConfigs;
     if (!t.factions.team1Units.length || !t.factions.team2Units.length) {
       missing.push(id);
