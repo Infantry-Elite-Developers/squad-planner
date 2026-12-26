@@ -260,6 +260,18 @@ body {
   font: 700 17px / 1 var(--sp-font-num);
   letter-spacing: 0.005em;
 }
+.patch {
+  padding: 0 6px 0 4px;
+  white-space: nowrap;
+  font: 12px/1 var(--sp-font-num);
+  color: var(--sp-text-3);
+  cursor: default;
+}
+@media (max-width: 1150px), (pointer: coarse) {
+  .patch {
+    display: none;
+  }
+}
 .logo b,
 .clan-plate {
   padding: 2px 4px 3px;

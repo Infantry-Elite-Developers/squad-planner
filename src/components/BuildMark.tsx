@@ -1,4 +1,4 @@
-import { BUILD_META, BUILD_N, BUILD_SINCE } from "../build";
+import { BUILD_META, BUILD_N, BUILD_SINCE, PATCH_NOTE } from "../build";
 import { tr } from "../i18n";
 
 export default function BuildMark() {
@@ -8,6 +8,7 @@ export default function BuildMark() {
         <span className="kb-n">{BUILD_N}</span>
         {tr("Сборка")}
       </b>
+      <span className="kb-since">{PATCH_NOTE}</span>
       {BUILD_SINCE && <span className="kb-since">{BUILD_SINCE}</span>}
       <span className="kb-meta">
         {BUILD_META.map((x) => (
