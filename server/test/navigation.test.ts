@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
 import { navigate } from "../../src/map/navigation.ts";
+import { readDepthGrid } from "../../src/map/navigationDepth.ts";
 import { alBasrahSurface } from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
@@ -12,6 +13,22 @@ const terrain = (height: (x: number, y: number) => number): Heights => ({
   fy: 50,
   k: 1,
   z: Uint16Array.from({ length: 51 ** 2 }, (_, i) => height(i % 51, Math.floor(i / 51))),
+});
+
+test("SDK depth samples preserve islands above the river surface", () => {
+  const buffer = new ArrayBuffer(28);
+  const view = new DataView(buffer);
+  view.setFloat32(8, 4, true);
+  view.setUint16(12, 2, true);
+  view.setUint16(14, 2, true);
+  view.setFloat32(16, 2, true);
+  [-100, 100, -100, 100].forEach((value, i) => view.setInt16(20 + i * 2, value, true));
+  const sample = readDepthGrid(buffer);
+  assert.deepEqual(sample?.({ x: 0, y: 1 }), { depth: 0, elevation: 3 });
+  assert.deepEqual(sample?.({ x: 3, y: 1 }), { depth: 0.5, elevation: 1.5 });
+  assert.equal(sample?.({ x: 5, y: 1 }), undefined);
+  view.setInt16(26, 32767, true);
+  assert.equal(sample?.({ x: 3, y: 1 }), undefined);
 });
 
 test("Al Basrah's main river is blocked and its road bridges are passable", () => {
@@ -51,6 +68,40 @@ test("a longer road wins when its travel time is lower", () => {
   assert.ok(route);
   assert.ok(route.metres > 80);
   assert.ok(route.seconds < 21);
+});
+
+test("fording uses depth and banks between islands", () => {
+  const river = ({ x, y }: { x: number; y: number }) => {
+    if (x < 32 || x > 68) return "ground";
+    const depth = Math.abs(x - 50) < 4 ? 0 : Math.abs(y - 60) < 5 ? 0.4 : 2;
+    return { depth, elevation: -depth };
+  };
+  const start = { x: 20, y: 30 };
+  const finish = { x: 80, y: 30 };
+  assert.equal(
+    navigate(
+      terrain(() => 0),
+      100,
+      100,
+      [],
+      mobility,
+      start,
+      finish,
+      river,
+    ),
+    null,
+  );
+  const route = navigate(
+    terrain(() => 0),
+    100,
+    100,
+    [],
+    { ...mobility, fordingDepth: 0.5 },
+    start,
+    finish,
+    river,
+  );
+  assert.ok(route?.points.some(({ x, y }) => x === 50 && y === 60));
 });
 
 test("navigation preserves endpoints and estimates flat travel time", () => {

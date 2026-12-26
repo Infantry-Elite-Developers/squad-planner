@@ -3,7 +3,7 @@ import { inside } from "./navigation.ts";
 
 type XY = [number, number];
 type Corridor = { line: XY[]; radius: number; bridge?: boolean };
-export type Surface = "ground" | "road" | "water" | "bridge";
+export type Surface = "ground" | "road" | "water" | "bridge" | { depth: number; elevation: number };
 
 const water: XY[][] = [
   [

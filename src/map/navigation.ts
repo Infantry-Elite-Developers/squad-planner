@@ -8,6 +8,7 @@ export type Mobility = {
   downhill: number;
   start: number;
   offRoad?: number;
+  fordingDepth?: number;
 };
 export type Route = { points: Point[]; metres: number; seconds: number };
 type Entry = { id: number; score: number };
@@ -64,13 +65,14 @@ export function navigate(
   finish: Point,
   surface?: (point: Point) => Surface,
 ): Route | null {
-  const valid = (p: Point) =>
+  const valid = (p: Point, terrain = surface?.(p)) =>
     p.x >= 0 &&
     p.y >= 0 &&
     p.x <= width &&
     p.y <= height &&
     inside(p, border) &&
-    surface?.(p) !== "water";
+    terrain !== "water" &&
+    (typeof terrain !== "object" || terrain.depth <= (mobility.fordingDepth ?? 0));
   if (!valid(start) || !valid(finish)) return null;
   if (start.x === finish.x && start.y === finish.y)
     return { points: [start], metres: 0, seconds: 0 };
@@ -92,22 +94,33 @@ export function navigate(
     const distance = Math.hypot(dx, dy);
     if (!distance) return 0;
     const samples = Math.ceil(distance / 3);
-    let z = elevation(a);
     let previousSurface = surface?.(a);
+    let z = elevation(a);
     let total = 0;
     for (let i = 1; i <= samples; i++) {
       const p = { x: a.x + (dx * i) / samples, y: a.y + (dy * i) / samples };
-      if (!valid(p)) return Infinity;
+      const currentSurface = surface?.(p);
+      if (!valid(p, currentSurface)) return Infinity;
       const next = elevation(p);
       const run = distance / samples;
-      const currentSurface = surface?.(p);
-      const grade =
-        currentSurface === "bridge" || previousSurface === "bridge" ? 0 : (next - z) / run;
+      const rise =
+        typeof currentSurface === "object" && typeof previousSurface === "object"
+          ? currentSurface.elevation - previousSurface.elevation
+          : next - z;
+      const grade = currentSurface === "bridge" || previousSurface === "bridge" ? 0 : rise / run;
       if (Math.abs(grade) > (grade < 0 ? mobility.downhill : mobility.uphill)) return Infinity;
-      const offRoad = surface && (previousSurface === "ground" || currentSurface === "ground");
+      const offRoad =
+        surface &&
+        (previousSurface === "ground" ||
+          currentSurface === "ground" ||
+          typeof previousSurface === "object" ||
+          typeof currentSurface === "object");
+      const wet =
+        (typeof currentSurface === "object" && currentSurface.depth > 0) ||
+        (typeof previousSurface === "object" && previousSurface.depth > 0);
       total +=
         (run * Math.hypot(1, grade) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) /
-        (speed * (offRoad ? (mobility.offRoad ?? 1) : 1));
+        (speed * (wet ? 0.4 : offRoad ? (mobility.offRoad ?? 1) : 1));
       z = next;
       previousSurface = currentSurface;
     }
