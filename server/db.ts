@@ -165,6 +165,7 @@ export function open(file: string) {
       last integer not null,
       primary key (day, who)
     );
+    create index if not exists visits_who on visits (who, day);
     create table if not exists uk (
       key text primary key,
       value text not null,

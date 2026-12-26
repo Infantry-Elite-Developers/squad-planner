@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useDismiss } from "../dismiss";
 import { avatar, logout, type Me } from "../auth";
-import { locale, tr } from "../i18n";
+import { tr, when } from "../i18n";
 import { markRead, useNotices } from "../notices";
 import {
   ChartIcon,
@@ -12,14 +12,6 @@ import {
   ShieldIcon,
   UsersIcon,
 } from "./Icons";
-
-const when = (t: number) =>
-  new Date(t).toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 export default function Account({
   me,

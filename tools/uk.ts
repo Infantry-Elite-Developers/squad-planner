@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ukError } from "../shared/uk.ts";
 
-const site = process.argv[2] ?? "https://elite.myftp.org";
+const site = process.argv[2] ?? "https://elitehub.ru";
 const file = new URL("../src/data/uk.json", import.meta.url);
 const read = (f: URL) => JSON.parse(readFileSync(f, "utf8")) as Record<string, string>;
 

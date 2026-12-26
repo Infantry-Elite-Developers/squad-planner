@@ -1,13 +1,15 @@
-import { Fragment, useMemo } from "react";
-import { Circle, Marker, Polygon, Polyline } from "react-leaflet";
-import { divIcon, type LatLngExpression } from "leaflet";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Circle, Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
+import { DomUtil, divIcon, type LatLngExpression, type PathOptions } from "leaflet";
 import type { CapturePoint, Layer } from "../data/types";
 import type { Teams } from "../units";
 import { toLatLng } from "../map/coords";
+import { inkOf, readable, ringOf, spread } from "../map/flags";
 import { allPts } from "../map/lanes";
-import { odds, randomized, solve } from "../map/solver";
+import { click, odds, randomized, solve } from "../map/solver";
 import { apart, around, center, outline, rim, within, type Zones } from "../map/shapes";
 import { tr } from "../i18n";
+import { TOUCH } from "../touch";
 import { Caches, Hexes } from "./ModeShapes";
 
 type Props = {
@@ -26,12 +28,146 @@ type Props = {
 
 const percent = (p: number) => (p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`);
 
-const flagIcon = (num: string, name: string, cls: string, chance = "", hint = "") =>
+const flagIcon = (
+  steps: number[],
+  name: string,
+  cls: string,
+  chance = "",
+  hint = "",
+  dim = false,
+) =>
   divIcon({
-    className: "flag-icon",
-    html: `<div class="flag ${cls}"${hint && ` title="${hint}"`}><span class="num">${num}</span><span class="nm">${name}${chance && `<b>${chance.replace("<", "&lt;")}</b>`}</span></div>`,
+    className: dim ? "flag-icon dim" : "flag-icon",
+    html: `<div class="flag ${cls}" style="--ink:${inkOf(steps[0])};--ring:${ringOf(steps)}"${hint && ` title="${hint}"`}><span class="num">${steps.join("/")}</span><span class="nm">${name}${chance && `<b>${chance.replaceAll("<", "&lt;")}</b>`}</span></div>`,
     iconSize: [26, 26],
   });
+
+type FlagProps = {
+  at: LatLngExpression;
+  zone?: ReturnType<typeof outline>;
+  radius: number;
+  steps: string;
+  name: string;
+  cls: string;
+  chance?: string;
+  hint?: string;
+  dim?: boolean;
+  onAim: (on: boolean) => void;
+  onClick: () => void;
+};
+
+const AIM = 120;
+const HALO: PathOptions = { color: "#0c0e11", opacity: 0.45, fill: false };
+
+function Flag({
+  at,
+  zone,
+  radius,
+  steps,
+  name,
+  cls,
+  chance,
+  hint,
+  dim,
+  onAim,
+  onClick,
+}: FlagProps) {
+  const [over, setOver] = useState(false);
+  const icon = useMemo(
+    () => flagIcon(steps.split("/").map(Number), name, cls, chance, hint, dim),
+    [steps, name, cls, chance, hint, dim],
+  );
+  const ink = cls === "fixed" ? "#ffffff" : inkOf(parseInt(steps));
+  const weight = over ? 5 : cls === "pk" ? 3 : 2;
+  const line: PathOptions = {
+    color: ink,
+    weight,
+    opacity: dim ? 0.15 : over || cls ? 1 : 0.7,
+    fillColor: ink,
+    fillOpacity: dim ? 0.02 : over ? 0.3 : cls === "pk" ? 0.25 : 0.1,
+  };
+  const edge = { ...HALO, weight: weight + 2.5, opacity: dim ? 0.1 : HALO.opacity };
+  return (
+    <>
+      {[edge, line].map((o, i) =>
+        zone ? (
+          <Polygon key={i} positions={zone} smoothFactor={0} interactive={false} pathOptions={o} />
+        ) : (
+          <Circle key={i} center={at} radius={radius} interactive={false} pathOptions={o} />
+        ),
+      )}
+      <Marker
+        position={at}
+        icon={icon}
+        riseOnHover
+        eventHandlers={{
+          click: onClick,
+          mouseover: (e) => {
+            if (TOUCH) return;
+            setOver(true);
+            if (!e.originalEvent.buttons) onAim(true);
+          },
+          mouseout: () => {
+            setOver(false);
+            onAim(false);
+          },
+        }}
+      />
+    </>
+  );
+}
+
+const rankOf = (el: Element) =>
+  el.matches(".mainpt, .pk, .fixed") ? 0 : el.matches(".dim > *") ? 3 : el.matches(".next") ? 1 : 2;
+
+function Names() {
+  const map = useMap();
+  const frame = useRef(0);
+  const run = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const signs = [
+        ...map.getPane("markerPane")!.querySelectorAll<HTMLElement>(".flag-icon > .flag, .mainpt"),
+      ].flatMap((el) => {
+        const nm = el.querySelector<HTMLElement>(".nm");
+        if (!nm) return [];
+        const p = DomUtil.getPosition(el.parentElement!);
+        const pin = el.querySelector<HTMLElement>(".num") ?? el;
+        const [w, h] = [pin.offsetWidth, pin.offsetHeight];
+        return [
+          {
+            el,
+            rank: rankOf(el),
+            pin: { x: p.x - w / 2, y: p.y - h / 2, w, h },
+            text: {
+              x: p.x - nm.offsetWidth / 2,
+              y: p.y + h / 2 + 4,
+              w: nm.offsetWidth,
+              h: nm.offsetHeight,
+            },
+          },
+        ];
+      });
+      spread(signs).forEach(({ x, y }, i) => {
+        const { el, pin, text } = signs[i];
+        el.parentElement!.style.translate = x || y ? `${x}px ${y}px` : "";
+        pin.x += x;
+        pin.y += y;
+        text.x += x;
+        text.y += y;
+      });
+      const shown = readable(signs);
+      for (const s of signs) s.el.classList.toggle("tight", s.rank > 0 && !shown.has(s));
+    });
+  }, [map]);
+  useEffect(run);
+  useMapEvents({ zoomend: run });
+  useEffect(() => {
+    void document.fonts.ready.then(run);
+    return () => cancelAnimationFrame(frame.current);
+  }, [run]);
+  return null;
+}
 
 const mainIcon = (cls: string, faction: string) => {
   const el = document.createElement("div");
@@ -117,6 +253,21 @@ export default function CurPoints({
     () => (layer.mode === "RAAS" ? odds(layer, res, side) : null),
     [layer, res, side],
   );
+  const [aim, setAim] = useState<number | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const point = (id: number | null) => {
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setAim(id), AIM);
+  };
+  const after = useMemo(() => {
+    if (aim === null || !rnd || res.pinned.has(aim)) return null;
+    const then = solve(layer, click(layer, picked, side, aim), side);
+    return {
+      steps: then.steps,
+      chances: layer.mode === "RAAS" ? odds(layer, then, side) : null,
+    };
+  }, [aim, rnd, res, layer, picked, side]);
   const home = side === 0 ? m1 : m2;
   const far = side === 0 ? m2 : m1;
   const chain = [...res.steps]
@@ -214,37 +365,39 @@ export default function CurPoints({
         const p = points[idx];
         const pk = rnd && res.pinned.has(idx);
         const next = rnd && !pk && st.has(res.next);
-        const num = [...st].sort((a, b) => a - b).join("/");
-        const cls = !rnd ? "fixed" : pk ? "pk" : next ? "next" : "";
-        const odd = pk ? undefined : chances?.get(idx);
-        const hint = next ? tr("Шанс, что эта точка следующая") : tr("Шанс, что эта точка выпадет");
-        const style = {
-          color: pk ? "#ffd24a" : "#ffffff",
-          weight: pk ? 2.5 : 1.5,
-          opacity: pk || next || !rnd ? 0.7 : 0.4,
-          fillColor: pk ? "#ffd24a" : "#ffffff",
-          fillOpacity: pk ? 0.18 : next ? 0.08 : 0.04,
-        };
-        const z = shapes.get(idx);
+        const dim = !!after && !after.steps.has(idx);
+        const odd = pk
+          ? undefined
+          : (idx !== aim && !dim && after?.chances ? after.chances : chances)?.get(idx);
         return (
-          <Fragment key={idx}>
-            {z ? (
-              <Polygon positions={z} interactive={false} pathOptions={style} />
-            ) : (
-              <Circle center={pos(idx)} radius={p.r} interactive={false} pathOptions={style} />
-            )}
-            <Marker
-              position={pos(idx)}
-              icon={
-                odd === undefined
-                  ? flagIcon(num, p.name, cls)
-                  : flagIcon(num, p.name, cls, percent(odd), hint)
-              }
-              eventHandlers={{ click: () => rnd && onToggle(idx) }}
-            />
-          </Fragment>
+          <Flag
+            key={idx}
+            at={pos(idx)}
+            zone={shapes.get(idx)}
+            radius={p.r}
+            steps={[...st].sort((a, b) => a - b).join("/")}
+            name={p.name}
+            cls={!rnd ? "fixed" : pk ? "pk" : next ? "next" : ""}
+            chance={odd === undefined ? undefined : percent(odd)}
+            hint={
+              odd === undefined
+                ? undefined
+                : next
+                  ? tr("Шанс, что эта точка следующая")
+                  : tr("Шанс, что эта точка выпадет")
+            }
+            dim={dim}
+            onAim={(on) => rnd && point(on ? idx : null)}
+            onClick={() => {
+              if (!rnd) return;
+              clearTimeout(timer.current);
+              setAim(null);
+              onToggle(idx);
+            }}
+          />
         );
       })}
+      <Names />
       <Marker
         position={toLatLng(...m1)}
         icon={mainIcon(mCls(0), (us === 1 ? teams?.red.faction : teams?.blue.faction) ?? "")}

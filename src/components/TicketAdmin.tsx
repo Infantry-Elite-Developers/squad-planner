@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { locale, tr } from "../i18n";
+import { tr, when } from "../i18n";
 import { markRead } from "../notices";
 import {
   getTicket,
@@ -41,14 +41,6 @@ const ACTION: Record<TicketStatus, string> = {
   open: tr("Открыть снова"),
 };
 const HIDE = new Set(["Статус", "Время", "Важность", "Ответ разработчика"]);
-
-const when = (t: number) =>
-  new Date(t).toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 function Value({ text }: { text: string }) {
   const code = /^```\n?([\s\S]*?)\n?```$/.exec(text.trim());

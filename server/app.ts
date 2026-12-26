@@ -252,8 +252,7 @@ export async function build(
     },
     async (req, reply) => {
       const { map = "", scope } = req.query;
-      if (scope === "clan" && !req.user!.clan && !req.user!.admin)
-        return reply.code(403).send({ error: "clan only" });
+      if (scope === "clan" && !ours(req.user!)) return reply.code(403).send({ error: "clan only" });
       const org = req.query.organization;
       if (org && !db.orgs.isMember(org, req.user!.id))
         return reply.code(403).send({ error: "organization only" });
@@ -284,8 +283,7 @@ export async function build(
       if (org && !db.orgs.isMember(org, req.user!.id))
         return reply.code(403).send({ error: "organization only" });
       const v = org ? "private" : (req.body.vis ?? "private");
-      if (v === "clan" && !req.user!.clan && !req.user!.admin)
-        return reply.code(403).send({ error: "clan only" });
+      if (v === "clan" && !ours(req.user!)) return reply.code(403).send({ error: "clan only" });
       const u = req.user!;
       if (db.count() >= max * part(u)) return reply.code(507).send({ error: "library is full" });
       if (db.count(u.id) >= own(u)) return reply.code(403).send({ error: "too many tactics" });
@@ -317,8 +315,7 @@ export async function build(
       const { name, plan, vis: v } = req.body;
       const deny = mayEdit(db, req, reply, v !== undefined);
       if (deny) return deny;
-      if (v === "clan" && !req.user!.clan && !req.user!.admin)
-        return reply.code(403).send({ error: "clan only" });
+      if (v === "clan" && !ours(req.user!)) return reply.code(403).send({ error: "clan only" });
       if (plan) {
         const room = space(req.params.id, req.user!.id, bytes(plan));
         if (room) return reply.code(room.code).send({ error: room.error });
@@ -390,7 +387,7 @@ export async function build(
   });
 
   app.get("/api/users", async (req, reply) => {
-    if (!req.user!.clan && !req.user!.admin) return reply.code(403).send({ error: "clan only" });
+    if (!ours(req.user!)) return reply.code(403).send({ error: "clan only" });
     return db.users().map((u) => ({ ...u, online: streams.has(u.id) }));
   });
 

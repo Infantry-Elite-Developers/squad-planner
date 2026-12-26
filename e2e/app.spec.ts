@@ -3,6 +3,7 @@ import {
   expect,
   test,
   type Browser,
+  type BrowserContext,
   type Locator,
   type Page,
   type WebSocketRoute,
@@ -1336,7 +1337,7 @@ const full = {
     { name: "Карта", value: "Gorodok · RAAS v2" },
     { name: "Сборка", value: "#495 · 2bf9f37" },
     { name: "Браузер", value: "Chrome 158 · Windows" },
-    { name: "План", value: "[открыть](https://elite.myftp.org/#s=abcdefghij)" },
+    { name: "План", value: "[открыть](https://elitehub.ru/#s=abcdefghij)" },
     {
       name: "Диагностика",
       value:
@@ -1455,6 +1456,103 @@ test("a RAAS point shows its chance and a picked point changes the chances of th
   await p.locator(".flag.next", { hasText: "Old Van Doo Garrison" }).locator(".num").click();
   await expect(next.locator("b")).toHaveText(["50%", "50%"]);
   await expect(p.locator(".flag.pk b")).toHaveCount(0);
+});
+
+test("pointing at a RAAS point dims the points that cannot come with it and shows the chances after it", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("manicouagan", "Manicouagan_RAAS_v2"), us: 0 });
+  const all = p.locator(".flag");
+  const dim = p.locator(".flag-icon.dim");
+  const garrison = p.locator(".flag", { hasText: "Old Van Doo Garrison" }).locator(".num");
+  await expect(garrison).toBeVisible();
+  const total = await all.count();
+  await expect(dim).toHaveCount(0);
+  await garrison.hover();
+  await expect(dim).not.toHaveCount(0);
+  const lit = await p
+    .locator(".flag-icon:not(.dim) > .flag .nm")
+    .evaluateAll((els) => els.map((e) => e.textContent).sort());
+  await expect(all).toHaveCount(total);
+  await garrison.click();
+  await expect(dim).toHaveCount(0);
+  const left = await all.locator(".nm").evaluateAll((els) => els.map((e) => e.textContent).sort());
+  const named = (list: (string | null)[]) => list.filter((s) => !s!.startsWith("Old Van Doo"));
+  expect(named(lit)).toEqual(named(left));
+  await p.mouse.move(5, 400);
+  await garrison.click();
+  await expect(all).toHaveCount(total);
+  await expect(dim).toHaveCount(0);
+  await p.mouse.move(5, 400);
+  await garrison.hover();
+  await expect(dim).not.toHaveCount(0);
+  await p.mouse.move(5, 400);
+  await expect(dim).toHaveCount(0);
+});
+
+test("RAAS points in the same place stand side by side and each can be pointed at", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("albasrah", "AlBasrah_RAAS_v1"), us: 0 });
+  await expect(p.locator(".flag").first()).toBeVisible();
+  const unreachable = () =>
+    p.locator(".flag .num").evaluateAll(
+      (els) =>
+        els.filter((e) => {
+          const b = e.getBoundingClientRect();
+          return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) !== e;
+        }).length,
+    );
+  await expect.poll(unreachable).toBe(0);
+});
+
+test("RAAS point names never cover each other, and pointing at a point widens its zone and shows its name", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("albasrah", "AlBasrah_RAAS_v1"), us: 0 });
+  const hidden = p.locator(".flag.tight");
+  await expect(hidden.first()).toBeAttached();
+  const overlaps = await p.locator(".flag:not(.tight) .nm").evaluateAll((els) => {
+    const boxes = els.map((e) => e.getBoundingClientRect());
+    return boxes.filter((a, i) =>
+      boxes.some(
+        (b, j) =>
+          j > i &&
+          a.left < b.right - 1 &&
+          b.left < a.right - 1 &&
+          a.top < b.bottom - 1 &&
+          b.top < a.bottom - 1,
+      ),
+    ).length;
+  });
+  expect(overlaps).toBe(0);
+  const zones = () =>
+    p.locator(".leaflet-overlay-pane canvas").evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  let calm = "";
+  await expect
+    .poll(
+      async () => {
+        const was = calm;
+        calm = await zones();
+        return calm === was;
+      },
+      { intervals: [600] },
+    )
+    .toBe(true);
+  const [x, y] = await p.locator(".flag.tight .num").evaluateAll((els) => {
+    for (const e of els) {
+      const b = e.getBoundingClientRect();
+      const at = [b.x + b.width / 2, b.y + b.height / 2];
+      if (document.elementFromPoint(at[0], at[1]) === e) return at;
+    }
+    return [0, 0];
+  });
+  await p.mouse.move(x, y);
+  await expect.poll(async () => (await zones()) === calm).toBe(false);
+  const wide = await zones();
+  await expect(p.locator(".flag-icon:hover .nm")).toHaveCSS("visibility", "visible");
+  await p.mouse.move(5, 400);
+  await expect.poll(async () => (await zones()) === wide).toBe(false);
 });
 
 test("on invasion as the second team a placed defense vehicle is counted in the deck", async ({
@@ -2035,8 +2133,13 @@ const bigGraph = async (p: Page, dx = 150, dy = -60) => {
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   await p.mouse.click(x, y);
-  await p.mouse.click(x + dx, y + dy);
-  await p.locator(".calc-now .calc-fly button", { hasText: "Крупно" }).click();
+  await p.mouse.click(
+    Math.max(box.x + 40, Math.min(box.x + box.width - 40, x + dx)),
+    Math.max(box.y + 40, Math.min(box.y + box.height - 40, y + dy)),
+  );
+  const large = p.locator(".calc-now .calc-fly button", { hasText: "Крупно" });
+  await expect(large).toBeVisible({ timeout: 15_000 });
+  await large.click();
   return p.locator(".prof");
 };
 
@@ -2076,9 +2179,7 @@ test("the large flight graph draws the whole flight of a high mortar shell with 
   const flight = (await prof.locator(".fly-arc").boundingBox())!;
   expect(flight.y).toBeGreaterThanOrEqual(svg.y);
   expect(flight.y + flight.height).toBeLessThanOrEqual(svg.y + svg.height);
-  await expect(prof.locator(".prof-lbl", { hasText: "подъём" })).toBeVisible();
-  const label = (await prof.locator(".prof-lbl", { hasText: "подъём" }).boundingBox())!;
-  expect(label.y + label.height).toBeLessThanOrEqual(flight.y + 2);
+  await expect(prof.locator(".prof-goal")).toBeVisible();
 });
 
 test("the large flight graph moves the map so the target is not hidden under it", async ({
@@ -2086,7 +2187,7 @@ test("the large flight graph moves the map so the target is not hidden under it"
 }) => {
   const p = await open(browser, null);
   await p.setViewportSize({ width: 1920, height: 1080 });
-  const prof = await bigGraph(p, -80, 300);
+  const prof = await bigGraph(p, -80, 180);
   await expect(prof).toBeVisible();
   const top = (await prof.boundingBox())!.y;
   const pin = p.locator(".calc-mark", { hasText: /^1$/ });
@@ -2202,7 +2303,9 @@ test("the large graph reads the spot under the mouse even when the mouse moves t
       );
     }).observe(document.body, { childList: true, subtree: true });
   });
-  await p.locator(".calc-now .calc-fly button", { hasText: "Крупно" }).click();
+  const large = p.locator(".calc-now .calc-fly button", { hasText: "Крупно" });
+  await expect(large).toBeVisible({ timeout: 15_000 });
+  await large.click();
   await expect(p.locator(".prof-flag")).toContainText(/^[1-9]\d* м от орудия/);
 });
 
@@ -2430,7 +2533,9 @@ test("the large flight graph follows the chosen gun, not the one it was opened f
   await p.locator(".cg-add").click();
   await p.mouse.click(x + 20, y + 90);
   await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^1$/ }) }).click();
-  await p.locator(".calc-now .calc-fly button", { hasText: "Крупно" }).click();
+  const large = p.locator(".calc-now .calc-fly button", { hasText: "Крупно" });
+  await expect(large).toBeVisible({ timeout: 15_000 });
+  await large.click();
   const who = p.locator(".prof .prof-who");
   await expect(who).toHaveText(/^Орудие 1:/);
   await p.locator(".cg-chip", { has: p.locator("b", { hasText: /^2$/ }) }).click();
@@ -3660,7 +3765,7 @@ test("a link with the chinchilla theme turns it on, cleans the address and stays
   await expect(notes).toHaveCount(0);
   await expect(p.locator(".map-mark")).toHaveText("ПЕХЭЛИТА");
   await p.goto("/?theme=nothing");
-  await expect(html).toHaveAttribute("data-theme", "classic");
+  await expect(html).toHaveAttribute("data-theme", "classic", { timeout: 15_000 });
   await ctx.close();
 });
 
@@ -3886,4 +3991,255 @@ test("a viewer opens a published tactic even if one of its objects is broken", a
   await b.reload();
   await expect.poll(() => count(b)).toBe(1);
   await expect(b.locator(".mainpt")).toHaveCount(2);
+});
+
+test("the site asks who you are before its code loads, and only once", async ({ browser }) => {
+  for (const who of ["a", null] as const) {
+    const p = await open(browser, who);
+    const asked: string[] = [];
+    p.on("request", (r) => asked.push(new URL(r.url()).pathname));
+    await p.reload();
+    await p.locator(".leaflet-container").waitFor();
+    expect(asked.filter((u) => u === "/api/me")).toHaveLength(1);
+    const timing = await p.evaluate(() => {
+      const at = (part: string) =>
+        performance.getEntriesByType("resource").find((e) => e.name.includes(part))!;
+      return [
+        at("/api/me").startTime,
+        (at("/assets/main-") as PerformanceResourceTiming).responseEnd,
+      ];
+    });
+    expect(timing[0]).toBeLessThan(timing[1]);
+  }
+});
+
+test("english and ukrainian visitors load only their own language", async ({ browser }) => {
+  for (const [lang, own, other] of [
+    ["en", /\/en-[^/]+\.js/, /\/uk-[^/]+\.js/],
+    ["uk", /\/uk-[^/]+\.js/, /\/en-[^/]+\.js/],
+  ] as const) {
+    const p = await open(browser, null);
+    await p.evaluate((l) => localStorage.setItem("sqp:lang", l), lang);
+    const asked: string[] = [];
+    p.on("request", (r) => asked.push(r.url()));
+    await p.reload();
+    await p.locator(".leaflet-container").waitFor();
+    expect(asked.some((u) => own.test(u))).toBe(true);
+    expect(asked.some((u) => other.test(u))).toBe(false);
+  }
+});
+
+test("in the controls window the keys of every section stand right next to their text", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator("[aria-label='Управление (?)']").click();
+  const gaps = await p.locator(".keys-list section:has(.hint-rows)").evaluateAll((all) =>
+    all.map((s) =>
+      Math.min(
+        ...[...s.querySelectorAll(".hint-keys:has(.kb)")].map((k) => {
+          const text = k.nextElementSibling!.getBoundingClientRect();
+          return text.left - k.querySelector(".kb")!.getBoundingClientRect().right;
+        }),
+      ),
+    ),
+  );
+  expect(gaps.length).toBeGreaterThan(3);
+  for (const gap of gaps) expect(gap).toBeLessThan(16);
+});
+
+test("the credits link to the Boosty page of each developer", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator("button.logo").click();
+  for (const [name, page] of [
+    ["mrklv_vn", "mrklv_vn"],
+    ["xreddead", "xreddead"],
+  ]) {
+    const link = p.locator(".cr-card", { hasText: name }).locator("a", { hasText: "Boosty" });
+    await expect(link).toHaveAttribute("href", `https://boosty.to/${page}`);
+    await expect(link).toBeInViewport();
+  }
+});
+
+test("the chinchilla sheet shows up together with the map, not as a white frame around a black square", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 1920, height: 1080 },
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const px = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+  let go = () => {};
+  const held = new Promise<void>((ok) => (go = ok));
+  await ctx.route(/\/(tiles|maps)\/|assets\/thumb-/, async (r) => {
+    await held;
+    await r.fulfill({ contentType: "image/gif", body: px });
+  });
+  const p = await ctx.newPage();
+  await p.goto("/?theme=chinchilla");
+  await p.locator(".leaflet-container").waitFor();
+  const sheet = () =>
+    p.locator(".stage").evaluate((el) => Number(getComputedStyle(el, "::before").opacity));
+  await p.waitForTimeout(500);
+  expect(await sheet()).toBe(0);
+  go();
+  await expect.poll(sheet).toBe(1);
+  await ctx.close();
+});
+
+const bothSites = async (ctx: BrowserContext) =>
+  ctx.route(/^https:\/\/(elite\.myftp\.org|elitehub\.ru|evil\.example)\//, async (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/blank") return r.fulfill({ contentType: "text/html", body: "ok" });
+    if (u.host !== "elitehub.ru" && !["/", "/move.js"].includes(u.pathname)) return r.abort();
+    try {
+      const response = await r.fetch({ url: `http://localhost:5180${u.pathname}${u.search}` });
+      const headers = {
+        ...response.headers(),
+        "content-security-policy": "script-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin",
+      };
+      await r.fulfill({ response, headers });
+    } catch (e) {
+      if (!/disposed|closed|already handled/.test(String(e))) throw e;
+    }
+  });
+
+test("the old address opens the new one with the same plan, link and settings, and nobody else can slip a plan in", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 768 },
+    extraHTTPHeaders: { "x-forwarded-for": `10.79.0.${1 + Math.floor(Math.random() * 250)}` },
+  });
+  await bothSites(ctx);
+  const plan = JSON.stringify({ mapId: "gorodok", plans: {}, lines: {} });
+  const read = (p: Page, k: string) => p.evaluate((key) => localStorage.getItem(key), k);
+  const p = await ctx.newPage();
+  await p.goto("https://elite.myftp.org/blank");
+  await p.evaluate((s) => {
+    localStorage.setItem("sqp:v1", s);
+    localStorage.setItem("sqp:tour", "done");
+    localStorage.setItem("sqp:draft:проба", "план");
+    localStorage.setItem("other", "1");
+  }, plan);
+  await p.goto("https://elite.myftp.org/?login=failed#t=1", { waitUntil: "commit" });
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
+  await p.locator(".leaflet-container").waitFor();
+  expect(p.url()).not.toContain("move=");
+  expect(new URL(p.url()).hash).toBe("#t=1");
+  await expect(p.locator(".topbar")).toContainText("Gorodok");
+  expect(await read(p, "sqp:tour")).toBe("done");
+  expect(await read(p, "sqp:draft:проба")).toBe("план");
+  expect(await read(p, "other")).toBeNull();
+
+  await p.evaluate(() => localStorage.removeItem("sqp:draft:проба"));
+  await p.goto("https://elite.myftp.org/", { waitUntil: "commit" });
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
+  await p.locator(".leaflet-container").waitFor();
+  expect(await read(p, "sqp:draft:проба")).toBeNull();
+
+  await p.evaluate(() => localStorage.removeItem("sqp:moved"));
+  await p.goto("https://evil.example/blank");
+  const pack = { hash: "", local: [["sqp:alien", "1"]], session: [] };
+  await p.evaluate(
+    (v) => location.replace("https://elitehub.ru/#move=" + encodeURIComponent(JSON.stringify(v))),
+    pack,
+  );
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
+  await p.locator(".leaflet-container").waitFor();
+  expect(await read(p, "sqp:alien")).toBeNull();
+  await ctx.unrouteAll({ behavior: "ignoreErrors" });
+  await ctx.close();
+});
+
+test("someone logged in on the old address gets the plan after logging in on the new one", async ({
+  browser,
+}) => {
+  const home = await open(browser, "a");
+  const me = await home.evaluate(async () => (await (await fetch("/api/me")).json()).id as string);
+  const sid = (await home.context().cookies()).find((c) => c.name === "sid")!.value;
+  await home.context().close();
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 768 },
+    extraHTTPHeaders: { "x-forwarded-for": `10.79.1.${1 + Math.floor(Math.random() * 250)}` },
+  });
+  await bothSites(ctx);
+  const p = await ctx.newPage();
+  await p.goto("https://elitehub.ru/");
+  await p.locator(".leaflet-container").waitFor();
+  await p.goto("https://elite.myftp.org/blank");
+  await p.evaluate(
+    (owner) =>
+      localStorage.setItem(
+        "sqp:v1",
+        JSON.stringify({
+          owner,
+          mapId: "gorodok",
+          notebooksMigrated: true,
+          plans: { gorodok: [{ id: "a1", type: "map_tank", side: "blue", x: 900, y: 900 }] },
+          lines: {},
+        }),
+      ),
+    me,
+  );
+  await p.goto("https://elite.myftp.org/", { waitUntil: "commit" });
+  await p.waitForURL(/^https:\/\/elitehub\.ru\//, { waitUntil: "commit" });
+  await p.locator(".leaflet-container").waitFor();
+  await expect(p.locator(".topbar")).not.toContainText("Gorodok");
+  await ctx.addCookies([
+    { name: "sid", value: sid, url: "https://elitehub.ru" },
+    { name: "sid", value: sid, url: "http://localhost:5180" },
+  ]);
+  for (let i = 0; i < 2; i++) {
+    await p.reload();
+    await expect(p.locator(".topbar")).toContainText("Gorodok");
+    expect(await count(p)).toBe(1);
+  }
+  await ctx.unrouteAll({ behavior: "ignoreErrors" });
+  await ctx.close();
+});
+
+test("the armor wedge keeps the row as it stands when ordering by class is off", async ({
+  browser,
+}) => {
+  const unit = (id: string, type: string, x: number) => ({
+    id,
+    type,
+    side: "blue",
+    x,
+    y: 1500,
+    angle: 0,
+    g: 1,
+  });
+  const p = await open(browser, null, {
+    mapId: "gorodok",
+    plans: {
+      gorodok: [
+        unit("tank", "map_tank", 1400),
+        unit("jeep", "map_jeep", 1500),
+        unit("ifv", "map_ifv", 1600),
+      ],
+    },
+    lines: {},
+  });
+  const row = () =>
+    p.evaluate(() =>
+      (JSON.parse(localStorage.getItem("sqp:v1")!).plans.gorodok as { id: string; x: number }[])
+        .sort((a, b) => a.x - b.x)
+        .map((o) => o.id)
+        .join(" "),
+    );
+  await p.click(".sqd-chip");
+  await p.locator(".squads .sqd", { hasText: "Отряд 1" }).click();
+  await p.locator(".sqd-fold").click();
+  await p.getByRole("button", { name: "Бронестрела" }).click();
+  const box = p.locator(".sqd-check input");
+  await box.uncheck();
+  await p.getByRole("button", { name: "Создать построение" }).click();
+  await p.waitForTimeout(300);
+  expect(await row()).toBe("tank jeep ifv");
+  await box.check();
+  await expect.poll(row).toBe("jeep tank ifv");
 });

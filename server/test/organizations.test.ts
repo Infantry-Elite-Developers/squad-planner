@@ -94,7 +94,10 @@ test("organization applications and membership isolate tactics", async (t) => {
       .statusCode,
     204,
   );
-  assert.equal((await call(member, "GET", `/api/organizations/${beta.id}/invitations`)).json().length, 1);
+  assert.equal(
+    (await call(member, "GET", `/api/organizations/${beta.id}/invitations`)).json().length,
+    1,
+  );
   assert.equal(
     (await call(outsider, "GET", `/api/organizations/${beta.id}/invitations`)).statusCode,
     404,

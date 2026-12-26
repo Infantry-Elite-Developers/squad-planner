@@ -1,3 +1,4 @@
+import { line, settle, spearhead, type Spot } from "./formations";
 import { lang, setLang, tr } from "./i18n";
 import { BUILD_TAG, PATCH, PATCH_NOTE } from "./build";
 import {
@@ -11,7 +12,6 @@ import {
   useRef,
   useState,
   type Dispatch,
-  type ReactNode,
   type SetStateAction,
   type WheelEvent,
 } from "react";
@@ -25,7 +25,6 @@ import Invites from "./components/Invites";
 import { pathLen, turnPts, type Drawing, type Stroke } from "./drawings";
 import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
-import LineSpeed from "./components/LineSpeed";
 import Palette from "./components/Palette";
 import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
@@ -110,8 +109,7 @@ import {
   type Side,
 } from "./objects";
 import { TOOLS, type ToolId } from "./tools";
-import { cmdChoices, type FireMode, type Zone } from "./cmd";
-import CmdPicker from "./components/CmdPicker";
+import { cmdChoices, type Zone } from "./cmd";
 import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
@@ -131,20 +129,18 @@ import {
 import { useCrews } from "./crews";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
-import { changed, desk as fetchDesk } from "./tickets";
-import { addNotice, useNotices } from "./notices";
-import Toast, { type ToastItem, type ToastKind } from "./components/Toast";
+import { useDeskNotices } from "./deskNotices";
+import { useNotices } from "./notices";
+import Toast from "./components/Toast";
+import ToolSettings from "./components/ToolSettings";
+import { useToolPrefs } from "./toolPrefs";
+import { useToast } from "./useToast";
 import UpdateBar from "./components/UpdateBar";
 
-const BAD =
-  /^(Не удалось|Не получилось|Ошибка|Слишком часто|Сайт недоступен|Отправка пока|Нет прав|Could not|Failed|Error|Too often|No rights)/i;
-const GOOD =
-  /(сохранен|скопирован|принято|загружен|удален|отправлено|спасибо|Готово|saved|copied|received|loaded|deleted|sent|thanks|Done)/i;
-import { isBool, isText, oneOf, readPref, usePref, writePref } from "./prefs";
+import { isBool, oneOf, readPref, usePref, writePref } from "./prefs";
 
 const isMoves = (v: unknown): v is MoveClass[] =>
   Array.isArray(v) && v.every((m) => MOVES.some((x) => x.id === m));
-const isColor = (v: unknown): v is string | undefined => v === undefined || typeof v === "string";
 const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   !!v &&
   typeof v === "object" &&
@@ -184,102 +180,6 @@ const TIPS = TOUCH ? TAPS : MOUSE;
 const TIPS_ALL = TOUCH ? TAPS_ALL : MOUSE_ALL;
 const noKey = (s: string) => (TOUCH ? s.replace(/ \(G\)$/, "") : s);
 const ROTATE_STEP = 15;
-const ARMOR_RANK: Record<string, number> = {
-  map_tank: 0,
-  map_trackedheavyifv: 1,
-  map_trackedifv: 1,
-  map_ifv: 1,
-  map_trackedapc: 2,
-  map_apc: 2,
-  T_map_trackedapc_msv: 2,
-  T_map_trackedapc_artillery: 2,
-  map_jeep_antitank: 3,
-  map_jeep_artillery: 3,
-  map_jeep: 3,
-  map_jeep_transport: 3,
-  map_antiair: 3,
-  map_motorcycle: 3,
-  map_truck_transport_armed: 4,
-  map_truck_transport: 4,
-  map_truck_antiair: 4,
-  map_truck_logistics: 5,
-  map_jeep_logistics: 5,
-  T_map_trackedapc_logistics: 5,
-  map_jeep_turret: 3,
-  T_map_jeep_antiair: 3,
-  T_map_truck_artillery: 4,
-  T_map_apc_open_turret: 2,
-  T_map_wheeledrecon: 1,
-  map_trackedjeep: 2,
-  T_map_trackedapc_noturret: 2,
-  T_map_trackedrecon: 1,
-  T_map_mgs: 1,
-};
-const UNIT_LEN: Record<string, number> = {
-  map_tank: 9,
-  map_trackedheavyifv: 7.5,
-  map_trackedifv: 7,
-  map_ifv: 7,
-  map_trackedapc: 7,
-  map_apc: 7,
-  T_map_trackedapc_msv: 7,
-  T_map_trackedapc_artillery: 7,
-  T_map_trackedapc_logistics: 7,
-  map_truck_transport_armed: 7,
-  map_truck_transport: 7,
-  map_truck_logistics: 7,
-  map_truck_antiair: 7,
-  map_jeep_antitank: 4.5,
-  map_jeep_artillery: 4.5,
-  map_jeep: 4.5,
-  map_jeep_transport: 4.5,
-  map_jeep_logistics: 4.5,
-  map_antiair: 5,
-  map_motorcycle: 2.5,
-  map_jeep_turret: 4.5,
-  T_map_jeep_antiair: 4.5,
-  T_map_truck_artillery: 7,
-  T_map_apc_open_turret: 7,
-  T_map_wheeledrecon: 7,
-  map_trackedjeep: 7,
-  T_map_trackedapc_noturret: 7,
-  T_map_trackedrecon: 7,
-  T_map_mgs: 7,
-};
-const UNIT_WIDTH: Record<string, number> = {
-  map_tank: 3.7,
-  map_trackedheavyifv: 3.5,
-  map_trackedifv: 3.2,
-  map_ifv: 3,
-  map_trackedapc: 3,
-  map_apc: 2.8,
-  T_map_trackedapc_msv: 3,
-  T_map_trackedapc_artillery: 3,
-  T_map_trackedapc_logistics: 3,
-  map_truck_transport_armed: 2.6,
-  map_truck_transport: 2.6,
-  map_truck_logistics: 2.6,
-  map_truck_antiair: 2.6,
-  map_jeep_antitank: 2.2,
-  map_jeep_artillery: 2.2,
-  map_jeep: 2.2,
-  map_jeep_transport: 2.2,
-  map_jeep_logistics: 2.2,
-  map_antiair: 2.8,
-  map_motorcycle: 1,
-  map_jeep_turret: 2.2,
-  T_map_jeep_antiair: 2.2,
-  T_map_truck_artillery: 2.6,
-  T_map_apc_open_turret: 2.8,
-  T_map_wheeledrecon: 3,
-  map_trackedjeep: 3,
-  T_map_trackedapc_noturret: 3,
-  T_map_trackedrecon: 3.2,
-  T_map_mgs: 3,
-};
-const unitWidth = (type: string) => UNIT_WIDTH[type] ?? 2.8;
-const unitLen = (type: string) => UNIT_LEN[type] ?? (objectInfo(type).group === "infantry" ? 1 : 6);
-const armorRank = (type: string) => ARMOR_RANK[type] ?? 6;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
 const BORDERS = borders as unknown as Record<string, [number, number][]>;
@@ -342,7 +242,6 @@ export default function App({ me }: { me: Me | null }) {
   const closeStats = useCallback(() => setStats(false), []);
   const [ukEditor, setUkEditor] = useState(false);
   const closeUk = useCallback(() => setUkEditor(false), []);
-  const [waiting, setWaiting] = useState(0);
   const [layerId, setLayerId] = useState(
     init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
   );
@@ -352,34 +251,9 @@ export default function App({ me }: { me: Me | null }) {
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
   const [losses, setLosses] = useState<Loss[]>(init?.losses ?? []);
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
-  const [cmdAbility, setCmdAbility] = usePref("ability", "arty", isText);
-  const [fireMode, setFireMode] = usePref<FireMode>(
-    "fireMode",
-    "mortar",
-    oneOf("mortar", "rocket", "sector"),
-  );
-  const [fireColor, setFireColor] = usePref<string | undefined>("fireColor", undefined, isColor);
-  const [cmdSize, setCmdSize] = usePref<number>(
-    "cmdSize",
-    0,
-    (v): v is number => typeof v === "number" && v >= 0 && v <= 1000,
-  );
-  const [fireSize, setFireSize] = usePref<number>(
-    "fireSize",
-    0,
-    (v): v is number => typeof v === "number" && v >= 0 && v <= 2000,
-  );
-  const [fireAngle, setFireAngle] = usePref<number>(
-    "fireAngle",
-    20,
-    (v): v is number => typeof v === "number" && v >= 5 && v <= 90,
-  );
-  const [brushColor, setBrushColor] = usePref("brushColor", "#1e9ce6", isText);
-  const [brushWidth, setBrushWidth] = usePref<number>(
-    "brushWidth",
-    4,
-    (v): v is number => typeof v === "number" && [2, 4, 7, 12].includes(v),
-  );
+  const prefs = useToolPrefs();
+  const { cmdAbility, cmdSize, fireMode, fireColor, fireSize, fireAngle, brushColor, brushWidth } =
+    prefs;
   const [zones, setZones] = useState<Record<string, Zone[]>>(init?.zones ?? {});
   const [notebook] = useState(() => readNotebook(owner, init) ?? legacy());
   const [guns, setGuns] = useState<Record<string, Gun[]>>(notebook.guns);
@@ -387,8 +261,7 @@ export default function App({ me }: { me: Me | null }) {
   const [gcols, setGcols] = useState<Record<string, Record<number, string>>>(init?.gcols ?? {});
   const [phases, setPhases] = useState<Record<string, Phase[]>>(init?.phases ?? {});
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
-  const [toast, setToast] = useState<ToastItem | null>(null);
-  const closeToast = useCallback(() => setToast(null), []);
+  const { toast, closeToast, flash } = useToast();
   const unread = useNotices().filter((n) => !n.read).length;
   const [showPts, setShowPts] = usePref("points", true, isBool);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
@@ -954,84 +827,7 @@ export default function App({ me }: { me: Me | null }) {
     label: l.id.replace(/^[^_]+_/, "").replace(/_/g, " "),
   }));
 
-  const flash = useCallback((text: ReactNode, want?: ToastKind, ms?: number) => {
-    const s = typeof text === "string" ? text : "";
-    const kind = want ?? (BAD.test(s) ? "err" : GOOD.test(s) ? "ok" : "info");
-    setToast({
-      key: Date.now(),
-      body: text,
-      kind,
-      ms: ms ?? Math.min(9000, Math.max(4000, 2500 + (s.length || 60) * 45)),
-    });
-  }, []);
-
-  useEffect(() => {
-    const names = {
-      open: tr("Открыто"),
-      work: tr("В работе"),
-      done: tr("Готово"),
-      nobug: tr("Не баг"),
-    };
-    const check = () =>
-      changed().then(
-        (list) => {
-          const texts = list.map(
-            (t) =>
-              `${tr("Обращение #{id}: {status}", { id: t.id, status: names[t.status] })}${t.reply ? ` · ${t.reply}` : ""}`,
-          );
-          list.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id }));
-          if (texts[0]) flash(texts[0], "ok", 9000);
-        },
-        () => undefined,
-      );
-    check();
-    const id = window.setInterval(check, 5 * 60 * 1000);
-    return () => clearInterval(id);
-  }, [flash]);
-
-  const staff = !!me?.staff;
-  const checkDesk = useCallback(
-    (quiet?: boolean) => {
-      if (!staff) return;
-      const levels = {
-        low: tr("Мелочь"),
-        mid: tr("Мешает"),
-        high: tr("Не работает"),
-      };
-      fetchDesk().then(
-        ({ open, fresh }) => {
-          setWaiting(open);
-          const texts = fresh.map((t) => {
-            const body = t.body.replace(/\s+/g, " ").trim();
-            return `${tr("Новое обращение #{id} · {level}", { id: t.id, level: levels[t.level] ?? t.level })}: ${body.length > 90 ? `${body.slice(0, 90)}…` : body}`;
-          });
-          fresh.forEach((t, i) => addNotice({ text: texts[i], ticket: t.id, desk: true }));
-          if (texts.length && !quiet)
-            flash(
-              texts.length === 1 ? texts[0] : tr("Новых обращений: {n}", { n: texts.length }),
-              "info",
-              9000,
-            );
-        },
-        () => undefined,
-      );
-    },
-    [staff, flash],
-  );
-
-  useEffect(() => {
-    if (!staff) return;
-    checkDesk();
-    const id = window.setInterval(checkDesk, 60 * 1000);
-    const back = () => {
-      if (document.visibilityState === "visible") checkDesk();
-    };
-    document.addEventListener("visibilitychange", back);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", back);
-    };
-  }, [staff, checkDesk]);
+  const { waiting, checkDesk } = useDeskNotices(!!me?.staff, flash);
 
   useEffect(() => {
     stop();
@@ -1838,47 +1634,8 @@ export default function App({ me }: { me: Me | null }) {
     setSel(ids);
     setArmed(n && !ids.length ? n : null);
   };
-  const lineUpSquad = (n: number, step = 15, bendAfter = 0, bendDir: 1 | -1 = 1, soft = false) => {
-    const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
-    if (inf.length < 2) {
-      if (!soft) flash(tr("В отряде нужно минимум 2 пехотинца"));
-      return;
-    }
-    const pitch = step + 1; // 1 м на габарит бойца, step — чистый зазор между краями
-    const rawCx = inf.reduce((s, o) => s + o.x, 0) / inf.length;
-    const rawCy = inf.reduce((s, o) => s + o.y, 0) / inf.length;
-    const rad = ((inf[0].angle ?? 0) * Math.PI) / 180;
-    const ux = Math.cos(rad);
-    const uy = Math.sin(rad);
-    const vx = -uy * bendDir;
-    const vy = ux * bendDir;
-    const ordered = [...inf].sort((a, b) => {
-      const du = a.x * ux + a.y * uy - (b.x * ux + b.y * uy);
-      if (Math.abs(du) > 0.5) return du;
-      return a.x * vx + a.y * vy - (b.x * vx + b.y * vy);
-    });
-    const bend = bendAfter >= 2 && bendAfter < ordered.length ? bendAfter : 0;
-    const rel = ordered.map((_, i) => {
-      if (!bend || i < bend) return { x: i * pitch * ux, y: i * pitch * uy };
-      const k = bend - 1;
-      const j = i - k;
-      return {
-        x: k * pitch * ux + j * pitch * vx,
-        y: k * pitch * uy + j * pitch * vy,
-      };
-    });
-    const rcx = rel.reduce((s, p) => s + p.x, 0) / rel.length;
-    const rcy = rel.reduce((s, p) => s + p.y, 0) / rel.length;
-    const centered = rel.map((p) => ({ x: p.x - rcx, y: p.y - rcy }));
-    const minX = Math.min(...centered.map((p) => p.x));
-    const maxX = Math.max(...centered.map((p) => p.x));
-    const minY = Math.min(...centered.map((p) => p.y));
-    const maxY = Math.max(...centered.map((p) => p.y));
-    const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
-    const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
-    const pos = new Map(
-      ordered.map((o, i) => [o.id, { x: cx + centered[i].x, y: cy + centered[i].y }]),
-    );
+  const arrange = (units: Placed[], shape: Spot[], soft: boolean) => {
+    const pos = new Map(settle(units, shape, map.width, map.height).map((p) => [p.id, p]));
     if (soft) hist.soft();
     edit((list) =>
       list.map((o) => {
@@ -1886,9 +1643,17 @@ export default function App({ me }: { me: Me | null }) {
         return p ? { ...o, x: p.x, y: p.y } : o;
       }),
     );
-    setSel(ordered.map((o) => o.id));
+    setSel(shape.map((p) => p.id));
   };
-  const spearheadSquad = (n: number, step = 20, soft = false) => {
+  const lineUpSquad = (n: number, step = 15, bendAfter = 0, bendDir: 1 | -1 = 1, soft = false) => {
+    const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
+    if (inf.length < 2) {
+      if (!soft) flash(tr("В отряде нужно минимум 2 пехотинца"));
+      return;
+    }
+    arrange(inf, line(inf, step, bendAfter, bendDir), soft);
+  };
+  const spearheadSquad = (n: number, step = 20, byClass = true, soft = false) => {
     const veh = objects.filter((o) => o.g === n && isGroundVehicle(o.type));
     const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
     const all = [...veh, ...inf];
@@ -1898,88 +1663,7 @@ export default function App({ me }: { me: Me | null }) {
       }
       return;
     }
-    const rawCx = all.reduce((s, o) => s + o.x, 0) / all.length;
-    const rawCy = all.reduce((s, o) => s + o.y, 0) / all.length;
-    const rad = ((veh[0].angle ?? 0) * Math.PI) / 180;
-    const bx = -Math.sin(rad);
-    const by = Math.cos(rad);
-    const rx = Math.cos(rad);
-    const ry = Math.sin(rad);
-
-    const proj = (o: Placed) => o.x * rx + o.y * ry;
-    const sortedVeh = [...veh].sort(
-      (a, b) => armorRank(a.type) - armorRank(b.type) || proj(a) - proj(b),
-    );
-    const orderedVeh: Placed[] = [];
-    sortedVeh.forEach((o, i) => {
-      if (i % 2 === 1) orderedVeh.push(o);
-      else orderedVeh.unshift(o);
-    });
-
-    let across = 0;
-    const vehPos = orderedVeh.map((o, i) => {
-      if (i > 0) {
-        across += (unitWidth(orderedVeh[i - 1].type) + unitWidth(o.type)) / 2 + step;
-      }
-      return { o, across };
-    });
-
-    const rel: { id: string; x: number; y: number }[] = vehPos.map(({ o, across: a }) => ({
-      id: o.id,
-      x: a * rx,
-      y: a * ry,
-    }));
-
-    const orderedInf = [...inf].sort((a, b) => proj(a) - proj(b));
-    const buckets: Placed[][] = orderedVeh.map(() => []);
-    orderedInf.forEach((o, i) => {
-      buckets[Math.floor((i * orderedVeh.length) / orderedInf.length)].push(o);
-    });
-
-    const INF_STEP = 5;
-    const INF_GAP = 10;
-    vehPos.forEach(({ o, across: baseAcross }, vi) => {
-      const group = buckets[vi];
-      if (!group.length) return;
-      const cols = group.length === 4 ? 2 : Math.min(group.length, 3);
-      const tailDist = unitLen(o.type) / 2 + INF_GAP;
-      group.forEach((infUnit, i) => {
-        const row = Math.floor(i / cols);
-        const col = i % cols;
-        const rowLen = Math.min(cols, group.length - row * cols);
-        const offAcross = baseAcross + (col - (rowLen - 1) / 2) * INF_STEP;
-        const dist = tailDist + row * INF_STEP;
-        rel.push({
-          id: infUnit.id,
-          x: dist * bx + offAcross * rx,
-          y: dist * by + offAcross * ry,
-        });
-      });
-    });
-
-    const rcx = rel.reduce((s, p) => s + p.x, 0) / rel.length;
-    const rcy = rel.reduce((s, p) => s + p.y, 0) / rel.length;
-    const centered = rel.map((p) => ({
-      id: p.id,
-      x: p.x - rcx,
-      y: p.y - rcy,
-    }));
-    const minX = Math.min(...centered.map((p) => p.x));
-    const maxX = Math.max(...centered.map((p) => p.x));
-    const minY = Math.min(...centered.map((p) => p.y));
-    const maxY = Math.max(...centered.map((p) => p.y));
-    const cx = Math.min(Math.max(rawCx, -minX), map.width - 1 - maxX);
-    const cy = Math.min(Math.max(rawCy, -minY), map.height - 1 - maxY);
-    const pos = new Map(centered.map((p) => [p.id, { x: cx + p.x, y: cy + p.y }]));
-
-    if (soft) hist.soft();
-    edit((list) =>
-      list.map((o) => {
-        const p = pos.get(o.id);
-        return p ? { ...o, x: p.x, y: p.y } : o;
-      }),
-    );
-    setSel(centered.map((p) => p.id));
+    arrange(all, spearhead(veh, inf, step, byClass), soft);
   };
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;
@@ -2456,107 +2140,16 @@ export default function App({ me }: { me: Me | null }) {
     </div>
   );
 
-  const settings =
-    tool === "arrow" || tool === "route" ? (
-      <LineSpeed mvs={mvs} onChange={setMvs} />
-    ) : tool === "cmd" ? (
-      <CmdPicker
-        pick={cmdPick}
-        teams={teams}
-        size={cmdSize}
-        onChange={setCmdAbility}
-        onSize={setCmdSize}
-      />
-    ) : tool === "fire" ? (
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div className="fire-pick">
-          {(["mortar", "rocket", "sector"] as const).map((k) => (
-            <button
-              key={k}
-              className={k === fireMode ? "mv active" : "mv"}
-              onClick={() => {
-                setFireMode(k);
-                setFireSize(0);
-              }}
-            >
-              {k === "mortar" ? tr("Миномёты") : k === "rocket" ? tr("Ракеты") : tr("Сектор")}
-            </button>
-          ))}
-          <span className="fire-cols">
-            {[undefined, "#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff"].map((c) => (
-              <button
-                key={c ?? "auto"}
-                className={c === fireColor ? "sqd-col on" : "sqd-col"}
-                style={{
-                  background: c ?? "linear-gradient(135deg, #ff8a1f 50%, #f0506e 50%)",
-                }}
-                title={c ? tr("Цвет новой зоны") : tr("Цвет по умолчанию")}
-                onClick={() => setFireColor(c)}
-              />
-            ))}
-          </span>
-        </div>
-        <div className="fire-pick">
-          <span className="muted" style={{ fontSize: 12 }}>
-            {fireMode === "sector" ? tr("Дальность") : tr("Диаметр")}:
-          </span>
-          {(fireMode === "sector" ? [0, 150, 300, 600, 1000] : [0, 50, 100, 200, 300]).map((v) => (
-            <button
-              key={v}
-              className={fireSize === v ? "mv active" : "mv"}
-              onClick={() => setFireSize(v)}
-            >
-              {v ? `${v} ${tr("м")}` : tr("Авто")}
-            </button>
-          ))}
-        </div>
-        {fireMode === "sector" && (
-          <div className="fire-pick">
-            <span className="muted" style={{ fontSize: 12 }}>
-              {tr("Угол")}:
-            </span>
-            {[15, 20, 30, 45, 60].map((w) => (
-              <button
-                key={w}
-                className={fireAngle === w ? "mv active" : "mv"}
-                onClick={() => setFireAngle(w)}
-              >
-                {w}°
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    ) : tool === "brush" ? (
-      <div className="fire-pick">
-        {[
-          { w: 2, label: "S" },
-          { w: 4, label: "M" },
-          { w: 7, label: "L" },
-          { w: 12, label: "XL" },
-        ].map(({ w, label }) => (
-          <button
-            key={w}
-            className={w === brushWidth ? "mv active" : "mv"}
-            title={tr("Толщина кисти")}
-            onClick={() => setBrushWidth(w)}
-          >
-            {label}
-          </button>
-        ))}
-        <span className="fire-cols">
-          {["#e3343b", "#1e9ce6", "#3db04a", "#f5d90a", "#a970ff", "#ffffff"].map((c) => (
-            <button
-              key={c}
-              className={c === brushColor ? "sqd-col on" : "sqd-col"}
-              style={{ background: c }}
-              title={tr("Цвет кисти")}
-              onClick={() => setBrushColor(c)}
-            />
-          ))}
-        </span>
-      </div>
-    ) : null;
+  const settings = ["arrow", "route", "cmd", "fire", "brush"].includes(tool) ? (
+    <ToolSettings
+      tool={tool}
+      prefs={prefs}
+      mvs={mvs}
+      onMvs={setMvs}
+      cmdPick={cmdPick}
+      teams={teams}
+    />
+  ) : null;
 
   return (
     <LabelsCtx.Provider value={labels}>

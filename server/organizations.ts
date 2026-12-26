@@ -81,10 +81,13 @@ export function organizationRoutes(
       ? withPresence(db.users())
       : reply.code(404).send({ error: "not found" }),
   );
-  app.get<Org>("/api/organizations/:id/invitations", { schema: { params: byOrg } }, async (req, reply) =>
-    manages(req.params.id, req.user!)
-      ? withPresence(orgs.outgoingInvitations(req.params.id))
-      : reply.code(404).send({ error: "not found" }),
+  app.get<Org>(
+    "/api/organizations/:id/invitations",
+    { schema: { params: byOrg } },
+    async (req, reply) =>
+      manages(req.params.id, req.user!)
+        ? withPresence(orgs.outgoingInvitations(req.params.id))
+        : reply.code(404).send({ error: "not found" }),
   );
   app.post<Org>(
     "/api/organizations/:id/link",

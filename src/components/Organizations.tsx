@@ -62,7 +62,7 @@ export default function Organizations({ me, onClose }: Props) {
     let active = true;
     const request =
       view === "directory"
-      ? allOrganizations().then((rows) => {
+        ? allOrganizations().then((rows) => {
             if (active) {
               setDirectory(rows);
               setLoadError(false);

@@ -218,8 +218,6 @@ export const delTactic = (id: string) => call<null>(`/api/tactics/${id}`, "DELET
 export const listUsers = () => call<Person[]>("/api/users");
 export const addShare = (plan: Shared) => call<{ id: string }>("/api/share", "POST", { plan });
 export const getShare = (id: string) => call<{ plan: Shared }>(`/api/share/${id}`);
-export const addEditor = (id: string, user: string) =>
-  call<Tactic>(`/api/tactics/${id}/editors/${user}`, "PUT");
 export const delEditor = (id: string, user: string) =>
   call<Tactic>(`/api/tactics/${id}/editors/${user}`, "DELETE");
 export const listTrash = (map: string) =>

@@ -9,7 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { avatar, login, type Me } from "../auth";
-import { locale, tr } from "../i18n";
+import { locale, tr, when } from "../i18n";
 import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
 import { undoText } from "../touch";
@@ -164,14 +164,6 @@ const date = (t: number) =>
   new Date(t).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
-  });
-
-const when = (t: number) =>
-  new Date(t).toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 
 export default function Tactics({
@@ -636,6 +628,15 @@ export default function Tactics({
     organization === "*"
       ? tr("Организации")
       : (org?.name ?? tabs.find((t) => t.id === curScope)?.label ?? tr("Публичные"));
+  const help = (
+    <>
+      <button className="tac-guide-link" onClick={() => setGuide(true)}>
+        <HelpIcon />
+        {tr("Как работают тактики")}
+      </button>
+      {guide && <TacticsGuide onClose={() => setGuide(false)} />}
+    </>
+  );
   if (!me)
     return (
       <section className="tactics">
@@ -645,14 +646,10 @@ export default function Tactics({
             {tr("Войти через Discord")}
           </button>
         </div>
-        <button className="tac-guide-link" onClick={() => setGuide(true)}>
-          <HelpIcon />
-          {tr("Как работают тактики")}
-        </button>
-        {guide && <TacticsGuide onClose={() => setGuide(false)} />}
+        {help}
       </section>
     );
-  if (me && home)
+  if (home)
     return (
       <section className="tactics">
         <div className="tac-menu-tiles">
@@ -667,32 +664,16 @@ export default function Tactics({
           </button>
           {tabs.filter((t) => t.id === "trash").map(scopeTile)}
         </div>
-        <button className="tac-guide-link" onClick={() => setGuide(true)}>
-          <HelpIcon />
-          {tr("Как работают тактики")}
-        </button>
-        {guide && <TacticsGuide onClose={() => setGuide(false)} />}
+        {help}
       </section>
     );
 
   return (
     <section className="tactics">
-      {!me && (
-        <div className="tac-guest">
-          <p className="muted">
-            {tr("Войди через Discord, чтобы сохранять свои тактики и редактировать их с командой.")}
-          </p>
-          <button className="discord" onClick={login}>
-            {tr("Войти через Discord")}
-          </button>
-        </div>
-      )}
       <div className="tac-scope">
-        {me && (
-          <button className="mv tac-back" title={tr("К разделам")} onClick={() => setHome(true)}>
-            ‹
-          </button>
-        )}
+        <button className="mv tac-back" title={tr("К разделам")} onClick={() => setHome(true)}>
+          ‹
+        </button>
         <b className="tac-title">{title}</b>
         {(!organization || orgLibrary) && (
           <button className={all ? "mv active tac-all" : "mv tac-all"} onClick={() => setAll(!all)}>

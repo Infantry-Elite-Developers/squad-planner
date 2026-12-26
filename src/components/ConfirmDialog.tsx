@@ -1,6 +1,7 @@
 import { tr } from "../i18n";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "../dismiss";
 
 type Props = {
   title: string;
@@ -8,31 +9,15 @@ type Props = {
   confirm: string;
   onConfirm: () => void;
   onCancel: () => void;
-  extra?: string;
-  extraClass?: string;
-  onExtra?: () => void;
 };
 
-export default function ConfirmDialog({
-  title,
-  text,
-  confirm,
-  onConfirm,
-  onCancel,
-  extra,
-  extraClass,
-  onExtra,
-}: Props) {
+export default function ConfirmDialog({ title, text, confirm, onConfirm, onCancel }: Props) {
   const cancel = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     cancel.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
   }, [onCancel]);
+  useEscape(onCancel);
 
   return createPortal(
     <div className="backdrop" onMouseDown={onCancel}>
@@ -51,11 +36,6 @@ export default function ConfirmDialog({
           <button className="danger" onClick={onConfirm}>
             {confirm}
           </button>
-          {extra && onExtra && (
-            <button className={extraClass} onClick={onExtra}>
-              {extra}
-            </button>
-          )}
         </div>
       </div>
     </div>,

@@ -1,6 +1,4 @@
-import en from "./data/en.json";
 import ru from "./data/ru.json";
-import uk from "./data/uk.json";
 
 export type Lang = "ru" | "en" | "uk";
 
@@ -31,7 +29,11 @@ const read = (): Lang => {
 export const lang = read();
 document.documentElement.lang = lang;
 type Dict = Record<string, string>;
-export const dicts: { ru: Dict; en: Dict; ukFile: Dict } = { ru, en, ukFile: uk };
+const files = {
+  ru: async () => ru as Dict,
+  en: async () => (await import("./data/en.json")).default as Dict,
+  uk: async () => (await import("./data/uk.json")).default as Dict,
+};
 
 const EDITS = "sqp:uk";
 
@@ -56,9 +58,22 @@ const ukEdits = async (): Promise<Dict> => {
   }
 };
 
-const dict: Dict = lang === "uk" ? { ...uk, ...(await ukEdits()) } : dicts[lang];
+const load = async (): Promise<Dict> => {
+  if (lang !== "uk") return files[lang]();
+  const [file, edits] = await Promise.all([files.uk(), ukEdits()]);
+  return { ...file, ...edits };
+};
+
+const dict = await load();
 
 export const locale = { ru: "ru-RU", en: "en-GB", uk: "uk-UA" }[lang];
+export const when = (t: number) =>
+  new Date(t).toLocaleString(locale, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 export const tr = (s: string, vars: Record<string, string | number> = {}) => {
   let out = dict[s] ?? s;

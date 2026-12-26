@@ -78,10 +78,6 @@ const ACCEL_SEC: Record<MoveClass, number> = {
 };
 export const turnSec = (id: MoveClass) => TURN_SEC[id] ?? 0;
 export const accelSec = (id: MoveClass) => ACCEL_SEC[id] ?? 0;
-export const eta = (len: number, id: MoveClass, mount = true, mapK = 1) => {
-  const m = moveInfo(id);
-  return len / (moveKmh(id, mapK) / 3.6) + (mount ? m.start : 0);
-};
 
 export const fmtTime = (sec: number) => {
   const s = Math.round(sec);

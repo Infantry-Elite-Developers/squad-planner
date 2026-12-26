@@ -272,7 +272,10 @@ ipcMain.on("overlay-compact", (_, height, width = 340) => {
   if (height > 0) {
     fullSize ??= windowRef.getSize();
     windowRef.setMinimumSize(300, 100);
-    windowRef.setSize(Math.min(520, Math.max(300, width)), Math.min(500, Math.max(108, Math.ceil(height))));
+    windowRef.setSize(
+      Math.min(520, Math.max(300, width)),
+      Math.min(500, Math.max(108, Math.ceil(height))),
+    );
   } else if (fullSize) {
     const [width, height] = fullSize;
     windowRef.setMinimumSize(360, 520);

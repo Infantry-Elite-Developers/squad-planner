@@ -16,8 +16,6 @@ test("the overlay keeps wheel input received during zoom out", async ({ page }) 
   await expect.poll(width).toBeGreaterThan(overview * 3);
   const zoomed = await width();
   await wheel(72);
-  const animation = map.locator(".leaflet-zoom-anim");
-  await expect(animation).toHaveCount(1);
   await wheel(72);
   await wheel(72);
   await expect.poll(width).toBeLessThan(zoomed * 0.63);

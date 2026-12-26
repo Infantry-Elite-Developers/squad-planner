@@ -6,7 +6,7 @@ export type Person = {
   role: string;
   work: string[];
   github?: string;
-  links?: { kind: "youtube" | "twitch" | "discord"; url: string }[];
+  links?: { kind: "youtube" | "twitch" | "discord" | "boosty"; url: string }[];
 };
 
 export const LEADER: Person = {
@@ -27,6 +27,7 @@ export const TEAM: Person[] = [
     name: "mrklv_vn",
     role: "Разработчик",
     github: "https://github.com/mrklv01",
+    links: [{ kind: "boosty", url: "https://boosty.to/mrklv_vn" }],
     work: [
       "Палитра значков",
       "Отряды и группы",
@@ -58,6 +59,7 @@ export const TEAM: Person[] = [
     name: "xreddead",
     role: "Разработчик",
     github: "https://github.com/xreddead",
+    links: [{ kind: "boosty", url: "https://boosty.to/xreddead" }],
     work: [
       "Основа проекта",
       "Карты и границы",
