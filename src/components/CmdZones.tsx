@@ -132,19 +132,33 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
       )}
       {strike && (
         <>
-          {strike.hurt && (
-            <Polygon
-              positions={capsule(strike.a, strike.b, strike.hurt).map(ll)}
-              pathOptions={halo}
+          {strike.drops.map((d, i) => (
+            <Circle
+              key={i}
+              center={ll(d)}
+              radius={strike.hurt ?? strike.kill}
+              pathOptions={{ ...halo, fillOpacity: halo.fillOpacity / 2 }}
               interactive={false}
             />
+          ))}
+          {strike.drops.map((d, i) => (
+            <Circle
+              key={i}
+              center={ll(d)}
+              radius={strike.kill}
+              pathOptions={{ ...opts, dashArray: undefined }}
+              interactive={!preview}
+              eventHandlers={on}
+            />
+          ))}
+          {!strike.drops.length && (
+            <Polygon
+              positions={capsule(strike.a, strike.b, strike.kill).map(ll)}
+              pathOptions={{ ...opts, dashArray: undefined }}
+              interactive={!preview}
+              eventHandlers={on}
+            />
           )}
-          <Polygon
-            positions={capsule(strike.a, strike.b, strike.kill).map(ll)}
-            pathOptions={{ ...opts, dashArray: undefined }}
-            interactive={!preview}
-            eventHandlers={on}
-          />
           <Polyline
             positions={[ll(z.a), ll(z.b)]}
             pathOptions={{ color: RED, weight: strike.drops.length ? 3 : 6, opacity: 0.9 }}
