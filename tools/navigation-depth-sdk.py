@@ -48,7 +48,7 @@ def export_depth():
             )
             depth = 32767
             if hit:
-                ground = unreal.HitResult.break_hit_result(hit)[5].z
+                ground = hit.get_editor_property("location").z
                 depth = max(-32767, min(32766, round(level - ground)))
                 hits += 1
             data.extend(struct.pack("<h", depth))
@@ -61,3 +61,4 @@ def export_depth():
 
 
 export_depth()
+
