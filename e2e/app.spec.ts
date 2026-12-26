@@ -3886,6 +3886,25 @@ test("a viewer opens a published tactic even if one of its objects is broken", a
   await expect(b.locator(".mainpt")).toHaveCount(2);
 });
 
+test("in the controls window the keys of every section stand right next to their text", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator("[aria-label='Управление (?)']").click();
+  const gaps = await p.locator(".keys-list section:has(.hint-rows)").evaluateAll((all) =>
+    all.map((s) =>
+      Math.min(
+        ...[...s.querySelectorAll(".hint-keys:has(.kb)")].map((k) => {
+          const text = k.nextElementSibling!.getBoundingClientRect();
+          return text.left - k.querySelector(".kb")!.getBoundingClientRect().right;
+        }),
+      ),
+    ),
+  );
+  expect(gaps.length).toBeGreaterThan(3);
+  for (const gap of gaps) expect(gap).toBeLessThan(16);
+});
+
 test("the credits link to the Boosty page of each developer", async ({ browser }) => {
   const p = await open(browser, null);
   await p.locator("button.logo").click();
