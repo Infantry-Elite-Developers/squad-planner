@@ -1,6 +1,7 @@
 import { heightAt, type Heights } from "../heights.ts";
 import type { Point } from "./coords.ts";
 import type { Surface } from "./navigationSurfaces.ts";
+import type { Obstructions } from "./navigationObstacles.ts";
 
 export type Mobility = {
   kmh: number;
@@ -9,6 +10,7 @@ export type Mobility = {
   start: number;
   offRoad?: number;
   fordingDepth?: number;
+  clearance?: number;
 };
 export type Route = { points: Point[]; metres: number; seconds: number };
 type Entry = { id: number; score: number };
@@ -64,6 +66,7 @@ export function navigate(
   start: Point,
   finish: Point,
   surface?: (point: Point) => Surface,
+  obstructed?: Obstructions,
 ): Route | null {
   const valid = (p: Point, terrain = surface?.(p)) =>
     p.x >= 0 &&
@@ -74,9 +77,12 @@ export function navigate(
     terrain !== "water" &&
     (typeof terrain !== "object" || terrain.depth <= (mobility.fordingDepth ?? 0));
   if (!valid(start) || !valid(finish)) return null;
+  if (obstructed?.(start, start) || obstructed?.(finish, finish)) return null;
   if (start.x === finish.x && start.y === finish.y)
     return { points: [start], metres: 0, seconds: 0 };
-  const step = Math.max(10, Math.ceil(Math.max(width, height) / 440));
+  const step = obstructed
+    ? Math.max(4, Math.ceil(Math.max(width, height) / 850))
+    : Math.max(10, Math.ceil(Math.max(width, height) / 440));
   const cols = Math.floor(width / step) + 1;
   const rows = Math.floor(height / step) + 1;
   const first = cols * rows;
@@ -93,6 +99,7 @@ export function navigate(
     const dy = b.y - a.y;
     const distance = Math.hypot(dx, dy);
     if (!distance) return 0;
+    if (obstructed?.(a, b)) return Infinity;
     const samples = Math.ceil(distance / 3);
     let previousSurface = surface?.(a);
     let z = elevation(a);

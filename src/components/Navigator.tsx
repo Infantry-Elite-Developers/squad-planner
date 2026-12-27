@@ -34,6 +34,16 @@ const terrainLimits: Partial<Record<MoveClass, [number, number]>> = {
   tank: [0.56, 0.72],
 };
 
+const vehicleClearance: Partial<Record<MoveClass, number>> = {
+  moto: 0.55,
+  jeep: 1.15,
+  logi: 1.4,
+  truck: 1.4,
+  wheel: 1.5,
+  track: 1.65,
+  tank: 1.85,
+};
+
 function moveClass(icon: string): MoveClass | undefined {
   if (/helo|helicopter|boat/i.test(icon)) return;
   if (/tank$/.test(icon)) return "tank";
@@ -94,6 +104,7 @@ export default function Navigator({ map, border, onClose }: Props) {
     vehicle: string;
     route: Route | null | "missing";
     hasDepth: boolean;
+    hasObstacles: boolean;
   }>();
   const { width, height, id } = map;
   const bounds = mapBounds(width, height);
@@ -122,6 +133,7 @@ export default function Navigator({ map, border, onClose }: Props) {
       uphill,
       downhill,
       offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,
+      clearance: vehicleClearance[move],
       fordingDepth:
         move === "moto"
           ? 0.25
@@ -133,9 +145,13 @@ export default function Navigator({ map, border, onClose }: Props) {
     };
     worker.onmessage = ({
       data,
-    }: MessageEvent<{ route: Route | null | "missing"; hasDepth: boolean }>) =>
-      setResult({ start, finish, vehicle, ...data });
-    worker.onerror = () => setResult({ start, finish, vehicle, route: "missing", hasDepth: false });
+    }: MessageEvent<{
+      route: Route | null | "missing";
+      hasDepth: boolean;
+      hasObstacles: boolean;
+    }>) => setResult({ start, finish, vehicle, ...data });
+    worker.onerror = () =>
+      setResult({ start, finish, vehicle, route: "missing", hasDepth: false, hasObstacles: false });
     worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
     return () => worker.terminate();
   }, [start, finish, vehicle, vehicles, id, width, height, border]);
@@ -279,9 +295,16 @@ export default function Navigator({ map, border, onClose }: Props) {
             : result?.hasDepth
               ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты, типы покрытия и коллизии объектов могут отличаться от игры."
               : id === "albasrah"
-                ? "Учтены основное русло, два моста и основные дороги. Коллизии и мелкие каналы ещё не учтены."
+                ? "Учтены основное русло, два моста и основные дороги."
                 : "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.",
         )}{" "}
+        {route !== undefined &&
+          id === "albasrah" &&
+          tr(
+            result?.hasObstacles
+              ? "Учтены контуры статических препятствий из SDK и примерная ширина техники."
+              : "Коллизии объектов не учтены.",
+          )}{" "}
         {tr(
           speedLimit(vehicle)
             ? "Оценка скорости ограничена параметрами машины из SDK."

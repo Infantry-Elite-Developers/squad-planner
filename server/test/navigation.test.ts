@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
 import { navigate } from "../../src/map/navigation.ts";
+import { readObstructions } from "../../src/map/navigationObstacles.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
 import depthMapIds from "../../src/data/navigation-depth-maps.json" with { type: "json" };
 import { alBasrahSurface, sdkSurface } from "../../src/map/navigationSurfaces.ts";
@@ -15,6 +16,42 @@ const terrain = (height: (x: number, y: number) => number): Heights => ({
   fy: 50,
   k: 1,
   z: Uint16Array.from({ length: 51 ** 2 }, (_, i) => height(i % 51, Math.floor(i / 51))),
+});
+
+test("vehicle detours around a building with a thin fence", () => {
+  const obstacles = readObstructions(
+    [
+      ["solid", [20, 15], [40, 15], [40, 25], [20, 25]],
+      ["fence", [40, 21.3], [50, 21.3], [50, 21.55], [40, 21.55]],
+    ],
+    1.4,
+  );
+  assert.ok(obstacles);
+  const heights = terrain(() => 0);
+  const start = { x: 10, y: 20 };
+  const finish = { x: 60, y: 20 };
+  assert.ok(obstacles(start, finish));
+  assert.ok(obstacles({ x: 45, y: 16 }, { x: 45, y: 26 }));
+  const route = navigate(heights, 100, 100, [], mobility, start, finish, undefined, obstacles);
+  assert.ok(route && route.metres > 50);
+  for (let i = 1; i < route.points.length; i++) {
+    assert.equal(obstacles(route.points[i - 1], route.points[i]), false);
+  }
+  assert.equal(
+    navigate(heights, 100, 100, [], mobility, start, { x: 25, y: 20 }, undefined, obstacles),
+    null,
+  );
+});
+
+test("a motorcycle fits between nearby obstacles where a tank cannot", () => {
+  const data = [
+    ["fence", [12, 12], [52, 12], [52, 13], [12, 13]],
+    ["fence", [12, 15], [52, 15], [52, 16], [12, 16]],
+  ];
+  const start = { x: 10, y: 14 };
+  const finish = { x: 54, y: 14 };
+  assert.equal(readObstructions(data, 0.55)?.(start, finish), false);
+  assert.equal(readObstructions(data, 1.85)?.(start, finish), true);
 });
 
 test("every advertised navigation depth grid is shipped and contains wet and dry terrain", () => {

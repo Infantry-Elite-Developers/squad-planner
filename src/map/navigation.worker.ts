@@ -2,9 +2,12 @@ import { navigate } from "./navigation";
 import { warmHeights } from "../heights";
 import { alBasrahSurface, sdkSurface } from "./navigationSurfaces";
 import { readDepthGrid } from "./navigationDepth";
+import { readObstructions } from "./navigationObstacles";
 import depthMapIds from "../data/navigation-depth-maps.json";
+import obstacleMapIds from "../data/navigation-obstacle-maps.json";
 
 const depthMaps = new Set(depthMapIds);
+const obstacleMaps = new Set<string>(obstacleMapIds);
 
 self.onmessage = async ({
   data: { id, args },
@@ -19,11 +22,17 @@ self.onmessage = async ({
     Parameters<typeof navigate>[6],
   ];
 }>) => {
-  const [heights, depth] = await Promise.all([
+  const clearance = args[3].clearance;
+  const [heights, depth, obstructions] = await Promise.all([
     warmHeights(id),
     depthMaps.has(id)
       ? fetch(`/navigation/${id}-depth.bin`)
           .then(async (res) => (res.ok ? readDepthGrid(await res.arrayBuffer()) : undefined))
+          .catch(() => undefined)
+      : undefined,
+    clearance !== undefined && obstacleMaps.has(id)
+      ? fetch(`/navigation/${id}-obstacles.json`)
+          .then(async (res) => (res.ok ? readObstructions(await res.json(), clearance) : undefined))
           .catch(() => undefined)
       : undefined,
   ]);
@@ -33,7 +42,8 @@ self.onmessage = async ({
       : depth && sdkSurface(id, args[0], args[1], depth);
   if (id !== "albasrah") args[3].offRoad = 1;
   self.postMessage({
-    route: heights ? navigate(heights, ...args, surface) : "missing",
+    route: heights ? navigate(heights, ...args, surface, obstructions) : "missing",
     hasDepth: !!depth,
+    hasObstacles: !!obstructions,
   });
 };
