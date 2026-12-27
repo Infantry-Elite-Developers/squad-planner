@@ -183,6 +183,39 @@ test("Al Basrah FV510 detours around the western canal and can use the road cros
   assert.ok(crossing && crossing.metres < 150);
 });
 
+test("Al Basrah FV510 stays on the west bank via the highway bridge", () => {
+  const raw = readFileSync(new URL("../../public/navigation/albasrah-depth.bin", import.meta.url));
+  const depth = readDepthGrid(Uint8Array.from(raw).buffer);
+  assert.ok(depth);
+  const surface = alBasrahSurface(4000, 4000, depth);
+  const point = (x: number, y: number) => ({ x: x * 4, y: y * 4 });
+  assert.equal(surface(point(604, 404)), "bridge");
+  assert.equal(surface(point(596, 406)), "water");
+  const fv510 = {
+    ...mobility,
+    uphill: 0.6,
+    downhill: 0.75,
+    clearance: 1.65,
+    fordingDepth: 0.85,
+    runningGear: 1,
+  } as const;
+  const route = navigate(
+    terrain(() => 0),
+    4000,
+    4000,
+    [],
+    fv510,
+    point(614, 448),
+    point(580, 146),
+    surface,
+    undefined,
+    approximateMaterialAt("albasrah", 4000, 4000),
+  );
+  assert.ok(route && route.metres < 1500);
+  assert.ok(route.points.every(({ x }) => x <= 625 * 4));
+  assert.ok(route.points.some((p) => p.y > 396 * 4 && p.y < 415 * 4 && surface(p) === "bridge"));
+});
+
 test("Al Basrah's southern channels block direct routes and keep the road crossing open", () => {
   const surface = alBasrahSurface(4000, 4000);
   assert.equal(surface({ x: 550 * 4, y: 765 * 4 }), "water");

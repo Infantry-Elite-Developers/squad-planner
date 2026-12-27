@@ -778,6 +778,14 @@ const westernCanalBridges: Corridor[] = [
   {
     radius: 2.4,
     line: [
+      [602, 396],
+      [604, 404],
+      [607, 415],
+    ],
+  },
+  {
+    radius: 2.4,
+    line: [
       [491, 408],
       [492, 431],
     ],
