@@ -264,6 +264,7 @@ export default function Navigator({ map, border, onClose }: Props) {
           <Polyline
             positions={route.points.map(({ x, y }) => toLatLng(x, y))}
             interactive={false}
+            smoothFactor={0}
             pathOptions={{ color: "#ffd250", weight: 4 }}
           />
         )}
@@ -293,13 +294,12 @@ export default function Navigator({ map, border, onClose }: Props) {
           id === "albasrah" && result?.hasDepth
             ? "Глубина основного русла рассчитана по рельефу SDK. Предел брода оценён по классу движения."
             : result?.hasDepth
-              ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты, типы покрытия и коллизии объектов могут отличаться от игры."
+              ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты и типы покрытия могут отличаться от игры."
               : id === "albasrah"
                 ? "Учтены основное русло, два моста и основные дороги."
-                : "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.",
+                : "Предварительная оценка по рельефу.",
         )}{" "}
         {route !== undefined &&
-          id === "albasrah" &&
           tr(
             result?.hasObstacles
               ? "Учтены контуры статических препятствий из SDK и примерная ширина техники."
