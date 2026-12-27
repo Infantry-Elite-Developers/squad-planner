@@ -4275,3 +4275,26 @@ test("on a phone a swipe along the scrollbar scrolls the open weapon list instea
   await expect.poll(() => book.evaluate((e) => e.scrollTop)).toBeGreaterThan(100);
   await ctx.close();
 });
+
+test("grid letters and numbers stay above the shade outside the border, each in the middle of its square", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await expect(p.locator(".grid-label").first()).toBeVisible();
+  const { labels, shade, gaps } = await p.evaluate(() => {
+    const z = (e: Element) => Number(getComputedStyle(e.closest(".leaflet-pane")!).zIndex);
+    const all = [...document.querySelectorAll(".grid-label")];
+    const mid = (t: string) => {
+      const r = all.find((l) => l.textContent === t)!.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const [a, b, one, two] = ["A", "B", "1", "2"].map(mid);
+    return {
+      labels: Math.min(...all.map(z)),
+      shade: z(document.querySelector(".leaflet-overlay-pane canvas")!),
+      gaps: [(b.x - a.x) / 2 - (a.x - one.x), (two.y - one.y) / 2 - (one.y - a.y)],
+    };
+  });
+  expect(labels).toBeGreaterThan(shade);
+  for (const g of gaps) expect(Math.abs(g)).toBeLessThan(1.5);
+});

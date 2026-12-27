@@ -310,6 +310,7 @@ function GameMap({
     [-0.5, width - 0.5],
   ];
   const renderer = useMemo(() => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }), []);
+  const gridLines = useMemo(() => canvas({ pane: "gridPane", padding: 0.5 }), []);
   const frames = useRef(new Map<string, Frame>());
   const selBelow =
     tool === "pan" &&
@@ -372,7 +373,13 @@ function GameMap({
       <PlayableMask width={width} height={height} border={border} />
       {showGrid && (
         <Pane name="gridPane" style={{ zIndex: 350 }}>
-          <Grid grid100={grid100} grid33={grid33} height={height} width={width} />
+          <Grid
+            grid100={grid100}
+            grid33={grid33}
+            height={height}
+            width={width}
+            renderer={gridLines}
+          />
         </Pane>
       )}
       {children}
