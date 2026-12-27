@@ -24,13 +24,7 @@ self.onmessage = async ({
           .catch(() => undefined)
       : undefined,
   ]);
-  const baseline = id === "albasrah" ? alBasrahSurface(args[0], args[1]) : undefined;
-  const surface: typeof baseline =
-    baseline &&
-    ((point) => {
-      const original = baseline(point);
-      return original === "water" ? (depth?.(point) ?? original) : original;
-    });
+  const surface = id === "albasrah" ? alBasrahSurface(args[0], args[1], depth) : undefined;
   self.postMessage({
     route: heights ? navigate(heights, ...args, surface) : "missing",
     hasDepth: !!depth,

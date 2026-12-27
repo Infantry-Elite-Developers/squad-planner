@@ -255,11 +255,15 @@ function near({ x, y }: Point, { line, radius }: Corridor) {
   return false;
 }
 
-export function alBasrahSurface(width: number, height: number) {
+export function alBasrahSurface(
+  width: number,
+  height: number,
+  depth?: (point: Point) => Extract<Surface, object> | undefined,
+) {
   const size = 1000;
   const cache = new Uint8Array(size * size);
   const names = [undefined, "ground", "road", "water", "bridge"] as const;
-  return ({ x, y }: Point): Surface => {
+  const classify = ({ x, y }: Point): Surface => {
     const p = { x: (x * 1000) / width, y: (y * 1000) / height };
     const col = Math.min(size - 1, Math.max(0, Math.floor(p.x)));
     const row = Math.min(size - 1, Math.max(0, Math.floor(p.y)));
@@ -275,5 +279,9 @@ export function alBasrahSurface(width: number, height: number) {
     const category = bridge ? 4 : isWater ? 3 : roads.some((road) => near(sample, road)) ? 2 : 1;
     cache[index] = category;
     return names[category]!;
+  };
+  return (point: Point) => {
+    const surface = classify(point);
+    return surface === "water" ? (depth?.(point) ?? surface) : surface;
   };
 }

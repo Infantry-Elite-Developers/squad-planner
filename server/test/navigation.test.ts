@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
 import { navigate } from "../../src/map/navigation.ts";
@@ -13,6 +14,20 @@ const terrain = (height: (x: number, y: number) => number): Heights => ({
   fy: 50,
   k: 1,
   z: Uint16Array.from({ length: 51 ** 2 }, (_, i) => height(i % 51, Math.floor(i / 51))),
+});
+
+test("Al Basrah SDK elevations distinguish a ford, an island and the deep channel", () => {
+  const file = new URL("../../public/navigation/albasrah-depth.bin", import.meta.url);
+  const depth = readDepthGrid(Uint8Array.from(readFileSync(file)).buffer);
+  assert.ok(depth);
+  const surface = alBasrahSurface(4000, 4000, depth);
+  const ford = surface({ x: 685 * 4, y: 295 * 4 });
+  const island = surface({ x: 680 * 4, y: 290 * 4 });
+  const channel = surface({ x: 680 * 4, y: 220 * 4 });
+  assert.ok(typeof ford === "object" && ford.depth > 0 && ford.depth <= 0.55);
+  assert.ok(typeof island === "object" && island.depth === 0);
+  assert.ok(typeof channel === "object" && channel.depth > 3);
+  assert.equal(surface({ x: 650 * 4, y: 443 * 4 }), "bridge");
 });
 
 test("SDK depth samples preserve islands above the river surface", () => {
