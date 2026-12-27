@@ -41,6 +41,13 @@
     "water": "/Game/Maps/Goose_Bay/WeatherLayer/WL_Goose_Bay_OpenOcean_Choppy",
     "terrain": "/Game/Maps/Goose_Bay/Goose_Bay"
   },
+  "narva": {
+    "width": 2800,
+    "height": 2800,
+    "layer": "/Game/Maps/Narva/Gameplay_Layers/Narva_RAAS_v1",
+    "water": "/Game/Maps/Narva/WeatherLayer/WL_Narva_River",
+    "terrain": "/Game/Maps/Narva/Sublevels/070_Landscape/L_070_Landscape_Narva"
+  },
   "manicouagan": {
     "width": 4031,
     "height": 4031,
