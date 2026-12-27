@@ -147,6 +147,18 @@ const mappedChannels: Record<string, Corridor[] | undefined> = {
 };
 
 const mappedCrossings: Record<string, Corridor[] | undefined> = {
+  harju: [
+    {
+      radius: 2,
+      line: [
+        [518, 398],
+        [553, 400],
+        [587, 406],
+        [625, 387],
+        [665, 370],
+      ],
+    },
+  ],
   narva: [
     {
       radius: 2.5,
@@ -224,10 +236,10 @@ const mappedLakes: Record<string, XY[][] | undefined> = {
 };
 
 export function mappedWaterSurface(id: string, width: number, height: number) {
-  const channels = mappedChannels[id];
-  if (!channels) return;
+  const channels = mappedChannels[id] ?? [];
   const crossings = mappedCrossings[id] ?? [];
   const lakes = mappedLakes[id] ?? [];
+  if (!channels.length && !crossings.length && !lakes.length) return;
   return ({ x, y }: Point): Surface | undefined => {
     const sample = { x: (x * 1000) / width, y: (y * 1000) / height };
     if (crossings.some((crossing) => near(sample, crossing))) return "bridge";
