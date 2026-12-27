@@ -174,6 +174,14 @@ test("mapped rivers block distinct channels and preserve mapped crossings", () =
   assert.equal(surface("oskil_river", 521, 632), "bridge");
 });
 
+test("Pacific Proving Grounds mask separates the islands from the open ocean", () => {
+  const file = new URL("../../public/navigation/pacificprovinggrounds-water.bin", import.meta.url);
+  const sample = readDepthGrid(Uint8Array.from(readFileSync(file)).buffer);
+  assert.ok(sample);
+  assert.equal(sample({ x: (170 * 4032) / 650, y: (470 * 4032) / 650 })?.depth, 0);
+  assert.ok((sample({ x: 2000, y: 1200 })?.depth ?? 0) > 3);
+});
+
 test("vehicle detours around a building with a thin fence", () => {
   const obstacles = readObstructions(
     [
