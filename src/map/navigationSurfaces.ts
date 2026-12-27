@@ -148,6 +148,45 @@ const water: XY[][] = [
 
 const roads: Corridor[] = [
   {
+    radius: 1.8,
+    line: [
+      [391, 556],
+      [391, 592],
+      [391, 607],
+      [387, 616],
+      [378, 626],
+      [360, 638],
+      [351, 651],
+      [348, 661],
+      [348, 676],
+    ],
+  },
+  {
+    radius: 2,
+    line: [
+      [497, 175],
+      [499, 200],
+      [492, 235],
+      [491, 287],
+      [491, 371],
+      [492, 405],
+      [493, 461],
+      [495, 539],
+      [492, 598],
+      [493, 691],
+    ],
+  },
+  {
+    radius: 2,
+    line: [
+      [302, 556],
+      [347, 557],
+      [391, 556],
+      [454, 556],
+      [548, 556],
+    ],
+  },
+  {
     radius: 2.8,
     line: [
       [153, 0],
@@ -304,6 +343,72 @@ const island: XY[] = [
   [659, 429],
   [650, 404],
   [656, 375],
+];
+
+const westernCanals: Corridor[] = [
+  {
+    radius: 4.2,
+    line: [
+      [310, 508],
+      [324, 513],
+      [339, 526],
+      [349, 536],
+      [355, 523],
+      [364, 514],
+      [376, 516],
+      [392, 507],
+      [412, 498],
+      [441, 493],
+      [462, 484],
+      [468, 468],
+      [474, 449],
+      [480, 434],
+      [490, 420],
+      [507, 416],
+      [535, 412],
+      [559, 413],
+      [582, 410],
+      [605, 404],
+      [626, 402],
+    ],
+  },
+  {
+    radius: 3.5,
+    line: [
+      [305, 566],
+      [322, 562],
+      [336, 569],
+      [347, 562],
+      [350, 546],
+      [349, 536],
+    ],
+  },
+  {
+    radius: 3.1,
+    line: [
+      [344, 562],
+      [346, 577],
+      [352, 595],
+      [347, 606],
+    ],
+  },
+];
+
+const westernCanalBridges: Corridor[] = [
+  {
+    radius: 2.4,
+    line: [
+      [491, 408],
+      [492, 431],
+    ],
+  },
+  {
+    radius: 2.5,
+    line: [
+      [336, 557],
+      [364, 557],
+    ],
+  },
 ];
 
 function near({ x, y }: Point, { line, radius }: Corridor) {
@@ -555,25 +660,38 @@ export function alBasrahSurface(
   const size = 1000;
   const cache = new Uint8Array(size * size);
   const names = [undefined, "ground", "road", "water", "bridge"] as const;
-  const classify = ({ x, y }: Point): Surface => {
+  const classify = ({ x, y }: Point) => {
     const p = { x: (x * 1000) / width, y: (y * 1000) / height };
     const col = Math.min(size - 1, Math.max(0, Math.floor(p.x)));
     const row = Math.min(size - 1, Math.max(0, Math.floor(p.y)));
     const index = row * size + col;
-    const cached = names[cache[index]];
+    const cached = cache[index];
     if (cached) return cached;
     const sample = { x: col + 0.5, y: row + 0.5 };
-    const isWater =
+    const mainRiver =
       sample.x >= 610 &&
       water.some((polygon) => inside(sample, polygon)) &&
       !inside(sample, island);
-    const bridge = roads.some((road) => road.bridge && near(sample, road));
-    const category = bridge ? 4 : isWater ? 3 : roads.some((road) => near(sample, road)) ? 2 : 1;
+    const canal = westernCanals.some((channel) => near(sample, channel));
+    const bridge =
+      roads.some((road) => road.bridge && near(sample, road)) ||
+      westernCanalBridges.some((crossing) => near(sample, crossing));
+    const category = bridge
+      ? 4
+      : mainRiver
+        ? 3
+        : canal
+          ? 5
+          : roads.some((road) => near(sample, road))
+            ? 2
+            : 1;
     cache[index] = category;
-    return names[category]!;
+    return category;
   };
   return (point: Point) => {
-    const surface = classify(point);
-    return surface === "water" ? (depth?.(point) ?? surface) : surface;
+    const category = classify(point);
+    if (category === 3) return depth?.(point) ?? "water";
+    if (category === 5) return "water";
+    return names[category]!;
   };
 }

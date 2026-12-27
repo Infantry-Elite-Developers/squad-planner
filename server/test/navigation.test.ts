@@ -109,6 +109,52 @@ test("Al Basrah estimates different speeds for a road, a field and open sand", (
   assert.ok(road[0] > field[0] && field[0] > sand[0]);
 });
 
+test("Al Basrah FV510 detours around the western canal and can use the road crossing", () => {
+  const raw = readFileSync(new URL("../../public/navigation/albasrah-depth.bin", import.meta.url));
+  const depth = readDepthGrid(Uint8Array.from(raw).buffer);
+  assert.ok(depth);
+  const surface = alBasrahSurface(4000, 4000, depth);
+  const point = (x: number, y: number) => ({ x: x * 4, y: y * 4 });
+  assert.equal(surface(point(466, 473)), "water");
+  assert.equal(surface(point(492, 421)), "bridge");
+  const fv510 = {
+    ...mobility,
+    uphill: 0.6,
+    downhill: 0.75,
+    fordingDepth: 0.85,
+    runningGear: 1,
+  } as const;
+  const heights = terrain(() => 0);
+  const materials = approximateMaterialAt("albasrah", 4000, 4000);
+  const route = navigate(
+    heights,
+    4000,
+    4000,
+    [],
+    fv510,
+    point(460, 457),
+    point(471, 486),
+    surface,
+    undefined,
+    materials,
+  );
+  assert.ok(route && route.metres > 200);
+  assert.ok(route.points.some((p) => surface(p) === "bridge"));
+  const crossing = navigate(
+    heights,
+    4000,
+    4000,
+    [],
+    fv510,
+    point(491, 402),
+    point(492, 436),
+    surface,
+    undefined,
+    materials,
+  );
+  assert.ok(crossing && crossing.metres < 150);
+});
+
 test("vehicle detours around a building with a thin fence", () => {
   const obstacles = readObstructions(
     [
