@@ -1451,7 +1451,7 @@ test("a RAAS point shows its chance and a picked point changes the chances of th
     "Antenna Compound33%",
     "Fermont17%",
     "Patrol Base17%",
-    "Old Van Doo Garrison33%",
+    "Old Van Doo Garrison50%",
   ]);
   await p.locator(".flag.next", { hasText: "Old Van Doo Garrison" }).locator(".num").click();
   await expect(next.locator("b")).toHaveText(["50%", "50%"]);
@@ -1488,6 +1488,88 @@ test("pointing at a RAAS point dims the points that cannot come with it and show
   await expect(dim).not.toHaveCount(0);
   await p.mouse.move(5, 400);
   await expect(dim).toHaveCount(0);
+});
+
+test("on RAAS the points show after a main is picked, and the pick survives a reload", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, {
+    ...invasion("manicouagan", "Manicouagan_RAAS_v2"),
+    us: null,
+  });
+  const mains = p.locator(".mainpt");
+  await expect(mains.locator("b")).toHaveText(["Наш мейн?", "Наш мейн?"]);
+  await expect(p.locator(".flag")).toHaveCount(0);
+  await mains.nth(1).locator(".sq").click();
+  await expect(p.locator(".flag.next").first()).toBeVisible();
+  await expect(mains.nth(1)).toHaveClass(/us/);
+  await expect(mains.locator("b")).toHaveCount(0);
+  await expect.poll(() => p.evaluate(() => JSON.parse(localStorage.getItem("sqp:v1")!).us)).toBe(1);
+  await p.reload();
+  await expect(p.locator(".flag.next").first()).toBeVisible();
+});
+
+test("pointing at a RAAS point draws its lanes and lists its steps with their chances", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("manicouagan", "Manicouagan_RAAS_v2"), us: 0 });
+  const garrison = p.locator(".flag", { hasText: "Old Van Doo Garrison" }).locator(".num");
+  const lanes = p.locator(".leaflet-lanePane-pane, .leaflet-lane-pane").locator("canvas, svg");
+  const card = p.locator(".lane-card");
+  await garrison.hover();
+  await expect(card).toContainText("1-я точка33%");
+  await expect(card.locator("i").first()).toBeVisible();
+  await expect(lanes).toHaveCount(1);
+  await p.mouse.move(5, 400);
+  await expect(card).toHaveCount(0);
+});
+
+test("a picked RAAS chain shows leg lengths, a right click releases one point and a click releases the rest", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("manicouagan", "Manicouagan_RAAS_v2"), us: 0 });
+  const picked = p.locator(".flag.pk");
+  const legs = p.locator(".leg-len");
+  await expect(legs).toHaveCount(0);
+  await p.locator(".flag.next", { hasText: "Old Van Doo Garrison" }).locator(".num").click();
+  await expect(legs.first()).toHaveText(/^[\d.]+ (м|км)$/);
+  while ((await picked.count()) < 3) {
+    const had = await picked.count();
+    await p.locator(".flag.next .num").first().click();
+    await expect.poll(() => picked.count()).toBeGreaterThan(had);
+  }
+  const all = await picked.count();
+  const nums = () =>
+    picked
+      .locator(".num")
+      .allTextContents()
+      .then((t) => t.sort());
+  const before = await nums();
+  await p
+    .locator(".flag.pk", { hasText: "Old Van Doo Garrison" })
+    .locator(".num")
+    .click({ button: "right" });
+  await expect(picked).toHaveCount(all - 1);
+  expect(await nums()).toEqual(before.filter((n) => n !== "1"));
+  await picked
+    .filter({ has: p.locator(".num", { hasText: /^2$/ }) })
+    .locator(".num")
+    .click();
+  await expect(picked).toHaveCount(0);
+});
+
+test("invasion counts points from the attackers whichever side is ours", async ({ browser }) => {
+  const p = await open(browser, null, { ...invasion("albasrah", "AlBasrah_Invasion_v1"), us: 0 });
+  const first = p.locator(".flag").filter({ has: p.locator(".num", { hasText: /^1$/ }) });
+  await expect(first.first()).toBeVisible();
+  const names = await first
+    .locator(".nm")
+    .evaluateAll((e) => e.map((x) => x.firstChild!.textContent));
+  await p.locator(".mainpt").nth(1).locator(".sq").click();
+  await expect(p.locator(".mainpt").nth(1)).toHaveClass(/us/);
+  expect(
+    await first.locator(".nm").evaluateAll((e) => e.map((x) => x.firstChild!.textContent)),
+  ).toEqual(names);
 });
 
 test("RAAS points in the same place stand side by side and each can be pointed at", async ({

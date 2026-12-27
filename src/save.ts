@@ -12,7 +12,7 @@ export type Saved = {
   owner?: string;
   mapId: string;
   layerId: string;
-  us: 0 | 1;
+  us: 0 | 1 | null;
   picked: number[];
   own?: Record<string, number>;
   plans: Record<string, Placed[]>;
@@ -79,7 +79,7 @@ export type Shared = {
   v: 1;
   m: string;
   l: string;
-  u: 0 | 1;
+  u: 0 | 1 | 2;
   p: number[];
   o: Placed[];
   d: Drawing[];
@@ -92,6 +92,9 @@ export type Shared = {
   mg?: Gun[];
   mt?: Mark[];
 };
+
+export const mainOf = (u: unknown): 0 | 1 | null => (u === 2 ? null : u === 1 ? 1 : 0);
+export const mainCode = (main: 0 | 1 | null) => main ?? 2;
 
 const toB64 = (b: Uint8Array) => {
   let s = "";
