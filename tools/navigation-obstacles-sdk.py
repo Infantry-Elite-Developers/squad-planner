@@ -1,4 +1,5 @@
 import json
+import importlib.util
 import os
 import re
 from pathlib import Path
@@ -69,6 +70,7 @@ def export_obstacles(level, target, dimensions=None):
         raise RuntimeError("Zero vehicle-blocking footprints exported")
     target.write_text(json.dumps(sorted(footprints), separators=(",", ":")), encoding="utf-8")
     unreal.log(f"SQP {target.stem}: {len(footprints)} vehicle-blocking footprints")
+    return ox, oy
 
 
 def main():
@@ -79,10 +81,20 @@ def main():
     configs = json.loads(Path(__file__).with_name("navigation-sdk-layers.json").read_text(encoding="utf-8"))
     directory = Path(os.environ["SQUAD_NAV_EXPORT_DIR"])
     directory.mkdir(parents=True, exist_ok=True)
+    sample_materials = None
+    if os.environ.get("SQUAD_NAV_WITH_MATERIALS") == "1":
+        spec = importlib.util.spec_from_file_location(
+            "navigation_materials", Path(__file__).with_name("navigation-materials-sdk.py")
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        sample_materials = module.sample_materials
     for key in os.environ["SQUAD_NAV_MAPS"].split(","):
         try:
             width, height, level = configs[key]
-            export_obstacles(level, directory / f"{key}-obstacles.json", (width, height))
+            ox, oy = export_obstacles(level, directory / f"{key}-obstacles.json", (width, height))
+            if sample_materials:
+                sample_materials(ox, oy, width, height, directory / f"{key}-materials")
         except Exception as error:
             unreal.log_warning(f"SQP {key}: {error}")
         unreal.SystemLibrary.collect_garbage()
