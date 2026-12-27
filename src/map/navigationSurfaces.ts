@@ -147,6 +147,17 @@ const mappedChannels: Record<string, Corridor[] | undefined> = {
 };
 
 const mappedCrossings: Record<string, Corridor[] | undefined> = {
+  black_coast: [
+    {
+      radius: 2,
+      line: [
+        [453, 646],
+        [472, 644],
+        [510, 645],
+        [534, 641],
+      ],
+    },
+  ],
   harju: [
     {
       radius: 2,
@@ -191,6 +202,18 @@ const mappedCrossings: Record<string, Corridor[] | undefined> = {
         [508, 609],
         [521, 632],
         [540, 659],
+      ],
+    },
+  ],
+  sanxian: [
+    {
+      radius: 2,
+      line: [
+        [168, 189],
+        [195, 199],
+        [224, 207],
+        [244, 216],
+        [273, 244],
       ],
     },
   ],
