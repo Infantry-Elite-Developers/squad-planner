@@ -9,7 +9,14 @@ export function readDepthGrid(buffer: ArrayBuffer) {
   const cols = view.getUint16(12, true);
   const rows = view.getUint16(14, true);
   const level = view.getFloat32(16, true);
-  if (cols < 2 || rows < 2 || !(step > 0) || buffer.byteLength !== 20 + cols * rows * 2) return;
+  if (
+    cols < 2 ||
+    rows < 2 ||
+    ![x, y, step, level].every(Number.isFinite) ||
+    step <= 0 ||
+    buffer.byteLength !== 20 + cols * rows * 2
+  )
+    return;
   const read = (col: number, row: number) => view.getInt16(20 + (row * cols + col) * 2, true);
   return (point: Point) => {
     const u = (point.x - x) / step;

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
 import { navigate } from "../../src/map/navigation.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
+import depthMapIds from "../../src/data/navigation-depth-maps.json" with { type: "json" };
 import { alBasrahSurface } from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
@@ -14,6 +15,22 @@ const terrain = (height: (x: number, y: number) => number): Heights => ({
   fy: 50,
   k: 1,
   z: Uint16Array.from({ length: 51 ** 2 }, (_, i) => height(i % 51, Math.floor(i / 51))),
+});
+
+test("every advertised navigation depth grid is shipped and contains wet and dry terrain", () => {
+  for (const id of depthMapIds) {
+    const file = new URL(`../../public/navigation/${id}-depth.bin`, import.meta.url);
+    const data = readFileSync(file);
+    assert.ok(readDepthGrid(Uint8Array.from(data).buffer), id);
+    let dry = 0;
+    let wet = 0;
+    for (let i = 20; i < data.length; i += 2) {
+      const depth = data.readInt16LE(i);
+      if (depth <= 0) dry++;
+      else if (depth < 32767) wet++;
+    }
+    assert.ok(dry > 32 && wet > 32, id);
+  }
 });
 
 test("Al Basrah SDK elevations distinguish a ford, an island and the deep channel", () => {
@@ -28,6 +45,18 @@ test("Al Basrah SDK elevations distinguish a ford, an island and the deep channe
   assert.ok(typeof island === "object" && island.depth === 0);
   assert.ok(typeof channel === "object" && channel.depth > 3);
   assert.equal(surface({ x: 650 * 4, y: 443 * 4 }), "bridge");
+});
+
+test("Harju routes dry terrain and blocks the bay for a land vehicle", () => {
+  const file = new URL("../../public/navigation/harju-depth.bin", import.meta.url);
+  const depth = readDepthGrid(Uint8Array.from(readFileSync(file)).buffer);
+  assert.ok(depth);
+  const surface = (point: { x: number; y: number }) => depth(point) ?? "water";
+  const dry = { x: 1971, y: 1165 };
+  const bay = { x: 2016, y: 2778 };
+  assert.equal(depth(dry)?.depth, 0);
+  assert.ok((depth(bay)?.depth ?? 0) > 10);
+  assert.equal(navigate(terrain(() => 0), 4032, 4032, [], mobility, dry, bay, surface), null);
 });
 
 test("SDK depth samples preserve islands above the river surface", () => {

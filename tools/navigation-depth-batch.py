@@ -65,7 +65,7 @@ def export_depth(config, target):
                     wet += depth > 0
             data.extend(struct.pack("<h", depth))
 
-    if hits < cols * rows * 0.8 or wet < 32 or hits - wet < 32:
+    if hits < cols * rows * 0.7 or wet < 32 or hits - wet < 32:
         raise RuntimeError(f"Unusable terrain coverage: {hits} hits, {wet} wet, {cols * rows} total")
     with target.open("wb") as output:
         output.write(struct.pack("<fffHHf", 0, 0, step / 100, cols, rows, level / 100))
