@@ -58,16 +58,14 @@ def export_materials(config, target):
 
 
 def main():
-    configs = json.loads(Path(__file__).with_name("navigation-depth-maps.json").read_text(encoding="utf-8"))
-    configs["albasrah"] = {
-        "width": 4000, "height": 4000, "materialStep": 500,
-        "layer": "/Al_Basrah/Maps/Gameplay_Layers/AlBasrah_AAS_v1",
-    }
+    layers = json.loads(Path(__file__).with_name("navigation-sdk-layers.json").read_text(encoding="utf-8"))
     directory = Path(os.environ["SQUAD_NAV_EXPORT_DIR"])
     directory.mkdir(parents=True, exist_ok=True)
     for key in os.environ["SQUAD_NAV_MAPS"].split(","):
         try:
-            export_materials(configs[key], directory / f"{key}-materials")
+            width, height, layer = layers[key]
+            config = {"width": width, "height": height, "layer": layer}
+            export_materials(config, directory / f"{key}-materials")
         except Exception as error:
             unreal.log_warning(f"SQP {key}: {error}")
         unreal.SystemLibrary.collect_garbage()
