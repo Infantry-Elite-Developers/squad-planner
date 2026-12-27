@@ -1,5 +1,6 @@
 import type { Point } from "./coords.ts";
 import { inside } from "./navigation.ts";
+import { approximateMaterials, type MaterialAt } from "./navigationMaterials.ts";
 
 type XY = [number, number];
 type Corridor = { line: XY[]; radius: number; bridge?: boolean };
@@ -322,6 +323,228 @@ function near({ x, y }: Point, { line, radius }: Corridor) {
     if ((x - a - t * dx) ** 2 + (y - b - t * dy) ** 2 <= radius ** 2) return true;
   }
   return false;
+}
+
+const mutahaRoads: Corridor[] = [
+  {
+    radius: 2,
+    line: [
+      [0, 241],
+      [42, 274],
+      [73, 321],
+      [107, 384],
+      [142, 424],
+      [183, 427],
+      [321, 427],
+      [353, 438],
+      [382, 467],
+      [423, 496],
+      [518, 508],
+      [640, 509],
+      [765, 514],
+      [800, 547],
+      [830, 555],
+      [862, 590],
+      [899, 594],
+      [1000, 611],
+    ],
+  },
+  {
+    radius: 2.3,
+    line: [
+      [491, 0],
+      [511, 76],
+      [524, 116],
+      [521, 153],
+      [497, 265],
+      [488, 306],
+      [486, 384],
+      [460, 555],
+      [471, 591],
+      [517, 683],
+      [560, 743],
+      [580, 810],
+      [608, 893],
+      [630, 989],
+    ],
+  },
+];
+
+const mutahaFields: XY[][] = [
+  [
+    [123, 546],
+    [234, 540],
+    [304, 500],
+    [363, 531],
+    [324, 659],
+    [282, 743],
+    [183, 748],
+    [197, 657],
+  ],
+  [
+    [471, 630],
+    [524, 646],
+    [585, 642],
+    [706, 655],
+    [741, 703],
+    [687, 800],
+    [628, 825],
+    [539, 756],
+  ],
+  [
+    [539, 176],
+    [694, 155],
+    [718, 217],
+    [748, 317],
+    [742, 385],
+    [610, 361],
+    [574, 288],
+    [539, 254],
+  ],
+];
+
+const basrahFields: XY[][] = [
+  [
+    [745, 15],
+    [837, 5],
+    [915, 82],
+    [878, 146],
+    [833, 228],
+    [787, 253],
+    [737, 238],
+  ],
+  [
+    [739, 187],
+    [813, 165],
+    [841, 212],
+    [829, 299],
+    [786, 337],
+    [732, 318],
+    [736, 254],
+  ],
+  [
+    [761, 490],
+    [832, 440],
+    [864, 457],
+    [857, 540],
+    [834, 628],
+    [787, 652],
+    [748, 588],
+  ],
+  [
+    [305, 462],
+    [410, 459],
+    [443, 487],
+    [492, 498],
+    [496, 547],
+    [389, 557],
+    [331, 532],
+  ],
+];
+
+const builtUp: Record<string, XY[][]> = {
+  mutaha: [
+    [
+      [149, 211],
+      [261, 202],
+      [316, 273],
+      [388, 309],
+      [381, 409],
+      [170, 421],
+      [142, 373],
+    ],
+    [
+      [143, 431],
+      [347, 432],
+      [337, 484],
+      [259, 552],
+      [158, 542],
+    ],
+    [
+      [558, 379],
+      [683, 369],
+      [768, 431],
+      [831, 471],
+      [816, 623],
+      [738, 654],
+      [600, 648],
+      [559, 518],
+    ],
+    [
+      [415, 468],
+      [497, 500],
+      [513, 563],
+      [483, 603],
+      [399, 581],
+    ],
+  ],
+  albasrah: [
+    [
+      [177, 323],
+      [413, 321],
+      [466, 369],
+      [461, 420],
+      [203, 421],
+      [147, 391],
+    ],
+    [
+      [285, 158],
+      [424, 168],
+      [455, 234],
+      [408, 270],
+      [302, 251],
+      [273, 212],
+    ],
+    [
+      [495, 540],
+      [619, 490],
+      [660, 525],
+      [679, 643],
+      [696, 728],
+      [591, 775],
+      [470, 746],
+      [454, 655],
+    ],
+  ],
+};
+
+export function approximateMaterialAt(
+  id: string,
+  width: number,
+  height: number,
+): MaterialAt | undefined {
+  if (id !== "albasrah" && id !== "mutaha") return;
+  const basrah = id === "albasrah";
+  const corridors = basrah ? roads : mutahaRoads;
+  const fields = basrah ? basrahFields : mutahaFields;
+  const urban = builtUp[id];
+  const cache = new Uint8Array(1000 * 1000);
+  const types = [
+    undefined,
+    approximateMaterials.asphalt,
+    approximateMaterials.cropfield,
+    approximateMaterials.gravel,
+    approximateMaterials.sand,
+    approximateMaterials.dirt,
+  ];
+  return ({ x, y }) => {
+    const col = Math.min(999, Math.max(0, Math.floor((x * 1000) / width)));
+    const row = Math.min(999, Math.max(0, Math.floor((y * 1000) / height)));
+    const index = row * 1000 + col;
+    if (!cache[index]) {
+      const sample = { x: col + 0.5, y: row + 0.5 };
+      cache[index] = corridors.some((road) => near(sample, road))
+        ? 1
+        : fields.some((polygon) => inside(sample, polygon))
+          ? 2
+          : urban.some((polygon) => inside(sample, polygon))
+            ? 3
+            : basrah
+              ? 4
+              : 5;
+    }
+    return types[cache[index]];
+  };
 }
 
 export function alBasrahSurface(

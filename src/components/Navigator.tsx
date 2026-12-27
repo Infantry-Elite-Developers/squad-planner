@@ -106,6 +106,7 @@ export default function Navigator({ map, border, onClose }: Props) {
     hasDepth: boolean;
     hasObstacles: boolean;
     hasMaterials: boolean;
+    hasSdkMaterials: boolean;
   }>();
   const { width, height, id } = map;
   const bounds = mapBounds(width, height);
@@ -152,6 +153,7 @@ export default function Navigator({ map, border, onClose }: Props) {
       hasDepth: boolean;
       hasObstacles: boolean;
       hasMaterials: boolean;
+      hasSdkMaterials: boolean;
     }>) => setResult({ start, finish, vehicle, ...data });
     worker.onerror = () =>
       setResult({
@@ -162,6 +164,7 @@ export default function Navigator({ map, border, onClose }: Props) {
         hasDepth: false,
         hasObstacles: false,
         hasMaterials: false,
+        hasSdkMaterials: false,
       });
     worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
     return () => worker.terminate();
@@ -312,7 +315,11 @@ export default function Navigator({ map, border, onClose }: Props) {
         )}{" "}
         {route !== undefined &&
           result?.hasMaterials &&
-          tr("Учитываются покрытия из SDK. Скорость и сцепление оценочные.")}{" "}
+          tr(
+            result.hasSdkMaterials
+              ? "Учитываются покрытия из SDK. Скорость и сцепление оценочные."
+              : "Типы покрытия определены по карте. Скорость и сцепление оценочные.",
+          )}{" "}
         {route !== undefined &&
           tr(
             result?.hasObstacles

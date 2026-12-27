@@ -1,6 +1,6 @@
 import type { Point } from "./coords.ts";
 
-type SurfaceRates = readonly [wheel: number, track: number, foot: number, traction: number];
+export type SurfaceRates = readonly [wheel: number, track: number, foot: number, traction: number];
 export type MaterialAt = (p: Point) => SurfaceRates | undefined;
 
 const asphalt = [1, 1, 1, 1] as const;
@@ -25,6 +25,14 @@ const materials: Record<string, SurfaceRates> = {
   snowwet: [0.45, 0.73, 0.78, 0.66],
   mud_light: [0.42, 0.67, 0.78, 0.69],
   mud_deep: [0.38, 0.58, 0.68, 0.58],
+};
+
+export const approximateMaterials = {
+  asphalt,
+  gravel,
+  dirt: materials.dirt,
+  cropfield: materials.cropfield,
+  sand: materials.sand,
 };
 
 export function readMaterialGrid(buffer: ArrayBuffer, names: unknown): MaterialAt | undefined {

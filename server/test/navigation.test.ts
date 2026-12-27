@@ -8,7 +8,12 @@ import { readObstructions } from "../../src/map/navigationObstacles.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
 import depthMapIds from "../../src/data/navigation-depth-maps.json" with { type: "json" };
 import obstacleMapIds from "../../src/data/navigation-obstacle-maps.json" with { type: "json" };
-import { alBasrahSurface, sdkSurface } from "../../src/map/navigationSurfaces.ts";
+import materialMapIds from "../../src/data/navigation-material-maps.json" with { type: "json" };
+import {
+  alBasrahSurface,
+  approximateMaterialAt,
+  sdkSurface,
+} from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
 const terrain = (height: (x: number, y: number) => number): Heights => ({
@@ -63,6 +68,45 @@ test("SDK surfaces can send wheeled vehicles around mud while tracks cross it", 
   assert.ok(wheels && tracks);
   assert.ok(wheels.points.some((p) => p.y < 14));
   assert.ok(tracks.metres < wheels.metres);
+});
+
+test("shipped SDK surface grids contain more than one routable material", () => {
+  for (const id of materialMapIds) {
+    const file = (ext: string) =>
+      new URL(`../../public/navigation/${id}-materials.${ext}`, import.meta.url);
+    const data = readFileSync(file("bin"));
+    const lookup = readMaterialGrid(
+      Uint8Array.from(data).buffer,
+      JSON.parse(readFileSync(file("json"), "utf8")),
+    );
+    assert.ok(lookup, id);
+    const step = data.readFloatLE(0);
+    const cols = data.readUInt16LE(4);
+    const materials = new Set(
+      data
+        .subarray(8)
+        .reduce((samples, code, index) => {
+          if (samples.has(code)) return samples;
+          const x = ((index % cols) + 0.5) * step;
+          const y = (Math.floor(index / cols) + 0.5) * step;
+          samples.set(code, lookup({ x, y }));
+          return samples;
+        }, new Map<number, ReturnType<typeof lookup>>())
+        .values(),
+    );
+    materials.delete(undefined);
+    assert.ok(materials.size > 1, id);
+  }
+});
+
+test("Al Basrah estimates different speeds for a road, a field and open sand", () => {
+  const at = approximateMaterialAt("albasrah", 4000, 4000);
+  assert.ok(at);
+  const road = at({ x: 488 * 4, y: 400 * 4 });
+  const field = at({ x: 405 * 4, y: 505 * 4 });
+  const sand = at({ x: 100 * 4, y: 360 * 4 });
+  assert.ok(road && field && sand);
+  assert.ok(road[0] > field[0] && field[0] > sand[0]);
 });
 
 test("vehicle detours around a building with a thin fence", () => {

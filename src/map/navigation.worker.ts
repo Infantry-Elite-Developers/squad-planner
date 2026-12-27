@@ -1,6 +1,6 @@
 import { navigate } from "./navigation";
 import { warmHeights } from "../heights";
-import { alBasrahSurface, sdkSurface } from "./navigationSurfaces";
+import { alBasrahSurface, approximateMaterialAt, sdkSurface } from "./navigationSurfaces";
 import { readDepthGrid } from "./navigationDepth";
 import { readObstructions } from "./navigationObstacles";
 import { readMaterialGrid } from "./navigationMaterials";
@@ -36,7 +36,7 @@ self.onmessage = async ({
 }>) => {
   const clearance = args[3].clearance;
   const needsObstacles = clearance !== undefined && obstacleMaps.has(id);
-  const [heights, depth, obstructions, materials] = await Promise.all([
+  const [heights, depth, obstructions, sdkMaterials] = await Promise.all([
     warmHeights(id),
     depthMaps.has(id)
       ? fetch(`/navigation/${id}-depth.bin`)
@@ -50,6 +50,11 @@ self.onmessage = async ({
       : undefined,
     materialMaps.has(id) ? loadMaterials(id).catch(() => undefined) : undefined,
   ]);
+  const approximate = approximateMaterialAt(id, args[0], args[1]);
+  const materials =
+    sdkMaterials && approximate
+      ? (point: Parameters<typeof approximate>[0]) => sdkMaterials(point) ?? approximate(point)
+      : (sdkMaterials ?? approximate);
   const surface =
     id === "albasrah"
       ? alBasrahSurface(args[0], args[1], depth)
@@ -63,5 +68,6 @@ self.onmessage = async ({
     hasDepth: !!depth,
     hasObstacles: !!obstructions,
     hasMaterials: !!materials,
+    hasSdkMaterials: !!sdkMaterials,
   });
 };
