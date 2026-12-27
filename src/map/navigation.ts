@@ -142,16 +142,18 @@ export function navigate(
         const crossSlope = Math.abs(elevation(left) - elevation(right)) / (2 * clearance);
         if (crossSlope > mobility.uphill * traction) return Infinity;
       }
-      const wet =
-        (typeof currentSurface === "object" && currentSurface.depth > 0) ||
-        (typeof previousSurface === "object" && previousSurface.depth > 0);
+      const waterDepth = Math.max(
+        typeof currentSurface === "object" ? currentSurface.depth : 0,
+        typeof previousSurface === "object" ? previousSurface.depth : 0,
+      );
       const before = previousMaterial?.[runningGear] ?? fallback(previousSurface);
       const after = currentMaterial?.[runningGear] ?? fallback(currentSurface);
-      const surfaceFactor = wet
-        ? 0.4
-        : previousMaterial || currentMaterial
-          ? 2 / (1 / before + 1 / after)
-          : Math.min(before, after);
+      const surfaceFactor =
+        waterDepth > 0
+          ? 0.8 - 0.4 * Math.min(1, waterDepth / (mobility.fordingDepth ?? waterDepth))
+          : previousMaterial || currentMaterial
+            ? 2 / (1 / before + 1 / after)
+            : Math.min(before, after);
       total +=
         (run * Math.hypot(1, grade) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) /
         (speed * surfaceFactor);

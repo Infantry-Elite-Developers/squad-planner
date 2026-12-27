@@ -41,7 +41,7 @@ self.onmessage = async ({
   ];
 }>) => {
   const clearance = args[3].clearance;
-  const needsObstacles = clearance !== undefined && obstacleMaps.has(id);
+  const needsObstacles = obstacleMaps.has(id);
   const needsDepth = depthMaps.has(id);
   const needsCoastMask = id === "pacificprovinggrounds";
   const [heights, depth, obstructions, sdkMaterials] = await Promise.all([
@@ -53,7 +53,11 @@ self.onmessage = async ({
       : undefined,
     needsObstacles
       ? fetch(`/navigation/${id}-obstacles.json`)
-          .then(async (res) => (res.ok ? readObstructions(await res.json(), clearance) : undefined))
+          .then(async (res) =>
+            res.ok
+              ? readObstructions(await res.json(), clearance ?? 0.3, clearance !== undefined)
+              : undefined,
+          )
           .catch(() => undefined)
       : undefined,
     materialMaps.has(id) ? loadMaterials(id).catch(() => undefined) : undefined,
@@ -88,7 +92,8 @@ self.onmessage = async ({
         ? navigate(heights, ...args, surface, obstructions, materials)
         : "missing",
     hasDepth: !!depth && !needsCoastMask,
-    hasObstacles: !!obstructions,
+    hasObstacles: !!obstructions && clearance !== undefined,
+    hasInfantryObstacles: !!obstructions && clearance === undefined,
     hasMaterials: !!materials,
     hasSdkMaterials: !!sdkMaterials,
     hasMappedWater: !!mappedWater || (needsCoastMask && !!depth),

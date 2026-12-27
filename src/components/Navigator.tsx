@@ -105,6 +105,7 @@ export default function Navigator({ map, border, onClose }: Props) {
     route: Route | null | "missing";
     hasDepth: boolean;
     hasObstacles: boolean;
+    hasInfantryObstacles: boolean;
     hasMaterials: boolean;
     hasSdkMaterials: boolean;
     hasMappedWater: boolean;
@@ -153,6 +154,7 @@ export default function Navigator({ map, border, onClose }: Props) {
       route: Route | null | "missing";
       hasDepth: boolean;
       hasObstacles: boolean;
+      hasInfantryObstacles: boolean;
       hasMaterials: boolean;
       hasSdkMaterials: boolean;
       hasMappedWater: boolean;
@@ -165,6 +167,7 @@ export default function Navigator({ map, border, onClose }: Props) {
         route: "missing",
         hasDepth: false,
         hasObstacles: false,
+        hasInfantryObstacles: false,
         hasMaterials: false,
         hasSdkMaterials: false,
         hasMappedWater: false,
@@ -329,7 +332,9 @@ export default function Navigator({ map, border, onClose }: Props) {
           tr(
             result?.hasObstacles
               ? "Учтены контуры статических препятствий из SDK и примерная ширина техники."
-              : "Коллизии объектов не учтены.",
+              : result?.hasInfantryObstacles
+                ? "Для пехоты учтены здания. Возможность перелезть ограду оценочная."
+                : "Коллизии объектов не учтены.",
           )}{" "}
         {tr(
           speedLimit(vehicle)

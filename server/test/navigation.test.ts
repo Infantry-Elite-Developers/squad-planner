@@ -244,6 +244,19 @@ test("a motorcycle fits between nearby obstacles where a tank cannot", () => {
   assert.equal(readObstructions(data, 1.85)?.(start, finish), true);
 });
 
+test("infantry may cross a fence but still avoids a solid footprint", () => {
+  const data = [
+    ["fence", [10, 10], [20, 10], [20, 11], [10, 11]],
+    ["solid", [10, 20], [20, 20], [20, 25], [10, 25]],
+  ];
+  const vehicle = readObstructions(data, 1.4);
+  const infantry = readObstructions(data, 0.3, false);
+  assert.ok(vehicle && infantry);
+  assert.ok(vehicle({ x: 15, y: 8 }, { x: 15, y: 14 }));
+  assert.equal(infantry({ x: 15, y: 8 }, { x: 15, y: 14 }), false);
+  assert.ok(infantry({ x: 15, y: 17 }, { x: 15, y: 28 }));
+});
+
 test("every advertised vehicle obstacle map has valid SDK footprints", () => {
   for (const id of obstacleMapIds) {
     const file = new URL(`../../public/navigation/${id}-obstacles.json`, import.meta.url);

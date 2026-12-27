@@ -33,7 +33,11 @@ function nearEdge(a: Point, b: Point, c: Point, d: Point, limit: number) {
   );
 }
 
-export function readObstructions(data: unknown, clearance: number): Obstructions | undefined {
+export function readObstructions(
+  data: unknown,
+  clearance: number,
+  includeFences = true,
+): Obstructions | undefined {
   if (!Array.isArray(data) || !data.length) return;
   const bins = new Map<number, Footprint[]>();
   const key = (x: number, y: number) => y * 65536 + x;
@@ -58,6 +62,7 @@ export function readObstructions(data: unknown, clearance: number): Obstructions
     const minY = Math.min(...ys);
     const maxY = Math.max(...ys);
     if (maxX - minX > 85 || maxY - minY > 85) return;
+    if (kind === "fence" && !includeFences) continue;
     const footprint = { polygon, minX, maxX, minY, maxY };
     for (let y = Math.floor(minY / binSize); y <= Math.floor(maxY / binSize); y++)
       for (let x = Math.floor(minX / binSize); x <= Math.floor(maxX / binSize); x++) {

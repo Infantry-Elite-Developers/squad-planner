@@ -1041,6 +1041,7 @@
   "По карте размечены основное русло, каналы, мосты и основные дороги.": "The minimap is used to mark the main river, canals, bridges and major roads.",
   "Учтены контуры статических препятствий из SDK и примерная ширина техники.": "Uses static obstacle footprints from the SDK and estimated vehicle width.",
   "Коллизии объектов не учтены.": "Object collisions are not included.",
+  "Для пехоты учтены здания. Возможность перелезть ограду оценочная.": "Infantry routes avoid buildings. Fence traversal is approximate.",
   "Не удалось загрузить данные для маршрута": "Could not load navigation data",
   "Учитываются покрытия из SDK. Скорость и сцепление оценочные.": "Uses SDK surface materials with estimated speed and traction.",
   "Типы покрытия определены по карте. Скорость и сцепление оценочные.": "Surface types are estimated from the map, with approximate speed and traction.",
