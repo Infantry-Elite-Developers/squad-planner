@@ -1036,6 +1036,7 @@
   "Сбросить": "Reset",
   "Проходимый маршрут не найден": "No passable route found",
   "Глубина основного русла рассчитана по рельефу SDK. Предел брода оценён по классу движения.": "Main river depth comes from SDK terrain. Fording limits are estimated by movement class.",
+  "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты, типы покрытия и коллизии объектов могут отличаться от игры.": "Depth comes from SDK terrain. Fording limits are estimated by movement class. Bridges, surfaces and object collisions may differ from the game.",
   "Учтены основное русло, два моста и основные дороги. Коллизии и мелкие каналы ещё не учтены.": "Includes the main river, two bridges and major roads. Collisions and minor canals are not included yet.",
   "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.": "Terrain-based estimate. Water, surfaces and collisions are not included yet.",
   "Оценка скорости ограничена параметрами машины из SDK.": "Speed estimate uses the vehicle’s SDK gearing.",
