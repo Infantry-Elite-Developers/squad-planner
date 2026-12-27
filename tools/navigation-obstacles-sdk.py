@@ -49,6 +49,9 @@ def export_obstacles(level, target, dimensions=None):
             if response != unreal.CollisionResponseType.ECR_BLOCK:
                 continue
             kind = classify(mesh.get_name())
+            if not kind and re.search(r"/BP_buildings/|/Buildings/", mesh.get_path_name(), re.I):
+                if not RULES[0][0].search(mesh.get_name()):
+                    kind = "solid"
             if not kind:
                 continue
             bounds = mesh.get_bounding_box()
