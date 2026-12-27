@@ -1041,6 +1041,7 @@
   "Учтены контуры статических препятствий из SDK и примерная ширина техники.": "Uses static obstacle footprints from the SDK and estimated vehicle width.",
   "Коллизии объектов не учтены.": "Object collisions are not included.",
   "Не удалось загрузить данные для маршрута": "Could not load navigation data",
+  "Учитываются покрытия из SDK. Скорость и сцепление оценочные.": "Uses SDK surface materials with estimated speed and traction.",
   "Предварительная оценка по рельефу.": "Terrain-based estimate.",
   "Оценка скорости ограничена параметрами машины из SDK.": "Speed estimate uses the vehicle’s SDK gearing.",
   "Скорость оценена по классу движения.": "Speed is estimated by movement class."

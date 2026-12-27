@@ -2,6 +2,7 @@ import { heightAt, type Heights } from "../heights.ts";
 import type { Point } from "./coords.ts";
 import type { Surface } from "./navigationSurfaces.ts";
 import type { Obstructions } from "./navigationObstacles.ts";
+import type { MaterialAt } from "./navigationMaterials.ts";
 
 export type Mobility = {
   kmh: number;
@@ -11,6 +12,7 @@ export type Mobility = {
   offRoad?: number;
   fordingDepth?: number;
   clearance?: number;
+  runningGear?: 0 | 1 | 2;
 };
 export type Route = { points: Point[]; metres: number; seconds: number };
 type Entry = { id: number; score: number };
@@ -67,6 +69,7 @@ export function navigate(
   finish: Point,
   surface?: (point: Point) => Surface,
   obstructed?: Obstructions,
+  materialAt?: MaterialAt,
 ): Route | null {
   const valid = (p: Point, terrain = surface?.(p)) =>
     p.x >= 0 &&
@@ -80,9 +83,10 @@ export function navigate(
   if (obstructed?.(start, start) || obstructed?.(finish, finish)) return null;
   if (start.x === finish.x && start.y === finish.y)
     return { points: [start], metres: 0, seconds: 0 };
-  const step = obstructed
-    ? Math.max(4, Math.ceil(Math.max(width, height) / 850))
-    : Math.max(10, Math.ceil(Math.max(width, height) / 440));
+  const step =
+    obstructed || materialAt
+      ? Math.max(4, Math.ceil(Math.max(width, height) / 850))
+      : Math.max(10, Math.ceil(Math.max(width, height) / 440));
   const cols = Math.floor(width / step) + 1;
   const rows = Math.floor(height / step) + 1;
   const first = cols * rows;
@@ -94,6 +98,13 @@ export function navigate(
   };
   const elevation = ({ x, y }: Point) => heightAt(heights, x, y, width, height);
   const speed = mobility.kmh / 3.6;
+  const runningGear = mobility.runningGear ?? 0;
+  const fallback = (terrain: Surface | undefined) =>
+    terrain === "ground" || typeof terrain === "object" ? (mobility.offRoad ?? 1) : 1;
+  const material = (p: Point, terrain: Surface | undefined) =>
+    terrain === "bridge" || (typeof terrain === "object" && terrain.depth > 0)
+      ? undefined
+      : materialAt?.(p);
   const cost = (a: Point, b: Point) => {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
@@ -102,12 +113,14 @@ export function navigate(
     if (obstructed?.(a, b)) return Infinity;
     const samples = Math.ceil(distance / 3);
     let previousSurface = surface?.(a);
+    let previousMaterial = material(a, previousSurface);
     let z = elevation(a);
     let total = 0;
     for (let i = 1; i <= samples; i++) {
       const p = { x: a.x + (dx * i) / samples, y: a.y + (dy * i) / samples };
       const currentSurface = surface?.(p);
       if (!valid(p, currentSurface)) return Infinity;
+      const currentMaterial = material(p, currentSurface);
       const next = elevation(p);
       const run = distance / samples;
       const rise =
@@ -115,21 +128,22 @@ export function navigate(
           ? currentSurface.elevation - previousSurface.elevation
           : next - z;
       const grade = currentSurface === "bridge" || previousSurface === "bridge" ? 0 : rise / run;
-      if (Math.abs(grade) > (grade < 0 ? mobility.downhill : mobility.uphill)) return Infinity;
-      const offRoad =
-        surface &&
-        (previousSurface === "ground" ||
-          currentSurface === "ground" ||
-          typeof previousSurface === "object" ||
-          typeof currentSurface === "object");
+      const traction =
+        runningGear === 2 ? 1 : Math.min(previousMaterial?.[3] ?? 1, currentMaterial?.[3] ?? 1);
+      if (Math.abs(grade) > (grade < 0 ? mobility.downhill : mobility.uphill) * traction)
+        return Infinity;
       const wet =
         (typeof currentSurface === "object" && currentSurface.depth > 0) ||
         (typeof previousSurface === "object" && previousSurface.depth > 0);
+      const before = previousMaterial?.[runningGear] ?? fallback(previousSurface);
+      const after = currentMaterial?.[runningGear] ?? fallback(currentSurface);
+      const surfaceFactor = wet ? 0.4 : 2 / (1 / before + 1 / after);
       total +=
         (run * Math.hypot(1, grade) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) /
-        (speed * (wet ? 0.4 : offRoad ? (mobility.offRoad ?? 1) : 1));
+        (speed * surfaceFactor);
       z = next;
       previousSurface = currentSurface;
+      previousMaterial = currentMaterial;
     }
     return total;
   };

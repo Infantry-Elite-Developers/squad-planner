@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
 import { navigate } from "../../src/map/navigation.ts";
+import { readMaterialGrid } from "../../src/map/navigationMaterials.ts";
 import { readObstructions } from "../../src/map/navigationObstacles.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
 import depthMapIds from "../../src/data/navigation-depth-maps.json" with { type: "json" };
@@ -17,6 +18,51 @@ const terrain = (height: (x: number, y: number) => number): Heights => ({
   fy: 50,
   k: 1,
   z: Uint16Array.from({ length: 51 ** 2 }, (_, i) => height(i % 51, Math.floor(i / 51))),
+});
+
+test("SDK surfaces can send wheeled vehicles around mud while tracks cross it", () => {
+  const width = 90;
+  const height = 60;
+  const data = Buffer.alloc(8 + width * height, 2);
+  data.writeFloatLE(1, 0);
+  data.writeUInt16LE(width, 4);
+  data.writeUInt16LE(height, 6);
+  data.fill(1, 8, 8 + width * 14);
+  const lookup = readMaterialGrid(Uint8Array.from(data).buffer, [
+    "/Game/PhysMat_Asphalt.PhysMat_Asphalt",
+    "/Game/PhysMat_Mud_deep.PhysMat_Mud_deep",
+  ]);
+  assert.ok(lookup);
+  const heights = terrain(() => 0);
+  const start = { x: 8, y: 29 };
+  const finish = { x: 80, y: 29 };
+  const wheels = navigate(
+    heights,
+    width,
+    height,
+    [],
+    mobility,
+    start,
+    finish,
+    undefined,
+    undefined,
+    lookup,
+  );
+  const tracks = navigate(
+    heights,
+    width,
+    height,
+    [],
+    { ...mobility, runningGear: 1 },
+    start,
+    finish,
+    undefined,
+    undefined,
+    lookup,
+  );
+  assert.ok(wheels && tracks);
+  assert.ok(wheels.points.some((p) => p.y < 14));
+  assert.ok(tracks.metres < wheels.metres);
 });
 
 test("vehicle detours around a building with a thin fence", () => {

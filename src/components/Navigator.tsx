@@ -105,6 +105,7 @@ export default function Navigator({ map, border, onClose }: Props) {
     route: Route | null | "missing";
     hasDepth: boolean;
     hasObstacles: boolean;
+    hasMaterials: boolean;
   }>();
   const { width, height, id } = map;
   const bounds = mapBounds(width, height);
@@ -134,6 +135,7 @@ export default function Navigator({ map, border, onClose }: Props) {
       downhill,
       offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,
       clearance: vehicleClearance[move],
+      runningGear: move === "inf" ? 2 : move === "track" || move === "tank" ? 1 : 0,
       fordingDepth:
         move === "moto"
           ? 0.25
@@ -149,9 +151,18 @@ export default function Navigator({ map, border, onClose }: Props) {
       route: Route | null | "missing";
       hasDepth: boolean;
       hasObstacles: boolean;
+      hasMaterials: boolean;
     }>) => setResult({ start, finish, vehicle, ...data });
     worker.onerror = () =>
-      setResult({ start, finish, vehicle, route: "missing", hasDepth: false, hasObstacles: false });
+      setResult({
+        start,
+        finish,
+        vehicle,
+        route: "missing",
+        hasDepth: false,
+        hasObstacles: false,
+        hasMaterials: false,
+      });
     worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
     return () => worker.terminate();
   }, [start, finish, vehicle, vehicles, id, width, height, border]);
@@ -299,6 +310,9 @@ export default function Navigator({ map, border, onClose }: Props) {
                 ? "Учтены основное русло, два моста и основные дороги."
                 : "Предварительная оценка по рельефу.",
         )}{" "}
+        {route !== undefined &&
+          result?.hasMaterials &&
+          tr("Учитываются покрытия из SDK. Скорость и сцепление оценочные.")}{" "}
         {route !== undefined &&
           tr(
             result?.hasObstacles
