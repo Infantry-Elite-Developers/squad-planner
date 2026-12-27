@@ -9,6 +9,7 @@ import { readDepthGrid } from "../../src/map/navigationDepth.ts";
 import depthMapIds from "../../src/data/navigation-depth-maps.json" with { type: "json" };
 import obstacleMapIds from "../../src/data/navigation-obstacle-maps.json" with { type: "json" };
 import materialMapIds from "../../src/data/navigation-material-maps.json" with { type: "json" };
+import sdkLayers from "../../tools/navigation-sdk-layers.json" with { type: "json" };
 import {
   alBasrahSurface,
   approximateMaterialAt,
@@ -212,16 +213,26 @@ test("a motorcycle fits between nearby obstacles where a tank cannot", () => {
 test("every advertised vehicle obstacle map has valid SDK footprints", () => {
   for (const id of obstacleMapIds) {
     const file = new URL(`../../public/navigation/${id}-obstacles.json`, import.meta.url);
-    const data = JSON.parse(readFileSync(file, "utf8"));
-    assert.ok(readObstructions(data, 1.4), id);
-    assert.ok(
-      data.some(([kind]: [string]) => kind === "solid"),
-      id,
+    const data: ["solid" | "fence", ...[number, number][]][] = JSON.parse(
+      readFileSync(file, "utf8"),
     );
-    assert.ok(
-      data.some(([kind]: [string]) => kind === "fence"),
-      id,
-    );
+    const blocked = readObstructions(data, 1.4);
+    const bounds = sdkLayers[id as keyof typeof sdkLayers];
+    assert.ok(blocked && bounds, id);
+    const [width, height] = bounds;
+    for (const kind of ["solid", "fence"]) {
+      const sample = data.find(
+        ([type, ...corners]) =>
+          type === kind && corners.every(([x, y]) => x >= 0 && y >= 0 && x <= width && y <= height),
+      );
+      assert.ok(sample, id);
+      const [, ...corners] = sample;
+      const point = {
+        x: corners.reduce((sum, [x]) => sum + x, 0) / corners.length,
+        y: corners.reduce((sum, [, y]) => sum + y, 0) / corners.length,
+      };
+      assert.ok(blocked(point, point), id);
+    }
   }
 });
 
