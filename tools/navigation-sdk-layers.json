@@ -1,0 +1,31 @@
+{
+  "albasrah": [4000, 4000, "/Al_Basrah/Maps/Gameplay_Layers/AlBasrah_AAS_v1"],
+  "anvil": [3060, 3060, "/Game/Maps/Anvil/Gameplay_Layers/Anvil_RAAS_v1"],
+  "black_coast": [4598, 4599, "/BlackCoast/Maps/Gameplay_Layers/BlackCoast_RAAS_v1"],
+  "chora": [4064, 4064, "/Game/Maps/Chora/Gameplay_Layers/Chora_RAAS_v1"],
+  "fallujah": [3005, 3005, "/Game/Maps/Fallujah_City/Gameplay_Layers/Fallujah_RAAS_v1"],
+  "fools_road": [1774, 1774, "/Game/Maps/Fools_Road/Gameplay_Layers/FoolsRoad_RAAS_v1"],
+  "goosebay": [4031, 4031, "/Game/Maps/Goose_Bay/Gameplay_Layers/GooseBay_RAAS_v1"],
+  "gorodok": [4064, 4064, "/Game/Maps/Gorodok/Gameplay_Layers/Gorodok_RAAS_v1"],
+  "harju": [4032, 4032, "/Harju/Maps/Gameplay_Layers/Harju_RAAS_v1"],
+  "jensens_range": [4008, 4008, "/Game/Maps/Jensens_Range/Gameplay_Layers/Jensens_Range_USA-PLA"],
+  "kamdesh": [4032, 4032, "/Game/Maps/Kamdesh_Highlands/Gameplay_Layers/Kamdesh_RAAS_v1"],
+  "kohat": [4617, 4617, "/Game/Maps/Kohat/Gameplay_Layers/Kohat_RAAS_v1"],
+  "kokan": [2496, 2496, "/Game/Maps/Kokan_Valley/Gameplay_Layers/Kokan_RAAS_v1"],
+  "lashkar": [4334, 4334, "/Game/Maps/Lashkar_Valley/Gameplay_Layers/Lashkar_RAAS_v1"],
+  "logar_valley": [1761, 1761, "/Game/Maps/Logar_Valley/Gameplay_Layers/Logar_RAAS_v1"],
+  "manicouagan": [4031, 4031, "/Game/Maps/Manicouagan/Gameplay_Layers/Manicouagan_RAAS_v1"],
+  "mestia": [2400, 2400, "/Game/Maps/Mestia_Green/Gameplay_Layers/Mestia_RAAS_v1"],
+  "mutaha": [2755, 2755, "/Game/Maps/Mutaha/Gameplay_Layers/Mutaha_RAAS_v1"],
+  "narva": [2800, 2800, "/Game/Maps/Narva/Gameplay_Layers/Narva_RAAS_v1"],
+  "pacificprovinggrounds": [
+    4032,
+    4032,
+    "/Game/Maps/PacificProvingGrounds/Gameplay_Layers/PacificProvingGrounds_AAS_v1"
+  ],
+  "sanxian": [4600, 4600, "/SanxianIslands/Maps/Gameplay_Layers/Sanxian_RAAS_v1"],
+  "skorpo": [6849, 6869, "/Game/Maps/Skorpo/Gameplay_Layers/Skorpo_RAAS_v1"],
+  "sumari": [1300, 1300, "/Game/Maps/Sumari/Gameplay_Layers/Sumari_RAAS_v1"],
+  "tallil_outskirts": [4680, 4680, "/Game/Maps/Tallil_Outskirts/Gameplay_Layers/Tallil_RAAS_v1"],
+  "yehorivka": [6350, 6350, "/Game/Maps/Yehorivka/Gameplay_Layers/Yehorivka_RAAS_v1"]
+}

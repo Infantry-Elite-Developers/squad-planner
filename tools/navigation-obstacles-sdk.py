@@ -20,8 +20,7 @@ def classify(path):
     return None
 
 
-def main():
-    level = os.environ.get("SQUAD_NAV_COLLISION_LEVEL", "/Al_Basrah/Maps/Gameplay_Layers/AlBasrah_AAS_v1")
+def export_obstacles(level, target, dimensions=None):
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if not levels.load_level(level):
         raise RuntimeError(f"Could not load {level}")
@@ -35,6 +34,8 @@ def main():
     ox, oy = min(v.x for v in corners), min(v.y for v in corners)
     width = max(v.x for v in corners) - ox
     height = max(v.y for v in corners) - oy
+    if dimensions and (abs(width / 100 - dimensions[0]) > 3 or abs(height / 100 - dimensions[1]) > 3):
+        raise RuntimeError(f"Unexpected minimap dimensions {width / 100} × {height / 100}")
     footprints = set()
     for actor in actors:
         for component in actor.get_components_by_class(unreal.StaticMeshComponent):
@@ -66,9 +67,25 @@ def main():
 
     if not footprints:
         raise RuntimeError("Zero vehicle-blocking footprints exported")
-    target = Path(os.environ["SQUAD_NAV_COLLISION_EXPORT"])
     target.write_text(json.dumps(sorted(footprints), separators=(",", ":")), encoding="utf-8")
-    unreal.log(f"SQP: {len(footprints)} vehicle-blocking footprints")
+    unreal.log(f"SQP {target.stem}: {len(footprints)} vehicle-blocking footprints")
+
+
+def main():
+    if "SQUAD_NAV_MAPS" not in os.environ:
+        level = os.environ.get("SQUAD_NAV_COLLISION_LEVEL", "/Al_Basrah/Maps/Gameplay_Layers/AlBasrah_AAS_v1")
+        export_obstacles(level, Path(os.environ["SQUAD_NAV_COLLISION_EXPORT"]))
+        return
+    configs = json.loads(Path(__file__).with_name("navigation-sdk-layers.json").read_text(encoding="utf-8"))
+    directory = Path(os.environ["SQUAD_NAV_EXPORT_DIR"])
+    directory.mkdir(parents=True, exist_ok=True)
+    for key in os.environ["SQUAD_NAV_MAPS"].split(","):
+        try:
+            width, height, level = configs[key]
+            export_obstacles(level, directory / f"{key}-obstacles.json", (width, height))
+        except Exception as error:
+            unreal.log_warning(f"SQP {key}: {error}")
+        unreal.SystemLibrary.collect_garbage()
 
 
 main()
