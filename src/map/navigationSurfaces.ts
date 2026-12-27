@@ -1053,16 +1053,133 @@ const builtUp: Record<string, XY[][]> = {
   ],
 };
 
+const secondaryRoads: Record<string, Corridor[] | undefined> = {
+  kokan: [
+    {
+      radius: 2,
+      line: [
+        [215, 136],
+        [263, 140],
+        [291, 155],
+        [321, 187],
+        [345, 221],
+        [357, 272],
+        [368, 312],
+        [403, 348],
+        [458, 388],
+        [503, 408],
+        [551, 454],
+        [572, 497],
+        [620, 537],
+        [671, 563],
+      ],
+    },
+    {
+      radius: 2.5,
+      line: [
+        [248, 642],
+        [311, 658],
+        [374, 664],
+        [448, 657],
+        [518, 677],
+        [582, 696],
+        [636, 698],
+        [691, 706],
+        [744, 734],
+      ],
+    },
+  ],
+  oskil_river: [
+    {
+      radius: 2.4,
+      line: [
+        [0, 478],
+        [49, 483],
+        [113, 494],
+        [190, 513],
+        [284, 530],
+        [359, 551],
+        [417, 569],
+        [472, 604],
+        [496, 620],
+        [523, 642],
+        [547, 675],
+      ],
+    },
+    {
+      radius: 2.5,
+      line: [
+        [451, 0],
+        [476, 74],
+        [500, 140],
+        [513, 195],
+        [517, 240],
+        [510, 294],
+        [492, 344],
+        [466, 390],
+        [434, 429],
+        [416, 473],
+        [428, 512],
+      ],
+    },
+  ],
+  pacificprovinggrounds: [
+    {
+      radius: 3,
+      line: [
+        [882, 493],
+        [880, 542],
+        [859, 586],
+        [832, 627],
+        [839, 653],
+        [875, 695],
+        [895, 730],
+        [884, 773],
+        [881, 825],
+      ],
+    },
+  ],
+};
+
+const kokanFields: XY[][] = [
+  [
+    [246, 547],
+    [331, 526],
+    [420, 534],
+    [461, 568],
+    [459, 630],
+    [400, 640],
+    [314, 628],
+    [251, 618],
+  ],
+  [
+    [293, 712],
+    [444, 704],
+    [533, 723],
+    [638, 727],
+    [677, 836],
+    [578, 852],
+    [408, 844],
+    [336, 805],
+  ],
+];
+
 export function approximateMaterialAt(
   id: string,
   width: number,
   height: number,
 ): MaterialAt | undefined {
-  if (id !== "albasrah" && id !== "mutaha") return;
   const basrah = id === "albasrah";
-  const corridors = basrah ? roads : mutahaRoads;
-  const fields = basrah ? basrahFields : mutahaFields;
-  const urban = builtUp[id];
+  const corridors = basrah ? roads : id === "mutaha" ? mutahaRoads : secondaryRoads[id];
+  if (!corridors) return;
+  const fields = basrah
+    ? basrahFields
+    : id === "mutaha"
+      ? mutahaFields
+      : id === "kokan"
+        ? kokanFields
+        : [];
+  const urban = builtUp[id] ?? [];
   const cache = new Uint8Array(1000 * 1000);
   const types = [
     undefined,
@@ -1079,7 +1196,9 @@ export function approximateMaterialAt(
     if (!cache[index]) {
       const sample = { x: col + 0.5, y: row + 0.5 };
       cache[index] = corridors.some((road) => near(sample, road))
-        ? 1
+        ? secondaryRoads[id]
+          ? 3
+          : 1
         : fields.some((polygon) => inside(sample, polygon))
           ? 2
           : urban.some((polygon) => inside(sample, polygon))
