@@ -844,6 +844,7 @@
   "Уменьшить": "Zoom out",
   "Горячая клавиша недоступна": "Hotkey unavailable",
   "Клики сквозь окно": "Click through window",
+  "О планере": "About the planner",
   "Гайд по оверлею": "Overlay guide",
   "Оверлей показывает точки RAAS и миномётные данные поверх игры.": "The overlay shows RAAS objectives and mortar data over the game.",
   "Когда сквозные клики включены, нажатия уходят в игру. Нажмите сочетание ещё раз, чтобы управлять оверлеем.": "With click-through enabled, mouse input goes to the game. Press the shortcut again to use the overlay.",

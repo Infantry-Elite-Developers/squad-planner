@@ -4380,3 +4380,33 @@ test("grid letters and numbers stay above the shade outside the border, each in 
   expect(labels).toBeGreaterThan(shade);
   for (const g of gaps) expect(Math.abs(g)).toBeLessThan(1.5);
 });
+
+test("the about pages open as their own pages without scripts and fit a phone", async ({
+  browser,
+}) => {
+  const p = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  for (const [path, title, lang] of [
+    ["/about/", "Сквад планер", "ru"],
+    ["/en/", "Squad tactical map planner", "en"],
+  ]) {
+    await p.goto(`http://localhost:5180${path}`);
+    await expect(p.locator("h1")).toHaveText(title);
+    await expect(p.locator("html")).toHaveAttribute("lang", lang);
+    await expect(p.locator("tbody tr")).toHaveCount(26);
+    await expect(p.locator("#authors")).toContainText("mrklv_vn");
+    const right = await p
+      .locator("header a, table")
+      .evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().right)));
+    expect(right).toBeLessThanOrEqual(390);
+  }
+  await p.close();
+});
+
+test("the more menu leads to the page about the planner", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator(".more-btn").click();
+  await expect(p.locator(".more a", { hasText: "О планере" })).toHaveAttribute("href", "/about/");
+});
