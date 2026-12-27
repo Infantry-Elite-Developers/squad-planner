@@ -5,7 +5,7 @@ import type { Heights } from "../../src/heights.ts";
 import { navigate } from "../../src/map/navigation.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
 import depthMapIds from "../../src/data/navigation-depth-maps.json" with { type: "json" };
-import { alBasrahSurface } from "../../src/map/navigationSurfaces.ts";
+import { alBasrahSurface, sdkSurface } from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
 const terrain = (height: (x: number, y: number) => number): Heights => ({
@@ -69,6 +69,16 @@ test("Harju routes dry terrain and blocks the bay for a land vehicle", () => {
     ),
     null,
   );
+});
+
+test("Kokan uses SDK river depth without flooding terrain outside the river", () => {
+  const file = new URL("../../public/navigation/kokan-depth.bin", import.meta.url);
+  const depth = readDepthGrid(Uint8Array.from(readFileSync(file)).buffer);
+  assert.ok(depth);
+  const surface = sdkSurface("kokan", 2496, 2496, depth);
+  const ford = surface({ x: 690 * 2.496, y: 640 * 2.496 });
+  assert.ok(typeof ford === "object" && ford.depth > 0 && ford.depth < 0.25);
+  assert.equal(surface({ x: 890 * 2.496, y: 230 * 2.496 }), "ground");
 });
 
 test("SDK depth samples preserve islands above the river surface", () => {

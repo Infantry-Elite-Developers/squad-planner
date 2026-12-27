@@ -1,6 +1,6 @@
 import { navigate } from "./navigation";
 import { warmHeights } from "../heights";
-import { alBasrahSurface } from "./navigationSurfaces";
+import { alBasrahSurface, sdkSurface } from "./navigationSurfaces";
 import { readDepthGrid } from "./navigationDepth";
 import depthMapIds from "../data/navigation-depth-maps.json";
 
@@ -30,7 +30,7 @@ self.onmessage = async ({
   const surface =
     id === "albasrah"
       ? alBasrahSurface(args[0], args[1], depth)
-      : depth && ((point: Parameters<typeof depth>[0]) => depth(point) ?? "water");
+      : depth && sdkSurface(id, args[0], args[1], depth);
   if (id !== "albasrah") args[3].offRoad = 1;
   self.postMessage({
     route: heights ? navigate(heights, ...args, surface) : "missing",

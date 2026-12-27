@@ -5,6 +5,42 @@ type XY = [number, number];
 type Corridor = { line: XY[]; radius: number; bridge?: boolean };
 export type Surface = "ground" | "road" | "water" | "bridge" | { depth: number; elevation: number };
 
+const kokanRiver: XY[] = [
+  [390, 0],
+  [480, 0],
+  [460, 110],
+  [555, 240],
+  [615, 395],
+  [675, 580],
+  [785, 680],
+  [910, 810],
+  [930, 1000],
+  [795, 1000],
+  [790, 850],
+  [730, 780],
+  [620, 680],
+  [555, 560],
+  [510, 420],
+  [480, 300],
+  [430, 200],
+  [410, 125],
+];
+
+export function sdkSurface(
+  id: string,
+  width: number,
+  height: number,
+  depth: (point: Point) => Extract<Surface, object> | undefined,
+) {
+  return (point: Point): Surface => {
+    if (id === "kokan") {
+      const sample = { x: (point.x * 1000) / width, y: (point.y * 1000) / height };
+      if (!inside(sample, kokanRiver)) return "ground";
+    }
+    return depth(point) ?? "water";
+  };
+}
+
 const water: XY[][] = [
   [
     [734, 0],
