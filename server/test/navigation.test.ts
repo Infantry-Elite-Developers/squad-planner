@@ -56,7 +56,19 @@ test("Harju routes dry terrain and blocks the bay for a land vehicle", () => {
   const bay = { x: 2016, y: 2778 };
   assert.equal(depth(dry)?.depth, 0);
   assert.ok((depth(bay)?.depth ?? 0) > 10);
-  assert.equal(navigate(terrain(() => 0), 4032, 4032, [], mobility, dry, bay, surface), null);
+  assert.equal(
+    navigate(
+      terrain(() => 0),
+      4032,
+      4032,
+      [],
+      mobility,
+      dry,
+      bay,
+      surface,
+    ),
+    null,
+  );
 });
 
 test("SDK depth samples preserve islands above the river surface", () => {
