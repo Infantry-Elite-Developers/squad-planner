@@ -47,8 +47,8 @@ def export_depth():
                 unreal.DrawDebugTrace.NONE, True,
             )
             depth = 32767
-            if hit:
-                ground = hit.get_editor_property("location").z
+            if hit and hit.to_tuple()[0]:
+                ground = hit.to_tuple()[4].z
                 depth = max(-32767, min(32766, round(level - ground)))
                 hits += 1
             data.extend(struct.pack("<h", depth))
@@ -61,4 +61,3 @@ def export_depth():
 
 
 export_depth()
-
