@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import { brotliCompress } from "node:zlib";
 import sharp from "sharp";
 import { defineConfig, type Plugin } from "vite";
+import { fillMaps } from "./tools/about.ts";
 
 const git = (args: string) => {
   try {
@@ -85,6 +86,7 @@ export default defineConfig(({ command }) => ({
     version(),
     thumbs(),
     packed(),
+    { name: "about", transformIndexHtml: { order: "pre", handler: fillMaps } },
     {
       name: "overlay-download",
       configureServer(server) {
@@ -125,6 +127,8 @@ export default defineConfig(({ command }) => ({
       input: {
         main: "index.html",
         overlay: "overlay.html",
+        about: "about/index.html",
+        en: "en/index.html",
       },
       output: {
         codeSplitting: {
