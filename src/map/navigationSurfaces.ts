@@ -6,6 +6,195 @@ type XY = [number, number];
 type Corridor = { line: XY[]; radius: number; bridge?: boolean };
 export type Surface = "ground" | "road" | "water" | "bridge" | { depth: number; elevation: number };
 
+const mappedChannels: Record<string, Corridor[] | undefined> = {
+  narva: [
+    {
+      radius: 21,
+      line: [
+        [625, 0],
+        [647, 63],
+        [694, 147],
+        [732, 210],
+        [778, 272],
+        [786, 320],
+        [766, 375],
+        [738, 410],
+        [727, 448],
+        [744, 483],
+        [782, 531],
+        [801, 574],
+        [814, 642],
+        [820, 711],
+        [807, 769],
+        [783, 830],
+        [748, 873],
+        [694, 920],
+      ],
+    },
+  ],
+  gorodok: [
+    {
+      radius: 10,
+      line: [
+        [985, 138],
+        [902, 147],
+        [868, 132],
+        [837, 102],
+        [785, 88],
+        [746, 106],
+        [731, 134],
+        [752, 178],
+        [776, 211],
+        [772, 249],
+        [742, 262],
+        [704, 241],
+        [684, 201],
+        [663, 151],
+        [633, 145],
+        [606, 171],
+        [603, 218],
+        [620, 250],
+        [646, 288],
+        [638, 318],
+        [606, 324],
+        [573, 279],
+        [550, 281],
+        [540, 309],
+        [550, 348],
+        [574, 380],
+        [600, 411],
+        [592, 438],
+        [567, 430],
+        [526, 402],
+        [499, 410],
+        [492, 440],
+        [511, 468],
+        [547, 497],
+        [578, 538],
+        [601, 576],
+        [616, 627],
+        [607, 657],
+        [581, 670],
+        [534, 634],
+        [491, 610],
+        [472, 630],
+        [470, 685],
+        [452, 718],
+        [426, 744],
+        [400, 781],
+        [416, 834],
+        [433, 861],
+        [391, 864],
+        [351, 877],
+        [322, 908],
+        [280, 916],
+        [254, 897],
+        [255, 851],
+        [257, 812],
+        [226, 779],
+        [185, 784],
+        [145, 821],
+        [108, 841],
+        [95, 810],
+        [69, 789],
+        [24, 798],
+      ],
+    },
+  ],
+  oskil_river: [
+    {
+      radius: 7,
+      line: [
+        [235, 979],
+        [235, 921],
+        [239, 862],
+        [257, 790],
+        [277, 756],
+        [315, 724],
+        [366, 712],
+        [411, 704],
+        [447, 687],
+        [471, 653],
+        [511, 628],
+        [568, 607],
+        [622, 591],
+        [664, 573],
+        [693, 575],
+        [731, 593],
+        [778, 577],
+        [818, 562],
+      ],
+    },
+    {
+      radius: 5,
+      line: [
+        [534, 92],
+        [538, 153],
+        [528, 207],
+        [530, 248],
+        [554, 287],
+        [546, 314],
+        [552, 346],
+        [533, 383],
+        [531, 432],
+        [521, 469],
+        [525, 513],
+        [548, 565],
+        [569, 604],
+      ],
+    },
+  ],
+};
+
+const mappedCrossings: Record<string, Corridor[] | undefined> = {
+  narva: [
+    {
+      radius: 2.5,
+      line: [
+        [613, 109],
+        [690, 111],
+        [717, 110],
+      ],
+    },
+    {
+      radius: 2.7,
+      line: [
+        [714, 415],
+        [751, 421],
+        [790, 424],
+      ],
+    },
+    {
+      radius: 2,
+      line: [
+        [768, 612],
+        [843, 620],
+      ],
+    },
+  ],
+  oskil_river: [
+    {
+      radius: 2.5,
+      line: [
+        [508, 609],
+        [521, 632],
+        [540, 659],
+      ],
+    },
+  ],
+};
+
+export function mappedWaterSurface(id: string, width: number, height: number) {
+  const channels = mappedChannels[id];
+  if (!channels) return;
+  const crossings = mappedCrossings[id] ?? [];
+  return ({ x, y }: Point): Surface | undefined => {
+    const sample = { x: (x * 1000) / width, y: (y * 1000) / height };
+    if (crossings.some((crossing) => near(sample, crossing))) return "bridge";
+    if (channels.some((channel) => near(sample, channel))) return "water";
+  };
+}
+
 const kokanRiver: XY[] = [
   [390, 0],
   [480, 0],
@@ -411,6 +600,66 @@ const westernCanalBridges: Corridor[] = [
   },
 ];
 
+const southernWater: XY[][] = [
+  [
+    [490, 920],
+    [514, 866],
+    [532, 823],
+    [540, 770],
+    [546, 715],
+    [552, 689],
+    [564, 666],
+    [577, 668],
+    [563, 709],
+    [567, 748],
+    [564, 782],
+    [564, 805],
+    [550, 849],
+    [541, 891],
+    [542, 925],
+  ],
+  [
+    [583, 656],
+    [614, 651],
+    [644, 650],
+    [672, 657],
+    [699, 647],
+    [705, 665],
+    [669, 672],
+    [643, 664],
+    [610, 667],
+    [610, 717],
+    [612, 749],
+    [601, 781],
+    [572, 814],
+    [560, 808],
+    [584, 780],
+    [598, 741],
+    [602, 706],
+    [593, 678],
+  ],
+];
+
+const southernCrossings: Corridor[] = [
+  {
+    radius: 2,
+    line: [
+      [538, 692],
+      [563, 692],
+      [597, 691],
+      [618, 687],
+    ],
+  },
+  {
+    radius: 2,
+    line: [
+      [480, 880],
+      [520, 896],
+      [553, 906],
+    ],
+  },
+];
+
 function near({ x, y }: Point, { line, radius }: Corridor) {
   for (let i = 1; i < line.length; i++) {
     const [a, b] = line[i - 1];
@@ -672,10 +921,13 @@ export function alBasrahSurface(
       sample.x >= 610 &&
       water.some((polygon) => inside(sample, polygon)) &&
       !inside(sample, island);
-    const canal = westernCanals.some((channel) => near(sample, channel));
+    const canal =
+      westernCanals.some((channel) => near(sample, channel)) ||
+      southernWater.some((polygon) => inside(sample, polygon));
     const bridge =
       roads.some((road) => road.bridge && near(sample, road)) ||
-      westernCanalBridges.some((crossing) => near(sample, crossing));
+      westernCanalBridges.some((crossing) => near(sample, crossing)) ||
+      southernCrossings.some((crossing) => near(sample, crossing));
     const category = bridge
       ? 4
       : mainRiver

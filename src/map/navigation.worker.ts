@@ -1,6 +1,11 @@
 import { navigate } from "./navigation";
 import { warmHeights } from "../heights";
-import { alBasrahSurface, approximateMaterialAt, sdkSurface } from "./navigationSurfaces";
+import {
+  alBasrahSurface,
+  approximateMaterialAt,
+  mappedWaterSurface,
+  sdkSurface,
+} from "./navigationSurfaces";
 import { readDepthGrid } from "./navigationDepth";
 import { readObstructions } from "./navigationObstacles";
 import { readMaterialGrid } from "./navigationMaterials";
@@ -36,9 +41,10 @@ self.onmessage = async ({
 }>) => {
   const clearance = args[3].clearance;
   const needsObstacles = clearance !== undefined && obstacleMaps.has(id);
+  const needsDepth = depthMaps.has(id);
   const [heights, depth, obstructions, sdkMaterials] = await Promise.all([
     warmHeights(id),
-    depthMaps.has(id)
+    needsDepth
       ? fetch(`/navigation/${id}-depth.bin`)
           .then(async (res) => (res.ok ? readDepthGrid(await res.arrayBuffer()) : undefined))
           .catch(() => undefined)
@@ -55,19 +61,25 @@ self.onmessage = async ({
     sdkMaterials && approximate
       ? (point: Parameters<typeof approximate>[0]) => sdkMaterials(point) ?? approximate(point)
       : (sdkMaterials ?? approximate);
-  const surface =
+  const baseSurface =
     id === "albasrah"
       ? alBasrahSurface(args[0], args[1], depth)
       : depth && sdkSurface(id, args[0], args[1], depth);
+  const mappedWater = mappedWaterSurface(id, args[0], args[1]);
+  const surface = mappedWater
+    ? (point: Parameters<typeof mappedWater>[0]) =>
+        mappedWater(point) ?? baseSurface?.(point) ?? "ground"
+    : baseSurface;
   if (id !== "albasrah" && !materials) args[3].offRoad = 1;
   self.postMessage({
     route:
-      heights && (!needsObstacles || obstructions)
+      heights && (!needsObstacles || obstructions) && (!needsDepth || depth)
         ? navigate(heights, ...args, surface, obstructions, materials)
         : "missing",
     hasDepth: !!depth,
     hasObstacles: !!obstructions,
     hasMaterials: !!materials,
     hasSdkMaterials: !!sdkMaterials,
+    hasMappedWater: !!mappedWater,
   });
 };

@@ -107,6 +107,7 @@ export default function Navigator({ map, border, onClose }: Props) {
     hasObstacles: boolean;
     hasMaterials: boolean;
     hasSdkMaterials: boolean;
+    hasMappedWater: boolean;
   }>();
   const { width, height, id } = map;
   const bounds = mapBounds(width, height);
@@ -154,6 +155,7 @@ export default function Navigator({ map, border, onClose }: Props) {
       hasObstacles: boolean;
       hasMaterials: boolean;
       hasSdkMaterials: boolean;
+      hasMappedWater: boolean;
     }>) => setResult({ start, finish, vehicle, ...data });
     worker.onerror = () =>
       setResult({
@@ -165,6 +167,7 @@ export default function Navigator({ map, border, onClose }: Props) {
         hasObstacles: false,
         hasMaterials: false,
         hasSdkMaterials: false,
+        hasMappedWater: false,
       });
     worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
     return () => worker.terminate();
@@ -306,12 +309,14 @@ export default function Navigator({ map, border, onClose }: Props) {
       <footer>
         {tr(
           id === "albasrah" && result?.hasDepth
-            ? "Глубина основного русла рассчитана по рельефу SDK. Западные каналы и переправы размечены по карте."
+            ? "Глубина основного русла рассчитана по рельефу SDK. Дополнительные каналы и переправы размечены по карте."
             : result?.hasDepth
               ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты и типы покрытия могут отличаться от игры."
               : id === "albasrah"
                 ? "По карте размечены основное русло, каналы, мосты и основные дороги."
-                : "Предварительная оценка по рельефу.",
+                : result?.hasMappedWater
+                  ? "Реки и известные переправы размечены по карте. Глубина бродов неизвестна."
+                  : "Предварительная оценка по рельефу.",
         )}{" "}
         {route !== undefined &&
           result?.hasMaterials &&

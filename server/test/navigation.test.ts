@@ -12,6 +12,7 @@ import materialMapIds from "../../src/data/navigation-material-maps.json" with {
 import {
   alBasrahSurface,
   approximateMaterialAt,
+  mappedWaterSurface,
   sdkSurface,
 } from "../../src/map/navigationSurfaces.ts";
 
@@ -153,6 +154,23 @@ test("Al Basrah FV510 detours around the western canal and can use the road cros
     materials,
   );
   assert.ok(crossing && crossing.metres < 150);
+});
+
+test("Al Basrah's southern channels block direct routes and keep the road crossing open", () => {
+  const surface = alBasrahSurface(4000, 4000);
+  assert.equal(surface({ x: 550 * 4, y: 765 * 4 }), "water");
+  assert.equal(surface({ x: 604 * 4, y: 745 * 4 }), "water");
+  assert.equal(surface({ x: 554 * 4, y: 692 * 4 }), "bridge");
+});
+
+test("mapped rivers block distinct channels and preserve mapped crossings", () => {
+  const surface = (id: string, x: number, y: number) =>
+    mappedWaterSurface(id, 1000, 1000)?.({ x, y });
+  assert.equal(surface("narva", 786, 320), "water");
+  assert.equal(surface("narva", 751, 421), "bridge");
+  assert.equal(surface("gorodok", 601, 576), "water");
+  assert.equal(surface("oskil_river", 366, 712), "water");
+  assert.equal(surface("oskil_river", 521, 632), "bridge");
 });
 
 test("vehicle detours around a building with a thin fence", () => {
