@@ -26,6 +26,38 @@ const kokanRiver: XY[] = [
   [410, 125],
 ];
 
+const mutahaRiver: XY[] = [
+  [440, 0],
+  [490, 0],
+  [500, 100],
+  [525, 165],
+  [478, 235],
+  [544, 320],
+  [578, 410],
+  [565, 495],
+  [550, 570],
+  [565, 650],
+  [515, 715],
+  [448, 765],
+  [415, 824],
+  [455, 935],
+  [460, 1000],
+  [400, 1000],
+  [380, 890],
+  [350, 810],
+  [350, 730],
+  [355, 645],
+  [335, 550],
+  [375, 445],
+  [405, 340],
+  [415, 230],
+  [425, 140],
+  [472, 120],
+  [442, 65],
+];
+
+const inlandRivers: Record<string, XY[] | undefined> = { kokan: kokanRiver, mutaha: mutahaRiver };
+
 export function sdkSurface(
   id: string,
   width: number,
@@ -33,9 +65,10 @@ export function sdkSurface(
   depth: (point: Point) => Extract<Surface, object> | undefined,
 ) {
   return (point: Point): Surface => {
-    if (id === "kokan") {
+    const river = inlandRivers[id];
+    if (river) {
       const sample = { x: (point.x * 1000) / width, y: (point.y * 1000) / height };
-      if (!inside(sample, kokanRiver)) return "ground";
+      if (!inside(sample, river)) return "ground";
     }
     return depth(point) ?? "water";
   };
