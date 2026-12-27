@@ -184,14 +184,58 @@ const mappedCrossings: Record<string, Corridor[] | undefined> = {
   ],
 };
 
+const mappedLakes: Record<string, XY[][] | undefined> = {
+  oskil_river: [
+    [
+      [815, 518],
+      [853, 511],
+      [869, 503],
+      [924, 500],
+      [944, 535],
+      [942, 570],
+      [925, 602],
+      [893, 607],
+      [850, 602],
+      [828, 611],
+    ],
+  ],
+  narva: [
+    [
+      [106, 587],
+      [132, 567],
+      [165, 565],
+      [173, 582],
+      [163, 601],
+      [138, 610],
+      [120, 598],
+    ],
+    [
+      [297, 638],
+      [329, 637],
+      [352, 650],
+      [372, 668],
+      [378, 692],
+      [351, 708],
+      [317, 708],
+      [301, 683],
+      [290, 665],
+    ],
+  ],
+};
+
 export function mappedWaterSurface(id: string, width: number, height: number) {
   const channels = mappedChannels[id];
   if (!channels) return;
   const crossings = mappedCrossings[id] ?? [];
+  const lakes = mappedLakes[id] ?? [];
   return ({ x, y }: Point): Surface | undefined => {
     const sample = { x: (x * 1000) / width, y: (y * 1000) / height };
     if (crossings.some((crossing) => near(sample, crossing))) return "bridge";
-    if (channels.some((channel) => near(sample, channel))) return "water";
+    if (
+      channels.some((channel) => near(sample, channel)) ||
+      lakes.some((lake) => inside(sample, lake))
+    )
+      return "water";
   };
 }
 
