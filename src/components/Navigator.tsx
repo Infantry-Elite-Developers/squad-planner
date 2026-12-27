@@ -93,6 +93,7 @@ export default function Navigator({ map, border, onClose }: Props) {
     finish: Point;
     vehicle: string;
     route: Route | null | "missing";
+    hasDepth: boolean;
   }>();
   const { width, height, id } = map;
   const bounds = mapBounds(width, height);
@@ -130,9 +131,11 @@ export default function Navigator({ map, border, onClose }: Props) {
               ? 0.85
               : 0.55,
     };
-    worker.onmessage = ({ data }: MessageEvent<Route | null | "missing">) =>
-      setResult({ start, finish, vehicle, route: data });
-    worker.onerror = () => setResult({ start, finish, vehicle, route: "missing" });
+    worker.onmessage = ({
+      data,
+    }: MessageEvent<{ route: Route | null | "missing"; hasDepth: boolean }>) =>
+      setResult({ start, finish, vehicle, ...data });
+    worker.onerror = () => setResult({ start, finish, vehicle, route: "missing", hasDepth: false });
     worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
     return () => worker.terminate();
   }, [start, finish, vehicle, vehicles, id, width, height, border]);
@@ -271,9 +274,11 @@ export default function Navigator({ map, border, onClose }: Props) {
       </MapContainer>
       <footer>
         {tr(
-          id === "albasrah"
-            ? "Учтены основное русло, два моста и основные дороги. Коллизии и мелкие каналы ещё не учтены."
-            : "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.",
+          id === "albasrah" && result?.hasDepth
+            ? "Глубина основного русла рассчитана по рельефу SDK. Предел брода оценён по классу движения."
+            : id === "albasrah"
+              ? "Учтены основное русло, два моста и основные дороги. Коллизии и мелкие каналы ещё не учтены."
+              : "Предварительная оценка по рельефу. Вода, поверхности и коллизии ещё не учтены.",
         )}{" "}
         {tr(
           speedLimit(vehicle)

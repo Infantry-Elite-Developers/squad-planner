@@ -31,5 +31,8 @@ self.onmessage = async ({
       const original = baseline(point);
       return original === "water" ? (depth?.(point) ?? original) : original;
     });
-  self.postMessage(heights ? navigate(heights, ...args, surface) : "missing");
+  self.postMessage({
+    route: heights ? navigate(heights, ...args, surface) : "missing",
+    hasDepth: !!depth,
+  });
 };
