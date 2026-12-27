@@ -4243,3 +4243,35 @@ test("the armor wedge keeps the row as it stands when ordering by class is off",
   await box.check();
   await expect.poll(row).toBe("jeep tank ifv");
 });
+
+test("on a phone a swipe along the scrollbar scrolls the open weapon list instead of closing it", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  await p.locator(".calc-strip").tap();
+  const book = p.locator(".calc-book.open");
+  await book.locator(".calc-cur").tap();
+  await expect(book.locator(".calc-guns")).toBeVisible();
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: 386, y: 640 }],
+  });
+  for (let y = 628; y >= 400; y -= 12) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 386, y }] });
+    await p.waitForTimeout(16);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(book.locator(".calc-guns")).toBeVisible();
+  await expect.poll(() => book.evaluate((e) => e.scrollTop)).toBeGreaterThan(100);
+  await ctx.close();
+});
