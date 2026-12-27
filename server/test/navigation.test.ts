@@ -47,7 +47,7 @@ test("Al Basrah SDK elevations distinguish a ford, an island and the deep channe
   assert.equal(surface({ x: 650 * 4, y: 443 * 4 }), "bridge");
 });
 
-test("Harju routes dry terrain and blocks the bay for a land vehicle", () => {
+test("Harju keeps dry terrain passable and blocks the bay for a land vehicle", () => {
   const file = new URL("../../public/navigation/harju-depth.bin", import.meta.url);
   const depth = readDepthGrid(Uint8Array.from(readFileSync(file)).buffer);
   assert.ok(depth);
@@ -56,6 +56,18 @@ test("Harju routes dry terrain and blocks the bay for a land vehicle", () => {
   const bay = { x: 2016, y: 2778 };
   assert.equal(depth(dry)?.depth, 0);
   assert.ok((depth(bay)?.depth ?? 0) > 10);
+  assert.ok(
+    navigate(
+      terrain(() => 0),
+      4032,
+      4032,
+      [],
+      mobility,
+      dry,
+      { x: 2040, y: 1200 },
+      surface,
+    ),
+  );
   assert.equal(
     navigate(
       terrain(() => 0),
@@ -69,6 +81,24 @@ test("Harju routes dry terrain and blocks the bay for a land vehicle", () => {
     ),
     null,
   );
+});
+
+test("Tallil and Mutaha use SDK depth at the river and keep nearby terrain dry", () => {
+  for (const [id, size, river, land] of [
+    ["tallil_outskirts", 4680, [281, 160], [100, 200]],
+    ["mutaha", 2755, [194, 130], [300, 300]],
+  ] as const) {
+    const file = new URL(`../../public/navigation/${id}-depth.bin`, import.meta.url);
+    const depth = readDepthGrid(Uint8Array.from(readFileSync(file)).buffer);
+    assert.ok(depth);
+    const surface = sdkSurface(id, size, size, depth);
+    const at = ([x, y]: readonly [number, number]) =>
+      surface({ x: (x * size) / 450, y: (y * size) / 450 });
+    const water = at(river);
+    assert.ok(typeof water === "object" && water.depth > 0.6 && water.depth < 1, id);
+    const dry = at(land);
+    assert.ok(dry === "ground" || (typeof dry === "object" && dry.depth === 0), id);
+  }
 });
 
 test("Kokan uses SDK river depth without flooding terrain outside the river", () => {
