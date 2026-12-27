@@ -6,6 +6,7 @@ import { navigate } from "../../src/map/navigation.ts";
 import { readObstructions } from "../../src/map/navigationObstacles.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
 import depthMapIds from "../../src/data/navigation-depth-maps.json" with { type: "json" };
+import obstacleMapIds from "../../src/data/navigation-obstacle-maps.json" with { type: "json" };
 import { alBasrahSurface, sdkSurface } from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
@@ -52,6 +53,52 @@ test("a motorcycle fits between nearby obstacles where a tank cannot", () => {
   const finish = { x: 54, y: 14 };
   assert.equal(readObstructions(data, 0.55)?.(start, finish), false);
   assert.equal(readObstructions(data, 1.85)?.(start, finish), true);
+});
+
+test("every advertised vehicle obstacle map has valid SDK footprints", () => {
+  for (const id of obstacleMapIds) {
+    const file = new URL(`../../public/navigation/${id}-obstacles.json`, import.meta.url);
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    assert.ok(readObstructions(data, 1.4), id);
+    assert.ok(
+      data.some(([kind]: [string]) => kind === "solid"),
+      id,
+    );
+    assert.ok(
+      data.some(([kind]: [string]) => kind === "fence"),
+      id,
+    );
+  }
+});
+
+test("Al Basrah truck route avoids a building on the airfield", () => {
+  const file = (name: string) => new URL(`../../public/${name}`, import.meta.url);
+  const heights = terrain(() => 0);
+  const depth = readDepthGrid(
+    Uint8Array.from(readFileSync(file("navigation/albasrah-depth.bin"))).buffer,
+  );
+  const obstacles = readObstructions(
+    JSON.parse(readFileSync(file("navigation/albasrah-obstacles.json"), "utf8")),
+    1.4,
+  );
+  assert.ok(depth && obstacles);
+  const start = { x: 691.87, y: 1522.09 };
+  const finish = { x: 751.87, y: 1522.09 };
+  const truck = {
+    kmh: 45,
+    uphill: 0.4,
+    downhill: 0.55,
+    start: 15,
+    offRoad: 0.62,
+    fordingDepth: 0.55,
+  };
+  const surface = alBasrahSurface(4000, 4000, depth);
+  const crossesObstacle = (points: { x: number; y: number }[]) =>
+    points.some((point, i) => i > 0 && obstacles(points[i - 1], point));
+  const unchecked = navigate(heights, 4000, 4000, [], truck, start, finish, surface);
+  const checked = navigate(heights, 4000, 4000, [], truck, start, finish, surface, obstacles);
+  assert.ok(unchecked && crossesObstacle(unchecked.points));
+  assert.ok(checked && !crossesObstacle(checked.points));
 });
 
 test("every advertised navigation depth grid is shipped and contains wet and dry terrain", () => {
