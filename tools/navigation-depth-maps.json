@@ -48,6 +48,13 @@
     "water": "/Game/Maps/Narva/WeatherLayer/WL_Narva_River",
     "terrain": "/Game/Maps/Narva/Sublevels/070_Landscape/L_070_Landscape_Narva"
   },
+  "pacificprovinggrounds": {
+    "width": 4032,
+    "height": 4032,
+    "layer": "/Game/Maps/PacificProvingGrounds/Gameplay_Layers/PacificProvingGrounds_AAS_v1",
+    "water": "/Game/Maps/PacificProvingGrounds/WeatherLayers/WL_OpenOceanCalm",
+    "terrain": "/Game/Maps/PacificProvingGrounds/PacificProvingGrounds_Geo"
+  },
   "manicouagan": {
     "width": 4031,
     "height": 4031,
