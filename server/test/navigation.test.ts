@@ -219,7 +219,8 @@ test("every advertised vehicle obstacle map has valid SDK footprints", () => {
     const blocked = readObstructions(data, 1.4);
     const bounds = sdkLayers[id as keyof typeof sdkLayers];
     assert.ok(blocked && bounds, id);
-    const [width, height] = bounds;
+    const width = Number(bounds[0]);
+    const height = Number(bounds[1]);
     for (const kind of ["solid", "fence"]) {
       const sample = data.find(
         ([type, ...corners]) =>
