@@ -5,6 +5,7 @@ import {
   approximateMaterialAt,
   mappedWaterSurface,
   sdkSurface,
+  type Surface,
 } from "./navigationSurfaces";
 import { readDepthGrid } from "./navigationDepth";
 import { readObstructions } from "./navigationObstacles";
@@ -42,10 +43,11 @@ self.onmessage = async ({
   const clearance = args[3].clearance;
   const needsObstacles = clearance !== undefined && obstacleMaps.has(id);
   const needsDepth = depthMaps.has(id);
+  const needsCoastMask = id === "pacificprovinggrounds";
   const [heights, depth, obstructions, sdkMaterials] = await Promise.all([
     warmHeights(id),
-    needsDepth
-      ? fetch(`/navigation/${id}-depth.bin`)
+    needsDepth || needsCoastMask
+      ? fetch(`/navigation/${id}-${needsCoastMask ? "water" : "depth"}.bin`)
           .then(async (res) => (res.ok ? readDepthGrid(await res.arrayBuffer()) : undefined))
           .catch(() => undefined)
       : undefined,
@@ -64,7 +66,11 @@ self.onmessage = async ({
   const baseSurface =
     id === "albasrah"
       ? alBasrahSurface(args[0], args[1], depth)
-      : depth && sdkSurface(id, args[0], args[1], depth);
+      : depth &&
+        (needsCoastMask
+          ? (point: Parameters<typeof depth>[0]): Surface =>
+              depth(point)?.depth === 0 ? "ground" : "water"
+          : sdkSurface(id, args[0], args[1], depth));
   const mappedWater = mappedWaterSurface(id, args[0], args[1]);
   const surface = mappedWater
     ? (point: Parameters<typeof mappedWater>[0]) =>
@@ -73,13 +79,13 @@ self.onmessage = async ({
   if (id !== "albasrah" && !materials) args[3].offRoad = 1;
   self.postMessage({
     route:
-      heights && (!needsObstacles || obstructions) && (!needsDepth || depth)
+      heights && (!needsObstacles || obstructions) && (!(needsDepth || needsCoastMask) || depth)
         ? navigate(heights, ...args, surface, obstructions, materials)
         : "missing",
-    hasDepth: !!depth,
+    hasDepth: !!depth && !needsCoastMask,
     hasObstacles: !!obstructions,
     hasMaterials: !!materials,
     hasSdkMaterials: !!sdkMaterials,
-    hasMappedWater: !!mappedWater,
+    hasMappedWater: !!mappedWater || (needsCoastMask && !!depth),
   });
 };
