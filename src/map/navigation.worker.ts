@@ -61,8 +61,9 @@ self.onmessage = async ({
   const approximate = approximateMaterialAt(id, args[0], args[1]);
   const materials =
     sdkMaterials && approximate
-      ? (point: Parameters<typeof approximate>[0]) => sdkMaterials(point) ?? approximate(point)
-      : (sdkMaterials ?? approximate);
+      ? (point: Parameters<typeof approximate>[0]) =>
+          sdkMaterials.rates(point) ?? approximate(point)
+      : (sdkMaterials?.rates ?? approximate);
   const baseSurface =
     id === "albasrah"
       ? alBasrahSurface(args[0], args[1], depth)
@@ -72,10 +73,14 @@ self.onmessage = async ({
               depth(point)?.depth === 0 ? "ground" : "water"
           : sdkSurface(id, args[0], args[1], depth));
   const mappedWater = mappedWaterSurface(id, args[0], args[1]);
-  const surface = mappedWater
-    ? (point: Parameters<typeof mappedWater>[0]) =>
-        mappedWater(point) ?? baseSurface?.(point) ?? "ground"
-    : baseSurface;
+  const surface: typeof baseSurface = (point) => {
+    const mapped = mappedWater?.(point);
+    if (mapped === "bridge") return mapped;
+    const base = baseSurface?.(point);
+    if (mapped === "water" && typeof base !== "object") return mapped;
+    if (base === "bridge" || base === "water" || typeof base === "object") return base;
+    return sdkMaterials?.isWater(point) ? "water" : (base ?? "ground");
+  };
   if (id !== "albasrah" && !materials) args[3].offRoad = 1;
   self.postMessage({
     route:

@@ -53,7 +53,7 @@ test("SDK surfaces can send wheeled vehicles around mud while tracks cross it", 
     finish,
     undefined,
     undefined,
-    lookup,
+    lookup.rates,
   );
   const tracks = navigate(
     heights,
@@ -65,7 +65,7 @@ test("SDK surfaces can send wheeled vehicles around mud while tracks cross it", 
     finish,
     undefined,
     undefined,
-    lookup,
+    lookup.rates,
   );
   assert.ok(wheels && tracks);
   assert.ok(wheels.points.some((p) => p.y < 14));
@@ -91,14 +91,40 @@ test("shipped SDK surface grids contain more than one routable material", () => 
           if (samples.has(code)) return samples;
           const x = ((index % cols) + 0.5) * step;
           const y = (Math.floor(index / cols) + 0.5) * step;
-          samples.set(code, lookup({ x, y }));
+          samples.set(code, lookup.rates({ x, y }));
           return samples;
-        }, new Map<number, ReturnType<typeof lookup>>())
+        }, new Map<number, ReturnType<typeof lookup.rates>>())
         .values(),
     );
     materials.delete(undefined);
     assert.ok(materials.size > 1, id);
   }
+});
+
+test("SDK water can be recognized independently of speed coefficients", () => {
+  const data = Buffer.alloc(10);
+  data.writeFloatLE(5, 0);
+  data.writeUInt16LE(2, 4);
+  data.writeUInt16LE(1, 6);
+  data.set([1, 2], 8);
+  const grid = readMaterialGrid(Uint8Array.from(data).buffer, ["PhysMat_Sand", "PhysMat_Water"]);
+  assert.ok(grid);
+  assert.ok(grid.rates({ x: 2, y: 2 }));
+  assert.ok(grid.isWater({ x: 7, y: 2 }));
+  assert.equal(grid.isWater({ x: 2, y: 2 }), false);
+  assert.equal(grid.isWater({ x: 12, y: 2 }), false);
+});
+
+test("a vehicle cannot follow a dry centerline too narrow for its wheels", () => {
+  const heights = terrain(() => 0);
+  const start = { x: 10, y: 10 };
+  const finish = { x: 40, y: 10 };
+  const surface = ({ y }: { y: number }) => (Math.abs(y - 10) < 1 ? "ground" : "water");
+  assert.ok(navigate(heights, 50, 50, [], mobility, start, finish, surface));
+  assert.equal(
+    navigate(heights, 50, 50, [], { ...mobility, clearance: 1.4 }, start, finish, surface),
+    null,
+  );
 });
 
 test("Al Basrah estimates different speeds for a road, a field and open sand", () => {

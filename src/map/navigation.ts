@@ -99,6 +99,7 @@ export function navigate(
   const elevation = ({ x, y }: Point) => heightAt(heights, x, y, width, height);
   const speed = mobility.kmh / 3.6;
   const runningGear = mobility.runningGear ?? 0;
+  const clearance = mobility.clearance ?? 0;
   const fallback = (terrain: Surface | undefined) =>
     terrain === "ground" || typeof terrain === "object" ? (mobility.offRoad ?? 1) : 1;
   const material = (p: Point, terrain: Surface | undefined) =>
@@ -112,6 +113,8 @@ export function navigate(
     if (!distance) return 0;
     if (obstructed?.(a, b)) return Infinity;
     const samples = Math.ceil(distance / 3);
+    const sideX = (dy / distance) * clearance;
+    const sideY = (dx / distance) * clearance;
     let previousSurface = surface?.(a);
     let previousMaterial = material(a, previousSurface);
     let z = elevation(a);
@@ -132,6 +135,13 @@ export function navigate(
         runningGear === 2 ? 1 : Math.min(previousMaterial?.[3] ?? 1, currentMaterial?.[3] ?? 1);
       if (Math.abs(grade) > (grade < 0 ? mobility.downhill : mobility.uphill) * traction)
         return Infinity;
+      if (clearance && currentSurface !== "bridge" && previousSurface !== "bridge") {
+        const left = { x: p.x - sideX, y: p.y + sideY };
+        const right = { x: p.x + sideX, y: p.y - sideY };
+        if (!valid(left) || !valid(right)) return Infinity;
+        const crossSlope = Math.abs(elevation(left) - elevation(right)) / (2 * clearance);
+        if (crossSlope > mobility.uphill * traction) return Infinity;
+      }
       const wet =
         (typeof currentSurface === "object" && currentSurface.depth > 0) ||
         (typeof previousSurface === "object" && previousSurface.depth > 0);
