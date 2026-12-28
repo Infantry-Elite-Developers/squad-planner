@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { CRS } from "leaflet";
+import { CRS, divIcon, latLngBounds } from "leaflet";
 import {
-  CircleMarker,
   ImageOverlay,
   MapContainer,
+  Marker,
   Polyline,
   TileLayer,
   Tooltip,
@@ -11,18 +11,41 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
+import { gridRef, pointFromGrid } from "../map/grid";
 import { mapSpeed, type MapInfo } from "../map/maps";
 import { tileUrl, type TileInfo } from "../map/tiles";
-import { inside, type Mobility, type Route } from "../map/navigation";
+import { inside, type EndpointIssue, type Mobility, type Route } from "../map/navigation";
 import { speedLimit } from "../map/navigationProfiles";
 import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
 import { locale, tr } from "../i18n";
 import units from "../data/units.json";
 import tiles from "../data/tiles.json";
+import { FlagIcon, MapIcon } from "./Icons";
 import "./navigator.css";
 
 type Props = { map: MapInfo; border?: [number, number][]; onClose: () => void };
 type Vehicle = { name: string; icon: string };
+type Endpoint = "start" | "finish";
+const endpointLabel = { start: "Старт", finish: "Финиш" } as const;
+const issueLabel = {
+  water: "Вода слишком глубокая для этого профиля",
+  obstacle: "Точка попала в препятствие",
+} as const;
+type NavigationResult = {
+  route: Route | null | "missing";
+  startIssue?: EndpointIssue;
+  finishIssue?: EndpointIssue;
+  hasDepth: boolean;
+  hasObstacles: boolean;
+  hasInfantryObstacles: boolean;
+  hasMaterials: boolean;
+  hasSdkMaterials: boolean;
+  hasMappedWater: boolean;
+};
+const pins = {
+  start: divIcon({ className: "navigator-pin start", html: "A", iconSize: [27, 27] }),
+  finish: divIcon({ className: "navigator-pin finish", html: "B", iconSize: [27, 27] }),
+};
 const terrainLimits: Partial<Record<MoveClass, [number, number]>> = {
   inf: [0.85, 1],
   truck: [0.4, 0.55],
@@ -78,6 +101,111 @@ function FitMap({ width, height }: { width: number; height: number }) {
   return null;
 }
 
+function MapFocus({ points }: { points?: Point[] }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!points?.length) return;
+    if (points.length === 1) {
+      map.setView(toLatLng(points[0].x, points[0].y), Math.max(-2, map.getZoom()));
+      return;
+    }
+    map.fitBounds(latLngBounds(points.map(({ x, y }) => [-y, x])), {
+      padding: [35, 35],
+      maxZoom: -0.5,
+    });
+  }, [map, points]);
+  return null;
+}
+
+function PointField({
+  endpoint,
+  point,
+  active,
+  issue,
+  onPick,
+  onApply,
+  onClear,
+}: {
+  endpoint: Endpoint;
+  point?: Point;
+  active: boolean;
+  issue?: EndpointIssue;
+  onPick: () => void;
+  onApply: (value: string) => boolean;
+  onClear: () => void;
+}) {
+  const [draft, setDraft] = useState<string>();
+  const [error, setError] = useState(false);
+  const label = tr(endpointLabel[endpoint]);
+  const inputValue = draft ?? (point ? gridRef(point.x, point.y) : "");
+  const apply = () => {
+    if (!inputValue.trim()) return;
+    const accepted = onApply(inputValue);
+    setError(!accepted);
+    if (accepted) setDraft(undefined);
+  };
+  return (
+    <div className="navigator-point" data-active={active}>
+      <button
+        type="button"
+        className={`navigator-point-pin ${endpoint}`}
+        onClick={onPick}
+        aria-label={`${tr("Выбрать точку на карте")} · ${label}`}
+        aria-pressed={active}
+      >
+        {endpoint === "start" ? "A" : "B"}
+      </button>
+      <label>
+        <span>{label}</span>
+        <input
+          value={inputValue}
+          placeholder="E7-7-6"
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={error || !!issue}
+          aria-describedby={error ? `navigator-${endpoint}-error` : undefined}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setError(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            apply();
+          }}
+        />
+        {error && (
+          <span id={`navigator-${endpoint}-error`} className="navigator-field-error">
+            {tr("Введите координаты внутри игровой зоны")}
+          </span>
+        )}
+      </label>
+      {draft !== undefined && draft.trim() ? (
+        <button
+          type="button"
+          onClick={apply}
+          aria-label={tr("Применить координаты")}
+          title={tr("Применить координаты")}
+        >
+          ↵
+        </button>
+      ) : point ? (
+        <button
+          type="button"
+          aria-label={`${tr("Убрать точку")} · ${label}`}
+          onClick={() => {
+            setDraft(undefined);
+            setError(false);
+            onClear();
+          }}
+        >
+          ×
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export default function Navigator({ map, border, onClose }: Props) {
   const box = useRef<HTMLDialogElement>(null);
   const [vehicles] = useState(() => {
@@ -97,26 +225,27 @@ export default function Navigator({ map, border, onClose }: Props) {
   const [vehicle, setVehicle] = useState("");
   const [start, setStart] = useState<Point>();
   const [finish, setFinish] = useState<Point>();
+  const [editing, setEditing] = useState<Endpoint | null>("start");
+  const [focus, setFocus] = useState<Point[]>();
+  const [resetKey, setResetKey] = useState(0);
+  const [vehicleQuery, setVehicleQuery] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [invalid, setInvalid] = useState(false);
-  const [result, setResult] = useState<{
-    start: Point;
-    finish: Point;
-    vehicle: string;
-    route: Route | null | "missing";
-    hasDepth: boolean;
-    hasObstacles: boolean;
-    hasInfantryObstacles: boolean;
-    hasMaterials: boolean;
-    hasSdkMaterials: boolean;
-    hasMappedWater: boolean;
-  }>();
+  const [result, setResult] = useState<
+    NavigationResult & {
+      start: Point;
+      finish: Point;
+      vehicle: string;
+    }
+  >();
   const { width, height, id } = map;
   const bounds = mapBounds(width, height);
   const tile = (tiles as Record<string, TileInfo>)[id];
-  const route =
+  const currentResult =
     result?.start === start && result?.finish === finish && result?.vehicle === vehicle
-      ? result?.route
+      ? result
       : undefined;
+  const route = currentResult?.route;
 
   useEffect(() => {
     box.current?.showModal();
@@ -148,17 +277,8 @@ export default function Navigator({ map, border, onClose }: Props) {
               ? 0.85
               : 0.55,
     };
-    worker.onmessage = ({
-      data,
-    }: MessageEvent<{
-      route: Route | null | "missing";
-      hasDepth: boolean;
-      hasObstacles: boolean;
-      hasInfantryObstacles: boolean;
-      hasMaterials: boolean;
-      hasSdkMaterials: boolean;
-      hasMappedWater: boolean;
-    }>) => setResult({ start, finish, vehicle, ...data });
+    worker.onmessage = ({ data }: MessageEvent<NavigationResult>) =>
+      setResult({ start, finish, vehicle, ...data });
     worker.onerror = () =>
       setResult({
         start,
@@ -174,21 +294,38 @@ export default function Navigator({ map, border, onClose }: Props) {
       });
     worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
     return () => worker.terminate();
-  }, [start, finish, vehicle, vehicles, id, width, height, border]);
+  }, [start, finish, vehicle, vehicles, id, width, height, border, attempt]);
 
-  function select(point: Point) {
+  function place(endpoint: Endpoint, point: Point, fromGrid = false) {
     const { x, y } = point;
     const valid = x >= 0 && y >= 0 && x <= width && y <= height && inside(point, border ?? []);
     setInvalid(!valid);
-    if (!valid) return;
-    if (!start || finish) {
-      setStart(point);
-      setFinish(undefined);
-    } else {
-      setFinish(point);
+    if (!valid) return false;
+    if (endpoint === "start") setStart(point);
+    else setFinish(point);
+    setEditing(
+      endpoint === "start" && !finish ? "finish" : endpoint === "finish" && !start ? "start" : null,
+    );
+    if (fromGrid) {
+      const other = endpoint === "start" ? finish : start;
+      setFocus(other ? [point, other] : [point]);
     }
+    return true;
   }
 
+  const select = (point: Point) => {
+    if (editing) place(editing, point);
+  };
+
+  const clear = (endpoint: Endpoint) => {
+    if (endpoint === "start") setStart(undefined);
+    else setFinish(undefined);
+    setEditing(endpoint);
+    setInvalid(false);
+  };
+
+  const startIssue = currentResult?.startIssue;
+  const finishIssue = currentResult?.finishIssue;
   const status = invalid
     ? "Выбери точку внутри игровой зоны"
     : !start
@@ -199,9 +336,13 @@ export default function Navigator({ map, border, onClose }: Props) {
           ? "Прокладываем маршрут…"
           : route === "missing"
             ? "Не удалось загрузить данные для маршрута"
-            : route === null
+            : route === null && !startIssue && !finishIssue
               ? "Проходимый маршрут не найден"
-              : "Нажми на карту, чтобы начать новый маршрут";
+              : editing === "start"
+                ? "Поставь точку старта"
+                : editing === "finish"
+                  ? "Поставь точку финиша"
+                  : "";
 
   return (
     <dialog
@@ -213,134 +354,250 @@ export default function Navigator({ map, border, onClose }: Props) {
     >
       <header>
         <h2>
-          {tr("Навигатор")} <small>{map.name}</small>
+          <FlagIcon /> {tr("Навигатор")} <small>{map.name}</small>
         </h2>
         <button type="button" aria-label={tr("Закрыть")} onClick={() => box.current?.close()}>
           ×
         </button>
       </header>
-      <div className="navigator-controls">
-        <label>
-          {tr("Профиль движения")}
-          <select value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
-            <option value="">{tr("Пехота")}</option>
-            {vehicles.map(([name]) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
-        <span role="status">{tr(status)}</span>
-        {route && route !== "missing" && (
-          <strong>
-            ≈ {fmtTime(route.seconds)} · {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
-          </strong>
-        )}
-        <button
-          type="button"
-          disabled={!start}
-          onClick={() => {
-            setStart(undefined);
-            setFinish(undefined);
-            setInvalid(false);
-          }}
+      <div className="navigator-body" data-picking={!!editing}>
+        <aside className="navigator-controls">
+          <div className="navigator-endpoints">
+            {(["start", "finish"] as const).map((endpoint) => {
+              const point = endpoint === "start" ? start : finish;
+              return (
+                <PointField
+                  key={`${endpoint}-${resetKey}-${point?.x}-${point?.y}`}
+                  endpoint={endpoint}
+                  point={point}
+                  active={editing === endpoint}
+                  issue={endpoint === "start" ? startIssue : finishIssue}
+                  onPick={() => {
+                    setEditing(endpoint);
+                    setInvalid(false);
+                  }}
+                  onApply={(value) => {
+                    const point = pointFromGrid(value);
+                    if (!point) return false;
+                    return place(endpoint, point, true);
+                  }}
+                  onClear={() => clear(endpoint)}
+                />
+              );
+            })}
+            <button
+              type="button"
+              className="navigator-swap"
+              disabled={!start || !finish}
+              title={tr("Поменять старт и финиш")}
+              aria-label={tr("Поменять старт и финиш")}
+              onClick={() => {
+                setStart(finish);
+                setFinish(start);
+                setEditing(null);
+                setInvalid(false);
+                setResetKey((key) => key + 1);
+              }}
+            >
+              ⇅
+            </button>
+          </div>
+          <div className="navigator-profile">
+            <label htmlFor="navigator-vehicle">{tr("Профиль движения")}</label>
+            <input
+              type="search"
+              value={vehicleQuery}
+              onChange={(e) => setVehicleQuery(e.target.value)}
+              placeholder={tr("Найти технику")}
+              aria-label={tr("Найти технику")}
+            />
+            <select
+              id="navigator-vehicle"
+              value={vehicle}
+              onChange={(e) => setVehicle(e.target.value)}
+            >
+              <option value="">{tr("Пехота")}</option>
+              {vehicles
+                .filter(
+                  ([name]) =>
+                    name === vehicle ||
+                    name
+                      .toLocaleLowerCase(locale)
+                      .includes(vehicleQuery.trim().toLocaleLowerCase(locale)),
+                )
+                .map(([name]) => (
+                  <option key={name}>{name}</option>
+                ))}
+            </select>
+          </div>
+          <span className="navigator-status" role="status">
+            {status && tr(status)}
+            {startIssue && (
+              <span>
+                {tr("Старт")} · {tr(issueLabel[startIssue])}
+              </span>
+            )}
+            {finishIssue && (
+              <span>
+                {tr("Финиш")} · {tr(issueLabel[finishIssue])}
+              </span>
+            )}
+          </span>
+          {route === "missing" && (
+            <button
+              type="button"
+              onClick={() => {
+                setResult(undefined);
+                setAttempt((value) => value + 1);
+              }}
+            >
+              {tr("Повторить")}
+            </button>
+          )}
+          {route && route !== "missing" && (
+            <div className="navigator-summary">
+              <strong>≈ {fmtTime(route.seconds)}</strong>
+              <span>
+                {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
+              </span>
+            </div>
+          )}
+          <div className="navigator-actions">
+            <button
+              type="button"
+              disabled={!start || !finish}
+              onClick={() => {
+                if (start && finish)
+                  setFocus(route && route !== "missing" ? [...route.points] : [start, finish]);
+              }}
+            >
+              <MapIcon /> {tr("Показать маршрут")}
+            </button>
+            <button
+              type="button"
+              disabled={!start && !finish}
+              onClick={() => {
+                clear("finish");
+                clear("start");
+                setResetKey((key) => key + 1);
+              }}
+            >
+              {tr("Сбросить")}
+            </button>
+          </div>
+        </aside>
+        <MapContainer
+          crs={CRS.Simple}
+          bounds={bounds}
+          maxBounds={bounds}
+          minZoom={-6}
+          maxZoom={2}
+          zoomSnap={0.25}
+          zoomDelta={0.5}
+          attributionControl={false}
+          doubleClickZoom={false}
         >
-          {tr("Сбросить")}
-        </button>
-      </div>
-      <MapContainer
-        crs={CRS.Simple}
-        bounds={bounds}
-        maxBounds={bounds}
-        minZoom={-6}
-        maxZoom={2}
-        zoomSnap={0.25}
-        zoomDelta={0.5}
-        attributionControl={false}
-      >
-        {tile ? (
-          <TileLayer
-            url={tileUrl(id, tile)}
-            bounds={bounds}
-            noWrap
-            zoomOffset={4}
-            minZoom={-6}
-            maxZoom={2}
-            minNativeZoom={tile.minZ}
-            maxNativeZoom={tile.maxZ}
-          />
-        ) : (
-          <ImageOverlay url={map.image} bounds={bounds} />
-        )}
-        <FitMap width={width} height={height} />
-        <Clicks select={select} />
-        {border && border.length >= 3 && (
-          <Polyline
-            positions={[...border, border[0]].map(([x, y]) => toLatLng(x, y))}
-            interactive={false}
-            pathOptions={{ color: "#ed765c", weight: 1.5, dashArray: "5 4" }}
-          />
-        )}
-        {route && route !== "missing" && (
-          <Polyline
-            positions={route.points.map(({ x, y }) => toLatLng(x, y))}
-            interactive={false}
-            smoothFactor={0}
-            pathOptions={{ color: "#ffd250", weight: 4 }}
-          />
-        )}
-        {[start, finish].map(
-          (point, index) =>
-            point && (
-              <CircleMarker
-                key={index}
+          {tile ? (
+            <TileLayer
+              url={tileUrl(id, tile)}
+              bounds={bounds}
+              noWrap
+              zoomOffset={4}
+              minZoom={-6}
+              maxZoom={2}
+              minNativeZoom={tile.minZ}
+              maxNativeZoom={tile.maxZ}
+            />
+          ) : (
+            <ImageOverlay url={map.image} bounds={bounds} />
+          )}
+          <FitMap width={width} height={height} />
+          <MapFocus points={focus} />
+          <Clicks select={select} />
+          {border && border.length >= 3 && (
+            <Polyline
+              positions={[...border, border[0]].map(([x, y]) => toLatLng(x, y))}
+              interactive={false}
+              pathOptions={{ color: "#ed765c", weight: 1.5, dashArray: "5 4" }}
+            />
+          )}
+          {route && route !== "missing" && (
+            <>
+              <Polyline
+                positions={route.points.map(({ x, y }) => toLatLng(x, y))}
                 interactive={false}
-                center={toLatLng(point.x, point.y)}
-                radius={7}
-                pathOptions={{
-                  color: "#fff",
-                  fillColor: index ? "#ff8c56" : "#ffd250",
-                  fillOpacity: 1,
-                }}
-              >
-                <Tooltip permanent direction="top">
-                  {tr(index ? "Финиш" : "Старт")}
-                </Tooltip>
-              </CircleMarker>
-            ),
-        )}
-      </MapContainer>
+                smoothFactor={0}
+                pathOptions={{ color: "#231a10", opacity: 0.9, weight: 8 }}
+              />
+              <Polyline
+                positions={route.points.map(({ x, y }) => toLatLng(x, y))}
+                interactive={false}
+                smoothFactor={0}
+                pathOptions={{ color: "#ffd250", weight: 4 }}
+              />
+            </>
+          )}
+          {(["start", "finish"] as const).map((endpoint) => {
+            const point = endpoint === "start" ? start : finish;
+            return (
+              point && (
+                <Marker
+                  key={endpoint}
+                  position={toLatLng(point.x, point.y)}
+                  icon={pins[endpoint]}
+                  title={tr(endpointLabel[endpoint])}
+                  draggable
+                  eventHandlers={{
+                    dragend: (event) => {
+                      if (!place(endpoint, fromLatLng(event.target.getLatLng())))
+                        event.target.setLatLng(toLatLng(point.x, point.y));
+                    },
+                  }}
+                >
+                  <Tooltip direction="top" offset={[0, -12]}>
+                    {tr(endpointLabel[endpoint])} · {gridRef(point.x, point.y)}
+                  </Tooltip>
+                </Marker>
+              )
+            );
+          })}
+        </MapContainer>
+      </div>
       <footer>
-        {tr(
-          id === "albasrah" && result?.hasDepth
-            ? "Глубина основного русла рассчитана по рельефу SDK. Дополнительные каналы и переправы размечены по карте."
-            : result?.hasDepth
-              ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты и типы покрытия могут отличаться от игры."
-              : id === "albasrah"
-                ? "По карте размечены основное русло, каналы, мосты и основные дороги."
-                : result?.hasMappedWater
-                  ? "Реки и известные переправы размечены по карте. Глубина бродов неизвестна."
-                  : "Предварительная оценка по рельефу.",
-        )}{" "}
-        {route !== undefined &&
-          result?.hasMaterials &&
-          tr(
-            result.hasSdkMaterials
-              ? "Учитываются покрытия из SDK. Скорость и сцепление оценочные."
-              : "Типы покрытия определены по карте. Скорость и сцепление оценочные.",
+        <details>
+          <summary>{tr("Данные маршрута")}</summary>
+          {tr(
+            id === "albasrah" && currentResult?.hasDepth
+              ? "Глубина основного русла рассчитана по рельефу SDK. Дополнительные каналы и переправы размечены по карте."
+              : currentResult?.hasDepth
+                ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты и типы покрытия могут отличаться от игры."
+                : id === "albasrah"
+                  ? "По карте размечены основное русло, каналы, мосты и основные дороги."
+                  : currentResult?.hasMappedWater
+                    ? "Реки и известные переправы размечены по карте. Глубина бродов неизвестна."
+                    : "Предварительная оценка по рельефу.",
           )}{" "}
-        {route !== undefined &&
-          tr(
-            result?.hasObstacles
-              ? "Учтены контуры статических препятствий из SDK и примерная ширина техники."
-              : result?.hasInfantryObstacles
-                ? "Для пехоты учтены здания. Возможность перелезть ограду оценочная."
-                : "Коллизии объектов не учтены.",
-          )}{" "}
-        {tr(
-          speedLimit(vehicle)
-            ? "Оценка скорости ограничена параметрами машины из SDK."
-            : "Скорость оценена по классу движения.",
-        )}
+          {route !== undefined &&
+            currentResult?.hasMaterials &&
+            tr(
+              currentResult.hasSdkMaterials
+                ? "Учитываются покрытия из SDK. Скорость и сцепление оценочные."
+                : "Типы покрытия определены по карте. Скорость и сцепление оценочные.",
+            )}{" "}
+          {route !== undefined &&
+            tr(
+              currentResult?.hasObstacles
+                ? "Учтены контуры статических препятствий из SDK и примерная ширина техники."
+                : currentResult?.hasInfantryObstacles
+                  ? "Для пехоты учтены здания. Возможность перелезть ограду оценочная."
+                  : "Коллизии объектов не учтены.",
+            )}{" "}
+          {tr(
+            speedLimit(vehicle)
+              ? "Оценка скорости ограничена параметрами машины из SDK."
+              : "Скорость оценена по классу движения.",
+          )}
+        </details>
       </footer>
     </dialog>
   );
