@@ -1060,5 +1060,10 @@
   "Типы покрытия определены по карте. Скорость и сцепление оценочные.": "Surface types are estimated from the map, with approximate speed and traction.",
   "Предварительная оценка по рельефу.": "Terrain-based estimate.",
   "Оценка скорости ограничена параметрами машины из SDK.": "Speed estimate uses the vehicle’s SDK gearing.",
-  "Скорость оценена по классу движения.": "Speed is estimated by movement class."
+  "Скорость оценена по классу движения.": "Speed is estimated by movement class.",
+  "Выбрать технику": "Select vehicle",
+  "Добавить маршрут": "Add route",
+  "Выбрать технику для маршрута": "Select vehicle for route",
+  "Убрать маршрут": "Remove route",
+  "Перетащите технику с базы или поставьте общий финиш": "Drag a vehicle from base or set a shared destination"
 }

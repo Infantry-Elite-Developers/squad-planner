@@ -267,3 +267,19 @@
     padding: 6px 8px;
   }
 }
+.stage .navigator-vehicle-pin {
+  padding: 3px;
+  box-sizing: border-box;
+  background: #211e19;
+  border: 1px solid #e8dfcb;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px #000b;
+  cursor: grab;
+}
+.navigator-trip {
+  border-inline-start: 3px solid;
+}
+.navigator-trip .navigator-vehicle button {
+  margin-inline-start: auto;
+  padding: 0 6px;
+}

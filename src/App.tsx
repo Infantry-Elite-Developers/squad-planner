@@ -2464,6 +2464,7 @@ export default function App({ me }: { me: Me | null }) {
                   panel={navigatorPanel}
                   teams={deckTeams}
                   us={us}
+                  mains={layer?.mains}
                 />
               )}
               {mortar && (
