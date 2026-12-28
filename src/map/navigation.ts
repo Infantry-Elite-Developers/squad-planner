@@ -77,6 +77,17 @@ export function endpointIssue(
   if (obstructed?.(point, point)) return "obstacle";
 }
 
+export function spawnOrigin(base: Point, available: (point: Point) => boolean): Point | undefined {
+  if (available(base)) return base;
+  for (let radius = 4; radius <= 48; radius += 4) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (i * Math.PI) / 8;
+      const point = { x: base.x + Math.cos(angle) * radius, y: base.y + Math.sin(angle) * radius };
+      if (available(point)) return point;
+    }
+  }
+}
+
 export function navigate(
   heights: Heights,
   width: number,

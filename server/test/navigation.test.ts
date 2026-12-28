@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
-import { navigate } from "../../src/map/navigation.ts";
+import { navigate, spawnOrigin } from "../../src/map/navigation.ts";
 import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { readMaterialGrid } from "../../src/map/navigationMaterials.ts";
 import { readObstructions } from "../../src/map/navigationObstacles.ts";
@@ -19,6 +19,22 @@ import {
 } from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
+
+test("a faction vehicle starts at its base or the nearest available space", () => {
+  const base = { x: 100, y: 100 };
+  assert.equal(
+    spawnOrigin(base, () => true),
+    base,
+  );
+  assert.deepEqual(
+    spawnOrigin(base, ({ x }) => x >= 110),
+    { x: 112, y: 100 },
+  );
+  assert.equal(
+    spawnOrigin(base, ({ x }) => x >= 150),
+    undefined,
+  );
+});
 
 test("grid entry resolves to the center of the requested keypad cell", () => {
   const point = pointFromGrid("e7-7-6");

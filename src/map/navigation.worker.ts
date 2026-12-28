@@ -1,4 +1,4 @@
-import { endpointIssue, navigate } from "./navigation";
+import { endpointIssue, inside, navigate, spawnOrigin } from "./navigation";
 import { warmHeights } from "../heights";
 import {
   alBasrahSurface,
@@ -28,9 +28,10 @@ async function loadMaterials(id: string) {
 }
 
 self.onmessage = async ({
-  data: { id, args },
+  data: { id, args, fromBase },
 }: MessageEvent<{
   id: string;
+  fromBase?: boolean;
   args: [
     number,
     number,
@@ -95,13 +96,39 @@ self.onmessage = async ({
     (!needsObstacles || obstructions) &&
     (!(needsDepth || needsCoastMask) || depth) &&
     (!needsMaterials || sdkMaterials);
-  const startIssue = ready ? endpointIssue(args[4], args[3], surface, obstructions) : undefined;
+  const [width, height, border, mobility, start, finish] = args;
+  const issueAt = (point: typeof start) => endpointIssue(point, mobility, surface, obstructions);
+  const origin =
+    ready && fromBase
+      ? (spawnOrigin(
+          start,
+          (point) =>
+            point.x >= 0 &&
+            point.x <= width &&
+            point.y >= 0 &&
+            point.y <= height &&
+            inside(point, border) &&
+            !issueAt(point),
+        ) ?? start)
+      : start;
+  const startIssue = ready ? issueAt(origin) : undefined;
   const finishIssue = ready ? endpointIssue(args[5], args[3], surface, obstructions) : undefined;
   self.postMessage({
     route: ready
       ? startIssue || finishIssue
         ? null
-        : navigate(heights, ...args, surface, obstructions, materials)
+        : navigate(
+            heights,
+            width,
+            height,
+            border,
+            mobility,
+            origin,
+            finish,
+            surface,
+            obstructions,
+            materials,
+          )
       : "missing",
     startIssue,
     finishIssue,
