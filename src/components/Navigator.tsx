@@ -49,18 +49,34 @@ type NavigationResult = {
   hasSdkMaterials: boolean;
   hasMappedWater: boolean;
 };
-const pins = {
-  start: divIcon({
-    className: "navigator-pin nav-interactive start",
-    html: "A",
-    iconSize: [27, 27],
-  }),
-  finish: divIcon({
-    className: "navigator-pin nav-interactive finish",
-    html: "B",
-    iconSize: [27, 27],
-  }),
+const endpoints = ["start", "finish"] as const;
+const endpointGlyph = {
+  start:
+    '<circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
+  finish:
+    '<path d="M6 20V5m0 1c4-4 8 3 12-1v9c-4 4-8-3-12 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 };
+const pins = Object.fromEntries(
+  endpoints.map((endpoint) => [
+    endpoint,
+    divIcon({
+      className: `navigator-pin nav-interactive ${endpoint}`,
+      html: `<span><svg viewBox="0 0 24 24" aria-hidden="true">${endpointGlyph[endpoint]}</svg></span>`,
+      iconSize: [36, 44],
+      iconAnchor: [18, 42],
+    }),
+  ]),
+);
+
+function EndpointGlyph({ endpoint }: { endpoint: Endpoint }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: endpointGlyph[endpoint] }}
+    />
+  );
+}
 const terrainLimits: Partial<Record<MoveClass, [number, number]>> = {
   inf: [0.85, 1],
   truck: [0.4, 0.55],
@@ -153,7 +169,7 @@ function PointField({
         aria-label={`${tr("Выбрать точку на карте")} · ${label}`}
         aria-pressed={active}
       >
-        {endpoint === "start" ? "A" : "B"}
+        <EndpointGlyph endpoint={endpoint} />
       </button>
       <label>
         <span>{label}</span>
@@ -553,7 +569,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
           {!collapsed && (
             <aside className="navigator-controls">
               <div className="navigator-endpoints">
-                {(["start", "finish"] as const).map((endpoint) => {
+                {endpoints.map((endpoint) => {
                   const point = endpoint === "start" ? start : finish;
                   return (
                     <PointField
@@ -876,7 +892,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
           }}
         />
       ))}
-      {(["start", "finish"] as const).map((endpoint) => {
+      {endpoints.map((endpoint) => {
         const point = endpoint === "start" ? start : finish;
         return (
           point && (
@@ -884,6 +900,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
               key={endpoint}
               position={toLatLng(point.x, point.y)}
               icon={pins[endpoint]}
+              bubblingMouseEvents={false}
               title={tr(endpointLabel[endpoint])}
               draggable
               eventHandlers={{
@@ -893,7 +910,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                 },
               }}
             >
-              <Tooltip className="nav-interactive" direction="top" offset={[0, -12]}>
+              <Tooltip className="nav-interactive" direction="top" offset={[0, -31]}>
                 {tr(endpointLabel[endpoint])} · {gridRef(point.x, point.y)}
               </Tooltip>
             </Marker>

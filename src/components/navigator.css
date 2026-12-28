@@ -201,24 +201,52 @@
 
 .navigator .navigator-point-pin,
 .stage .navigator-pin {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-weight: 700;
-  font-size: 13px;
-  width: 27px;
-  height: 27px;
-  padding: 0;
-  color: #24201c;
-  border: 1px solid #fff9;
-  background: #ffd250;
+  --pin-color: #e6ba55;
 }
 .navigator .navigator-point-pin.finish,
 .stage .navigator-pin.finish {
-  background: #ff916a;
+  --pin-color: #ff916a;
 }
-.navigator-pin {
-  box-shadow: 0 1px 5px #000b;
+.navigator .navigator-point-pin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--pin-color);
+}
+.navigator-point-pin svg,
+.navigator-pin svg {
+  width: 19px;
+  height: 19px;
+}
+.stage .navigator-pin {
+  color: var(--pin-color);
+  cursor: grab;
+  filter: drop-shadow(0 2px 3px #000b);
+}
+.navigator-pin span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 35px;
+  box-sizing: border-box;
+  background: #211e19;
+  border: 2px solid var(--pin-color);
+  border-radius: 12px;
+}
+.navigator-pin span::after {
+  position: absolute;
+  bottom: -7px;
+  left: calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  background: #211e19;
+  border-right: 2px solid var(--pin-color);
+  border-bottom: 2px solid var(--pin-color);
+  transform: rotate(45deg);
+  content: "";
 }
 
 .navigator-summary {
