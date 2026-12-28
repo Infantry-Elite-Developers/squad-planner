@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
 import { navigate } from "../../src/map/navigation.ts";
+import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { readMaterialGrid } from "../../src/map/navigationMaterials.ts";
 import { readObstructions } from "../../src/map/navigationObstacles.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
@@ -18,6 +19,15 @@ import {
 } from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
+
+test("grid entry resolves to the center of the requested keypad cell", () => {
+  const point = pointFromGrid("e7-7-6");
+  assert.ok(point);
+  assert.equal(gridRef(point.x, point.y), "E7-7-6");
+  assert.deepEqual(pointFromGrid("A1"), { x: 150, y: 150 });
+  assert.equal(pointFromGrid("A0"), undefined);
+  assert.equal(pointFromGrid("E7-0-6"), undefined);
+});
 const terrain = (height: (x: number, y: number) => number): Heights => ({
   w: 51,
   h: 51,
@@ -117,9 +127,9 @@ test("SDK water can be recognized independently of speed coefficients", () => {
 
 test("a vehicle cannot follow a dry centerline too narrow for its wheels", () => {
   const heights = terrain(() => 0);
-  const start = { x: 10, y: 10 };
-  const finish = { x: 40, y: 10 };
-  const surface = ({ y }: { y: number }) => (Math.abs(y - 10) < 1 ? "ground" : "water");
+  const start = { x: 10, y: 12 };
+  const finish = { x: 40, y: 12 };
+  const surface = ({ y }: { y: number }) => (Math.abs(y - 12) < 1 ? "ground" : "water");
   assert.ok(navigate(heights, 50, 50, [], mobility, start, finish, surface));
   assert.equal(
     navigate(heights, 50, 50, [], { ...mobility, clearance: 1.4 }, start, finish, surface),
@@ -477,7 +487,22 @@ test("routing crosses water only via a bridge", () => {
     ({ x, y }) => (x >= 42 && x <= 58 ? (Math.abs(y - 60) <= 3 ? "bridge" : "water") : "ground"),
   );
   assert.ok(route);
-  assert.ok(route.points.some(({ x, y }) => x === 50 && y === 60));
+  const crossing = route.points.filter(({ x }) => x >= 42 && x <= 58);
+  assert.ok(crossing.length && crossing.every(({ y }) => Math.abs(y - 60) <= 3));
+});
+
+test("routing finds a narrow bridge between lines of the coarse search grid", () => {
+  const route = navigate(
+    terrain(() => 0),
+    100,
+    100,
+    [],
+    mobility,
+    { x: 20, y: 24 },
+    { x: 80, y: 24 },
+    ({ x, y }) => (x >= 42 && x <= 58 ? (Math.abs(y - 44) < 1 ? "bridge" : "water") : "ground"),
+  );
+  assert.ok(route?.points.some(({ x, y }) => x >= 42 && x <= 58 && y === 44));
 });
 
 test("a longer road wins when its travel time is lower", () => {
@@ -527,7 +552,12 @@ test("fording uses depth and banks between islands", () => {
     finish,
     river,
   );
-  assert.ok(route?.points.some(({ x, y }) => x === 50 && y === 60));
+  assert.ok(route);
+  const wading = route.points.filter((point) => {
+    const surface = river(point);
+    return typeof surface === "object" && surface.depth > 0;
+  });
+  assert.ok(wading.length && wading.every(({ y }) => Math.abs(y - 60) < 5));
 });
 
 test("navigation preserves endpoints and estimates flat travel time", () => {

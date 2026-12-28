@@ -1,4 +1,4 @@
-import { navigate } from "./navigation";
+import { endpointIssue, navigate } from "./navigation";
 import { warmHeights } from "../heights";
 import {
   alBasrahSurface,
@@ -44,6 +44,7 @@ self.onmessage = async ({
   const needsObstacles = obstacleMaps.has(id);
   const needsDepth = depthMaps.has(id);
   const needsCoastMask = id === "pacificprovinggrounds";
+  const needsMaterials = materialMaps.has(id);
   const [heights, depth, obstructions, sdkMaterials] = await Promise.all([
     warmHeights(id),
     needsDepth || needsCoastMask
@@ -60,7 +61,7 @@ self.onmessage = async ({
           )
           .catch(() => undefined)
       : undefined,
-    materialMaps.has(id) ? loadMaterials(id).catch(() => undefined) : undefined,
+    needsMaterials ? loadMaterials(id).catch(() => undefined) : undefined,
   ]);
   const approximate = approximateMaterialAt(id, args[0], args[1]);
   const materials =
@@ -77,20 +78,33 @@ self.onmessage = async ({
               depth(point)?.depth === 0 ? "ground" : "water"
           : sdkSurface(id, args[0], args[1], depth));
   const mappedWater = mappedWaterSurface(id, args[0], args[1]);
-  const surface: typeof baseSurface = (point) => {
-    const mapped = mappedWater?.(point);
-    if (mapped === "bridge") return mapped;
-    const base = baseSurface?.(point);
-    if (mapped === "water" && typeof base !== "object") return mapped;
-    if (base === "bridge" || base === "water" || typeof base === "object") return base;
-    return sdkMaterials?.isWater(point) ? "water" : (base ?? "ground");
-  };
+  const surface: typeof baseSurface =
+    baseSurface || mappedWater || sdkMaterials
+      ? (point) => {
+          const mapped = mappedWater?.(point);
+          if (mapped === "bridge") return mapped;
+          const base = baseSurface?.(point);
+          if (mapped === "water" && typeof base !== "object") return mapped;
+          if (base === "bridge" || base === "water" || typeof base === "object") return base;
+          return sdkMaterials?.isWater(point) ? "water" : (base ?? "ground");
+        }
+      : undefined;
   if (id !== "albasrah" && !materials) args[3].offRoad = 1;
+  const ready =
+    heights &&
+    (!needsObstacles || obstructions) &&
+    (!(needsDepth || needsCoastMask) || depth) &&
+    (!needsMaterials || sdkMaterials);
+  const startIssue = ready ? endpointIssue(args[4], args[3], surface, obstructions) : undefined;
+  const finishIssue = ready ? endpointIssue(args[5], args[3], surface, obstructions) : undefined;
   self.postMessage({
-    route:
-      heights && (!needsObstacles || obstructions) && (!(needsDepth || needsCoastMask) || depth)
-        ? navigate(heights, ...args, surface, obstructions, materials)
-        : "missing",
+    route: ready
+      ? startIssue || finishIssue
+        ? null
+        : navigate(heights, ...args, surface, obstructions, materials)
+      : "missing",
+    startIssue,
+    finishIssue,
     hasDepth: !!depth && !needsCoastMask,
     hasObstacles: !!obstructions && clearance !== undefined,
     hasInfantryObstacles: !!obstructions && clearance === undefined,

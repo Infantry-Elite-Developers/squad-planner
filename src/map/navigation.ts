@@ -15,6 +15,7 @@ export type Mobility = {
   runningGear?: 0 | 1 | 2;
 };
 export type Route = { points: Point[]; metres: number; seconds: number };
+export type EndpointIssue = "water" | "obstacle";
 type Entry = { id: number; score: number };
 
 class Queue {
@@ -59,6 +60,23 @@ export function inside({ x, y }: Point, border: [number, number][]) {
   return within;
 }
 
+function impassableWater(terrain: Surface | undefined, mobility: Mobility) {
+  return (
+    terrain === "water" ||
+    (typeof terrain === "object" && terrain.depth > (mobility.fordingDepth ?? 0))
+  );
+}
+
+export function endpointIssue(
+  point: Point,
+  mobility: Mobility,
+  surface?: (point: Point) => Surface,
+  obstructed?: Obstructions,
+): EndpointIssue | undefined {
+  if (impassableWater(surface?.(point), mobility)) return "water";
+  if (obstructed?.(point, point)) return "obstacle";
+}
+
 export function navigate(
   heights: Heights,
   width: number,
@@ -77,14 +95,13 @@ export function navigate(
     p.x <= width &&
     p.y <= height &&
     inside(p, border) &&
-    terrain !== "water" &&
-    (typeof terrain !== "object" || terrain.depth <= (mobility.fordingDepth ?? 0));
+    !impassableWater(terrain, mobility);
   if (!valid(start) || !valid(finish)) return null;
   if (obstructed?.(start, start) || obstructed?.(finish, finish)) return null;
   if (start.x === finish.x && start.y === finish.y)
     return { points: [start], metres: 0, seconds: 0 };
   const step =
-    obstructed || materialAt
+    obstructed || materialAt || surface
       ? Math.max(4, Math.ceil(Math.max(width, height) / 850))
       : Math.max(10, Math.ceil(Math.max(width, height) / 440));
   const cols = Math.floor(width / step) + 1;
