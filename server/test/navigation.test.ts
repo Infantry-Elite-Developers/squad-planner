@@ -491,6 +491,16 @@ test("Al Basrah's main river is blocked and its road bridges are passable", () =
   assert.equal(surface({ x: 322 * 4, y: 193 * 4 }), "road");
 });
 
+test("driving time includes acceleration once and scales it for a short move", () => {
+  const driving = { ...mobility, start: 0, acceleration: 6 };
+  const start = { x: 10, y: 30 };
+  const heights = terrain(() => 0);
+  const plan = (x: number) => navigate(heights, 100, 100, [], driving, start, { x, y: 30 });
+  assert.equal(plan(10)?.seconds, 0);
+  assert.equal(Math.round(plan(30)?.seconds ?? NaN), 4);
+  assert.equal(Math.round(plan(90)?.seconds ?? NaN), 14);
+});
+
 test("routing crosses water only via a bridge", () => {
   const route = navigate(
     terrain(() => 0),

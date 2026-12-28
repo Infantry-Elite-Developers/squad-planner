@@ -7,7 +7,7 @@ import { gridRef, pointFromGrid } from "../map/grid";
 import { mapSpeed, type MapInfo } from "../map/maps";
 import { inside, type EndpointIssue, type Mobility, type Route } from "../map/navigation";
 import { speedLimit } from "../map/navigationProfiles";
-import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
+import { accelSec, fmtTime, moveKmh, type MoveClass } from "../speeds";
 import { locale, tr } from "../i18n";
 import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
 import { iconUrl } from "../objects";
@@ -386,7 +386,8 @@ function useRoute(
     const kmh = moveKmh(move, mapSpeed(id));
     const mobility: Mobility = {
       kmh: limit ? Math.min(kmh * 1.15, limit * 0.7 * mapSpeed(id)) : kmh,
-      start: moveInfo(move).start,
+      start: 0,
+      acceleration: accelSec(move),
       uphill,
       downhill,
       offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,

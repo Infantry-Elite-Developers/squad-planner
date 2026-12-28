@@ -9,6 +9,7 @@ export type Mobility = {
   uphill: number;
   downhill: number;
   start: number;
+  acceleration?: number;
   offRoad?: number;
   fordingDepth?: number;
   clearance?: number;
@@ -210,7 +211,12 @@ export function navigate(
         metres += Math.hypot(a.x - b.x, a.y - b.y);
         points.push(b);
       }
-      return { points: points.reverse(), metres, seconds: distances[last] + mobility.start };
+      const acceleration = Math.min(1, metres / 60) * (mobility.acceleration ?? 0);
+      return {
+        points: points.reverse(),
+        metres,
+        seconds: distances[last] + mobility.start + acceleration,
+      };
     }
     visited[id] = 1;
     const a = point(id);
