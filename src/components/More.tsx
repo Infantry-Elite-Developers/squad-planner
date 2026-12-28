@@ -1,21 +1,12 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
 import { tr } from "../i18n";
-import {
-  HistoryIcon,
-  ImageDownIcon,
-  InfoIcon,
-  LockIcon,
-  MoreIcon,
-  OverlayIcon,
-  FlagIcon,
-} from "./Icons";
+import { HistoryIcon, ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
   onDrafts?: () => void;
   storageError: boolean;
   onOverlay: () => void;
-  onNavigator: () => void;
   newOverlay: boolean;
   hints: boolean;
   langs: ReactNode;
@@ -35,7 +26,6 @@ export default function More({
   onHelp,
   onLicense,
   onOverlay,
-  onNavigator,
   onDrafts,
   storageError,
   newOverlay,
@@ -65,10 +55,6 @@ export default function More({
             <OverlayIcon />
             {tr("Оверлей для Squad")}
             <span className="overlay-os">Windows</span>
-          </button>
-          <button className="acct-item" aria-haspopup="dialog" onClick={go(onNavigator)}>
-            <FlagIcon />
-            {tr("Навигатор")}
           </button>
           {onDrafts && (
             <button className="acct-item" onClick={go(onDrafts)}>

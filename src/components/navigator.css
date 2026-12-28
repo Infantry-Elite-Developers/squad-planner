@@ -1,49 +1,105 @@
-.navigator {
-  width: min(1190px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: 0;
+.navigator-panel {
+  position: absolute;
+  z-index: 1151;
+  top: 54px;
+  right: 12px;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 124px);
+  overflow: auto;
   border: 1px solid var(--sp-border-strong);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--sp-bg-panel);
   color: var(--sp-text);
+  box-shadow: 0 8px 26px #0005;
 }
-
-.navigator::backdrop {
-  background: #000a;
+@media (min-width: 1050px) {
+  .navigator-panel[data-inspector="true"] {
+    right: calc(var(--sp-w-inspector) + 12px);
+  }
 }
-
-.navigator header,
+.navigator header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--sp-bg-panel);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--sp-border-strong);
+}
 .navigator h2,
 .navigator-actions,
 .navigator-summary {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
-
-.navigator header {
-  justify-content: space-between;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--sp-border-strong);
-}
-
 .navigator h2 {
   margin: 0;
-  font-size: 1.15rem;
-}
-.navigator h2 small {
-  font-weight: normal;
-  opacity: 0.7;
+  font-size: 1rem;
 }
 .navigator h2 svg,
 .navigator-actions svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
 }
-
-.navigator-body {
+.main.navigating .dock-bar > section:has(.tools),
+.main.navigating .dock :is(.phases, .sim-bar, .m-undo) {
+  display: none;
+}
+.stage[data-tool="navigate"] .leaflet-interactive:not(.nav-interactive),
+.stage[data-tool="navigate"] .leaflet-marker-icon:not(.nav-interactive) {
+  pointer-events: none;
+}
+.stage .navigator-pin {
   display: grid;
-  grid-template-columns: minmax(255px, 285px) minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+}
+.navigator-factions {
+  display: flex;
+  gap: 5px;
+}
+.navigator-factions button {
+  flex: 1;
+}
+.navigator-factions button[aria-pressed="true"] {
+  border-color: var(--sp-clan);
+  color: var(--sp-clan);
+}
+.navigator-summary {
+  flex-wrap: wrap;
+}
+.navigator-summary .navigator-vehicle {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.navigator-vehicle img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.navigator .navigator-comparison strong {
+  color: #78cde9;
+}
+.navigator-time-delta {
+  color: #78cde9;
+  font-variant-numeric: tabular-nums;
+}
+.navigator-compact-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 8px 12px;
+}
+.navigator-compact-times span:first-child {
+  color: #ffd250;
+}
+.navigator-compact-times span + span {
+  color: #78cde9;
 }
 
 .navigator-controls {
@@ -52,7 +108,6 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  border-right: 1px solid var(--sp-border-strong);
 }
 
 .navigator-endpoints {
@@ -145,7 +200,7 @@
 }
 
 .navigator .navigator-point-pin,
-.navigator .navigator-pin {
+.stage .navigator-pin {
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -159,7 +214,7 @@
   background: #ffd250;
 }
 .navigator .navigator-point-pin.finish,
-.navigator .navigator-pin.finish {
+.stage .navigator-pin.finish {
   background: #ff916a;
 }
 .navigator-pin {
@@ -197,44 +252,18 @@
   gap: 6px;
 }
 
-.navigator .leaflet-container {
-  height: min(70dvh, 705px);
-  background: #161513;
-}
-.navigator-body[data-picking="true"] .leaflet-container {
-  cursor: crosshair;
-}
-.navigator footer {
-  padding: 8px 14px;
-  font-size: 0.8rem;
-}
-.navigator footer summary {
-  cursor: pointer;
-}
-
 @media (max-width: 650px) {
-  .navigator-body {
-    grid-template-columns: minmax(0, 1fr);
+  .navigator-panel {
+    top: 6px;
+    right: 6px;
+    width: min(300px, calc(100% - 50px));
+    max-height: min(47dvh, 390px);
   }
   .navigator-controls {
     padding: 8px;
-    gap: 7px;
-    border-right: 0;
-  }
-  .navigator-profile {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  .navigator-profile select {
-    grid-column: 1 / -1;
-  }
-  .navigator .leaflet-container {
-    height: max(215px, min(49dvh, 500px));
+    gap: 6px;
   }
   .navigator header {
-    padding: 7px 8px;
-  }
-  .navigator footer {
     padding: 6px 8px;
   }
 }

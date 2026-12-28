@@ -1,30 +1,28 @@
-import { useEffect, useRef, useState } from "react";
-import { CRS, divIcon, latLngBounds } from "leaflet";
-import {
-  ImageOverlay,
-  MapContainer,
-  Marker,
-  Polyline,
-  TileLayer,
-  Tooltip,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
-import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { divIcon, latLngBounds } from "leaflet";
+import { Marker, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { gridRef, pointFromGrid } from "../map/grid";
 import { mapSpeed, type MapInfo } from "../map/maps";
-import { tileUrl, type TileInfo } from "../map/tiles";
 import { inside, type EndpointIssue, type Mobility, type Route } from "../map/navigation";
 import { speedLimit } from "../map/navigationProfiles";
 import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
 import { locale, tr } from "../i18n";
-import units from "../data/units.json";
-import tiles from "../data/tiles.json";
+import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
+import { iconUrl } from "../objects";
+import { isUnitAllowedOnLayer } from "../layerFactions";
 import { FlagIcon, MapIcon } from "./Icons";
 import "./navigator.css";
 
-type Props = { map: MapInfo; border?: [number, number][]; onClose: () => void };
-type Vehicle = { name: string; icon: string };
+type Props = {
+  map: MapInfo;
+  border?: [number, number][];
+  panel: HTMLElement;
+  teams: Teams;
+  us: 0 | 1;
+};
+type Vehicle = { name: string; icon: string; move: MoveClass };
 type Endpoint = "start" | "finish";
 const endpointLabel = { start: "Старт", finish: "Финиш" } as const;
 const issueLabel = {
@@ -43,7 +41,11 @@ type NavigationResult = {
   hasMappedWater: boolean;
 };
 const pins = {
-  start: divIcon({ className: "navigator-pin start", html: "A", iconSize: [27, 27] }),
+  start: divIcon({
+    className: "navigator-pin nav-interactive start",
+    html: "A",
+    iconSize: [27, 27],
+  }),
   finish: divIcon({ className: "navigator-pin finish", html: "B", iconSize: [27, 27] }),
 };
 const terrainLimits: Partial<Record<MoveClass, [number, number]>> = {
@@ -82,26 +84,7 @@ function Clicks({ select }: { select: (point: Point) => void }) {
   return null;
 }
 
-function FitMap({ width, height }: { width: number; height: number }) {
-  const map = useMap();
-  useEffect(() => {
-    const container = map.getContainer();
-    let fitted = false;
-    const observer = new ResizeObserver(() => {
-      if (!container.clientWidth || !container.clientHeight) return;
-      map.invalidateSize();
-      if (!fitted) {
-        map.fitBounds(mapBounds(width, height), { animate: false });
-        fitted = true;
-      }
-    });
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [map, width, height]);
-  return null;
-}
-
-function MapFocus({ points }: { points?: Point[] }) {
+function MapFocus({ points, panel }: { points?: Point[]; panel: HTMLElement }) {
   const map = useMap();
   useEffect(() => {
     if (!points?.length) return;
@@ -109,11 +92,15 @@ function MapFocus({ points }: { points?: Point[] }) {
       map.setView(toLatLng(points[0].x, points[0].y), Math.max(-2, map.getZoom()));
       return;
     }
+    const mapRect = map.getContainer().getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const compact = mapRect.width <= 650;
     map.fitBounds(latLngBounds(points.map(({ x, y }) => [-y, x])), {
-      padding: [35, 35],
+      paddingTopLeft: [35, compact ? Math.ceil(panelRect.bottom - mapRect.top) + 35 : 35],
+      paddingBottomRight: [compact ? 35 : Math.ceil(mapRect.right - panelRect.left) + 15, 75],
       maxZoom: -0.5,
     });
-  }, [map, points]);
+  }, [map, points, panel]);
   return null;
 }
 
@@ -206,57 +193,38 @@ function PointField({
   );
 }
 
-export default function Navigator({ map, border, onClose }: Props) {
-  const box = useRef<HTMLDialogElement>(null);
-  const [vehicles] = useState(() => {
-    const catalog = new Map<string, MoveClass>();
-    const visit = (item: unknown) => {
-      if (!item || typeof item !== "object") return;
-      const { name, icon } = item as Partial<Vehicle>;
-      if (typeof name === "string" && typeof icon === "string") {
-        const move = moveClass(icon);
-        if (move) catalog.set(name, move);
-      }
-      Object.values(item).forEach(visit);
-    };
-    visit(units);
-    return [...catalog].sort(([a], [b]) => a.localeCompare(b, locale));
-  });
-  const [vehicle, setVehicle] = useState("");
-  const [start, setStart] = useState<Point>();
-  const [finish, setFinish] = useState<Point>();
-  const [editing, setEditing] = useState<Endpoint | null>("start");
-  const [focus, setFocus] = useState<Point[]>();
-  const [resetKey, setResetKey] = useState(0);
-  const [vehicleQuery, setVehicleQuery] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  const [invalid, setInvalid] = useState(false);
-  const [result, setResult] = useState<
-    NavigationResult & {
-      start: Point;
-      finish: Point;
-      vehicle: string;
-    }
-  >();
+const vehicleList = (entries: { name: string; icon?: string; n: number }[]) => {
+  const list = new Map<string, Vehicle>();
+  for (const entry of entries) {
+    const icon = vehIcon(entry);
+    const move = moveClass(icon);
+    if (move) list.set(entry.name, { name: entry.name, icon, move });
+  }
+  return [...list.values()].sort((a, b) => a.name.localeCompare(b.name, locale));
+};
+
+const catalog = vehicleList(
+  UNITS.flatMap((unit) => [...unit.vehicles, ...(unit.def?.vehicles ?? [])]),
+);
+
+function useRoute(
+  map: MapInfo,
+  border: Props["border"],
+  start: Point | undefined,
+  finish: Point | undefined,
+  vehicle: string | undefined,
+  attempt: number,
+) {
   const { width, height, id } = map;
-  const bounds = mapBounds(width, height);
-  const tile = (tiles as Record<string, TileInfo>)[id];
-  const currentResult =
-    result?.start === start && result?.finish === finish && result?.vehicle === vehicle
-      ? result
-      : undefined;
-  const route = currentResult?.route;
-
+  const [result, setResult] = useState<
+    NavigationResult & { start: Point; finish: Point; vehicle: string; attempt: number }
+  >();
   useEffect(() => {
-    box.current?.showModal();
-  }, []);
-
-  useEffect(() => {
-    if (!start || !finish) return;
+    if (!start || !finish || vehicle === undefined) return;
     const worker = new Worker(new URL("../map/navigation.worker.ts", import.meta.url), {
       type: "module",
     });
-    const move = vehicles.find(([name]) => name === vehicle)?.[1] ?? "inf";
+    const move = catalog.find(({ name }) => name === vehicle)?.move ?? "inf";
     const [uphill, downhill] = terrainLimits[move] ?? [0.4, 0.55];
     const limit = speedLimit(vehicle);
     const kmh = moveKmh(move, mapSpeed(id));
@@ -278,12 +246,13 @@ export default function Navigator({ map, border, onClose }: Props) {
               : 0.55,
     };
     worker.onmessage = ({ data }: MessageEvent<NavigationResult>) =>
-      setResult({ start, finish, vehicle, ...data });
+      setResult({ start, finish, vehicle, attempt, ...data });
     worker.onerror = () =>
       setResult({
         start,
         finish,
         vehicle,
+        attempt,
         route: "missing",
         hasDepth: false,
         hasObstacles: false,
@@ -294,10 +263,67 @@ export default function Navigator({ map, border, onClose }: Props) {
       });
     worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
     return () => worker.terminate();
-  }, [start, finish, vehicle, vehicles, id, width, height, border, attempt]);
+  }, [start, finish, vehicle, id, width, height, border, attempt]);
+  return result?.attempt === attempt ? result : undefined;
+}
+
+export default function Navigator({ map, border, panel, teams, us }: Props) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [selectedScope, setScope] = useState<"all" | keyof Teams>("all");
+  const [comparisonVehicle, setComparison] = useState<string>();
+  const sides = useMemo(() => {
+    const list = (side: keyof Teams) => {
+      const team = teams[side];
+      const deck = deckOf(team, side, us);
+      if (deck) return vehicleList(deck.vehicles);
+      if (team.type || !team.faction || !team.layer) return [];
+      return vehicleList(
+        UNITS.filter(
+          (unit) =>
+            unit.faction === team.faction &&
+            isUnitAllowedOnLayer(team.layer!, side, unit.faction, unit.type, unit.id, us),
+        ).flatMap((unit) => deckOf({ ...team, type: unit.type }, side, us)?.vehicles ?? []),
+      );
+    };
+    return { blue: list("blue"), red: list("red") };
+  }, [teams, us]);
+  const scope = selectedScope !== "all" && !sides[selectedScope].length ? "all" : selectedScope;
+  const vehicles = scope === "all" ? catalog : sides[scope];
+  const [selectedVehicle, setVehicle] = useState("");
+  const vehicle =
+    selectedVehicle && !vehicles.some(({ name }) => name === selectedVehicle)
+      ? (vehicles[0]?.name ?? "")
+      : selectedVehicle;
+  const comparison = comparisonVehicle === vehicle ? undefined : comparisonVehicle;
+  const [start, setStart] = useState<Point>();
+  const [finish, setFinish] = useState<Point>();
+  const [editing, setEditing] = useState<Endpoint | null>("start");
+  const [focus, setFocus] = useState<Point[]>();
+  const [resetKey, setResetKey] = useState(0);
+  const [vehicleQuery, setVehicleQuery] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [invalid, setInvalid] = useState(false);
+  const result = useRoute(map, border, start, finish, vehicle, attempt);
+  const compared = useRoute(map, border, start, finish, comparison, attempt);
+  const currentResult =
+    result?.start === start && result?.finish === finish && result?.vehicle === vehicle
+      ? result
+      : undefined;
+  const route = currentResult?.route;
+  const comparedRoute =
+    compared?.start === start && compared?.finish === finish && compared?.vehicle === comparison
+      ? compared?.route
+      : undefined;
+  const currentVehicle = catalog.find(({ name }) => name === vehicle);
+  const factionVehicles = new Set([...sides.blue, ...sides.red].map(({ name }) => name));
+  const difference =
+    route && route !== "missing" && comparedRoute && comparedRoute !== "missing"
+      ? Math.round(comparedRoute.seconds) - Math.round(route.seconds)
+      : undefined;
 
   function place(endpoint: Endpoint, point: Point, fromGrid = false) {
     const { x, y } = point;
+    const { width, height } = map;
     const valid = x >= 0 && y >= 0 && x <= width && y <= height && inside(point, border ?? []);
     setInvalid(!valid);
     if (!valid) return false;
@@ -345,260 +371,309 @@ export default function Navigator({ map, border, onClose }: Props) {
                   : "";
 
   return (
-    <dialog
-      className="navigator"
-      ref={box}
-      onClose={onClose}
-      onKeyDown={(e) => e.stopPropagation()}
-      aria-label={tr("Навигатор")}
-    >
-      <header>
-        <h2>
-          <FlagIcon /> {tr("Навигатор")} <small>{map.name}</small>
-        </h2>
-        <button type="button" aria-label={tr("Закрыть")} onClick={() => box.current?.close()}>
-          ×
-        </button>
-      </header>
-      <div className="navigator-body" data-picking={!!editing}>
-        <aside className="navigator-controls">
-          <div className="navigator-endpoints">
-            {(["start", "finish"] as const).map((endpoint) => {
-              const point = endpoint === "start" ? start : finish;
-              return (
-                <PointField
-                  key={`${endpoint}-${resetKey}-${point?.x}-${point?.y}`}
-                  endpoint={endpoint}
-                  point={point}
-                  active={editing === endpoint}
-                  issue={endpoint === "start" ? startIssue : finishIssue}
-                  onPick={() => {
-                    setEditing(endpoint);
+    <>
+      {createPortal(
+        <section className="navigator" aria-label={tr("Навигатор")}>
+          <header>
+            <h2>
+              <FlagIcon /> {tr("Навигатор")}
+            </h2>
+            <button
+              type="button"
+              aria-expanded={!collapsed}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              {tr(collapsed ? "Развернуть" : "Свернуть")}
+            </button>
+          </header>
+          {!collapsed && (
+            <aside className="navigator-controls">
+              <div className="navigator-endpoints">
+                {(["start", "finish"] as const).map((endpoint) => {
+                  const point = endpoint === "start" ? start : finish;
+                  return (
+                    <PointField
+                      key={`${endpoint}-${resetKey}-${point?.x}-${point?.y}`}
+                      endpoint={endpoint}
+                      point={point}
+                      active={editing === endpoint}
+                      issue={endpoint === "start" ? startIssue : finishIssue}
+                      onPick={() => {
+                        setEditing(endpoint);
+                        setInvalid(false);
+                      }}
+                      onApply={(value) => {
+                        const point = pointFromGrid(value);
+                        if (!point) return false;
+                        return place(endpoint, point, true);
+                      }}
+                      onClear={() => clear(endpoint)}
+                    />
+                  );
+                })}
+                <button
+                  type="button"
+                  className="navigator-swap"
+                  disabled={!start || !finish}
+                  title={tr("Поменять старт и финиш")}
+                  aria-label={tr("Поменять старт и финиш")}
+                  onClick={() => {
+                    setStart(finish);
+                    setFinish(start);
+                    setEditing(null);
                     setInvalid(false);
-                  }}
-                  onApply={(value) => {
-                    const point = pointFromGrid(value);
-                    if (!point) return false;
-                    return place(endpoint, point, true);
-                  }}
-                  onClear={() => clear(endpoint)}
-                />
-              );
-            })}
-            <button
-              type="button"
-              className="navigator-swap"
-              disabled={!start || !finish}
-              title={tr("Поменять старт и финиш")}
-              aria-label={tr("Поменять старт и финиш")}
-              onClick={() => {
-                setStart(finish);
-                setFinish(start);
-                setEditing(null);
-                setInvalid(false);
-                setResetKey((key) => key + 1);
-              }}
-            >
-              ⇅
-            </button>
-          </div>
-          <div className="navigator-profile">
-            <label htmlFor="navigator-vehicle">{tr("Профиль движения")}</label>
-            <input
-              type="search"
-              value={vehicleQuery}
-              onChange={(e) => setVehicleQuery(e.target.value)}
-              placeholder={tr("Найти технику")}
-              aria-label={tr("Найти технику")}
-            />
-            <select
-              id="navigator-vehicle"
-              value={vehicle}
-              onChange={(e) => setVehicle(e.target.value)}
-            >
-              <option value="">{tr("Пехота")}</option>
-              {vehicles
-                .filter(
-                  ([name]) =>
-                    name === vehicle ||
-                    name
-                      .toLocaleLowerCase(locale)
-                      .includes(vehicleQuery.trim().toLocaleLowerCase(locale)),
-                )
-                .map(([name]) => (
-                  <option key={name}>{name}</option>
-                ))}
-            </select>
-          </div>
-          <span className="navigator-status" role="status">
-            {status && tr(status)}
-            {startIssue && (
-              <span>
-                {tr("Старт")} · {tr(issueLabel[startIssue])}
-              </span>
-            )}
-            {finishIssue && (
-              <span>
-                {tr("Финиш")} · {tr(issueLabel[finishIssue])}
-              </span>
-            )}
-          </span>
-          {route === "missing" && (
-            <button
-              type="button"
-              onClick={() => {
-                setResult(undefined);
-                setAttempt((value) => value + 1);
-              }}
-            >
-              {tr("Повторить")}
-            </button>
-          )}
-          {route && route !== "missing" && (
-            <div className="navigator-summary">
-              <strong>≈ {fmtTime(route.seconds)}</strong>
-              <span>
-                {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
-              </span>
-            </div>
-          )}
-          <div className="navigator-actions">
-            <button
-              type="button"
-              disabled={!start || !finish}
-              onClick={() => {
-                if (start && finish)
-                  setFocus(route && route !== "missing" ? [...route.points] : [start, finish]);
-              }}
-            >
-              <MapIcon /> {tr("Показать маршрут")}
-            </button>
-            <button
-              type="button"
-              disabled={!start && !finish}
-              onClick={() => {
-                clear("finish");
-                clear("start");
-                setResetKey((key) => key + 1);
-              }}
-            >
-              {tr("Сбросить")}
-            </button>
-          </div>
-        </aside>
-        <MapContainer
-          crs={CRS.Simple}
-          bounds={bounds}
-          maxBounds={bounds}
-          minZoom={-6}
-          maxZoom={2}
-          zoomSnap={0.25}
-          zoomDelta={0.5}
-          attributionControl={false}
-          doubleClickZoom={false}
-        >
-          {tile ? (
-            <TileLayer
-              url={tileUrl(id, tile)}
-              bounds={bounds}
-              noWrap
-              zoomOffset={4}
-              minZoom={-6}
-              maxZoom={2}
-              minNativeZoom={tile.minZ}
-              maxNativeZoom={tile.maxZ}
-            />
-          ) : (
-            <ImageOverlay url={map.image} bounds={bounds} />
-          )}
-          <FitMap width={width} height={height} />
-          <MapFocus points={focus} />
-          <Clicks select={select} />
-          {border && border.length >= 3 && (
-            <Polyline
-              positions={[...border, border[0]].map(([x, y]) => toLatLng(x, y))}
-              interactive={false}
-              pathOptions={{ color: "#ed765c", weight: 1.5, dashArray: "5 4" }}
-            />
-          )}
-          {route && route !== "missing" && (
-            <>
-              <Polyline
-                positions={route.points.map(({ x, y }) => toLatLng(x, y))}
-                interactive={false}
-                smoothFactor={0}
-                pathOptions={{ color: "#231a10", opacity: 0.9, weight: 8 }}
-              />
-              <Polyline
-                positions={route.points.map(({ x, y }) => toLatLng(x, y))}
-                interactive={false}
-                smoothFactor={0}
-                pathOptions={{ color: "#ffd250", weight: 4 }}
-              />
-            </>
-          )}
-          {(["start", "finish"] as const).map((endpoint) => {
-            const point = endpoint === "start" ? start : finish;
-            return (
-              point && (
-                <Marker
-                  key={endpoint}
-                  position={toLatLng(point.x, point.y)}
-                  icon={pins[endpoint]}
-                  title={tr(endpointLabel[endpoint])}
-                  draggable
-                  eventHandlers={{
-                    dragend: (event) => {
-                      if (!place(endpoint, fromLatLng(event.target.getLatLng())))
-                        event.target.setLatLng(toLatLng(point.x, point.y));
-                    },
+                    setResetKey((key) => key + 1);
                   }}
                 >
-                  <Tooltip direction="top" offset={[0, -12]}>
-                    {tr(endpointLabel[endpoint])} · {gridRef(point.x, point.y)}
-                  </Tooltip>
-                </Marker>
-              )
-            );
-          })}
-        </MapContainer>
-      </div>
-      <footer>
-        <details>
-          <summary>{tr("Данные маршрута")}</summary>
-          {tr(
-            id === "albasrah" && currentResult?.hasDepth
-              ? "Глубина основного русла рассчитана по рельефу SDK. Дополнительные каналы и переправы размечены по карте."
-              : currentResult?.hasDepth
-                ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты и типы покрытия могут отличаться от игры."
-                : id === "albasrah"
-                  ? "По карте размечены основное русло, каналы, мосты и основные дороги."
-                  : currentResult?.hasMappedWater
-                    ? "Реки и известные переправы размечены по карте. Глубина бродов неизвестна."
-                    : "Предварительная оценка по рельефу.",
-          )}{" "}
-          {route !== undefined &&
-            currentResult?.hasMaterials &&
-            tr(
-              currentResult.hasSdkMaterials
-                ? "Учитываются покрытия из SDK. Скорость и сцепление оценочные."
-                : "Типы покрытия определены по карте. Скорость и сцепление оценочные.",
-            )}{" "}
-          {route !== undefined &&
-            tr(
-              currentResult?.hasObstacles
-                ? "Учтены контуры статических препятствий из SDK и примерная ширина техники."
-                : currentResult?.hasInfantryObstacles
-                  ? "Для пехоты учтены здания. Возможность перелезть ограду оценочная."
-                  : "Коллизии объектов не учтены.",
-            )}{" "}
-          {tr(
-            speedLimit(vehicle)
-              ? "Оценка скорости ограничена параметрами машины из SDK."
-              : "Скорость оценена по классу движения.",
+                  ⇅
+                </button>
+              </div>
+              <div className="navigator-factions" role="group" aria-label={tr("Фракции")}>
+                {(["all", "blue", "red"] as const).map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    aria-pressed={scope === side}
+                    disabled={side !== "all" && !sides[side].length}
+                    title={side === "all" ? undefined : factionName(teams[side].faction)}
+                    onClick={() => {
+                      setScope(side);
+                      setVehicleQuery("");
+                      if (side !== "all" && !sides[side].some(({ name }) => name === vehicle))
+                        setVehicle(sides[side][0]?.name ?? "");
+                    }}
+                  >
+                    {side === "all"
+                      ? tr("Вся техника")
+                      : teams[side].faction || tr(side === "blue" ? "Свои" : "Противник")}
+                  </button>
+                ))}
+              </div>
+              <div className="navigator-profile">
+                <label htmlFor="navigator-vehicle">{tr("Профиль движения")}</label>
+                <input
+                  type="search"
+                  value={vehicleQuery}
+                  onChange={(e) => setVehicleQuery(e.target.value)}
+                  placeholder={tr("Найти технику")}
+                  aria-label={tr("Найти технику")}
+                />
+                <select
+                  id="navigator-vehicle"
+                  value={vehicle}
+                  onChange={(e) => setVehicle(e.target.value)}
+                >
+                  <option value="">{tr("Пехота")}</option>
+                  {vehicles
+                    .filter(
+                      ({ name }) =>
+                        name === vehicle ||
+                        name
+                          .toLocaleLowerCase(locale)
+                          .includes(vehicleQuery.trim().toLocaleLowerCase(locale)),
+                    )
+                    .map(({ name }) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                </select>
+              </div>
+              <label>
+                {tr("Сравнить время")}
+                <select
+                  value={comparison ?? ""}
+                  onChange={(e) => setComparison(e.target.value || undefined)}
+                >
+                  <option value="">{tr("Выбрать вторую машину")}</option>
+                  {(["blue", "red"] as const)
+                    .filter((side) => sides[side].some(({ name }) => name !== vehicle))
+                    .map((side) => (
+                      <optgroup key={side} label={factionName(teams[side].faction)}>
+                        {sides[side]
+                          .filter(
+                            ({ name }) =>
+                              name !== vehicle &&
+                              (side === "blue" || !sides.blue.some((entry) => entry.name === name)),
+                          )
+                          .map(({ name }) => (
+                            <option key={name}>{name}</option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  <optgroup label={tr("Вся техника")}>
+                    {catalog
+                      .filter(({ name }) => name !== vehicle && !factionVehicles.has(name))
+                      .map(({ name }) => (
+                        <option key={name}>{name}</option>
+                      ))}
+                  </optgroup>
+                </select>
+              </label>
+              <span className="navigator-status" role="status">
+                {status && tr(status)}
+                {startIssue && (
+                  <span>
+                    {tr("Старт")} · {tr(issueLabel[startIssue])}
+                  </span>
+                )}
+                {finishIssue && (
+                  <span>
+                    {tr("Финиш")} · {tr(issueLabel[finishIssue])}
+                  </span>
+                )}
+              </span>
+              {(route === "missing" || comparedRoute === "missing") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAttempt((value) => value + 1);
+                  }}
+                >
+                  {tr("Повторить")}
+                </button>
+              )}
+              {route && route !== "missing" && (
+                <div className="navigator-summary">
+                  <span className="navigator-vehicle">
+                    {currentVehicle && (
+                      <img
+                        src={iconUrl(currentVehicle.icon, scope === "red" ? "red" : "blue")}
+                        alt=""
+                      />
+                    )}
+                    {vehicle || tr("Пехота")}
+                  </span>
+                  <strong>≈ {fmtTime(route.seconds)}</strong>
+                  <span>
+                    {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
+                  </span>
+                </div>
+              )}
+              {comparison && start && finish && (
+                <div className="navigator-summary navigator-comparison" aria-live="polite">
+                  <span className="navigator-vehicle">{comparison}</span>
+                  {comparedRoute ? (
+                    comparedRoute === "missing" ? (
+                      tr("Не удалось загрузить данные для маршрута")
+                    ) : (
+                      <>
+                        <strong>≈ {fmtTime(comparedRoute.seconds)}</strong>
+                        <span>
+                          {Math.round(comparedRoute.metres).toLocaleString(locale)} {tr("м")}
+                        </span>
+                      </>
+                    )
+                  ) : (
+                    tr(
+                      comparedRoute === null
+                        ? "Проходимый маршрут не найден"
+                        : "Прокладываем маршрут…",
+                    )
+                  )}
+                  {difference !== undefined && difference !== 0 && (
+                    <small className="navigator-time-delta">
+                      {difference > 0 ? "+" : "−"}
+                      {fmtTime(Math.abs(difference))}
+                    </small>
+                  )}
+                </div>
+              )}
+              <div className="navigator-actions">
+                <button
+                  type="button"
+                  disabled={!start || !finish}
+                  onClick={() => {
+                    if (start && finish)
+                      setFocus([
+                        ...(route && route !== "missing" ? route.points : [start, finish]),
+                        ...(comparedRoute && comparedRoute !== "missing"
+                          ? comparedRoute.points
+                          : []),
+                      ]);
+                  }}
+                >
+                  <MapIcon /> {tr("Показать маршрут")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!start && !finish}
+                  onClick={() => {
+                    clear("finish");
+                    clear("start");
+                    setResetKey((key) => key + 1);
+                  }}
+                >
+                  {tr("Сбросить")}
+                </button>
+              </div>
+            </aside>
           )}
-        </details>
-      </footer>
-    </dialog>
+          {collapsed && (route || comparedRoute) && (
+            <div className="navigator-compact-times">
+              {route && route !== "missing" && (
+                <span>
+                  {vehicle || tr("Пехота")} · {fmtTime(route.seconds)}
+                </span>
+              )}
+              {comparedRoute && comparedRoute !== "missing" && (
+                <span>
+                  {comparison} · {fmtTime(comparedRoute.seconds)}
+                </span>
+              )}
+            </div>
+          )}
+        </section>,
+        panel,
+      )}
+      <MapFocus points={focus} panel={panel} />
+      <Clicks select={select} />
+      {route && route !== "missing" && (
+        <>
+          <Polyline
+            positions={route.points.map(({ x, y }) => toLatLng(x, y))}
+            interactive={false}
+            smoothFactor={0}
+            pathOptions={{ color: "#231a10", opacity: 0.9, weight: 8 }}
+          />
+          <Polyline
+            positions={route.points.map(({ x, y }) => toLatLng(x, y))}
+            interactive={false}
+            smoothFactor={0}
+            pathOptions={{ color: "#ffd250", weight: 4 }}
+          />
+        </>
+      )}
+      {comparedRoute && comparedRoute !== "missing" && (
+        <Polyline
+          positions={comparedRoute.points.map(({ x, y }) => toLatLng(x, y))}
+          interactive={false}
+          smoothFactor={0}
+          pathOptions={{ color: "#78cde9", weight: 3, dashArray: "7 7" }}
+        />
+      )}
+      {(["start", "finish"] as const).map((endpoint) => {
+        const point = endpoint === "start" ? start : finish;
+        return (
+          point && (
+            <Marker
+              key={endpoint}
+              position={toLatLng(point.x, point.y)}
+              icon={pins[endpoint]}
+              title={tr(endpointLabel[endpoint])}
+              draggable
+              eventHandlers={{
+                dragend: (event) => {
+                  if (!place(endpoint, fromLatLng(event.target.getLatLng())))
+                    event.target.setLatLng(toLatLng(point.x, point.y));
+                },
+              }}
+            >
+              <Tooltip className="nav-interactive" direction="top" offset={[0, -12]}>
+                {tr(endpointLabel[endpoint])} · {gridRef(point.x, point.y)}
+              </Tooltip>
+            </Marker>
+          )
+        );
+      })}
+    </>
   );
 }

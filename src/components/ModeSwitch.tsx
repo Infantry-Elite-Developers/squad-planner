@@ -2,17 +2,26 @@ import { tr } from "../i18n";
 
 type Props = {
   mortar: boolean;
+  navigator: boolean;
   count: number;
   onChange: (mortar: boolean) => void;
   onWarm: () => void;
+  onNavigator: () => void;
 };
 
-export default function ModeSwitch({ mortar, count, onChange, onWarm }: Props) {
+export default function ModeSwitch({
+  mortar,
+  navigator,
+  count,
+  onChange,
+  onWarm,
+  onNavigator,
+}: Props) {
   return (
     <div className="mode-sw" role="group" aria-label={tr("Режим")}>
       <button
-        className={mortar ? "" : "on"}
-        aria-pressed={!mortar}
+        className={mortar || navigator ? "" : "on"}
+        aria-pressed={!mortar && !navigator}
         title={tr("Рисовать план: значки, стрелки, маршруты")}
         onClick={() => onChange(false)}
       >
@@ -28,6 +37,9 @@ export default function ModeSwitch({ mortar, count, onChange, onWarm }: Props) {
       >
         {tr("Миномёт")}
         {!mortar && count > 0 && <b>{count}</b>}
+      </button>
+      <button className={navigator ? "on" : ""} aria-pressed={navigator} onClick={onNavigator}>
+        {tr("Навигатор")}
       </button>
     </div>
   );
