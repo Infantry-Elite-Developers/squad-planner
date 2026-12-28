@@ -39,7 +39,7 @@
     "@hocuspocus/server": "^4.11.0",
     "electron-updater": "^6.8.11",
     "fastify": "^5.12.10",
-    "html-to-image": "^1.11.13",
+    "html-to-image": "^2.3.5",
     "leaflet": "^1.9.4",
     "polygon-clipping": "^0.15.7",
     "react": "^19.3.1",
