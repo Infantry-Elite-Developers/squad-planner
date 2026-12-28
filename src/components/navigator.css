@@ -153,10 +153,6 @@
   color: #ffae99;
   opacity: 1;
 }
-.navigator-profile {
-  display: grid;
-  gap: 5px;
-}
 .navigator input,
 .navigator select {
   min-width: 0;
@@ -310,4 +306,90 @@
 .navigator-trip .navigator-vehicle button {
   margin-inline-start: auto;
   padding: 0 6px;
+}
+
+.navigator-picker {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.navigator-picker-caption {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.navigator .navigator-picker-trigger {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 12px;
+  align-items: center;
+  min-height: 38px;
+  gap: 8px;
+  text-align: start;
+}
+.navigator-picker-trigger > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.navigator-picker-trigger > svg {
+  justify-self: center;
+  opacity: 0.75;
+}
+.navigator-picker-chevron {
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.navigator-picker-trigger[aria-expanded="true"] .navigator-picker-chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+.navigator-picker-menu {
+  display: grid;
+  gap: 10px;
+  max-height: min(230px, 30dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 7px;
+  border: 1px solid var(--sp-border-strong);
+  border-radius: 7px;
+  background: var(--sp-bg-panel);
+}
+.navigator-picker-group {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.navigator-picker-group > span {
+  opacity: 0.8;
+  font-size: 0.76rem;
+}
+.navigator-picker-group > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.navigator .navigator-picker-group button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 3px 4px;
+  text-align: start;
+}
+.navigator-picker-group button strong {
+  overflow-wrap: anywhere;
+  font-size: 0.79rem;
+  line-height: 1.15;
+}
+.navigator .navigator-picker-group button:is(:hover, [aria-pressed="true"]),
+.navigator .navigator-picker-trigger[aria-expanded="true"] {
+  border-color: var(--sp-clan);
+}
+.navigator-vehicle-badge {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }

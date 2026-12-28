@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { divIcon, icon, latLngBounds, svg, type Renderer } from "leaflet";
 import { Marker, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
@@ -12,7 +12,7 @@ import { locale, tr } from "../i18n";
 import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
 import { iconUrl } from "../objects";
 import { isUnitAllowedOnLayer } from "../layerFactions";
-import { FlagIcon, MapIcon } from "./Icons";
+import { FlagIcon, MapIcon, PlusIcon } from "./Icons";
 import "./navigator.css";
 
 type Props = {
@@ -235,6 +235,132 @@ const vehicleList = (entries: { name: string; icon?: string; n: number }[]) => {
 const catalog = vehicleList(
   UNITS.flatMap((unit) => [...unit.vehicles, ...(unit.def?.vehicles ?? [])]),
 );
+
+type VehicleOption = { id: string; label: string; icon: string; side?: keyof Teams };
+type VehicleGroup = { label: string; options: VehicleOption[] };
+
+function VehicleBadge({ icon, side }: Pick<VehicleOption, "icon" | "side">) {
+  return <img className="navigator-vehicle-badge" src={iconUrl(icon, side ?? "blue")} alt="" />;
+}
+
+function VehiclePicker({
+  label,
+  groups,
+  current,
+  onChoose,
+}: {
+  label: string;
+  groups: VehicleGroup[];
+  current?: VehicleOption;
+  onChoose: (id: string) => void;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    (
+      list.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
+      list.current?.querySelector<HTMLButtonElement>("button")
+    )?.focus({ preventScroll: true });
+    list.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [open]);
+  function close() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  return (
+    <div
+      className="navigator-picker"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }
+      }}
+    >
+      {current && <span className="navigator-picker-caption">{label}</span>}
+      <button
+        ref={trigger}
+        type="button"
+        className="navigator-picker-trigger"
+        aria-label={current ? label + ": " + current.label : label}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        disabled={!groups.some(({ options }) => options.length)}
+        onClick={() => setOpen(!open)}
+      >
+        {current ? <VehicleBadge {...current} /> : <PlusIcon />}
+        <span>{current?.label ?? label}</span>
+        <span className="navigator-picker-chevron" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id={id}
+          ref={list}
+          className="navigator-picker-menu"
+          aria-label={label}
+          onKeyDown={(event) => {
+            if (
+              !["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                event.key,
+              )
+            )
+              return;
+            const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+            const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+            const step =
+              event.key === "ArrowDown"
+                ? 2
+                : event.key === "ArrowUp"
+                  ? -2
+                  : event.key === "ArrowRight"
+                    ? 1
+                    : -1;
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? buttons.length - 1
+                  : Math.max(0, Math.min(index + step, buttons.length - 1));
+            event.preventDefault();
+            buttons[next]?.focus();
+          }}
+        >
+          {groups
+            .filter(({ options }) => options.length)
+            .map(({ label: group, options }) => (
+              <div className="navigator-picker-group" key={group} role="group" aria-label={group}>
+                <span>{group}</span>
+                <div>
+                  {options.map((option) => (
+                    <button
+                      type="button"
+                      key={option.id}
+                      title={option.label}
+                      aria-pressed={current ? current.id === option.id : undefined}
+                      onClick={() => {
+                        onChoose(option.id);
+                        close();
+                      }}
+                    >
+                      <VehicleBadge {...option} />
+                      <strong>{option.label}</strong>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function useRoute(
   map: MapInfo,
@@ -473,6 +599,49 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
     return { ...trip, point, destination, tripFinish, fromBase: !!base, color, path };
   });
 
+  const infantryOption: VehicleOption = {
+    id: "",
+    label: tr("Пехота"),
+    icon: "map_genericinfantry",
+  };
+  const selectedOption: VehicleOption = currentVehicle
+    ? {
+        id: vehicle,
+        label: vehicle,
+        icon: currentVehicle.icon,
+        side: scope === "red" ? "red" : "blue",
+      }
+    : infantryOption;
+  const routeGroups: VehicleGroup[] =
+    trips.length >= 5
+      ? []
+      : [
+          ...(["blue", "red"] as const)
+            .filter((side) => scope === "all" || scope === side)
+            .map((side) => ({
+              label: `${factionName(teams[side].faction)} · ${tr(side === "blue" ? "Свои" : "Противник")}`,
+              options: sides[side].flatMap(({ name, icon }) => {
+                const id = `${side}:${name}`;
+                return selectedTrips.some((trip) => trip.id === id)
+                  ? []
+                  : [{ id, label: name, icon, side }];
+              }),
+            })),
+          ...(scope === "all"
+            ? [
+                {
+                  label: tr("Вся техника"),
+                  options: catalog
+                    .filter(
+                      ({ name }) =>
+                        name !== vehicle && !selectedTrips.some(({ id }) => id === name),
+                    )
+                    .map(({ name, icon }) => ({ id: name, label: name, icon })),
+                },
+              ]
+            : []),
+        ];
+
   const hasSpawn = trips.some(({ side, point }) => side && point);
   const picking =
     editing === undefined ? (finish ? null : start || hasSpawn ? "finish" : "start") : editing;
@@ -628,68 +797,40 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                   </button>
                 ))}
               </div>
-              <div className="navigator-profile">
-                <label htmlFor="navigator-vehicle">{tr("Выбрать технику")}</label>
-                <select
-                  id="navigator-vehicle"
-                  value={vehicle}
-                  onChange={(event) => {
-                    const name = event.target.value;
-                    setVehicle(name);
-                    if (scope !== "all" && name) {
-                      setBaseVehicles((current) => ({ ...current, [scope]: name }));
-                      setRemoved((list) => list.filter((id) => id !== `${scope}:${name}`));
-                    }
-                  }}
-                >
-                  <option value="">{tr("Пехота")}</option>
-                  {vehicles.map(({ name }) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              </div>
-              <label>
-                {tr("Добавить маршрут")}
-                <select
-                  value=""
-                  disabled={trips.length >= 5}
-                  onChange={(event) => {
-                    const id = event.target.value;
-                    if (!id) return;
-                    const trip = roster.find((entry) => entry.id === id) ?? { id, name: id };
-                    setExtra((list) => [...list, trip]);
-                    setRemoved((list) => list.filter((entry) => entry !== id));
-                  }}
-                >
-                  <option value="">{tr("Выбрать технику для маршрута")}</option>
-                  {(["blue", "red"] as const).map(
-                    (side) =>
-                      sides[side].length > 0 && (
-                        <optgroup key={side} label={factionName(teams[side].faction)}>
-                          {roster
-                            .filter(
-                              (trip) =>
-                                trip.side === side && !trips.some(({ id }) => trip.id === id),
-                            )
-                            .map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))}
-                        </optgroup>
-                      ),
-                  )}
-                  <optgroup label={tr("Вся техника")}>
-                    {catalog
-                      .filter(
-                        ({ name }) => name !== vehicle && !trips.some(({ id }) => id === name),
-                      )
-                      .map(({ name }) => (
-                        <option key={name}>{name}</option>
-                      ))}
-                  </optgroup>
-                </select>
-              </label>
+              <VehiclePicker
+                label={tr("Выбрать технику")}
+                current={selectedOption}
+                groups={[
+                  {
+                    label: scope === "all" ? tr("Вся техника") : factionName(teams[scope].faction),
+                    options: [
+                      infantryOption,
+                      ...vehicles.map(({ name, icon }) => ({
+                        id: name,
+                        label: name,
+                        icon,
+                        side: scope === "red" ? ("red" as const) : ("blue" as const),
+                      })),
+                    ],
+                  },
+                ]}
+                onChoose={(name) => {
+                  setVehicle(name);
+                  if (scope !== "all" && name) {
+                    setBaseVehicles((current) => ({ ...current, [scope]: name }));
+                    setRemoved((list) => list.filter((id) => id !== `${scope}:${name}`));
+                  }
+                }}
+              />
+              <VehiclePicker
+                label={tr("Добавить маршрут")}
+                groups={routeGroups}
+                onChoose={(id) => {
+                  const trip = roster.find((entry) => entry.id === id) ?? { id, name: id };
+                  setExtra((list) => [...list, trip]);
+                  setRemoved((list) => list.filter((entry) => entry !== id));
+                }}
+              />
               {trips.some(({ side }) => side) && (
                 <small>{tr("Перетащите технику с базы или поставьте общий финиш")}</small>
               )}
@@ -719,12 +860,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
               {route && route !== "missing" && (
                 <div className="navigator-summary">
                   <span className="navigator-vehicle">
-                    {currentVehicle && (
-                      <img
-                        src={iconUrl(currentVehicle.icon, scope === "red" ? "red" : "blue")}
-                        alt=""
-                      />
-                    )}
+                    <VehicleBadge {...selectedOption} />
                     {vehicle || tr("Пехота")}
                   </span>
                   <strong>≈ {fmtTime(route.seconds)}</strong>
@@ -740,15 +876,10 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                   style={{ borderInlineStartColor: color }}
                 >
                   <span className="navigator-vehicle">
-                    {side && (
-                      <img
-                        alt=""
-                        src={iconUrl(
-                          catalog.find((entry) => entry.name === name)?.icon ?? "map_jeep",
-                          side,
-                        )}
-                      />
-                    )}
+                    <VehicleBadge
+                      icon={catalog.find((entry) => entry.name === name)?.icon ?? "map_jeep"}
+                      side={side}
+                    />
                     {name}
                     <button
                       type="button"
