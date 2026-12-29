@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
 import { vehiclePace } from "../../src/map/navigationProfiles.ts";
-import { navigate, spawnOrigin } from "../../src/map/navigation.ts";
+import {
+  endpointIssue,
+  navigate,
+  routeAlternatives,
+  spawnOrigin,
+} from "../../src/map/navigation.ts";
 import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { readMaterialGrid } from "../../src/map/navigationMaterials.ts";
 import { readObstructions } from "../../src/map/navigationObstacles.ts";
@@ -679,5 +684,73 @@ test("navigation rejects endpoints outside the layer boundary", () => {
       { x: 80, y: 20 },
     ),
     null,
+  );
+});
+
+test("helicopters plan a direct flight across terrain", () => {
+  const start = { x: 10, y: 30 };
+  const finish = { x: 90, y: 30 };
+  const route = navigate(
+    terrain(() => 0),
+    100,
+    100,
+    [],
+    { ...mobility, mode: "air" },
+    start,
+    finish,
+    () => "water",
+    () => true,
+  );
+  assert.deepEqual(route, { points: [start, finish], metres: 80, seconds: 8 });
+});
+
+test("boats navigate around islands and reject destinations on land", () => {
+  const boat = { ...mobility, mode: "water" } as const;
+  const start = { x: 10, y: 50 };
+  const finish = { x: 90, y: 50 };
+  const surface = ({ x, y }: { x: number; y: number }) =>
+    x >= 42 && x <= 58 && y >= 35 && y <= 65 ? "ground" : "water";
+  const route = navigate(
+    terrain(() => 0),
+    100,
+    100,
+    [],
+    boat,
+    start,
+    finish,
+    surface,
+  );
+  assert.ok(route && route.metres > 80);
+  assert.ok(route.points.every((point) => surface(point) === "water"));
+  assert.equal(endpointIssue({ x: 50, y: 50 }, boat, surface), "land");
+});
+
+test("distinct route alternatives preserve the endpoints and avoid barriers", () => {
+  const start = { x: 20, y: 100 };
+  const finish = { x: 180, y: 100 };
+  const surface = ({ x, y }: { x: number; y: number }) =>
+    x >= 88 && x <= 112 && y >= 70 && y <= 130 ? "water" : "ground";
+  const args: Parameters<typeof navigate> = [
+    terrain(() => 0),
+    200,
+    200,
+    [],
+    mobility,
+    start,
+    finish,
+    surface,
+  ];
+  const primary = navigate(...args);
+  assert.ok(primary);
+  const routes = routeAlternatives(primary, ...args);
+  assert.ok(routes.length > 0);
+  assert.ok(routes.every(({ points }) => points[0] === start && points.at(-1) === finish));
+  assert.ok(
+    routes.some(({ points }) =>
+      points.some(
+        ({ x, y }) =>
+          x >= 88 && x <= 112 && (primary.points.some((p) => p.y < 70) ? y > 130 : y < 70),
+      ),
+    ),
   );
 });
