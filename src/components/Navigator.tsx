@@ -34,7 +34,7 @@ import { locale, tr } from "../i18n";
 import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
 import { iconUrl } from "../objects";
 import { isUnitAllowedOnLayer } from "../layerFactions";
-import { FlagIcon, MapIcon, PlusIcon } from "./Icons";
+import { FlagIcon, PlusIcon } from "./Icons";
 import RoutePlayer from "./RoutePlayer";
 import "./navigator.css";
 
@@ -335,7 +335,7 @@ function VehiclePicker({
         }}
       >
         {current ? <VehicleBadge {...current} /> : <PlusIcon />}
-        <span>{current?.label ?? label}</span>
+        <span className="navigator-picker-label">{current?.label ?? label}</span>
         <span className="navigator-picker-chevron" aria-hidden="true" />
       </button>
       {open && (
@@ -1290,26 +1290,6 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
               )}
               {(start || hasRouteInputs) && (
                 <div className="navigator-actions">
-                  <button
-                    type="button"
-                    disabled={!hasRouteInputs || (!start && !hasSpawn)}
-                    onClick={() => {
-                      setFocus([
-                        ...(route && route !== "missing"
-                          ? route.points
-                          : [start, finish].filter((p): p is Point => !!p)),
-                        ...trips.flatMap(({ path, point, tripFinish }) =>
-                          path && path !== "missing"
-                            ? path.points
-                            : point && tripFinish
-                              ? [point, tripFinish]
-                              : [],
-                        ),
-                      ]);
-                    }}
-                  >
-                    <MapIcon /> <span>{tr("Показать маршрут")}</span>
-                  </button>
                   <button
                     type="button"
                     disabled={!start && !hasRouteInputs}

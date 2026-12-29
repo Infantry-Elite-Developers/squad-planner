@@ -335,16 +335,17 @@
   gap: 8px;
   text-align: start;
 }
-.navigator-picker-trigger > span:nth-child(2) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.navigator-picker-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 .navigator-picker-trigger > svg {
   justify-self: center;
   opacity: 0.75;
 }
 .navigator-picker-chevron {
+  justify-self: end;
   width: 6px;
   height: 6px;
   border-right: 1.5px solid currentColor;
