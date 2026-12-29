@@ -1451,7 +1451,7 @@ test("a RAAS point shows its chance and a picked point changes the chances of th
     "Antenna Compound33%",
     "Fermont17%",
     "Patrol Base17%",
-    "Old Van Doo Garrison33%",
+    "Old Van Doo Garrison50%",
   ]);
   await p.locator(".flag.next", { hasText: "Old Van Doo Garrison" }).locator(".num").click();
   await expect(next.locator("b")).toHaveText(["50%", "50%"]);
@@ -1488,6 +1488,88 @@ test("pointing at a RAAS point dims the points that cannot come with it and show
   await expect(dim).not.toHaveCount(0);
   await p.mouse.move(5, 400);
   await expect(dim).toHaveCount(0);
+});
+
+test("on RAAS the points show after a main is picked, and the pick survives a reload", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, {
+    ...invasion("manicouagan", "Manicouagan_RAAS_v2"),
+    us: null,
+  });
+  const mains = p.locator(".mainpt");
+  await expect(mains.locator("b")).toHaveText(["Наш мейн?", "Наш мейн?"]);
+  await expect(p.locator(".flag")).toHaveCount(0);
+  await mains.nth(1).locator(".sq").click();
+  await expect(p.locator(".flag.next").first()).toBeVisible();
+  await expect(mains.nth(1)).toHaveClass(/us/);
+  await expect(mains.locator("b")).toHaveCount(0);
+  await expect.poll(() => p.evaluate(() => JSON.parse(localStorage.getItem("sqp:v1")!).us)).toBe(1);
+  await p.reload();
+  await expect(p.locator(".flag.next").first()).toBeVisible();
+});
+
+test("pointing at a RAAS point draws its lanes and lists its steps with their chances", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("manicouagan", "Manicouagan_RAAS_v2"), us: 0 });
+  const garrison = p.locator(".flag", { hasText: "Old Van Doo Garrison" }).locator(".num");
+  const lanes = p.locator(".leaflet-lanePane-pane, .leaflet-lane-pane").locator("canvas, svg");
+  const card = p.locator(".lane-card");
+  await garrison.hover();
+  await expect(card).toContainText("1-я точка33%");
+  await expect(card.locator("i").first()).toBeVisible();
+  await expect(lanes).toHaveCount(1);
+  await p.mouse.move(5, 400);
+  await expect(card).toHaveCount(0);
+});
+
+test("a picked RAAS chain shows leg lengths, a right click releases one point and a click releases the rest", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { ...invasion("manicouagan", "Manicouagan_RAAS_v2"), us: 0 });
+  const picked = p.locator(".flag.pk");
+  const legs = p.locator(".leg-len");
+  await expect(legs).toHaveCount(0);
+  await p.locator(".flag.next", { hasText: "Old Van Doo Garrison" }).locator(".num").click();
+  await expect(legs.first()).toHaveText(/^[\d.]+ (м|км)$/);
+  while ((await picked.count()) < 3) {
+    const had = await picked.count();
+    await p.locator(".flag.next .num").first().click();
+    await expect.poll(() => picked.count()).toBeGreaterThan(had);
+  }
+  const all = await picked.count();
+  const nums = () =>
+    picked
+      .locator(".num")
+      .allTextContents()
+      .then((t) => t.sort());
+  const before = await nums();
+  await p
+    .locator(".flag.pk", { hasText: "Old Van Doo Garrison" })
+    .locator(".num")
+    .click({ button: "right" });
+  await expect(picked).toHaveCount(all - 1);
+  expect(await nums()).toEqual(before.filter((n) => n !== "1"));
+  await picked
+    .filter({ has: p.locator(".num", { hasText: /^2$/ }) })
+    .locator(".num")
+    .click();
+  await expect(picked).toHaveCount(0);
+});
+
+test("invasion counts points from the attackers whichever side is ours", async ({ browser }) => {
+  const p = await open(browser, null, { ...invasion("albasrah", "AlBasrah_Invasion_v1"), us: 0 });
+  const first = p.locator(".flag").filter({ has: p.locator(".num", { hasText: /^1$/ }) });
+  await expect(first.first()).toBeVisible();
+  const names = await first
+    .locator(".nm")
+    .evaluateAll((e) => e.map((x) => x.firstChild!.textContent));
+  await p.locator(".mainpt").nth(1).locator(".sq").click();
+  await expect(p.locator(".mainpt").nth(1)).toHaveClass(/us/);
+  expect(
+    await first.locator(".nm").evaluateAll((e) => e.map((x) => x.firstChild!.textContent)),
+  ).toEqual(names);
 });
 
 test("RAAS points in the same place stand side by side and each can be pointed at", async ({
@@ -4242,4 +4324,89 @@ test("the armor wedge keeps the row as it stands when ordering by class is off",
   expect(await row()).toBe("tank jeep ifv");
   await box.check();
   await expect.poll(row).toBe("jeep tank ifv");
+});
+
+test("on a phone a swipe along the scrollbar scrolls the open weapon list instead of closing it", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://localhost:5180",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  await p.locator(".calc-strip").tap();
+  const book = p.locator(".calc-book.open");
+  await book.locator(".calc-cur").tap();
+  await expect(book.locator(".calc-guns")).toBeVisible();
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: 386, y: 640 }],
+  });
+  for (let y = 628; y >= 400; y -= 12) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 386, y }] });
+    await p.waitForTimeout(16);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(book.locator(".calc-guns")).toBeVisible();
+  await expect.poll(() => book.evaluate((e) => e.scrollTop)).toBeGreaterThan(100);
+  await ctx.close();
+});
+
+test("grid letters and numbers stay above the shade outside the border, each in the middle of its square", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await expect(p.locator(".grid-label").first()).toBeVisible();
+  const { labels, shade, gaps } = await p.evaluate(() => {
+    const z = (e: Element) => Number(getComputedStyle(e.closest(".leaflet-pane")!).zIndex);
+    const all = [...document.querySelectorAll(".grid-label")];
+    const mid = (t: string) => {
+      const r = all.find((l) => l.textContent === t)!.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const [a, b, one, two] = ["A", "B", "1", "2"].map(mid);
+    return {
+      labels: Math.min(...all.map(z)),
+      shade: z(document.querySelector(".leaflet-overlay-pane canvas")!),
+      gaps: [(b.x - a.x) / 2 - (a.x - one.x), (two.y - one.y) / 2 - (one.y - a.y)],
+    };
+  });
+  expect(labels).toBeGreaterThan(shade);
+  for (const g of gaps) expect(Math.abs(g)).toBeLessThan(1.5);
+});
+
+test("the about pages open as their own pages without scripts and fit a phone", async ({
+  browser,
+}) => {
+  const p = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  for (const [path, title, lang] of [
+    ["/about/", "Сквад планер", "ru"],
+    ["/en/", "Squad tactical map planner", "en"],
+  ]) {
+    await p.goto(`http://localhost:5180${path}`);
+    await expect(p.locator("h1")).toHaveText(title);
+    await expect(p.locator("html")).toHaveAttribute("lang", lang);
+    await expect(p.locator("tbody tr")).toHaveCount(26);
+    await expect(p.locator("#authors")).toContainText("mrklv_vn");
+    const right = await p
+      .locator("header a, table")
+      .evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().right)));
+    expect(right).toBeLessThanOrEqual(390);
+  }
+  await p.close();
+});
+
+test("the more menu leads to the page about the planner", async ({ browser }) => {
+  const p = await open(browser, null);
+  await p.locator(".more-btn").click();
+  await expect(p.locator(".more a", { hasText: "О планере" })).toHaveAttribute("href", "/about/");
 });
