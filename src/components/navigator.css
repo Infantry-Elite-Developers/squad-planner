@@ -393,3 +393,85 @@
   height: 24px;
   object-fit: contain;
 }
+
+.leaflet-marker-icon.navigator-base-anchor {
+  pointer-events: none;
+}
+.navigator-base-card {
+  position: absolute;
+  inset-inline-start: 18px;
+  bottom: 13px;
+  width: max-content;
+  max-width: min(164px, 42vw);
+  padding: 5px;
+  color: #f6f0e2;
+  background: #1d1b18f5;
+  border: 1px solid var(--nav-team);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px #000b;
+  pointer-events: auto;
+  --nav-team: #68bded;
+}
+.navigator-base-card[data-side="red"] {
+  --nav-team: #ff8c77;
+}
+.navigator-base-card > strong {
+  display: block;
+  padding: 0 3px 4px;
+  color: var(--nav-team);
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+.navigator-base-vehicles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  max-height: 113px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.navigator-base-vehicles button {
+  display: grid;
+  place-items: center;
+  min-width: 29px;
+  min-height: 30px;
+  padding: 2px;
+  background: #292522;
+  border: 1px solid #a69b854d;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.navigator-base-vehicles button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: var(--nav-team);
+  background: #3a342a;
+}
+.navigator-route-choices {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 100%;
+}
+.navigator .navigator-route-choices button {
+  display: grid;
+  flex: 1 1 0;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.73rem;
+  text-align: start;
+}
+.navigator .navigator-route-choices button[aria-pressed="true"] {
+  border-color: var(--sp-clan);
+}
+.navigator .navigator-route-choices strong {
+  color: inherit;
+  font-size: 0.87rem;
+}
+.navigator-base-card > strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.navigator-base-card > strong img {
+  width: 18px;
+  height: 12px;
+  object-fit: cover;
+}
