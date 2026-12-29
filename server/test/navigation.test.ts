@@ -163,6 +163,25 @@ test("Al Basrah estimates different speeds for a road, a field and open sand", (
   assert.ok(road[0] > field[0] && field[0] > sand[0]);
 });
 
+test("Al Basrah uses surveyed runway dirt and paved terminal roads", () => {
+  const materials = approximateMaterialAt("albasrah", 4000, 4000);
+  const surface = alBasrahSurface(4000, 4000);
+  assert.equal(materials?.({ x: 1150, y: 1180 })?.[0], 0.63);
+  assert.equal(materials?.({ x: 1250, y: 1270 })?.[0], 0.63);
+  assert.equal(materials?.({ x: 1560, y: 1520 })?.[0], 1);
+  assert.equal(surface({ x: 1560, y: 1520 }), "road");
+});
+
+test("Al Basrah uses the surveyed gravel crossing and blocks adjacent canal water", () => {
+  const surface = alBasrahSurface(4000, 4000);
+  const materials = approximateMaterialAt("albasrah", 4000, 4000);
+  const crossing = { x: 1567, y: 2048 };
+  assert.equal(surface(crossing), "ground");
+  assert.equal(materials?.(crossing)?.[0], 0.83);
+  assert.equal(surface({ x: 1564, y: 2048 }), "water");
+  assert.equal(surface({ x: 1567, y: 2057 }), "water");
+});
+
 test("Al Basrah FV510 detours around the western canal and can use the road crossing", () => {
   const raw = readFileSync(new URL("../../public/navigation/albasrah-depth.bin", import.meta.url));
   const depth = readDepthGrid(Uint8Array.from(raw).buffer);

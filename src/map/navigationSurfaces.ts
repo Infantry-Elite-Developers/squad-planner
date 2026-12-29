@@ -1,3 +1,4 @@
+import basrahSurvey from "../data/navigation-albasrah-survey.json" with { type: "json" };
 import type { Point } from "./coords.ts";
 import { inside } from "./navigation.ts";
 import { approximateMaterials, type MaterialAt } from "./navigationMaterials.ts";
@@ -525,6 +526,24 @@ const water: XY[][] = [
     [711, 24],
   ],
 ];
+
+function surveyAt({ x, y }: Point, width: number, height: number) {
+  const mapX = (x * 4000) / width;
+  const mapY = (y * 4000) / height;
+  for (const grid of basrahSurvey) {
+    const col = Math.round((mapX - grid.x) / grid.step);
+    const row = Math.round((mapY - grid.y) / grid.step);
+    const value = grid.rows[row]?.[col];
+    if (value && value !== ".") return value;
+  }
+}
+
+const surveyedMaterials = {
+  a: approximateMaterials.asphalt,
+  d: approximateMaterials.dirt,
+  s: approximateMaterials.sand,
+  g: approximateMaterials.gravel,
+};
 
 const roads: Corridor[] = [
   {
@@ -1198,6 +1217,9 @@ export function approximateMaterialAt(
     approximateMaterials.dirt,
   ];
   return ({ x, y }) => {
+    const surveyed = basrah ? surveyAt({ x, y }, width, height) : undefined;
+    if (surveyed && Object.hasOwn(surveyedMaterials, surveyed))
+      return surveyedMaterials[surveyed as keyof typeof surveyedMaterials];
     const col = Math.min(999, Math.max(0, Math.floor((x * 1000) / width)));
     const row = Math.min(999, Math.max(0, Math.floor((y * 1000) / height)));
     const index = row * 1000 + col;
@@ -1261,6 +1283,10 @@ export function alBasrahSurface(
   return (point: Point) => {
     const category = classify(point);
     if (category === 3) return depth?.(point) ?? "water";
+    if (category === 4) return "bridge";
+    const surveyed = surveyAt(point, width, height);
+    if (surveyed === "w") return "water";
+    if (surveyed) return surveyed === "a" ? "road" : "ground";
     if (category === 5) return "water";
     return names[category]!;
   };
