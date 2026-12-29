@@ -106,8 +106,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: 8px;
+  padding: 10px;
 }
 
 .navigator-endpoints {
@@ -292,13 +292,12 @@
   }
 }
 .stage .navigator-vehicle-pin {
-  padding: 3px;
-  box-sizing: border-box;
-  background: #211e19;
-  border: 1px solid #e8dfcb;
-  border-radius: 6px;
-  box-shadow: 0 1px 5px #000b;
   cursor: grab;
+  filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000);
+}
+.stage .navigator-moving {
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #000);
 }
 .navigator-trip {
   border-inline-start: 3px solid;
@@ -374,6 +373,8 @@
   align-items: center;
   gap: 5px;
   min-height: 38px;
+  border: 0;
+  background: transparent;
   padding: 3px 4px;
   text-align: start;
 }
@@ -382,7 +383,10 @@
   font-size: 0.79rem;
   line-height: 1.15;
 }
-.navigator .navigator-picker-group button:is(:hover, [aria-pressed="true"]),
+.navigator .navigator-picker-group button:is(:hover, [aria-pressed="true"]) {
+  background: var(--sp-bg-raised);
+  color: var(--sp-clan);
+}
 .navigator .navigator-picker-trigger[aria-expanded="true"] {
   border-color: var(--sp-clan);
 }
@@ -406,7 +410,7 @@
   padding: 5px;
   color: #f6f0e2;
   background: #1d1b18f5;
-  border: 1px solid var(--nav-team);
+  border: 0;
   border-radius: 6px;
   box-shadow: 0 2px 6px #000b;
   pointer-events: auto;
@@ -436,14 +440,13 @@
   min-width: 29px;
   min-height: 30px;
   padding: 2px;
-  background: #292522;
-  border: 1px solid #a69b854d;
+  background: transparent;
+  border: 0;
   border-radius: 4px;
   cursor: pointer;
 }
 .navigator-base-vehicles button:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  border-color: var(--nav-team);
-  background: #3a342a;
+  background: color-mix(in srgb, var(--nav-team) 22%, transparent);
 }
 .navigator-route-choices {
   display: flex;
@@ -474,4 +477,71 @@
   width: 18px;
   height: 12px;
   object-fit: cover;
+}
+
+.navigator-player {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(36px, 1fr) auto auto;
+  gap: 7px;
+  padding: 8px 10px;
+  font-size: 0.79rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--sp-bg-raised);
+}
+.navigator-player button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: #201c13;
+  background: #ffd250;
+}
+.navigator-player button:hover {
+  background: #ffe192;
+}
+.navigator-player input {
+  padding: 0;
+  margin: 0;
+  accent-color: #ffd250;
+  cursor: pointer;
+}
+.navigator-player select {
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.navigator:has(.navigator-player) header {
+  position: static;
+}
+.navigator .navigator-factions {
+  gap: 2px;
+  background: var(--sp-bg-raised);
+  padding: 3px;
+  border-radius: 7px;
+}
+.navigator .navigator-factions button {
+  border: 0;
+  background: transparent;
+  padding: 6px 3px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.navigator .navigator-factions button[aria-pressed="true"],
+.navigator .navigator-route-choices button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sp-clan) 12%, transparent);
+  color: var(--sp-clan);
+}
+.navigator .navigator-route-choices button {
+  align-content: end;
+  padding: 6px 4px;
+  text-align: center;
+}
+.navigator .navigator-route-choices small {
+  font-size: 0.73rem;
 }

@@ -20,6 +20,7 @@ import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
 import { iconUrl } from "../objects";
 import { isUnitAllowedOnLayer } from "../layerFactions";
 import { FlagIcon, MapIcon, PlusIcon } from "./Icons";
+import RoutePlayer from "./RoutePlayer";
 import "./navigator.css";
 
 type Props = {
@@ -792,6 +793,37 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
         side: scope === "red" ? "red" : "blue",
       }
     : infantryOption;
+  const tracks = trips.flatMap(({ id, path, side, name }) =>
+    path && path !== "missing" && path.seconds > 0
+      ? [
+          {
+            id,
+            route: path,
+            url: iconUrl(
+              catalog.find((entry) => entry.name === name)?.icon ?? "map_jeep",
+              side ?? "blue",
+            ),
+          },
+        ]
+      : [],
+  );
+  if (route && route !== "missing" && route.seconds > 0) {
+    tracks.unshift({
+      id: "main",
+      route,
+      url: iconUrl(selectedOption.icon, selectedOption.side ?? "blue"),
+    });
+  }
+  const playbackKey = JSON.stringify(
+    tracks.map(({ id, route, url }) => [
+      id,
+      url,
+      route.points[0],
+      route.points.at(-1),
+      route.seconds,
+      routeSelections[id] ?? 0,
+    ]),
+  );
   const routeGroups: VehicleGroup[] =
     trips.length >= 5
       ? []
@@ -949,6 +981,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
               {tr(collapsed ? "Развернуть" : "Свернуть")}
             </button>
           </header>
+          <RoutePlayer key={playbackKey} tracks={tracks} />
           {!collapsed && (
             <aside className="navigator-controls">
               <div className="navigator-endpoints">
@@ -1079,17 +1112,22 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                     <VehicleBadge {...selectedOption} />
                     {vehicle || tr("Пехота")}
                   </span>
-                  <strong>≈ {fmtTime(route.seconds)}</strong>
-                  <span>
-                    {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
-                  </span>
+                  {mainPaths.length > 1 ? (
+                    <RouteChoices
+                      routes={mainPaths}
+                      selected={mainSelected}
+                      onChoose={(index) => chooseRoute("main", index)}
+                    />
+                  ) : (
+                    <>
+                      <strong>≈ {fmtTime(route.seconds)}</strong>
+                      <span>
+                        {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
+                      </span>
+                    </>
+                  )}
                 </div>
               )}
-              <RouteChoices
-                routes={mainPaths}
-                selected={mainSelected}
-                onChoose={(index) => chooseRoute("main", index)}
-              />
               {trips.map(
                 ({ id, name, side, color, point, path, paths, selected, issue, tripFinish }) => (
                   <div
@@ -1111,7 +1149,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                         ×
                       </button>
                     </span>
-                    {path && path !== "missing" ? (
+                    {paths.length > 1 ? null : path && path !== "missing" ? (
                       <>
                         <strong style={{ color }}>≈ {fmtTime(path.seconds)}</strong>
                         <span>
