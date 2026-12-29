@@ -1,4 +1,7 @@
 {
+  "Координаты": "Coordinates",
+  "Поиск техники": "Search vehicles",
+  "Техника не найдена": "No vehicles found",
   "Удалить значки": "Delete icons",
   "Недостаточно места. Последние правки не сохранены на сервере": "Storage is full. Your latest changes were not saved on the server.",
   "Нечего отменять": "Nothing to undo",

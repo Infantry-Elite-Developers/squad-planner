@@ -106,7 +106,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   padding: 10px;
 }
 
@@ -319,7 +319,7 @@
 }
 .navigator .navigator-picker-trigger {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 12px;
+  grid-template-columns: 24px minmax(0, 1fr) 12px;
   align-items: center;
   min-height: 38px;
   gap: 8px;
@@ -347,7 +347,7 @@
 .navigator-picker-menu {
   display: grid;
   gap: 10px;
-  max-height: min(230px, 30dvh);
+  max-height: min(280px, 33dvh);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 7px;
@@ -450,18 +450,16 @@
   background: color-mix(in srgb, var(--nav-team) 22%, transparent);
 }
 .navigator-route-choices {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   flex: 1 1 100%;
   min-width: 0;
 }
 .navigator .navigator-route-choices button {
   display: grid;
-  flex: 1 1 0;
-  gap: 2px;
   min-width: 0;
-  font-size: var(--sp-fs-11);
-  text-align: start;
+  font-size: var(--sp-fs-12);
 }
 .navigator .navigator-route-choices button[aria-pressed="true"] {
   border-color: var(--sp-clan);
@@ -484,8 +482,9 @@
 
 .navigator-player {
   position: sticky;
-  top: 0;
+  bottom: 0;
   z-index: 1;
+  border-top: 1px solid var(--sp-border-strong);
   display: grid;
   align-items: center;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -519,9 +518,6 @@
   padding: 4px 2px;
   cursor: pointer;
 }
-.navigator:has(.navigator-player) header {
-  position: static;
-}
 .navigator .navigator-factions {
   gap: 2px;
   background: var(--sp-bg-raised);
@@ -541,11 +537,59 @@
   background: color-mix(in srgb, var(--sp-clan) 12%, transparent);
   color: var(--sp-clan);
 }
-.navigator .navigator-route-choices button {
-  align-content: end;
-  padding: 6px 4px;
-  text-align: center;
-}
 .navigator .navigator-route-choices small {
   font-size: var(--sp-fs-11);
+}
+.navigator-endpoints {
+  position: relative;
+  padding: 2px 0;
+}
+.navigator-endpoints::before {
+  position: absolute;
+  inset-block: 22px;
+  inset-inline-start: 20px;
+  border-inline-start: 1px dashed var(--sp-border-strong);
+  pointer-events: none;
+  content: "";
+}
+.navigator-point {
+  position: relative;
+  background: var(--sp-bg-panel);
+}
+.navigator-point[data-active="true"] {
+  background: color-mix(in srgb, var(--sp-clan) 7%, var(--sp-bg-panel));
+}
+.navigator .navigator-point-pin {
+  border: 0;
+  background: transparent;
+}
+.navigator-status {
+  min-height: 0;
+  color: var(--sp-text);
+  border-inline-start: 2px solid var(--sp-clan);
+  padding-inline-start: 8px;
+}
+.navigator .navigator-picker-trigger {
+  font-weight: 500;
+}
+.navigator .navigator-route-choices button {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  padding: 5px 7px;
+  text-align: start;
+  gap: 8px;
+}
+.navigator-route-choices small {
+  min-width: 46px;
+  text-align: end;
+}
+.leaflet-tooltip.navigator-route-time {
+  border: 1px solid #ffffff38;
+  border-radius: 5px;
+  background: #1b1a18f5;
+  box-shadow: 0 1px 5px #0008;
+  padding: 2px 7px;
+  font: 700 14px / 1.25 var(--sp-font-num);
+  white-space: nowrap;
+  pointer-events: none;
 }
