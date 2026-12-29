@@ -971,7 +971,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
         <section className="navigator" aria-label={tr("Навигатор")}>
           <header>
             <h2>
-              <FlagIcon /> {tr("Навигатор")}
+              <FlagIcon /> <span>{tr("Навигатор")}</span>
             </h2>
             <button
               type="button"
@@ -1140,7 +1140,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                         icon={catalog.find((entry) => entry.name === name)?.icon ?? "map_jeep"}
                         side={side}
                       />
-                      {name}
+                      <span>{name}</span>
                       <button
                         type="button"
                         aria-label={`${tr("Убрать маршрут")} · ${name}`}
@@ -1200,7 +1200,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                     ]);
                   }}
                 >
-                  <MapIcon /> {tr("Показать маршрут")}
+                  <MapIcon /> <span>{tr("Показать маршрут")}</span>
                 </button>
                 <button
                   type="button"
