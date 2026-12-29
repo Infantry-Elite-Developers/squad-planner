@@ -51,7 +51,7 @@
   flex: none;
 }
 .main.navigating .dock-bar > section:has(.tools),
-.main.navigating .dock :is(.phases, .sim-bar, .m-undo) {
+.main.navigating .dock :is(.sim-bar, .m-undo) {
   display: none;
 }
 .stage[data-tool="navigate"] .leaflet-interactive:not(.nav-interactive),
@@ -414,8 +414,9 @@
 }
 .navigator-base-card {
   position: absolute;
-  inset-inline-start: 18px;
-  bottom: 13px;
+  inset-inline-start: 0;
+  bottom: 25px;
+  transform: translateX(-50%);
   width: max-content;
   max-width: min(164px, 42vw);
   padding: 5px;
@@ -426,6 +427,19 @@
   box-shadow: 0 2px 6px #000b;
   pointer-events: auto;
   --nav-team: #68bded;
+}
+.navigator-base-card[data-placement="beside"],
+.navigator-base-card[data-placement="before"] {
+  bottom: auto;
+  top: 0;
+  transform: none;
+}
+.navigator-base-card[data-placement="beside"] {
+  inset-inline-start: 25px;
+}
+.navigator-base-card[data-placement="before"] {
+  inset-inline-start: auto;
+  inset-inline-end: 25px;
 }
 .navigator-base-card[data-side="red"] {
   --nav-team: #ff8c77;

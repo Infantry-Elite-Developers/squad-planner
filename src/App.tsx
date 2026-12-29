@@ -2410,7 +2410,7 @@ export default function App({ me }: { me: Me | null }) {
               key={map.id}
               mark={clanMark}
               mapId={map.id}
-              selBar={narrow ? null : selBar}
+              selBar={narrow || navigatorOpen ? null : selBar}
               imageUrl={map.image}
               width={map.width}
               height={map.height}

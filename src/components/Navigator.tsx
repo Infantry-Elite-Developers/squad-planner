@@ -491,7 +491,7 @@ function useRoute(
 }
 
 const baseIcon = divIcon({
-  className: "navigator-base-anchor",
+  className: "navigator-base-anchor nav-interactive",
   iconSize: [0, 0],
   iconAnchor: [0, 0],
 });
@@ -512,6 +512,24 @@ function BaseRoster({
   onChoose: (name: string) => void;
 }) {
   const [element, setElement] = useState<HTMLElement>();
+  const [placement, setPlacement] = useState<"above" | "beside" | "before">("above");
+  const map = useMap();
+  useEffect(() => {
+    const update = () => {
+      const position = map.latLngToContainerPoint(toLatLng(...point));
+      const size = map.getSize();
+      if (position.y >= 160 && position.x >= 90 && position.x <= size.x - 90) {
+        setPlacement("above");
+      } else {
+        setPlacement(position.x <= size.x / 2 ? "beside" : "before");
+      }
+    };
+    update();
+    map.on("moveend zoomend resize", update);
+    return () => {
+      map.off("moveend zoomend resize", update);
+    };
+  }, [map, point]);
   const attach = useCallback((marker: LeafletMarker | null) => {
     setElement(marker?.getElement());
   }, []);
@@ -530,6 +548,7 @@ function BaseRoster({
           <div
             className="navigator-base-card"
             data-side={side}
+            data-placement={placement}
             onClick={(event) => event.stopPropagation()}
             onMouseDown={(event) => event.stopPropagation()}
             onTouchStart={(event) => event.stopPropagation()}
@@ -781,12 +800,13 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
       const team = teams[side];
       const deck = deckOf(team, side, us);
       if (deck) return vehicleList(deck.vehicles);
-      if (team.type || !team.faction || !team.layer) return [];
+      if (!team.faction) return [];
       return vehicleList(
         UNITS.filter(
           (unit) =>
             unit.faction === team.faction &&
-            isUnitAllowedOnLayer(team.layer!, side, unit.faction, unit.type, unit.id, us),
+            (!team.layer ||
+              isUnitAllowedOnLayer(team.layer, side, unit.faction, unit.type, unit.id, us)),
         ).flatMap((unit) => deckOf({ ...team, type: unit.type }, side, us)?.vehicles ?? []),
       );
     };
