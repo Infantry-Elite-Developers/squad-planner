@@ -5650,7 +5650,9 @@ i.lvl.high {
   pointer-events: none;
 }
 .stage[data-tool="calc"] .leaflet-marker-icon:not(.calc-ui),
-.stage[data-tool="calc"] .leaflet-tooltip:not(.calc-label) {
+.stage[data-tool="calc"] .leaflet-tooltip:not(.calc-label),
+.stage[data-tool="navigate"] .leaflet-marker-icon:not(.nav-interactive, .navigator-moving),
+.stage[data-tool="navigate"] .leaflet-tooltip:not(.nav-interactive) {
   filter: opacity(0.45);
 }
 .leaflet-marker-icon.calc-gun {
