@@ -593,7 +593,16 @@
   min-width: 46px;
   text-align: end;
 }
-.leaflet-tooltip.navigator-route-time {
+.navigator-route-hit {
+  cursor: pointer;
+}
+.navigator-route-hit:hover + .navigator-alternative-path {
+  stroke: var(--sp-clan);
+  stroke-opacity: 1;
+}
+.navigator-route-badge > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
   border: 1px solid #ffffff38;
   border-radius: 5px;
   background: #1b1a18f5;
@@ -601,5 +610,14 @@
   padding: 2px 7px;
   font: 700 14px / 1.25 var(--sp-font-num);
   white-space: nowrap;
+}
+.navigator-route-badge:not(.leaflet-interactive) {
   pointer-events: none;
+}
+.navigator-route-badge.leaflet-interactive {
+  cursor: pointer;
+}
+.navigator-route-badge.leaflet-interactive:is(:hover, :focus-visible) > span {
+  border-color: var(--sp-clan);
+  background: var(--sp-bg-raised);
 }

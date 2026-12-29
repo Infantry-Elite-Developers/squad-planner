@@ -599,52 +599,68 @@ function RoutePreviews({
   renderer,
   color = "#ffd250",
   offset = 0,
+  onChoose,
 }: {
   color?: string;
   offset?: number;
   routes: Route[];
   selected: number;
   renderer: Renderer;
+  onChoose: (index: number) => void;
 }) {
   return routes.map((path, index) => {
     const active = index === selected;
     const fraction = (active ? 0.44 : index === 0 ? 0.24 : index === 1 ? 0.61 : 0.77) + offset;
     const point = routePosition(path, path.seconds * fraction);
-    const tint = active ? color : "#d5cec2";
+    const choose = () => onChoose(index);
+    const positions = path.points.map(({ x, y }) => toLatLng(x, y));
+    const time = fmtTime(path.seconds);
+    const label = index ? tr("Маршрут") + " " + (index + 1) : tr("Быстрый маршрут");
+    const timeIcon = divIcon({
+      className: "navigator-route-badge nav-interactive",
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
+      html: '<span style="color:' + (active ? color : "#d5cec2") + '">≈ ' + time + "</span>",
+    });
     return (
       <Fragment key={index}>
         {!active && (
-          <Polyline
-            positions={path.points.map(({ x, y }) => toLatLng(x, y))}
-            renderer={renderer}
-            interactive={false}
-            smoothFactor={0}
-            className="navigator-alternative-path"
-            pathOptions={{ color: "#b1a99c", opacity: 0.72, weight: 3, dashArray: "5 7" }}
-          />
+          <>
+            <Polyline
+              positions={positions}
+              renderer={renderer}
+              smoothFactor={0}
+              bubblingMouseEvents={false}
+              className="navigator-route-hit nav-interactive"
+              pathOptions={{ opacity: 0, weight: 14 }}
+              eventHandlers={{ click: choose }}
+            />
+            <Polyline
+              positions={positions}
+              renderer={renderer}
+              interactive={false}
+              smoothFactor={0}
+              className="navigator-alternative-path"
+              pathOptions={{ color: "#b1a99c", opacity: 0.72, weight: 3, dashArray: "5 7" }}
+            />
+          </>
         )}
         {path.metres > 0 && (
           <Marker
+            key={String(active)}
             position={toLatLng(point.x, point.y)}
-            icon={routeTimeAnchor}
-            interactive={false}
-            keyboard={false}
-          >
-            <Tooltip permanent direction="center" opacity={1} className="navigator-route-time">
-              <strong style={{ color: tint }}>≈ {fmtTime(path.seconds)}</strong>
-            </Tooltip>
-          </Marker>
+            icon={timeIcon}
+            title={active ? undefined : label + " · " + time}
+            interactive={!active}
+            keyboard={!active}
+            bubblingMouseEvents={false}
+            eventHandlers={active ? undefined : { click: choose }}
+          />
         )}
       </Fragment>
     );
   });
 }
-
-const routeTimeAnchor = divIcon({
-  className: "navigator-route-time-anchor",
-  iconSize: [0, 0],
-  iconAnchor: [0, 0],
-});
 
 function TripLayer({
   id,
@@ -662,6 +678,7 @@ function TripLayer({
   border,
   attempt,
   onResult,
+  onChoose,
   onDrag,
 }: Trip & {
   point?: Point;
@@ -676,6 +693,7 @@ function TripLayer({
   border: Props["border"];
   attempt: number;
   onResult: (id: string, output: TripOutput) => void;
+  onChoose: (index: number) => void;
   onDrag: (point: Point) => boolean;
 }) {
   const x = point?.x;
@@ -712,6 +730,7 @@ function TripLayer({
         renderer={renderer}
         color={color}
         offset={(index + 1) * 0.035}
+        onChoose={onChoose}
       />
       {route && (
         <Polyline
@@ -1333,7 +1352,12 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
           )
         );
       })}
-      <RoutePreviews routes={mainPaths} selected={mainSelected} renderer={routeRenderer} />
+      <RoutePreviews
+        routes={mainPaths}
+        selected={mainSelected}
+        renderer={routeRenderer}
+        onChoose={(index) => chooseRoute("main", index)}
+      />
       {route && route !== "missing" && (
         <>
           <Polyline
@@ -1371,6 +1395,7 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
             border={border}
             attempt={attempt}
             onResult={reportTrip}
+            onChoose={(index) => chooseRoute(id, index)}
             onDrag={(next) => placeTrip(id, next)}
           />
         ),
