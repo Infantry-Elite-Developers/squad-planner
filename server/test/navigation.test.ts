@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
+import { vehiclePace } from "../../src/map/navigationProfiles.ts";
 import { navigate, spawnOrigin } from "../../src/map/navigation.ts";
 import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { readMaterialGrid } from "../../src/map/navigationMaterials.ts";
@@ -516,8 +517,36 @@ test("driving time includes acceleration once and scales it for a short move", (
   const heights = terrain(() => 0);
   const plan = (x: number) => navigate(heights, 100, 100, [], driving, start, { x, y: 30 });
   assert.equal(plan(10)?.seconds, 0);
-  assert.equal(Math.round(plan(30)?.seconds ?? NaN), 4);
-  assert.equal(Math.round(plan(90)?.seconds ?? NaN), 14);
+  assert.equal(Math.round(plan(30)?.seconds ?? NaN), 5);
+  assert.equal(Math.round(plan(90)?.seconds ?? NaN), 11);
+});
+
+test("SDK vehicle pace uses the model's gearing and keeps the class fallback", () => {
+  const pmv = vehiclePace("PMV Mag58", 67, 3);
+  assert.ok(Math.abs(pmv.kmh - 70.14) < 0.001);
+  assert.equal(pmv.shifts?.seconds, 0.2);
+  assert.deepEqual(vehiclePace("PMV RWS M2", 67, 3), pmv);
+  assert.deepEqual(vehiclePace("unlisted model", 47, 6), {
+    kmh: 47,
+    acceleration: 6,
+    shifts: undefined,
+  });
+});
+
+test("gear shifts are counted only below the attainable launch speed", () => {
+  const driving = { ...mobility, start: 0, acceleration: 4 };
+  const course = (shifts?: { seconds: number; thresholds: number[] }) =>
+    navigate(
+      terrain(() => 0),
+      100,
+      100,
+      [],
+      { ...driving, shifts },
+      { x: 10, y: 30 },
+      { x: 90, y: 30 },
+    );
+  const shifted = course({ seconds: 0.5, thresholds: [15, 25, 50] });
+  assert.equal((shifted?.seconds ?? 0) - (course()?.seconds ?? 0), 1);
 });
 
 test("routing crosses water only via a bridge", () => {

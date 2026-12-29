@@ -10,6 +10,7 @@ export type Mobility = {
   downhill: number;
   start: number;
   acceleration?: number;
+  shifts?: { seconds: number; thresholds: number[] };
   offRoad?: number;
   fordingDepth?: number;
   clearance?: number;
@@ -211,11 +212,33 @@ export function navigate(
         metres += Math.hypot(a.x - b.x, a.y - b.y);
         points.push(b);
       }
-      const acceleration = Math.min(1, metres / 60) * (mobility.acceleration ?? 0);
+      points.reverse();
+      const elapsed = distances[last];
+      const firstLeg = Math.min(60, metres);
+      let launchDistance = 0;
+      let launchTime = 0;
+      for (let i = 1; i < points.length && launchDistance < firstLeg; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        const leg = Math.hypot(a.x - b.x, a.y - b.y);
+        if (!leg) continue;
+        const initial = Math.min(leg, firstLeg - launchDistance);
+        launchDistance += initial;
+        launchTime += (initial / leg) * cost(a, b);
+      }
+      const launchSpeed = launchTime > 0 ? launchDistance / launchTime : speed;
+      const acceleration = mobility.acceleration ?? 0;
+      const rate = acceleration > 0 ? speed / acceleration : Infinity;
+      const peak = Math.min(launchSpeed, Math.sqrt(2 * rate * metres));
+      const extra = rate === Infinity ? 0 : peak / rate - (peak * peak) / (2 * rate * launchSpeed);
+      const shift = mobility.shifts;
+      const shiftTime = shift
+        ? shift.seconds * shift.thresholds.filter((kmh) => kmh < peak * 3.6).length
+        : 0;
       return {
-        points: points.reverse(),
+        points,
         metres,
-        seconds: distances[last] + mobility.start + acceleration,
+        seconds: elapsed + mobility.start + extra + shiftTime,
       };
     }
     visited[id] = 1;

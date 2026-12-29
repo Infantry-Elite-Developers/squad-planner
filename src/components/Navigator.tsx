@@ -6,7 +6,7 @@ import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { gridRef, pointFromGrid } from "../map/grid";
 import { mapSpeed, type MapInfo } from "../map/maps";
 import { inside, type EndpointIssue, type Mobility, type Route } from "../map/navigation";
-import { speedLimit } from "../map/navigationProfiles";
+import { vehiclePace } from "../map/navigationProfiles";
 import { accelSec, fmtTime, moveKmh, type MoveClass } from "../speeds";
 import { locale, tr } from "../i18n";
 import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
@@ -382,12 +382,9 @@ function useRoute(
     });
     const move = catalog.find(({ name }) => name === vehicle)?.move ?? "inf";
     const [uphill, downhill] = terrainLimits[move] ?? [0.4, 0.55];
-    const limit = speedLimit(vehicle);
-    const kmh = moveKmh(move, mapSpeed(id));
     const mobility: Mobility = {
-      kmh: limit ? Math.min(kmh * 1.15, limit * 0.7 * mapSpeed(id)) : kmh,
+      ...vehiclePace(vehicle, moveKmh(move, mapSpeed(id)), accelSec(move)),
       start: 0,
-      acceleration: accelSec(move),
       uphill,
       downhill,
       offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,
