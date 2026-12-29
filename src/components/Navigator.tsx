@@ -89,9 +89,10 @@ const pins = Object.fromEntries(
     endpoint,
     divIcon({
       className: `navigator-pin nav-interactive ${endpoint}`,
-      html: `<span><svg viewBox="0 0 24 24" aria-hidden="true">${endpointGlyph[endpoint]}</svg></span>`,
-      iconSize: [36, 44],
-      iconAnchor: [18, 42],
+      html: '<span aria-hidden="true"></span>',
+      iconSize: [32, 32],
+      iconAnchor: [16, 16],
+      tooltipAnchor: [0, -9],
     }),
   ]),
 );
