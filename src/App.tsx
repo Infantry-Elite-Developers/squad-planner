@@ -58,9 +58,17 @@ import { MAPS, mapsInfo, mapSpeed } from "./map/maps";
 import type { Zones } from "./map/shapes";
 import { fit } from "./map/border";
 import { loadZones } from "./map/zones";
-import { advance, click, randomized } from "./map/solver";
+import { advance, click, countFrom, randomized, release } from "./map/solver";
 import borders from "./data/borders.json";
-import { decodeShare, encodeShare, loadLocal, saveLocal, type Shared } from "./save";
+import {
+  decodeShare,
+  encodeShare,
+  loadLocal,
+  mainCode,
+  mainOf,
+  saveLocal,
+  type Shared,
+} from "./save";
 import { login, type Me } from "./auth";
 import Account from "./components/Account";
 import Organizations from "./components/Organizations";
@@ -183,6 +191,11 @@ const noKey = (s: string) => (TOUCH ? s.replace(/ \(G\)$/, "") : s);
 const ROTATE_STEP = 15;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
+const layerOf = (map: string, id: string) => mapsInfo[map]?.layers.find((l) => l.id === id);
+const opening = (map: string, id: string) => {
+  const layer = layerOf(map, id);
+  return layer?.mode === "Invasion" ? advance(layer, [], 0) : [];
+};
 const BORDERS = borders as unknown as Record<string, [number, number][]>;
 const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
 
@@ -249,7 +262,8 @@ export default function App({ me }: { me: Me | null }) {
   );
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [hexOwn, setHexOwn] = useState<Record<string, number>>(() => owners(init?.own));
-  const [us, setUs] = useState<0 | 1>(init?.us ?? 0);
+  const [main, setMain] = useState<0 | 1 | null>(init?.us ?? null);
+  const us = main ?? 0;
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
   const [losses, setLosses] = useState<Loss[]>(init?.losses ?? []);
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
@@ -464,7 +478,7 @@ export default function App({ me }: { me: Me | null }) {
             room: room.id,
             snap: {
               l: layerId,
-              u: us,
+              u: mainCode(main),
               p: picked,
               t: teams,
               phases: phs,
@@ -488,7 +502,7 @@ export default function App({ me }: { me: Me | null }) {
       room,
       mapId,
       layerId,
-      us,
+      main,
       picked,
       hexOwn,
       teams,
@@ -506,7 +520,7 @@ export default function App({ me }: { me: Me | null }) {
   const full = (s: Snap) => {
     const m = room!.map;
     setLayerId(s.l);
-    setUs(s.u === 1 ? 1 : 0);
+    setMain(mainOf(s.u));
     setPicked(nums(s.p));
     setHexOwn(owners(s.hx));
     setTeams(teamsOf(s.t) ?? NO_TEAMS);
@@ -596,7 +610,7 @@ export default function App({ me }: { me: Me | null }) {
       });
     for (const { key, v } of by("meta")) {
       if (key === "l") setLayerId(v as string);
-      if (key === "u") setUs(v === 1 ? 1 : 0);
+      if (key === "u") setMain(mainOf(v));
       if (key === "p") setPicked(nums(v));
       if (key === "t") setTeams(teamsOf(v) ?? NO_TEAMS);
     }
@@ -738,7 +752,7 @@ export default function App({ me }: { me: Me | null }) {
     if (data.mapId !== mapId || data.layerId !== layerId || !Array.isArray(data.picked)) return;
     if (data.side !== 0 && data.side !== 1) return;
     if (data.side !== us) setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
-    setUs(data.side);
+    setMain(data.side);
     setPicked(nums(data.picked));
   });
   useEffect(() => {
@@ -875,7 +889,7 @@ export default function App({ me }: { me: Me | null }) {
       {
         mapId,
         layerId,
-        us,
+        us: main,
         picked,
         own: hexOwn,
         plans,
@@ -899,7 +913,7 @@ export default function App({ me }: { me: Me | null }) {
     init,
     mapId,
     layerId,
-    us,
+    main,
     picked,
     hexOwn,
     plans,
@@ -920,7 +934,7 @@ export default function App({ me }: { me: Me | null }) {
     setRoom(null);
     setMapId(s.m);
     setLayerId(mapsInfo[s.m]?.layers.some((l) => l.id === s.l) ? s.l : firstLayer(s.m));
-    setUs(s.u === 1 ? 1 : 0);
+    setMain(mainOf(s.u));
     setPicked(nums(s.p));
     setHexOwn(owners(s.hx));
     const fs = (Array.isArray(s.f) && s.f.length ? s.f : [{ n: "", o: s.o, d: s.d }]).map((f) => ({
@@ -996,7 +1010,7 @@ export default function App({ me }: { me: Me | null }) {
       v: 1,
       m: mapId,
       l: layerId,
-      u: us,
+      u: mainCode(main),
       p: picked,
       o: plans[mapId] ?? EMPTY,
       d: lines[mapId] ?? NO_LINES,
@@ -1019,7 +1033,7 @@ export default function App({ me }: { me: Me | null }) {
     [
       mapId,
       layerId,
-      us,
+      main,
       picked,
       plans,
       lines,
@@ -1134,25 +1148,37 @@ export default function App({ me }: { me: Me | null }) {
     setMapId(id);
     setLayerId(firstLayer(id));
     setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev, 0));
-    setPicked([]);
+    setPicked(opening(id, firstLayer(id)));
     setHexOwn({});
-    setUs(0);
+    setMain(null);
     setSel([]);
   };
   const chLayer = (id: string) => {
+    const side = layerOf(mapId, id)?.mode === "RAAS" ? null : main;
     setLayerId(id);
-    setPicked([]);
+    setPicked(opening(mapId, id));
     setHexOwn({});
-    setTeams((prev) => fitTeamsToLayer(id, prev, us));
+    setMain(side);
+    setTeams((prev) => {
+      const flip = side === null && us === 1;
+      return fitTeamsToLayer(id, flip ? { blue: prev.red, red: prev.blue } : prev, side ?? 0);
+    });
   };
   const resetPts = () => {
-    setPicked([]);
     setHexOwn({});
-    setUs(0);
+    if (layer?.mode === "RAAS") return setPicked(advance(layer, [], us));
+    setPicked(opening(mapId, layerId));
+    setMain(0);
   };
   const toggle = useCallback(
     (i: number) => {
-      if (layer) setPicked((prev) => click(layer, prev, us, i));
+      if (layer) setPicked((prev) => click(layer, prev, countFrom(layer, us), i));
+    },
+    [layer, us],
+  );
+  const dropPoint = useCallback(
+    (i: number) => {
+      if (layer) setPicked((prev) => release(layer, prev, countFrom(layer, us), i));
     },
     [layer, us],
   );
@@ -1161,9 +1187,10 @@ export default function App({ me }: { me: Me | null }) {
       if (i !== us) {
         setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
       }
-      if (!layer || !randomized(layer)) return setUs(i);
-      setUs(i);
-      setPicked(advance(layer, [], i));
+      setMain(i);
+      if (!layer || !randomized(layer)) return;
+      if (layer.mode === "Invasion" && i !== us) return;
+      setPicked(advance(layer, [], countFrom(layer, i)));
     },
     [layer, us],
   );
@@ -1194,14 +1221,15 @@ export default function App({ me }: { me: Me | null }) {
     () =>
       showPts && data && layer ? (
         <CurPoints
-          key={`${us}-${deckTeams.blue.faction}-${deckTeams.red.faction}`}
+          key={`${layer.id}-${us}-${deckTeams.blue.faction}-${deckTeams.red.faction}`}
           points={data.points}
           layer={layer}
           picked={picked}
-          us={us}
+          us={layer.mode === "RAAS" ? main : us}
           own={hexOwn}
           onHex={tool === "pan" ? flipHex : undefined}
           onToggle={toggle}
+          onDrop={dropPoint}
           onUs={pickMain}
           zones={caps.map === mapId ? caps.z : undefined}
           edge={edge}
@@ -1213,11 +1241,13 @@ export default function App({ me }: { me: Me | null }) {
       data,
       layer,
       picked,
+      main,
       us,
       hexOwn,
       tool,
       flipHex,
       toggle,
+      dropPoint,
       pickMain,
       caps,
       edge,
