@@ -57,10 +57,30 @@ const models: Record<string, string> = {
   ZBL08: "BP_ZBL08_VehicleConfig",
 };
 
+const waterSpeeds = new Map([
+  ["AAVC-7A1 Logistics", 13],
+  ["AAVP-7A1", 13],
+  ["LAV-25", 10],
+  ["ASLAV", 10],
+  ["ZBD05", 30],
+  ["ZTD05", 30],
+  ["BTR-80", 10],
+  ["BTR-82A", 10],
+  ["BRDM-2", 9],
+  ["BTR-D", 10],
+  ["BTR-DG Logistics", 10],
+  ["BTR-D Kord", 10],
+  ["BTR-D AGS-17", 10],
+]);
+
 const shifts: Record<string, { seconds: number; thresholds: number[] }> = sdkShifts;
 
 export function vehiclePace(vehicle: string, fallbackKmh: number, acceleration: number) {
   const name = models[vehicle];
   const limit = configs[name];
   return { kmh: limit ? limit * 0.7 : fallbackKmh, acceleration, shifts: shifts[name] };
+}
+
+export function vehicleSwimSpeed(vehicle: string): number | undefined {
+  return waterSpeeds.get(vehicle);
 }

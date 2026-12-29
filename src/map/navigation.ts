@@ -7,6 +7,7 @@ import type { MaterialAt } from "./navigationMaterials.ts";
 export type Mobility = {
   kmh: number;
   mode?: "air" | "water";
+  swimKmh?: number;
   uphill: number;
   downhill: number;
   start: number;
@@ -85,8 +86,9 @@ export function inside({ x, y }: Point, border: [number, number][]) {
 
 function impassableWater(terrain: Surface | undefined, mobility: Mobility) {
   return (
-    terrain === "water" ||
-    (typeof terrain === "object" && terrain.depth > (mobility.fordingDepth ?? 0))
+    !mobility.swimKmh &&
+    (terrain === "water" ||
+      (typeof terrain === "object" && terrain.depth > (mobility.fordingDepth ?? 0)))
   );
 }
 
@@ -167,6 +169,12 @@ export function navigate(
   };
   const elevation = ({ x, y }: Point) => heightAt(heights, x, y, width, height);
   const speed = mobility.kmh / 3.6;
+  const swimSpeed = (mobility.swimKmh ?? 0) / 3.6;
+  const floats = (terrain: Surface | undefined) =>
+    swimSpeed > 0 &&
+    (terrain === "water" ||
+      (typeof terrain === "object" && terrain.depth > (mobility.fordingDepth ?? 0.55)));
+  const maxSpeed = Math.max(speed, swimSpeed);
   const runningGear = mobility.runningGear ?? 0;
   const clearance = mobility.clearance ?? 0;
   const fallback = (terrain: Surface | undefined) =>
@@ -201,6 +209,15 @@ export function navigate(
       const currentMaterial = material(p, currentSurface);
       const next = elevation(p);
       const run = distance / samples;
+      const swimming = floats(currentSurface);
+      const wasSwimming = floats(previousSurface);
+      if (swimming && wasSwimming) {
+        total += run / swimSpeed;
+        z = next;
+        previousSurface = currentSurface;
+        previousMaterial = currentMaterial;
+        continue;
+      }
       const rise =
         typeof currentSurface === "object" && typeof previousSurface === "object"
           ? currentSurface.elevation - previousSurface.elevation
@@ -210,7 +227,13 @@ export function navigate(
         runningGear === 2 ? 1 : Math.min(previousMaterial?.[3] ?? 1, currentMaterial?.[3] ?? 1);
       if (Math.abs(grade) > (grade < 0 ? mobility.downhill : mobility.uphill) * traction)
         return Infinity;
-      if (clearance && currentSurface !== "bridge" && previousSurface !== "bridge") {
+      if (
+        clearance &&
+        !swimming &&
+        !wasSwimming &&
+        currentSurface !== "bridge" &&
+        previousSurface !== "bridge"
+      ) {
         const left = { x: p.x - sideX, y: p.y + sideY };
         const right = { x: p.x + sideX, y: p.y - sideY };
         if (!valid(left) || !valid(right)) return Infinity;
@@ -229,9 +252,12 @@ export function navigate(
           : previousMaterial || currentMaterial
             ? 2 / (1 / before + 1 / after)
             : Math.min(before, after);
+      const travelSpeed =
+        swimming || wasSwimming
+          ? Math.min(swimSpeed, speed * surfaceFactor)
+          : speed * surfaceFactor;
       total +=
-        (run * Math.hypot(1, grade) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) /
-        (speed * surfaceFactor);
+        (run * Math.hypot(1, grade) * (1 + Math.abs(grade) * (grade < 0 ? 1 : 2))) / travelSpeed;
       z = next;
       previousSurface = currentSurface;
       previousMaterial = currentMaterial;
@@ -312,7 +338,7 @@ export function navigate(
       if (time >= distances[next]) return;
       distances[next] = time;
       previous[next] = id;
-      queue.push({ id: next, score: time + Math.hypot(finish.x - b.x, finish.y - b.y) / speed });
+      queue.push({ id: next, score: time + Math.hypot(finish.x - b.x, finish.y - b.y) / maxSpeed });
     };
     if (Math.hypot(finish.x - a.x, finish.y - a.y) <= step * 2) relax(last, finish);
     const x = Math.round(a.x / step);
