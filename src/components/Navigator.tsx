@@ -1,28 +1,82 @@
-import { useEffect, useRef, useState } from "react";
-import { CRS } from "leaflet";
-import {
-  CircleMarker,
-  ImageOverlay,
-  MapContainer,
-  Polyline,
-  TileLayer,
-  Tooltip,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
-import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { divIcon, icon, latLngBounds, svg, type Renderer } from "leaflet";
+import { Marker, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { fromLatLng, toLatLng, type Point } from "../map/coords";
+import { gridRef, pointFromGrid } from "../map/grid";
 import { mapSpeed, type MapInfo } from "../map/maps";
-import { tileUrl, type TileInfo } from "../map/tiles";
-import { inside, type Mobility, type Route } from "../map/navigation";
-import { speedLimit } from "../map/navigationProfiles";
-import { fmtTime, moveInfo, moveKmh, type MoveClass } from "../speeds";
+import { inside, type EndpointIssue, type Mobility, type Route } from "../map/navigation";
+import { vehiclePace } from "../map/navigationProfiles";
+import { accelSec, fmtTime, moveKmh, type MoveClass } from "../speeds";
 import { locale, tr } from "../i18n";
-import units from "../data/units.json";
-import tiles from "../data/tiles.json";
+import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
+import { iconUrl } from "../objects";
+import { isUnitAllowedOnLayer } from "../layerFactions";
+import { FlagIcon, MapIcon, PlusIcon } from "./Icons";
 import "./navigator.css";
 
-type Props = { map: MapInfo; border?: [number, number][]; onClose: () => void };
-type Vehicle = { name: string; icon: string };
+type Props = {
+  map: MapInfo;
+  border?: [number, number][];
+  panel: HTMLElement;
+  teams: Teams;
+  us: 0 | 1;
+  mains?: [number, number][];
+};
+type Vehicle = { name: string; icon: string; move: MoveClass };
+type Trip = { id: string; name: string; side?: keyof Teams };
+type TripOutput = {
+  start: Point;
+  finish: Point;
+  attempt: number;
+  route: NavigationResult["route"];
+};
+const tripColors = ["#78cde9", "#f19888", "#b8a3ff", "#a9da86", "#f0b5df"];
+type Endpoint = "start" | "finish";
+const endpointLabel = { start: "Старт", finish: "Финиш" } as const;
+const issueLabel = {
+  water: "Вода слишком глубокая для этого профиля",
+  obstacle: "Точка попала в препятствие",
+} as const;
+type NavigationResult = {
+  route: Route | null | "missing";
+  startIssue?: EndpointIssue;
+  finishIssue?: EndpointIssue;
+  hasDepth: boolean;
+  hasObstacles: boolean;
+  hasInfantryObstacles: boolean;
+  hasMaterials: boolean;
+  hasSdkMaterials: boolean;
+  hasMappedWater: boolean;
+};
+const endpoints = ["start", "finish"] as const;
+const endpointGlyph = {
+  start:
+    '<circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
+  finish:
+    '<path d="M6 20V5m0 1c4-4 8 3 12-1v9c-4 4-8-3-12 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const pins = Object.fromEntries(
+  endpoints.map((endpoint) => [
+    endpoint,
+    divIcon({
+      className: `navigator-pin nav-interactive ${endpoint}`,
+      html: `<span><svg viewBox="0 0 24 24" aria-hidden="true">${endpointGlyph[endpoint]}</svg></span>`,
+      iconSize: [36, 44],
+      iconAnchor: [18, 42],
+    }),
+  ]),
+);
+
+function EndpointGlyph({ endpoint }: { endpoint: Endpoint }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: endpointGlyph[endpoint] }}
+    />
+  );
+}
 const terrainLimits: Partial<Record<MoveClass, [number, number]>> = {
   inf: [0.85, 1],
   truck: [0.4, 0.55],
@@ -59,81 +113,278 @@ function Clicks({ select }: { select: (point: Point) => void }) {
   return null;
 }
 
-function FitMap({ width, height }: { width: number; height: number }) {
+function MapFocus({ points, panel }: { points?: Point[]; panel: HTMLElement }) {
   const map = useMap();
   useEffect(() => {
-    const container = map.getContainer();
-    let fitted = false;
-    const observer = new ResizeObserver(() => {
-      if (!container.clientWidth || !container.clientHeight) return;
-      map.invalidateSize();
-      if (!fitted) {
-        map.fitBounds(mapBounds(width, height), { animate: false });
-        fitted = true;
-      }
+    if (!points?.length) return;
+    if (points.length === 1) {
+      map.setView(toLatLng(points[0].x, points[0].y), Math.max(-2, map.getZoom()));
+      return;
+    }
+    const mapRect = map.getContainer().getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const compact = mapRect.width <= 650;
+    map.fitBounds(latLngBounds(points.map(({ x, y }) => [-y, x])), {
+      paddingTopLeft: [35, compact ? Math.ceil(panelRect.bottom - mapRect.top) + 35 : 35],
+      paddingBottomRight: [compact ? 35 : Math.ceil(mapRect.right - panelRect.left) + 15, 75],
+      maxZoom: -0.5,
     });
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [map, width, height]);
+  }, [map, points, panel]);
   return null;
 }
 
-export default function Navigator({ map, border, onClose }: Props) {
-  const box = useRef<HTMLDialogElement>(null);
-  const [vehicles] = useState(() => {
-    const catalog = new Map<string, MoveClass>();
-    const visit = (item: unknown) => {
-      if (!item || typeof item !== "object") return;
-      const { name, icon } = item as Partial<Vehicle>;
-      if (typeof name === "string" && typeof icon === "string") {
-        const move = moveClass(icon);
-        if (move) catalog.set(name, move);
-      }
-      Object.values(item).forEach(visit);
-    };
-    visit(units);
-    return [...catalog].sort(([a], [b]) => a.localeCompare(b, locale));
-  });
-  const [vehicle, setVehicle] = useState("");
-  const [start, setStart] = useState<Point>();
-  const [finish, setFinish] = useState<Point>();
-  const [invalid, setInvalid] = useState(false);
-  const [result, setResult] = useState<{
-    start: Point;
-    finish: Point;
-    vehicle: string;
-    route: Route | null | "missing";
-    hasDepth: boolean;
-    hasObstacles: boolean;
-    hasInfantryObstacles: boolean;
-    hasMaterials: boolean;
-    hasSdkMaterials: boolean;
-    hasMappedWater: boolean;
-  }>();
+function PointField({
+  endpoint,
+  point,
+  active,
+  issue,
+  onPick,
+  onApply,
+  onClear,
+}: {
+  endpoint: Endpoint;
+  point?: Point;
+  active: boolean;
+  issue?: EndpointIssue;
+  onPick: () => void;
+  onApply: (value: string) => boolean;
+  onClear: () => void;
+}) {
+  const [draft, setDraft] = useState<string>();
+  const [error, setError] = useState(false);
+  const label = tr(endpointLabel[endpoint]);
+  const inputValue = draft ?? (point ? gridRef(point.x, point.y) : "");
+  const apply = () => {
+    if (!inputValue.trim()) return;
+    const accepted = onApply(inputValue);
+    setError(!accepted);
+    if (accepted) setDraft(undefined);
+  };
+  return (
+    <div className="navigator-point" data-active={active}>
+      <button
+        type="button"
+        className={`navigator-point-pin ${endpoint}`}
+        onClick={onPick}
+        aria-label={`${tr("Выбрать точку на карте")} · ${label}`}
+        aria-pressed={active}
+      >
+        <EndpointGlyph endpoint={endpoint} />
+      </button>
+      <label>
+        <span>{label}</span>
+        <input
+          value={inputValue}
+          placeholder="E7-7-6"
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={error || !!issue}
+          aria-describedby={error ? `navigator-${endpoint}-error` : undefined}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setError(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            apply();
+          }}
+        />
+        {error && (
+          <span id={`navigator-${endpoint}-error`} className="navigator-field-error">
+            {tr("Введите координаты внутри игровой зоны")}
+          </span>
+        )}
+      </label>
+      {draft !== undefined && draft.trim() ? (
+        <button
+          type="button"
+          onClick={apply}
+          aria-label={tr("Применить координаты")}
+          title={tr("Применить координаты")}
+        >
+          ↵
+        </button>
+      ) : point ? (
+        <button
+          type="button"
+          aria-label={`${tr("Убрать точку")} · ${label}`}
+          onClick={() => {
+            setDraft(undefined);
+            setError(false);
+            onClear();
+          }}
+        >
+          ×
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+const vehicleList = (entries: { name: string; icon?: string; n: number }[]) => {
+  const list = new Map<string, Vehicle>();
+  for (const entry of entries) {
+    const icon = vehIcon(entry);
+    const move = moveClass(icon);
+    if (move) list.set(entry.name, { name: entry.name, icon, move });
+  }
+  return [...list.values()].sort((a, b) => a.name.localeCompare(b.name, locale));
+};
+
+const catalog = vehicleList(
+  UNITS.flatMap((unit) => [...unit.vehicles, ...(unit.def?.vehicles ?? [])]),
+);
+
+type VehicleOption = { id: string; label: string; icon: string; side?: keyof Teams };
+type VehicleGroup = { label: string; options: VehicleOption[] };
+
+function VehicleBadge({ icon, side }: Pick<VehicleOption, "icon" | "side">) {
+  return <img className="navigator-vehicle-badge" src={iconUrl(icon, side ?? "blue")} alt="" />;
+}
+
+function VehiclePicker({
+  label,
+  groups,
+  current,
+  onChoose,
+}: {
+  label: string;
+  groups: VehicleGroup[];
+  current?: VehicleOption;
+  onChoose: (id: string) => void;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    (
+      list.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
+      list.current?.querySelector<HTMLButtonElement>("button")
+    )?.focus({ preventScroll: true });
+    list.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [open]);
+  function close() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  return (
+    <div
+      className="navigator-picker"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }
+      }}
+    >
+      {current && <span className="navigator-picker-caption">{label}</span>}
+      <button
+        ref={trigger}
+        type="button"
+        className="navigator-picker-trigger"
+        aria-label={current ? label + ": " + current.label : label}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        disabled={!groups.some(({ options }) => options.length)}
+        onClick={() => setOpen(!open)}
+      >
+        {current ? <VehicleBadge {...current} /> : <PlusIcon />}
+        <span>{current?.label ?? label}</span>
+        <span className="navigator-picker-chevron" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id={id}
+          ref={list}
+          className="navigator-picker-menu"
+          aria-label={label}
+          onKeyDown={(event) => {
+            if (
+              !["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                event.key,
+              )
+            )
+              return;
+            const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+            const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+            const step =
+              event.key === "ArrowDown"
+                ? 2
+                : event.key === "ArrowUp"
+                  ? -2
+                  : event.key === "ArrowRight"
+                    ? 1
+                    : -1;
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? buttons.length - 1
+                  : Math.max(0, Math.min(index + step, buttons.length - 1));
+            event.preventDefault();
+            buttons[next]?.focus();
+          }}
+        >
+          {groups
+            .filter(({ options }) => options.length)
+            .map(({ label: group, options }) => (
+              <div className="navigator-picker-group" key={group} role="group" aria-label={group}>
+                <span>{group}</span>
+                <div>
+                  {options.map((option) => (
+                    <button
+                      type="button"
+                      key={option.id}
+                      title={option.label}
+                      aria-pressed={current ? current.id === option.id : undefined}
+                      onClick={() => {
+                        onChoose(option.id);
+                        close();
+                      }}
+                    >
+                      <VehicleBadge {...option} />
+                      <strong>{option.label}</strong>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function useRoute(
+  map: MapInfo,
+  border: Props["border"],
+  start: Point | undefined,
+  finish: Point | undefined,
+  vehicle: string | undefined,
+  attempt: number,
+  fromBase = false,
+) {
   const { width, height, id } = map;
-  const bounds = mapBounds(width, height);
-  const tile = (tiles as Record<string, TileInfo>)[id];
-  const route =
-    result?.start === start && result?.finish === finish && result?.vehicle === vehicle
-      ? result?.route
-      : undefined;
-
+  const [result, setResult] = useState<
+    NavigationResult & { start: Point; finish: Point; vehicle: string; attempt: number }
+  >();
   useEffect(() => {
-    box.current?.showModal();
-  }, []);
-
-  useEffect(() => {
-    if (!start || !finish) return;
+    if (!start || !finish || vehicle === undefined) return;
     const worker = new Worker(new URL("../map/navigation.worker.ts", import.meta.url), {
       type: "module",
     });
-    const move = vehicles.find(([name]) => name === vehicle)?.[1] ?? "inf";
+    const move = catalog.find(({ name }) => name === vehicle)?.move ?? "inf";
     const [uphill, downhill] = terrainLimits[move] ?? [0.4, 0.55];
-    const limit = speedLimit(vehicle);
-    const kmh = moveKmh(move, mapSpeed(id));
     const mobility: Mobility = {
-      kmh: limit ? Math.min(kmh * 1.15, limit * 0.7 * mapSpeed(id)) : kmh,
-      start: moveInfo(move).start,
+      ...vehiclePace(vehicle, moveKmh(move, mapSpeed(id)), accelSec(move)),
+      start: 0,
       uphill,
       downhill,
       offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,
@@ -148,22 +399,14 @@ export default function Navigator({ map, border, onClose }: Props) {
               ? 0.85
               : 0.55,
     };
-    worker.onmessage = ({
-      data,
-    }: MessageEvent<{
-      route: Route | null | "missing";
-      hasDepth: boolean;
-      hasObstacles: boolean;
-      hasInfantryObstacles: boolean;
-      hasMaterials: boolean;
-      hasSdkMaterials: boolean;
-      hasMappedWater: boolean;
-    }>) => setResult({ start, finish, vehicle, ...data });
+    worker.onmessage = ({ data }: MessageEvent<NavigationResult>) =>
+      setResult({ start, finish, vehicle, attempt, ...data });
     worker.onerror = () =>
       setResult({
         start,
         finish,
         vehicle,
+        attempt,
         route: "missing",
         hasDepth: false,
         hasObstacles: false,
@@ -172,176 +415,637 @@ export default function Navigator({ map, border, onClose }: Props) {
         hasSdkMaterials: false,
         hasMappedWater: false,
       });
-    worker.postMessage({ id, args: [width, height, border ?? [], mobility, start, finish] });
+    worker.postMessage({
+      id,
+      fromBase,
+      args: [width, height, border ?? [], mobility, start, finish],
+    });
     return () => worker.terminate();
-  }, [start, finish, vehicle, vehicles, id, width, height, border]);
+  }, [start, finish, vehicle, id, width, height, border, attempt, fromBase]);
+  return result?.attempt === attempt ? result : undefined;
+}
 
-  function select(point: Point) {
-    const { x, y } = point;
-    const valid = x >= 0 && y >= 0 && x <= width && y <= height && inside(point, border ?? []);
-    setInvalid(!valid);
-    if (!valid) return;
-    if (!start || finish) {
-      setStart(point);
-      setFinish(undefined);
-    } else {
-      setFinish(point);
-    }
-  }
-
-  const status = invalid
-    ? "Выбери точку внутри игровой зоны"
-    : !start
-      ? "Поставь точку старта"
-      : !finish
-        ? "Поставь точку финиша"
-        : route === undefined
-          ? "Прокладываем маршрут…"
-          : route === "missing"
-            ? "Не удалось загрузить данные для маршрута"
-            : route === null
-              ? "Проходимый маршрут не найден"
-              : "Нажми на карту, чтобы начать новый маршрут";
-
+function TripLayer({
+  id,
+  name,
+  side,
+  point,
+  finish,
+  destination,
+  fromBase,
+  renderer,
+  color,
+  index,
+  map,
+  border,
+  attempt,
+  onResult,
+  onDrag,
+}: Trip & {
+  point?: Point;
+  finish?: Point;
+  destination?: Point;
+  fromBase: boolean;
+  renderer: Renderer;
+  color: string;
+  index: number;
+  map: MapInfo;
+  border: Props["border"];
+  attempt: number;
+  onResult: (id: string, output: TripOutput) => void;
+  onDrag: (point: Point) => boolean;
+}) {
+  const x = point?.x;
+  const y = point?.y;
+  const origin = useMemo(() => (x === undefined || y === undefined ? undefined : { x, y }), [x, y]);
+  const result = useRoute(map, border, origin, finish, name, attempt, fromBase);
+  const current = result?.start === origin && result?.finish === finish ? result : undefined;
+  useEffect(() => {
+    if (current) onResult(id, current);
+  }, [current, id, onResult]);
+  const vehicleIcon = useMemo(
+    () =>
+      icon({
+        iconUrl: iconUrl(
+          catalog.find((entry) => entry.name === name)?.icon ?? "map_jeep",
+          side ?? "blue",
+        ),
+        className: "nav-interactive navigator-vehicle-pin",
+        iconSize: [27, 27],
+        iconAnchor: [13, 13],
+      }),
+    [name, side],
+  );
+  const position = destination ?? origin;
+  const route = current?.route;
   return (
-    <dialog
-      className="navigator"
-      ref={box}
-      onClose={onClose}
-      onKeyDown={(e) => e.stopPropagation()}
-      aria-label={tr("Навигатор")}
-    >
-      <header>
-        <h2>
-          {tr("Навигатор")} <small>{map.name}</small>
-        </h2>
-        <button type="button" aria-label={tr("Закрыть")} onClick={() => box.current?.close()}>
-          ×
-        </button>
-      </header>
-      <div className="navigator-controls">
-        <label>
-          {tr("Профиль движения")}
-          <select value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
-            <option value="">{tr("Пехота")}</option>
-            {vehicles.map(([name]) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
-        <span role="status">{tr(status)}</span>
-        {route && route !== "missing" && (
-          <strong>
-            ≈ {fmtTime(route.seconds)} · {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
-          </strong>
-        )}
-        <button
-          type="button"
-          disabled={!start}
-          onClick={() => {
-            setStart(undefined);
-            setFinish(undefined);
-            setInvalid(false);
+    <>
+      {route && route !== "missing" && (
+        <Polyline
+          positions={route.points.map(({ x, y }) => toLatLng(x, y))}
+          interactive={false}
+          smoothFactor={0}
+          renderer={renderer}
+          className="navigator-fleet-path"
+          pathOptions={{ color, weight: 5, dashArray: "10 18", dashOffset: String(index * 6) }}
+        />
+      )}
+      {position && (
+        <Marker
+          position={toLatLng(position.x, position.y)}
+          icon={vehicleIcon}
+          title={name}
+          draggable
+          bubblingMouseEvents={false}
+          eventHandlers={{
+            dragend: (event) => {
+              if (!onDrag(fromLatLng(event.target.getLatLng())))
+                event.target.setLatLng(toLatLng(position.x, position.y));
+            },
           }}
         >
-          {tr("Сбросить")}
-        </button>
-      </div>
-      <MapContainer
-        crs={CRS.Simple}
-        bounds={bounds}
-        maxBounds={bounds}
-        minZoom={-6}
-        maxZoom={2}
-        zoomSnap={0.25}
-        zoomDelta={0.5}
-        attributionControl={false}
-      >
-        {tile ? (
-          <TileLayer
-            url={tileUrl(id, tile)}
-            bounds={bounds}
-            noWrap
-            zoomOffset={4}
-            minZoom={-6}
-            maxZoom={2}
-            minNativeZoom={tile.minZ}
-            maxNativeZoom={tile.maxZ}
-          />
-        ) : (
-          <ImageOverlay url={map.image} bounds={bounds} />
-        )}
-        <FitMap width={width} height={height} />
-        <Clicks select={select} />
-        {border && border.length >= 3 && (
+          <Tooltip className="nav-interactive" direction="top" offset={[0, -13]}>
+            {name}
+            {route && route !== "missing" && " · " + fmtTime(route.seconds)}
+          </Tooltip>
+        </Marker>
+      )}
+    </>
+  );
+}
+
+export default function Navigator({ map, border, panel, teams, us, mains }: Props) {
+  const routeRenderer = useMemo(() => svg({ padding: 0.5 }), []);
+  const [collapsed, setCollapsed] = useState(false);
+  const [selectedScope, setScope] = useState<"all" | keyof Teams>("all");
+  const [extra, setExtra] = useState<Trip[]>([]);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [destinations, setDestinations] = useState<Record<string, Point>>({});
+  const [outputs, setOutputs] = useState<Record<string, TripOutput>>({});
+  const sides = useMemo(() => {
+    const list = (side: keyof Teams) => {
+      const team = teams[side];
+      const deck = deckOf(team, side, us);
+      if (deck) return vehicleList(deck.vehicles);
+      if (team.type || !team.faction || !team.layer) return [];
+      return vehicleList(
+        UNITS.filter(
+          (unit) =>
+            unit.faction === team.faction &&
+            isUnitAllowedOnLayer(team.layer!, side, unit.faction, unit.type, unit.id, us),
+        ).flatMap((unit) => deckOf({ ...team, type: unit.type }, side, us)?.vehicles ?? []),
+      );
+    };
+    return { blue: list("blue"), red: list("red") };
+  }, [teams, us]);
+  const scope = selectedScope !== "all" && !sides[selectedScope].length ? "all" : selectedScope;
+  const vehicles = scope === "all" ? catalog : sides[scope];
+  const [selectedVehicle, setVehicle] = useState("");
+  const [baseVehicles, setBaseVehicles] = useState<Partial<Record<keyof Teams, string>>>({});
+  const vehicle =
+    selectedVehicle && !vehicles.some(({ name }) => name === selectedVehicle)
+      ? (vehicles[0]?.name ?? "")
+      : selectedVehicle;
+  const [start, setStart] = useState<Point>();
+  const [finish, setFinish] = useState<Point>();
+  const [editing, setEditing] = useState<Endpoint | null>();
+  const [focus, setFocus] = useState<Point[]>();
+  const [resetKey, setResetKey] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const [invalid, setInvalid] = useState(false);
+  const result = useRoute(map, border, start, finish, vehicle, attempt);
+  const currentResult =
+    result?.start === start && result?.finish === finish && result?.vehicle === vehicle
+      ? result
+      : undefined;
+  const route = currentResult?.route;
+  const currentVehicle = catalog.find(({ name }) => name === vehicle);
+  const roster = (["blue", "red"] as const).flatMap((side) =>
+    sides[side].map(({ name }) => ({ id: `${side}:${name}`, name, side })),
+  );
+  const firstOnBase = (["blue", "red"] as const).flatMap((side) => {
+    const first =
+      roster.find((trip) => trip.side === side && trip.name === baseVehicles[side]) ??
+      roster.find((trip) => trip.side === side);
+    return first && mains?.[side === "blue" ? us : 1 - us] && !removed.includes(first.id)
+      ? [first]
+      : [];
+  });
+  const selectedTrips = [
+    ...firstOnBase,
+    ...extra.filter(
+      ({ id }) =>
+        !firstOnBase.some((trip) => trip.id === id) &&
+        (!id.includes(":") || roster.some((trip) => trip.id === id)),
+    ),
+  ];
+  const trips = selectedTrips.slice(0, 5).map((trip, i) => {
+    const base = trip.side && mains?.[trip.side === "blue" ? us : 1 - us];
+    const point = base ? { x: base[0], y: base[1] } : start;
+    const destination = destinations[trip.id];
+    const tripFinish = destination ?? finish;
+    const color = tripColors[i % tripColors.length];
+    const output = outputs[trip.id];
+    const path =
+      output &&
+      output.start?.x === point?.x &&
+      output.start?.y === point?.y &&
+      output.finish === tripFinish &&
+      output.attempt === attempt
+        ? output.route
+        : undefined;
+    return { ...trip, point, destination, tripFinish, fromBase: !!base, color, path };
+  });
+
+  const infantryOption: VehicleOption = {
+    id: "",
+    label: tr("Пехота"),
+    icon: "map_genericinfantry",
+  };
+  const selectedOption: VehicleOption = currentVehicle
+    ? {
+        id: vehicle,
+        label: vehicle,
+        icon: currentVehicle.icon,
+        side: scope === "red" ? "red" : "blue",
+      }
+    : infantryOption;
+  const routeGroups: VehicleGroup[] =
+    trips.length >= 5
+      ? []
+      : [
+          ...(["blue", "red"] as const)
+            .filter((side) => scope === "all" || scope === side)
+            .map((side) => ({
+              label: `${factionName(teams[side].faction)} · ${tr(side === "blue" ? "Свои" : "Противник")}`,
+              options: sides[side].flatMap(({ name, icon }) => {
+                const id = `${side}:${name}`;
+                return selectedTrips.some((trip) => trip.id === id)
+                  ? []
+                  : [{ id, label: name, icon, side }];
+              }),
+            })),
+          ...(scope === "all"
+            ? [
+                {
+                  label: tr("Вся техника"),
+                  options: catalog
+                    .filter(
+                      ({ name }) =>
+                        name !== vehicle && !selectedTrips.some(({ id }) => id === name),
+                    )
+                    .map(({ name, icon }) => ({ id: name, label: name, icon })),
+                },
+              ]
+            : []),
+        ];
+
+  const hasSpawn = trips.some(({ side, point }) => side && point);
+  const picking =
+    editing === undefined ? (finish ? null : start || hasSpawn ? "finish" : "start") : editing;
+  const hasRouteInputs = !!(finish || Object.keys(destinations).length);
+
+  function removeTrip(id: string) {
+    setRemoved((list) => [...list, id]);
+    setExtra((list) => list.filter((trip) => trip.id !== id));
+    setDestinations((positions) =>
+      Object.fromEntries(Object.entries(positions).filter(([key]) => key !== id)),
+    );
+    setOutputs((results) =>
+      Object.fromEntries(Object.entries(results).filter(([key]) => key !== id)),
+    );
+  }
+
+  const reportTrip = useCallback((id: string, output: TripOutput) => {
+    setOutputs((results) => ({ ...results, [id]: output }));
+  }, []);
+
+  function place(endpoint: Endpoint, point: Point, fromGrid = false) {
+    const { x, y } = point;
+    const { width, height } = map;
+    const valid = x >= 0 && y >= 0 && x <= width && y <= height && inside(point, border ?? []);
+    setInvalid(!valid);
+    if (!valid) return false;
+    if (endpoint === "start") setStart(point);
+    else setFinish(point);
+    setEditing(
+      endpoint === "start" && !finish
+        ? "finish"
+        : endpoint === "finish" && !start && !hasSpawn
+          ? "start"
+          : null,
+    );
+    if (fromGrid) {
+      const other = endpoint === "start" ? finish : start;
+      setFocus(other ? [point, other] : [point]);
+    }
+    return true;
+  }
+
+  const select = (point: Point) => {
+    if (picking) place(picking, point);
+  };
+
+  const clear = (endpoint: Endpoint) => {
+    if (endpoint === "start") setStart(undefined);
+    else setFinish(undefined);
+    setEditing(endpoint);
+    setInvalid(false);
+  };
+
+  const startIssue = currentResult?.startIssue;
+  const finishIssue = currentResult?.finishIssue;
+  const status = invalid
+    ? "Выбери точку внутри игровой зоны"
+    : picking === "start"
+      ? "Поставь точку старта"
+      : !finish && !hasSpawn
+        ? "Поставь точку финиша"
+        : !start
+          ? ""
+          : !finish
+            ? "Поставь точку финиша"
+            : route === undefined
+              ? "Прокладываем маршрут…"
+              : route === "missing"
+                ? "Не удалось загрузить данные для маршрута"
+                : route === null && !startIssue && !finishIssue
+                  ? "Проходимый маршрут не найден"
+                  : editing === "start"
+                    ? "Поставь точку старта"
+                    : editing === "finish"
+                      ? "Поставь точку финиша"
+                      : "";
+
+  return (
+    <>
+      {createPortal(
+        <section className="navigator" aria-label={tr("Навигатор")}>
+          <header>
+            <h2>
+              <FlagIcon /> {tr("Навигатор")}
+            </h2>
+            <button
+              type="button"
+              aria-expanded={!collapsed}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              {tr(collapsed ? "Развернуть" : "Свернуть")}
+            </button>
+          </header>
+          {!collapsed && (
+            <aside className="navigator-controls">
+              <div className="navigator-endpoints">
+                {endpoints.map((endpoint) => {
+                  const point = endpoint === "start" ? start : finish;
+                  return (
+                    <PointField
+                      key={`${endpoint}-${resetKey}-${point?.x}-${point?.y}`}
+                      endpoint={endpoint}
+                      point={point}
+                      active={picking === endpoint}
+                      issue={endpoint === "start" ? startIssue : finishIssue}
+                      onPick={() => {
+                        setEditing(endpoint);
+                        setInvalid(false);
+                      }}
+                      onApply={(value) => {
+                        const point = pointFromGrid(value);
+                        if (!point) return false;
+                        return place(endpoint, point, true);
+                      }}
+                      onClear={() => clear(endpoint)}
+                    />
+                  );
+                })}
+                <button
+                  type="button"
+                  className="navigator-swap"
+                  disabled={!start || !finish}
+                  title={tr("Поменять старт и финиш")}
+                  aria-label={tr("Поменять старт и финиш")}
+                  onClick={() => {
+                    setStart(finish);
+                    setFinish(start);
+                    setEditing(null);
+                    setInvalid(false);
+                    setResetKey((key) => key + 1);
+                  }}
+                >
+                  ⇅
+                </button>
+              </div>
+              <div className="navigator-factions" role="group" aria-label={tr("Фракции")}>
+                {(["all", "blue", "red"] as const).map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    aria-pressed={scope === side}
+                    disabled={side !== "all" && !sides[side].length}
+                    title={side === "all" ? undefined : factionName(teams[side].faction)}
+                    onClick={() => {
+                      setScope(side);
+                      if (side !== "all" && !sides[side].some(({ name }) => name === vehicle))
+                        setVehicle(sides[side][0]?.name ?? "");
+                    }}
+                  >
+                    {side === "all"
+                      ? tr("Вся техника")
+                      : teams[side].faction || tr(side === "blue" ? "Свои" : "Противник")}
+                  </button>
+                ))}
+              </div>
+              <VehiclePicker
+                label={tr("Выбрать технику")}
+                current={selectedOption}
+                groups={[
+                  {
+                    label: scope === "all" ? tr("Вся техника") : factionName(teams[scope].faction),
+                    options: [
+                      infantryOption,
+                      ...vehicles.map(({ name, icon }) => ({
+                        id: name,
+                        label: name,
+                        icon,
+                        side: scope === "red" ? ("red" as const) : ("blue" as const),
+                      })),
+                    ],
+                  },
+                ]}
+                onChoose={(name) => {
+                  setVehicle(name);
+                  if (scope !== "all" && name) {
+                    setBaseVehicles((current) => ({ ...current, [scope]: name }));
+                    setRemoved((list) => list.filter((id) => id !== `${scope}:${name}`));
+                  }
+                }}
+              />
+              <VehiclePicker
+                label={tr("Добавить маршрут")}
+                groups={routeGroups}
+                onChoose={(id) => {
+                  const trip = roster.find((entry) => entry.id === id) ?? { id, name: id };
+                  setExtra((list) => [...list, trip]);
+                  setRemoved((list) => list.filter((entry) => entry !== id));
+                }}
+              />
+              {trips.some(({ side }) => side) && (
+                <small>{tr("Перетащите технику с базы или поставьте общий финиш")}</small>
+              )}
+              <span className="navigator-status" role="status">
+                {status && tr(status)}
+                {startIssue && (
+                  <span>
+                    {tr("Старт")} · {tr(issueLabel[startIssue])}
+                  </span>
+                )}
+                {finishIssue && (
+                  <span>
+                    {tr("Финиш")} · {tr(issueLabel[finishIssue])}
+                  </span>
+                )}
+              </span>
+              {(route === "missing" || trips.some(({ path }) => path === "missing")) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAttempt((value) => value + 1);
+                  }}
+                >
+                  {tr("Повторить")}
+                </button>
+              )}
+              {route && route !== "missing" && (
+                <div className="navigator-summary">
+                  <span className="navigator-vehicle">
+                    <VehicleBadge {...selectedOption} />
+                    {vehicle || tr("Пехота")}
+                  </span>
+                  <strong>≈ {fmtTime(route.seconds)}</strong>
+                  <span>
+                    {Math.round(route.metres).toLocaleString(locale)} {tr("м")}
+                  </span>
+                </div>
+              )}
+              {trips.map(({ id, name, side, color, point, path, tripFinish }) => (
+                <div
+                  key={id}
+                  className="navigator-summary navigator-trip"
+                  style={{ borderInlineStartColor: color }}
+                >
+                  <span className="navigator-vehicle">
+                    <VehicleBadge
+                      icon={catalog.find((entry) => entry.name === name)?.icon ?? "map_jeep"}
+                      side={side}
+                    />
+                    {name}
+                    <button
+                      type="button"
+                      aria-label={`${tr("Убрать маршрут")} · ${name}`}
+                      onClick={() => removeTrip(id)}
+                    >
+                      ×
+                    </button>
+                  </span>
+                  {path && path !== "missing" ? (
+                    <>
+                      <strong style={{ color }}>≈ {fmtTime(path.seconds)}</strong>
+                      <span>
+                        {Math.round(path.metres).toLocaleString(locale)} {tr("м")}
+                      </span>
+                    </>
+                  ) : (
+                    <span>
+                      {tr(
+                        path === "missing"
+                          ? "Не удалось загрузить данные для маршрута"
+                          : path === null
+                            ? "Проходимый маршрут не найден"
+                            : !point
+                              ? "Поставь точку старта"
+                              : !tripFinish
+                                ? "Поставь точку финиша"
+                                : "Прокладываем маршрут…",
+                      )}
+                    </span>
+                  )}
+                </div>
+              ))}
+              <div className="navigator-actions">
+                <button
+                  type="button"
+                  disabled={!hasRouteInputs || (!start && !hasSpawn)}
+                  onClick={() => {
+                    setFocus([
+                      ...(route && route !== "missing"
+                        ? route.points
+                        : [start, finish].filter((p): p is Point => !!p)),
+                      ...trips.flatMap(({ path, point, tripFinish }) =>
+                        path && path !== "missing"
+                          ? path.points
+                          : point && tripFinish
+                            ? [point, tripFinish]
+                            : [],
+                      ),
+                    ]);
+                  }}
+                >
+                  <MapIcon /> {tr("Показать маршрут")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!start && !hasRouteInputs}
+                  onClick={() => {
+                    setStart(undefined);
+                    setFinish(undefined);
+                    setEditing(undefined);
+                    setInvalid(false);
+                    setDestinations({});
+                    setResetKey((key) => key + 1);
+                  }}
+                >
+                  {tr("Сбросить")}
+                </button>
+              </div>
+            </aside>
+          )}
+          {collapsed && (route || trips.some(({ path }) => path && path !== "missing")) && (
+            <div className="navigator-compact-times">
+              {route && route !== "missing" && (
+                <span>
+                  {vehicle || tr("Пехота")} · {fmtTime(route.seconds)}
+                </span>
+              )}
+              {trips.map(
+                ({ id, name, path, color }) =>
+                  path &&
+                  path !== "missing" && (
+                    <span key={id} style={{ color }}>
+                      {name} · {fmtTime(path.seconds)}
+                    </span>
+                  ),
+              )}
+            </div>
+          )}
+        </section>,
+        panel,
+      )}
+      <MapFocus points={focus} panel={panel} />
+      <Clicks select={select} />
+      {route && route !== "missing" && (
+        <>
           <Polyline
-            positions={[...border, border[0]].map(([x, y]) => toLatLng(x, y))}
+            positions={route.points.map(({ x, y }) => toLatLng(x, y))}
+            renderer={routeRenderer}
             interactive={false}
-            pathOptions={{ color: "#ed765c", weight: 1.5, dashArray: "5 4" }}
+            smoothFactor={0}
+            pathOptions={{ color: "#231a10", opacity: 0.9, weight: 8 }}
           />
-        )}
-        {route && route !== "missing" && (
           <Polyline
             positions={route.points.map(({ x, y }) => toLatLng(x, y))}
             interactive={false}
             smoothFactor={0}
+            renderer={routeRenderer}
             pathOptions={{ color: "#ffd250", weight: 4 }}
           />
-        )}
-        {[start, finish].map(
-          (point, index) =>
-            point && (
-              <CircleMarker
-                key={index}
-                interactive={false}
-                center={toLatLng(point.x, point.y)}
-                radius={7}
-                pathOptions={{
-                  color: "#fff",
-                  fillColor: index ? "#ff8c56" : "#ffd250",
-                  fillOpacity: 1,
-                }}
-              >
-                <Tooltip permanent direction="top">
-                  {tr(index ? "Финиш" : "Старт")}
-                </Tooltip>
-              </CircleMarker>
-            ),
-        )}
-      </MapContainer>
-      <footer>
-        {tr(
-          id === "albasrah" && result?.hasDepth
-            ? "Глубина основного русла рассчитана по рельефу SDK. Дополнительные каналы и переправы размечены по карте."
-            : result?.hasDepth
-              ? "Глубина рассчитана по рельефу SDK. Предел брода оценён по классу движения. Мосты и типы покрытия могут отличаться от игры."
-              : id === "albasrah"
-                ? "По карте размечены основное русло, каналы, мосты и основные дороги."
-                : result?.hasMappedWater
-                  ? "Реки и известные переправы размечены по карте. Глубина бродов неизвестна."
-                  : "Предварительная оценка по рельефу.",
-        )}{" "}
-        {route !== undefined &&
-          result?.hasMaterials &&
-          tr(
-            result.hasSdkMaterials
-              ? "Учитываются покрытия из SDK. Скорость и сцепление оценочные."
-              : "Типы покрытия определены по карте. Скорость и сцепление оценочные.",
-          )}{" "}
-        {route !== undefined &&
-          tr(
-            result?.hasObstacles
-              ? "Учтены контуры статических препятствий из SDK и примерная ширина техники."
-              : result?.hasInfantryObstacles
-                ? "Для пехоты учтены здания. Возможность перелезть ограду оценочная."
-                : "Коллизии объектов не учтены.",
-          )}{" "}
-        {tr(
-          speedLimit(vehicle)
-            ? "Оценка скорости ограничена параметрами машины из SDK."
-            : "Скорость оценена по классу движения.",
-        )}
-      </footer>
-    </dialog>
+        </>
+      )}
+      {trips.map(({ id, name, point, side, color, tripFinish, destination, fromBase }, index) => (
+        <TripLayer
+          key={id}
+          id={id}
+          name={name}
+          point={point}
+          finish={tripFinish}
+          destination={destination}
+          fromBase={fromBase}
+          renderer={routeRenderer}
+          color={color}
+          side={side}
+          index={index}
+          map={map}
+          border={border}
+          attempt={attempt}
+          onResult={reportTrip}
+          onDrag={(next) => {
+            if (
+              next.x < 0 ||
+              next.y < 0 ||
+              next.x >= map.width ||
+              next.y >= map.height ||
+              !inside(next, border ?? [])
+            )
+              return false;
+            setDestinations((positions) => ({ ...positions, [id]: next }));
+            return true;
+          }}
+        />
+      ))}
+      {endpoints.map((endpoint) => {
+        const point = endpoint === "start" ? start : finish;
+        return (
+          point && (
+            <Marker
+              key={endpoint}
+              position={toLatLng(point.x, point.y)}
+              icon={pins[endpoint]}
+              bubblingMouseEvents={false}
+              title={tr(endpointLabel[endpoint])}
+              draggable
+              eventHandlers={{
+                dragend: (event) => {
+                  if (!place(endpoint, fromLatLng(event.target.getLatLng())))
+                    event.target.setLatLng(toLatLng(point.x, point.y));
+                },
+              }}
+            >
+              <Tooltip className="nav-interactive" direction="top" offset={[0, -31]}>
+                {tr(endpointLabel[endpoint])} · {gridRef(point.x, point.y)}
+              </Tooltip>
+            </Marker>
+          )
+        );
+      })}
+    </>
   );
 }

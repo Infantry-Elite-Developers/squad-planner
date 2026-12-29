@@ -211,7 +211,9 @@ export default function App({ me }: { me: Me | null }) {
   const owner = me?.id ?? "guest";
   const [init] = useState(() => loadLocal(owner));
   const [draftsOpen, setDraftsOpen] = useState(false);
+  const ignoreNavigationClick = useCallback(() => {}, []);
   const [navigatorOpen, setNavigatorOpen] = useState(false);
+  const [navigatorPanel, setNavigatorPanel] = useState<HTMLDivElement | null>(null);
   const migrated = useRef(false);
   const [storageError, setStorageError] = useState(false);
   const storageFailed = useEffectEvent(() => setStorageError(true));
@@ -1935,6 +1937,7 @@ export default function App({ me }: { me: Me | null }) {
   };
 
   const pick = (type: string) => {
+    setNavigatorOpen(false);
     const same = tool === "place" && type === selected;
     setSelected(same ? null : type);
     setPlaceName(undefined);
@@ -1942,6 +1945,7 @@ export default function App({ me }: { me: Me | null }) {
     setDrawer(null);
   };
   const placeUnit = (type: string, s: Side, name: string) => {
+    setNavigatorOpen(false);
     setSide(s);
     setSelected(type);
     setPlaceName(name);
@@ -1949,6 +1953,7 @@ export default function App({ me }: { me: Me | null }) {
     setDrawer(null);
   };
   const chTool = (t: ToolId) => {
+    setNavigatorOpen(false);
     setTool(t);
     if (t !== "calc") closeProfile();
     setDrawer(null);
@@ -1984,6 +1989,7 @@ export default function App({ me }: { me: Me | null }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        setNavigatorOpen(false);
         setArmed(null);
         setTool((t) => (t === "calc" ? t : "pan"));
         setSel([]);
@@ -2316,7 +2322,6 @@ export default function App({ me }: { me: Me | null }) {
               onDrafts={me ? () => setDraftsOpen(true) : undefined}
               storageError={storageError}
               onOverlay={showOverlay}
-              onNavigator={() => setNavigatorOpen(true)}
               newOverlay={!seenOverlay && !connected}
               hints={hints}
               langs={langs}
@@ -2358,7 +2363,7 @@ export default function App({ me }: { me: Me | null }) {
             </span>
           </div>
         </header>
-        <div className={mortar ? "main mortar" : "main"}>
+        <div className={mortar ? "main mortar" : navigatorOpen ? "main navigating" : "main"}>
           {drawer && <div className="shade" onClick={() => setDrawer(null)} />}
           <aside
             className={`panel leftbar${drawer === "l" ? " open" : ""}${shut.l ? " shut" : ""}${rail ? " rail" : ""}`}
@@ -2406,7 +2411,7 @@ export default function App({ me }: { me: Me | null }) {
           <div
             ref={stage}
             className={tool === "pan" ? "stage" : "stage drawing"}
-            data-tool={tool}
+            data-tool={navigatorOpen ? "navigate" : tool}
             onWheelCapture={onWheel}
           >
             {theme === "newyear" && (
@@ -2458,7 +2463,7 @@ export default function App({ me }: { me: Me | null }) {
               fireAngle={fireAngle}
               tool={tool}
               onCursor={setCursor}
-              onClick={place}
+              onClick={navigatorOpen ? ignoreNavigationClick : place}
               onMove={move}
               onMoveGroup={moveGroup}
               dragIds={dragIds}
@@ -2481,6 +2486,17 @@ export default function App({ me }: { me: Me | null }) {
               onErase={eraseAt}
             >
               {ptsLayer}
+              {navigatorOpen && navigatorPanel && (
+                <Navigator
+                  key={layerId}
+                  map={map}
+                  border={border}
+                  panel={navigatorPanel}
+                  teams={deckTeams}
+                  us={us}
+                  mains={layer?.mains}
+                />
+              )}
               {mortar && (
                 <CalcLayer
                   calc={calc}
@@ -2497,6 +2513,13 @@ export default function App({ me }: { me: Me | null }) {
               {room && live.aw && <Cursors aw={live.aw} ph={ph} onPing={showPing} />}
             </GameMap>
           </div>
+          {navigatorOpen && (
+            <div
+              className="navigator-panel"
+              data-inspector={!narrow && !shut.r}
+              ref={setNavigatorPanel}
+            />
+          )}
           <UpdateBar />
           {toast && <Toast key={toast.key} t={toast} onClose={closeToast} />}
           {me && (
@@ -2559,7 +2582,7 @@ export default function App({ me }: { me: Me | null }) {
                 </button>
               </div>
             )}
-            {hints && (
+            {hints && !navigatorOpen && (
               <div className="dock-hint" title={plain(TIPS[tool])}>
                 <span>
                   <b>{status}</b>
@@ -2589,6 +2612,11 @@ export default function App({ me }: { me: Me | null }) {
             <div className="dock-bar">
               <ModeSwitch
                 mortar={mortar}
+                navigator={navigatorOpen}
+                onNavigator={() => {
+                  chTool("pan");
+                  setNavigatorOpen(true);
+                }}
                 count={calc.marks.length}
                 onChange={(m) => chTool(m ? "calc" : "pan")}
                 onWarm={() => void warmHeights(map.id)}
@@ -2741,14 +2769,7 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={() => setPend(null)}
           />
         )}
-        {navigatorOpen && (
-          <Navigator
-            key={layerId}
-            map={map}
-            border={border}
-            onClose={() => setNavigatorOpen(false)}
-          />
-        )}
+
         {me && draftsOpen && (
           <Drafts
             owner={owner}

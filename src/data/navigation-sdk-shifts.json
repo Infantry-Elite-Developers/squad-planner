@@ -1,0 +1,302 @@
+{
+  "BP_AAVP7A1_VehicleConfigTracked": {
+    "seconds": 0.8,
+    "thresholds": [31.5, 44.9, 52.4]
+  },
+  "BP_ACV15_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [13, 28.8, 37]
+  },
+  "BP_ASLAV_VehicleConfig": {
+    "seconds": 0.6,
+    "thresholds": [23, 46, 65.7, 76.7]
+  },
+  "BP_BFV_VehicleConfig_Tracked": {
+    "seconds": 0.7,
+    "thresholds": [14.6, 41.7, 53]
+  },
+  "BP_TLF_Util_Truck_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [24.4, 45.8, 64.8, 74.9]
+  },
+  "BP_BMD1M_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [16.1, 25.7, 42.9, 53.6]
+  },
+  "BP_BMD4M_VehicleConfig_Tracked": {
+    "seconds": 0.3,
+    "thresholds": [15.7, 31.4, 44.8, 52.3]
+  },
+  "BP_BMP1_VehicleConfigTracked": {
+    "seconds": 0.3,
+    "thresholds": [11.9, 29.7, 39.6, 49.5]
+  },
+  "BP_BMP3M_VehicleConfigTracked": {
+    "seconds": 0.4,
+    "thresholds": [13.7, 34.2, 57]
+  },
+  "BP_BRDM-2_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [30.9, 66.2, 77.2]
+  },
+  "BP_BTR-D_Transport_VehicleConfig_Tracked": {
+    "seconds": 0.3,
+    "thresholds": [14.7, 24.5, 52.5, 61.3]
+  },
+  "BP_BTRMDM_VehicleConfig_Tracked": {
+    "seconds": 0.5,
+    "thresholds": [12.7, 21.1, 45.3, 52.8]
+  },
+  "BP_BTR4_VehicleConfig": {
+    "seconds": 0.2,
+    "thresholds": [19, 31.7, 59.5, 89.3]
+  },
+  "BP_BTR80_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [14.7, 24.5, 45.9, 68.9]
+  },
+  "BP_Brit_Util_Truck_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [31, 46.5, 62, 77.5]
+  },
+  "BP_CAF_Util_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [31.3, 52.1, 58.6, 67, 78.2]
+  },
+  "BP_CPV_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [31.7, 50.7, 63.3, 90.5, 105.5]
+  },
+  "BP_CSK131_VehicleConfig": {
+    "seconds": 0.4,
+    "thresholds": [26.2, 36.6, 45.8, 61.1]
+  },
+  "BP_CTM131_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [18.6, 46.4, 77.3, 84.4]
+  },
+  "BP_Cobra2_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [17, 29.1, 51.1, 66.8, 88.9]
+  },
+  "BP_LAV2Coyote_VehicleConfig": {
+    "seconds": 0.4,
+    "thresholds": [30.7, 46, 65.7, 76.7]
+  },
+  "BP_FV107_VehicleConfigTracked": {
+    "seconds": 0.42,
+    "thresholds": [14.5, 24.2, 51.9, 60.6]
+  },
+  "BP_FV4034_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [8.2, 16.5, 35.3, 41.2]
+  },
+  "BP_FV432_Vehicle_Config_Tracked": {
+    "seconds": 0.42,
+    "thresholds": [8.1, 20.3, 33.8]
+  },
+  "BP_FV510_VehicleConfig_Tracked": {
+    "seconds": 0.5,
+    "thresholds": [13.8, 27.5, 30.6, 45.8]
+  },
+  "BP_Kamaz_5350_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [19, 31.7, 59.4, 86.4]
+  },
+  "BP_Kozak_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [37, 69.4, 85.4, 100.9]
+  },
+  "BP_Kraz_6322_Grad_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [16.6, 29.1, 49.1]
+  },
+  "BP_Kraz_6322_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [16.2, 28.4, 48, 80, 109.1]
+  },
+  "BP_LAV25_VehicleConfig": {
+    "seconds": 0.32,
+    "thresholds": [17.3, 26, 52, 71.2]
+  },
+  "BP_LAV6_VehicleConfig": {
+    "seconds": 0.4,
+    "thresholds": [30.6, 45.9, 65.5, 76.4]
+  },
+  "BP_LAVRWS_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [23.3, 46.6, 51.8, 66.6, 84.8]
+  },
+  "BP_LPPV_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [18.8, 33.4, 42.9, 60.1, 79]
+  },
+  "BP_LUVW_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [44.9, 56.1, 74.8]
+  },
+  "BP_Leopard2A6_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [8.6, 19.6, 44.7]
+  },
+  "BP_LynxATV_VehicleConfigTracked": {
+    "seconds": 0.6,
+    "thresholds": [17.7, 44.2, 59]
+  },
+  "BP_M1064_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [14.7, 42, 49]
+  },
+  "BP_BP_M1117_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [17.3, 33.8, 70.6, 86.3]
+  },
+  "BP_M1126_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [18.4, 45.9, 65.6, 76.6]
+  },
+  "BP_M1128_VehicleConfig": {
+    "seconds": 0.6,
+    "thresholds": [27.6, 50.1, 68.9, 78.8, 102.1]
+  },
+  "BP_M1151_Light_VehicleConfig": {
+    "seconds": 0.25,
+    "thresholds": [19.7, 33.8, 74, 98.6]
+  },
+  "BP_M1151_VehicleConfig": {
+    "seconds": 0.25,
+    "thresholds": [19.7, 33.8, 74, 98.6]
+  },
+  "BP_M1A2_VehicleConfig_Tracked": {
+    "seconds": 0.6,
+    "thresholds": [21.1, 25.3, 45.3, 52.8]
+  },
+  "BP_M60T_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [21.4, 32.3, 37.7]
+  },
+  "BP_MATV_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [23.7, 47.4, 59.2, 67.7, 82.4]
+  },
+  "BP_MTLB_VehicleConfigTracked": {
+    "seconds": 0.5,
+    "thresholds": [15.1, 30.2, 37.8, 43.2]
+  },
+  "BP_minsk_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [27.8, 55.6, 74.1]
+  },
+  "BP_PARS3_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [31.3, 37.5, 46.9, 58.7, 72.2]
+  },
+  "BP_PMV_VehicleConfig": {
+    "seconds": 0.2,
+    "thresholds": [14.7, 33.5, 46, 52.6, 61.4]
+  },
+  "BP_Quadbike_VehicleConfig": {
+    "seconds": 0.1,
+    "thresholds": [19, 25.7, 50, 73.1]
+  },
+  "BP_Safir_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [22.3, 37.1, 85.6]
+  },
+  "BP_Sprut_VehicleConfig_tracked": {
+    "seconds": 0.5,
+    "thresholds": [16, 21.3, 32, 42.6]
+  },
+  "BP_T62_VehicleConfigTracked": {
+    "seconds": 0.5,
+    "thresholds": [12.3, 30.7, 35.1, 41]
+  },
+  "BP_T64_VehicleConfigTracked": {
+    "seconds": 0.5,
+    "thresholds": [7.4, 14.2, 28.5, 35.6, 40.7, 47.5]
+  },
+  "BP_T72_VehicleConfigTracked": {
+    "seconds": 1,
+    "thresholds": [13.6, 33.9, 38.8, 45.2]
+  },
+  "BP_T90A_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [14.2, 35.6, 40.7, 47.5]
+  },
+  "BP_TAPV_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [24.3, 54.1, 69.5, 81.1, 88.4]
+  },
+  "BP_M113A3_TLAV_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [12.8, 28.5, 53.4]
+  },
+  "BP_ArmoredTechnical_Generic_VehicleConfig": {
+    "seconds": 0.4,
+    "thresholds": [26.2, 43.6, 84.1, 109]
+  },
+  "BP_Technical_Generic_VehicleConfig": {
+    "seconds": 0.4,
+    "thresholds": [24.6, 41, 79.1, 102.6]
+  },
+  "BP_ArmoredTechnical2Seater_Generic_VehicleConfig": {
+    "seconds": 0.6,
+    "thresholds": [60.5, 62.9, 87.4, 131.1]
+  },
+  "BP_Technical2Seater_BMP1_VehicleConfig": {
+    "seconds": 0.6,
+    "thresholds": [60.5, 62.9, 87.4, 131.1]
+  },
+  "BP_Technical2Seater_Generic_VehicleConfig": {
+    "seconds": 0.6,
+    "thresholds": [60.5, 62.9, 87.4, 131.1]
+  },
+  "BP_Technical2Seater_ZU23_VehicleConfig": {
+    "seconds": 0.6,
+    "thresholds": [60.5, 62.9, 87.4, 131.1]
+  },
+  "BP_Tigr_VehicleConfig": {
+    "seconds": 0.3,
+    "thresholds": [42.2, 79.1, 97.4, 115.1]
+  },
+  "M939Truck_VehicleConfig": {
+    "seconds": 0.4,
+    "thresholds": [20.1, 37.8, 50.4, 65.8]
+  },
+  "BP_Armored_Ural_375_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [13.8, 34.5, 49.3]
+  },
+  "BP_Ural_375_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [13.8, 34.5, 49.3]
+  },
+  "BP_Ural_4320_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [27.7, 55.4, 69.3]
+  },
+  "BP_WZ551_VehicleConfig": {
+    "seconds": 0.5,
+    "thresholds": [17.8, 29.7, 55.7, 83.6]
+  },
+  "BP_ZBD04A_VehicleConfigTracked": {
+    "seconds": 0.4,
+    "thresholds": [11.8, 14.7, 42, 49.1]
+  },
+  "BP_ZBD05_VehicleConfig_Tracked": {
+    "seconds": 0.3,
+    "thresholds": [12.8, 16, 45.6, 53.3]
+  },
+  "BP_ZBL08_VehicleConfig": {
+    "seconds": 0.7,
+    "thresholds": [18.2, 30.3, 56.9, 65, 75.8]
+  },
+  "BP_ZSD89_VehicleConfigTracked": {
+    "seconds": 0.3,
+    "thresholds": [11.9, 29.7, 39.6, 49.5]
+  },
+  "BP_ZTZ99_VehicleConfig_Tracked": {
+    "seconds": 0.4,
+    "thresholds": [10.7, 17.6, 40.2, 51.7]
+  }
+}

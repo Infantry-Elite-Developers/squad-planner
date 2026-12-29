@@ -9,12 +9,15 @@ export type Mobility = {
   uphill: number;
   downhill: number;
   start: number;
+  acceleration?: number;
+  shifts?: { seconds: number; thresholds: number[] };
   offRoad?: number;
   fordingDepth?: number;
   clearance?: number;
   runningGear?: 0 | 1 | 2;
 };
 export type Route = { points: Point[]; metres: number; seconds: number };
+export type EndpointIssue = "water" | "obstacle";
 type Entry = { id: number; score: number };
 
 class Queue {
@@ -59,6 +62,34 @@ export function inside({ x, y }: Point, border: [number, number][]) {
   return within;
 }
 
+function impassableWater(terrain: Surface | undefined, mobility: Mobility) {
+  return (
+    terrain === "water" ||
+    (typeof terrain === "object" && terrain.depth > (mobility.fordingDepth ?? 0))
+  );
+}
+
+export function endpointIssue(
+  point: Point,
+  mobility: Mobility,
+  surface?: (point: Point) => Surface,
+  obstructed?: Obstructions,
+): EndpointIssue | undefined {
+  if (impassableWater(surface?.(point), mobility)) return "water";
+  if (obstructed?.(point, point)) return "obstacle";
+}
+
+export function spawnOrigin(base: Point, available: (point: Point) => boolean): Point | undefined {
+  if (available(base)) return base;
+  for (let radius = 4; radius <= 48; radius += 4) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (i * Math.PI) / 8;
+      const point = { x: base.x + Math.cos(angle) * radius, y: base.y + Math.sin(angle) * radius };
+      if (available(point)) return point;
+    }
+  }
+}
+
 export function navigate(
   heights: Heights,
   width: number,
@@ -77,14 +108,13 @@ export function navigate(
     p.x <= width &&
     p.y <= height &&
     inside(p, border) &&
-    terrain !== "water" &&
-    (typeof terrain !== "object" || terrain.depth <= (mobility.fordingDepth ?? 0));
+    !impassableWater(terrain, mobility);
   if (!valid(start) || !valid(finish)) return null;
   if (obstructed?.(start, start) || obstructed?.(finish, finish)) return null;
   if (start.x === finish.x && start.y === finish.y)
     return { points: [start], metres: 0, seconds: 0 };
   const step =
-    obstructed || materialAt
+    obstructed || materialAt || surface
       ? Math.max(4, Math.ceil(Math.max(width, height) / 850))
       : Math.max(10, Math.ceil(Math.max(width, height) / 440));
   const cols = Math.floor(width / step) + 1;
@@ -182,7 +212,34 @@ export function navigate(
         metres += Math.hypot(a.x - b.x, a.y - b.y);
         points.push(b);
       }
-      return { points: points.reverse(), metres, seconds: distances[last] + mobility.start };
+      points.reverse();
+      const elapsed = distances[last];
+      const firstLeg = Math.min(60, metres);
+      let launchDistance = 0;
+      let launchTime = 0;
+      for (let i = 1; i < points.length && launchDistance < firstLeg; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        const leg = Math.hypot(a.x - b.x, a.y - b.y);
+        if (!leg) continue;
+        const initial = Math.min(leg, firstLeg - launchDistance);
+        launchDistance += initial;
+        launchTime += (initial / leg) * cost(a, b);
+      }
+      const launchSpeed = launchTime > 0 ? launchDistance / launchTime : speed;
+      const acceleration = mobility.acceleration ?? 0;
+      const rate = acceleration > 0 ? speed / acceleration : Infinity;
+      const peak = Math.min(launchSpeed, Math.sqrt(2 * rate * metres));
+      const extra = rate === Infinity ? 0 : peak / rate - (peak * peak) / (2 * rate * launchSpeed);
+      const shift = mobility.shifts;
+      const shiftTime = shift
+        ? shift.seconds * shift.thresholds.filter((kmh) => kmh < peak * 3.6).length
+        : 0;
+      return {
+        points,
+        metres,
+        seconds: elapsed + mobility.start + extra + shiftTime,
+      };
     }
     visited[id] = 1;
     const a = point(id);

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
-import { navigate } from "../../src/map/navigation.ts";
+import { vehiclePace } from "../../src/map/navigationProfiles.ts";
+import { navigate, spawnOrigin } from "../../src/map/navigation.ts";
+import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { readMaterialGrid } from "../../src/map/navigationMaterials.ts";
 import { readObstructions } from "../../src/map/navigationObstacles.ts";
 import { readDepthGrid } from "../../src/map/navigationDepth.ts";
@@ -18,6 +20,31 @@ import {
 } from "../../src/map/navigationSurfaces.ts";
 
 const mobility = { kmh: 36, uphill: 0.5, downhill: 0.6, start: 5 };
+
+test("a faction vehicle starts at its base or the nearest available space", () => {
+  const base = { x: 100, y: 100 };
+  assert.equal(
+    spawnOrigin(base, () => true),
+    base,
+  );
+  assert.deepEqual(
+    spawnOrigin(base, ({ x }) => x >= 110),
+    { x: 112, y: 100 },
+  );
+  assert.equal(
+    spawnOrigin(base, ({ x }) => x >= 150),
+    undefined,
+  );
+});
+
+test("grid entry resolves to the center of the requested keypad cell", () => {
+  const point = pointFromGrid("e7-7-6");
+  assert.ok(point);
+  assert.equal(gridRef(point.x, point.y), "E7-7-6");
+  assert.deepEqual(pointFromGrid("A1"), { x: 150, y: 150 });
+  assert.equal(pointFromGrid("A0"), undefined);
+  assert.equal(pointFromGrid("E7-0-6"), undefined);
+});
 const terrain = (height: (x: number, y: number) => number): Heights => ({
   w: 51,
   h: 51,
@@ -117,9 +144,9 @@ test("SDK water can be recognized independently of speed coefficients", () => {
 
 test("a vehicle cannot follow a dry centerline too narrow for its wheels", () => {
   const heights = terrain(() => 0);
-  const start = { x: 10, y: 10 };
-  const finish = { x: 40, y: 10 };
-  const surface = ({ y }: { y: number }) => (Math.abs(y - 10) < 1 ? "ground" : "water");
+  const start = { x: 10, y: 12 };
+  const finish = { x: 40, y: 12 };
+  const surface = ({ y }: { y: number }) => (Math.abs(y - 12) < 1 ? "ground" : "water");
   assert.ok(navigate(heights, 50, 50, [], mobility, start, finish, surface));
   assert.equal(
     navigate(heights, 50, 50, [], { ...mobility, clearance: 1.4 }, start, finish, surface),
@@ -135,6 +162,25 @@ test("Al Basrah estimates different speeds for a road, a field and open sand", (
   const sand = at({ x: 100 * 4, y: 360 * 4 });
   assert.ok(road && field && sand);
   assert.ok(road[0] > field[0] && field[0] > sand[0]);
+});
+
+test("Al Basrah uses surveyed runway dirt and paved terminal roads", () => {
+  const materials = approximateMaterialAt("albasrah", 4000, 4000);
+  const surface = alBasrahSurface(4000, 4000);
+  assert.equal(materials?.({ x: 1150, y: 1180 })?.[0], 0.63);
+  assert.equal(materials?.({ x: 1250, y: 1270 })?.[0], 0.63);
+  assert.equal(materials?.({ x: 1560, y: 1520 })?.[0], 1);
+  assert.equal(surface({ x: 1560, y: 1520 }), "road");
+});
+
+test("Al Basrah uses the surveyed gravel crossing and blocks adjacent canal water", () => {
+  const surface = alBasrahSurface(4000, 4000);
+  const materials = approximateMaterialAt("albasrah", 4000, 4000);
+  const crossing = { x: 1567, y: 2048 };
+  assert.equal(surface(crossing), "ground");
+  assert.equal(materials?.(crossing)?.[0], 0.83);
+  assert.equal(surface({ x: 1564, y: 2048 }), "water");
+  assert.equal(surface({ x: 1567, y: 2057 }), "water");
 });
 
 test("Al Basrah FV510 detours around the western canal and can use the road crossing", () => {
@@ -181,6 +227,39 @@ test("Al Basrah FV510 detours around the western canal and can use the road cros
     materials,
   );
   assert.ok(crossing && crossing.metres < 150);
+});
+
+test("Al Basrah FV510 stays on the west bank via the highway bridge", () => {
+  const raw = readFileSync(new URL("../../public/navigation/albasrah-depth.bin", import.meta.url));
+  const depth = readDepthGrid(Uint8Array.from(raw).buffer);
+  assert.ok(depth);
+  const surface = alBasrahSurface(4000, 4000, depth);
+  const point = (x: number, y: number) => ({ x: x * 4, y: y * 4 });
+  assert.equal(surface(point(604, 404)), "bridge");
+  assert.equal(surface(point(596, 406)), "water");
+  const fv510 = {
+    ...mobility,
+    uphill: 0.6,
+    downhill: 0.75,
+    clearance: 1.65,
+    fordingDepth: 0.85,
+    runningGear: 1,
+  } as const;
+  const route = navigate(
+    terrain(() => 0),
+    4000,
+    4000,
+    [],
+    fv510,
+    point(614, 448),
+    point(580, 146),
+    surface,
+    undefined,
+    approximateMaterialAt("albasrah", 4000, 4000),
+  );
+  assert.ok(route && route.metres < 1500);
+  assert.ok(route.points.every(({ x }) => x <= 625 * 4));
+  assert.ok(route.points.some((p) => p.y > 396 * 4 && p.y < 415 * 4 && surface(p) === "bridge"));
 });
 
 test("Al Basrah's southern channels block direct routes and keep the road crossing open", () => {
@@ -432,6 +511,44 @@ test("Al Basrah's main river is blocked and its road bridges are passable", () =
   assert.equal(surface({ x: 322 * 4, y: 193 * 4 }), "road");
 });
 
+test("driving time includes acceleration once and scales it for a short move", () => {
+  const driving = { ...mobility, start: 0, acceleration: 6 };
+  const start = { x: 10, y: 30 };
+  const heights = terrain(() => 0);
+  const plan = (x: number) => navigate(heights, 100, 100, [], driving, start, { x, y: 30 });
+  assert.equal(plan(10)?.seconds, 0);
+  assert.equal(Math.round(plan(30)?.seconds ?? NaN), 5);
+  assert.equal(Math.round(plan(90)?.seconds ?? NaN), 11);
+});
+
+test("SDK vehicle pace uses the model's gearing and keeps the class fallback", () => {
+  const pmv = vehiclePace("PMV Mag58", 67, 3);
+  assert.ok(Math.abs(pmv.kmh - 70.14) < 0.001);
+  assert.equal(pmv.shifts?.seconds, 0.2);
+  assert.deepEqual(vehiclePace("PMV RWS M2", 67, 3), pmv);
+  assert.deepEqual(vehiclePace("unlisted model", 47, 6), {
+    kmh: 47,
+    acceleration: 6,
+    shifts: undefined,
+  });
+});
+
+test("gear shifts are counted only below the attainable launch speed", () => {
+  const driving = { ...mobility, start: 0, acceleration: 4 };
+  const course = (shifts?: { seconds: number; thresholds: number[] }) =>
+    navigate(
+      terrain(() => 0),
+      100,
+      100,
+      [],
+      { ...driving, shifts },
+      { x: 10, y: 30 },
+      { x: 90, y: 30 },
+    );
+  const shifted = course({ seconds: 0.5, thresholds: [15, 25, 50] });
+  assert.equal((shifted?.seconds ?? 0) - (course()?.seconds ?? 0), 1);
+});
+
 test("routing crosses water only via a bridge", () => {
   const route = navigate(
     terrain(() => 0),
@@ -444,7 +561,22 @@ test("routing crosses water only via a bridge", () => {
     ({ x, y }) => (x >= 42 && x <= 58 ? (Math.abs(y - 60) <= 3 ? "bridge" : "water") : "ground"),
   );
   assert.ok(route);
-  assert.ok(route.points.some(({ x, y }) => x === 50 && y === 60));
+  const crossing = route.points.filter(({ x }) => x >= 42 && x <= 58);
+  assert.ok(crossing.length && crossing.every(({ y }) => Math.abs(y - 60) <= 3));
+});
+
+test("routing finds a narrow bridge between lines of the coarse search grid", () => {
+  const route = navigate(
+    terrain(() => 0),
+    100,
+    100,
+    [],
+    mobility,
+    { x: 20, y: 24 },
+    { x: 80, y: 24 },
+    ({ x, y }) => (x >= 42 && x <= 58 ? (Math.abs(y - 44) < 1 ? "bridge" : "water") : "ground"),
+  );
+  assert.ok(route?.points.some(({ x, y }) => x >= 42 && x <= 58 && y === 44));
 });
 
 test("a longer road wins when its travel time is lower", () => {
@@ -494,7 +626,12 @@ test("fording uses depth and banks between islands", () => {
     finish,
     river,
   );
-  assert.ok(route?.points.some(({ x, y }) => x === 50 && y === 60));
+  assert.ok(route);
+  const wading = route.points.filter((point) => {
+    const surface = river(point);
+    return typeof surface === "object" && surface.depth > 0;
+  });
+  assert.ok(wading.length && wading.every(({ y }) => Math.abs(y - 60) < 5));
 });
 
 test("navigation preserves endpoints and estimates flat travel time", () => {
