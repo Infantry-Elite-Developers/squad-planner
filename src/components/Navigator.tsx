@@ -28,7 +28,7 @@ import {
   type Mobility,
   type Route,
 } from "../map/navigation";
-import { vehiclePace } from "../map/navigationProfiles";
+import { vehiclePace, vehicleSwimSpeed } from "../map/navigationProfiles";
 import { accelSec, fmtTime, moveKmh, type MoveClass } from "../speeds";
 import { locale, tr } from "../i18n";
 import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
@@ -438,6 +438,7 @@ function useRoute(
     const [uphill, downhill] = terrainLimits[move] ?? [0.4, 0.55];
     const mobility: Mobility = {
       ...vehiclePace(vehicle, moveKmh(move, mapSpeed(id)), accelSec(move)),
+      swimKmh: vehicleSwimSpeed(vehicle),
       mode: move === "heli" ? "air" : move === "boat" ? "water" : undefined,
       start: 0,
       uphill,
@@ -512,12 +513,16 @@ function BaseRoster({
   onChoose: (name: string) => void;
 }) {
   const [element, setElement] = useState<HTMLElement>();
+  const [expanded, setExpanded] = useState(false);
+  const rosterId = useId();
   const [placement, setPlacement] = useState<"above" | "beside" | "before">("above");
+  const [nearBottom, setNearBottom] = useState(false);
   const map = useMap();
   useEffect(() => {
     const update = () => {
       const position = map.latLngToContainerPoint(toLatLng(...point));
       const size = map.getSize();
+      setNearBottom(position.y > size.y - 150);
       if (position.y >= 160 && position.x >= 90 && position.x <= size.x - 90) {
         setPlacement("above");
       } else {
@@ -549,17 +554,26 @@ function BaseRoster({
             className="navigator-base-card"
             data-side={side}
             data-placement={placement}
+            data-near-bottom={nearBottom}
             onClick={(event) => event.stopPropagation()}
             onMouseDown={(event) => event.stopPropagation()}
             onTouchStart={(event) => event.stopPropagation()}
             onDoubleClick={(event) => event.stopPropagation()}
             onWheel={(event) => event.stopPropagation()}
           >
-            <strong title={factionName(faction)}>
+            <button
+              type="button"
+              className="navigator-base-toggle"
+              title={factionName(faction)}
+              aria-expanded={expanded}
+              aria-controls={rosterId}
+              onClick={() => setExpanded(!expanded)}
+            >
               <img src={"/factions/" + encodeURIComponent(faction) + ".webp"} alt="" />
               {faction}
-            </strong>
-            <div className="navigator-base-vehicles">
+              <span className="navigator-picker-chevron" aria-hidden="true" />
+            </button>
+            <div className="navigator-base-vehicles" id={rosterId} hidden={!expanded}>
               {vehicles.map(({ name, icon }) => (
                 <button
                   key={name}
@@ -567,7 +581,10 @@ function BaseRoster({
                   title={name}
                   aria-label={name}
                   aria-pressed={selected === side + ":" + name}
-                  onClick={() => onChoose(name)}
+                  onClick={() => {
+                    onChoose(name);
+                    setExpanded(false);
+                  }}
                 >
                   <VehicleBadge icon={icon} side={side} />
                 </button>

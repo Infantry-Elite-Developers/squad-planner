@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Heights } from "../../src/heights.ts";
-import { vehiclePace } from "../../src/map/navigationProfiles.ts";
+import { vehiclePace, vehicleSwimSpeed } from "../../src/map/navigationProfiles.ts";
 import {
   endpointIssue,
   navigate,
@@ -757,5 +757,46 @@ test("distinct route alternatives preserve the endpoints and avoid barriers", ()
           x >= 88 && x <= 112 && (primary.points.some((p) => p.y < 70) ? y > 130 : y < 70),
       ),
     ),
+  );
+});
+
+test("amphibious vehicles can swim across deep water between driveable shores", () => {
+  const amphibious = { ...mobility, start: 0, swimKmh: vehicleSwimSpeed("AAVP-7A1") };
+  const depths = ({ x }: { x: number }) =>
+    x >= 32 && x <= 68 ? { depth: 4, elevation: -4 } : ("ground" as const);
+  const start = { x: 8, y: 20 };
+  const finish = { x: 92, y: 20 };
+  const path = (profile = amphibious, end = finish) =>
+    navigate(
+      terrain(() => 0),
+      100,
+      40,
+      [],
+      profile,
+      start,
+      end,
+      depths,
+    );
+  assert.equal(vehicleSwimSpeed("LAV 6"), undefined);
+  assert.equal(endpointIssue({ x: 48, y: 20 }, amphibious, depths), undefined);
+  assert.equal(path({ ...amphibious, swimKmh: undefined }), null);
+  const route = path();
+  assert.ok(route);
+  assert.ok(route.seconds >= 12);
+  assert.ok(path(amphibious, { x: 48, y: 20 }));
+  const wall = (a: { x: number }, b: { x: number }) => a.x < 32 && b.x >= 32;
+  assert.equal(
+    navigate(
+      terrain(() => 0),
+      100,
+      40,
+      [],
+      amphibious,
+      start,
+      finish,
+      depths,
+      wall,
+    ),
+    null,
   );
 });
