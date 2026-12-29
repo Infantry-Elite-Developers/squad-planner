@@ -199,6 +199,8 @@
   "Сменить слой": "Change layer",
   "Сбросить точки": "Reset points",
   "Пока ничего нет": "Nothing here yet",
+  "Проиграть маршруты": "Play routes",
+  "Время маршрута": "Route time",
   "Пауза": "Pause",
   "Старт": "Start",
   "Сброс": "Reset",
@@ -1066,5 +1068,9 @@
   "Добавить маршрут": "Add route",
   "Выбрать технику для маршрута": "Select vehicle for route",
   "Убрать маршрут": "Remove route",
-  "Перетащите технику с базы или поставьте общий финиш": "Drag a vehicle from base or set a shared destination"
+  "Перетащите технику с базы или поставьте общий финиш": "Drag a vehicle from base or set a shared destination",
+  "Для лодки выберите точку на воде": "Choose a point on the water for the boat",
+  "Укажите финиш для выбранной техники": "Choose a destination for the selected vehicle",
+  "Варианты маршрута": "Route options",
+  "Быстрый маршрут": "Fastest route"
 }

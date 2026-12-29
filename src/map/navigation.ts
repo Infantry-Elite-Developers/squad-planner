@@ -6,6 +6,7 @@ import type { MaterialAt } from "./navigationMaterials.ts";
 
 export type Mobility = {
   kmh: number;
+  mode?: "air" | "water";
   uphill: number;
   downhill: number;
   start: number;
@@ -16,8 +17,28 @@ export type Mobility = {
   clearance?: number;
   runningGear?: 0 | 1 | 2;
 };
-export type Route = { points: Point[]; metres: number; seconds: number };
-export type EndpointIssue = "water" | "obstacle";
+export type Route = { points: Point[]; arrivals?: number[]; metres: number; seconds: number };
+
+export function routePosition({ points, arrivals, seconds }: Route, time: number): Point {
+  if (time <= 0 || !seconds) return points[0];
+  if (time >= seconds) return points[points.length - 1];
+  let lo = 0;
+  let hi = points.length - 1;
+  if (arrivals) {
+    if (time <= arrivals[0]) return points[0];
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (arrivals[mid] <= time) lo = mid;
+      else hi = mid;
+    }
+  }
+  const start = arrivals?.[lo] ?? 0;
+  const fraction = (time - start) / ((arrivals?.[hi] ?? seconds) - start);
+  const a = points[lo];
+  const b = points[hi];
+  return { x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction };
+}
+export type EndpointIssue = "water" | "obstacle" | "land";
 type Entry = { id: number; score: number };
 
 class Queue {
@@ -69,13 +90,20 @@ function impassableWater(terrain: Surface | undefined, mobility: Mobility) {
   );
 }
 
+function navigableWater(terrain: Surface | undefined) {
+  return terrain === "water" || (typeof terrain === "object" && terrain.depth >= 0.35);
+}
+
 export function endpointIssue(
   point: Point,
   mobility: Mobility,
   surface?: (point: Point) => Surface,
   obstructed?: Obstructions,
 ): EndpointIssue | undefined {
-  if (impassableWater(surface?.(point), mobility)) return "water";
+  if (mobility.mode === "air") return;
+  const terrain = surface?.(point);
+  if (mobility.mode === "water") return navigableWater(terrain) ? undefined : "land";
+  if (impassableWater(terrain, mobility)) return "water";
   if (obstructed?.(point, point)) return "obstacle";
 }
 
@@ -101,6 +129,7 @@ export function navigate(
   surface?: (point: Point) => Surface,
   obstructed?: Obstructions,
   materialAt?: MaterialAt,
+  avoid: Point[] = [],
 ): Route | null {
   const valid = (p: Point, terrain = surface?.(p)) =>
     p.x >= 0 &&
@@ -108,9 +137,19 @@ export function navigate(
     p.x <= width &&
     p.y <= height &&
     inside(p, border) &&
-    !impassableWater(terrain, mobility);
+    (mobility.mode === "air" ||
+      (mobility.mode === "water" ? navigableWater(terrain) : !impassableWater(terrain, mobility)));
   if (!valid(start) || !valid(finish)) return null;
-  if (obstructed?.(start, start) || obstructed?.(finish, finish)) return null;
+  if (mobility.mode === "air") {
+    const metres = Math.hypot(finish.x - start.x, finish.y - start.y);
+    const speed = mobility.kmh / 3.6;
+    const gain = mobility.acceleration ?? 0;
+    const launch = gain > 0 ? Math.min(speed, Math.sqrt((2 * speed * metres) / gain)) : speed;
+    const extra = gain > 0 ? (launch / speed) * gain * (1 - launch / (2 * speed)) : 0;
+    return { points: [start, finish], metres, seconds: metres / speed + extra };
+  }
+  if (mobility.mode !== "water" && (obstructed?.(start, start) || obstructed?.(finish, finish)))
+    return null;
   if (start.x === finish.x && start.y === finish.y)
     return { points: [start], metres: 0, seconds: 0 };
   const step =
@@ -141,8 +180,14 @@ export function navigate(
     const dy = b.y - a.y;
     const distance = Math.hypot(dx, dy);
     if (!distance) return 0;
-    if (obstructed?.(a, b)) return Infinity;
+    if (mobility.mode !== "water" && obstructed?.(a, b)) return Infinity;
     const samples = Math.ceil(distance / 3);
+    if (mobility.mode === "water") {
+      for (let i = 1; i <= samples; i++) {
+        if (!valid({ x: a.x + (dx * i) / samples, y: a.y + (dy * i) / samples })) return Infinity;
+      }
+      return distance / speed;
+    }
     const sideX = (dy / distance) * clearance;
     const sideY = (dx / distance) * clearance;
     let previousSurface = surface?.(a);
@@ -193,6 +238,10 @@ export function navigate(
     }
     return total;
   };
+  const searchRadius = Math.max(
+    12,
+    Math.min(120, Math.hypot(finish.x - start.x, finish.y - start.y) / 9),
+  );
   const distances = new Float64Array(last + 1).fill(Infinity);
   const previous = new Int32Array(last + 1).fill(-1);
   const visited = new Uint8Array(last + 1);
@@ -200,9 +249,11 @@ export function navigate(
   distances[first] = 0;
   queue.push({ id: first, score: 0 });
 
+  let visits = 0;
   for (let entry = queue.pop(); entry; entry = queue.pop()) {
     const { id } = entry;
     if (visited[id]) continue;
+    if (avoid.length && ++visits > 160_000) return null;
     if (id === last) {
       const points = [finish];
       let metres = 0;
@@ -213,7 +264,11 @@ export function navigate(
         points.push(b);
       }
       points.reverse();
-      const elapsed = distances[last];
+      const arrivals = [0];
+      for (let i = 1; i < points.length; i++) {
+        arrivals.push(arrivals[i - 1] + cost(points[i - 1], points[i]));
+      }
+      const elapsed = arrivals[points.length - 1];
       const firstLeg = Math.min(60, metres);
       let launchDistance = 0;
       let launchTime = 0;
@@ -224,7 +279,7 @@ export function navigate(
         if (!leg) continue;
         const initial = Math.min(leg, firstLeg - launchDistance);
         launchDistance += initial;
-        launchTime += (initial / leg) * cost(a, b);
+        launchTime += (initial / leg) * (arrivals[i] - arrivals[i - 1]);
       }
       const launchSpeed = launchTime > 0 ? launchDistance / launchTime : speed;
       const acceleration = mobility.acceleration ?? 0;
@@ -235,8 +290,13 @@ export function navigate(
       const shiftTime = shift
         ? shift.seconds * shift.thresholds.filter((kmh) => kmh < peak * 3.6).length
         : 0;
+      for (let i = 0; i < arrivals.length; i++) {
+        const progress = launchTime > 0 ? Math.min(1, arrivals[i] / launchTime) : 1;
+        arrivals[i] += mobility.start + progress * (extra + shiftTime);
+      }
       return {
         points,
+        arrivals,
         metres,
         seconds: elapsed + mobility.start + extra + shiftTime,
       };
@@ -245,7 +305,10 @@ export function navigate(
     const a = point(id);
     const relax = (next: number, b: Point) => {
       if (visited[next]) return;
-      const time = distances[id] + cost(a, b);
+      const penalty =
+        avoid.length &&
+        avoid.some((p) => Math.abs(p.x - b.x) < searchRadius && Math.abs(p.y - b.y) < searchRadius);
+      const time = distances[id] + cost(a, b) * (penalty ? 3 : 1);
       if (time >= distances[next]) return;
       distances[next] = time;
       previous[next] = id;
@@ -260,4 +323,34 @@ export function navigate(
           relax(row * cols + col, { x: col * step, y: row * step });
   }
   return null;
+}
+
+export function routeAlternatives(primary: Route, ...args: Parameters<typeof navigate>): Route[] {
+  if (args[4].mode === "air" || primary.metres < 80 || primary.points.length < 8) return [];
+  const routes = [primary];
+  const samples = (route: Route) =>
+    route.points.filter(
+      (_, i, points) =>
+        i >= points.length * 0.18 &&
+        i <= points.length * 0.82 &&
+        i % Math.max(1, Math.floor(points.length / 28)) === 0,
+    );
+  const radius = Math.max(
+    12,
+    Math.min(120, Math.hypot(args[5].x - args[6].x, args[5].y - args[6].y) / 9),
+  );
+  for (let i = 0; i < 2; i++) {
+    args[10] = routes.flatMap(samples);
+    const candidate = navigate(...args);
+    if (!candidate || candidate.seconds > primary.seconds * 1.8) break;
+    const segments = samples(candidate);
+    const distinct = routes.every((route) =>
+      segments.some((point) =>
+        route.points.every((old) => Math.hypot(old.x - point.x, old.y - point.y) >= radius * 0.65),
+      ),
+    );
+    if (!distinct) break;
+    routes.push(candidate);
+  }
+  return routes.slice(1).sort((a, b) => a.seconds - b.seconds);
 }

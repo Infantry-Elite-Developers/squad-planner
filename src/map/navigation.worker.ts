@@ -1,4 +1,4 @@
-import { endpointIssue, inside, navigate, spawnOrigin } from "./navigation";
+import { endpointIssue, inside, navigate, routeAlternatives, spawnOrigin } from "./navigation";
 import { warmHeights } from "../heights";
 import {
   alBasrahSurface,
@@ -41,7 +41,8 @@ self.onmessage = async ({
     Parameters<typeof navigate>[6],
   ];
 }>) => {
-  const clearance = args[3].clearance;
+  const [width, height, border, mobility, start, finish] = args;
+  const clearance = mobility.clearance;
   const needsObstacles = obstacleMaps.has(id);
   const needsDepth = depthMaps.has(id);
   const needsCoastMask = id === "pacificprovinggrounds";
@@ -83,10 +84,12 @@ self.onmessage = async ({
     baseSurface || mappedWater || sdkMaterials
       ? (point) => {
           const mapped = mappedWater?.(point);
-          if (mapped === "bridge") return mapped;
+          if (mapped === "bridge")
+            return mobility.mode === "water" ? (depth?.(point) ?? mapped) : mapped;
           const base = baseSurface?.(point);
           if (mapped === "water" && typeof base !== "object") return mapped;
-          if (base === "bridge" || base === "water" || typeof base === "object") return base;
+          if (base === "bridge") return mobility.mode === "water" ? (depth?.(point) ?? base) : base;
+          if (base === "water" || typeof base === "object") return base;
           return sdkMaterials?.isWater(point) ? "water" : (base ?? "ground");
         }
       : undefined;
@@ -96,7 +99,6 @@ self.onmessage = async ({
     (!needsObstacles || obstructions) &&
     (!(needsDepth || needsCoastMask) || depth) &&
     (!needsMaterials || sdkMaterials);
-  const [width, height, border, mobility, start, finish] = args;
   const issueAt = (point: typeof start) => endpointIssue(point, mobility, surface, obstructions);
   const origin =
     ready && fromBase
@@ -111,25 +113,31 @@ self.onmessage = async ({
             !issueAt(point),
         ) ?? start)
       : start;
-  const startIssue = ready ? issueAt(origin) : undefined;
-  const finishIssue = ready ? endpointIssue(args[5], args[3], surface, obstructions) : undefined;
-  self.postMessage({
-    route: ready
+  const available = !!ready && (mobility.mode !== "water" || !!surface);
+  const startIssue = available ? issueAt(origin) : undefined;
+  const finishIssue = available ? issueAt(finish) : undefined;
+  const routeArgs = heights
+    ? ([
+        heights,
+        width,
+        height,
+        border,
+        mobility,
+        origin,
+        finish,
+        surface,
+        obstructions,
+        materials,
+      ] as const)
+    : undefined;
+  const route =
+    available && routeArgs
       ? startIssue || finishIssue
         ? null
-        : navigate(
-            heights,
-            width,
-            height,
-            border,
-            mobility,
-            origin,
-            finish,
-            surface,
-            obstructions,
-            materials,
-          )
-      : "missing",
+        : navigate(...routeArgs)
+      : "missing";
+  self.postMessage({
+    route,
     startIssue,
     finishIssue,
     hasDepth: !!depth && !needsCoastMask,
@@ -139,4 +147,6 @@ self.onmessage = async ({
     hasSdkMaterials: !!sdkMaterials,
     hasMappedWater: !!mappedWater || (needsCoastMask && !!depth),
   });
+  if (route && route !== "missing" && routeArgs)
+    self.postMessage({ alternatives: routeAlternatives(route, ...routeArgs) });
 };
