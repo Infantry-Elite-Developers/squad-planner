@@ -18,6 +18,20 @@ export function ringOf(steps: number[]) {
     .join(", ")})`;
 }
 
+const LANES = [
+  "#ff5d5d",
+  "#4c8dff",
+  "#3ccf6e",
+  "#e6b422",
+  "#d264e0",
+  "#2fc4d6",
+  "#ff8a3c",
+  "#a3a9ff",
+];
+
+export const laneInk = (lane: number) => LANES[lane % LANES.length];
+export const laneName = (lane: number) => String.fromCharCode(65 + lane);
+
 export type Box = { x: number; y: number; w: number; h: number };
 export type Sign = { pin: Box; text: Box; rank: number };
 

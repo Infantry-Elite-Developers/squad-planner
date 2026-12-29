@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { Polyline, Marker, useMap } from "react-leaflet";
 import { divIcon } from "leaflet";
-import type { LatLngExpression } from "leaflet";
+import type { LatLngExpression, Renderer } from "leaflet";
 import { fromLatLng, toLatLng } from "../map/coords";
 import { GRID_STEP as STEP, colLabel } from "../map/grid";
 
@@ -11,6 +11,7 @@ type Props = {
   grid100?: boolean;
   grid33?: boolean;
   noClip?: boolean;
+  renderer?: Renderer;
 };
 
 type ViewBox = { x0: number; y0: number; x1: number; y1: number; zoom: number };
@@ -21,12 +22,14 @@ function SubGrid({
   grid100,
   grid33,
   noClip,
+  renderer,
 }: {
   width: number;
   height: number;
   grid100: boolean;
   grid33: boolean;
   noClip?: boolean;
+  renderer?: Renderer;
 }) {
   const map = useMap();
   const [box, setBox] = useState<ViewBox>(() => ({
@@ -93,6 +96,7 @@ function SubGrid({
         <Polyline
           positions={lines100}
           noClip={noClip}
+          renderer={renderer}
           pathOptions={{ color: "#000", weight: 1.1, opacity: 0.38 }}
           interactive={false}
         />
@@ -101,6 +105,7 @@ function SubGrid({
         <Polyline
           positions={lines33}
           noClip={noClip}
+          renderer={renderer}
           pathOptions={{ color: "#fff", weight: 1, opacity: 0.24 }}
           interactive={false}
         />
@@ -109,7 +114,7 @@ function SubGrid({
   );
 }
 
-function Grid({ width, height, grid100, grid33, noClip }: Props) {
+function Grid({ width, height, grid100, grid33, noClip, renderer }: Props) {
   const { cols, rows, lines } = useMemo(() => {
     const cols = Math.ceil(width / STEP);
     const rows = Math.ceil(height / STEP);
@@ -136,11 +141,13 @@ function Grid({ width, height, grid100, grid33, noClip }: Props) {
           grid100={Boolean(grid100)}
           grid33={Boolean(grid33)}
           noClip={noClip}
+          renderer={renderer}
         />
       )}
       <Polyline
         positions={lines}
         noClip={noClip}
+        renderer={renderer}
         pathOptions={{ color: "#000", weight: 1.4, opacity: 0.5 }}
         interactive={false}
       />
@@ -150,6 +157,7 @@ function Grid({ width, height, grid100, grid33, noClip }: Props) {
           position={toLatLng(i * STEP + STEP / 2, 0)}
           icon={label(colLabel(i))}
           interactive={false}
+          pane="markerPane"
         />
       ))}
       {Array.from({ length: rows }, (_, j) => (
@@ -158,6 +166,7 @@ function Grid({ width, height, grid100, grid33, noClip }: Props) {
           position={toLatLng(0, j * STEP + STEP / 2)}
           icon={label(String(j + 1))}
           interactive={false}
+          pane="markerPane"
         />
       ))}
     </>

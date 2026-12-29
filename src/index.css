@@ -961,6 +961,61 @@ button:focus-visible {
 }
 .flag-icon.dim .nm {
   visibility: hidden;
+  opacity: 0;
+}
+.flag-icon.pt {
+  animation: point-in 0.2s var(--sp-ease) backwards;
+}
+.flag-icon.pt > .flag {
+  transition: opacity 0.2s var(--sp-ease);
+}
+.flag-icon.pt .nm {
+  transition:
+    opacity 0.16s var(--sp-ease),
+    visibility 0.16s;
+}
+.flag-icon.pt .num {
+  transition: scale 0.16s var(--sp-ease);
+}
+.flag-icon.pt:hover .flag:not(.fixed) .num {
+  scale: 1.12;
+}
+.flag-icon.gone > .flag {
+  opacity: 0;
+}
+.flag-icon.gone,
+.flag-icon.gone * {
+  pointer-events: none !important;
+}
+@keyframes point-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lane-run {
+  animation: lane-run 0.45s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+.lane-twig {
+  animation: point-in 0.25s 0.15s linear backwards;
+}
+.lane-run,
+.lane-twig {
+  transition: opacity 0.18s linear;
+}
+.lane-run.out,
+.lane-twig.out {
+  opacity: 0;
+}
+@keyframes lane-run {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
 }
 
 .flag,
@@ -1009,9 +1064,11 @@ button:focus-visible {
 }
 .flag.tight .nm {
   visibility: hidden;
+  opacity: 0;
 }
 .flag-icon:hover .flag .nm {
   visibility: visible;
+  opacity: 1;
   padding: 2px 6px;
   border-radius: 4px;
   background: #0c0e11e6;
@@ -1109,6 +1166,72 @@ button:focus-visible {
   background: rgba(21, 20, 19, 0.78);
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+.mainpt .nm {
+  text-align: center;
+}
+.mainpt .nm b {
+  display: block;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #ffd24a;
+}
+.stage .leaflet-tooltip.lane-card {
+  padding: 6px 8px;
+  font: 600 12px/18px var(--sp-font);
+  animation: point-in 0.16s var(--sp-ease) backwards;
+  transition: opacity 0.14s linear;
+}
+.stage .leaflet-tooltip.lane-card.out {
+  opacity: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flag-icon.pt,
+  .flag-icon.pt *,
+  .lane-run,
+  .lane-twig,
+  .stage .leaflet-tooltip.lane-card {
+    animation: none;
+    transition: none;
+  }
+}
+.lane-card div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lane-card div + div {
+  margin-top: 4px;
+}
+.lane-card .lanes {
+  display: flex;
+  gap: 2px;
+}
+.lane-card i {
+  min-width: 18px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 4px;
+  text-align: center;
+  font-style: normal;
+  font-weight: 700;
+  color: #111;
+}
+.lane-card b {
+  margin-left: auto;
+  font: 700 12px/18px var(--sp-font-num);
+}
+.leg-len span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  background: rgba(21, 20, 19, 0.78);
+  color: #e8e8e8;
+  font: 600 11px var(--sp-font);
+  pointer-events: none;
 }
 .main-part {
   display: flex;
