@@ -25,6 +25,7 @@ import Invites from "./components/Invites";
 import { pathLen, turnPts, type Drawing, type Stroke } from "./drawings";
 import { MOVES, type MoveClass } from "./speeds";
 import GameMap from "./components/GameMap";
+import Navigator from "./components/Navigator";
 import Palette from "./components/Palette";
 import KeysDialog, { type KeySection } from "./components/KeysDialog";
 import { HintRows, Keys, plain } from "./components/Keys";
@@ -210,6 +211,7 @@ export default function App({ me }: { me: Me | null }) {
   const owner = me?.id ?? "guest";
   const [init] = useState(() => loadLocal(owner));
   const [draftsOpen, setDraftsOpen] = useState(false);
+  const [navigatorOpen, setNavigatorOpen] = useState(false);
   const migrated = useRef(false);
   const [storageError, setStorageError] = useState(false);
   const storageFailed = useEffectEvent(() => setStorageError(true));
@@ -2314,6 +2316,7 @@ export default function App({ me }: { me: Me | null }) {
               onDrafts={me ? () => setDraftsOpen(true) : undefined}
               storageError={storageError}
               onOverlay={showOverlay}
+              onNavigator={() => setNavigatorOpen(true)}
               newOverlay={!seenOverlay && !connected}
               hints={hints}
               langs={langs}
@@ -2736,6 +2739,14 @@ export default function App({ me }: { me: Me | null }) {
             onSave={saveGo}
             onDrop={dropGo}
             onCancel={() => setPend(null)}
+          />
+        )}
+        {navigatorOpen && (
+          <Navigator
+            key={layerId}
+            map={map}
+            border={border}
+            onClose={() => setNavigatorOpen(false)}
           />
         )}
         {me && draftsOpen && (

@@ -1,0 +1,79 @@
+{
+  "sanxian": {
+    "width": 4600,
+    "height": 4600,
+    "layer": "/SanxianIslands/Maps/Gameplay_Layers/Sanxian_RAAS_v1",
+    "water": "/SanxianIslands/Maps/Sublevels/130_Weather/L_130_OceanCalm_Sanxian_01",
+    "terrain": "/SanxianIslands/Maps/Sublevels/070_Landscape/L_070_Landscape_Sanxian_01"
+  },
+  "harju": {
+    "width": 4032,
+    "height": 4032,
+    "layer": "/Harju/Maps/Gameplay_Layers/Harju_RAAS_v1",
+    "water": "/Harju/Maps/WeatherLayers/WL_Harju_OpenOcean_Calm",
+    "terrain": "/Harju/Maps/Harju_Landscape"
+  },
+  "black_coast": {
+    "width": 4598,
+    "height": 4599,
+    "layer": "/BlackCoast/Maps/Gameplay_Layers/BlackCoast_RAAS_v1",
+    "water": "/BlackCoast/Maps/WeatherLayers/WL_Black_Coast_Water_Overcast",
+    "terrain": "/BlackCoast/Maps/Black_Coast_Geo"
+  },
+  "kokan": {
+    "width": 2496,
+    "height": 2496,
+    "layer": "/Game/Maps/Kokan_Valley/Gameplay_Layers/Kokan_RAAS_v1",
+    "water": "/Game/Maps/Kokan_Valley/WeatherLayer/WL_Kokan_Water",
+    "terrain": "/Game/Maps/Kokan_Valley/Kokan_Valley_Landscape"
+  },
+  "mutaha": {
+    "width": 2755,
+    "height": 2755,
+    "layer": "/Game/Maps/Mutaha/Gameplay_Layers/Mutaha_RAAS_v1",
+    "water": "/Game/Maps/Mutaha/Weather_Layers/WL_Mutaha_Water",
+    "terrain": "/Game/Maps/Mutaha/Sublevels/070_Landscape/L_070_Mutaha_Landscape"
+  },
+  "goosebay": {
+    "width": 4031,
+    "height": 4031,
+    "layer": "/Game/Maps/Goose_Bay/Gameplay_Layers/GooseBay_RAAS_v1",
+    "water": "/Game/Maps/Goose_Bay/WeatherLayer/WL_Goose_Bay_OpenOcean_Choppy",
+    "terrain": "/Game/Maps/Goose_Bay/Goose_Bay"
+  },
+  "narva": {
+    "width": 2800,
+    "height": 2800,
+    "layer": "/Game/Maps/Narva/Gameplay_Layers/Narva_RAAS_v1",
+    "water": "/Game/Maps/Narva/WeatherLayer/WL_Narva_River",
+    "terrain": "/Game/Maps/Narva/Sublevels/070_Landscape/L_070_Landscape_Narva"
+  },
+  "pacificprovinggrounds": {
+    "width": 4032,
+    "height": 4032,
+    "layer": "/Game/Maps/PacificProvingGrounds/Gameplay_Layers/PacificProvingGrounds_AAS_v1",
+    "water": "/Game/Maps/PacificProvingGrounds/WeatherLayers/WL_OpenOceanCalm",
+    "terrain": "/Game/Maps/PacificProvingGrounds/PacificProvingGrounds_Geo"
+  },
+  "manicouagan": {
+    "width": 4031,
+    "height": 4031,
+    "layer": "/Game/Maps/Manicouagan/Gameplay_Layers/Manicouagan_RAAS_v1",
+    "water": "/Game/Maps/Manicouagan/WeatherLayer/WL_Manicouagan_Water",
+    "terrain": "/Game/Maps/Manicouagan/Manicouagan_geo"
+  },
+  "skorpo": {
+    "width": 6849,
+    "height": 6869,
+    "layer": "/Game/Maps/Skorpo/Gameplay_Layers/Skorpo_RAAS_v1",
+    "water": "/Game/Maps/Skorpo/WeatherLayer/WL_Skorpo_Water",
+    "terrain": "/Game/Maps/Skorpo/Skorpo_Baselayer"
+  },
+  "tallil_outskirts": {
+    "width": 4680,
+    "height": 4680,
+    "layer": "/Game/Maps/Tallil_Outskirts/Gameplay_Layers/Tallil_RAAS_v1",
+    "water": "/Game/Maps/Tallil_Outskirts/Weather_Layers/WL_Talil_Outskirts_Water",
+    "terrain": "/Game/Maps/Tallil_Outskirts/Tallil_Outskirts"
+  }
+}

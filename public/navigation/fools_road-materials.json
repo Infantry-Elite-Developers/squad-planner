@@ -1,0 +1,18 @@
+[
+  "/Game/Environments/PhysicalMaterials/PhysMat_Grass.PhysMat_Grass",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Asphalt.PhysMat_Asphalt",
+  "/Game/Environments/PhysicalMaterials/Rock/PhysMat_Rock.PhysMat_Rock",
+  "/Game/Environments/PhysicalMaterials/PhysMat_DirtGravel.PhysMat_DirtGravel",
+  "/Game/Environments/PhysicalMaterials/Metal/PhysMat_Metal_SQ.PhysMat_Metal_SQ",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Concrete.PhysMat_Concrete",
+  "/Game/Environments/PhysicalMaterials/Rock/PhysMat_Rock_Deployable.PhysMat_Rock_Deployable",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Plaster.PhysMat_Plaster",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Dirt.PhysMat_Dirt",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Concrete_Deployable.PhysMat_Concrete_Deployable",
+  "/Game/Environments/PhysicalMaterials/PhysMat_WoodSolid.PhysMat_WoodSolid",
+  "/Game/Environments/PhysicalMaterials/Metal/PhysMat_MetalThin.PhysMat_MetalThin",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Wood.PhysMat_Wood",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Water.PhysMat_Water",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Default.PhysMat_Default",
+  "/Game/Environments/PhysicalMaterials/PhysMat_Wood_Creaky_floor.PhysMat_Wood_Creaky_floor"
+]

@@ -1,0 +1,62 @@
+.navigator {
+  width: min(1050px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--sp-border-strong);
+  border-radius: 12px;
+  background: var(--sp-bg-panel);
+  color: var(--sp-text);
+}
+
+.navigator::backdrop {
+  background: #000a;
+}
+
+.navigator header,
+.navigator-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+}
+
+.navigator header {
+  justify-content: space-between;
+}
+
+.navigator h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.navigator h2 small {
+  font-weight: normal;
+  opacity: 0.75;
+}
+
+.navigator label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.navigator select {
+  max-width: min(240px, 72vw);
+  padding: 5px 8px;
+  color: inherit;
+  background: var(--sp-bg-raised);
+  border-radius: 6px;
+}
+
+.navigator .leaflet-container {
+  height: min(65dvh, 660px);
+  background: #161513;
+  cursor: crosshair;
+}
+
+.navigator footer {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
