@@ -7,6 +7,7 @@ import {
   endpointIssue,
   navigate,
   routeAlternatives,
+  routePosition,
   spawnOrigin,
 } from "../../src/map/navigation.ts";
 import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
@@ -655,6 +656,9 @@ test("navigation preserves endpoints and estimates flat travel time", () => {
   assert.deepEqual(route.points[0], start);
   assert.deepEqual(route.points.at(-1), finish);
   assert.equal(route.metres, 79);
+  assert.deepEqual(routePosition(route, 4), start);
+  assert.ok(Math.abs(routePosition(route, 8).x - 37) < 1e-8);
+  assert.deepEqual(routePosition(route, 15), finish);
   assert.ok(Math.abs(route.seconds - 12.9) < 1e-8);
 });
 
@@ -702,6 +706,7 @@ test("helicopters plan a direct flight across terrain", () => {
     () => true,
   );
   assert.deepEqual(route, { points: [start, finish], metres: 80, seconds: 8 });
+  assert.equal(routePosition(route, 4).x, (start.x + finish.x) / 2);
 });
 
 test("boats navigate around islands and reject destinations on land", () => {

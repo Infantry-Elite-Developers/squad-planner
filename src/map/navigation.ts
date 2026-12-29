@@ -17,7 +17,27 @@ export type Mobility = {
   clearance?: number;
   runningGear?: 0 | 1 | 2;
 };
-export type Route = { points: Point[]; metres: number; seconds: number };
+export type Route = { points: Point[]; arrivals?: number[]; metres: number; seconds: number };
+
+export function routePosition({ points, arrivals, seconds }: Route, time: number): Point {
+  if (time <= 0 || !seconds) return points[0];
+  if (time >= seconds) return points[points.length - 1];
+  let lo = 0;
+  let hi = points.length - 1;
+  if (arrivals) {
+    if (time <= arrivals[0]) return points[0];
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (arrivals[mid] <= time) lo = mid;
+      else hi = mid;
+    }
+  }
+  const start = arrivals?.[lo] ?? 0;
+  const fraction = (time - start) / ((arrivals?.[hi] ?? seconds) - start);
+  const a = points[lo];
+  const b = points[hi];
+  return { x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction };
+}
 export type EndpointIssue = "water" | "obstacle" | "land";
 type Entry = { id: number; score: number };
 
@@ -244,9 +264,11 @@ export function navigate(
         points.push(b);
       }
       points.reverse();
-      const elapsed = avoid.length
-        ? points.slice(1).reduce((time, p, i) => time + cost(points[i], p), 0)
-        : distances[last];
+      const arrivals = [0];
+      for (let i = 1; i < points.length; i++) {
+        arrivals.push(arrivals[i - 1] + cost(points[i - 1], points[i]));
+      }
+      const elapsed = arrivals[points.length - 1];
       const firstLeg = Math.min(60, metres);
       let launchDistance = 0;
       let launchTime = 0;
@@ -257,7 +279,7 @@ export function navigate(
         if (!leg) continue;
         const initial = Math.min(leg, firstLeg - launchDistance);
         launchDistance += initial;
-        launchTime += (initial / leg) * cost(a, b);
+        launchTime += (initial / leg) * (arrivals[i] - arrivals[i - 1]);
       }
       const launchSpeed = launchTime > 0 ? launchDistance / launchTime : speed;
       const acceleration = mobility.acceleration ?? 0;
@@ -268,8 +290,13 @@ export function navigate(
       const shiftTime = shift
         ? shift.seconds * shift.thresholds.filter((kmh) => kmh < peak * 3.6).length
         : 0;
+      for (let i = 0; i < arrivals.length; i++) {
+        const progress = launchTime > 0 ? Math.min(1, arrivals[i] / launchTime) : 1;
+        arrivals[i] += mobility.start + progress * (extra + shiftTime);
+      }
       return {
         points,
+        arrivals,
         metres,
         seconds: elapsed + mobility.start + extra + shiftTime,
       };
