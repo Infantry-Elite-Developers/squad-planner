@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Squad Planner [PE]: tactical map planner and mortar calculator for Squad</title>
+    <meta
+      name="description"
+      content="Free browser planner for the game Squad: all maps and layers, RAAS points, squads, routes with travel time, and a mortar calculator with terrain height."
+    />
+    <meta name="author" content="mrklv_vn, xreddead" />
+    <link rel="canonical" href="https://elitehub.ru/en/" />
+    <link rel="alternate" hreflang="ru" href="https://elitehub.ru/about/" />
+    <link rel="alternate" hreflang="en" href="https://elitehub.ru/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://elitehub.ru/en/" />
+    <meta name="theme-color" content="#151413" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Squad Planner [PE]" />
+    <meta property="og:url" content="https://elitehub.ru/en/" />
+    <meta
+      property="og:title"
+      content="Squad Planner [PE]: tactical map planner and mortar calculator for Squad"
+    />
+    <meta
+      property="og:description"
+      content="Free browser planner for the game Squad: all maps and layers, RAAS points, squads, routes with travel time, and a mortar calculator with terrain height."
+    />
+    <meta property="og:image" content="https://elitehub.ru/og.jpg?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": "https://elitehub.ru/#app",
+        "name": "Squad Planner [PE]",
+        "alternateName": ["Сквад планер", "Squad Planner PE", "Squad Planner"],
+        "url": "https://elitehub.ru/",
+        "mainEntityOfPage": "https://elitehub.ru/en/",
+        "description": "Free browser planner for the game Squad: all maps and layers, RAAS points, squads, routes with travel time, and a mortar calculator with terrain height.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "JavaScript",
+        "inLanguage": ["ru", "en", "uk"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "image": "https://elitehub.ru/og.jpg?v=2",
+        "about": {
+          "@type": "VideoGame",
+          "name": "Squad",
+          "author": {
+            "@type": "Organization",
+            "name": "Offworld Industries"
+          }
+        },
+        "author": [
+          {
+            "@type": "Person",
+            "name": "mrklv_vn",
+            "url": "https://github.com/mrklv01"
+          },
+          {
+            "@type": "Person",
+            "name": "xreddead",
+            "url": "https://github.com/xreddead"
+          }
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "name": "ПЕХ ЭЛИТА [PE]",
+          "url": "https://discord.gg/sqMyPJzgAD",
+          "member": {
+            "@type": "OrganizationRole",
+            "roleName": "Clan leader",
+            "member": {
+              "@type": "Person",
+              "name": "Skatmay"
+            }
+          }
+        },
+        "sameAs": ["https://github.com/Infantry-Elite-Developers/squad-planner"]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="mark" href="/">Squad Planner <b>PE</b></a>
+      <nav><a href="/about/">Русский</a><a class="go" href="/">Open the planner</a></nav>
+    </header>
+    <main>
+      <section class="lead">
+        <h1>Squad tactical map planner</h1>
+        <p>
+          Squad Planner [PE] is a free tactics planner for the game Squad. It runs in the browser on
+          a computer or a phone. Put squads and vehicles on the map, draw routes, see who arrives
+          when, and work out mortar fire.
+        </p>
+      </section>
+      <figure>
+        <img
+          src="/src/assets/about/raas-en.webp"
+          width="1600"
+          height="900"
+          fetchpriority="high"
+          alt="Al Basrah RAAS v1 in Squad Planner: capture points numbered by order with the chance of each"
+        />
+        <figcaption>
+          Al Basrah, RAAS v1. Every point that can still come up, with its chance.
+        </figcaption>
+      </figure>
+
+      <section id="plan">
+        <h2>Plan a match</h2>
+        <p>
+          Pick a map and a layer. Capture points sit exactly where they do in the game. On RAAS and
+          Invasion you mark the points that came up, and only the ones that are still possible stay
+          on the map. RAAS points also show their chance.
+        </p>
+        <p>
+          Then place FOBs, HABs, infantry and vehicles, group them into squads and draw routes.
+          Travel time is worked out for each vehicle class, with turns, acceleration and the map
+          taken into account. The faction deck shows how many vehicles are left, what each one costs
+          in tickets and when it respawns.
+        </p>
+        <p>
+          Share the plan as a link or a picture. Log in with Discord to edit it together: everyone
+          sees the others' cursors and changes live.
+        </p>
+      </section>
+
+      <section id="mortar">
+        <h2>Squad mortar calculator</h2>
+        <p>
+          In Mortar mode the first click places the weapon and the next ones place targets. Each
+          target shows elevation, bearing, distance and flight time, with terrain height already
+          included. It covers the 81/82 mm mortar, the M1064A3 M121, the Hell Cannon and the UB-32.
+        </p>
+        <p>
+          On Windows there is an overlay that shows the targets and numbers on top of the game, so
+          you don't have to switch to the browser.
+        </p>
+      </section>
+      <figure>
+        <img
+          src="/src/assets/about/mortar-en.webp"
+          width="1600"
+          height="900"
+          loading="lazy"
+          alt="Mortar mode: one mortar and three targets with elevation, bearing and distance"
+        />
+        <figcaption>One mortar and three targets on Al Basrah.</figcaption>
+      </figure>
+
+      <section id="maps">
+        <h2>Squad maps and layers</h2>
+        <p>
+          The planner has {{maps}} maps and {{layers}} layers. The table shows how many layers of
+          each mode a map has.
+        </p>
+        {{table}}
+      </section>
+
+      <section id="authors">
+        <h2>Who made Squad Planner</h2>
+        <p>
+          Two developers from the clan ПЕХ ЭЛИТА [PE]:
+          <a href="https://github.com/mrklv01">mrklv_vn</a> and
+          <a href="https://github.com/xreddead">xreddead</a>. The clan is led by Skatmay. It is a
+          community project and is not affiliated with Offworld Industries, the studio behind Squad.
+        </p>
+        <p>
+          Questions and ideas are welcome in the
+          <a href="https://discord.gg/sqMyPJzgAD">clan Discord</a>.
+        </p>
+      </section>
+
+      <section id="questions">
+        <h2>Common questions</h2>
+        <h3>Is it free?</h3>
+        <p>Yes, all of it.</p>
+        <h3>Do I need an account?</h3>
+        <p>
+          No. The map, squads, routes and the mortar work without logging in. The Discord login is
+          for keeping tactics on the server and editing them together.
+        </p>
+        <h3>Which languages does it support?</h3>
+        <p>English, Russian and Ukrainian.</p>
+      </section>
+      <p class="end"><a class="go" href="/">Open the planner</a></p>
+    </main>
+    <footer>Maps, icons and layer data from the game © Offworld Industries.</footer>
+  </body>
+</html>

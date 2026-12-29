@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "../dismiss";
-import { tr } from "../i18n";
+import { lang, tr } from "../i18n";
 import { HistoryIcon, ImageDownIcon, InfoIcon, LockIcon, MoreIcon, OverlayIcon } from "./Icons";
 
 type Props = {
@@ -81,6 +81,10 @@ export default function More({
             <LockIcon />
             {tr("Лицензия")}
           </button>
+          <a className="acct-item" href={lang === "en" ? "/en/" : "/about/"} target="_blank">
+            <InfoIcon />
+            {tr("О планере")}
+          </a>
           <div className="more-group">
             <span>{tr("Тема")}</span>
             <div className="more-lang">{themes}</div>

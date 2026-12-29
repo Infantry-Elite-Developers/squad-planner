@@ -68,7 +68,7 @@ export function WeaponPick({ calc, onPicked }: PickProps) {
   const o = calc.fresh ? calc.nextOwn : calc.own;
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useDismiss(box, open, setOpen);
+  useDismiss(box, open, setOpen, ".calc-book");
   const top = Math.round(reach(w));
   const pick = (id: string) => {
     calc.pick(id);

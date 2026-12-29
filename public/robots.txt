@@ -22,8 +22,12 @@ User-agent: Timpibot
 User-agent: YouBot
 User-agent: ImagesiftBot
 Allow: /$
+Allow: /about/$
+Allow: /en/$
 Allow: /og.jpg
 Disallow: /
 
 User-agent: *
 Disallow: /api/
+
+Sitemap: https://elitehub.ru/sitemap.xml

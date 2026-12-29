@@ -1,5 +1,5 @@
 import { planKey } from "./phases";
-import type { Saved, Shared } from "./save";
+import { mainCode, type Saved, type Shared } from "./save";
 import { MAPS } from "./map/maps";
 import { only, okGun, okMark } from "./valid";
 
@@ -72,7 +72,7 @@ export function migrateNotebooks(owner: string, init: Saved | null) {
       v: 1,
       m: id,
       l: active ? init.layerId : "",
-      u: active ? init.us : 0,
+      u: active ? mainCode(init.us) : 2,
       p: active ? init.picked : [],
       o: init.plans[id] ?? [],
       d: init.lines[id] ?? [],

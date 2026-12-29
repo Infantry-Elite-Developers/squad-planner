@@ -5,7 +5,7 @@ export type Phase = { id: string; name: string };
 
 export type Snap = {
   l: string;
-  u: 0 | 1;
+  u: 0 | 1 | 2;
   p: number[];
   t: unknown;
   phases: Phase[];
@@ -24,7 +24,7 @@ export type Plan = {
   v: 1;
   m: string;
   l: string;
-  u: 0 | 1;
+  u: 0 | 1 | 2;
   p: number[];
   o: Item[];
   d: Item[];
@@ -85,7 +85,7 @@ export function read(doc: Y.Doc): Snap {
     .map(([id, v]) => ({ id, name: v.n }));
   return {
     l: (meta.get("l") as string) ?? "",
-    u: (meta.get("u") as 0 | 1) ?? 0,
+    u: (meta.get("u") as 0 | 1 | 2) ?? 0,
     p: (meta.get("p") as number[]) ?? [],
     t: meta.get("t") ?? null,
     phases: phases.length ? phases : [{ id: "0", name: "" }],
