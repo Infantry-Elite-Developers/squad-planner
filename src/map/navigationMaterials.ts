@@ -7,7 +7,7 @@ type MaterialGrid = { rates: MaterialAt; isWater: (p: Point) => boolean };
 const asphalt = [1, 1, 1, 1] as const;
 const gravel = [0.83, 0.96, 0.97, 0.92] as const;
 const grass = [0.56, 0.88, 0.94, 0.87] as const;
-const materials: Record<string, SurfaceRates> = {
+export const materials: Record<string, SurfaceRates> = {
   asphalt,
   asphaltwet: [0.95, 0.98, 1, 0.9],
   concrete: asphalt,
