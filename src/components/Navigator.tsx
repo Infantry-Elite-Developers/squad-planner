@@ -809,7 +809,6 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
   const [collapsed, setCollapsed] = useState(false);
   const [selectedScope, setScope] = useState<"all" | keyof Teams>("all");
   const [extra, setExtra] = useState<Trip[]>([]);
-  const [removed, setRemoved] = useState<string[]>([]);
   const [destinations, setDestinations] = useState<Record<string, Point>>({});
   const [outputs, setOutputs] = useState<Record<string, TripOutput>>({});
   const sides = useMemo(() => {
@@ -832,7 +831,6 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
   const scope = selectedScope !== "all" && !sides[selectedScope].length ? "all" : selectedScope;
   const vehicles = scope === "all" ? catalog : sides[scope];
   const [selectedVehicle, setVehicle] = useState("");
-  const [baseVehicles, setBaseVehicles] = useState<Partial<Record<keyof Teams, string>>>({});
   const vehicle =
     selectedVehicle && !vehicles.some(({ name }) => name === selectedVehicle)
       ? (vehicles[0]?.name ?? "")
@@ -860,22 +858,9 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
   const roster = (["blue", "red"] as const).flatMap((side) =>
     sides[side].map(({ name }) => ({ id: `${side}:${name}`, name, side })),
   );
-  const firstOnBase = (["blue", "red"] as const).flatMap((side) => {
-    const first =
-      roster.find((trip) => trip.side === side && trip.name === baseVehicles[side]) ??
-      roster.find((trip) => trip.side === side);
-    return first && mains?.[side === "blue" ? us : 1 - us] && !removed.includes(first.id)
-      ? [first]
-      : [];
-  });
-  const selectedTrips = [
-    ...firstOnBase,
-    ...extra.filter(
-      ({ id }) =>
-        !firstOnBase.some((trip) => trip.id === id) &&
-        (!id.includes(":") || roster.some((trip) => trip.id === id)),
-    ),
-  ];
+  const selectedTrips = extra.filter(
+    ({ side, id }) => !side || roster.some((trip) => trip.id === id),
+  );
   const trips = selectedTrips.slice(0, 5).map((trip, i) => {
     const base = trip.side && mains?.[trip.side === "blue" ? us : 1 - us];
     const point = base ? { x: base[0], y: base[1] } : start;
@@ -998,7 +983,6 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
     const existing = trips.some((trip) => trip.id === id);
     if (!existing && trips.length >= 5) return;
     if (!existing) setExtra((list) => [...list, { id, name, side }]);
-    setRemoved((list) => list.filter((entry) => entry !== id));
     setPendingTrip(id);
     setEditing(null);
   }
@@ -1019,7 +1003,6 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
   function removeTrip(id: string) {
     chooseRoute(id, 0);
     if (pendingTrip === id) setPendingTrip(undefined);
-    setRemoved((list) => [...list, id]);
     setExtra((list) => list.filter((trip) => trip.id !== id));
     setDestinations((positions) =>
       Object.fromEntries(Object.entries(positions).filter(([key]) => key !== id)),
@@ -1194,10 +1177,6 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                 onChoose={(name) => {
                   chooseRoute("main", 0);
                   setVehicle(name);
-                  if (scope !== "all" && name) {
-                    setBaseVehicles((current) => ({ ...current, [scope]: name }));
-                    setRemoved((list) => list.filter((id) => id !== `${scope}:${name}`));
-                  }
                 }}
               />
               <span className="navigator-status" role="status">
@@ -1301,7 +1280,6 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                   onChoose={(id) => {
                     const trip = roster.find((entry) => entry.id === id) ?? { id, name: id };
                     setExtra((list) => [...list, trip]);
-                    setRemoved((list) => list.filter((entry) => entry !== id));
                   }}
                 />
               )}
@@ -1318,6 +1296,8 @@ export default function Navigator({ map, border, panel, teams, us, mains }: Prop
                       setEditing(undefined);
                       setInvalid(false);
                       setDestinations({});
+                      setExtra([]);
+                      setOutputs({});
                       setResetKey((key) => key + 1);
                     }}
                   >
