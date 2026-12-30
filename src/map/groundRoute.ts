@@ -2,10 +2,8 @@ import type { Heights } from "../heights.ts";
 import type { Point } from "./coords.ts";
 import { nearestOpen, timeField, trace, variants, type Speeds } from "./field.ts";
 import { decodeGround, type Ground } from "./ground.ts";
-import type { EndpointIssue, Mobility, Route } from "./navigation.ts";
+import { withLaunch, type EndpointIssue, type Mobility } from "./navigation.ts";
 import { groundSpeeds } from "./pace.ts";
-
-const LAUNCH = 60;
 
 export async function openGround(file: ArrayBuffer): Promise<Ground | null> {
   const head = new Uint8Array(file, 0, Math.min(2, file.byteLength));
@@ -13,18 +11,6 @@ export async function openGround(file: ArrayBuffer): Promise<Ground | null> {
   const plain = new Response(file).body!.pipeThrough(new DecompressionStream("gzip"));
   return decodeGround(await new Response(plain).arrayBuffer());
 }
-
-const launched = (route: Route, seconds: number): Route => {
-  const share = Math.min(1, route.metres / LAUNCH);
-  const extra = seconds * share;
-  return {
-    ...route,
-    arrivals: route.arrivals?.map(
-      (time) => time + extra * Math.min(1, route.seconds ? (time * 10) / route.seconds : 1),
-    ),
-    seconds: route.seconds + extra,
-  };
-};
 
 export async function planOnGround(
   file: ArrayBuffer,
@@ -43,9 +29,8 @@ export async function planOnGround(
   const finishIssue = issue(ground, speeds, finish);
   const field = startIssue || finishIssue ? null : timeField(speeds, start);
   const fastest = field && trace(field, finish);
-  const gain = mobility.acceleration ?? 0;
   return {
-    route: fastest && launched(fastest, gain),
+    route: fastest && withLaunch(fastest, mobility),
     startIssue,
     finishIssue,
     alternatives: () => {
@@ -53,7 +38,7 @@ export async function planOnGround(
       return back
         ? variants(field, back)
             .slice(1)
-            .map((route) => launched(route, gain))
+            .map((route) => withLaunch(route, mobility))
         : [];
     },
   };
