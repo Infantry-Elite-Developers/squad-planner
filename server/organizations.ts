@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { clanRoster } from "./auth.ts";
 import type { Db, Person } from "./db.ts";
 
 const text = (maxLength: number) => ({ type: "string", maxLength, minLength: 1, pattern: "\\S" });
@@ -57,6 +58,7 @@ export function organizationRoutes(
   online: (id: string) => boolean,
 ) {
   const { orgs } = db;
+  const clanMembers = clanRoster(db);
   const withPresence = (people: Person[]) =>
     people.map((person) => ({ ...person, online: online(person.id) }));
   const byOrg = { type: "object", properties: { id: { type: "string", format: "uuid" } } };
@@ -111,11 +113,12 @@ export function organizationRoutes(
       },
     });
   }
-  app.get("/api/organizations/all", async (req, reply) =>
-    req.user!.admin
-      ? orgs.all().map((org) => ({ ...org, members: withPresence(org.members) }))
-      : reply.code(403).send({ error: "admin only" }),
-  );
+  app.get("/api/organizations/all", async (req, reply) => {
+    if (!req.user!.admin) return reply.code(403).send({ error: "admin only" });
+    return orgs
+      .all(await clanMembers())
+      .map((org) => ({ ...org, members: withPresence(org.members) }));
+  });
   app.get("/api/organizations", async (req) => ({
     organizations: orgs.list(req.user!),
     application: orgs.mine(req.user!.id) ?? null,
@@ -175,7 +178,7 @@ export function organizationRoutes(
   app.get<Org>("/api/organizations/:id/members", async (req, reply) => {
     if (req.params.id === "clan") {
       if (!req.user!.clan && !req.user!.admin) return reply.code(404).send({ error: "not found" });
-      return withPresence(orgs.members("clan"));
+      return withPresence(await clanMembers());
     }
     const org = orgs.get(req.params.id);
     if (!org || (!req.user!.admin && !orgs.isMember(org.id, req.user!.id)))

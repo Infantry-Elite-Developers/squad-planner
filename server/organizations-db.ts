@@ -138,8 +138,7 @@ export function organizations(db: DatabaseSync) {
       ...(user.clan ? [clanOrganization] : []),
       ...(list.all(user.id) as { id: string; name: string; owner: string }[]),
     ],
-    all: () => {
-      const members = clanMembers.all(Date.now());
+    all: (clan: Person[]) => {
       const rows = allOrganizations.all() as {
         id: string;
         name: string;
@@ -147,7 +146,7 @@ export function organizations(db: DatabaseSync) {
         count: number;
       }[];
       return [
-        { ...clanOrganization, count: members.length, members: members as Person[] },
+        { ...clanOrganization, count: clan.length, members: clan },
         ...rows.map((o) => ({ ...o, members: allMembers.all(o.id) as Person[] })),
       ];
     },

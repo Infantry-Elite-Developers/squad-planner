@@ -268,6 +268,58 @@ async function checkRoles(db: Db, sid: string, user: User, token: string): Promi
   return { ...user, admin, clan };
 }
 
+export function clanRoster(db: Db) {
+  let cached: { key: string; until: number; members: Set<string> } | undefined;
+  let pending: { key: string; request: Promise<Set<string> | undefined> } | undefined;
+  return async () => {
+    const guild = env.DISCORD_GUILD?.trim();
+    const bot = env.DISCORD_BOT;
+    const roles = list(env.DISCORD_ROLE);
+    if (!guild || !bot || !roles.length) return db.orgs.members("clan");
+
+    const key = [guild, ...roles].join(",");
+    if (cached?.key !== key || cached.until <= Date.now()) {
+      if (pending?.key !== key) {
+        const request = discordClanIds(guild, bot, roles)
+          .then((members) => {
+            cached = { key, until: Date.now() + ROLE_TTL, members };
+            return members;
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            if (pending?.request === request) pending = undefined;
+          });
+        pending = { key, request };
+      }
+      const members = await pending.request;
+      if (!members) return db.orgs.members("clan");
+      return db.users().filter(({ id }) => members.has(id));
+    }
+    const { members } = cached;
+    return db.users().filter(({ id }) => members.has(id));
+  };
+}
+
+async function discordClanIds(guild: string, token: string, roles: string[]) {
+  const members = new Set<string>();
+  const signal = AbortSignal.timeout(8000);
+  let after = "0";
+  for (;;) {
+    const res = await fetch(API + "/guilds/" + guild + "/members?limit=1000&after=" + after, {
+      headers: { authorization: "Bot " + token },
+      signal,
+    });
+    if (!res.ok) throw new Error("Cannot list Discord members");
+    const page = (await res.json()) as Member[];
+    for (const member of page)
+      if (roles.some((role) => member.roles.includes(role))) members.add(member.user.id);
+    if (page.length < 1000) return members;
+    const last = page.at(-1)!.user.id;
+    if (BigInt(last) <= BigInt(after)) throw new Error("Discord member pagination stalled");
+    after = last;
+  }
+}
+
 async function discordFace(id: string): Promise<Face | null> {
   const headers = { authorization: `Bot ${env.DISCORD_BOT}` };
   if (env.DISCORD_GUILD) {

@@ -142,3 +142,36 @@ test("organization applications and membership isolate tactics", async (t) => {
   assert.equal((await call(admin, "DELETE", `/api/organizations/${beta.id}`)).statusCode, 204);
   assert.equal((await call(owner, "GET", "/api/organizations")).json().invitations.length, 0);
 });
+
+test("clan roster includes registered members with an expired session", async (t) => {
+  const { call, close, file, user } = await server();
+  t.after(close);
+  const admin = await user("777", "Admin", []);
+  const offline = await user("400", "Offline");
+  await user("500", "Reporter", []);
+  const db = new DatabaseSync(file);
+  db.prepare("update sessions set expires = 0 where id = ?").run(offline);
+  db.close();
+  const fake = globalThis.fetch;
+  const fetchMock = t.mock.method(globalThis, "fetch", (url: string, init?: RequestInit) =>
+    url.includes("/guilds/guild/members?")
+      ? Promise.resolve(
+          Response.json([
+            { user: { id: "400" }, roles: ["squad-role"] },
+            { user: { id: "500" }, roles: ["reporter-role"] },
+            { user: { id: "600" }, roles: ["squad-role"] },
+          ]),
+        )
+      : fake(url, init),
+  );
+  for (const endpoint of ["/api/organizations/clan/members", "/api/organizations/all"]) {
+    const response = await call(admin, "GET", endpoint);
+    assert.equal(response.statusCode, 200);
+    const data = response.json();
+    const roster = endpoint.endsWith("/all")
+      ? data.find((org: { id: string }) => org.id === "clan").members
+      : data;
+    assert.deepEqual(roster, [{ id: "400", name: "Offline", avatar: null, online: false }]);
+  }
+  assert.equal(fetchMock.mock.callCount(), 1);
+});
