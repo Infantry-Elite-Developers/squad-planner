@@ -215,6 +215,20 @@ const mappedCrossings: Record<string, Corridor[] | undefined> = {
   ],
   harju: [
     {
+      radius: 2.2,
+      line: [
+        [468, 305],
+        [480, 317],
+      ],
+    },
+    {
+      radius: 2.2,
+      line: [
+        [415, 381],
+        [454, 375],
+      ],
+    },
+    {
       radius: 2,
       line: [
         [518, 398],
@@ -273,6 +287,35 @@ const mappedCrossings: Record<string, Corridor[] | undefined> = {
     },
   ],
 };
+
+const harjuRiver: XY[] = [
+  [511, 239],
+  [517, 239],
+  [516, 255],
+  [511, 272],
+  [502, 287],
+  [491, 300],
+  [481, 308],
+  [473, 320],
+  [465, 333],
+  [457, 347],
+  [452, 361],
+  [441, 378],
+  [430, 390],
+  [418, 390],
+  [419, 380],
+  [428, 369],
+  [435, 354],
+  [436, 339],
+  [437, 327],
+  [447, 320],
+  [461, 315],
+  [470, 307],
+  [477, 298],
+  [490, 286],
+  [502, 269],
+  [507, 253],
+];
 
 const mappedLakes: Record<string, XY[][] | undefined> = {
   goosebay: [
@@ -447,6 +490,10 @@ export function sdkSurface(
   depth: (point: Point) => Extract<Surface, object> | undefined,
 ) {
   return (point: Point): Surface => {
+    if (id === "harju") {
+      const sample = { x: (point.x * 1000) / width, y: (point.y * 1000) / height };
+      if (inside(sample, harjuRiver)) return "water";
+    }
     const river = inlandRivers[id];
     if (river) {
       const sample = { x: (point.x * 1000) / width, y: (point.y * 1000) / height };

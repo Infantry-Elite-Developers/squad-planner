@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Heights } from "../../src/heights.ts";
+import { decode, type Heights } from "../../src/heights.ts";
+import { gunzipSync } from "node:zlib";
 import { vehiclePace, vehicleSwimSpeed } from "../../src/map/navigationProfiles.ts";
 import {
   endpointIssue,
@@ -507,6 +508,48 @@ test("SDK depth samples preserve islands above the river surface", () => {
   assert.equal(sample?.({ x: 5, y: 1 }), undefined);
   view.setInt16(26, 32767, true);
   assert.equal(sample?.({ x: 3, y: 1 }), undefined);
+});
+
+test("Harju routes tracked vehicles across the road bridge instead of the shallow SDK riverbed", () => {
+  const size = 4032;
+  const depth = readDepthGrid(
+    Uint8Array.from(readFileSync("public/navigation/harju-depth.bin")).buffer,
+  );
+  assert.ok(depth);
+  const base = sdkSurface("harju", size, size, depth);
+  const crossings = mappedWaterSurface("harju", size, size);
+  const surface = (point: { x: number; y: number }) => crossings?.(point) ?? base(point);
+  const raw = readFileSync("public/heights/harju.bin");
+  const heights = decode(raw[0] === 31 ? gunzipSync(raw) : raw, 1);
+  assert.ok(heights);
+  const obstacles = readObstructions(
+    JSON.parse(readFileSync("public/navigation/harju-obstacles.json", "utf8")),
+    1,
+    true,
+  );
+  const vehicle = { ...mobility, fordingDepth: 0.85, clearance: 1 };
+  const river = { x: 1901, y: 1282 };
+  assert.ok(depth(river)!.depth > 0 && depth(river)!.depth < vehicle.fordingDepth);
+  assert.equal(endpointIssue(river, vehicle, surface), "water");
+  assert.equal(endpointIssue(river, { ...vehicle, swimKmh: 13 }, surface), undefined);
+  assert.equal(surface({ x: 1913, y: 1257 }), "bridge");
+  const route = navigate(
+    heights,
+    size,
+    size,
+    [
+      [1820, 1180],
+      [1995, 1180],
+      [1995, 1330],
+      [1820, 1330],
+    ],
+    vehicle,
+    { x: 1873, y: 1220 },
+    { x: 1952, y: 1294 },
+    surface,
+    obstacles,
+  );
+  assert.ok(route?.points.some((point) => surface(point) === "bridge"));
 });
 
 test("Al Basrah's main river is blocked and its road bridges are passable", () => {
