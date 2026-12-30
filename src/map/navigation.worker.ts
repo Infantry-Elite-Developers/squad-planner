@@ -12,10 +12,13 @@ import { readObstructions } from "./navigationObstacles";
 import { readMaterialGrid } from "./navigationMaterials";
 import depthMapIds from "../data/navigation-depth-maps.json";
 import obstacleMapIds from "../data/navigation-obstacle-maps.json";
+import groundMapIds from "../data/navigation-ground-maps.json";
+import { planOnGround } from "./groundRoute";
 import materialMapIds from "../data/navigation-material-maps.json";
 
 const depthMaps = new Set(depthMapIds);
 const obstacleMaps = new Set<string>(obstacleMapIds);
+const groundMaps = new Set<string>(groundMapIds);
 const materialMaps = new Set<string>(materialMapIds);
 
 async function loadMaterials(id: string) {
@@ -27,9 +30,7 @@ async function loadMaterials(id: string) {
     return readMaterialGrid(await grid.arrayBuffer(), await palette.json());
 }
 
-self.onmessage = async ({
-  data: { id, args, fromBase },
-}: MessageEvent<{
+type Job = {
   id: string;
   fromBase?: boolean;
   args: [
@@ -40,7 +41,52 @@ self.onmessage = async ({
     Parameters<typeof navigate>[5],
     Parameters<typeof navigate>[6],
   ];
-}>) => {
+};
+const nothing = {
+  route: "missing",
+  hasDepth: false,
+  hasObstacles: false,
+  hasInfantryObstacles: false,
+  hasMaterials: false,
+  hasSdkMaterials: false,
+  hasMappedWater: false,
+};
+
+self.onmessage = async ({ data }: MessageEvent<Job>) => {
+  try {
+    if (groundMaps.has(data.id) && !data.args[3].mode) await onGround(data);
+    else await onSamples(data);
+  } catch {
+    self.postMessage(nothing);
+  }
+};
+
+async function onGround({ id, args }: Job) {
+  const [heights, file] = await Promise.all([
+    warmHeights(id),
+    fetch(`/navigation/${id}-ground.bin`),
+  ]);
+  const plan = heights && file.ok && planOnGround(await file.arrayBuffer(), heights, ...args);
+  if (!plan) {
+    self.postMessage(nothing);
+    return;
+  }
+  const { route, startIssue, finishIssue } = await plan;
+  self.postMessage({
+    ...nothing,
+    route,
+    startIssue,
+    finishIssue,
+    hasDepth: true,
+    hasObstacles: args[3].clearance !== undefined,
+    hasInfantryObstacles: args[3].clearance === undefined,
+    hasMaterials: true,
+    hasSdkMaterials: true,
+  });
+  if (route) self.postMessage({ alternatives: (await plan).alternatives() });
+}
+
+async function onSamples({ id, args, fromBase }: Job) {
   const [width, height, border, mobility, start, finish] = args;
   const clearance = mobility.clearance;
   const needsObstacles = obstacleMaps.has(id);
@@ -149,4 +195,4 @@ self.onmessage = async ({
   });
   if (route && route !== "missing" && routeArgs)
     self.postMessage({ alternatives: routeAlternatives(route, ...routeArgs) });
-};
+}
