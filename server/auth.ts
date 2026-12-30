@@ -89,14 +89,14 @@ async function identify(code: string): Promise<Who | null> {
 
   let nick: string | null = null;
   let admin = list(env.DISCORD_ADMINS).includes(u.id);
-  let clan = admin;
+  let clan = false;
   const res = await fetch(`${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`, { headers });
   if (res.ok) {
     const m = (await res.json()) as Member;
     nick = m.nick;
     const roles = m.roles.map((r) => r.toLowerCase());
     if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r))) admin = true;
-    if (admin || inClan(roles)) clan = true;
+    clan = inClan(roles);
   } else if (res.status !== 404) {
     return null;
   }
@@ -241,7 +241,7 @@ export async function refreshSession(db: Db, sid: string, user: User): Promise<R
 
 async function checkRoles(db: Db, sid: string, user: User, token: string): Promise<RoleCheck> {
   let admin = list(env.DISCORD_ADMINS).includes(user.id);
-  let clan = admin;
+  let clan = false;
   try {
     const res = await fetch(`${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`, {
       headers: { authorization: `Bearer ${token}` },
@@ -257,14 +257,14 @@ async function checkRoles(db: Db, sid: string, user: User, token: string): Promi
       db.saveUser(user);
       const roles = m.roles.map((r) => r.toLowerCase());
       if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r))) admin = true;
-      if (admin || inClan(roles)) clan = true;
+      clan = inClan(roles);
     } else if (res.status !== 404) {
       return "unavailable";
     }
   } catch {
     return "unavailable";
   }
-  db.setRoles(sid, admin, clan, Date.now());
+  db.setRoles(sid, user.id, admin, clan, Date.now());
   return { ...user, admin, clan };
 }
 

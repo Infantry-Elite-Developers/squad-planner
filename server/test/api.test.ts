@@ -221,14 +221,14 @@ test("admins come from a role or an id, never a username", async () => {
   const me = async (sid: string) => (await s.call(sid, "GET", "/api/me")).json();
   assert.deepEqual(
     {
-      admin: (await me(await s.user("777", "chief"))).admin,
-      clan: (await me(await s.user("777", "chief"))).clan,
+      admin: (await me(await s.user("777", "chief", []))).admin,
+      clan: (await me(await s.user("777", "chief", []))).clan,
     },
-    { admin: true, clan: true },
+    { admin: true, clan: false },
   );
   const boss = await me(await s.user("2", "someone", ["boss-role"]));
   assert.equal(boss.admin, true);
-  assert.equal(boss.clan, true);
+  assert.equal(boss.clan, false);
   const regular = await me(await s.user("3", "someone"));
   assert.equal(regular.admin, false);
   assert.equal((await me(await s.user("4", "777"))).admin, false);

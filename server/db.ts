@@ -228,10 +228,15 @@ export function open(file: string) {
     name: string;
   }[];
   if (!scols.some((c) => c.name === "clan"))
-    db.exec(`alter table sessions add column clan integer not null default 1`);
+    db.exec(`alter table sessions add column clan integer not null default 0`);
   if (!scols.some((c) => c.name === "token")) db.exec(`alter table sessions add column token text`);
   if (!scols.some((c) => c.name === "checked"))
     db.exec(`alter table sessions add column checked integer not null default 0`);
+  const { user_version } = db.prepare("pragma user_version").get() as { user_version: number };
+  if (user_version < 1)
+    db.exec(
+      "begin immediate; update sessions set clan = 0, checked = 0; pragma user_version = 1; commit",
+    );
   const orgs = organizations(db);
   db.exec("create index if not exists tactics_organization on tactics (organization, map)");
   const q = {
@@ -349,7 +354,9 @@ export function open(file: string) {
       "select v.id, length(cast(v.plan as blob)) as n from versions v join tactics t on t.id = v.tactic where t.author = ? order by v.id",
     ),
     dropVersion: db.prepare("delete from versions where id = ?"),
-    clanOf: db.prepare("select max(clan or admin) as n from sessions where user = ?"),
+    clanOf: db.prepare(
+      "select max(clan or admin) as n from sessions where user = ? and expires > ?",
+    ),
     report: db.prepare("insert into reports (user, level, body, at, key) values (?, ?, ?, ?, ?)"),
     setCard: db.prepare("update reports set msg = ?, card = ? where id = ?"),
     addLog: db.prepare(
@@ -421,6 +428,7 @@ export function open(file: string) {
       "insert into sessions (id, user, admin, clan, token, checked, expires) values (?, ?, ?, ?, ?, ?, ?)",
     ),
     sessionMeta: db.prepare("select token, checked from sessions where id = ?"),
+    setClan: db.prepare("update sessions set clan = ? where user = ?"),
     setRoles: db.prepare("update sessions set admin = ?, clan = ?, checked = ? where id = ?"),
     session: db.prepare(
       "select u.id, u.name, u.avatar, s.admin, s.clan from sessions s join users u on u.id = s.user where s.id = ? and s.expires > ?",
@@ -739,7 +747,7 @@ export function open(file: string) {
       }
       return [...out.values()].sort((a, b) => b.id - a.id);
     },
-    isClan: (user: string) => n(q.clanOf.get(user)) === 1,
+    isClan: (user: string) => n(q.clanOf.get(user, Date.now())) === 1,
     authorOf: (id: string) =>
       (q.owner.get(id) as { author: string | null } | undefined)?.author ?? null,
     makeRoom(user: string, need: number, cap: number) {
@@ -776,13 +784,16 @@ export function open(file: string) {
       const now = Date.now();
       q.expire.run(now);
       q.user.run(u.id, u.name, u.avatar, now);
+      q.setClan.run(clan ? 1 : 0, u.id);
       q.login.run(sid, u.id, admin ? 1 : 0, clan ? 1 : 0, token ?? null, now, expires);
       return sid;
     },
     sessionMeta: (sid: string) =>
       q.sessionMeta.get(sid) as { token: string | null; checked: number } | undefined,
-    setRoles: (sid: string, admin: boolean, clan: boolean, at: number) =>
-      void q.setRoles.run(admin ? 1 : 0, clan ? 1 : 0, at, sid),
+    setRoles(sid: string, user: string, admin: boolean, clan: boolean, at: number) {
+      q.setClan.run(clan ? 1 : 0, user);
+      q.setRoles.run(admin ? 1 : 0, clan ? 1 : 0, at, sid);
+    },
     session(sid: string): User | undefined {
       const r = q.session.get(sid, Date.now()) as
         (Omit<User, "admin" | "clan"> & { admin: number; clan: number }) | undefined;
