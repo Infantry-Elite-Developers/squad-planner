@@ -20,43 +20,6 @@ export type Mobility = {
 };
 export type Route = { points: Point[]; arrivals?: number[]; metres: number; seconds: number };
 
-export function withLaunch(route: Route, mobility: Mobility): Route {
-  const { points, metres } = route;
-  const speed = mobility.kmh / 3.6;
-  const arrivals = [...(route.arrivals ?? [0, route.seconds])];
-  const firstLeg = Math.min(60, metres);
-  let launchDistance = 0;
-  let launchTime = 0;
-  for (let i = 1; i < points.length && launchDistance < firstLeg; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    const leg = Math.hypot(a.x - b.x, a.y - b.y);
-    if (!leg) continue;
-    const initial = Math.min(leg, firstLeg - launchDistance);
-    launchDistance += initial;
-    launchTime += (initial / leg) * (arrivals[i] - arrivals[i - 1]);
-  }
-  const launchSpeed = launchTime > 0 ? launchDistance / launchTime : speed;
-  const acceleration = mobility.acceleration ?? 0;
-  const rate = acceleration > 0 ? speed / acceleration : Infinity;
-  const peak = Math.min(launchSpeed, Math.sqrt(2 * rate * metres));
-  const extra = rate === Infinity ? 0 : peak / rate - (peak * peak) / (2 * rate * launchSpeed);
-  const shift = mobility.shifts;
-  const shiftTime = shift
-    ? shift.seconds * shift.thresholds.filter((kmh) => kmh < peak * 3.6).length
-    : 0;
-  for (let i = 0; i < arrivals.length; i++) {
-    const progress = launchTime > 0 ? Math.min(1, arrivals[i] / launchTime) : 1;
-    arrivals[i] += mobility.start + progress * (extra + shiftTime);
-  }
-  return {
-    points,
-    arrivals,
-    metres,
-    seconds: route.seconds + mobility.start + extra + shiftTime,
-  };
-}
-
 export function routePosition({ points, arrivals, seconds }: Route, time: number): Point {
   if (time <= 0 || !seconds) return points[0];
   if (time >= seconds) return points[points.length - 1];
@@ -331,10 +294,38 @@ export function navigate(
       for (let i = 1; i < points.length; i++) {
         arrivals.push(arrivals[i - 1] + cost(points[i - 1], points[i]));
       }
-      return withLaunch(
-        { points, arrivals, metres, seconds: arrivals[arrivals.length - 1] },
-        mobility,
-      );
+      const elapsed = arrivals[points.length - 1];
+      const firstLeg = Math.min(60, metres);
+      let launchDistance = 0;
+      let launchTime = 0;
+      for (let i = 1; i < points.length && launchDistance < firstLeg; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        const leg = Math.hypot(a.x - b.x, a.y - b.y);
+        if (!leg) continue;
+        const initial = Math.min(leg, firstLeg - launchDistance);
+        launchDistance += initial;
+        launchTime += (initial / leg) * (arrivals[i] - arrivals[i - 1]);
+      }
+      const launchSpeed = launchTime > 0 ? launchDistance / launchTime : speed;
+      const acceleration = mobility.acceleration ?? 0;
+      const rate = acceleration > 0 ? speed / acceleration : Infinity;
+      const peak = Math.min(launchSpeed, Math.sqrt(2 * rate * metres));
+      const extra = rate === Infinity ? 0 : peak / rate - (peak * peak) / (2 * rate * launchSpeed);
+      const shift = mobility.shifts;
+      const shiftTime = shift
+        ? shift.seconds * shift.thresholds.filter((kmh) => kmh < peak * 3.6).length
+        : 0;
+      for (let i = 0; i < arrivals.length; i++) {
+        const progress = launchTime > 0 ? Math.min(1, arrivals[i] / launchTime) : 1;
+        arrivals[i] += mobility.start + progress * (extra + shiftTime);
+      }
+      return {
+        points,
+        arrivals,
+        metres,
+        seconds: elapsed + mobility.start + extra + shiftTime,
+      };
     }
     visited[id] = 1;
     const a = point(id);

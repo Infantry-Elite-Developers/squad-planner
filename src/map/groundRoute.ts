@@ -2,8 +2,45 @@ import type { Heights } from "../heights.ts";
 import type { Point } from "./coords.ts";
 import { nearestOpen, timeField, trace, variants, type Speeds } from "./field.ts";
 import { decodeGround, type Ground } from "./ground.ts";
-import { withLaunch, type EndpointIssue, type Mobility } from "./navigation.ts";
+import type { EndpointIssue, Mobility, Route } from "./navigation.ts";
 import { groundSpeeds } from "./pace.ts";
+
+function withLaunch(route: Route, mobility: Mobility): Route {
+  const { points, metres } = route;
+  const speed = mobility.kmh / 3.6;
+  const arrivals = [...(route.arrivals ?? [0, route.seconds])];
+  const firstLeg = Math.min(60, metres);
+  let launchDistance = 0;
+  let launchTime = 0;
+  for (let i = 1; i < points.length && launchDistance < firstLeg; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    const leg = Math.hypot(a.x - b.x, a.y - b.y);
+    if (!leg) continue;
+    const initial = Math.min(leg, firstLeg - launchDistance);
+    launchDistance += initial;
+    launchTime += (initial / leg) * (arrivals[i] - arrivals[i - 1]);
+  }
+  const launchSpeed = launchTime > 0 ? launchDistance / launchTime : speed;
+  const acceleration = mobility.acceleration ?? 0;
+  const rate = acceleration > 0 ? speed / acceleration : Infinity;
+  const peak = Math.min(launchSpeed, Math.sqrt(2 * rate * metres));
+  const extra = rate === Infinity ? 0 : peak / rate - (peak * peak) / (2 * rate * launchSpeed);
+  const shift = mobility.shifts;
+  const shiftTime = shift
+    ? shift.seconds * shift.thresholds.filter((kmh) => kmh < peak * 3.6).length
+    : 0;
+  for (let i = 0; i < arrivals.length; i++) {
+    const progress = launchTime > 0 ? Math.min(1, arrivals[i] / launchTime) : 1;
+    arrivals[i] += mobility.start + progress * (extra + shiftTime);
+  }
+  return {
+    points,
+    arrivals,
+    metres,
+    seconds: route.seconds + mobility.start + extra + shiftTime,
+  };
+}
 
 export async function openGround(file: ArrayBuffer): Promise<Ground | null> {
   const head = new Uint8Array(file, 0, Math.min(2, file.byteLength));
