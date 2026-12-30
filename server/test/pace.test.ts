@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import borders from "../../src/data/borders.json" with { type: "json" };
@@ -68,7 +68,10 @@ const open = (path: string) => {
   return new Uint8Array(file[0] === 0x1f ? gunzipSync(file) : file);
 };
 
-test("a truck on harju keeps to the road and the map is quick", (t) => {
+const heightsUrl = new URL("../../public/heights/v2/harju.bin", import.meta.url);
+const skip = !existsSync(heightsUrl) && "нет файла высот";
+
+test("a truck on harju keeps to the road and the map is quick", { skip }, (t) => {
   const ground = decodeGround(open("navigation/harju-ground.bin").buffer)!;
   const heights = decode(open("heights/v2/harju.bin"), 2)!;
   const began = performance.now();

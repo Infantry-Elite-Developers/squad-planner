@@ -8,7 +8,7 @@ import {
   type Page,
   type WebSocketRoute,
 } from "@playwright/test";
-import { api, count, online, open, place, plan, steps, tactics, uniq } from "./util.ts";
+import { api, count, online, open, place, plain, plan, steps, tactics, uniq } from "./util.ts";
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
@@ -4413,6 +4413,7 @@ test("the more menu leads to the page about the planner", async ({ browser }) =>
 
 test("navigator offers a repeat when the ground map does not load", async ({ browser }) => {
   const p = await open(browser, null);
+  await plain(p.context());
   let broken = true;
   await p
     .context()

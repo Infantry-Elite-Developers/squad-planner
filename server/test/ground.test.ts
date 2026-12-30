@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import borders from "../../src/data/borders.json" with { type: "json" };
@@ -61,6 +61,8 @@ const open = (path: string) => {
   const file = readFileSync(new URL(`../../public/${path}`, import.meta.url));
   return new Uint8Array(file[0] === 0x1f ? gunzipSync(file) : file);
 };
+const noHeights = (id: string) =>
+  !existsSync(new URL(`../../public/heights/v2/${id}.bin`, import.meta.url)) && "нет файла высот";
 const clumsiest: Mobility = {
   start: 0,
   kmh: 45,
@@ -83,7 +85,7 @@ const LANDING = new Set([
 ]);
 
 for (const id of groundMaps as string[]) {
-  test(`every ${id} main reaches the other one`, () => {
+  test(`every ${id} main reaches the other one`, { skip: noHeights(id) }, () => {
     const [width, height] = sizes.get(id)!;
     const ground = decodeGround(open(`navigation/${id}-ground.bin`).buffer)!;
     assert.equal(ground.step, 2);
