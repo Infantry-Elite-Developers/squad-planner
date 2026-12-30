@@ -91,7 +91,7 @@ export function organizations(db: DatabaseSync) {
   const allMembers = db.prepare(`select u.id, u.name, u.avatar from organization_members m
     join users u on u.id=m.user where m.organization=? order by u.name`);
   const clanMembers = db.prepare(`select u.id, u.name, u.avatar from users u
-    where exists (select 1 from sessions s where s.user=u.id and s.expires>? and (s.clan or s.admin))
+    where exists (select 1 from sessions s where s.user=u.id and s.expires>? and s.clan = 1)
     order by u.name`);
   const members = db.prepare(`select u.id, u.name, u.avatar from organization_members m
     join users u on u.id = m.user where m.organization = ? order by u.name`);
@@ -135,7 +135,7 @@ export function organizations(db: DatabaseSync) {
     },
     get: (id: string) => get.get(id) as { id: string; name: string; owner: string } | undefined,
     list: (user: User) => [
-      ...(user.clan || user.admin ? [clanOrganization] : []),
+      ...(user.clan ? [clanOrganization] : []),
       ...(list.all(user.id) as { id: string; name: string; owner: string }[]),
     ],
     all: () => {

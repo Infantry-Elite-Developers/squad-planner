@@ -179,7 +179,7 @@ export default function Tactics({
   live,
   onLive,
 }: Props) {
-  const inClan = !!(me && (me.clan || me.admin));
+  const inClan = !!me?.clan;
   const [list, setList] = useState<Tactic[] | "err" | null>(null);
   const [tick, setTick] = useState(0);
   const [name, setName] = useState("");
