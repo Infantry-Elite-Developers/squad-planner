@@ -19,6 +19,7 @@
     "factions": "node tools/factions.ts",
     "layers": "node tools/layers.ts",
     "heights": "node tools/heights.ts",
+    "ground": "node tools/ground.ts",
     "load": "node tools/load.ts",
     "units": "node tools/units.ts",
     "weapons": "node tools/weapons.ts",
