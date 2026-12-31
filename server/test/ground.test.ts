@@ -61,8 +61,10 @@ const open = (path: string) => {
   const file = readFileSync(new URL(`../../public/${path}`, import.meta.url));
   return new Uint8Array(file[0] === 0x1f ? gunzipSync(file) : file);
 };
-const noHeights = (id: string) =>
-  !existsSync(new URL(`../../public/heights/v2/${id}.bin`, import.meta.url)) && "нет файла высот";
+const heightPath = (id: string) =>
+  ["v2/" + id, id].find((path) =>
+    existsSync(new URL("../../public/heights/" + path + ".bin", import.meta.url)),
+  );
 const clumsiest: Mobility = {
   start: 0,
   kmh: 45,
@@ -85,31 +87,36 @@ const LANDING = new Set([
 ]);
 
 for (const id of groundMaps as string[]) {
-  test(`every ${id} main reaches the other one`, { skip: noHeights(id) }, () => {
-    const [width, height] = sizes.get(id)!;
-    const ground = decodeGround(open(`navigation/${id}-ground.bin`).buffer)!;
-    assert.equal(ground.step, 2);
-    assert.equal(ground.cols, Math.ceil(width / 2));
-    assert.equal(ground.rows, Math.ceil(height / 2));
-    const heights = decode(open(`heights/v2/${id}.bin`), 2)!;
-    const failed: string[] = [];
-    const seen = new Map<string, { speeds: Speeds; field: Field | null }>();
-    for (const layer of (layers as unknown as Layers)[id]?.layers ?? []) {
-      if (!layer.mains || LANDING.has(layer.id)) continue;
-      const border =
-        (borders as unknown as Borders)[layer.id] ?? (borders as unknown as Borders)[id] ?? [];
-      const mains = layer.mains.map(([x, y]) => ({ x, y }));
-      const key = JSON.stringify(border);
-      let known = seen.get(key);
-      if (!known) {
-        const speeds = groundSpeeds(ground, heights, width, height, border, clumsiest);
-        known = { speeds, field: null };
-        seen.set(key, known);
+  test(
+    `every ${id} main reaches the other one`,
+    { skip: !heightPath(id) && "нет файла высот" },
+    () => {
+      const [width, height] = sizes.get(id)!;
+      const ground = decodeGround(open(`navigation/${id}-ground.bin`).buffer)!;
+      assert.equal(ground.step, 2);
+      assert.equal(ground.cols, Math.ceil(width / 2));
+      assert.equal(ground.rows, Math.ceil(height / 2));
+      const path = heightPath(id)!;
+      const heights = decode(open("heights/" + path + ".bin"), path.startsWith("v2/") ? 2 : 1)!;
+      const failed: string[] = [];
+      const seen = new Map<string, { speeds: Speeds; field: Field | null }>();
+      for (const layer of (layers as unknown as Layers)[id]?.layers ?? []) {
+        if (!layer.mains || LANDING.has(layer.id)) continue;
+        const border =
+          (borders as unknown as Borders)[layer.id] ?? (borders as unknown as Borders)[id] ?? [];
+        const mains = layer.mains.map(([x, y]) => ({ x, y }));
+        const key = JSON.stringify(border);
+        let known = seen.get(key);
+        if (!known) {
+          const speeds = groundSpeeds(ground, heights, width, height, border, clumsiest);
+          known = { speeds, field: null };
+          seen.set(key, known);
+        }
+        known.field ??= timeField(known.speeds, mains[0]);
+        const { field } = known;
+        if (!field || mains.some((main) => secondsAt(field, main) === null)) failed.push(layer.id);
       }
-      known.field ??= timeField(known.speeds, mains[0]);
-      const { field } = known;
-      if (!field || mains.some((main) => secondsAt(field, main) === null)) failed.push(layer.id);
-    }
-    assert.deepEqual(failed, []);
-  });
+      assert.deepEqual(failed, []);
+    },
+  );
 }
