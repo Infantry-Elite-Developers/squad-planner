@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
+import { decode } from "../../src/heights.ts";
 import { encodeGround, KINDS } from "../../src/map/ground.ts";
 import { openGround, planOnGround } from "../../src/map/groundRoute.ts";
 import type { Mobility } from "../../src/map/navigation.ts";
@@ -73,3 +75,48 @@ test("Harju protects the river by the airstrip and keeps the road bridge open", 
   assert.ok((await plan(bridge)).route);
   assert.ok((await plan(southBank)).route);
 });
+
+const manicouaganHeight = [
+  "public/heights/v2/manicouagan.bin",
+  "public/heights/manicouagan.bin",
+].find((path) => existsSync(path));
+test(
+  "Manicouagan keeps a truck on the western road where the ground export marks it as grass",
+  { skip: !manicouaganHeight },
+  async () => {
+    const size = 4031;
+    const raw = readFileSync(manicouaganHeight!);
+    const heights = decode(
+      raw[0] === 31 ? gunzipSync(raw) : raw,
+      manicouaganHeight!.includes("/v2/") ? 2 : 1,
+    );
+    assert.ok(heights);
+    const file = Uint8Array.from(readFileSync("public/navigation/manicouagan-ground.bin")).buffer;
+    const border: [number, number][] = [
+      [270, 875],
+      [610, 875],
+      [610, 1730],
+      [270, 1730],
+    ];
+    const { route } = await planOnGround(
+      file,
+      heights,
+      size,
+      size,
+      border,
+      { ...truck, kmh: 45, uphill: 0.45, fordingDepth: 0.55, clearance: 1.4 },
+      { x: 365, y: 940 },
+      { x: 473, y: 1605 },
+      { id: "manicouagan" },
+    );
+    assert.ok(route);
+    const y = 1280;
+    const next = route.points.findIndex(
+      (point, index) => point.y >= y && route.points[index - 1]?.y < y,
+    );
+    assert.ok(next > 0);
+    const [a, b] = [route.points[next - 1], route.points[next]];
+    const x = a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
+    assert.ok(Math.abs(x - 433) <= 8, "truck left the western road");
+  },
+);

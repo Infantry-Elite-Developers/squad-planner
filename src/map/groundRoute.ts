@@ -1,7 +1,7 @@
 import type { Heights } from "../heights.ts";
 import type { Point } from "./coords.ts";
 import { nearestOpen, timeField, trace, variants, type Speeds } from "./field.ts";
-import { BRIDGE, decodeGround, type Ground } from "./ground.ts";
+import { BRIDGE, decodeGround, KINDS, type Ground } from "./ground.ts";
 import { inside, type EndpointIssue, type Mobility, type Route } from "./navigation.ts";
 import { harjuRiver, mappedWaterSurface } from "./navigationSurfaces.ts";
 import { groundSpeeds } from "./pace.ts";
@@ -69,6 +69,7 @@ export async function planOnGround(
   )
     throw new Error("ground");
   if (options.id === "harju") applyHarjuCrossings(ground, width, height);
+  if (options.id === "manicouagan") restoreManicouaganRoad(ground, width, height);
   const speeds = groundSpeeds(ground, heights, width, height, border, mobility);
   const startIssue = issue(ground, speeds, start, options.fromBase ? 48 : 0);
   const finishIssue = issue(ground, speeds, finish, 0);
@@ -116,6 +117,70 @@ function applyHarjuCrossings(ground: Ground, width: number, height: number) {
       ) {
         ground.kind[i] &= ~BRIDGE;
         ground.depth[i] = 254;
+      }
+    }
+  }
+}
+
+const manicouaganRoad = [
+  [228, 325],
+  [309, 350],
+  [384, 390],
+  [427, 422],
+  [497, 465],
+  [562, 503],
+  [632, 565],
+  [656, 615],
+  [635, 664],
+  [583, 699],
+  [511, 726],
+  [443, 747],
+  [390, 774],
+  [341, 814],
+  [331, 852],
+  [341, 895],
+  [368, 949],
+  [387, 1016],
+  [409, 1086],
+  [433, 1153],
+  [446, 1218],
+  [433, 1298],
+  [446, 1373],
+  [486, 1440],
+  [476, 1534],
+  [473, 1604],
+  [476, 1674],
+  [465, 1741],
+  [473, 1835],
+] as const;
+
+function restoreManicouaganRoad(ground: Ground, width: number, height: number) {
+  const { step, cols, rows, kind, depth } = ground;
+  const asphalt = KINDS.indexOf("asphalt");
+  const gravel = KINDS.indexOf("gravel");
+  const surfaces = new Set(["asphalt", "asphaltwet", "concrete", "brick", "gravel", "dirtgravel"]);
+  const radius = 4;
+  for (let i = 1; i < manicouaganRoad.length; i++) {
+    const [from, to] = [manicouaganRoad[i - 1], manicouaganRoad[i]].map(([x, y]) => ({
+      x: (x * width) / 4031,
+      y: (y * height) / 4031,
+    }));
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const lengthSq = dx * dx + dy * dy;
+    const left = Math.max(0, Math.floor((Math.min(from.x, to.x) - radius) / step));
+    const right = Math.min(cols - 1, Math.floor((Math.max(from.x, to.x) + radius) / step));
+    const top = Math.max(0, Math.floor((Math.min(from.y, to.y) - radius) / step));
+    const bottom = Math.min(rows - 1, Math.floor((Math.max(from.y, to.y) + radius) / step));
+    for (let row = top; row <= bottom; row++) {
+      for (let col = left; col <= right; col++) {
+        const cell = row * cols + col;
+        if (depth[cell] || surfaces.has(KINDS[kind[cell] & 63])) continue;
+        const x = (col + 0.5) * step - from.x;
+        const y = (row + 0.5) * step - from.y;
+        const along = Math.max(0, Math.min(1, (x * dx + y * dy) / lengthSq));
+        if (Math.hypot(x - along * dx, y - along * dy) <= radius)
+          kind[cell] = (kind[cell] & 192) | (i <= 15 ? asphalt : gravel);
       }
     }
   }
