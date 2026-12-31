@@ -1,16 +1,24 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import borders from "../../src/data/borders.json" with { type: "json" };
-import { decode, type Heights } from "../../src/heights.ts";
 import { timeField, trace } from "../../src/map/field.ts";
-import { BRIDGE, decodeGround, FENCE, KINDS, type Ground } from "../../src/map/ground.ts";
+import {
+  BRIDGE,
+  decodeGround,
+  FENCE,
+  KINDS,
+  RAMP,
+  WALL,
+  type Ground,
+} from "../../src/map/ground.ts";
+import type { Mobility } from "../../src/map/navigation.ts";
 import { groundSpeeds } from "../../src/map/pace.ts";
 
 const DEEP = 254;
+const ROADS = new Set(["asphalt", "concrete", "gravel", "dirtgravel"]);
 const side = 200;
-const flat: Heights = { w: 2, h: 2, fx: 1, fy: 1, k: 1, z: new Uint16Array(4) };
 const truck = {
   start: 0,
   kmh: 64,
@@ -21,7 +29,7 @@ const truck = {
   runningGear: 0,
   fordingDepth: 0.55,
 } as const;
-const field = (change: (ground: Ground) => void) => {
+const field = (change: (ground: Ground) => void, who: Mobility = truck) => {
   const cells = side * side;
   const ground: Ground = {
     step: 2,
@@ -30,9 +38,10 @@ const field = (change: (ground: Ground) => void) => {
     kind: new Uint8Array(cells).fill(KINDS.indexOf("grass")),
     depth: new Uint8Array(cells),
     gap: new Uint8Array(cells).fill(255),
+    slope: new Uint8Array(cells),
   };
   change(ground);
-  return groundSpeeds(ground, flat, side * 2, side * 2, [], truck).at;
+  return groundSpeeds(ground, [], who).at;
 };
 
 test("shallow water is never faster than its bed", () => {
@@ -63,25 +72,60 @@ test("a tree stops a truck and a fence only slows it", () => {
   assert.ok(at[1010] > 0 && at[1010] < at[1020] / 5);
 });
 
+test("roads cross under a bridge without joining it", () => {
+  const cells = side * side;
+  const deck = Array.from({ length: 41 }, (_, k) =>
+    [100, 101].map((y) => y * side + 80 + k),
+  ).flat();
+  const road = KINDS.indexOf("asphalt");
+  const ground: Ground = {
+    step: 2,
+    cols: side,
+    rows: side,
+    kind: new Uint8Array(cells).fill(road),
+    depth: new Uint8Array(cells),
+    gap: new Uint8Array(cells).fill(25),
+    slope: new Uint8Array(cells),
+    under: {
+      cell: Uint32Array.from(deck).sort(),
+      kind: new Uint8Array(deck.length).fill(road),
+      depth: new Uint8Array(deck.length),
+      gap: new Uint8Array(deck.length).fill(25),
+      slope: new Uint8Array(deck.length),
+    },
+  };
+  for (const i of deck) ground.kind[i] |= BRIDGE;
+  for (const y of [100, 101]) for (const x of [79, 121]) ground.gap[y * side + x] |= RAMP;
+  const times = timeField(groundSpeeds(ground, [], truck), { x: 201, y: 171 })!;
+  assert.ok(Math.abs(trace(times, { x: 201, y: 231 })!.metres - 60) < 2);
+  assert.ok(trace(times, { x: 201, y: 201 })!.metres > 80);
+  ground.under!.gap.fill(0);
+  const shut = timeField(groundSpeeds(ground, [], truck), { x: 201, y: 171 })!;
+  assert.ok(trace(shut, { x: 201, y: 231 })!.metres > 90);
+});
+
 const open = (path: string) => {
   const file = readFileSync(new URL(`../../public/${path}`, import.meta.url));
   return new Uint8Array(file[0] === 0x1f ? gunzipSync(file) : file);
 };
 
-const harjuFile = ["v2/harju", "harju"].find((path) =>
-  existsSync(new URL("../../public/heights/" + path + ".bin", import.meta.url)),
-);
-const skip = !harjuFile && "нет файла высот";
+test("a wall stops a soldier and a tree does not", () => {
+  const soldier = { start: 0, kmh: 13, uphill: 0.6, downhill: 0.8, runningGear: 2 } as const;
+  const at = field((ground) => {
+    ground.gap[1000] = 0;
+    ground.kind[1010] |= WALL;
+    ground.slope[1020] = 32;
+  }, soldier);
+  assert.ok(at[1000] > 0);
+  assert.equal(at[1010], 0);
+  assert.equal(at[1020], 0);
+});
 
-test("a truck on Harju keeps to paved roads", { skip }, (t) => {
+test("a truck on Harju keeps to roads", (t) => {
   const ground = decodeGround(open("navigation/harju-ground.bin").buffer)!;
-  const heights = decode(
-    open("heights/" + harjuFile + ".bin"),
-    harjuFile?.startsWith("v2/") ? 2 : 1,
-  )!;
   const began = performance.now();
   const border = (borders as unknown as Record<string, [number, number][]>).harju;
-  const speeds = groundSpeeds(ground, heights, 4032, 4032, border, truck);
+  const speeds = groundSpeeds(ground, border, truck);
   const times = timeField(speeds, { x: 1309, y: 1376 })!;
   const took = performance.now() - began;
   const route = trace(times, { x: 2312, y: 1041 })!;
@@ -96,13 +140,13 @@ test("a truck on Harju keeps to paved roads", { skip }, (t) => {
       const y = a.y + ((b.y - a.y) * j) / parts;
       const i = Math.floor(y / 2) * ground.cols + Math.floor(x / 2);
       all++;
-      if (KINDS[ground.kind[i] & 63] === "asphalt") paved++;
+      if (ROADS.has(KINDS[ground.kind[i] & 31])) paved++;
       blocked = speeds.at[i] > 0 ? 0 : blocked + 1;
       assert.ok(blocked < 2, `${x}, ${y}`);
     }
   }
   t.diagnostic(
-    `${Math.round(took)} мс, ${Math.round(route.metres)} м, ${Math.round(route.seconds)} с, асфальт ${Math.round((paved / all) * 100)}%`,
+    `${Math.round(took)} мс, ${Math.round(route.metres)} м, ${Math.round(route.seconds)} с, по дороге ${Math.round((paved / all) * 100)}%`,
   );
-  assert.ok(paved / all >= 0.7);
+  assert.ok(paved / all >= 0.85);
 });

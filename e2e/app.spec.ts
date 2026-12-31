@@ -4435,7 +4435,9 @@ test("navigator falls back to sampled data when the ground map does not load", a
 }) => {
   const p = await open(browser, null);
   await plain(p.context());
-  await p.context().route("**/navigation/*-ground.bin", (r) => r.fulfill({ status: 500 }));
+  await p
+    .context()
+    .route(/\/navigation\/[^/]+-ground\.bin(?:\?|$)/, (r) => r.fulfill({ status: 500 }));
   await p.getByRole("button", { name: "Навигатор" }).click();
   const box = (await p.locator(".leaflet-container").boundingBox())!;
   await p.mouse.click(box.x + box.width / 2 - 120, box.y + box.height / 2 - 60);
@@ -4444,4 +4446,27 @@ test("navigator falls back to sampled data when the ground map does not load", a
   const repeat = p.locator(".navigator").getByRole("button", { name: "Повторить" });
   await expect(p.locator(".navigator")).toContainText(/\d:\d\d/);
   await expect(repeat).toBeHidden();
+});
+
+test("navigator plays a route from the new ground grid without a separate heightmap", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.context().route("**/heights/**/*.bin", (r) => r.fulfill({ status: 404 }));
+  const grid = p.waitForResponse(
+    (response) => response.url().includes("-ground.bin?v=2") && response.ok(),
+  );
+  await p.getByRole("button", { name: "Навигатор" }).click();
+  for (const [label, gridRef] of [
+    ["Старт", "E6-7-2"],
+    ["Финиш", "F4-3-1"],
+  ]) {
+    const field = p.getByRole("textbox", { name: label });
+    await field.fill(gridRef);
+    await field.press("Enter");
+  }
+  await grid;
+  await expect(p.locator(".navigator-route-badge span").first()).toBeVisible();
+  await p.getByRole("button", { name: "Проиграть маршруты" }).click();
+  await expect(p.locator(".navigator-moving").first()).toBeVisible();
 });

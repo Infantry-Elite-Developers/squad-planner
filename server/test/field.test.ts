@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  DECK,
+  RAMP,
   nearestOpen,
   secondsAt,
   timeField,
@@ -107,4 +109,19 @@ test("other routes on a long way are visibly apart from the first one", () => {
   assert.ok(others.length > 0);
   for (const { points } of others)
     assert.ok(Math.max(...points.map(({ y }) => Math.abs(y - 1001))) >= 80);
+});
+
+test("a bridge deck is inaccessible from plain terrain in both directions", () => {
+  const size = 8;
+  const speeds = plain((x, y) => (y === 2 && x >= 2 && x <= 4 ? 10 : 0), size);
+  const side = new Uint8Array(size ** 2);
+  side[2 * size + 3] = DECK;
+  speeds.tiers = { cell: new Uint32Array(0), lower: new Int32Array(side.length), side };
+  const land = { x: 5, y: 5 };
+  const deck = { x: 7, y: 5 };
+  assert.equal(secondsAt(timeField(speeds, land)!, deck), null);
+  assert.equal(secondsAt(timeField(speeds, deck)!, land), null);
+  side[2 * size + 2] = RAMP;
+  assert.ok(trace(timeField(speeds, land)!, deck));
+  assert.ok(trace(timeField(speeds, deck)!, land));
 });
