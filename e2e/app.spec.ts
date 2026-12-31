@@ -8,7 +8,7 @@ import {
   type Page,
   type WebSocketRoute,
 } from "@playwright/test";
-import { api, count, online, open, place, plan, steps, tactics, uniq } from "./util.ts";
+import { api, count, online, open, place, plain, plan, steps, tactics, uniq } from "./util.ts";
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
@@ -4409,4 +4409,20 @@ test("the more menu leads to the page about the planner", async ({ browser }) =>
   const p = await open(browser, null);
   await p.locator(".more-btn").click();
   await expect(p.locator(".more a", { hasText: "О планере" })).toHaveAttribute("href", "/about/");
+});
+
+test("navigator falls back to sampled data when the ground map does not load", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await plain(p.context());
+  await p.context().route("**/navigation/*-ground.bin", (r) => r.fulfill({ status: 500 }));
+  await p.getByRole("button", { name: "Навигатор" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.mouse.click(box.x + box.width / 2 - 120, box.y + box.height / 2 - 60);
+  await expect(p.locator(".navigator")).toContainText("Поставь точку финиша");
+  await p.mouse.click(box.x + box.width / 2 - 60, box.y + box.height / 2 - 120);
+  const repeat = p.locator(".navigator").getByRole("button", { name: "Повторить" });
+  await expect(p.locator(".navigator")).toContainText(/\d:\d\d/);
+  await expect(repeat).toBeHidden();
 });
