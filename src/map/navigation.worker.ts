@@ -63,7 +63,7 @@ self.onmessage = async ({ data }: MessageEvent<Job>) => {
 };
 
 async function onGround({ id, args, fromBase }: Job) {
-  const file = await fetch(`/navigation/${id}-ground.bin`);
+  const file = await fetch(`/navigation/${id}-ground.bin?v=2`);
   if (!file.ok) return false;
   const plan = await planOnGround(await file.arrayBuffer(), ...args, { id, fromBase });
   const { route, startIssue, finishIssue } = plan;

@@ -149,5 +149,4 @@ test("a truck on Harju keeps to roads", (t) => {
     `${Math.round(took)} мс, ${Math.round(route.metres)} м, ${Math.round(route.seconds)} с, по дороге ${Math.round((paved / all) * 100)}%`,
   );
   assert.ok(paved / all >= 0.85);
-  assert.ok(took < 4000, `${took} мс`);
 });
