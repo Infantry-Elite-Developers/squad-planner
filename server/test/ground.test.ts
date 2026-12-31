@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import borders from "../../src/data/borders.json" with { type: "json" };
 import layers from "../../src/data/layers.json" with { type: "json" };
 import groundMaps from "../../src/data/navigation-ground-maps.json" with { type: "json" };
-import { decode } from "../../src/heights.ts";
 import { repairRoadGaps } from "../../src/map/groundRoads.ts";
 import { secondsAt, timeField, type Field, type Speeds } from "../../src/map/field.ts";
 import type { Mobility } from "../../src/map/navigation.ts";
 import { groundSpeeds } from "../../src/map/pace.ts";
 import {
   BRIDGE,
-  DEEP_UNKNOWN,
   decodeGround,
   encodeGround,
   FENCE,
@@ -32,15 +30,29 @@ const small: Ground = {
     KINDS.indexOf("sand"),
     KINDS.indexOf("dirtgravel"),
   ]),
-  depth: Uint8Array.from([0, 0, 0, DEEP_UNKNOWN, 7, 0]),
+  depth: Uint8Array.from([0, 0, 0, 254, 7, 0]),
   gap: Uint8Array.from([255, 3, 40, 0, 12, 90]),
+  slope: Uint8Array.from([0, 5, 0, 60, 255, 1]),
 };
 const bytes = (ground: Ground) => encodeGround(ground).slice().buffer;
 
 test("ground grid survives a round trip", () => {
   assert.equal(KINDS[0], "");
-  assert.ok(KINDS.length <= 64);
+  assert.ok(KINDS.length <= 32);
   assert.deepEqual(decodeGround(bytes(small)), small);
+});
+
+test("a road under a bridge survives a round trip", () => {
+  const under = {
+    cell: Uint32Array.from([2, 4]),
+    kind: Uint8Array.from([KINDS.indexOf("asphalt"), KINDS.indexOf("dirt") | FENCE]),
+    depth: Uint8Array.from([0, 9]),
+    gap: Uint8Array.from([25, 4]),
+    slope: Uint8Array.from([0, 3]),
+  };
+  assert.deepEqual(decodeGround(bytes({ ...small, under })), { ...small, under });
+  const outside = { ...under, cell: Uint32Array.from([2, 6]) };
+  assert.equal(decodeGround(bytes({ ...small, under: outside })), null);
 });
 
 test("a truncated ground file is rejected", () => {
@@ -62,10 +74,6 @@ const open = (path: string) => {
   const file = readFileSync(new URL(`../../public/${path}`, import.meta.url));
   return new Uint8Array(file[0] === 0x1f ? gunzipSync(file) : file);
 };
-const heightPath = (id: string) =>
-  ["v2/" + id, id].find((path) =>
-    existsSync(new URL("../../public/heights/" + path + ".bin", import.meta.url)),
-  );
 const clumsiest: Mobility = {
   start: 0,
   kmh: 45,
@@ -88,37 +96,31 @@ const LANDING = new Set([
 ]);
 
 for (const id of groundMaps as string[]) {
-  test(
-    `every ${id} main reaches the other one`,
-    { skip: !heightPath(id) && "нет файла высот" },
-    () => {
-      const [width, height] = sizes.get(id)!;
-      const ground = decodeGround(open(`navigation/${id}-ground.bin`).buffer)!;
-      assert.equal(ground.step, 2);
-      assert.equal(ground.cols, Math.ceil(width / 2));
-      assert.equal(ground.rows, Math.ceil(height / 2));
-      repairRoadGaps(ground);
-      const path = heightPath(id)!;
-      const heights = decode(open("heights/" + path + ".bin"), path.startsWith("v2/") ? 2 : 1)!;
-      const failed: string[] = [];
-      const seen = new Map<string, { speeds: Speeds; field: Field | null }>();
-      for (const layer of (layers as unknown as Layers)[id]?.layers ?? []) {
-        if (!layer.mains || LANDING.has(layer.id)) continue;
-        const border =
-          (borders as unknown as Borders)[layer.id] ?? (borders as unknown as Borders)[id] ?? [];
-        const mains = layer.mains.map(([x, y]) => ({ x, y }));
-        const key = JSON.stringify(border);
-        let known = seen.get(key);
-        if (!known) {
-          const speeds = groundSpeeds(ground, heights, width, height, border, clumsiest);
-          known = { speeds, field: null };
-          seen.set(key, known);
-        }
-        known.field ??= timeField(known.speeds, mains[0]);
-        const { field } = known;
-        if (!field || mains.some((main) => secondsAt(field, main) === null)) failed.push(layer.id);
+  test(`every ${id} main reaches the other one`, () => {
+    const [width, height] = sizes.get(id)!;
+    const ground = decodeGround(open(`navigation/${id}-ground.bin`).buffer)!;
+    assert.equal(ground.step, 2);
+    assert.equal(ground.cols, Math.ceil(width / 2));
+    assert.equal(ground.rows, Math.ceil(height / 2));
+    repairRoadGaps(ground);
+    const failed: string[] = [];
+    const seen = new Map<string, { speeds: Speeds; field: Field | null }>();
+    for (const layer of (layers as unknown as Layers)[id]?.layers ?? []) {
+      if (!layer.mains || LANDING.has(layer.id)) continue;
+      const border =
+        (borders as unknown as Borders)[layer.id] ?? (borders as unknown as Borders)[id] ?? [];
+      const mains = layer.mains.map(([x, y]) => ({ x, y }));
+      const key = JSON.stringify(border);
+      let known = seen.get(key);
+      if (!known) {
+        const speeds = groundSpeeds(ground, border, clumsiest);
+        known = { speeds, field: null };
+        seen.set(key, known);
       }
-      assert.deepEqual(failed, []);
-    },
-  );
+      known.field ??= timeField(known.speeds, mains[0]);
+      const { field } = known;
+      if (!field || mains.some((main) => secondsAt(field, main) === null)) failed.push(layer.id);
+    }
+    assert.deepEqual(failed, []);
+  });
 }

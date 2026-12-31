@@ -1,4 +1,4 @@
-import { BRIDGE, FENCE, KINDS, type Ground } from "./ground.ts";
+import { BRIDGE, FENCE, GAP, KINDS, TYPE, type Ground } from "./ground.ts";
 
 const paved = new Set(["asphalt", "asphaltwet", "concrete", "brick"]);
 const gravel = new Set(["gravel", "dirtgravel"]);
@@ -19,8 +19,10 @@ export function repairRoadGaps({ step, cols, rows, kind, depth, gap }: Ground): 
   if (!maxGap) return 0;
   const repairs = new Map<number, number>();
   const dryAndClear = (index: number) =>
-    !depth[index] && !(kind[index] & (BRIDGE | FENCE)) && gap[index] >= MIN_CLEARANCE_DECIMETRES;
-  const roadAt = (index: number) => roadClass[kind[index] & 63];
+    !depth[index] &&
+    !(kind[index] & (BRIDGE | FENCE)) &&
+    (gap[index] & GAP) >= MIN_CLEARANCE_DECIMETRES;
+  const roadAt = (index: number) => roadClass[kind[index] & TYPE];
   for (let row = maxGap + 2; row < rows - maxGap - 2; row++) {
     for (let col = maxGap + 2; col < cols - maxGap - 2; col++) {
       const start = row * cols + col;
@@ -30,7 +32,7 @@ export function repairRoadGaps({ step, cols, rows, kind, depth, gap }: Ground): 
         const shift = dx + dy * cols;
         const across = dy - dx * cols;
         const first = start + shift;
-        if (!canRepair[kind[first] & 63] || !dryAndClear(first)) continue;
+        if (!canRepair[kind[first] & TYPE] || !dryAndClear(first)) continue;
         if (roadAt(start + across) !== road || roadAt(start - across) !== road) continue;
         const limit = Math.floor(maxGap / Math.hypot(dx, dy));
         for (let length = 1; length <= limit; length++) {
@@ -38,15 +40,15 @@ export function repairRoadGaps({ step, cols, rows, kind, depth, gap }: Ground): 
           if (roadAt(end) === road && dryAndClear(end)) {
             if (roadAt(end + across) === road && roadAt(end - across) === road) {
               for (let offset = 1; offset <= length; offset++)
-                repairs.set(start + offset * shift, kind[start] & 63);
+                repairs.set(start + offset * shift, kind[start] & TYPE);
             }
             break;
           }
-          if (!canRepair[kind[end] & 63] || !dryAndClear(end)) break;
+          if (!canRepair[kind[end] & TYPE] || !dryAndClear(end)) break;
         }
       }
     }
   }
-  for (const [index, surface] of repairs) kind[index] = surface;
+  for (const [index, surface] of repairs) kind[index] = (kind[index] & ~TYPE) | surface;
   return repairs.size;
 }
