@@ -154,15 +154,24 @@ export function timeField(speeds: Speeds, p: Point): Field | null {
       const cell = groundCell(speeds, i);
       const col = cell % cols;
       const row = (cell - col) / cols;
-      const tiered = side && (i !== cell || side[i] !== PLAIN);
+      const tiered = side && (i !== cell || side[cell] !== PLAIN);
       for (const { dx, dy, shift, first, other, half } of moves) {
         const c = col + dx;
         const r = row + dy;
         if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
-        if (tiered) {
+        if (
+          tiered ||
+          (side &&
+            (side[cell + shift] === DECK ||
+              (first && (side[cell + first] === DECK || side[cell + other] === DECK))))
+        ) {
           const open = (to: number) => reachable(speeds, i, cell + to).length > 0;
           if (first && (!open(first) || !open(other))) continue;
-          for (const next of reachable(speeds, i, cell + shift)) reach(i, next, now, half, slow, b);
+          for (const next of reachable(speeds, i, cell + shift)) {
+            if (Math.abs(dx) + Math.abs(dy) === 3 && !Number.isFinite(straight(speeds, i, next)))
+              continue;
+            reach(i, next, now, half, slow, b);
+          }
           continue;
         }
         const next = i + shift;

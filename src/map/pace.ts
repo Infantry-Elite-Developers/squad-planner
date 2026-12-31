@@ -127,7 +127,8 @@ function closePockets(speeds: Speeds, least: number) {
         i + cols < size ? i + cols : -1,
       ]) {
         if (next < 0) continue;
-        if (tiers && (node !== i || tiers.side[i])) reachable(speeds, node, next).forEach(add);
+        if (tiers && (node !== i || tiers.side[i] || tiers.side[next] === DECK))
+          reachable(speeds, node, next).forEach(add);
         else add(next);
       }
     }
