@@ -3,8 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { decode } from "../../src/heights.ts";
-import { encodeGround, KINDS } from "../../src/map/ground.ts";
+import { BRIDGE, encodeGround, FENCE, KINDS } from "../../src/map/ground.ts";
 import { openGround, planOnGround } from "../../src/map/groundRoute.ts";
+import { repairRoadGaps } from "../../src/map/groundRoads.ts";
 import type { Mobility } from "../../src/map/navigation.ts";
 
 const side = 500;
@@ -120,3 +121,33 @@ test(
     assert.ok(Math.abs(x - 433) <= 8, "truck left the western road");
   },
 );
+
+test("short road gaps are repaired without paving over water, fences or trees", () => {
+  const size = 20;
+  const asphalt = KINDS.indexOf("asphalt");
+  const grass = KINDS.indexOf("grass");
+  const ground = {
+    step: 2,
+    cols: size,
+    rows: size,
+    kind: new Uint8Array(size ** 2).fill(grass),
+    depth: new Uint8Array(size ** 2),
+    gap: new Uint8Array(size ** 2).fill(25),
+  };
+  const cell = (x: number, y: number) => y * size + x;
+  for (let y = 8; y <= 10; y++) {
+    for (let x = 4; x <= 15; x++) ground.kind[cell(x, y)] = asphalt;
+    for (let x = 8; x <= 9; x++) ground.kind[cell(x, y)] = grass;
+  }
+  ground.depth[cell(8, 8)] = 3;
+  ground.kind[cell(9, 8)] |= BRIDGE;
+  ground.kind[cell(8, 10)] |= FENCE;
+  ground.gap[cell(9, 10)] = 4;
+  assert.equal(repairRoadGaps(ground), 2);
+  assert.equal(ground.kind[cell(8, 9)], asphalt);
+  assert.equal(ground.kind[cell(9, 9)], asphalt);
+  assert.equal(ground.kind[cell(8, 8)], grass);
+  assert.equal(ground.kind[cell(8, 10)], grass | FENCE);
+  assert.equal(ground.kind[cell(9, 8)], grass | BRIDGE);
+  assert.equal(ground.kind[cell(9, 10)], grass);
+});

@@ -6,6 +6,7 @@ import borders from "../../src/data/borders.json" with { type: "json" };
 import layers from "../../src/data/layers.json" with { type: "json" };
 import groundMaps from "../../src/data/navigation-ground-maps.json" with { type: "json" };
 import { decode } from "../../src/heights.ts";
+import { repairRoadGaps } from "../../src/map/groundRoads.ts";
 import { secondsAt, timeField, type Field, type Speeds } from "../../src/map/field.ts";
 import type { Mobility } from "../../src/map/navigation.ts";
 import { groundSpeeds } from "../../src/map/pace.ts";
@@ -96,6 +97,7 @@ for (const id of groundMaps as string[]) {
       assert.equal(ground.step, 2);
       assert.equal(ground.cols, Math.ceil(width / 2));
       assert.equal(ground.rows, Math.ceil(height / 2));
+      repairRoadGaps(ground);
       const path = heightPath(id)!;
       const heights = decode(open("heights/" + path + ".bin"), path.startsWith("v2/") ? 2 : 1)!;
       const failed: string[] = [];

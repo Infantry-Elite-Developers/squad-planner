@@ -5,6 +5,7 @@ import { BRIDGE, decodeGround, KINDS, type Ground } from "./ground.ts";
 import { inside, type EndpointIssue, type Mobility, type Route } from "./navigation.ts";
 import { harjuRiver, mappedWaterSurface } from "./navigationSurfaces.ts";
 import { groundSpeeds } from "./pace.ts";
+import { repairRoadGaps } from "./groundRoads.ts";
 
 function withLaunch(route: Route, mobility: Mobility): Route {
   const { points, metres } = route;
@@ -70,6 +71,7 @@ export async function planOnGround(
     throw new Error("ground");
   if (options.id === "harju") applyHarjuCrossings(ground, width, height);
   if (options.id === "manicouagan") restoreManicouaganRoad(ground, width, height);
+  repairRoadGaps(ground);
   const speeds = groundSpeeds(ground, heights, width, height, border, mobility);
   const startIssue = issue(ground, speeds, start, options.fromBase ? 48 : 0);
   const finishIssue = issue(ground, speeds, finish, 0);
