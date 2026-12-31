@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { gunzipSync } from "node:zlib";
-import { decode } from "../../src/heights.ts";
 import { BRIDGE, encodeGround, FENCE, KINDS } from "../../src/map/ground.ts";
 import { openGround, planOnGround } from "../../src/map/groundRoute.ts";
 import { repairRoadGaps } from "../../src/map/groundRoads.ts";
@@ -17,13 +15,12 @@ const file = encodeGround({
   kind: new Uint8Array(cells).fill(KINDS.indexOf("asphalt")),
   depth: new Uint8Array(cells),
   gap: new Uint8Array(cells).fill(255),
+  slope: new Uint8Array(cells),
 }).slice().buffer;
-const flat = { w: 2, h: 2, fx: 1, fy: 1, k: 1, z: new Uint16Array(4) };
 const truck: Mobility = { start: 0, kmh: 65, uphill: 0.4, downhill: 0.55, runningGear: 0 };
 const drive = async (metres: number, more: Partial<Mobility> = {}) => {
   const plan = await planOnGround(
     file,
-    flat,
     side * 2,
     side * 2,
     [],
@@ -68,7 +65,7 @@ test("Harju protects the river by the airstrip and keeps the road bridge open", 
     [1430, 1510],
   ];
   const plan = (finish: typeof bank, swimKmh?: number) =>
-    planOnGround(buffer.slice(0), flat, size, size, border, { ...profile, swimKmh }, bank, finish, {
+    planOnGround(buffer.slice(0), size, size, border, { ...profile, swimKmh }, bank, finish, {
       id: "harju",
     });
   assert.equal((await plan(river)).finishIssue, "water");
@@ -77,50 +74,35 @@ test("Harju protects the river by the airstrip and keeps the road bridge open", 
   assert.ok((await plan(southBank)).route);
 });
 
-const manicouaganHeight = [
-  "public/heights/v2/manicouagan.bin",
-  "public/heights/manicouagan.bin",
-].find((path) => existsSync(path));
-test(
-  "Manicouagan keeps a truck on the western road where the ground export marks it as grass",
-  { skip: !manicouaganHeight },
-  async () => {
-    const size = 4031;
-    const raw = readFileSync(manicouaganHeight!);
-    const heights = decode(
-      raw[0] === 31 ? gunzipSync(raw) : raw,
-      manicouaganHeight!.includes("/v2/") ? 2 : 1,
-    );
-    assert.ok(heights);
-    const file = Uint8Array.from(readFileSync("public/navigation/manicouagan-ground.bin")).buffer;
-    const border: [number, number][] = [
-      [270, 875],
-      [610, 875],
-      [610, 1730],
-      [270, 1730],
-    ];
-    const { route } = await planOnGround(
-      file,
-      heights,
-      size,
-      size,
-      border,
-      { ...truck, kmh: 45, uphill: 0.45, fordingDepth: 0.55, clearance: 1.4 },
-      { x: 365, y: 940 },
-      { x: 473, y: 1605 },
-      { id: "manicouagan" },
-    );
-    assert.ok(route);
-    const y = 1280;
-    const next = route.points.findIndex(
-      (point, index) => point.y >= y && route.points[index - 1]?.y < y,
-    );
-    assert.ok(next > 0);
-    const [a, b] = [route.points[next - 1], route.points[next]];
-    const x = a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
-    assert.ok(Math.abs(x - 433) <= 8, "truck left the western road");
-  },
-);
+test("Manicouagan keeps a truck on the western asphalt road and off the railway", async () => {
+  const size = 4031;
+  const file = Uint8Array.from(readFileSync("public/navigation/manicouagan-ground.bin")).buffer;
+  const border: [number, number][] = [
+    [270, 875],
+    [610, 875],
+    [610, 1730],
+    [270, 1730],
+  ];
+  const { route } = await planOnGround(
+    file,
+    size,
+    size,
+    border,
+    { ...truck, kmh: 45, uphill: 0.45, fordingDepth: 0.55, clearance: 1.4 },
+    { x: 365, y: 940 },
+    { x: 473, y: 1605 },
+    { id: "manicouagan" },
+  );
+  assert.ok(route);
+  const y = 1280;
+  const next = route.points.findIndex(
+    (point, index) => point.y >= y && route.points[index - 1]?.y < y,
+  );
+  assert.ok(next > 0);
+  const [a, b] = [route.points[next - 1], route.points[next]];
+  const x = a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
+  assert.ok(Math.abs(x - 483) <= 8, "truck left the western road");
+});
 
 test("short road gaps are repaired without paving over water, fences or trees", () => {
   const size = 20;
@@ -133,6 +115,7 @@ test("short road gaps are repaired without paving over water, fences or trees", 
     kind: new Uint8Array(size ** 2).fill(grass),
     depth: new Uint8Array(size ** 2),
     gap: new Uint8Array(size ** 2).fill(25),
+    slope: new Uint8Array(size ** 2),
   };
   const cell = (x: number, y: number) => y * size + x;
   for (let y = 8; y <= 10; y++) {

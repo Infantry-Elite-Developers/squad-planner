@@ -1,17 +1,16 @@
-import { heightAt, type Heights } from "../heights.ts";
-import { BRIDGE, DEEP_UNKNOWN, FENCE, KINDS, type Ground } from "./ground.ts";
-import type { Speeds } from "./field.ts";
+import { BESIDE, DECK, RAMP as WAY_UP, reachable, type Speeds, type Tiers } from "./field.ts";
+import { BRIDGE, FENCE, GAP, KINDS, RAMP, TYPE, WALL, type Ground } from "./ground.ts";
 import type { Mobility } from "./navigation.ts";
 import { materials } from "./navigationMaterials.ts";
 
-const SPAN = 5;
 const CLIFF = 0.9;
 const CLIFF_ON_FOOT = 1.2;
 const STEEP = 0.25;
-const UNKNOWN_FORD = 0.25;
-const ON_FOOT = 0.3;
+const NARROW = 0.8;
 const THROUGH_FENCE = 0.1;
 const POCKET = 20_000;
+
+type Layers = Pick<Ground, "kind" | "depth" | "gap" | "slope">;
 
 function withinBorder(ground: Ground, border: [number, number][]) {
   const { step, cols, rows } = ground;
@@ -37,81 +36,101 @@ function withinBorder(ground: Ground, border: [number, number][]) {
 
 export function groundSpeeds(
   ground: Ground,
-  heights: Heights,
-  width: number,
-  height: number,
   border: [number, number][],
   mobility: Mobility,
 ): Speeds {
-  const { step, cols, rows, kind, depth, gap } = ground;
-  const at = new Float32Array(cols * rows);
+  const { step, cols, rows, under } = ground;
+  const size = cols * rows;
+  const at = new Float32Array(size + (under?.cell.length ?? 0));
   const inside = withinBorder(ground, border);
   const gear = mobility.runningGear ?? 0;
   const walks = gear === 2;
   const speed = mobility.kmh / 3.6;
   const swim = (mobility.swimKmh ?? 0) / 3.6;
   const ford = mobility.fordingDepth ?? 0.55;
-  const clearance = walks ? ON_FOOT : (mobility.clearance ?? 0);
+  const clearance = Math.max(NARROW, mobility.clearance ?? 0);
   const cliff = walks ? CLIFF_ON_FOOT : CLIFF;
   const rates = KINDS.map((name) => materials[name]?.[gear] ?? mobility.offRoad ?? 1);
-  const height2 = (x: number, y: number) => heightAt(heights, x, y, width, height);
-  for (let i = 0; i < at.length; i++) {
-    if (!inside[i]) continue;
-    const bridge = (kind[i] & BRIDGE) !== 0;
+  const pace = ({ kind, depth, gap, slope }: Layers, i: number, bridge: boolean) => {
     const fence = (kind[i] & FENCE) !== 0;
-    const tight = gap[i] < clearance * 10;
-    if (tight && !fence) continue;
-    let v = speed * (rates[kind[i] & 63] ?? 1);
-    if (tight && !walks) v *= THROUGH_FENCE;
-    if (!bridge && depth[i] === DEEP_UNKNOWN) v = swim ? Math.min(swim, v) : v * UNKNOWN_FORD;
-    else if (!bridge && depth[i]) {
+    const tight = !walks && (gap[i] & GAP) < clearance * 10;
+    if (walks ? kind[i] & WALL : tight && !fence) return 0;
+    let v = speed * (rates[kind[i] & TYPE] ?? 1);
+    if (tight) v *= THROUGH_FENCE;
+    if (!bridge && depth[i]) {
       const metres = depth[i] * 0.05;
-      if (metres <= ford) v *= 1 - 0.6 * (metres / ford);
-      else if (swim) v = swim;
-      else continue;
-      if (metres > ford) {
-        at[i] = v;
-        continue;
-      }
+      if (metres > ford) return swim;
+      v *= 1 - 0.6 * (metres / ford);
     }
-    if (!bridge) {
-      const x = ((i % cols) + 0.5) * step;
-      const y = (Math.floor(i / cols) + 0.5) * step;
-      const across = height2(x + SPAN, y) - height2(x - SPAN, y);
-      const along = height2(x, y + SPAN) - height2(x, y - SPAN);
-      const grade = Math.hypot(across, along) / (2 * SPAN);
-      if (grade > cliff) continue;
-      v /= 1 + 1.5 * grade;
-      if (grade > mobility.uphill) v *= STEEP;
-    }
-    at[i] = v;
-  }
-  closePockets(at, cols, rows, POCKET / step ** 2);
-  return { step, cols, rows, at };
+    const grade = slope[i] / 20;
+    if (grade > cliff) return 0;
+    v /= 1 + 1.5 * grade;
+    return grade > mobility.uphill ? v * STEEP : v;
+  };
+  for (let i = 0; i < size; i++)
+    if (inside[i]) at[i] = pace(ground, i, (ground.kind[i] & BRIDGE) !== 0);
+  if (under)
+    for (const [k, i] of under.cell.entries()) if (inside[i]) at[size + k] = pace(under, k, false);
+  const speeds = { step, cols, rows, at, tiers: tiersOf(ground) };
+  closePockets(speeds, POCKET / step ** 2);
+  return speeds;
 }
 
-function closePockets(at: Float32Array, cols: number, rows: number, least: number) {
+function tiersOf({ cols, rows, kind, gap, under }: Ground): Tiers | undefined {
+  if (!under) return;
+  const size = cols * rows;
+  const side = new Uint8Array(size);
+  const lower = new Int32Array(size);
+  const beside = (i: number) => {
+    const c = i % cols;
+    const r = (i - c) / cols;
+    for (let y = Math.max(0, r - 2); y <= Math.min(rows - 1, r + 2); y++)
+      for (let x = Math.max(0, c - 2); x <= Math.min(cols - 1, c + 2); x++)
+        side[y * cols + x] ||= BESIDE;
+  };
+  for (const [k, i] of under.cell.entries()) {
+    lower[i] = size + k;
+    beside(i);
+  }
+  for (let i = 0; i < size; i++)
+    if (kind[i] & BRIDGE) {
+      beside(i);
+      side[i] = DECK;
+    }
+  for (let i = 0; i < size; i++) if (gap[i] & RAMP && side[i] !== DECK) side[i] = WAY_UP;
+  return { cell: under.cell, lower, side };
+}
+
+function closePockets(speeds: Speeds, least: number) {
+  const { at, cols, rows, tiers } = speeds;
+  const size = cols * rows;
   const seen = new Uint8Array(at.length);
   const queue = new Int32Array(at.length);
   for (let start = 0; start < at.length; start++) {
     if (seen[start] || !at[start]) continue;
-    let size = 1;
+    let count = 1;
     queue[0] = start;
     seen[start] = 1;
-    for (let head = 0; head < size; head++) {
-      const i = queue[head];
+    const add = (next: number) => {
+      if (seen[next] || !at[next]) return;
+      seen[next] = 1;
+      queue[count++] = next;
+    };
+    for (let head = 0; head < count; head++) {
+      const node = queue[head];
+      const i = node < size ? node : tiers!.cell[node - size];
       const col = i % cols;
       for (const next of [
         col ? i - 1 : -1,
         col < cols - 1 ? i + 1 : -1,
         i - cols,
-        i + cols < cols * rows ? i + cols : -1,
+        i + cols < size ? i + cols : -1,
       ]) {
-        if (next < 0 || seen[next] || !at[next]) continue;
-        seen[next] = 1;
-        queue[size++] = next;
+        if (next < 0) continue;
+        if (tiers && (node !== i || tiers.side[i])) reachable(speeds, node, next).forEach(add);
+        else add(next);
       }
     }
-    if (size < least) for (let k = 0; k < size; k++) at[queue[k]] = 0;
+    if (count < least) for (let k = 0; k < count; k++) at[queue[k]] = 0;
   }
 }

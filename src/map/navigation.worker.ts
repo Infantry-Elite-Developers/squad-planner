@@ -63,12 +63,9 @@ self.onmessage = async ({ data }: MessageEvent<Job>) => {
 };
 
 async function onGround({ id, args, fromBase }: Job) {
-  const [heights, file] = await Promise.all([
-    warmHeights(id),
-    fetch(`/navigation/${id}-ground.bin`),
-  ]);
-  if (!heights || !file.ok) return false;
-  const plan = await planOnGround(await file.arrayBuffer(), heights, ...args, { id, fromBase });
+  const file = await fetch(`/navigation/${id}-ground.bin`);
+  if (!file.ok) return false;
+  const plan = await planOnGround(await file.arrayBuffer(), ...args, { id, fromBase });
   const { route, startIssue, finishIssue } = plan;
   self.postMessage({
     ...nothing,
