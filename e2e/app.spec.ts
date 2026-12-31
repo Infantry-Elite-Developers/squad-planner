@@ -888,6 +888,25 @@ test("a dead short link says it has expired", async ({ browser }) => {
   await expect(p.locator(".toast .toast-body")).toHaveText("Ссылка устарела");
 });
 
+test("a link from the clan site opens a layer and keeps the drawn plan", async ({ browser }) => {
+  const p = await open(browser, null);
+  await place(p, 520, 420);
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem("sqp:v1") ?? "{}"));
+  const from = (await saved()).mapId as string;
+  await p.goto("/#layer=Narva_Invasion_v1&faction=RGF&unit=Motorized&side=2");
+  await expect
+    .poll(async () => {
+      const s = await saved();
+      return [s.mapId, s.layerId, s.us, s.teams.blue.faction, s.teams.blue.type];
+    })
+    .toEqual(["narva", "Narva_Invasion_v1", 1, "RGF", "Motorized"]);
+  expect((await saved()).plans[from]).toHaveLength(1);
+  expect(new URL(p.url()).hash).toBe("");
+  await p.goto("/#layer=Nowhere_AAS_v1");
+  await expect(p.locator(".toast .toast-body")).toHaveText("Такого слоя нет");
+  expect((await saved()).layerId).toBe("Narva_Invasion_v1");
+});
+
 test("saving an empty map into a tactic asks to clear it", async ({ browser }) => {
   const name = uniq("E2E clear");
   const a = await open(browser, "a");

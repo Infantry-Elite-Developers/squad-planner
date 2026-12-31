@@ -70,6 +70,7 @@ import {
   type Shared,
 } from "./save";
 import { login, type Me } from "./auth";
+import { readSiteLink } from "./siteLink";
 import Account from "./components/Account";
 import Organizations from "./components/Organizations";
 import Tactics from "./components/Tactics";
@@ -987,6 +988,33 @@ export default function App({ me }: { me: Me | null }) {
       else flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
     });
   }, [flash, apply]);
+
+  const openSiteLink = useEffectEvent(() => {
+    if (!/^#layer=/.test(location.hash)) return;
+    const link = readSiteLink(location.hash);
+    history.replaceState(null, "", location.pathname + location.search);
+    if (!link) return flash(tr("Такого слоя нет"));
+    setRoom(null);
+    const moved = link.map !== mapId || link.layer !== layerId;
+    if (moved) {
+      setMapId(link.map);
+      setLayerId(link.layer);
+      setPicked(opening(link.map, link.layer));
+      setHexOwn({});
+      setSel([]);
+    }
+    if (moved || link.us !== us) setMain(link.sided ? link.us : null);
+    setTeams((prev) =>
+      fitTeamsToLayer(link.layer, link.team ? { ...prev, blue: link.team } : prev, link.us),
+    );
+    if (link.team) pickTab("teams");
+  });
+  useEffect(() => {
+    openSiteLink();
+    const onHash = () => openSiteLink();
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   const stage = useRef<HTMLDivElement>(null);
   const clanMark = useRef<HTMLDivElement>(null);
