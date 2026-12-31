@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { encodeGround, KINDS } from "../../src/map/ground.ts";
-import { planOnGround } from "../../src/map/groundRoute.ts";
+import { openGround, planOnGround } from "../../src/map/groundRoute.ts";
 import type { Mobility } from "../../src/map/navigation.ts";
 
 const side = 500;
@@ -44,4 +45,31 @@ test("gear shifts add their pauses to a ground route", async () => {
 
 test("a ground route loses only the time spent below cruising speed", async () => {
   near((await drive(700, { acceleration: 6 })).seconds - (await drive(700)).seconds, 3);
+});
+
+test("Harju protects the river by the airstrip and keeps the road bridge open", async () => {
+  const size = 4032;
+  const bytes = Uint8Array.from(readFileSync("public/navigation/harju-ground.bin")).buffer;
+  const ground = await openGround(bytes);
+  assert.ok(ground);
+  const buffer = encodeGround(ground).slice().buffer;
+  const profile = { ...truck, fordingDepth: 0.85 };
+  const river = { x: 1901, y: 1282 };
+  const bridge = { x: 1913, y: 1257 };
+  const bank = { x: 1873, y: 1220 };
+  const southBank = { x: 1952, y: 1294 };
+  const border: [number, number][] = [
+    [1430, 1000],
+    [2260, 1000],
+    [2260, 1510],
+    [1430, 1510],
+  ];
+  const plan = (finish: typeof bank, swimKmh?: number) =>
+    planOnGround(buffer.slice(0), flat, size, size, border, { ...profile, swimKmh }, bank, finish, {
+      id: "harju",
+    });
+  assert.equal((await plan(river)).finishIssue, "water");
+  assert.ok((await plan(river, 13)).route);
+  assert.ok((await plan(bridge)).route);
+  assert.ok((await plan(southBank)).route);
 });

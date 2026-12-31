@@ -1,8 +1,9 @@
 import type { Heights } from "../heights.ts";
 import type { Point } from "./coords.ts";
 import { nearestOpen, timeField, trace, variants, type Speeds } from "./field.ts";
-import { decodeGround, type Ground } from "./ground.ts";
-import type { EndpointIssue, Mobility, Route } from "./navigation.ts";
+import { BRIDGE, decodeGround, type Ground } from "./ground.ts";
+import { inside, type EndpointIssue, type Mobility, type Route } from "./navigation.ts";
+import { harjuRiver, mappedWaterSurface } from "./navigationSurfaces.ts";
 import { groundSpeeds } from "./pace.ts";
 
 function withLaunch(route: Route, mobility: Mobility): Route {
@@ -58,12 +59,19 @@ export async function planOnGround(
   mobility: Mobility,
   start: Point,
   finish: Point,
+  options: { id?: string; fromBase?: boolean } = {},
 ) {
   const ground = await openGround(file);
-  if (!ground) throw new Error("ground");
+  if (
+    !ground ||
+    ground.cols !== Math.ceil(width / ground.step) ||
+    ground.rows !== Math.ceil(height / ground.step)
+  )
+    throw new Error("ground");
+  if (options.id === "harju") applyHarjuCrossings(ground, width, height);
   const speeds = groundSpeeds(ground, heights, width, height, border, mobility);
-  const startIssue = issue(ground, speeds, start);
-  const finishIssue = issue(ground, speeds, finish);
+  const startIssue = issue(ground, speeds, start, options.fromBase ? 48 : 0);
+  const finishIssue = issue(ground, speeds, finish, 0);
   const field = startIssue || finishIssue ? null : timeField(speeds, start);
   const fastest = field && trace(field, finish);
   return {
@@ -81,9 +89,34 @@ export async function planOnGround(
   };
 }
 
-function issue(ground: Ground, speeds: Speeds, p: Point): EndpointIssue | undefined {
-  const open = nearestOpen(speeds, p);
+function issue(ground: Ground, speeds: Speeds, p: Point, snap: number): EndpointIssue | undefined {
+  const open = nearestOpen(speeds, p, snap);
   if (open !== undefined && speeds.at[open]) return;
   const i = Math.floor(p.y / ground.step) * ground.cols + Math.floor(p.x / ground.step);
   return ground.depth[i] ? "water" : "obstacle";
+}
+
+function applyHarjuCrossings(ground: Ground, width: number, height: number) {
+  const crossings = mappedWaterSurface("harju", width, height);
+  const { step, cols } = ground;
+  const left = (Math.min(...harjuRiver.map(([x]) => x)) * width) / 1000;
+  const right = (Math.max(...harjuRiver.map(([x]) => x)) * width) / 1000;
+  const top = (Math.min(...harjuRiver.map(([, y]) => y)) * height) / 1000;
+  const bottom = (Math.max(...harjuRiver.map(([, y]) => y)) * height) / 1000;
+  for (let row = Math.floor(top / step); row * step < bottom; row++) {
+    for (let col = Math.floor(left / step); col * step < right; col++) {
+      const point = { x: (col + 0.5) * step, y: (row + 0.5) * step };
+      const i = row * cols + col;
+      if (crossings?.(point) === "bridge") {
+        ground.kind[i] |= BRIDGE;
+        ground.depth[i] = 0;
+        ground.gap[i] = 255;
+      } else if (
+        inside({ x: (point.x * 1000) / width, y: (point.y * 1000) / height }, harjuRiver)
+      ) {
+        ground.kind[i] &= ~BRIDGE;
+        ground.depth[i] = 254;
+      }
+    }
+  }
 }

@@ -288,7 +288,7 @@ const mappedCrossings: Record<string, Corridor[] | undefined> = {
   ],
 };
 
-const harjuRiver: XY[] = [
+export const harjuRiver: XY[] = [
   [511, 239],
   [517, 239],
   [516, 255],

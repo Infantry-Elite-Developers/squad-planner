@@ -4411,24 +4411,18 @@ test("the more menu leads to the page about the planner", async ({ browser }) =>
   await expect(p.locator(".more a", { hasText: "О планере" })).toHaveAttribute("href", "/about/");
 });
 
-test("navigator offers a repeat when the ground map does not load", async ({ browser }) => {
+test("navigator falls back to sampled data when the ground map does not load", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
   await plain(p.context());
-  let broken = true;
-  await p
-    .context()
-    .route("**/navigation/*-ground.bin", (r) =>
-      broken ? r.fulfill({ status: 500 }) : r.continue(),
-    );
+  await p.context().route("**/navigation/*-ground.bin", (r) => r.fulfill({ status: 500 }));
   await p.getByRole("button", { name: "Навигатор" }).click();
   const box = (await p.locator(".leaflet-container").boundingBox())!;
   await p.mouse.click(box.x + box.width / 2 - 120, box.y + box.height / 2 - 60);
   await expect(p.locator(".navigator")).toContainText("Поставь точку финиша");
   await p.mouse.click(box.x + box.width / 2 - 60, box.y + box.height / 2 - 120);
   const repeat = p.locator(".navigator").getByRole("button", { name: "Повторить" });
-  await expect(repeat).toBeVisible();
-  broken = false;
-  await repeat.click();
   await expect(p.locator(".navigator")).toContainText(/\d:\d\d/);
   await expect(repeat).toBeHidden();
 });

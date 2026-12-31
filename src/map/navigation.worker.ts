@@ -54,24 +54,22 @@ const nothing = {
 
 self.onmessage = async ({ data }: MessageEvent<Job>) => {
   try {
-    if (groundMaps.has(data.id) && !data.args[3].mode) await onGround(data);
-    else await onSamples(data);
+    if (groundMaps.has(data.id) && !data.args[3].mode && (await onGround(data).catch(() => false)))
+      return;
+    await onSamples(data);
   } catch {
     self.postMessage(nothing);
   }
 };
 
-async function onGround({ id, args }: Job) {
+async function onGround({ id, args, fromBase }: Job) {
   const [heights, file] = await Promise.all([
     warmHeights(id),
     fetch(`/navigation/${id}-ground.bin`),
   ]);
-  const plan = heights && file.ok && planOnGround(await file.arrayBuffer(), heights, ...args);
-  if (!plan) {
-    self.postMessage(nothing);
-    return;
-  }
-  const { route, startIssue, finishIssue } = await plan;
+  if (!heights || !file.ok) return false;
+  const plan = await planOnGround(await file.arrayBuffer(), heights, ...args, { id, fromBase });
+  const { route, startIssue, finishIssue } = plan;
   self.postMessage({
     ...nothing,
     route,
@@ -83,7 +81,14 @@ async function onGround({ id, args }: Job) {
     hasMaterials: true,
     hasSdkMaterials: true,
   });
-  if (route) self.postMessage({ alternatives: (await plan).alternatives() });
+  if (route) {
+    try {
+      self.postMessage({ alternatives: plan.alternatives() });
+    } catch {
+      self.postMessage({ alternatives: [] });
+    }
+  }
+  return true;
 }
 
 async function onSamples({ id, args, fromBase }: Job) {
