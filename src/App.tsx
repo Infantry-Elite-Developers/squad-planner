@@ -200,6 +200,17 @@ const opening = (map: string, id: string) => {
 const BORDERS = borders as unknown as Record<string, [number, number][]>;
 const hasMap = (id?: string) => !!id && MAPS.some((m) => m.id === id);
 
+const planSig = (s: Shared) =>
+  JSON.stringify([
+    s.f ? s.f.map((f) => [f.n, f.o, f.d]) : [["", s.o, s.d]],
+    s.z ?? [],
+    s.t ?? null,
+    s.gn ?? {},
+    s.gc ?? {},
+    s.mg ?? [],
+    s.mt ?? [],
+  ]);
+
 export default function App({ me }: { me: Me | null }) {
   const [notFound, setNotFound] = useState(() => {
     const p = window.location.pathname;
@@ -989,12 +1000,14 @@ export default function App({ me }: { me: Me | null }) {
     });
   }, [flash, apply]);
 
+  const linked = useRef(false);
   const openSiteLink = useEffectEvent(() => {
     if (!/^#layer=/.test(location.hash)) return;
     const link = readSiteLink(location.hash);
     history.replaceState(null, "", location.pathname + location.search);
     if (!link) return flash(tr("Такого слоя нет"));
     setRoom(null);
+    linked.current = true;
     const moved = link.map !== mapId || link.layer !== layerId;
     if (moved) {
       setMapId(link.map);
@@ -1003,11 +1016,15 @@ export default function App({ me }: { me: Me | null }) {
       setHexOwn({});
       setSel([]);
     }
-    if (moved || link.us !== us) setMain(link.sided ? link.us : null);
-    setTeams((prev) =>
-      fitTeamsToLayer(link.layer, link.team ? { ...prev, blue: link.team } : prev, link.us),
-    );
-    if (link.team) pickTab("teams");
+    const turned = !moved && link.sided && link.us !== us;
+    if (moved || turned) setMain(link.sided ? link.us : null);
+    setTeams((prev) => {
+      const now = turned ? { blue: prev.red, red: prev.blue } : prev;
+      return fitTeamsToLayer(link.layer, link.team ? { ...now, blue: link.team } : now, link.us);
+    });
+    if (!link.team) return;
+    pickTab("teams");
+    if (!link.team.faction) flash(tr("Этой деки на слое нет"));
   });
   useEffect(() => {
     openSiteLink();
@@ -1078,28 +1095,21 @@ export default function App({ me }: { me: Me | null }) {
     ],
   );
 
-  const previousDraft = useRef<{ map: string; value: string } | null>(null);
+  const previousDraft = useRef<{ map: string; value: string; drawn: string } | null>(null);
   useEffect(() => {
     if (!me) return;
     const plan = snapshot();
     const value = JSON.stringify(plan);
+    const drawn = planSig({ ...plan, t: undefined });
     const prev = previousDraft.current;
-    previousDraft.current = { map: mapId, value };
+    previousDraft.current = { map: mapId, value, drawn };
     if (room || !prev || prev.map !== mapId || prev.value === value) return;
+    if (linked.current && prev.drawn === drawn) return;
+    linked.current = false;
     if (blank && !picked.length && !Object.keys(hexOwn).length) return;
     if (!storeDraft(owner, plan)) storageFailed();
   }, [snapshot, mapId, room, blank, picked, hexOwn, owner, me]);
 
-  const planSig = (s: Shared) =>
-    JSON.stringify([
-      s.f ? s.f.map((f) => [f.n, f.o, f.d]) : [["", s.o, s.d]],
-      s.z ?? [],
-      s.t ?? null,
-      s.gn ?? {},
-      s.gc ?? {},
-      s.mg ?? [],
-      s.mt ?? [],
-    ]);
   useEffect(() => {
     if (mark.current !== mapId) return;
     saved.current[mapId] = planSig(snapshot());

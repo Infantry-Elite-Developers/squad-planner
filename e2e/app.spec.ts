@@ -907,6 +907,49 @@ test("a link from the clan site opens a layer and keeps the drawn plan", async (
   expect((await saved()).layerId).toBe("Narva_Invasion_v1");
 });
 
+test("a link from the clan site keeps the sides, the picked base and the draft", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a");
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem("sqp:v1") ?? "{}"));
+  const decks = async () => {
+    const { layerId, us, teams } = await saved();
+    return [layerId, us, teams.blue.faction, teams.blue.type, teams.red.faction];
+  };
+  const draft = () =>
+    p.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) => /^sqp:draft:.*:narva$/.test(k));
+      return key ? localStorage.getItem(key) : null;
+    });
+  await p.goto("/#layer=Narva_Invasion_v1&faction=USA&unit=CombinedArms");
+  await expect.poll(decks).toEqual(["Narva_Invasion_v1", 0, "USA", "Combined Arms", ""]);
+  await place(p, 520, 420);
+  await expect.poll(draft).not.toBeNull();
+  const before = await draft();
+
+  await p.goto("/#layer=Narva_Invasion_v1&faction=RGF&unit=Motorized&side=2");
+  await expect.poll(decks).toEqual(["Narva_Invasion_v1", 1, "RGF", "Motorized", "USA"]);
+  await p.goto("/#layer=AlBasrah_Invasion_v1&faction=USA&unit=CombinedArms&side=2");
+  await expect.poll(decks).toEqual(["AlBasrah_Invasion_v1", 1, "USA", "Combined Arms", "USA"]);
+  await p.goto("/#layer=Narva_RAAS_v1");
+  await expect.poll(async () => (await saved()).layerId).toBe("Narva_RAAS_v1");
+  await p.waitForTimeout(300);
+  expect(await draft()).toBe(before);
+
+  await p.evaluate(() => {
+    const plan = JSON.parse(localStorage.getItem("sqp:v1")!);
+    localStorage.setItem("sqp:v1", JSON.stringify({ ...plan, us: 1 }));
+  });
+  await p.reload();
+  await p.goto("/#layer=Narva_RAAS_v1&faction=RGF&unit=Motorized");
+  await expect.poll(async () => (await decks())[2]).toBe("RGF");
+  expect((await saved()).us).toBe(1);
+
+  await p.goto("/#layer=Narva_RAAS_v1&faction=RGF&unit=Nothing");
+  await expect(p.locator(".toast .toast-body")).toHaveText("Этой деки на слое нет");
+  await expect.poll(async () => (await decks())[2]).toBe("");
+});
+
 test("saving an empty map into a tactic asks to clear it", async ({ browser }) => {
   const name = uniq("E2E clear");
   const a = await open(browser, "a");
