@@ -17,7 +17,7 @@ const seed = () =>
 
 const N = 256;
 
-const terrain = () =>
+const terrain = (z = (i: number) => (i % 2 ? 20 : 100)) =>
   Buffer.from(
     encode({
       w: N,
@@ -25,13 +25,18 @@ const terrain = () =>
       fx: N,
       fy: N,
       k: 1,
-      z: Uint16Array.from({ length: N * N }, (_, i) => (i % 2 ? 20 : 100)),
+      z: Uint16Array.from({ length: N * N }, (_, i) => z(i)),
     }),
   );
 
 export const steps = (p: Page | BrowserContext) =>
   p.route("**/heights/**/*.bin", (r) =>
     r.fulfill({ body: terrain(), contentType: "application/octet-stream" }),
+  );
+
+export const plain = (p: Page | BrowserContext) =>
+  p.route("**/heights/**/*.bin", (r) =>
+    r.fulfill({ body: terrain(() => 20), contentType: "application/octet-stream" }),
   );
 
 let logins = 0;
