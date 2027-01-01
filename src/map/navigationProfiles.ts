@@ -1,5 +1,9 @@
 import sdk from "../data/navigation-sdk.json" with { type: "json" };
 import sdkShifts from "../data/navigation-sdk-shifts.json" with { type: "json" };
+import sdkDimensions from "../data/navigation-vehicle-dimensions.json" with { type: "json" };
+
+const dimensions: Partial<Record<string, { width: number; source: string }>> =
+  sdkDimensions.vehicles;
 
 const configs: Record<string, number> = Object.fromEntries(
   Object.entries(sdk).map(([path, speed]) => [path.split("/").at(-1), speed]),
@@ -83,4 +87,9 @@ export function vehiclePace(vehicle: string, fallbackKmh: number, acceleration: 
 
 export function vehicleSwimSpeed(vehicle: string): number | undefined {
   return waterSpeeds.get(vehicle);
+}
+
+export function vehicleClearance(vehicle: string, fallback?: number): number | undefined {
+  const body = dimensions[vehicle];
+  return body?.source === "collision" ? body.width / 2 : fallback;
 }

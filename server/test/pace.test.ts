@@ -9,11 +9,13 @@ import {
   decodeGround,
   FENCE,
   KINDS,
+  OPEN_GAP,
   RAMP,
   WALL,
   type Ground,
 } from "../../src/map/ground.ts";
 import type { Mobility } from "../../src/map/navigation.ts";
+import { vehicleClearance } from "../../src/map/navigationProfiles.ts";
 import { groundSpeeds } from "../../src/map/pace.ts";
 
 const DEEP = 254;
@@ -70,6 +72,19 @@ test("a tree stops a truck and a fence only slows it", () => {
   });
   assert.equal(at[1000], 0);
   assert.ok(at[1010] > 0 && at[1010] < at[1020] / 5);
+});
+
+test("vehicle width determines which gaps it can pass", () => {
+  const placeGaps = ({ gap }: Ground) => gap.set([6, 14, 17, 19, OPEN_GAP], 1000);
+  const narrow = field(placeGaps, { ...truck, clearance: vehicleClearance("Quad Bike", 0.8) });
+  const medium = field(placeGaps, { ...truck, clearance: vehicleClearance("FV510", 1.65) });
+  const wide = field(placeGaps, { ...truck, clearance: 2.05 });
+  assert.ok(narrow[1000] > 0);
+  assert.equal(medium[1001], 0);
+  assert.ok(medium[1002] > 0);
+  assert.equal(wide[1003], 0);
+  assert.ok(wide[1004] > 0);
+  assert.equal(vehicleClearance("Unknown vehicle", 1.4), 1.4);
 });
 
 test("roads cross under a bridge without joining it", () => {

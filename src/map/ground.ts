@@ -25,6 +25,7 @@ export const BRIDGE = 0x40;
 export const FENCE = 0x80;
 export const RAMP = 0x20;
 export const GAP = 0x1f;
+export const OPEN_GAP = 20;
 const HEAD = 8;
 
 export function encodeGround(ground: Ground): Uint8Array {
