@@ -1,3 +1,4 @@
+import { gridRef } from "../map/grid.ts";
 import type { Reading } from "./read.ts";
 import type { Layer } from "./types.ts";
 
@@ -9,7 +10,7 @@ export type Act =
   | { do: "put"; at: Point; rough: boolean };
 
 export const START: Memory = { layer: null, last: null, cell: "", rough: false };
-const SAME = 5;
+export const SAME = 3;
 const NONE: Act = { do: "none" };
 
 function learn(was: Memory, seen: Layer | null): Memory {
@@ -45,16 +46,71 @@ export function follow(
   };
 }
 
-type Crew = Record<string, { id: string }[]>;
+type Gun = { id: string; x: number; y: number; w: string; at?: [number, number] };
+type Spot = { at: Point; rough: boolean; icon: string; cell: string };
+type Around = {
+  claimed: string;
+  followed: string | null;
+  crews: Record<string, { id: string }[]>;
+  me: string | undefined;
+  kind: string;
+};
+export type Stand = {
+  id: string | null;
+  set?: { x: number; y: number; w: string; at?: [number, number] };
+};
 
-export function whose(
-  id: string | null,
-  guns: { id: string }[],
-  claimed: string,
-  crews: Crew,
-  me: string | undefined,
-): string | null {
-  const own = id ?? claimed;
-  if (!guns.some((g) => g.id === own)) return null;
-  return id || !crews[own]?.some((p) => p.id !== me) ? own : null;
+const KINDS: Record<string, string[]> = {
+  deployable_mortars: ["mortar"],
+  deployable_hellcannon: ["hellcannon"],
+  deployable_ub32rockets: ["ub32"],
+  deployable_GMG: ["ags17", "qlz87"],
+  map_jeep_artillery: ["tech-mortar", "tech-ub32"],
+  T_map_trackedapc_artillery: ["m121"],
+  T_map_truck_artillery: ["grad"],
+};
+const BY_HAND = 30;
+
+export const isGun = (icon: string) => icon in KINDS;
+
+const nearest = (guns: Gun[], far: (g: Gun) => number, limit: number) =>
+  guns.reduce<Gun | undefined>((a, g) => (far(g) <= (a ? far(a) : limit) ? g : a), undefined);
+
+export function stand(guns: Gun[], spot: Spot, around: Around): Stand {
+  const { at, rough, icon, cell } = spot;
+  const { claimed, followed, crews, me, kind } = around;
+  const kinds = KINDS[icon] ?? [];
+  const fits = (g: Gun) => g.w === "own" || kinds.includes(g.w);
+  const away = (g: Gun) => Math.hypot(g.x - at.x, g.y - at.y);
+  const seen = (g: Gun) =>
+    Math.min(away(g), g.at ? Math.hypot(g.at[0] - at.x, g.at[1] - at.y) : Infinity);
+  const free = (g: Gun) => !crews[g.id]?.some((p) => p.id !== me);
+  const put = (g?: Gun): Stand => ({
+    id: g?.id ?? null,
+    set: {
+      ...at,
+      w: g && fits(g) ? g.w : kinds.includes(kind) ? kind : (kinds[0] ?? kind),
+      ...(rough ? {} : { at: [at.x, at.y] as [number, number] }),
+    },
+  });
+  const right = guns.filter(fits);
+
+  if (rough) {
+    const same = right.find((g) => gridRef(g.x, g.y) === cell);
+    if (same) return { id: same.id };
+  } else {
+    const known = nearest(right, seen, SAME);
+    if (known) return known.at || !free(known) ? { id: known.id } : put(known);
+    const byHand = (g: Gun) => !g.at && free(g);
+    const guess =
+      nearest(right.filter(byHand), away, BY_HAND) ??
+      nearest(
+        guns.filter((g) => g.id === claimed && byHand(g)),
+        away,
+        BY_HAND,
+      );
+    if (guess) return put(guess);
+  }
+  const own = guns.find((g) => g.id === followed);
+  return put(own && fits(own) && !icon.startsWith("deployable") ? own : undefined);
 }

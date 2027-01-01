@@ -125,7 +125,7 @@ import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import Profile from "./components/Profile";
 import { graphGun, gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
-import { follow, START, whose } from "./screen/follow";
+import { follow, stand, START } from "./screen/follow";
 import type { Reading } from "./screen/read";
 import type { Layer } from "./screen/types";
 import { useScreen } from "./screen/useScreen";
@@ -1175,10 +1175,13 @@ export default function App({ me }: { me: Me | null }) {
     else if (r && fresh && !memory.last) setSpot("wait");
     else if (r) setSpot((s) => (s === "blind" ? "wait" : s));
     if (act.do !== "put") return;
-    hist.join();
-    const id = whose(seenGun, gunList, calc.claim, crews, me?.id);
-    if (id) calc.moveGun(id, act.at);
-    setSeenGun(id ?? calc.place(act.at));
+    const to = stand(
+      gunList,
+      { at: act.at, rough: act.rough, icon: r!.icon, cell: r!.cell },
+      { claimed: calc.claim, followed: seenGun, crews, me: me?.id, kind: calc.kind },
+    );
+    if (to.set) hist.join();
+    setSeenGun(calc.settle(to));
     setSpot(act.rough ? "rough" : "exact");
   };
   const screen = useScreen(onSeen, () => flash(tr("Не получилось следить за игрой")));

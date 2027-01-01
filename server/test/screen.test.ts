@@ -8,9 +8,9 @@ import type { Frame } from "../../src/screen/types.ts";
 import icons from "../../src/screen/icons.json" with { type: "json" };
 import { findOwn } from "../../src/screen/icon.ts";
 import { readFrame } from "../../src/screen/read.ts";
-import { follow, START, whose, type Memory } from "../../src/screen/follow.ts";
+import { follow, START, stand, type Memory } from "../../src/screen/follow.ts";
 import type { Reading } from "../../src/screen/read.ts";
-import { pointFromGrid } from "../../src/map/grid.ts";
+import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { mapsInfo } from "../../src/map/maps.ts";
 
 const AT: Record<string, [number, number]> = {
@@ -127,6 +127,7 @@ test("the player's own gun is found on both game maps", async () => {
   ] as const) {
     const o = own(await load(name));
     assert.equal(o?.kind, "gun", name);
+    assert.equal(o?.icon, "deployable_hellcannon", name);
     assert.ok(Math.hypot(o!.x - x, o!.y - y) < 4, `${name} ${o!.x} ${o!.y}`);
   }
 });
@@ -144,7 +145,11 @@ test("a player on foot or in a car is not at a gun", async () => {
     for (const turn of [0, 90, 200])
       assert.equal(own(await drive(f, icon, turn))?.kind, "other", `${icon} ${turn}`);
   for (const turn of [0, 75, 200])
-    assert.equal(own(await drive(f, "deployable_mortars", turn))?.kind, "gun", `mortar ${turn}`);
+    assert.equal(
+      own(await drive(f, "deployable_mortars", turn))?.icon,
+      "deployable_mortars",
+      `mortar ${turn}`,
+    );
 });
 
 for (const scale of [1, 4 / 3, 2])
@@ -176,6 +181,7 @@ const seen = (x: number, y: number, rough = false, layer = "Mutaha_AAS_v1"): Rea
   cell: "G4-2-4",
   layer: { map: layer.startsWith("Mutaha") ? "mutaha" : "narva", layer },
   own: "gun",
+  icon: "deployable_mortars",
   at: { x, y, rough },
 });
 
@@ -247,11 +253,87 @@ test("a gun gone from the plan is put again", () => {
   assert.equal(follow(memory, seen(1917, 1146), "mutaha", false).act.do, "put");
 });
 
-test("following keeps to its own gun and never takes a teammate's", () => {
-  const guns = [{ id: "mine" }, { id: "mate" }];
-  const mate = { mate: [{ id: "7" }] };
-  assert.equal(whose("mine", guns, "mate", mate, "1"), "mine");
-  assert.equal(whose(null, guns, "mine", mate, "1"), "mine");
-  assert.equal(whose(null, guns, "mate", mate, "1"), null);
-  assert.equal(whose("gone", guns, "mine", mate, "1"), null);
+type Gun = Parameters<typeof stand>[0][number];
+const gunAt = (id: string, x: number, y: number, more: Partial<Gun> = {}): Gun => ({
+  id,
+  x,
+  y,
+  w: "mortar",
+  ...more,
+});
+const ctx = { claimed: "", followed: null, crews: {}, me: "1", kind: "mortar" };
+const tube = "deployable_mortars";
+const spot = (x: number, y: number, rough = false, icon = tube) => ({
+  at: { x, y },
+  rough,
+  icon,
+  cell: gridRef(x, y),
+});
+
+test("sitting at the second mortar picks it and leaves the first alone", () => {
+  const guns = [gunAt("a", 1917, 1146, { at: [1917, 1146] }), gunAt("b", 1921, 1191)];
+  assert.deepEqual(stand(guns, spot(1921.5, 1190.6), { ...ctx, claimed: "a", followed: "a" }), {
+    id: "b",
+    set: { x: 1921.5, y: 1190.6, w: "mortar", at: [1921.5, 1190.6] },
+  });
+  const known = [guns[0], gunAt("b", 1921, 1191, { at: [1921, 1191] })];
+  assert.deepEqual(stand(known, spot(1921.5, 1190.6), { ...ctx, claimed: "a" }), { id: "b" });
+});
+
+test("mortars standing side by side stay two guns", () => {
+  const guns = [gunAt("a", 1917, 1146, { at: [1917, 1146] })];
+  assert.deepEqual(stand(guns, spot(1923, 1146), { ...ctx, claimed: "a", followed: "a" }), {
+    id: null,
+    set: { x: 1923, y: 1146, w: "mortar", at: [1923, 1146] },
+  });
+});
+
+test("a gun put by hand nearby is moved to its real place, a far one is not", () => {
+  const near = stand([gunAt("a", 1935, 1150)], spot(1917, 1146), ctx);
+  assert.equal(near.id, "a");
+  assert.equal(near.set?.x, 1917);
+  assert.equal(stand([gunAt("a", 1990, 1150)], spot(1917, 1146), ctx).id, null);
+});
+
+test("a gun moved by hand after the game showed it is picked again without a jump", () => {
+  const guns = [gunAt("a", 1930, 1146, { at: [1917, 1146] })];
+  assert.deepEqual(stand(guns, spot(1917.4, 1146.3), ctx), { id: "a" });
+});
+
+test("a gun of a teammate is never moved", () => {
+  const guns = [gunAt("a", 1935, 1150)];
+  const crews = { a: [{ id: "7" }] };
+  assert.equal(stand(guns, spot(1917, 1146), { ...ctx, crews }).id, null);
+  assert.equal(stand(guns, spot(1917, 1146), { ...ctx, crews: { a: [{ id: "1" }] } }).id, "a");
+});
+
+test("the kind of the gun comes from the game", () => {
+  const hell = "deployable_hellcannon";
+  assert.equal(stand([], spot(1917, 1146, false, hell), ctx).set?.w, "hellcannon");
+  const wrong = [gunAt("a", 1920, 1146)];
+  const mine = { ...ctx, claimed: "a" };
+  assert.deepEqual(stand(wrong, spot(1917, 1146, false, hell), mine).set?.w, "hellcannon");
+  assert.equal(stand(wrong, spot(1917, 1146, false, hell), mine).id, "a");
+  assert.equal(
+    stand([], spot(0, 0, false, "deployable_GMG"), { ...ctx, kind: "qlz87" }).set?.w,
+    "qlz87",
+  );
+  const custom = [gunAt("a", 1917, 1146, { w: "own" })];
+  assert.equal(stand(custom, spot(1917, 1146, false, hell), mine).set?.w, "own");
+});
+
+test("a gun on wheels is moved, not copied", () => {
+  const jeep = "map_jeep_artillery";
+  const guns = [gunAt("a", 1000, 1000, { w: "tech-ub32", at: [1000, 1000] })];
+  const r = stand(guns, spot(1917, 1146, false, jeep), { ...ctx, followed: "a", claimed: "a" });
+  assert.equal(r.id, "a");
+  assert.deepEqual(r.set, { x: 1917, y: 1146, w: "tech-ub32", at: [1917, 1146] });
+});
+
+test("a rough place picks a gun already in that cell and is corrected later", () => {
+  const guns = [gunAt("a", 1905, 1150, { at: [1905, 1150] })];
+  assert.deepEqual(stand(guns, spot(1916.6, 1150, true), ctx), { id: "a" });
+  const fresh = stand([], spot(1916.6, 1150, true), ctx);
+  assert.deepEqual(fresh, { id: null, set: { x: 1916.6, y: 1150, w: "mortar" } });
+  assert.equal(stand([gunAt("b", 1916.6, 1150)], spot(1905, 1140), ctx).id, "b");
 });

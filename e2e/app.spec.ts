@@ -4582,3 +4582,59 @@ test("while following, a gun that vanished from the plan comes back and another 
     true,
   );
 });
+
+test("the gun seen in the game joins the ones on the plan with its own kind and becomes mine", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.mouse.click(box.x + box.width / 2 - 80, box.y + box.height / 2 + 120);
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(1);
+  const [first] = await gunsOn(p, "mutaha");
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).click();
+  await expect(p.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(2);
+  const all = await gunsOn(p, "mutaha");
+  expect(all[0]).toEqual(first);
+  expect(all[1].w).toBe("hellcannon");
+  await expect(p.locator(".cg-chip.on b")).toHaveText("2");
+  await p.locator(".cg-chip.all").click();
+  await p.waitForTimeout(5000);
+  await expect(p.locator(".cg-chip.all")).toHaveClass(/ on/);
+  expect(await gunsOn(p, "mutaha")).toHaveLength(2);
+});
+
+test("online, a mortarman who follows the game gets a gun of their own and the commander keeps seeing all guns", async ({
+  browser,
+}) => {
+  const name = uniq("E2E follow");
+  const a = await open(browser, "a", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  const map = { ...plan(), m: "mutaha", l: "Mutaha_AAS_v1" };
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: map }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+    await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  }
+  const box = (await a.locator(".leaflet-container").boundingBox())!;
+  const gun = (p: Page, n: number) =>
+    p.locator(".calc-gun", { has: p.locator(".cg-n", { hasText: new RegExp(`^${n}$`) }) });
+  await a.mouse.click(box.x + box.width / 2 - 80, box.y + box.height / 2 + 120);
+  await expect(b.locator(".calc-gun")).toHaveCount(1);
+  const first = await gun(a, 1).boundingBox();
+  await a.locator(".cg-chip.all").click();
+  await gameWindow(b);
+  await b.getByRole("button", { name: "Следить за игрой" }).click();
+  await expect(b.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await expect(a.locator(".calc-gun")).toHaveCount(2);
+  await expect(b.locator(".cg-chip.on")).toHaveText(/2Адская пушка/);
+  await expect(gun(a, 2).locator(".cg-crew")).toHaveText("Bravo");
+  await expect(a.locator(".cg-chip.all")).toHaveClass(/ on/);
+  expect(await gun(a, 1).boundingBox()).toEqual(first);
+});

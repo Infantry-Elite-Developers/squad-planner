@@ -1,18 +1,10 @@
 import icons from "./icons.json" with { type: "json" };
+import { isGun } from "./follow.ts";
 import { sample } from "./pixels.ts";
 import { likeness } from "./text.ts";
 import type { Box, Frame, Gray } from "./types.ts";
 
-export type Own = { x: number; y: number; kind: "gun" | "other" };
-
-const GUNS = new Set([
-  "deployable_mortars",
-  "deployable_hellcannon",
-  "deployable_ub32rockets",
-  "deployable_GMG",
-  "map_jeep_artillery",
-  "T_map_truck_artillery",
-]);
+export type Own = { x: number; y: number; kind: "gun" | "other"; icon: string };
 
 const SIDE = 64;
 const SIZE = 28;
@@ -49,11 +41,12 @@ function turned(code: string, deg: number): Gray {
   return { v, w: SIZE, h: SIZE };
 }
 
-let shapes: { gun: boolean; views: Gray[] }[] | undefined;
+let shapes: { id: string; gun: boolean; views: Gray[] }[] | undefined;
 
 const shapeList = () =>
   (shapes ??= Object.entries(icons).map(([id, code]) => ({
-    gun: GUNS.has(id),
+    id,
+    gun: isGun(id),
     views: Array.from({ length: 360 / TURN }, (_, i) => turned(code, i * TURN)),
   })));
 
@@ -97,7 +90,7 @@ export function findOwn(f: Frame, map: Box): Own | null {
   for (const p of patches(a)) {
     const left = Math.round(p.x + p.w / 2 - SIZE / 2);
     const top = Math.round(p.y + p.h / 2 - SIZE / 2);
-    let gun = { s: 0, x: 0, y: 0 };
+    let gun = { s: 0, x: 0, y: 0, icon: "" };
     let rest = 0;
     for (const shape of shapeList())
       for (const view of shape.views)
@@ -105,14 +98,20 @@ export function findOwn(f: Frame, map: Box): Own | null {
           for (let dx = -2; dx <= 2; dx++) {
             const s = likeness(a, view, left + dx, top + dy);
             if (!shape.gun) rest = Math.max(rest, s);
-            else if (s > gun.s) gun = { s, x: left + dx, y: top + dy };
+            else if (s > gun.s) gun = { s, x: left + dx, y: top + dy, icon: shape.id };
           }
     const ok = gun.s >= SCORE && gun.s - rest >= MARGIN;
     const score = Math.max(gun.s, rest);
     if (found && (found.kind === "gun" && !ok ? true : found.score >= score)) continue;
     found = ok
-      ? { kind: "gun", x: map.x + gun.x + SIZE / 2, y: map.y + gun.y + SIZE / 2, score }
-      : { kind: "other", x: map.x + p.x + p.w / 2, y: map.y + p.y + p.h / 2, score };
+      ? {
+          kind: "gun",
+          icon: gun.icon,
+          x: map.x + gun.x + SIZE / 2,
+          y: map.y + gun.y + SIZE / 2,
+          score,
+        }
+      : { kind: "other", icon: "", x: map.x + p.x + p.w / 2, y: map.y + p.y + p.h / 2, score };
   }
-  return found && { kind: found.kind, x: found.x, y: found.y };
+  return found && { kind: found.kind, icon: found.icon, x: found.x, y: found.y };
 }
