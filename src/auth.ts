@@ -4,6 +4,7 @@ export type Me = {
   avatar: string | null;
   admin: boolean;
   clan: boolean;
+  watch?: boolean;
   staff?: boolean;
   translator?: boolean;
 };

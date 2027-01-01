@@ -1,6 +1,6 @@
-import icons from "./icons.json" with { type: "json" };
 import { isGun } from "./follow.ts";
 import { sample } from "./pixels.ts";
+import { shapes } from "./shapes.ts";
 import { likeness } from "./text.ts";
 import type { Box, Frame, Gray } from "./types.ts";
 
@@ -41,10 +41,10 @@ function turned(code: string, deg: number): Gray {
   return { v, w: SIZE, h: SIZE };
 }
 
-let shapes: { id: string; gun: boolean; views: Gray[] }[] | undefined;
+let views: { id: string; gun: boolean; views: Gray[] }[] | undefined;
 
 const shapeList = () =>
-  (shapes ??= Object.entries(icons).map(([id, code]) => ({
+  (views ??= Object.entries(shapes().icons).map(([id, code]) => ({
     id,
     gun: isGun(id),
     views: Array.from({ length: 360 / TURN }, (_, i) => turned(code, i * TURN)),

@@ -57,6 +57,7 @@ export type User = {
   avatar: string | null;
   admin: boolean;
   clan: boolean;
+  watch: boolean;
 };
 
 export type Kind = "guest" | "user" | "clan" | "admin";
@@ -229,6 +230,8 @@ export function open(file: string) {
   }[];
   if (!scols.some((c) => c.name === "clan"))
     db.exec(`alter table sessions add column clan integer not null default 0`);
+  if (!scols.some((c) => c.name === "watch"))
+    db.exec(`alter table sessions add column watch integer not null default 0`);
   if (!scols.some((c) => c.name === "token")) db.exec(`alter table sessions add column token text`);
   if (!scols.some((c) => c.name === "checked"))
     db.exec(`alter table sessions add column checked integer not null default 0`);
@@ -425,13 +428,15 @@ export function open(file: string) {
       from tactics where deleted is null`,
     ),
     login: db.prepare(
-      "insert into sessions (id, user, admin, clan, token, checked, expires) values (?, ?, ?, ?, ?, ?, ?)",
+      "insert into sessions (id, user, admin, clan, watch, token, checked, expires) values (?, ?, ?, ?, ?, ?, ?, ?)",
     ),
     sessionMeta: db.prepare("select token, checked from sessions where id = ?"),
     setClan: db.prepare("update sessions set clan = ? where user = ?"),
-    setRoles: db.prepare("update sessions set admin = ?, clan = ?, checked = ? where id = ?"),
+    setRoles: db.prepare(
+      "update sessions set admin = ?, clan = ?, watch = ?, checked = ? where id = ?",
+    ),
     session: db.prepare(
-      "select u.id, u.name, u.avatar, s.admin, s.clan from sessions s join users u on u.id = s.user where s.id = ? and s.expires > ?",
+      "select u.id, u.name, u.avatar, s.admin, s.clan, s.watch from sessions s join users u on u.id = s.user where s.id = ? and s.expires > ?",
     ),
     logout: db.prepare("delete from sessions where id = ?"),
     expire: db.prepare("delete from sessions where expires <= ?"),
@@ -595,10 +600,10 @@ export function open(file: string) {
     },
     link: (token: string) => q.link.get(token, Date.now()) as Omit<Invite, "at"> | undefined,
     dismiss: (id: string, user: string) => void q.dismiss.run(id, user),
-    users: () => q.users.all() as Omit<User, "admin" | "clan">[],
+    users: () => q.users.all() as Omit<User, "admin" | "clan" | "watch">[],
     hasUser: (id: string) => !!q.hasUser.get(id),
     person: (id: string) => q.person.get(id) as { name: string; avatar: string | null } | undefined,
-    saveUser: (u: Omit<User, "admin" | "clan">) =>
+    saveUser: (u: Omit<User, "admin" | "clan" | "watch">) =>
       void q.user.run(u.id, u.name, u.avatar, Date.now()),
     salt(day: string) {
       q.oldSalts.run(day);
@@ -774,30 +779,41 @@ export function open(file: string) {
     owner: (id: string) => (q.owner.get(id) as { author: string | null } | undefined)?.author,
     count: (author?: string) => n(author ? q.mine.get(author) : q.count.get()),
     login(
-      u: Omit<User, "admin" | "clan">,
+      u: Omit<User, "admin" | "clan" | "watch">,
       admin: boolean,
       clan: boolean,
       expires: number,
       token?: string,
+      watch = false,
     ) {
       const sid = randomBytes(32).toString("base64url");
       const now = Date.now();
       q.expire.run(now);
       q.user.run(u.id, u.name, u.avatar, now);
       q.setClan.run(clan ? 1 : 0, u.id);
-      q.login.run(sid, u.id, admin ? 1 : 0, clan ? 1 : 0, token ?? null, now, expires);
+      q.login.run(
+        sid,
+        u.id,
+        admin ? 1 : 0,
+        clan ? 1 : 0,
+        watch ? 1 : 0,
+        token ?? null,
+        now,
+        expires,
+      );
       return sid;
     },
     sessionMeta: (sid: string) =>
       q.sessionMeta.get(sid) as { token: string | null; checked: number } | undefined,
-    setRoles(sid: string, user: string, admin: boolean, clan: boolean, at: number) {
+    setRoles(sid: string, user: string, admin: boolean, clan: boolean, watch: boolean, at: number) {
       q.setClan.run(clan ? 1 : 0, user);
-      q.setRoles.run(admin ? 1 : 0, clan ? 1 : 0, at, sid);
+      q.setRoles.run(admin ? 1 : 0, clan ? 1 : 0, watch ? 1 : 0, at, sid);
     },
     session(sid: string): User | undefined {
       const r = q.session.get(sid, Date.now()) as
-        (Omit<User, "admin" | "clan"> & { admin: number; clan: number }) | undefined;
-      return r && { ...r, admin: r.admin === 1, clan: r.clan === 1 };
+        | (Omit<User, "admin" | "clan" | "watch"> & { admin: number; clan: number; watch: number })
+        | undefined;
+      return r && { ...r, admin: r.admin === 1, clan: r.clan === 1, watch: r.watch === 1 };
     },
     logout: (sid: string) => void q.logout.run(sid),
     ukEdits: () => q.ukEdits.all() as { key: string; value: string; done: number }[],

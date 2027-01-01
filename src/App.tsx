@@ -2828,7 +2828,7 @@ export default function App({ me }: { me: Me | null }) {
           {mortar && (
             <Notebook
               calc={calc}
-              watch={watch}
+              watch={me?.watch ? watch : null}
               crews={crews}
               onArm={() => matchMedia(PHONE).matches && setBook(false)}
               open={narrow ? book : !shut.r}

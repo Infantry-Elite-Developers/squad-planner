@@ -24,7 +24,7 @@ import "../notebook.css";
 type Props = {
   calc: Calc;
   crews: Crews;
-  watch: Watching;
+  watch: Watching | null;
   open: boolean;
   sel: string | null;
   focus: string | null;
@@ -133,7 +133,7 @@ export default function Notebook({
             ×
           </button>
         </header>
-        <ScreenWatch {...watch} />
+        {watch && <ScreenWatch {...watch} />}
         <Guns calc={calc} crews={crews} />
         {placing ? (
           <>

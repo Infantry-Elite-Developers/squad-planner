@@ -46,6 +46,9 @@ const inClan = (roles: string[]) => {
   const need = list(env.DISCORD_ROLE);
   return need.some((r) => roles.includes(r));
 };
+const WATCH = "1501203782116315197,1482479278909161523";
+const canWatch = (roles: string[]) =>
+  list(env.DISCORD_WATCH || WATCH).some((r) => roles.includes(r));
 const site = () => env.PUBLIC_URL ?? "http://localhost:5173";
 const back = () => `${site()}/api/auth/callback`;
 const cookie = (path: string, maxAge: number) => ({
@@ -56,7 +59,13 @@ const cookie = (path: string, maxAge: number) => ({
   secure: site().startsWith("https:"),
 });
 
-type Who = { user: Omit<User, "admin" | "clan">; admin: boolean; clan: boolean; token: string };
+type Who = {
+  user: Omit<User, "admin" | "clan" | "watch">;
+  admin: boolean;
+  clan: boolean;
+  watch: boolean;
+  token: string;
+};
 type Pending = { until: number; tries: number; code?: string; who?: Who };
 
 const authorizeQuery = (state: string, prompt: string) =>
@@ -90,6 +99,7 @@ async function identify(code: string): Promise<Who | null> {
   let nick: string | null = null;
   let admin = list(env.DISCORD_ADMINS).includes(u.id);
   let clan = false;
+  let watch = false;
   const res = await fetch(`${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`, { headers });
   if (res.ok) {
     const m = (await res.json()) as Member;
@@ -97,6 +107,7 @@ async function identify(code: string): Promise<Who | null> {
     const roles = m.roles.map((r) => r.toLowerCase());
     if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r))) admin = true;
     clan = inClan(roles);
+    watch = canWatch(roles);
   } else if (res.status !== 404) {
     return null;
   }
@@ -104,6 +115,7 @@ async function identify(code: string): Promise<Who | null> {
     user: { id: u.id, name: nick ?? u.global_name ?? u.username, avatar: u.avatar },
     admin,
     clan,
+    watch,
     token: access_token,
   };
 }
@@ -118,7 +130,14 @@ export function auth(app: FastifyInstance, db: Db) {
     return undefined;
   };
   const signIn = (req: FastifyRequest, reply: FastifyReply, who: Who) => {
-    const sid = db.login(who.user, who.admin, who.clan, Date.now() + WEEK * 1000, who.token);
+    const sid = db.login(
+      who.user,
+      who.admin,
+      who.clan,
+      Date.now() + WEEK * 1000,
+      who.token,
+      who.watch,
+    );
     const { admin, clan } = who;
     req.log.info({ src: "srv", ev: "login", user: who.user.id, admin, clan }, "login");
     reply.setCookie("sid", sid, cookie("/", WEEK));
@@ -242,6 +261,7 @@ export async function refreshSession(db: Db, sid: string, user: User): Promise<R
 async function checkRoles(db: Db, sid: string, user: User, token: string): Promise<RoleCheck> {
   let admin = list(env.DISCORD_ADMINS).includes(user.id);
   let clan = false;
+  let watch = false;
   try {
     const res = await fetch(`${API}/users/@me/guilds/${env.DISCORD_GUILD}/member`, {
       headers: { authorization: `Bearer ${token}` },
@@ -258,14 +278,15 @@ async function checkRoles(db: Db, sid: string, user: User, token: string): Promi
       const roles = m.roles.map((r) => r.toLowerCase());
       if (list(env.DISCORD_ADMIN).some((r) => roles.includes(r))) admin = true;
       clan = inClan(roles);
+      watch = canWatch(roles);
     } else if (res.status !== 404) {
       return "unavailable";
     }
   } catch {
     return "unavailable";
   }
-  db.setRoles(sid, user.id, admin, clan, Date.now());
-  return { ...user, admin, clan };
+  db.setRoles(sid, user.id, admin, clan, watch, Date.now());
+  return { ...user, admin, clan, watch };
 }
 
 export function clanRoster(db: Db) {

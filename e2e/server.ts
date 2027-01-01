@@ -8,10 +8,11 @@ process.env.DISCORD_SECRET = "e2e";
 process.env.DISCORD_GUILD = "e2e";
 process.env.DISCORD_ROLE = "e2e";
 process.env.DISCORD_TRANSLATORS = "2";
+process.env.DISCORD_WATCH = "watch";
 const API = "https://discord.com/api/v10";
-const people: Record<string, { id: string; name: string }> = {
-  "Bearer e2e-alpha": { id: "1", name: "Alpha" },
-  "Bearer e2e-bravo": { id: "2", name: "Bravo" },
+const people: Record<string, { id: string; name: string; roles: string[] }> = {
+  "Bearer e2e-alpha": { id: "1", name: "Alpha", roles: ["e2e", "watch"] },
+  "Bearer e2e-bravo": { id: "2", name: "Bravo", roles: ["e2e"] },
 };
 const fetchReal = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
@@ -31,7 +32,7 @@ globalThis.fetch = async (input, init) => {
   if (!who) return new Response(null, { status: 401 });
   return Response.json({
     nick: who.name,
-    roles: ["e2e"],
+    roles: who.roles,
     user: { username: who.name, avatar: null },
   });
 };

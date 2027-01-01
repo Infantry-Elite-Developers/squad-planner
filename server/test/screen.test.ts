@@ -5,13 +5,17 @@ import sharp from "sharp";
 import { layerNames } from "../../src/screen/names.ts";
 import { cellOf, findPanel, readLayer } from "../../src/screen/panel.ts";
 import type { Frame } from "../../src/screen/types.ts";
-import icons from "../../src/screen/icons.json" with { type: "json" };
+import glyphs from "../screen/glyphs.json" with { type: "json" };
+import icons from "../screen/icons.json" with { type: "json" };
+import { loadShapes, type Shapes } from "../../src/screen/shapes.ts";
 import { findOwn } from "../../src/screen/icon.ts";
 import { readFrame } from "../../src/screen/read.ts";
 import { follow, START, stand, type Memory } from "../../src/screen/follow.ts";
 import type { Reading } from "../../src/screen/read.ts";
 import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { mapsInfo } from "../../src/map/maps.ts";
+
+loadShapes({ fonts: glyphs as unknown as Shapes["fonts"], icons });
 
 const AT: Record<string, [number, number]> = {
   "caps-gun": [605, 40],

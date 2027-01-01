@@ -28,16 +28,18 @@ export function useScreen(onReading: (r: Reading | null) => void, onFail: () => 
     void video.play().catch(() => {});
     const worker = new Worker(new URL("./watch.worker.ts", import.meta.url), { type: "module" });
     let over = false;
+    const broken = () => {
+      fail();
+      stop();
+    };
+    worker.onerror = broken;
     worker.onmessage = async ({ data }: MessageEvent<WatchNote>) => {
       if (over) return;
+      if ("denied" in data) return broken();
       if ("reading" in data) return read(data.reading);
       const shot = video.videoWidth ? await createImageBitmap(video).catch(() => null) : null;
       if (over) shot?.close();
       else worker.postMessage(shot, shot ? [shot] : []);
-    };
-    worker.onerror = () => {
-      fail();
-      stop();
     };
     const track = stream.getVideoTracks()[0];
     track.addEventListener("ended", stop);

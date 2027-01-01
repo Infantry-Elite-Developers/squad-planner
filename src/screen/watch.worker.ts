@@ -1,6 +1,7 @@
 import { readFrame, type Reading } from "./read.ts";
+import { loadShapes } from "./shapes.ts";
 
-export type WatchNote = { ask: true } | { reading: Reading | null };
+export type WatchNote = { ask: true } | { denied: true } | { reading: Reading | null };
 
 const EVERY = 2000;
 const say = (note: WatchNote) => postMessage(note);
@@ -26,4 +27,10 @@ onmessage = ({ data }: MessageEvent<ImageBitmap | null>) => {
   }
 };
 
-say({ ask: true });
+fetch("/api/watch")
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+  .then((s) => {
+    loadShapes(s);
+    say({ ask: true });
+  })
+  .catch(() => say({ denied: true }));

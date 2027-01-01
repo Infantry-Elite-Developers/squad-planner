@@ -1,7 +1,6 @@
-import fonts from "./glyphs.json" with { type: "json" };
+import { shapes, type FontName } from "./shapes.ts";
 import type { Gray } from "./types.ts";
 
-export type FontName = "regular" | "condensed";
 type Glyph = { x: number; y: number; w: number; h: number; step: number; bits: Uint8Array };
 
 const PAD = 3;
@@ -11,12 +10,7 @@ function glyph(font: FontName, c: string): Glyph | undefined {
   const key = font + c;
   const hit = cache.get(key);
   if (hit) return hit;
-  const raw = (
-    fonts[font].glyphs as unknown as Record<
-      string,
-      [number, number, number, number, number, string]
-    >
-  )[c];
+  const raw = shapes().fonts[font].glyphs[c];
   if (!raw) return;
   const bin = atob(raw[5]);
   const bits = new Uint8Array(raw[2] * raw[3]);
@@ -29,7 +23,7 @@ function glyph(font: FontName, c: string): Glyph | undefined {
 export type Ink = Gray & { base: number; left: number };
 
 export function render(text: string, font: FontName, size: number, phase = 0): Ink {
-  const k = size / fonts[font].px;
+  const k = size / shapes().fonts[font].px;
   const list = [...text].map((c) => glyph(font, c)).filter((g) => !!g);
   const width = list.reduce((a, g) => a + g.step, 0) * k;
   const w = Math.ceil(width) + PAD * 2;
@@ -98,7 +92,7 @@ function alphabet() {
   if (!inks.length)
     for (const c of CHARS) {
       const g = glyph("regular", c)!;
-      const k = SIZE / fonts.regular.px;
+      const k = SIZE / shapes().fonts.regular.px;
       for (const p of PHASES)
         inks.push({ c, ink: render(c, "regular", SIZE, p), w: g.w * k, x: g.x * k });
     }
