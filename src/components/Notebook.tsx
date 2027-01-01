@@ -18,11 +18,13 @@ import { CalcExtras, GunInks, WeaponPick } from "./CalcPicker";
 import GunNums from "./GunNums";
 import { BookIcon, GunPic } from "./Icons";
 import NowCard from "./NowCard";
+import ScreenWatch, { type Watching } from "./ScreenWatch";
 import "../notebook.css";
 
 type Props = {
   calc: Calc;
   crews: Crews;
+  watch: Watching;
   open: boolean;
   sel: string | null;
   focus: string | null;
@@ -91,6 +93,7 @@ function Guns({ calc, crews }: Pick<Props, "calc" | "crews">) {
 export default function Notebook({
   calc,
   crews,
+  watch,
   open,
   sel,
   focus,
@@ -130,6 +133,7 @@ export default function Notebook({
             ×
           </button>
         </header>
+        <ScreenWatch {...watch} />
         <Guns calc={calc} crews={crews} />
         {placing ? (
           <>

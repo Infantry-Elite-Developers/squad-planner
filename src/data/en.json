@@ -1076,5 +1076,12 @@
   "Для лодки выберите точку на воде": "Choose a point on the water for the boat",
   "Укажите финиш для выбранной техники": "Choose a destination for the selected vehicle",
   "Варианты маршрута": "Route options",
-  "Быстрый маршрут": "Fastest route"
+  "Быстрый маршрут": "Fastest route",
+  "Следить за игрой": "Follow the game",
+  "Выбери окно Squad, и орудие само встанет на своё место": "Pick the Squad window and the gun will take its place by itself",
+  "В игре {name}. Открыть?": "The game is on {name}. Open it?",
+  "Орудие стоит там же, где в игре": "The gun stands where it is in the game",
+  "Место примерное: приблизь карту в игре": "The place is rough: zoom the game map in",
+  "Сядь за орудие и открой карту в игре": "Get on the gun and open the map in the game",
+  "Открыть": "Open"
 }

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import {
   devices,
   expect,
@@ -1030,7 +1031,6 @@ test("a problem report opens from the profile menu", async ({ browser }) => {
   await p.click(".acct-btn");
   await p.click(".acct-pop button:has-text('Сообщить о проблеме')");
   await p.fill(".dialog.report textarea", "точка пропала после обновления");
-  await p.screenshot({ path: process.env.SHOT ?? "test-results/report.png" });
   await p.click(".dialog.report button.primary");
   await expect(p.getByText("Отправка пока не настроена")).toBeVisible();
   await expect(p.locator(".dialog.report")).toBeVisible();
@@ -4469,4 +4469,71 @@ test("navigator plays a route from the new ground grid without a separate height
   await expect(p.locator(".navigator-route-badge span").first()).toBeVisible();
   await p.getByRole("button", { name: "Проиграть маршруты" }).click();
   await expect(p.locator(".navigator-moving").first()).toBeVisible();
+});
+
+async function gameWindow(p: Page) {
+  const shot = readFileSync(new URL("../server/test/screen/m-gun.webp", import.meta.url));
+  await p.evaluate(
+    async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = 1920;
+      c.height = 1080;
+      const ctx = c.getContext("2d")!;
+      const draw = () => {
+        ctx.fillStyle = "#20242a";
+        ctx.fillRect(0, 0, 1920, 1080);
+        ctx.drawImage(img, 1020, 100);
+      };
+      draw();
+      setInterval(draw, 200);
+      const stream = c.captureStream(5);
+      Object.assign(window, { gameTrack: stream.getVideoTracks()[0] });
+      navigator.mediaDevices.getDisplayMedia = async () => stream;
+    },
+    `data:image/webp;base64,${shot.toString("base64")}`,
+  );
+}
+
+const gunsOn = (p: Page, map: string) =>
+  p.evaluate((m) => {
+    const key = Object.keys(sessionStorage).find((k) => k.startsWith("sqp:notebook:"));
+    return JSON.parse((key && sessionStorage.getItem(key)) || "{}").guns?.[m] ?? [];
+  }, map);
+
+test("following the game window puts the gun where the game shows it and keeps it after the window closes", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  const follow = p.getByRole("button", { name: "Следить за игрой" });
+  await follow.click();
+  await expect(p.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(1);
+  const [gun] = await gunsOn(p, "mutaha");
+  expect(Math.hypot(gun.x - 1917, gun.y - 1146)).toBeLessThan(3);
+  await p.evaluate(() =>
+    (window as unknown as { gameTrack: MediaStreamTrack }).gameTrack.dispatchEvent(
+      new Event("ended"),
+    ),
+  );
+  await expect(follow).toBeVisible();
+  expect(await gunsOn(p, "mutaha")).toHaveLength(1);
+});
+
+test("when the game is on another map the planner offers to open it before placing the gun", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { mapId: "narva", layerId: "Narva_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).click();
+  await expect(p.getByText("В игре Mutaha AAS v1. Открыть?")).toBeVisible({ timeout: 15000 });
+  expect(await gunsOn(p, "narva")).toHaveLength(0);
+  await p.getByRole("button", { name: "Открыть", exact: true }).click();
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length, { timeout: 15000 }).toBe(1);
+  await p.screenshot({ path: process.env.SHOT ?? "test-results/watch.png" });
 });
