@@ -39,6 +39,15 @@ const headIcon = (a: Point, b: Point, color: string) => {
   });
 };
 
+const DIM = 0.45;
+const HEAD = 7;
+const cut = (pts: Point[], by: number) => {
+  const [a, b] = pts.slice(-2);
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const k = Math.max(0.1, 1 - by / (len || 1));
+  return [...pts.slice(0, -1), { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }];
+};
+
 const PAUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>`;
 
 const textIcon = (cls: string, text: string) =>
@@ -144,6 +153,7 @@ type LineProps = {
   onMove: (id: string, dx: number, dy: number) => void;
   dragIds: (id: string) => string[];
   tint?: string;
+  dim: boolean;
 };
 
 function Line({
@@ -158,6 +168,7 @@ function Line({
   onMove,
   dragIds,
   tint,
+  dim,
 }: LineProps) {
   const map = useMap();
   const [tf, setTf] = useState<Tf | null>(null);
@@ -202,6 +213,8 @@ function Line({
   const weight = d.width ?? 3.5;
   const pos = ll(hit ? curve(pts) : pts);
   const n = pts.length;
+  const fade = dim ? DIM : 1;
+  const trail = dim && !hit && !free && n > 1 ? ll(cut(pts, (HEAD + weight / 2) / scale)) : pos;
   const grab = (e: LeafletMouseEvent) => {
     const ev0 = e.originalEvent;
     if (tool !== "pan" || ev0.button !== 0 || ev0.ctrlKey || TOUCH) return;
@@ -274,32 +287,32 @@ function Line({
           pathOptions={{
             color: on ? "#d4a73a" : "#111",
             weight: on ? 3 : 1.5,
-            opacity: 0.85,
+            opacity: 0.85 * fade,
             fillColor: color,
-            fillOpacity: 0.55,
+            fillOpacity: 0.55 * fade,
           }}
         />
       )}
       {!hit && (
         <>
           <Polyline
-            positions={pos}
+            positions={trail}
             interactive={false}
             pathOptions={{
               color: on ? "#d4a73a" : "#000",
               weight: on ? weight + 5.5 : weight + 2.5,
-              opacity: on ? 0.8 : 0.35,
+              opacity: (on ? 0.8 : 0.35) * fade,
               lineCap: "round",
               lineJoin: "round",
             }}
           />
           <Polyline
-            positions={pos}
+            positions={trail}
             interactive={false}
             pathOptions={{
               color,
               weight,
-              opacity: 0.95,
+              opacity: 0.95 * fade,
               lineCap: "round",
               lineJoin: "round",
               dashArray: d.kind === "route" ? "10 8" : undefined,
@@ -839,6 +852,7 @@ function Drawer({
 type Props = {
   drawings: Drawing[];
   tool: ToolId;
+  dim: boolean;
   side: Side;
   mvs: MoveClass[];
   brushColor?: string;
@@ -859,6 +873,7 @@ type Props = {
 function Drawings({
   drawings,
   tool,
+  dim,
   side,
   mvs,
   brushColor,
@@ -882,6 +897,7 @@ function Drawings({
           key={d.id}
           d={d}
           tool={tool}
+          dim={dim}
           on={selected.has(d.id)}
           width={width}
           height={height}

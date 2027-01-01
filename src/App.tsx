@@ -2500,6 +2500,7 @@ export default function App({ me }: { me: Me | null }) {
               fireSize={fireSize}
               fireAngle={fireAngle}
               tool={tool}
+              dim={mortar || navigatorOpen}
               onCursor={setCursor}
               onClick={navigatorOpen ? ignoreNavigationClick : place}
               onMove={move}
