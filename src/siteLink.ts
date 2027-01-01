@@ -19,5 +19,6 @@ export function readSiteLink(hash: string): SiteLink | null {
     unit &&
     isFactionAllowedOnLayer(layer, "blue", faction, us) &&
     isUnitAllowedOnLayer(layer, "blue", faction, type, unit.id, us);
-  return { map, layer, sided, us, team: fits ? { faction, type } : undefined };
+  if (!q.has("faction") && !q.has("unit")) return { map, layer, sided, us };
+  return { map, layer, sided, us, team: fits ? { faction, type } : { faction: "", type: "" } };
 }
