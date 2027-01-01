@@ -207,6 +207,7 @@ type Props = {
   brushWidth?: number;
   onStroke?: (s: Stroke | null) => void;
   tool: ToolId;
+  dim: boolean;
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
   onMove: (id: string, p: Point) => void;
@@ -275,6 +276,7 @@ function GameMap({
   brushWidth,
   onStroke,
   tool,
+  dim,
   onCursor,
   onClick,
   onMove,
@@ -371,8 +373,8 @@ function GameMap({
       {mark && <MarkClear mark={mark} width={width} height={height} />}
       <Hold />
       <PlayableMask width={width} height={height} border={border} />
-      {showGrid && (
-        <Pane name="gridPane" style={{ zIndex: 350 }}>
+      <Pane name="gridPane" style={{ zIndex: 350 }}>
+        {showGrid && (
           <Grid
             grid100={grid100}
             grid33={grid33}
@@ -380,8 +382,8 @@ function GameMap({
             width={width}
             renderer={gridLines}
           />
-        </Pane>
-      )}
+        )}
+      </Pane>
       {children}
       {selBar && (
         <SelAnchor objects={objects} drawings={drawings} selected={selected} below={selBelow}>
@@ -414,6 +416,7 @@ function GameMap({
       <Drawings
         drawings={drawings}
         tool={tool}
+        dim={dim}
         side={side}
         mvs={mvs}
         brushColor={brushColor}

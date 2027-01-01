@@ -86,13 +86,5 @@ export function isUnitAllowedOnLayer(
 
   if (typeValues.includes(compactType)) return true;
 
-  if (
-    units.some(
-      (u) => u.toLowerCase().endsWith(`_${compactType}`) || u.toLowerCase().endsWith(compactType),
-    )
-  ) {
-    return true;
-  }
-
-  return false;
+  return units.some((u) => u.replace(/\W/g, "").toLowerCase().endsWith(compactType));
 }

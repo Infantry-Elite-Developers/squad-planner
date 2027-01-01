@@ -908,6 +908,49 @@ test("a link from the clan site opens a layer and keeps the drawn plan", async (
   expect((await saved()).layerId).toBe("Narva_Invasion_v1");
 });
 
+test("a link from the clan site keeps the sides, the picked base and the draft", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a");
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem("sqp:v1") ?? "{}"));
+  const decks = async () => {
+    const { layerId, us, teams } = await saved();
+    return [layerId, us, teams.blue.faction, teams.blue.type, teams.red.faction];
+  };
+  const draft = () =>
+    p.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) => /^sqp:draft:.*:narva$/.test(k));
+      return key ? localStorage.getItem(key) : null;
+    });
+  await p.goto("/#layer=Narva_Invasion_v1&faction=USA&unit=CombinedArms");
+  await expect.poll(decks).toEqual(["Narva_Invasion_v1", 0, "USA", "Combined Arms", ""]);
+  await place(p, 520, 420);
+  await expect.poll(draft).not.toBeNull();
+  const before = await draft();
+
+  await p.goto("/#layer=Narva_Invasion_v1&faction=RGF&unit=Motorized&side=2");
+  await expect.poll(decks).toEqual(["Narva_Invasion_v1", 1, "RGF", "Motorized", "USA"]);
+  await p.goto("/#layer=AlBasrah_Invasion_v1&faction=USA&unit=CombinedArms&side=2");
+  await expect.poll(decks).toEqual(["AlBasrah_Invasion_v1", 1, "USA", "Combined Arms", "USA"]);
+  await p.goto("/#layer=Narva_RAAS_v1");
+  await expect.poll(async () => (await saved()).layerId).toBe("Narva_RAAS_v1");
+  await p.waitForTimeout(300);
+  expect(await draft()).toBe(before);
+
+  await p.evaluate(() => {
+    const plan = JSON.parse(localStorage.getItem("sqp:v1")!);
+    localStorage.setItem("sqp:v1", JSON.stringify({ ...plan, us: 1 }));
+  });
+  await p.reload();
+  await p.goto("/#layer=Narva_RAAS_v1&faction=RGF&unit=Motorized");
+  await expect.poll(async () => (await decks())[2]).toBe("RGF");
+  expect((await saved()).us).toBe(1);
+
+  await p.goto("/#layer=Narva_RAAS_v1&faction=RGF&unit=Nothing");
+  await expect(p.locator(".toast .toast-body")).toHaveText("Этой деки на слое нет");
+  await expect.poll(async () => (await decks())[2]).toBe("");
+});
+
 test("saving an empty map into a tactic asks to clear it", async ({ browser }) => {
   const name = uniq("E2E clear");
   const a = await open(browser, "a");
@@ -1816,6 +1859,59 @@ test("dragging the map far to one side and back keeps the grid and borders drawn
   await p.mouse.move(x + 350, y - 180, { steps: 30 });
   expect(await covered()).toBe(true);
   await p.mouse.up();
+});
+
+test("the grid lines come back after the grid is turned off and on", async ({ browser }) => {
+  const p = await open(browser, null);
+  const painted = () =>
+    p.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>(".leaflet-grid-pane canvas");
+      if (!c) return false;
+      return c
+        .getContext("2d")!
+        .getImageData(0, c.height >> 1, c.width, 1)
+        .data.some((v) => v > 0);
+    });
+  await expect.poll(painted, { timeout: 15000 }).toBe(true);
+  await p.getByRole("button", { name: "Вид карты" }).first().click();
+  const grid = p.getByLabel("Сетка 300 м");
+  for (let i = 0; i < 2; i++) {
+    await grid.uncheck();
+    await expect(p.locator(".grid-label")).toHaveCount(0);
+    await expect.poll(painted).toBe(false);
+    await grid.check();
+    await expect(p.locator(".grid-label").first()).toBeVisible();
+    await expect.poll(painted).toBe(true);
+  }
+});
+
+test("plan arrows fade together with their heads in the mortar and navigator modes and come back in the plan", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".leaflet-container canvas").first().waitFor();
+  await p.locator(".tool[aria-label='Стрелка']:visible").click();
+  await p.mouse.click(760, 250);
+  await p.mouse.move(900, 250);
+  await p.mouse.click(900, 250);
+  await p.keyboard.press("Escape");
+  const line = () =>
+    p.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>(".leaflet-overlay-pane canvas")!;
+      const r = c.getBoundingClientRect();
+      const k = c.width / r.width;
+      const [x, y] = [(830 - r.left) * k, (250 - r.top) * k];
+      return c.getContext("2d")!.getImageData(Math.round(x), Math.round(y), 1, 1).data[3] / 255;
+    });
+  const mode = (name: string) => p.locator(".mode-sw button", { hasText: name }).click();
+  await expect.poll(line).toBeGreaterThan(0.9);
+  for (const name of ["Миномёт", "Навигатор"]) {
+    await mode(name);
+    await expect.poll(line).toBeLessThan(0.6);
+    expect(await line()).toBeGreaterThan(0.3);
+    await mode("План");
+    await expect.poll(line).toBeGreaterThan(0.9);
+  }
 });
 
 test("the map opens at its final scale right away on a computer and a phone, without zooming into place", async ({
