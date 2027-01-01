@@ -28,7 +28,7 @@ import {
   type Mobility,
   type Route,
 } from "../map/navigation";
-import { vehiclePace, vehicleSwimSpeed } from "../map/navigationProfiles";
+import { vehicleClearance, vehiclePace, vehicleSwimSpeed } from "../map/navigationProfiles";
 import { accelSec, fmtTime, moveKmh, type MoveClass } from "../speeds";
 import { locale, tr } from "../i18n";
 import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
@@ -117,7 +117,7 @@ const terrainLimits: Partial<Record<MoveClass, [number, number]>> = {
   tank: [0.56, 0.72],
 };
 
-const vehicleClearance: Partial<Record<MoveClass, number>> = {
+const classClearance: Partial<Record<MoveClass, number>> = {
   moto: 0.55,
   jeep: 1.15,
   logi: 1.4,
@@ -444,7 +444,10 @@ function useRoute(
       uphill,
       downhill,
       offRoad: move === "inf" ? 0.9 : move === "track" || move === "tank" ? 0.78 : 0.62,
-      clearance: vehicleClearance[move],
+      clearance:
+        classClearance[move] === undefined
+          ? undefined
+          : vehicleClearance(vehicle, classClearance[move]),
       runningGear: move === "inf" ? 2 : move === "track" || move === "tank" ? 1 : 0,
       fordingDepth:
         move === "moto"

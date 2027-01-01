@@ -4,7 +4,16 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import borders from "../src/data/borders.json" with { type: "json" };
 import layers from "../src/data/layers.json" with { type: "json" };
 import places from "./ground-maps.json" with { type: "json" };
-import { BRIDGE, encodeGround, FENCE, KINDS, RAMP, WALL, type Ground } from "../src/map/ground.ts";
+import {
+  BRIDGE,
+  encodeGround,
+  FENCE,
+  KINDS,
+  OPEN_GAP,
+  RAMP,
+  WALL,
+  type Ground,
+} from "../src/map/ground.ts";
 import { readDepthGrid } from "../src/map/navigationDepth.ts";
 import { isRoad, isWater, readSolids, type Solids } from "./solids.ts";
 import {
@@ -22,7 +31,7 @@ import {
 } from "./surface.ts";
 
 const STEP = 2;
-const REACH = 2;
+const REACH = OPEN_GAP / 10;
 const MARGIN = 60;
 const FOOT = 8;
 const HARD_ALL = 1;

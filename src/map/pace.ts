@@ -1,12 +1,11 @@
 import { BESIDE, DECK, RAMP as WAY_UP, reachable, type Speeds, type Tiers } from "./field.ts";
-import { BRIDGE, FENCE, GAP, KINDS, RAMP, TYPE, WALL, type Ground } from "./ground.ts";
+import { BRIDGE, FENCE, GAP, KINDS, OPEN_GAP, RAMP, TYPE, WALL, type Ground } from "./ground.ts";
 import type { Mobility } from "./navigation.ts";
 import { materials } from "./navigationMaterials.ts";
 
 const CLIFF = 0.9;
 const CLIFF_ON_FOOT = 1.2;
 const STEEP = 0.25;
-const NARROW = 0.8;
 const THROUGH_FENCE = 0.1;
 const POCKET = 20_000;
 
@@ -48,12 +47,12 @@ export function groundSpeeds(
   const speed = mobility.kmh / 3.6;
   const swim = (mobility.swimKmh ?? 0) / 3.6;
   const ford = mobility.fordingDepth ?? 0.55;
-  const clearance = Math.max(NARROW, mobility.clearance ?? 0);
+  const requiredGap = Math.min(OPEN_GAP, (mobility.clearance ?? 0.8) * 10);
   const cliff = walks ? CLIFF_ON_FOOT : CLIFF;
   const rates = KINDS.map((name) => materials[name]?.[gear] ?? mobility.offRoad ?? 1);
   const pace = ({ kind, depth, gap, slope }: Layers, i: number, bridge: boolean) => {
     const fence = (kind[i] & FENCE) !== 0;
-    const tight = !walks && (gap[i] & GAP) < clearance * 10;
+    const tight = !walks && (gap[i] & GAP) < requiredGap;
     if (walks ? kind[i] & WALL : tight && !fence) return 0;
     let v = speed * (rates[kind[i] & TYPE] ?? 1);
     if (tight) v *= THROUGH_FENCE;
