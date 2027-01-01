@@ -8,7 +8,7 @@ import type { Frame } from "../../src/screen/types.ts";
 import icons from "../../src/screen/icons.json" with { type: "json" };
 import { findOwn } from "../../src/screen/icon.ts";
 import { readFrame } from "../../src/screen/read.ts";
-import { follow, START, type Memory } from "../../src/screen/follow.ts";
+import { follow, START, whose, type Memory } from "../../src/screen/follow.ts";
 import type { Reading } from "../../src/screen/read.ts";
 import { pointFromGrid } from "../../src/map/grid.ts";
 import { mapsInfo } from "../../src/map/maps.ts";
@@ -216,10 +216,42 @@ test("a rough place never replaces an exact one in the same cell", () => {
   assert.deepEqual(play([seen(1917, 1146, true), seen(1905, 1150)])[1], [1905, 1150, false]);
   assert.deepEqual(play([seen(1905, 1150), seen(1917, 1150, true)])[1], "none");
   assert.deepEqual(play([seen(1917, 1150, true), seen(1917, 1150)])[1], [1917, 1150, false]);
-  assert.deepEqual(play([seen(1905, 1150), seen(1983, 1150, true)])[1], [1983, 1150, true]);
+  assert.deepEqual(play([seen(1905, 1150), { ...seen(1983, 1150, true), cell: "G4-2-6" }])[1], [
+    1983,
+    1150,
+    true,
+  ]);
 });
 
 test("a new map forgets the old gun", () => {
   const r = play([seen(1917, 1146), seen(1917, 1146, false, "Mutaha_RAAS_v1")]);
   assert.deepEqual(r[1], [1917, 1146, false]);
+});
+
+test("a layer read only as a map does not forget the gun", () => {
+  const vague = { ...seen(1917, 1146), layer: { map: "mutaha", layer: null } };
+  assert.deepEqual(play([seen(1917, 1146), vague, seen(1917, 1146)]), [
+    [1917, 1146, false],
+    "none",
+    "none",
+  ]);
+  assert.deepEqual(play([vague, seen(1917, 1146)]), [[1917, 1146, false], "none"]);
+});
+
+test("an exact place just over the cell edge survives a rough reading of that cell", () => {
+  assert.deepEqual(play([seen(1933.9, 1150), seen(1916.7, 1150, true)])[1], "none");
+});
+
+test("a gun gone from the plan is put again", () => {
+  const { memory } = follow(START, seen(1917, 1146), "mutaha");
+  assert.equal(follow(memory, seen(1917, 1146), "mutaha", false).act.do, "put");
+});
+
+test("following keeps to its own gun and never takes a teammate's", () => {
+  const guns = [{ id: "mine" }, { id: "mate" }];
+  const mate = { mate: [{ id: "7" }] };
+  assert.equal(whose("mine", guns, "mate", mate, "1"), "mine");
+  assert.equal(whose(null, guns, "mine", mate, "1"), "mine");
+  assert.equal(whose(null, guns, "mate", mate, "1"), null);
+  assert.equal(whose("gone", guns, "mine", mate, "1"), null);
 });

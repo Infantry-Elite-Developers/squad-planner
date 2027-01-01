@@ -1031,6 +1031,7 @@ test("a problem report opens from the profile menu", async ({ browser }) => {
   await p.click(".acct-btn");
   await p.click(".acct-pop button:has-text('Сообщить о проблеме')");
   await p.fill(".dialog.report textarea", "точка пропала после обновления");
+  await p.screenshot({ path: process.env.SHOT ?? "test-results/report.png" });
   await p.click(".dialog.report button.primary");
   await expect(p.getByText("Отправка пока не настроена")).toBeVisible();
   await expect(p.locator(".dialog.report")).toBeVisible();
@@ -4471,6 +4472,8 @@ test("navigator plays a route from the new ground grid without a separate height
   await expect(p.locator(".navigator-moving").first()).toBeVisible();
 });
 
+type Game = { gameTracks: MediaStreamTrack[] };
+
 async function gameWindow(p: Page) {
   const shot = readFileSync(new URL("../server/test/screen/m-gun.webp", import.meta.url));
   await p.evaluate(
@@ -4489,9 +4492,14 @@ async function gameWindow(p: Page) {
       };
       draw();
       setInterval(draw, 200);
-      const stream = c.captureStream(5);
-      Object.assign(window, { gameTrack: stream.getVideoTracks()[0] });
-      navigator.mediaDevices.getDisplayMedia = async () => stream;
+      const tracks: MediaStreamTrack[] = [];
+      Object.assign(window, { gameTracks: tracks });
+      navigator.mediaDevices.getDisplayMedia = async () => {
+        const stream = c.captureStream(5);
+        tracks.push(stream.getVideoTracks()[0]);
+        await new Promise((r) => setTimeout(r, 300));
+        return stream;
+      };
     },
     `data:image/webp;base64,${shot.toString("base64")}`,
   );
@@ -4516,9 +4524,7 @@ test("following the game window puts the gun where the game shows it and keeps i
   const [gun] = await gunsOn(p, "mutaha");
   expect(Math.hypot(gun.x - 1917, gun.y - 1146)).toBeLessThan(3);
   await p.evaluate(() =>
-    (window as unknown as { gameTrack: MediaStreamTrack }).gameTrack.dispatchEvent(
-      new Event("ended"),
-    ),
+    (window as unknown as Game).gameTracks[0].dispatchEvent(new Event("ended")),
   );
   await expect(follow).toBeVisible();
   expect(await gunsOn(p, "mutaha")).toHaveLength(1);
@@ -4535,5 +4541,44 @@ test("when the game is on another map the planner offers to open it before placi
   expect(await gunsOn(p, "narva")).toHaveLength(0);
   await p.getByRole("button", { name: "Открыть", exact: true }).click();
   await expect.poll(async () => (await gunsOn(p, "mutaha")).length, { timeout: 15000 }).toBe(1);
-  await p.screenshot({ path: process.env.SHOT ?? "test-results/watch.png" });
+});
+
+test("a double click on following starts one capture and the stop button ends it", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).dblclick();
+  await expect(p.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await p.getByRole("button", { name: "Закончить" }).click();
+  const left = () =>
+    p.evaluate(() => (window as unknown as Game).gameTracks.map((t) => t.readyState));
+  expect(await left()).toEqual(["ended"]);
+});
+
+test("while following, a gun that vanished from the plan comes back and another gun is not moved", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).click();
+  const placed = p.getByText("Орудие стоит там же, где в игре");
+  await expect(placed).toBeVisible({ timeout: 15000 });
+  await p.getByRole("button", { name: "+ Орудие" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.mouse.click(box.x + box.width / 2 - 80, box.y + box.height / 2 + 120);
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(2);
+  const mate = (await gunsOn(p, "mutaha"))[1];
+  await p.locator(".cg-chip", { hasText: "1" }).first().click();
+  await p.getByRole("button", { name: "Убрать орудие 1" }).click();
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(1);
+  await p.locator(".cg-chip", { hasText: "2" }).first().click();
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length, { timeout: 8000 }).toBe(2);
+  const all = await gunsOn(p, "mutaha");
+  expect(all.find((g: { id: string }) => g.id === mate.id)).toEqual(mate);
+  expect(all.some((g: { x: number; y: number }) => Math.hypot(g.x - 1917, g.y - 1146) < 3)).toBe(
+    true,
+  );
 });
