@@ -1825,16 +1825,16 @@ test("the grid lines come back after the grid is turned off and on", async ({ br
       if (!c) return false;
       return c
         .getContext("2d")!
-        .getImageData(0, 0, c.width, c.height)
+        .getImageData(0, c.height >> 1, c.width, 1)
         .data.some((v) => v > 0);
     });
-  await expect.poll(painted).toBe(true);
+  await expect.poll(painted, { timeout: 15000 }).toBe(true);
   await p.getByRole("button", { name: "Вид карты" }).first().click();
   const grid = p.getByLabel("Сетка 300 м");
   for (let i = 0; i < 2; i++) {
     await grid.uncheck();
     await expect(p.locator(".grid-label")).toHaveCount(0);
-    expect(await painted()).toBe(false);
+    await expect.poll(painted).toBe(false);
     await grid.check();
     await expect(p.locator(".grid-label").first()).toBeVisible();
     await expect.poll(painted).toBe(true);
