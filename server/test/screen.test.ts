@@ -8,6 +8,8 @@ import type { Frame } from "../../src/screen/types.ts";
 import icons from "../../src/screen/icons.json" with { type: "json" };
 import { findOwn } from "../../src/screen/icon.ts";
 import { readFrame } from "../../src/screen/read.ts";
+import { follow, START, type Memory } from "../../src/screen/follow.ts";
+import type { Reading } from "../../src/screen/read.ts";
 import { pointFromGrid } from "../../src/map/grid.ts";
 import { mapsInfo } from "../../src/map/maps.ts";
 
@@ -168,4 +170,56 @@ test("without grid lines the gun goes to the middle of its cell", async () => {
 test("on foot there is no place to put a gun", async () => {
   for (const name of ["m-foot-far", "m-foot-g5", "m-foot-g4"])
     assert.equal(readFrame(await load(name))?.at, null, name);
+});
+
+const seen = (x: number, y: number, rough = false, layer = "Mutaha_AAS_v1"): Reading => ({
+  cell: "G4-2-4",
+  layer: { map: layer.startsWith("Mutaha") ? "mutaha" : "narva", layer },
+  own: "gun",
+  at: { x, y, rough },
+});
+
+function play(list: (Reading | null)[], open = "mutaha") {
+  let memory: Memory = START;
+  return list.map((r) => {
+    const step = follow(memory, r, open);
+    memory = step.memory;
+    return step.act.do === "put" ? [step.act.at.x, step.act.at.y, step.act.rough] : step.act.do;
+  });
+}
+
+test("the gun waits until the layer is known, then remembers it", () => {
+  const blind = { ...seen(1917, 1146), layer: null };
+  assert.deepEqual(play([blind, null, seen(1917, 1146)]), ["none", "none", [1917, 1146, false]]);
+  assert.deepEqual(play([{ ...seen(0, 0), at: null, own: "other" }, blind]), [
+    "none",
+    [1917, 1146, false],
+  ]);
+});
+
+test("a gun from another map is not placed", () => {
+  const step = follow(START, seen(1917, 1146), "narva");
+  assert.deepEqual(step.act, { do: "open", map: "mutaha", layer: "Mutaha_AAS_v1" });
+  assert.deepEqual(follow(step.memory, seen(1917, 1146), "mutaha").act.do, "put");
+});
+
+test("the same gun is not put again, so a hand move stays", () => {
+  assert.deepEqual(play([seen(1917, 1146), seen(1918, 1148), seen(1917, 1146)]), [
+    [1917, 1146, false],
+    "none",
+    "none",
+  ]);
+  assert.deepEqual(play([seen(1917, 1146), seen(1921, 1191)])[1], [1921, 1191, false]);
+});
+
+test("a rough place never replaces an exact one in the same cell", () => {
+  assert.deepEqual(play([seen(1917, 1146, true), seen(1905, 1150)])[1], [1905, 1150, false]);
+  assert.deepEqual(play([seen(1905, 1150), seen(1917, 1150, true)])[1], "none");
+  assert.deepEqual(play([seen(1917, 1150, true), seen(1917, 1150)])[1], [1917, 1150, false]);
+  assert.deepEqual(play([seen(1905, 1150), seen(1983, 1150, true)])[1], [1983, 1150, true]);
+});
+
+test("a new map forgets the old gun", () => {
+  const r = play([seen(1917, 1146), seen(1917, 1146, false, "Mutaha_RAAS_v1")]);
+  assert.deepEqual(r[1], [1917, 1146, false]);
 });
