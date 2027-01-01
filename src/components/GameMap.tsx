@@ -207,6 +207,7 @@ type Props = {
   brushWidth?: number;
   onStroke?: (s: Stroke | null) => void;
   tool: ToolId;
+  dim: boolean;
   onCursor: (p: Point | null) => void;
   onClick: (p: Point) => void;
   onMove: (id: string, p: Point) => void;
@@ -275,6 +276,7 @@ function GameMap({
   brushWidth,
   onStroke,
   tool,
+  dim,
   onCursor,
   onClick,
   onMove,
@@ -414,6 +416,7 @@ function GameMap({
       <Drawings
         drawings={drawings}
         tool={tool}
+        dim={dim}
         side={side}
         mvs={mvs}
         brushColor={brushColor}

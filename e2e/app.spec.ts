@@ -1884,6 +1884,35 @@ test("the grid lines come back after the grid is turned off and on", async ({ br
   }
 });
 
+test("plan arrows fade together with their heads in the mortar and navigator modes and come back in the plan", async ({
+  browser,
+}) => {
+  const p = await open(browser, null);
+  await p.locator(".leaflet-container canvas").first().waitFor();
+  await p.locator(".tool[aria-label='Стрелка']:visible").click();
+  await p.mouse.click(760, 250);
+  await p.mouse.move(900, 250);
+  await p.mouse.click(900, 250);
+  await p.keyboard.press("Escape");
+  const line = () =>
+    p.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>(".leaflet-overlay-pane canvas")!;
+      const r = c.getBoundingClientRect();
+      const k = c.width / r.width;
+      const [x, y] = [(830 - r.left) * k, (250 - r.top) * k];
+      return c.getContext("2d")!.getImageData(Math.round(x), Math.round(y), 1, 1).data[3] / 255;
+    });
+  const mode = (name: string) => p.locator(".mode-sw button", { hasText: name }).click();
+  await expect.poll(line).toBeGreaterThan(0.9);
+  for (const name of ["Миномёт", "Навигатор"]) {
+    await mode(name);
+    await expect.poll(line).toBeLessThan(0.6);
+    expect(await line()).toBeGreaterThan(0.3);
+    await mode("План");
+    await expect.poll(line).toBeGreaterThan(0.9);
+  }
+});
+
 test("the map opens at its final scale right away on a computer and a phone, without zooming into place", async ({
   browser,
 }) => {
