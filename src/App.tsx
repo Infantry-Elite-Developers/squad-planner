@@ -125,6 +125,10 @@ import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import Profile from "./components/Profile";
 import { graphGun, gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
+import { follow, stand, START } from "./screen/follow";
+import type { Reading } from "./screen/read";
+import type { Layer } from "./screen/types";
+import { useScreen } from "./screen/useScreen";
 import { reach } from "./ballistics";
 import { warmHeights } from "./heights";
 import {
@@ -1165,6 +1169,59 @@ export default function App({ me }: { me: Me | null }) {
     setPend(null);
   };
 
+  const seen = useRef(START);
+  const [other, setOther] = useState<Layer | null>(null);
+  const [spot, setSpot] = useState<"wait" | "blind" | "rough" | "exact">("wait");
+  const [seenGun, setSeenGun] = useState<string | null>(null);
+  const seenHere = gunList.some((g) => g.id === seenGun);
+  const wanted = useRef<Layer | null>(null);
+  const onSeen = (r: Reading | null) => {
+    if (room?.view) return;
+    const { memory, act } = follow(seen.current, r, mapId, seenHere);
+    const fresh = memory.last !== seen.current.last;
+    seen.current = memory;
+    if (r) setOther(act.do === "open" ? { map: act.map, layer: act.layer } : null);
+    if (r && !memory.layer) setSpot("blind");
+    else if (r && fresh && !memory.last) setSpot("wait");
+    else if (r) setSpot((s) => (s === "blind" ? "wait" : s));
+    if (act.do !== "put") return;
+    const to = stand(
+      gunList,
+      { at: act.at, rough: act.rough, icon: r!.icon, cell: r!.cell },
+      { claimed: calc.claim, followed: seenGun, crews, me: me?.id, kind: calc.kind },
+    );
+    if (to.set) hist.join();
+    setSeenGun(calc.settle(to));
+    setSpot(act.rough ? "rough" : "exact");
+  };
+  const screen = useScreen(onSeen, () => flash(tr("Не получилось следить за игрой")));
+  const placed = spot === "rough" || spot === "exact";
+  const watch = {
+    on: screen.on,
+    state: room?.view ? ("view" as const) : placed && !seenHere ? ("wait" as const) : spot,
+    other:
+      other && other.map !== mapId
+        ? {
+            ...other,
+            name:
+              other.layer?.replaceAll("_", " ") ?? MAPS.find((m) => m.id === other.map)?.name ?? "",
+          }
+        : null,
+    start: () => {
+      seen.current = START;
+      setSeenGun(null);
+      setOther(null);
+      setSpot("wait");
+      void screen.start();
+    },
+    stop: screen.stop,
+    open: () => {
+      if (!other) return;
+      wanted.current = other;
+      goMap(other.map);
+    },
+  };
+
   const share = async () => {
     const base = `${window.location.origin}${window.location.pathname}`;
     const plan = snapshot();
@@ -1204,6 +1261,12 @@ export default function App({ me }: { me: Me | null }) {
       return fitTeamsToLayer(id, flip ? { blue: prev.red, red: prev.blue } : prev, side ?? 0);
     });
   };
+  const openWanted = useEffectEvent(() => {
+    const w = wanted.current;
+    wanted.current = null;
+    if (w?.map === mapId && w.layer) chLayer(w.layer);
+  });
+  useEffect(() => openWanted(), [mapId]);
   const resetPts = () => {
     setHexOwn({});
     if (layer?.mode === "RAAS") return setPicked(advance(layer, [], us));
@@ -2776,6 +2839,7 @@ export default function App({ me }: { me: Me | null }) {
           {mortar && (
             <Notebook
               calc={calc}
+              watch={me?.watch ? watch : null}
               crews={crews}
               onArm={() => matchMedia(PHONE).matches && setBook(false)}
               open={narrow ? book : !shut.r}
@@ -2805,7 +2869,10 @@ export default function App({ me }: { me: Me | null }) {
             busy={saving}
             onSave={saveGo}
             onDrop={dropGo}
-            onCancel={() => setPend(null)}
+            onCancel={() => {
+              wanted.current = null;
+              setPend(null);
+            }}
           />
         )}
 

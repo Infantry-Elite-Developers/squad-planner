@@ -1,5 +1,5 @@
 import type { MapData } from "../data/types.ts";
-import maps from "../data/layers.json";
+import maps from "../data/layers.json" with { type: "json" };
 export const mapsInfo = maps as unknown as Record<string, MapData>;
 export type MapInfo = {
   id: string;

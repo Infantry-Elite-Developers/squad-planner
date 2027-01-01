@@ -92,6 +92,9 @@ export const okOwn = (v: unknown): v is Own => {
 
 export const okKind = (v: unknown): v is string => v === "own" || WEAPONS.some((w) => w.id === v);
 
+const okPair = (v: unknown): v is [number, number] =>
+  Array.isArray(v) && v.length === 2 && v.every(num);
+
 export const okGun = (o: unknown): o is Gun => {
   const g = o as Gun;
   return (
@@ -103,7 +106,8 @@ export const okGun = (o: unknown): o is Gun => {
     num(g.y) &&
     okKind(g.w) &&
     hex(g.c) &&
-    opt(g.own, okOwn)
+    opt(g.own, okOwn) &&
+    opt(g.at, okPair)
   );
 };
 

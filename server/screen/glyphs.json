@@ -1,0 +1,807 @@
+{
+  "regular": {
+    "px": 84,
+    "glyphs": {
+      "A": [
+        1,
+        -60,
+        53,
+        60,
+        55.0,
+        "AAAB/AAAAAAAH+AAAAAAAP+AAAAAAAf8AAAAAAB/8AAAAAAD/4AAAAAAP/wAAAAAAf/wAAAAAA//gAAAAAD//gAAAAAH9/AAAAAAP7+AAAAAA/n+AAAAAB/H8AAAAAH+P4AAAAAP4f4AAAAAfwfwAAAAB/g/wAAAAD+A/gAAAAH8B/AAAAAf4D/AAAAA/gD+AAAAD/AH8AAAAH8AP8AAAAP4AP4AAAA/wAf4AAAB/AA/wAAAD+AA/gAAAP8AB/gAAAfwAB/AAAB/gAD/AAAD/AAH+AAAH8AAH8AAAf4AAP8AAA/gAAf4AAD/AAAfwAAH+AAA/wAAP8AAB/gAA//////gAB//////AAD/////+AAP/////+AAf/////8AB//////4AD/AAAAf4AH+AAAA/wAf4AAAA/wA/wAAAB/gB/AAAAD/AH+AAAAD/AP8AAAAH+A/wAAAAH8B/gAAAAP8D/AAAAAf4P8AAAAAf4f4AAAAA/w/wAAAAB/j/AAAAAB/n+AAAAAD/f4AAAAAH/A="
+      ],
+      "B": [
+        7,
+        -60,
+        41,
+        60,
+        52.0,
+        "////gAB////8AD/////AH/////AP/////gf/////g/wAP//B/gAAf/D/AAAP/H+AAAP+P8AAAP8f4AAAf8/wAAAf5/gAAA/z/AAAB/n+AAAD/P8AAAH+f4AAAP8/wAAAf5/gAAB/z/AAAD/H+AAAP+P8AAAf4f4AAD/w/wAAP/B/n///8D/////wH////+AP////4Af////8A/////+B/////+D/AAB/+H+AAAf+P8AAAf8f4AAAf8/wAAAf5/gAAAf7/AAAA/3+AAAB/v8AAAB/f4AAAD//wAAAH//gAAAP//AAAAf3+AAAB/v8AAAD/f4AAAH+/wAAAf9/gAAA/z/AAAD/n+AAAP+P8AAB/8f4AB//w//////B/////8D/////wH////+AP////wAf///4AAA="
+      ],
+      "C": [
+        5,
+        -61,
+        46,
+        62,
+        55.0,
+        "AAAP8AAAAAP//AAAAH///gAAA////AAAP////AAB////+AAP////8AB/+AH/4AP/gAD/wB/4AAH/AP/AAAP+A/4AAAf4H/AAAA/wf4AAAD/D/gAAAP+P8AAAAf4/wAAAB/n+AAAAH+f4AAAAP9/gAAAA/3+AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAH+AAAAAAf4AAAAP9/gAAAA/3+AAAAH+P8AAAAf4/wAAAB/j/gAAAP+H+AAAA/wf8AAAH/A/4AAAf4D/wAAD/gH/gAAf8AP/AAD/wAf/AB/+AA/////wAB////+AAD////wAAH///8AAAH///AAAAD//wAAAAA/gAAA"
+      ],
+      "D": [
+        7,
+        -60,
+        43,
+        60,
+        55.0,
+        "///8AAAf///4AAP////gAH////8AD/////AB/////4A/wB//+Af4AA//gP8AAD/4H+AAAf8D/AAAH/B/gAAB/w/wAAAf4f4AAAP+P8AAAD/H+AAAA/z/AAAAf5/gAAAH+/wAAAD/f4AAAB/v8AAAA/3+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAf7/AAAAP9/gAAAH+/wAAAH/f4AAAD/P8AAAB/n+AAAB/j/AAAB/x/gAAA/w/wAAA/4f4AAA/4P8AAB/4H+AAB/8D/AAH/8B/gD//8A/////8Af////4AP////4AH////wAD////AAB///4AAAA="
+      ],
+      "E": [
+        7,
+        -60,
+        38,
+        60,
+        48.0,
+        "//////v/////7/////+//////v/////7/////+/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/////w/////8P/////D/////w/////8P/////D/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA//////////////////////////////////////"
+      ],
+      "F": [
+        7,
+        -60,
+        37,
+        60,
+        46.0,
+        "//////////////////////////////////////wAAAAf4AAAAP8AAAAH+AAAAD/AAAAB/gAAAA/wAAAAf4AAAAP8AAAAH+AAAAD/AAAAB/gAAAA/wAAAAf4AAAAP8AAAAH+AAAAD/AAAAB/gAAAA/wAAAAf4AAAAP8AAAAH/////D/////h/////w/////4f////8P////+H+AAAAD/AAAAB/gAAAA/wAAAAf4AAAAP8AAAAH+AAAAD/AAAAB/gAAAA/wAAAAf4AAAAP8AAAAH+AAAAD/AAAAB/gAAAA/wAAAAf4AAAAP8AAAAH+AAAAD/AAAAB/gAAAA/wAAAAf4AAAAP8AAAAH+AAAAD/AAAAB/gAAAAA="
+      ],
+      "G": [
+        5,
+        -61,
+        46,
+        62,
+        57.0,
+        "AAAP8AAAAAP//gAAAH///gAAB////gAAP////gAD/////AAf////+AD/+AD/8AP/AAD/wB/4AAH/gP/AAAP/A/4AAAf8H/AAAA/4f4AAAB/j/gAAAH+P8AAAAf8/wAAAA/3+AAAAD/f4AAAAAB/gAAAAAH+AAAAAAf4AAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAAAAA/wAAAAAD/AAAAAAP8AAP////wAA/////AAD////8AAP////wAA/////AAD////8AAAAD//wAAAAP9/gAAAA/3+AAAAD/f4AAAAP9/gAAAA/z/AAAAD/P8AAAAP8/4AAAA/x/gAAAD/H/AAAAP8P+AAAA/w/8AAAD/B/4AAAP8D/wAAD/wP/gAAf/Af/wAP/4A//////AB/////4AB/////AAD////wAAD///8AAAB//+AAAAAf8AAA"
+      ],
+      "H": [
+        7,
+        -60,
+        46,
+        60,
+        60.0,
+        "/wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA////////////////////////////////////////////////8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD//wAAAAP//AAAAA//8AAAAD/"
+      ],
+      "I": [
+        7,
+        -60,
+        8,
+        60,
+        23.0,
+        "////////////////////////////////////////////////////////////////////////////////"
+      ],
+      "J": [
+        2,
+        -60,
+        38,
+        61,
+        46.0,
+        "AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA//8AAAP//AAAD//wAAA//8AAAf9/gAAH+f4AAB/n/AAA/5/wAAP8P+AAH/D/wAH/gf/AH/4D////8Af///+AD////AAf///gAB///gAAH//gAAAH8AAA="
+      ],
+      "K": [
+        7,
+        -60,
+        45,
+        60,
+        53.0,
+        "/wAAAD/n+AAAA/8/wAAAP/H+AAAD/w/wAAA/8H+AAAP/A/wAAB/wH+AAAf8A/wAAH/AH+AAB/wA/wAAf+AH+AAH/gA/wAB/4AH+AAf+AA/wAH/gAH+AA/4AA/wAP+AAH+AD/gAA/wA/8AAH+AP/AAA/wD/wAAH+A/8AAA/wP/AAAH+D/wAAA/w/8AAAH+H/AAAA/x/4AAAH+f/AAAA/3/8AAAH///wAAA///+AAAH///4AAA////gAAH/+f+AAA//h/wAAH/4H/AAA/+Af8AAH/gD/wAA/4AP+AAH+AA/4AA/wAD/gAH+AAf+AA/wAB/wAH+AAH/AA/wAAf8AH+AAD/wA/wAAP/AH+AAA/4A/wAAD/gH+AAAf+A/wAAB/4H+AAAH/A/wAAAf8H+AAAD/w/wAAAP/H+AAAA/4/wAAAD/n+AAAAf+/wAAAB//+AAAAH/A="
+      ],
+      "L": [
+        7,
+        -60,
+        36,
+        60,
+        45.0,
+        "/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA/wAAAA////////////////////////////////////"
+      ],
+      "M": [
+        7,
+        -60,
+        59,
+        60,
+        73.0,
+        "/8AAAAAAf//8AAAAAA///4AAAAAD///4AAAAAH///wAAAAAf///gAAAAA////gAAAAB////AAAAAH////AAAAAP///+AAAAA////8AAAAB////8AAAAD////4AAAAP///f4AAAAf3/+/wAAAB/v/8/gAAAD/f/5/gAAAH8//z/AAAAf5//j/AAAA/j//H+AAAD/H/+H8AAAH+P/8P8AAAP4f/4P4AAA/w//wf4AAB/B//g/wAAH+D//A/gAAP8H//B/gAAfwP/+B/AAB/gf/8D/AAD+A//4H+AAP8B//wH8AAf4D//gP8AA/gH//AP4AD/AP/+Af4AH8Af/8A/wAf4A//4A/gA/wB//wB/gB/AH//gB/AH+AP//AD/AP4Af/+AH+A/wA//8AH8B/gB//4AP8D+AD//wAP4P8AH//gAf4fwAP//AA/x/gAf/+AA/j+AA//8AB/n8AB//4AB/f4AD//wAD//gAH//gAH//AAP//AAH/8AAf/+AAP/4AA//8AAP/wAB//4AAf/AAD//wAA/+AAH//gAA/4AAP//AAB/wAAf/+AAB/gAA//8AAD+AAB//4AAH8AAD/A="
+      ],
+      "N": [
+        7,
+        -60,
+        46,
+        60,
+        60.0,
+        "/wAAAAP//gAAAA//+AAAAD//8AAAAP//4AAAA///gAAAD///AAAAP//+AAAA///4AAAD///wAAAP///gAAA///+AAAD///8AAAP///4AAA////gAAD//3/AAAP//P+AAA//8/4AAD//x/wAAP//D/gAA//8P+AAD//wf8AAP//A/wAA//8D/gAD//wH/AAP//Af8AA//8A/4AD//wB/wAP//AH/AA//8AP+AD//wAf8AP//AB/wA//8AD/gD//wAH/AP//AAf8A//8AA/4D//wAB/wP//AAH/A//8AAP+D//wAAf8P//AAB/w//8AAD/j//wAAH+P//AAAf8//8AAA/7//wAAD/v//AAAH///8AAAP///wAAA////AAAB///8AAAD///wAAAP///AAAAf//8AAAA///wAAAD///AAAAH//8AAAAP//wAAAA///AAAAB//8AAAAD/"
+      ],
+      "O": [
+        5,
+        -61,
+        48,
+        62,
+        58.0,
+        "AAAP4AAAAAD//wAAAAP//8AAAA////AAAD////wAAH////4AAP////8AAf/wD/+AA/+AAf/AB/4AAH/AB/wAAD/gD/gAAB/wD/AAAA/wH/AAAA/4H+AAAAf4P8AAAAf8P8AAAAP8f8AAAAP8f4AAAAH+f4AAAAH+f4AAAAH+fwAAAAH+/wAAAAD+/wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD//wAAAAD+fwAAAAH+f4AAAAH+f4AAAAH+f4AAAAH+P8AAAAP8P8AAAAP8P8AAAAP8H+AAAAf4H/AAAA/4D/AAAA/wD/gAAB/wB/wAAD/gB/4AAH/gA/+AAf/AAf/wD/+AAP////8AAH////4AAD////wAAA////AAAAP//8AAAAD//wAAAAAP8AAA"
+      ],
+      "P": [
+        7,
+        -60,
+        43,
+        60,
+        53.0,
+        "////8AAf////wAP/////AH/////wD/////+B//////g/wAD//4f4AAB/+P8AAAP/H+AAAD/z/AAAA/5/gAAAP+/wAAAD/f4AAAB/v8AAAA//+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAP9/gAAAH+/wAAAH/f4AAAD/v8AAAD/n+AAAH/z/AAAH/x/gAB//w//////wf/////wP/////wH/////gD/////AB////4AA/wAAAAAf4AAAAAP8AAAAAH+AAAAAD/AAAAAB/gAAAAA/wAAAAAf4AAAAAP8AAAAAH+AAAAAD/AAAAAB/gAAAAA/wAAAAAf4AAAAAP8AAAAAH+AAAAAD/AAAAAB/gAAAAA/wAAAAAf4AAAAAP8AAAAAH+AAAAAD/AAAAAB/gAAAAAA="
+      ],
+      "Q": [
+        5,
+        -61,
+        48,
+        71,
+        58.0,
+        "AAAP4AAAAAD//gAAAAf//8AAAB////AAAD////gAAH////4AAP////8AAf/gD/+AA/+AA/+AB/4AAP/AD/wAAH/gD/gAAD/gH/AAAB/wH+AAAA/wP+AAAAf4P8AAAAf4f8AAAAP8f4AAAAP8f4AAAAP8f4AAAAH+/wAAAAH+/wAAAAH+/wAAAAH+/wAAAAH+/wAAAAH+/gAAAAD+/gAAAAD+/gAAAAD+/gAAAAD//gAAAAD//gAAAAD//gAAAAD//gAAAAD//gAAAAD//gAAAAD+/gAAAAD+/gAAAAD+/wAAAAH+/wAAAAH+/wAAAAH+/wAAAAH+/wAAAAH+f4AAAAH+f4AAAAP8f4AAAAP8f8AAAAP8P8AAAAf4P+AAAAf4H+AAAA/wH/AAAB/wD/gAAB/gD/wAAD/gB/4AAP/AA/+AAf+AAf/gD/+AAP////8AAH////4AAD////gAAB////wAAAf///4AAAD///+AAAAP4//AAAAAAP/gAAAAAH/wAAAAAD/8AAAAAB/+AAAAAAf+AAAAAAP8AAAAAAH4AAAAAABwAAAAAAAg"
+      ],
+      "R": [
+        7,
+        -60,
+        43,
+        60,
+        52.0,
+        "////wAAf////gAP////8AH/////gD/////4B/////+A/wAP//gf4AAH/4P8AAA/8H+AAAP/D/AAAD/h/gAAA/4/wAAAP8f4AAAH+P8AAAD/H+AAAA/j/AAAAf5/gAAAP8/wAAAH+f4AAAD/P8AAAB/H+AAAB/j/AAAA/x/gAAAf4/wAAAf4f4AAAf8P8AAAf+H+AAAf+D/AAA/+B/gAP/+A/////+Af////+AP////+AH////8AD////8AB////+AA/wAD/AAf4AA/wAP8AAf8AH+AAH+AD/AAD/gB/gAA/wA/wAAf8Af4AAH+AP8AAD/gH+AAA/wD/AAAP8B/gAAH/A/wAAB/gf4AAA/4P8AAAP8H+AAAH/D/AAAB/h/gAAA/4/wAAAP8f4AAAH/P8AAAB/3+AAAA/7/AAAAP//gAAAD/A="
+      ],
+      "S": [
+        3,
+        -61,
+        44,
+        62,
+        50.0,
+        "AAAfwAAAAD//4AAAD///gAAD///+AAD////4AB/////AA/////4Af/gA//AH/gAD/wD/gAAP+B/wAAB/wf4AAAP8H+AAAD/h/gAAAf4/wAAAH+P8AAAB/j/AAAAP4/wAAAD/P8AAAAAD/gAAAAAf4AAAAAH/AAAAAB/4AAAAAP/gAAAAB/8AAAAAf/4AAAAD//gAAAAf//gAAAB///AAAAP//+AAAA///4AAAD///gAAAH//8AAAAf//wAAAAf/+AAAAA//wAAAAD/+AAAAAP/gAAAAA/8AAAAAH/gAAAAA/4AAAAAH+AAAAAB/gAAAAAP//AAAAD//wAAAA/38AAAAP9/gAAAD/f4AAAB/n/AAAAf4/wAAAP+P+AAAD/h/4AAB/wP/AAB/8D/+AB/+Af/////AD/////gAP////wAA////wAAD///wAAAP//wAAAAH+AAA="
+      ],
+      "T": [
+        2,
+        -60,
+        46,
+        60,
+        50.0,
+        "//////////////////////////////////////////////AAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAAAAAf4AAAAAB/gAAAAAH+AAA"
+      ],
+      "U": [
+        6,
+        -60,
+        43,
+        61,
+        54.0,
+        "/wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAP//AAAAH//gAAAD//wAAAB//4AAAA//8AAAAf/+AAAAf7/gAAAP8/wAAAH+f4AAAH/P+AAAD/D/gAAD/h/4AAD/gf/AAH/gH/4AP/wB/////wAf////wAH////gAB////gAAP///AAAA//8AAAAA/gAAA=="
+      ],
+      "V": [
+        1,
+        -60,
+        51,
+        60,
+        53.0,
+        "/4AAAAAf7/AAAAAH/f8AAAAA/z/gAAAAH+P8AAAAB/x/wAAAAP8H+AAAAB/g/wAAAAf8H/AAAAD/Af4AAAAf4D/AAAAH/Af8AAAA/wB/gAAAP+AP8AAAB/gA/wAAAP8AH+AAAD/gA/wAAAf4AD/AAAD/AAf4AAA/4AD/AAAH+AAP8AAA/wAB/gAAP8AAP8AAB/gAA/wAAP8AAH+AAD/AAAfwAAf4AAD/AAD/AAAf4AA/wAAB/gAH+AAAP8AA/wAAB/gAP8AAAH+AB/gAAA/wAP4AAAD+AD/AAAAf4Af4AAAD/AD+AAAAP4A/wAAAB/gH+AAAAP8B/gAAAA/gP8AAAAH+B/AAAAA/wf4AAAAD+D/AAAAAf4fwAAAAB/H+AAAAAP4/wAAAAB/n8AAAAAH9/gAAAAA/v8AAAAAH//AAAAAAf/4AAAAAD/+AAAAAAf/wAAAAAB/+AAAAAAP/gAAAAAA/8AAAAAAH/gAAAAAA/4AAAAAAD/AAAAAAAfwAAAA="
+      ],
+      "W": [
+        3,
+        -60,
+        70,
+        60,
+        75.0,
+        "/gAAAfwAAAP//AAAB/gAAB/v8AAAH+AAAH+/wAAAf4AAAf5/AAAD/gAAB/n+AAAP/AAAH8f4AAA/8AAA/x/gAAH/wAAD/D+AAAf/AAAP8P8AAB/+AAA/g/wAAH/4AAH+D/AAA//gAAf4H8AAD//AAB/gfwAAP38AAH8B/gAB/fwAAfwH+AAH8/AAD/Af4AAfz+AAP8A/gAB/P4AA/wD/AAP4/gAD+AP8AA/h+AAf4A/wAD+H8AB/gB/AAfwfwAH+AH+AB/A/AAfwAf4AH8D+AB/AB/gAfwP4AP8AD+AD+A/gA/wAP4AP4B+AD+AA/wA/gH8AP4AD/AH8AfwB/gAH8AfwA/AH+AAfwB/AD8AfwAB/gH4AP4B/AAH+A/gA/gP8AAP4D+AB+A/wAA/gP4AH8D+AAD/B/AAfwP4AAP8H8AB/A/gAAfwfwAD8H+AAB/B+AAP4fwAAH8P4AA/h/AAAf4/gAB+H8AAA/j+AAH8/wAAD+fwAAfz+AAAP5/AAB/P4AAA/n8AAD8/gAAD+fgAAPz+AAAH9+AAA/v4AAAf/4AAB+/AAAB//gAAH/8AAAH/8AAAf/wAAAP/wAAB//AAAA//AAAD/4AAAD/4AAAP/gAAAP/gAAA/+AAAAf+AAAB/4AAAB/wAAAH/AAAAH/AAAAf8AAAAf8AAAB/wAAAA/wAAAD/AAAAD+AAAAP4AA"
+      ],
+      "X": [
+        3,
+        -60,
+        47,
+        60,
+        53.0,
+        "/4AAAAf+/4AAAA/5/4AAAD/h/wAAAH/B/wAAAf8D/gAAB/4D/gAAD/gD/gAAP+AH/AAA/8AH/AAB/wAP/AAH/AAP+AAP+AAP+AA/4AAf8AD/gAAf8AH/AAAf8Af8AAA/4B/4AAA/4D/gAAA/4P+AAAB/wf8AAAB/x/wAAAD/n/AAAAD/v+AAAAD//4AAAAH//gAAAAH//AAAAAH/8AAAAAP/4AAAAAP/gAAAAAP+AAAAAA/+AAAAAB/8AAAAAH/8AAAAAf/8AAAAA//4AAAAD//4AAAAP//wAAAAf9/wAAAB/x/wAAAH/j/gAAAP+D/gAAA/4D/gAAB/wH/AAAH/AH/AAAf8AP/AAA/4AP+AAD/gAP+AAP/AAf8AAf8AAf8AB/wAAf8AH/gAA/4AP+AAA/4A/4AAB/4B/wAAB/wH/AAAB/wf+AAAD/w/4AAAD/j/gAAAD/v/AAAAH/f8AAAAH/A="
+      ],
+      "Y": [
+        1,
+        -60,
+        48,
+        60,
+        50.0,
+        "/4AAAAH//4AAAAH/f8AAAAP+P8AAAAP+P+AAAAf8H/AAAAf8H/AAAA/4D/gAAA/4D/gAAB/wB/wAAB/wB/wAAD/gA/4AAD/AA/4AAH/AAf8AAH+AAP8AAP+AAP+AAP8AAH+AAf8AAH/AAf4AAD/AA/4AAD/gA/wAAB/gB/gAAB/wB/gAAA/wD/AAAA/4D/AAAAf4H+AAAAP8H+AAAAP8P8AAAAH+P8AAAAH+f4AAAAD//4AAAAD//wAAAAB//gAAAAB//gAAAAA//AAAAAAf/AAAAAAf+AAAAAAP+AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAA"
+      ],
+      "Z": [
+        4,
+        -60,
+        43,
+        60,
+        50.0,
+        "///////f//////v//////3//////7//////9//////+AAAAAP+AAAAAH+AAAAAH/AAAAAH/AAAAAD/AAAAAD/gAAAAD/gAAAAD/gAAAAB/wAAAAB/wAAAAB/wAAAAA/4AAAAA/4AAAAA/4AAAAAf8AAAAAf8AAAAAf8AAAAAP8AAAAAP+AAAAAP+AAAAAH+AAAAAH/AAAAAH/AAAAAH/AAAAAD/gAAAAD/gAAAAD/gAAAAB/wAAAAB/wAAAAB/wAAAAA/4AAAAA/4AAAAA/4AAAAAf8AAAAAf8AAAAAf8AAAAAP8AAAAAP+AAAAAP+AAAAAP+AAAAAH/AAAAAH/AAAAAH/AAAAAD/gAAAAD/gAAAAD/gAAAAB/wAAAAB/wAAAAA///////////////////////////////////////////A="
+      ],
+      "0": [
+        5,
+        -61,
+        37,
+        62,
+        47.0,
+        "AAH8AAAA//4AAB///AAD///4AD///+AD////gD//f/4B/4A/8B/wAH/A/wAB/w/wAAf4f4AAP8f4AAD/P8AAB/n+AAAfz+AAAP7/AAAH//gAAD//wAAB//4AAAf/8AAAP/8AAAH/+AAAD//AAAB//gAAA//wAAAf/4AAAP/8AAAH/+AAAD//AAAB//gAAA//wAAAf/4AAAP/8AAAH/+AAAD//AAAB//gAAA//wAAAf/4AAAP/8AAAH/+AAAD//gAAB//wAAA//4AAA//8AAAf7+AAAP9/AAAH8/wAAD+f4AAD/H8AAB/j/AAB/h/wAA/wf4AA/wP+AA/4D/wB/4A////8Af///8AH///8AA///8AAP//4AAB//wAAAD+AAA="
+      ],
+      "1": [
+        7,
+        -60,
+        23,
+        60,
+        47.0,
+        "AAAOAAB8AAf4AH/wA//gP//B//+f////////////x//+D//gH/4AP/AAf4AA/wAB/gAD/AAH+AAP8AAf4AA/wAB/gAD/AAH+AAP8AAf4AA/wAB/gAD/AAH+AAP8AAf4AA/wAB/gAD/AAH+AAP8AAf4AA/wAB/gAD/AAH+AAP8AAf4AA/wAB/gAD/AAH+AAP8AAf4AA/wAB/gAD/AAH+AAP8AAf4AA/wAB/gAD/A="
+      ],
+      "2": [
+        4,
+        -61,
+        40,
+        61,
+        47.0,
+        "AAD+AAAAH//gAAB///gAAP///gAD////AAf///+AD////8Af/AD/4B/wAD/wP+AAH/A/wAAP8H+AAA/4f4AAB/h/AAAH+P8AAAf4/wAAA/j/AAAD+P8AAAP4/gAAA/gAAAAD+AAAAAf4AAAAB/AAAAAH8AAAAA/wAAAAD+AAAAAf4AAAAD/AAAAAP8AAAAB/gAAAAP8AAAAB/wAAAAP+AAAAA/wAAAAH+AAAAA/4AAAAH/AAAAA/4AAAAH/AAAAA/4AAAAH/AAAAA/4AAAAD/AAAAAf4AAAAD/AAAAAf8AAAAD/gAAAAf8AAAAD/gAAAAf8AAAAD/gAAAAP8AAAAB/gAAAAP8AAAAB/gAAAAP+AAAAB//////3//////f/////9//////3//////f/////8="
+      ],
+      "3": [
+        4,
+        -61,
+        38,
+        62,
+        47.0,
+        "AAD8AAAAf/+AAAf//4AAP///gAP///8AH////gD////8B/8AP/Af8AA/4P+AAH+D/AAA/x/gAAP8f4AAB/H8AAAf5/AAAH+/wAAB/v8AAAf4AAAAH+AAAAB/gAAAAf4AAAAH8AAAAD/AAAAA/gAAAAf4AAAAP8AAAAP+AAAAf/AAA///gAAP//wAAD//wAAA///AAAP//4AAD///gAAAD/8AAAAH/gAAAA/4AAAAH/AAAAA/wAAAAH+AAAAB/gAAAAP4AAAAD/AAAAA/wAAAAP8AAAAD//wAAA//8AAAP//AAAD+/wAAA/v8AAAf5/gAAH+f8AAD/D/AAB/w/8AA/4H/gA/+A/////AP////gA////wAH///4AAf//4AAB//4AAAB/AAAA=="
+      ],
+      "4": [
+        2,
+        -60,
+        43,
+        60,
+        47.0,
+        "AAAAH+AAAAAH/AAAAAH/gAAAAD/wAAAAD/4AAAAD/8AAAAB/+AAAAB//AAAAB//gAAAA//wAAAA//4AAAAf/8AAAAf3+AAAAf7/AAAAP5/gAAAP4/wAAAP8f4AAAH8P8AAAH8H+AAAH+D/AAAD+B/gAAD+A/wAAD/Af4AAB/AP8AAB/gH+AAB/gD/AAA/gB/gAA/wA/wAAfwAf4AAfwAP8AAf4AH+AAP4AD/AAP4AB/gAP8AA/wAH8AAf4AH8AAP8AH+AAH+AD+AAD/AD/AAB/gD/AAA/wB//////////////////////////////////////////8AAAAf4AAAAAP8AAAAAH+AAAAAD/AAAAAB/gAAAAA/wAAAAAf4AAAAAP8AAAAAH+AAAAAD/AAAAAB/gAAAAA/wAAAAAf4AAAAAP8AA="
+      ],
+      "5": [
+        6,
+        -60,
+        38,
+        61,
+        47.0,
+        "B/////Af////wH////8B/////Af////wH////8B/////AfwAAAAH8AAAAB/AAAAA/wAAAAP4AAAAD+AAAAA/gAAAAP4AAAAD+AAAAA/gAAAAP4AAAAD+AAAAA/gAAAAfwAAAAH8D/gAB/P//AAf///8AH////gB////8Af////gH////8B/4A//gf4AB/4D8AAP/ACAAB/wAAAAP+AAAAD/gAAAAf4AAAAH+AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP8AAAAD/AAAAA/wAAAAP//AAAD/fwAAA/38AAAP5/AAAH+f4AAB/j+AAA/w/wAAP8P+AAH/B/wAD/gP/AD/wD////8Af///+AD////AAP///gAB///gAAD//gAAAD+AAA="
+      ],
+      "6": [
+        5,
+        -60,
+        38,
+        61,
+        47.0,
+        "AAAB/AAAAP/wAAAP/8AAAP//AAAP//wAAH//8AAD//8AAB/+AAAA/+AAAAf+AAAAP/AAAAD/AAAAB/gAAAAf4AAAAP8AAAAD+AAAAB/gAAAAfwAAAAH8AAAAD/AAAAA/gAAAAP4B/gAD+H//AB/j//8Afz///wH9///+B/////wf//D/8H/+AH/h/+AA/8f/AAH/H/gAA/7/wAAH+/4AAB/v+AAAP7/AAAD//wAAA//8AAAP//AAAB/fwAAAf38AAAH9/AAAB/fwAAAf3+AAAH9/gAAD/f4AAA/z/AAAP8/wAAH+H+AAB/h/gAAf4f8AAP8D/gAH/Af8AD/gH/wD/4A////8AH///+AA////AAH///gAAf//gAAB//gAAAB+AAA="
+      ],
+      "7": [
+        3,
+        -60,
+        41,
+        60,
+        47.0,
+        "//////////////////////////////////f/////+AAAAAP8AAAAAfwAAAAB/gAAAAD+AAAAAH8AAAAAfwAAAAA/gAAAAD+AAAAAH8AAAAAf4AAAAA/gAAAAD/AAAAAH8AAAAAf4AAAAA/gAAAAB/AAAAAH8AAAAAP4AAAAA/wAAAAB/AAAAAH+AAAAAP4AAAAA/wAAAAB/AAAAAH+AAAAAP4AAAAA/wAAAAB/gAAAAD+AAAAAP8AAAAAfwAAAAB/gAAAAD+AAAAAP8AAAAAfwAAAAB/gAAAAD/AAAAAP8AAAAAf4AAAAB/gAAAAD/AAAAAH8AAAAAf4AAAAA/gAAAAD/AAAAAH+AAAAAf4AAAAA/wAAAAD/AAAAAH+AAAAAf4AAAAA/wAAAAB/AAAAAH+AAAAA="
+      ],
+      "8": [
+        5,
+        -61,
+        38,
+        62,
+        47.0,
+        "AAH8AAAAf/8AAAf//wAAf///AAP///4AH////AD////4B/8Af/Af8AB/wP+AAP+D/AAB/g/wAAf8f4AAD/H+AAA/x/gAAP8f4AAB/H+AAAfx/gAAH8f4AAD/H+AAA/w/gAAP8P8AAD+D/AAB/gf4AA/wH/AAf8A/4AP+AH/wf/AA////gAH///wAAf//wAAP//+AAH///wAH////AD/4D/4B/wAH/A/4AA/4P8AAH+H+AAA/x/gAAH8/wAAB/v8AAAf7/AAAD+/gAAA/v4AAAP/+AAAD//gAAA//4AAAP7/AAAD+/wAAB/v8AAAf5/gAAH+f4AAD/H/AAB/w/4AA/4H/gA/+B/////AP////gB////wAH///4AA///4AAB//wAAAB/AAAA=="
+      ],
+      "9": [
+        4,
+        -61,
+        38,
+        61,
+        47.0,
+        "AAH8AAAAP/8AAAf//wAAP//+AAH///wAD///+AB////wA/8Af+Af+AD/wH+AAf8D/gAD/g/wAAf4f4AAD/H+AAA/x/AAAH8fwAAB/v8AAAf7/AAAH+/wAAA/v8AAAP7/AAAD+/wAAA//8AAAP//AAAD//wAAA/38AAAP9/AAAD/f4AAA/3+AAAf8/wAAP/P8AAD/z/gAD/8f8AB/+H/wB//g//D//4H///7+A///8/gH//+P4A///D+AD//B/gAH+AfwAAAAH8AAAAB/AAAAA/wAAAAP4AAAAD+AAAAB/gAAAA/wAAAAP8AAAAH+AAAAD/AAAAD/wAAAD/4AAAD/8AAB//+AAB///AAAf//gAAH//gAAB//gAAAf/AAAAH8AAAA="
+      ],
+      "-": [2, -28, 20, 6, 23.0, "////////////////////"],
+      ":": [
+        6,
+        -44,
+        9,
+        45,
+        20.0,
+        "Pz////////7+HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////////7+HA"
+      ]
+    }
+  },
+  "condensed": {
+    "px": 88,
+    "glyphs": {
+      "A": [
+        1,
+        -63,
+        50,
+        63,
+        52.0,
+        "AAAP/AAAAAAH/4AAAAAB/+AAAAAAf/gAAAAAP/8AAAAAD//AAAAAA//wAAAAAP/+AAAAAH//gAAAAB//4AAAAAf//AAAAAP//wAAAAD//8AAAAA///AAAAAf//4AAAAH//+AAAAB///gAAAA/+/8AAAAP/P/AAAAD/z/wAAAB/8/+AAAAf+H/gAAAH/h/4AAAB/4f/AAAA/+D/wAAAP/A/8AAAD/wP/gAAB/8D/4AAAf/Af+AAAH/gH/wAAD/4B/8AAA/+Af/AAAP/AD/wAAH/wA/+AAB/8AP/gAAf/AD/4AAP/gAf/AAD/4AH/wAA/+AB/8AAP/////gAH/////4AB/////+AAf/////wAP/////8AD//////AA//////4Af/////+AH//////gB//////4A//AAA//AP/wAAH/wD/4AAB/8B/+AAAf/gf/gAAH/4H/4AAA/+B/8AAAP/w//AAAD/8P/wAAA//D/4AAAH/5/+AAAB/+f/gAAAf/n/4AAAH///8AAAA//A=="
+      ],
+      "B": [
+        5,
+        -63,
+        40,
+        63,
+        49.0,
+        "////gAD////4AP////4A/////4D/////wP/////g//////D/////8P/////4//////j/8AD//P/wAH/8//AAP/z/8AA//P/wAB/+//AAH/7/8AAf/v/wAB/+//AAH/7/8AAf/v/wAB/8//AAH/z/8AA//P/wAD/4//AAf/j/8AD/8P/////w/////+D/////wP////8A/////gD/////wP/////g//////D/////+P/wAP/4//AAP/z/8AAf/P/wAB/+//AAD/7/8AAP/v/wAA/+//AAD///8AAP///wAA////AAD///8AAP///wAA////AAD/7/8AAf/v/wAB/+//AAP/7/8AB//P/////8//////z/////+P/////w/////+D/////wP////+A/////wD////8AP///8AA"
+      ],
+      "C": [
+        4,
+        -64,
+        43,
+        65,
+        50.0,
+        "AAAfwAAAAH//gAAAP//+AAAf///gAAf///8AAf////AAf////wAf////8Af////+AP/////gP/8A//wP/4AH/8H/4AB/+D/4AAf/j/8AAP/x/8AAD/4/+AAB/8//AAA//f/AAAf/v/gAAP/3/wAAD/7/4AAB/9/8AAAAB/+AAAAA//AAAAAf/gAAAAP/wAAAAH/4AAAAD/8AAAAB/+AAAAA//AAAAAf/gAAAAP/wAAAAH/4AAAAD/8AAAAB/+AAAAA//AAAAAf/gAAAAP/wAAAAH/4AAAAD/8AAAAB/+AAAAA//AAAAAP/gAAAAH/wAAD/7/4AAD/9/8AAB/+//AAA//f/gAAf/n/wAAP/j/8AAP/x/+AAH/4f/gAH/4P/4AH/8D//AH/+B/////+Af////+AH/////AB/////AAf////AAH////AAB///+AAAP//+AAAB//4AAAAD/AAAA="
+      ],
+      "D": [
+        5,
+        -63,
+        40,
+        63,
+        50.0,
+        "///8AAD////AAP////AA/////AD////+AP////8A/////8D/////wP/////g//////D/8AP/+P/wAP/4//AAf/z/8AA//P/wAB/8//AAH/7/8AAP/v/wAA/+//AAD///8AAP///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAP///wAA////AAD/7/8AAP/v/wAB/+//AAH/z/8AA//P/wAH/8//AA//j/8AP/+P/////w/////+D/////wP/////A/////wD////+AP////wA////8AD////AAP///AAA"
+      ],
+      "E": [
+        5,
+        -63,
+        36,
+        63,
+        43.0,
+        "///////////////////////////////////////////////////////////+//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA/////w/////w/////w/////w/////w/////w/////w/////w/////w//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA/////+//////////////////////////////////////////////////////A="
+      ],
+      "F": [
+        5,
+        -63,
+        35,
+        63,
+        42.0,
+        "//////////////////////////////////////////////////////////v/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH////+P////8f////4/////x/////j/////H////+P////8f////4/////x/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAA"
+      ],
+      "G": [
+        4,
+        -64,
+        43,
+        65,
+        52.0,
+        "AAAfwAAAAH//wAAAP//+AAAf///wAAf///8AAf////gAf////wAf////8Af/////Af/////gP/+Af/4P/8AH/8H/4AA//H/8AAf/j/8AAH/x/+AAD/4/+AAB/+//AAAf/f/gAAP/v/gAAH/3/wAAAAD/4AAAAB/8AAAAA/+AAAAA//AAAAAf/gAAAAP/wAAAAH/4AAAAD/8AAAAB/+AAAAA//AAAAAf/gB/////wA/////4Af////8AP////+AH/////AD/////gB/////wA/////4Af////8AAA/+/+AAAf/f/AAAP/v/gAAH/3/wAAD/7/8AAB/9/+AAA/+//AAAf/P/gAAP/n/4AAH/z/8AAD/4//AAB/8f/wAB/+H/8AB//D//gD//g//////wf/////4H/////4B/////4Af////4AH////4AA////wAAP///gAAA//+AAAAB/gAAA="
+      ],
+      "H": [
+        5,
+        -63,
+        44,
+        63,
+        54.0,
+        "//AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD/////////////////////////////////////////////////////////////////////////////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA////AAAP///wAAD///8AAA//A="
+      ],
+      "I": [
+        6,
+        -63,
+        11,
+        63,
+        23.0,
+        "///////////////////////////////////////////////////////////////////////////////////////////////////////////////////4"
+      ],
+      "J": [
+        2,
+        -63,
+        36,
+        64,
+        43.0,
+        "AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA//AAAA////AA////AA////AA/+//AA/+//AB/+f/gB/+f/gB/+f/wD/8f/4H/8P////4P////4H////wD////gB////gA////AAf//8AAP//4AAB//gAAAH4AA"
+      ],
+      "K": [
+        5,
+        -63,
+        43,
+        63,
+        49.0,
+        "//AAB////gAB//v/wAA//n/4AA//z/8AA//x/+AAf/w//AAf/4f/gAP/4P/wAP/4H/4AP/8D/8AH/8B/+AH/8A//AD/+Af/gD/+AP/wD/+AH/4B//AD/8B//AB/+A//AA//A//gAf/g//gAP/wf/gAH/4f/wAD/8P/wAB/+P/wAA//P/4AAf/n/4AAP/3/4AAH///8AAD///+AAB////gAA////wAAf///8AAP///+AAH////gAD////wAB////8AA////+AAf////gAP//P/wAH//n/8AD//h//AB//g//gA//gP/4Af/gH/8AP/wB//AH/4A//gD/8AP/4B/+AH/8A//AB//Af/gA//gP/wAP/4H/4AH/8D/8AB//B/+AA//w//AAP/4f/gAH/+P/wAB//H/4AA//z/8AAP/5/+AAH/+//AAB//f/gAA////wAAP/4"
+      ],
+      "L": [
+        5,
+        -63,
+        35,
+        63,
+        42.0,
+        "//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf////+////////////////////////////////////////////////////4"
+      ],
+      "M": [
+        5,
+        -63,
+        56,
+        63,
+        67.0,
+        "//4AAAA////+AAAAf////gAAAH////8AAAB/////AAAAf////wAAAP////+AAAD/////gAAA/////4AAAf/////AAAH/////wAAB/////8AAA//////gAAP/////4AAD/////+AAB//////gAAf/////8AAH//////AAB//////wAA//////+AAP//////gAD/v////4AB/7/////AAf+///7/wAH/P//+/8AD/z///v/AA/8///5/4AP+f//+f+AD/n///n/gB/5///4/8Af8f//+P/AH/H///j/wD/x///4f+A/8f//+H/gP+H///h/4H/h///4f+B/4f//+D/wf8H///w/8H/B///8P/D/wf///B/4/8H///wf+P+B///8H/n/gf///A/9/4H///wP/f8B///8D///Af///Af//wH///wH//4B///8B//+Af///Af//gH///wD//4B///8A//8Af///AP//AH///wB//wB///8Af/4Af///AH/+AH///wA//gB///8AP/4Af///AD/8AH///wAf/AB///8AH/wAf///AB/4AH///wAP+AB///8AD/gAf/"
+      ],
+      "N": [
+        5,
+        -63,
+        44,
+        63,
+        54.0,
+        "//AAAH///wAAB///+AAAf///gAAH///8AAB////AAAf///4AAH///+AAB////wAAf///8AAH////gAB////4AAf////AAH////wAB////+AAf////gAH////8AB/////AAf////4AH////+AB/////wAf////8AH/////gB///7/4Af//+f/AH///n/wB///4/+Af//+P/gH///h/8B///4P/Af//+D/4H///gf+B///4H/wf//+A/8H///gP/h///4B/4f//+Af/H///gD/x///4A/+f//+AH/n///gB/9///4AP////+AD/////gAf////4AH////+AA/////gAP////4AB////+AAf////gAD////4AA////+AAH////gAB////4AAP///+AAD////gAAf///4AAH///+AAA////gAAP///4AAB///+AAAf///gAAD///4AAA//A="
+      ],
+      "O": [
+        4,
+        -64,
+        45,
+        65,
+        53.0,
+        "AAAfwAAAAA//4AAAA///4AAAP///gAAH////AAB////8AAf////wAH/////AB/////8AP/////gD//gP/+Af/wAf/wH/8AB//A//AAH/4P/wAAf/h/+AAD/8P/gAAP/j/8AAB/+f/gAAP/z/4AAA/+f/AAAH/z/4AAA/+f/AAAH/z/4AAA/+//AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA//f/AAAH/z/4AAA/+f/AAAH/z/4AAA/+f/gAAP/z/8AAB/+P/gAAP/h/+AAD/8P/wAAf/g//AAH/4H/8AB//A//wAf/4D//gP/+AP/////gB/////8AH/////AAf////wAB////8AAH////AAAP///wAAA///4AAAA//4AAAAAfwAAA"
+      ],
+      "P": [
+        5,
+        -63,
+        41,
+        63,
+        50.0,
+        "////wAB////+AD/////AH/////AP/////gf/////g//////h//////j//////H//////P/wAH/+f/gAD/+//AAH/9/+AAH/7/8AAH///4AAP///wAAf///gAAf///AAA///+AAB///8AAD///4AAH///wAAP///gAA////AAB///+AAD///8AAP///4AAf/v/wAB//f/gAH/+//////5//////z//////H/////8P/////wf/////A/////8B/////gD////8AH////AAP/wAAAAf/gAAAA//AAAAB/+AAAAD/8AAAAH/4AAAAP/wAAAAf/gAAAA//AAAAB/+AAAAD/8AAAAH/4AAAAP/wAAAAf/gAAAA//AAAAB/+AAAAD/8AAAAH/4AAAAP/wAAAAf/gAAAA//AAAAB/+AAAAD/8AAAAA="
+      ],
+      "Q": [
+        4,
+        -64,
+        45,
+        75,
+        53.0,
+        "AAAfwAAAAA//4AAAA///wAAAP///gAAH////AAB////8AAf////wAH/////AB/////8AP/////gD//gP/+A//wAf/wH/8AB//A//AAH/4P/wAAf/h/+AAD/8P/gAAP/j/8AAB/8f/gAAP/z/4AAB/+f/AAAH/z/4AAA/+//AAAH/3/4AAA/+//AAAH/3/4AAA/+//AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA////AAAH///4AAA/+//AAAH/3/4AAA/+//AAAH/z/4AAA/+f/AAAH/z/4AAB/+f/gAAP/z/8AAB/8P/gAAP/h/+AAD/8P/wAAf/g//AAH/4H/8AB//A//wAf/wD//gP/+AP/////gB/////8AH/////AAf////wAB////8AAH////AAAP///+AAA////4AAA////gAAAf//+AAAAA//4AAAAD//gAAAAH/+AAAAAf/4AAAAB/+AAAAAH/gAAAAAfwAAAAAB8AAAAAAHAAAAAAAQA="
+      ],
+      "R": [
+        5,
+        -63,
+        42,
+        63,
+        48.0,
+        "////gAA////+AA/////gA/////4A/////8A/////+A//////A//////g//////g//////w//AA//w//AAf/w//AAP/4//AAH/4//AAH/4//AAD/4//AAD/4//AAD/4//AAD/8//AAD/8//AAD/4//AAD/4//AAD/4//AAD/4//AAH/4//AAH/4//AAP/w//AAf/w//AA//w//////g//////g//////A/////+A/////8A/////4A/////gA/////AA/////gA/////gA//AP/wA//AP/wA//AP/4A//AH/4A//AH/4A//AD/8A//AD/8A//AD/+A//AB/+A//AB//A//AA//A//AA//A//AAf/g//AAf/g//AAf/w//AAP/w//AAP/4//AAH/4//AAH/4//AAH/8//AAD/8//AAD/+//AAB/+//AAB//A=="
+      ],
+      "S": [
+        3,
+        -64,
+        41,
+        65,
+        47.0,
+        "AAB/AAAAA//4AAAH//+AAA///+AAH////AAf////AB/////AD/////AP////+A/////+B//gH/8H/8AH/8P/wAH/4f/gAH/4/+AAP/x/8AAf/n/4AAf/P/wAA/+f/gAB/8f/AAAAA//AAAAB/+AAAAD/+AAAAH/+AAAAH//AAAAP//gAAAP//wAAAP//8AAAP//+AAAP///AAAP///gAAP///gAAH///wAAH///wAAD///wAAB///wAAAf//gAAAP//gAAAH//gAAAD//AAAAD//AAAAD/+AAAAD/8AAAAH/4AAAAH/3/4AAP///wAAf///gAA//f/AAB/+/+AAD/9/+AAH/z/8AAf/j/8AA//H/8AD/+P/+AP/4P/////wP/////Af////+Af////4Af////gAf///+AAP///wAAH///AAAD//wAAAAP4AAAA=="
+      ],
+      "T": [
+        2,
+        -63,
+        43,
+        63,
+        47.0,
+        "////////////////////////////////////////////////////////////////7//////8AAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAAAAf/AAAAAP/gAAAAH/wAAAAD/4AAAAB/8AAAAA/+AAA"
+      ],
+      "U": [
+        5,
+        -63,
+        40,
+        64,
+        50.0,
+        "/+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///gAAf//+AAB///4AAH///wAAf///AAD///8AAP/3/4AA//f/gAH/5//AA//j//AP/8P/////wf////+B/////4D/////AH////4AP////AAf///4AAf//+AAAP//AAAAD/AAA="
+      ],
+      "V": [
+        1,
+        -63,
+        48,
+        63,
+        50.0,
+        "//gAAA//f/gAAA//f/gAAB//f/gAAB/+f/wAAB/+P/wAAB/+P/wAAD/+P/wAAD/8H/4AAD/8H/4AAD/8H/4AAH/4H/4AAH/4D/8AAH/4D/8AAH/wD/8AAP/wB/8AAP/wB/+AAP/wB/+AAP/gA/+AAf/gA/+AAf/gA//AAf/AA//AAf/AAf/AA//AAf/AA//AAf/gA/+AAP/gA/+AAP/gB/+AAP/gB/8AAP/wB/8AAH/wB/8AAH/wD/8AAH/wD/4AAD/4D/4AAD/4D/4AAD/4H/wAAD/4H/wAAB/8H/wAAB/8H/gAAB/8P/gAAA/8P/gAAA/+P/gAAA/+P/AAAAf+f/AAAAf+f/AAAAf/f+AAAAf/f+AAAAP//+AAAAP//+AAAAP//8AAAAH//8AAAAH//8AAAAH//4AAAAH//4AAAAD//4AAAAD//wAAAAD//wAAAAB//wAAAAB//wAAAAB//gAAAAB//gAAAAA//gAAAAA//AAAAAA//AAA"
+      ],
+      "W": [
+        2,
+        -63,
+        62,
+        63,
+        66.0,
+        "//AAP/AAH///wAD/wAB/9/8AA/+AAf/f/AAP/gAP/3/wAD/4AD/5/8AB/+AA/+f/gAf/gAP/j/4AH/8AD/4/+AB//AA/+P/gAf/wAf/j/4AP/8AH/w/+AD//AB/8P/wA//4Af/B/8AP/+AH/wf/AD//gB/8H/wB//4A/+B/8Af/+AP/gf/AH//gD/4D/4B//8A/+A/+Af//AP/gP/gH//wD/4D/4D//8A/8A/+A///Af/AP/gP//4H/wB/4D/v+B/8Af/A/7/gf/AH/wf8/4H/gB/8H/P+B/4Af/B/x/w/+AD/wf8f8P/gA/8H/H/D/4AP/j/h/w/+AD/4/4f8P/AA/+P+D/j/wAH/j/g/4/8AB/4/4P+f/AAf+f8D/n/wAH/n/A/5/4AB/9/wH/f+AAf/f8B/3/gAD/3/Af9/4AA///gH//+AAP//4B///gAD//+AP//wAA///gD//8AAH//4A///AAB//8AP//wAAf//AD//8AAH//wAf/+AAB//8AH//gAAf//AB//4AAD//gAf/+AAA//4AH//gAAP/+AA//4AAD//gAP/8AAA//4AD//AAAH/8AA//wAAB//AAP/8AAAf/wAB//AAAH/8AAf/gAAB/+AAH/4AAAf/gAB/+AAAD/4AAf/gAA"
+      ],
+      "X": [
+        2,
+        -63,
+        45,
+        63,
+        49.0,
+        "//wAAP/7/+AAB/+f/wAAf/x//AAD/8P/4AA//g//gAH/4H/8AB//Af/wAP/wD/+AB/+AP/wAf/gB//AD/8AH/4A//AA//gH/4AD/8B/+AAf/wP/wAB/+B/8AAP/4f/gAA//D/4AAH/4//AAAf/n/wAAD/9/+AAAP///gAAB///8AAAH///AAAA///4AAAD//+AAAAf//wAAAB//8AAAAP//gAAAA//4AAAAH//AAAAA//4AAAAH//AAAAB//8AAAAP//gAAAD//+AAAAf//wAAAH///AAAA///4AAAP///gAAB///8AAAf/v/wAAD/9/+AAA//H/4AAH/4//AAB/+H/8AAP/wf/gAD/+D/+AAf/gP/wAH/8B//AA//AH/4AP/4A//gB/+AH/8Af/wAf/wD/8AD/+A//gAP/4H/8AB//A//AAH/8P/4AA//h/+AAD/+f/wAAf/z/8AAD////gAAP/4A=="
+      ],
+      "Y": [
+        1,
+        -63,
+        45,
+        63,
+        47.0,
+        "//gAAH///8AAB//f/gAAP/z/+AAB/+P/wAAf/x/+AAD/8H/4AAf/g//AAH/4H/4AA//Af/gAH/wD/8AB/+AP/gAP/wB/+AB/8AH/wAf/gA//AD/4AH/4A//AAf/AH/wAD/8A/+AAP/gP/wAB/8B/8AAH/wP/gAA/+D/4AAH/wf/AAAf/D/4AAD/4/+AAAP/H/wAAB/8/8AAAH/v/gAAA///4AAAH///AAAAf//4AAAD//+AAAAP//wAAAB//8AAAAH//gAAAA//4AAAAH//AAAAAf/4AAAAD/+AAAAAP/wAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAAAP/gAAAAB/8AAAA=="
+      ],
+      "Z": [
+        3,
+        -63,
+        41,
+        63,
+        47.0,
+        "//////9//////7//////3//////v//////f/////+//////9//////7//////j//////AAAAD/8AAAAH/wAAAAf/gAAAA/+AAAAD/8AAAAP/wAAAAf/gAAAB/+AAAAD/4AAAAP/wAAAAf/AAAAB/+AAAAH/4AAAAP/wAAAA//AAAAB/+AAAAH/4AAAAP/gAAAA//AAAAD/8AAAAH/4AAAAf/gAAAA//AAAAD/8AAAAH/wAAAAf/gAAAB/+AAAAD/8AAAAP/wAAAAf/gAAAB/+AAAAD/4AAAAP/wAAAA//AAAAB/+AAAAH/4AAAAP/wAAAA//AAAAB/+AAAAH/4AAAAf/gAAAA//AAAAD/8AAAAH/////+f/////+//////////////////////////////////////////////////////4="
+      ],
+      "a": [
+        4,
+        -48,
+        34,
+        49,
+        42.0,
+        "AAPwAAAP/8AAD//+AA///8AH///4A////wH////g////+D////8f/wf/x/+A//H/wB/8f/AH/7/8AP/n/gA/+AAAD/4AAAP/gAAA/+AAAD/4AD///gB///+Af///4H////g////+H////4/////j/+A/+f/gD/5/8AP/v/wA/+/+AD/7/4AP/v/gA/+/+AD/7/4AP/v/gA/+/+AH/7/4Af/v/wD/+//w//5/////n////+P////4/////h/////D//5/8H//H/wH/wf/AD4AAAA="
+      ],
+      "b": [
+        5,
+        -66,
+        35,
+        67,
+        44.0,
+        "/+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+A+AB/8P/wD/5//wH/3//4P////4f////w/////x/////z/////n/////P/8B//f/gB/+//AB/9/8AD///4AD///wAH///gAP///AAf//+AA///8AB///4AD///wAH///gAP///AAf//+AA///8AB///4AD///wAH///gAP///AAf//+AA///8AB///4AD///wAH///gAP///AA///+AB/9/+AH/7/+Af/3/////P////+f////8/////x/////D/3//+H/n//4P/H//Af+D/8AAAA+AAA"
+      ],
+      "c": [
+        3,
+        -48,
+        35,
+        49,
+        41.0,
+        "AAH8AAAD//AAAf//gAD///wAP///wA////wB////wH////gf////g/////D/+A//H/4A/+P/gB/8/+AB/9/8AD/7/4AH/3/wAP/v/gAP//+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+AAAA/+AAAB/8AB/7/4AH/3/wAP/v/gAf/P/gA/8f/AD/4//AP/w//7//B////+B////4B////wD////AD///8AD///wAB//+AAA//wAAAH8AAA="
+      ],
+      "d": [
+        3,
+        -66,
+        36,
+        67,
+        44.0,
+        "AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAfAf/AH/4f/Af/8f/A//+f/B/////D/////D/////H/////H/////P/////P/4D//P/wB//f/gA//f/gA//f/AAf/f/AAf/f/AAf///AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf/f/AAf/f/AAf/f/AAf/f/AA//f/gA//P/wB//P/4D//P/////H/////H/////D/////D/////B///f/A//+f/AP/8P/AH/4P/AAfAAAA="
+      ],
+      "e": [
+        4,
+        -48,
+        35,
+        49,
+        42.0,
+        "AAH4AAAD//AAAf//gAD///gAP///wA////wD////gP////gf////B/////D/8B/+P/wB/+f/AB/8/+AB/7/8AD/3/wAH///gAP///AAf//+AA///8AB//////////////////////////////////////////////////gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAP/wAAAP/gAAgf/gADg//gAPg//gB/B//8//B/////D////+D////8D////wD////AD///8AB///gAA//8AAAH+AAA="
+      ],
+      "f": [
+        2,
+        -67,
+        26,
+        67,
+        29.0,
+        "AAD/AAH/8AD//AD//wB//8Af//AP//wH//8B///Af/4gP/4AD/8AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gD///8////P///z///8////P///z///8////Af/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AAP/gAD/4AA/+AA="
+      ],
+      "g": [
+        3,
+        -48,
+        36,
+        66,
+        44.0,
+        "AAfgAAAD/8P/AP/+P/Af//P/A///v/B/////D/////H/////H/////P/////P/4B//P/wA//f/gAf/f/gAf/f/AAf/f/AAf/f/AAf/f/AAf///AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf///AAf/f/AAf/f/AAf/f/AAf/f/AAf/f/gAf/f/gAf/P/wA//P/4B//P/////H/////H/////D/////B/////A/////Af//f/AP/+f/AD/4f/AAfAf/AAAAf/AAAAf/AAAAf/AAAAf/AQAA//A4AA/+A+AB/+B/wH/+B////8D////8D////4D////wD////gA////AAP//8AAD//wAAAf+AA"
+      ],
+      "h": [
+        5,
+        -66,
+        34,
+        66,
+        43.0,
+        "/+AAAD/4AAAP/gAAA/+AAAD/4AAAP/gAAA/+AAAD/4AAAP/gAAA/+AAAD/4AAAP/gAAA/+AAAD/4AAAP/gAAA/+AAAD/4AAAP/gAAA/+A+AD/4f/AP/j//A/+//+D////8P////4/////j/////P////8/////z/+A//v/wB/+/+AD/7/4AP/v/gA/+/+AD/7/4AP/v/gA/+/+AD/7/4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA//A="
+      ],
+      "i": [
+        5,
+        -65,
+        12,
+        65,
+        22.0,
+        "HwP8f+/+/////////+f+P8H4AAAAAAAAAAAA/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+/+A="
+      ],
+      "j": [
+        -2,
+        -65,
+        19,
+        83,
+        21.0,
+        "AD4AH/AH/wD/4B/8B//A//gP/gH/wD/4A/4AHwAAAAAAAAAAAAAAAAAAAAf/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+Af/AP/gH/wD/4B/8A/+A//Z//v//n//z//5//4//4f/4P/4H/4B/gAA"
+      ],
+      "k": [
+        5,
+        -66,
+        36,
+        66,
+        42.0,
+        "/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AAAA/+AD/+/+AH/8/+AP/4/+AP/4/+Af/w/+A//g/+A//A/+B//A/+D/+A/+D/8A/+H/8A/+H/4A/+P/wA/+f/gA/+f/gA/+//AA///+AA///+AA///8AA///4AA///8AA///8AA///+AA///+AA////AA////gA////gA////wA//3/wA//n/4A//D/4A/+D/8A/+B/8A/+B/+A/+A//A/+A//A/+Af/g/+Af/g/+AP/w/+AP/w/+AH/4/+AH/4/+AD/8/+AD/8/+AB/+/+AB///+AA//"
+      ],
+      "l": [
+        5,
+        -66,
+        11,
+        66,
+        22.0,
+        "/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////A=="
+      ],
+      "m": [
+        5,
+        -48,
+        56,
+        48,
+        66.0,
+        "AAAfAAD8AP/B/+AH/4D/w//wH//A/8//+D//8P/f//x///D////+///4/////////P////////z////////8/////////v/4D//wP/7/8Af/4B/+/+AH/8AP/v/gA//AD/7/4AP/gA///+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf//+AD/4AH///gA/+AB///4AP/gAf/"
+      ],
+      "n": [
+        5,
+        -48,
+        34,
+        48,
+        43.0,
+        "AAAfAD/wf/gP/D//A/8//+D/3//8P////4/////j/////P////8/////7/+A//v/wB/+/+AD/7/4AP/v/gA/+/+AD/7/4AP/v/gA/+/+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA//"
+      ],
+      "o": [
+        3,
+        -48,
+        38,
+        49,
+        44.0,
+        "AAD8AAAAP/8AAAP//wAAP///AAH///4AD////AB////4A/////AP////wH////+B//A//g//AH/8P/wA//D/4AH/x/+AB/+f/AAP/n/wAD/5/8AA/+f/AAP/v/wAD/7/4AA/+/+AAP///gAD///4AAf//+AAH///gAB///4AAf//+AAP///gAD/7/8AA/+f/AAP/n/wAD/5/8AA/+f/AAP/n/4AH/4/+AB/8P/wA//D/8AP/wf/wH/4H////+A/////AP////wB////4AP///8AB///+AAP///AAA///AAAD//AAAAD8AAA="
+      ],
+      "p": [
+        5,
+        -48,
+        35,
+        66,
+        44.0,
+        "AAA+AB/4P/wD/x//wH/n//4P/f//4f////w/////x/////z/////n/////P/4B//f/gB/+/+AD/9/8AD///4AH///wAH///gAP///AAf//+AA///8AB///4AD///wAH///gAP///AAf//+AA///8AB///4AD///wAH///gAP///AAf//+AA///8AB///4AD///wAH///gAf///AA/+/+AD/9/+AH/7/+Af/3//v//P////+f////4/////x/////D////8H/3//wP/n//Af/D/4A/+A+AB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAAA=="
+      ],
+      "q": [
+        3,
+        -48,
+        36,
+        66,
+        44.0,
+        "AAfAAAAH/4P/Af/8P/A//+P/B///f/D/////D/////H/////H/////P//f//P/4D//f/wB//f/gA//f/gA//f/AAf/f/AAf/f/AAf///AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf/f/AAf/f/AAf/f/AAf/f/gA//f/gA//P/wB//P/4D//P//f//H/////H/////D/////D/////B/////A//+f/Af/8f/AH/4f/AAfAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/AAAAf/"
+      ],
+      "r": [
+        5,
+        -48,
+        22,
+        48,
+        29.0,
+        "AAB7/w///H//8///3//////////////////////////j//wD/8AP/wA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA/+AD/4AP/gA"
+      ],
+      "s": [
+        3,
+        -48,
+        34,
+        49,
+        40.0,
+        "AAPwAAAP/8AAD//8AAf//8AH///4A////wD////gf////D////8P/wP/w/+Af/n/wA/+f/AD/5/8AP/n/wAf+f/AAAB/+AAAD/8AAAP/8AAA//8AAB//+AAD//+AAP//+AAf//+AAf//8AA///8AA///4AA///gAA///AAAf/+AAAf/4AAA//gAAB/+AAAD///4AH///gAf//+AB/5/8AP/n/wA/+f/wP/4/////D////8H////gP///+Af///wA///8AA///gAA//4AAAP4AAA="
+      ],
+      "t": [
+        1,
+        -58,
+        23,
+        59,
+        27.0,
+        "A/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gf/////////////////////////////+D/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA//AB//8D//4D//wH//gP//AP/+AP/8AP/4AP/wAD8A="
+      ],
+      "u": [
+        5,
+        -47,
+        34,
+        48,
+        43.0,
+        "/+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA///+AD///4AP///gA////AH///+B//3/////f////9/////z/////P////8f//3/w//+f/B//x/8B/8H/wA+AAA"
+      ],
+      "v": [
+        1,
+        -47,
+        36,
+        47,
+        39.0,
+        "//AAf/f/AAf/f/AAf/f/gA//P/gA/+P/gA/+P/gA/+P/gA/+H/wB/8H/wB/8H/wB/8D/wB/4D/4D/4D/4D/4D/4D/4B/4D/wB/4D/wB/8H/wB/8H/gA/8H/gA/8H/gA/8H/gAf+P/AAf+P/AAf+P/AAf+P/AAP/P+AAP/f+AAP/f+AAH/f8AAH//8AAH//8AAH//8AAD//4AAD//4AAD//4AAD//wAAB//wAAB//wAAB//wAAA//gAAA//gAAA//gAAA//gAAAf/AAAAf/AAAAf/AAA="
+      ],
+      "w": [
+        2,
+        -47,
+        52,
+        47,
+        56.0,
+        "/8AD/AA///4AP8AH///gB/4Af//+AH/gB/9/4Af+AH/n/gB/4Af+f+AP/wB/5/8A//AP/n/wD/8A/+P/AP/wD/w/8B//gP/D/wH/+A/8P/Af/4D/wf+B//gf+B/4P/+B/4H/g//8H/gf+D//wf+B/4P//B/4D/x//8P/AP/H//4/8A/8f5/j/wD/x/n+P/AP/H+f4/8Af8/5/z/gB/7/D/f+AH/v8P9/4Af+/w/3/gA///D//8AD//4H//wAP//gf//AA//+B//8AD//4H//wAH//AP/+AAf/8A//4AB//wD//gAH//AP/+AAf/4Af/4AA//gB//AAD/+AH/8AAP/4Af/wAA//AA//AAB/8AD/4AAH/wAP/gAAf/AA/+AAB/4AB/4AAH/gAH/gAAP+AAf8AA"
+      ],
+      "x": [
+        2,
+        -47,
+        36,
+        47,
+        40.0,
+        "//AA/+f/gB/+f/gB/8P/wD/8P/wD/4H/4H/4H/4H/wD/8H/wD/8P/gB/8P/gB/+f/AA/+f/AA///+AAf//+AAf//8AAP//8AAP//4AAH//4AAH//wAAD//gAAD//gAAB//AAAB//AAAB//AAAB//AAAD//gAAD//gAAH//wAAH//wAAP//4AAP//8AAf//8AAf//+AA///+AA/+//AB/+f/AB/8f/gD/8P/gD/4P/wH/4H/wH/4H/4P/wD/4P/wD/8f/gB/8f/gB/+//AB/+//AA//A="
+      ],
+      "y": [
+        1,
+        -47,
+        36,
+        65,
+        39.0,
+        "//AAf///AAf/f/AA//f/gA//f/gA/+P/gA/+P/gA/+P/gB/8P/wB/8H/wB/8H/wB/8H/wD/4D/4D/4D/4D/4D/4D/wD/4H/wB/8H/wB/8H/wB/8H/gA/8P/gA/8P/gA/+P/AA/+P/AAf+f/AAf+f/AAf/f+AAP/f+AAP//+AAP//8AAP//8AAH//8AAH//8AAH//4AAD//4AAD//4AAD//wAAD//wAAB//wAAB//wAAB//gAAA//gAAA//gAAA//AAAAf/AAAAf/AAAAf/AAAAf+AAAAf+AAAAf+AAAA/8AAAA/8AAAA/8AAAB/8AAAB/4AAAD/4AAAf/4AAD//wAAD//wAAD//gAAD//AAAD//AAAD/+AAAD/8AAAD/wAAAB/AAAAA="
+      ],
+      "z": [
+        4,
+        -47,
+        32,
+        47,
+        40.0,
+        "//////////////////////////////////////////7////+AAA//AAAP/gAAH/4AAD/8AAA//AAAf/gAAH/wAAD/8AAB/+AAAf/AAAP/wAAD/4AAB/+AAA//AAAP/gAAH/4AAD/8AAA/+AAAf/gAAH/wAAD/8AAB/+AAAf/AAAP/wAAD/4AAB/+AAA//AAAP/gAAH/4AAD///////////////////////////////////////////////8="
+      ],
+      "0": [
+        4,
+        -64,
+        36,
+        65,
+        44.0,
+        "AAH4AAAA//gAAD//4AAP//8AAf//+AA////AB////gB////wD////wH//f/4H/4H/4H/wD/8P/gB/8P/gB/8P/gA/+f/AA/+f/AA/+f/AA/+f/AAf+f/AAf+f+AAf/f+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf/f+AAf/f/AAf/f/AAf+f/AAf+f/AA/+f/AA/+f/AA/+P/gA/+P/gB/8P/wB/8H/wD/8H/4H/4D////4D////wB////wB////gA////AAf//+AAP//8AAD//4AAA//gAAAH4AAA="
+      ],
+      "1": [
+        7,
+        -63,
+        23,
+        63,
+        44.0,
+        "AAAGAAB8AAP4AD/wAf/gD//A//+H//9////////////////////////z//+H//gP/8Af/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4AH/wAP/gAf/AA/+AB/8AD/4A="
+      ],
+      "2": [
+        3,
+        -64,
+        38,
+        64,
+        44.0,
+        "AAD8AAAAP/8AAAP//wAAP///AAH///4AD////AB////4A/////Af////wH//f/+D/+A//g//AH/4P/gA/+H/4AP/x/8AD/8f/AAf/H/wAH/z/8AB/8/+AAf/P/gAH/wAAAB/8AAAAf/AAAAH/wAAAD/4AAAA/+AAAAP/gAAAH/wAAAB/8AAAA//AAAAf/gAAAH/4AAAD/8AAAB/+AAAAf/gAAAP/wAAAH/4AAAD/+AAAA//AAAAf/gAAAP/wAAAH/8AAAB/+AAAA//AAAAf/gAAAP/4AAAD/8AAAB/+AAAA//gAAAf/wAAAP/4AAAD/8AAAB//AAAA//gAAAf/wAAAH/8AAAD/////9//////f/////3/////9//////f/////3/////9//////f/////w=="
+      ],
+      "3": [
+        3,
+        -64,
+        37,
+        65,
+        44.0,
+        "AAH4AAAA//wAAB///AAD///wAD///+AD////gD////wB////8B/////B//7//g//gP/4f/gD/8f/gA/+P/gAf/H/wAP/z/4AD/5/8AB/8AAAA/+AAAAf/AAAAP/gAAAH/wAAAH/wAAAD/4AAAB/8AAAB/8AAAB/+AAAD/+AAH//+AAD//+AAB//+AAA//+AAAf/+AAAP//wAAH//8AAD///gAB///wAAAH/8AAAA//AAAAP/gAAAH/4AAAB/8AAAA/+AAAAf/AAAAP/gAAAH/wAAAB/8AAAA///8AA///+AAf/f/gAP/v/wAH/z/4AH/5/+AD/8//gD/8P/4D/+H//v/+B/////A/////AP////AD////gA////AAP///AAB///AAAP/8AAAAfgAAA=="
+      ],
+      "4": [
+        3,
+        -63,
+        38,
+        63,
+        44.0,
+        "AAAH/4AAAB/+AAAA//gAAAP/4AAAH/+AAAB//gAAA//4AAAP/+AAAH//gAAD//4AAA//+AAAf//gAAH//4AAD//+AAA///gAAf//4AAH//+AAD///gAA/7/4AAf8/+AAH/P/gAD/j/4AA/4/+AAf8P/gAH/D/4AD/g/+AA/4P/gAf8D/4AH/A/+AD/gP/gA/4D/4Af+A/+AH/AP/gD/wD/4A/4A/+Af+AP/gP/AD/4D/wA/+B/4AP/gf+AH/4P////////////////////////////////////////////////////////wAAA/+AAAAP/gAAAD/4AAAA/+AAAAP/gAAAD/4AAAA/+AAAAP/gAAAD/4AAAA/+AAAAP/gAAAD/4AAAA/+AAAAP/gA"
+      ],
+      "5": [
+        5,
+        -63,
+        35,
+        64,
+        44.0,
+        "D////8H////4P////wf////g/////B////+H////8P////4f////w/////B/4AAAD/wAAAH/gAAAP/AAAAf+AAAA/8AAAD/4AAAH/gAAAP/AAAAf+AAAA/8AAAB/4AAAD/w/wAH/n/4AP///8Af///8A////8D////8H////8P////8f////4//Af/w/8Af/wHwAf/gAAAf/AAAA//AAAA/+AAAB/8AAAD/4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH///gAP///AAf//+AA///8AD///8AH/3/4AP/n/4A//P/4D/8P/+//4f////gf////Af///8Af///wAf///AAf//8AAP//gAAH/8AAAB/AAA=="
+      ],
+      "6": [
+        5,
+        -63,
+        36,
+        64,
+        44.0,
+        "AAAH8AAAB/8AAAH/8AAAf/8AAB//8AAD//8AAH//8AAP//8AAf//8AA///wAA//4AAB//gAAB/+AAAD/8AAAD/4AAAH/wAAAH/wAAAP/gAAAP/gAAAP/AAAAf/AAAAf/B/gAf+H/4Af+f/+A/+///A/////g/////w/////w/////4/////4//8f/8//wH/8//gD/8//AB/+/+AB/+/+AA/+/+AA/+/+AA/+/+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AAf//+AA//f+AA/+f/AA/+f/AA/+f/gB/+P/gB/8P/wD/8H/4H/4H////4D////wD////wB////gA////AAf//+AAP//8AAD//4AAA//gAAAH4AA"
+      ],
+      "7": [
+        3,
+        -63,
+        37,
+        63,
+        44.0,
+        "///////////////////////////////////////////////////////4AAAB/4AAAB/8AAAA/+AAAAf+AAAAf/AAAAP/gAAAH/gAAAH/wAAAD/wAAAD/4AAAB/8AAAA/8AAAA/+AAAAf/AAAAP/AAAAP/gAAAH/wAAAH/wAAAD/4AAAB/8AAAB/8AAAA/+AAAAf/AAAAf/AAAAP/gAAAP/gAAAH/wAAAD/4AAAD/4AAAB/8AAAA/+AAAA/+AAAAf/AAAAf/gAAAP/gAAAH/wAAAH/4AAAD/4AAAD/8AAAB/8AAAA/+AAAA//AAAAf/AAAAP/gAAAP/wAAAH/wAAAH/4AAAD/8AAAB/8AAAB/+AAAA//AAAAf/AAAAf/gAAAP/gAAAA=="
+      ],
+      "8": [
+        4,
+        -64,
+        36,
+        65,
+        44.0,
+        "AAH4AAAB//gAAH//4AAP//+AA////AA////gB////wD////wH////4H//f/4H/4H/8P/wD/8P/wB/8P/gB/8P/gB/+P/gB/+P/gA/+P/gA/+P/gA/+P/gA/+P/gA/8P/gB/8P/gB/8H/wB/8H/wD/4H/4H/4D/+P/wB////wA////gAf///AAP//8AAP//8AAf//+AA////AB////gD////wH/8P/4H/wD/8P/gB/8P/gB/+f/AA/+f/AA/+f/AA/+f/AAf/f/AAf//+AAf//+AAf///AAf/f/AAf/f/AA//f/AA/+f/AA/+f/gB/+f/wB/+P/4D/8P//f/8H////8H////4D////wB////gA////AAf//+AAH//8AAB//gAAAH4AAA="
+      ],
+      "9": [
+        4,
+        -64,
+        35,
+        64,
+        44.0,
+        "AAHwAAAD/+AAAf//AAB///AAH///AAf///AB////AH////AP///+A////+D/+D/8H/4D/8P/gD/4//AD/5/8AH/z/4AP/n/wAP/f/AAf//+AA///8AB///4AD///wAH///gAP///AAf//+AA///8AB///4AD///4AH/3/wAP/v/gAf/f/gB/+//AD/8//AP/5//B//x/////j/////D////+H////8H////4H//3/wH//P/gD/8f+AB/g/8AAAB/4AAAH/wAAAP/AAAA/+AAAB/8AAAH/wAAAP/gAAA/+AAAD/8AAAf/wAAD//gAP//+AAf//4AA///gAB//+AAD//4AAH//gAAP/+AAAf/wAAA/8AAAB+AAAA=="
+      ],
+      "'": [3, -66, 9, 23, 15.0, "/////////////3+/3+/3+/3+/3+/3+/3+/g="],
+      " ": [0, 0, 20, 0, 20.0, ""]
+    }
+  }
+}

@@ -143,3 +143,12 @@
     min-height: 44px;
   }
 }
+.watch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.watch .muted {
+  flex: 1 1 150px;
+}

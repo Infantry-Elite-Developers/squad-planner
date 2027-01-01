@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import {
   devices,
   expect,
@@ -4565,4 +4566,180 @@ test("navigator plays a route from the new ground grid without a separate height
   await expect(p.locator(".navigator-route-badge span").first()).toBeVisible();
   await p.getByRole("button", { name: "Проиграть маршруты" }).click();
   await expect(p.locator(".navigator-moving").first()).toBeVisible();
+});
+
+type Game = { gameTracks: MediaStreamTrack[] };
+
+async function gameWindow(p: Page) {
+  const shot = readFileSync(new URL("../server/test/screen/m-gun.webp", import.meta.url));
+  await p.evaluate(
+    async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = 1920;
+      c.height = 1080;
+      const ctx = c.getContext("2d")!;
+      const draw = () => {
+        ctx.fillStyle = "#20242a";
+        ctx.fillRect(0, 0, 1920, 1080);
+        ctx.drawImage(img, 1020, 100);
+      };
+      draw();
+      setInterval(draw, 200);
+      const tracks: MediaStreamTrack[] = [];
+      Object.assign(window, { gameTracks: tracks });
+      navigator.mediaDevices.getDisplayMedia = async () => {
+        const stream = c.captureStream(5);
+        tracks.push(stream.getVideoTracks()[0]);
+        await new Promise((r) => setTimeout(r, 300));
+        return stream;
+      };
+    },
+    `data:image/webp;base64,${shot.toString("base64")}`,
+  );
+}
+
+const gunsOn = (p: Page, map: string) =>
+  p.evaluate((m) => {
+    const key = Object.keys(sessionStorage).find((k) => k.startsWith("sqp:notebook:"));
+    return JSON.parse((key && sessionStorage.getItem(key)) || "{}").guns?.[m] ?? [];
+  }, map);
+
+test("following the game window puts the gun where the game shows it and keeps it after the window closes", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  const follow = p.getByRole("button", { name: "Следить за игрой" });
+  await follow.click();
+  await expect(p.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(1);
+  const [gun] = await gunsOn(p, "mutaha");
+  expect(Math.hypot(gun.x - 1917, gun.y - 1146)).toBeLessThan(3);
+  await p.evaluate(() =>
+    (window as unknown as Game).gameTracks[0].dispatchEvent(new Event("ended")),
+  );
+  await expect(follow).toBeVisible();
+  expect(await gunsOn(p, "mutaha")).toHaveLength(1);
+});
+
+test("when the game is on another map the planner offers to open it before placing the gun", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a", { mapId: "narva", layerId: "Narva_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).click();
+  await expect(p.getByText("В игре Mutaha AAS v1. Открыть?")).toBeVisible({ timeout: 15000 });
+  expect(await gunsOn(p, "narva")).toHaveLength(0);
+  await p.getByRole("button", { name: "Открыть", exact: true }).click();
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length, { timeout: 15000 }).toBe(1);
+});
+
+test("a double click on following starts one capture and the stop button ends it", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).dblclick();
+  await expect(p.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await p.getByRole("button", { name: "Закончить" }).click();
+  const left = () =>
+    p.evaluate(() => (window as unknown as Game).gameTracks.map((t) => t.readyState));
+  expect(await left()).toEqual(["ended"]);
+});
+
+test("while following, a gun that vanished from the plan comes back and another gun is not moved", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).click();
+  const placed = p.getByText("Орудие стоит там же, где в игре");
+  await expect(placed).toBeVisible({ timeout: 15000 });
+  await p.getByRole("button", { name: "+ Орудие" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.mouse.click(box.x + box.width / 2 - 80, box.y + box.height / 2 + 120);
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(2);
+  const mate = (await gunsOn(p, "mutaha"))[1];
+  await p.locator(".cg-chip", { hasText: "1" }).first().click();
+  await p.getByRole("button", { name: "Убрать орудие 1" }).click();
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(1);
+  await p.locator(".cg-chip", { hasText: "2" }).first().click();
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length, { timeout: 8000 }).toBe(2);
+  const all = await gunsOn(p, "mutaha");
+  expect(all.find((g: { id: string }) => g.id === mate.id)).toEqual(mate);
+  expect(all.some((g: { x: number; y: number }) => Math.hypot(g.x - 1917, g.y - 1146) < 3)).toBe(
+    true,
+  );
+});
+
+test("the gun seen in the game joins the ones on the plan with its own kind and becomes mine", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.mouse.click(box.x + box.width / 2 - 80, box.y + box.height / 2 + 120);
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(1);
+  const [first] = await gunsOn(p, "mutaha");
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).click();
+  await expect(p.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => (await gunsOn(p, "mutaha")).length).toBe(2);
+  const all = await gunsOn(p, "mutaha");
+  expect(all[0]).toEqual(first);
+  expect(all[1].w).toBe("hellcannon");
+  await expect(p.locator(".cg-chip.on b")).toHaveText("2");
+  await p.locator(".cg-chip.all").click();
+  await p.waitForTimeout(5000);
+  await expect(p.locator(".cg-chip.all")).toHaveClass(/ on/);
+  expect(await gunsOn(p, "mutaha")).toHaveLength(2);
+});
+
+test("online, a mortarman who follows the game gets a gun of their own and the commander keeps seeing all guns", async ({
+  browser,
+}) => {
+  const name = uniq("E2E follow");
+  const a = await open(browser, "b", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  const map = { ...plan(), m: "mutaha", l: "Mutaha_AAS_v1" };
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: map }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/1`);
+  const b = await open(browser, "a", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+    await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  }
+  const box = (await a.locator(".leaflet-container").boundingBox())!;
+  const gun = (p: Page, n: number) =>
+    p.locator(".calc-gun", { has: p.locator(".cg-n", { hasText: new RegExp(`^${n}$`) }) });
+  await a.mouse.click(box.x + box.width / 2 - 80, box.y + box.height / 2 + 120);
+  await expect(b.locator(".calc-gun")).toHaveCount(1);
+  const first = await gun(a, 1).boundingBox();
+  await a.locator(".cg-chip.all").click();
+  await gameWindow(b);
+  await b.getByRole("button", { name: "Следить за игрой" }).click();
+  await expect(b.getByText("Орудие стоит там же, где в игре")).toBeVisible({ timeout: 15000 });
+  await expect(a.locator(".calc-gun")).toHaveCount(2);
+  await expect(b.locator(".cg-chip.on")).toHaveText(/2Адская пушка/);
+  await expect(gun(a, 2).locator(".cg-crew")).toHaveText("Alpha");
+  await expect(a.locator(".cg-chip.all")).toHaveClass(/ on/);
+  expect(await gun(a, 1).boundingBox()).toEqual(first);
+});
+
+test("without the role there is no game watching in the notebook", async ({ browser }) => {
+  for (const who of ["b", null] as const) {
+    const p = await open(browser, who, { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+    await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+    await expect(p.getByText("Кликни по карте, чтобы поставить орудие")).toBeVisible();
+    await expect(p.getByRole("button", { name: "Следить за игрой" })).toHaveCount(0);
+  }
 });

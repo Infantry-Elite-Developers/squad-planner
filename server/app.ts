@@ -18,6 +18,7 @@ import { reportRoute } from "./report.ts";
 import { statsRoute } from "./stats.ts";
 import { streamRoute } from "./stream.ts";
 import { ukRoute } from "./uk.ts";
+import { watchRoute } from "./watch.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -189,6 +190,7 @@ export async function build(
   auth(app, db);
   streamRoute(app);
   ukRoute(app, db);
+  watchRoute(app);
   app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
     if (err.statusCode && err.statusCode < 500) return reply.send(err);
     req.log.error({ src: "srv", user: req.user?.id, err }, "server error");

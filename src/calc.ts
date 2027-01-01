@@ -20,10 +20,20 @@ import { locale, tr } from "./i18n";
 import { band, type Band } from "./shells";
 import type { Point } from "./map/coords";
 import { readPref, usePref, writePref } from "./prefs";
+import type { Stand } from "./screen/follow";
 import { okKind, okMark, okOwn } from "./valid";
 
 export type Mark = { id: string; n: number; x: number; y: number; name: string; hi?: boolean };
-export type Gun = { id: string; n: number; x: number; y: number; w: string; c: string; own?: Own };
+export type Gun = {
+  id: string;
+  n: number;
+  x: number;
+  y: number;
+  w: string;
+  c: string;
+  own?: Own;
+  at?: [number, number];
+};
 export type Shot = { g: Gun; w: Weapon; s: Solution; v: string };
 
 export const INKS = ["#ff4fd8", "#3ad1ff", "#b4ff39", "#ffd83d", "#ffffff"];
@@ -340,6 +350,7 @@ export function useCalc(
 
   return {
     weapon: w,
+    kind,
     own: ow,
     setOwn: (o: Own) => {
       setOwnDef(o);
@@ -389,6 +400,17 @@ export function useCalc(
       setClaim(id);
       setArm(false);
       return id;
+    },
+    settle: ({ id, set }: Stand) => {
+      const to = id ?? crypto.randomUUID();
+      if (set && id) editGun(id, (g) => ({ ...retype(g, set.w, ownDef), ...set }));
+      else if (set)
+        setGuns((l) => [
+          ...l,
+          retype({ id: to, n: nextN(l), c: freeInk(l), ...set }, set.w, ownDef),
+        ]);
+      if (to !== mine?.id) setClaim(to);
+      return to;
     },
     moveGun: (id: string, p: Point) => editGun(id, (g) => ({ ...g, x: p.x, y: p.y })),
     dropGun,
