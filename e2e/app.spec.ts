@@ -1817,6 +1817,30 @@ test("dragging the map far to one side and back keeps the grid and borders drawn
   await p.mouse.up();
 });
 
+test("the grid lines come back after the grid is turned off and on", async ({ browser }) => {
+  const p = await open(browser, null);
+  const painted = () =>
+    p.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>(".leaflet-grid-pane canvas");
+      if (!c) return false;
+      return c
+        .getContext("2d")!
+        .getImageData(0, 0, c.width, c.height)
+        .data.some((v) => v > 0);
+    });
+  await expect.poll(painted).toBe(true);
+  await p.getByRole("button", { name: "Вид карты" }).first().click();
+  const grid = p.getByLabel("Сетка 300 м");
+  for (let i = 0; i < 2; i++) {
+    await grid.uncheck();
+    await expect(p.locator(".grid-label")).toHaveCount(0);
+    expect(await painted()).toBe(false);
+    await grid.check();
+    await expect(p.locator(".grid-label").first()).toBeVisible();
+    await expect.poll(painted).toBe(true);
+  }
+});
+
 test("the map opens at its final scale right away on a computer and a phone, without zooming into place", async ({
   browser,
 }) => {
