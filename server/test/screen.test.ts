@@ -98,31 +98,52 @@ test("the game's spelling of layer names is known", () => {
 
 const own = (f: Frame) => findOwn(f, findPanel(f)!.map);
 
-async function drive(f: Frame, icon: keyof typeof icons, turn: number): Promise<Frame> {
+const YELLOW = [255, 255, 0];
+const TINTS = {
+  team: [0, 187, 255],
+  squad: [128, 221, 35],
+  command: [255, 195, 0],
+  "fireteam b": [195, 118, 219],
+  "fireteam c": [91, 233, 216],
+};
+const OWN = 28;
+const OTHER = OWN / 1.2;
+
+type Put = { icon: keyof typeof icons; turn?: number; tint?: number[]; size?: number; dx?: number };
+
+async function paint({ icon, turn = 0, tint = YELLOW, size = OWN }: Put) {
   const bits = Buffer.from(icons[icon], "base64");
   const rgba = Buffer.alloc(64 * 64 * 4);
   for (let i = 0; i < 64 * 64; i++)
-    if ((bits[i >> 3] >> (7 - (i & 7))) & 1) rgba.set([255, 255, 0, 255], i * 4);
+    if ((bits[i >> 3] >> (7 - (i & 7))) & 1) rgba.set([...tint, 255], i * 4);
   const raw = { width: 64, height: 64, channels: 4 as const };
   const turned = await sharp(rgba, { raw }).rotate(turn, { background: "#0000" }).png().toBuffer();
-  const side = Math.round(28 * ((await sharp(turned).metadata()).width! / 64));
-  const car = await sharp(turned).resize(side, side).png().toBuffer();
+  const side = Math.round(size * ((await sharp(turned).metadata()).width! / 64));
+  return { input: await sharp(turned).resize(side, side).png().toBuffer(), side };
+}
+
+async function place(f: Frame, list: Put[]): Promise<Frame> {
   const field = await sharp({
     create: { width: 60, height: 50, channels: 4, background: "#8f7f66" },
   })
     .png()
     .toBuffer();
+  const layers = await Promise.all(
+    list.map(async (one) => {
+      const { input, side } = await paint(one);
+      return { input, left: 1317 + (one.dx ?? 0) - (side >> 1), top: 644 - (side >> 1) };
+    }),
+  );
   const data = await sharp(Buffer.from(f.data), {
     raw: { width: f.width, height: f.height, channels: 4 },
   })
-    .composite([
-      { input: field, left: 1287, top: 619 },
-      { input: car, left: 1317 - (side >> 1), top: 644 - (side >> 1) },
-    ])
+    .composite([{ input: field, left: 1287, top: 619 }, ...layers])
     .raw()
     .toBuffer();
   return { ...f, data: new Uint8ClampedArray(data) };
 }
+
+const drive = (f: Frame, icon: keyof typeof icons, turn: number) => place(f, [{ icon, turn }]);
 
 test("the player's own gun is found on both game maps", async () => {
   for (const [name, x, y] of [
@@ -154,6 +175,59 @@ test("a player on foot or in a car is not at a gun", async () => {
       "deployable_mortars",
       `mortar ${turn}`,
     );
+});
+
+test("the player's own gun is found in any colour the game gives it", async () => {
+  const f = await load("caps-gun");
+  for (const [name, tint] of Object.entries(TINTS))
+    for (const icon of ["deployable_mortars", "deployable_hellcannon"] as const)
+      for (const turn of [0, 75, 200]) {
+        const o = own(await place(f, [{ icon, turn, tint }]));
+        assert.equal(o?.icon, icon, `${name} ${icon} ${turn}`);
+        assert.ok(Math.hypot(o!.x - 1317, o!.y - 644) < 2, `${name} ${o!.x} ${o!.y}`);
+      }
+});
+
+test("a teammate's gun is smaller and never taken for the player's own", async () => {
+  const f = await load("caps-gun");
+  for (const [name, tint] of Object.entries(TINTS))
+    for (const icon of ["deployable_mortars", "deployable_hellcannon"] as const)
+      for (const turn of [0, 75, 200])
+        assert.notEqual(
+          own(await place(f, [{ icon, turn, tint, size: OTHER }]))?.kind,
+          "gun",
+          `${name} ${icon} ${turn}`,
+        );
+});
+
+test("a teammate's truck is not a gun", async () => {
+  const f = await load("caps-gun");
+  for (const size of [OWN, OTHER])
+    for (const turn of [0, 156, 207, 258])
+      assert.notEqual(
+        own(await place(f, [{ icon: "map_truck_logistics", turn, tint: TINTS.team, size }]))?.kind,
+        "gun",
+        `${size} ${turn}`,
+      );
+});
+
+test("of two blue guns side by side the larger one is the player's", async () => {
+  const f = await load("caps-gun");
+  const gun = { icon: "deployable_mortars", tint: TINTS.team } as const;
+  for (const dx of [-45, 45]) {
+    const o = own(await place(f, [gun, { ...gun, dx, size: OTHER }]));
+    assert.equal(o?.kind, "gun", `${dx}`);
+    assert.ok(Math.abs(o!.x - 1317) < 2, `${dx} ${o!.x}`);
+  }
+});
+
+test("a blue gun lands on its real place", async () => {
+  const f = await place(await load("caps-gun"), [
+    { icon: "deployable_mortars", tint: TINTS.team, turn: 75 },
+  ]);
+  const r = readFrame(f);
+  assert.equal(r?.at?.rough, false);
+  assert.ok(Math.hypot(r!.at!.x - 1917, r!.at!.y - 1146) < 3);
 });
 
 for (const scale of [1, 4 / 3, 2])
