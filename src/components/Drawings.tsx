@@ -23,6 +23,7 @@ import { fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
 import { toggleMove } from "./LineSpeed";
 import { useSim } from "../sim";
+import { keepIn } from "../clip";
 import { bends, curve, strike } from "../strike";
 const clamp = (p: Point, w: number, h: number): Point => ({
   x: Math.min(Math.max(p.x, 0), w - 1),
@@ -248,11 +249,11 @@ function Line({
       endPreview(map);
       if (!moved) return;
       suppressNextClick();
-      if (rot)
-        onEdit(d.id, {
-          pts: xform(d.pts, cur).map((q) => clamp(q, width, height)),
-        });
-      else onMove(d.id, cur.dx, cur.dy);
+      if (rot) {
+        const to = xform(d.pts, cur);
+        const by = keepIn(to, { x: 0, y: 0 }, width, height);
+        onEdit(d.id, { pts: to.map((q) => ({ x: q.x + by.x, y: q.y + by.y })) });
+      } else onMove(d.id, cur.dx, cur.dy);
     };
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", up);

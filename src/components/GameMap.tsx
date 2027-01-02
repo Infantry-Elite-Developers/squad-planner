@@ -314,6 +314,7 @@ function GameMap({
   const renderer = useMemo(() => canvas({ padding: 0.5, tolerance: TOUCH ? 8 : 0 }), []);
   const gridLines = useMemo(() => canvas({ pane: "gridPane", padding: 0.5 }), []);
   const frames = useRef(new Map<string, Frame>());
+  useEffect(() => onCursor(null), [mapId, onCursor]);
   const selBelow =
     tool === "pan" &&
     selected.size === 1 &&
