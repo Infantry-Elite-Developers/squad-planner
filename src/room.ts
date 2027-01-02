@@ -123,6 +123,9 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
       cb.current.status(status === "connected" ? (ready ? "on" : "wait") : "off"),
   });
   p.setAwarenessField("user", { id: me.id, name: me.name, avatar: me.avatar });
+  p.on("authenticated", ({ scope }: { scope: string }) => {
+    if (!view && scope === "readonly") cb.current.closed("removed");
+  });
   const aw = p.awareness!;
   let seen = "";
   const onAw = () => {
