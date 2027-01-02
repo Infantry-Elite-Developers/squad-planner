@@ -2741,7 +2741,9 @@ export default function App({ me }: { me: Me | null }) {
                 mortar={mortar}
                 navigator={navigatorOpen}
                 onNavigator={() => {
-                  chTool("pan");
+                  setTool("pan");
+                  closeProfile();
+                  setDrawer(null);
                   setNavigatorOpen(true);
                 }}
                 count={calc.marks.length}
