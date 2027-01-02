@@ -25,7 +25,7 @@ let kickToken = "";
 let kickTokenExp = 0;
 let twitchToken = "";
 let twitchTokenExp = 0;
-let cacheParent = "";
+let asking: Promise<StreamState> | null = null;
 
 async function getKickToken(): Promise<string> {
   if (kickToken && Date.now() < kickTokenExp) return kickToken;
@@ -38,6 +38,7 @@ async function getKickToken(): Promise<string> {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body,
+    signal: AbortSignal.timeout(4000),
   });
   if (!res.ok) return "";
   const data = (await res.json()) as {
@@ -50,7 +51,7 @@ async function getKickToken(): Promise<string> {
   return kickToken;
 }
 
-async function resolveKick(): Promise<PlatformStream | undefined> {
+async function resolveKick(again = true): Promise<PlatformStream | undefined> {
   const slug = process.env.KICK_CHANNEL?.trim().toLowerCase();
   if (!slug || !process.env.KICK_CLIENT_ID || !process.env.KICK_CLIENT_SECRET) {
     return undefined;
@@ -60,8 +61,12 @@ async function resolveKick(): Promise<PlatformStream | undefined> {
 
   const res = await fetch(
     `https://api.kick.com/public/v1/channels?slug=${encodeURIComponent(slug)}`,
-    { headers: { authorization: `Bearer ${token}` } },
+    { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(4000) },
   );
+  if (res.status === 401 && again) {
+    kickToken = "";
+    return resolveKick(false);
+  }
   if (!res.ok) return undefined;
 
   const json = (await res.json()) as {
@@ -130,7 +135,7 @@ async function resolveYouTube(): Promise<PlatformStream | undefined> {
   };
 }
 
-async function resolveTwitch(parent: string): Promise<PlatformStream | undefined> {
+async function resolveTwitch(again = true): Promise<PlatformStream | undefined> {
   const channel = process.env.TWITCH_CHANNEL?.trim().toLowerCase();
   const clientId = process.env.TWITCH_CLIENT_ID?.trim();
   const secret = process.env.TWITCH_CLIENT_SECRET?.trim();
@@ -153,6 +158,10 @@ async function resolveTwitch(parent: string): Promise<PlatformStream | undefined
     headers: { "client-id": clientId, authorization: `Bearer ${twitchToken}` },
     signal: AbortSignal.timeout(4000),
   });
+  if (res.status === 401 && again) {
+    twitchToken = "";
+    return resolveTwitch(false);
+  }
   if (!res.ok) return undefined;
   const json = (await res.json()) as {
     data?: Array<{ title?: string; user_name?: string; started_at?: string }>;
@@ -161,7 +170,6 @@ async function resolveTwitch(parent: string): Promise<PlatformStream | undefined
   if (!stream) return undefined;
   const embed = new URL("https://player.twitch.tv/");
   embed.searchParams.set("channel", channel);
-  embed.searchParams.set("parent", parent);
   embed.searchParams.set("autoplay", "true");
   embed.searchParams.set("muted", "true");
   return {
@@ -172,7 +180,14 @@ async function resolveTwitch(parent: string): Promise<PlatformStream | undefined
   };
 }
 
-async function resolveAll(parent: string): Promise<StreamState> {
+function withParent(data: StreamState, parent: string): StreamState {
+  if (!data.live || !data.twitch) return data;
+  const embed = new URL(data.twitch.embedUrl);
+  embed.searchParams.set("parent", parent);
+  return { ...data, twitch: { ...data.twitch, embedUrl: embed.toString() } };
+}
+
+async function resolveAll(): Promise<StreamState> {
   const [kick, youtube, twitch] = await Promise.all([
     resolveKick().catch((e) => {
       console.error("Kick error:", e);
@@ -182,7 +197,7 @@ async function resolveAll(parent: string): Promise<StreamState> {
       console.error("YT error:", e);
       return undefined;
     }),
-    resolveTwitch(parent).catch((e) => {
+    resolveTwitch().catch((e) => {
       console.error("Twitch error:", e);
       return undefined;
     }),
@@ -204,10 +219,11 @@ async function resolveAll(parent: string): Promise<StreamState> {
 export function streamRoute(app: FastifyInstance) {
   app.get("/api/stream", async (request) => {
     const parent = process.env.TWITCH_PARENT?.trim() || request.hostname || "localhost";
-    if (cache && cacheParent === parent && Date.now() < cache.exp) return cache.data;
-    const data = await resolveAll(parent);
-    cacheParent = parent;
-    cache = { exp: Date.now() + CACHE_TTL, data };
-    return data;
+    if (!cache || Date.now() >= cache.exp) {
+      asking ??= resolveAll().finally(() => (asking = null));
+      const data = await asking;
+      cache = { exp: Date.now() + CACHE_TTL, data };
+    }
+    return withParent(cache.data, parent);
   });
 }

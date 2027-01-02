@@ -32,8 +32,15 @@ const VOLUME_KEY = "sqp:stream-volume";
 const PROVIDERS: PlayerProvider[] = ["kick", "youtube", "twitch"];
 const none: ShutState = { id: "", at: 0 };
 
-const show = (i: StreamPayload) =>
-  `${i.channel ?? ""}@${i.started ?? i.kick?.started ?? i.youtube?.started ?? ""}`;
+const MISSES = 3;
+
+const shows = (i: StreamPayload) => {
+  const all = PROVIDERS.flatMap((p) => {
+    const s = i[p];
+    return s ? [`${p}@${s.started ?? s.watchUrl}`] : [];
+  });
+  return all.length ? all : [`${i.channel ?? ""}@${i.started ?? ""}`];
+};
 
 const isOff = (v: unknown): v is ShutState =>
   !!v &&
@@ -113,20 +120,31 @@ export default function StreamBox({
   const [now, setNow] = useState(0);
 
   const startedAt = info.started || info.kick?.started || info.youtube?.started;
-  const off = shut.id === show(info) && (!!startedAt || now - shut.at < HOLD);
+  const closed = shut.id.split("|");
+  const on = shows(info);
+  const off = on.some((s) => closed.includes(s)) && (!!startedAt || now - shut.at < HOLD);
+  const joined = off ? [...new Set([...closed, ...on])].join("|") : shut.id;
+  useEffect(() => {
+    if (joined !== shut.id) setShut({ id: joined, at: shut.at });
+  }, [joined, shut, setShut]);
 
   useEffect(() => {
     let alive = true;
+    let missed = 0;
     const poll = () => {
       fetch("/api/stream")
-        .then((r) => (r.ok ? (r.json() as Promise<StreamPayload>) : { live: false }))
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.json() as Promise<StreamPayload>;
+        })
         .then((data) => {
           if (!alive) return;
+          missed = 0;
           setInfo(data);
           setNow(Date.now());
         })
         .catch(() => {
-          if (alive) setInfo({ live: false });
+          if (alive && ++missed >= MISSES) setInfo({ live: false });
         });
     };
     poll();
@@ -211,7 +229,7 @@ export default function StreamBox({
         url.searchParams.set("autoplay", "1");
         url.searchParams.set("mute", muted ? "1" : "0");
         url.searchParams.set("enablejsapi", "1");
-      } else if (activeProvider === "kick") {
+      } else if (activeProvider === "kick" || activeProvider === "twitch") {
         url.searchParams.set("autoplay", "true");
         url.searchParams.set("muted", muted ? "true" : "false");
       }
@@ -237,6 +255,9 @@ export default function StreamBox({
   }, [volume, muted, activeProvider, iframeSrc]);
 
   const currentVol = muted ? 0 : volume;
+  const scale = activeProvider === "youtube";
+  const silent = muted || (scale && volume === 0);
+  const volLabel = scale ? tr("Громкость") : muted ? tr("Включить звук") : tr("Выключить звук");
 
   const selectProvider = (next: PlayerProvider) => {
     setProvider(next);
@@ -246,7 +267,7 @@ export default function StreamBox({
     } catch {}
   };
 
-  const close = () => setShut({ id: show(info), at: Date.now() });
+  const close = () => setShut({ id: shows(info).join("|"), at: Date.now() });
 
   if (!info.live || !activeStream || !baseEmbedUrl) return null;
   if (phone && covered) return null;
@@ -322,12 +343,12 @@ export default function StreamBox({
             <button
               type="button"
               className="stream-vol-btn"
-              title={tr("Громкость")}
-              aria-label={tr("Громкость")}
-              aria-expanded={volOpen}
-              onClick={() => setVolOpen((v) => !v)}
+              title={volLabel}
+              aria-label={volLabel}
+              aria-expanded={scale ? volOpen : undefined}
+              onClick={() => (scale ? setVolOpen((v) => !v) : setMuted(!muted))}
             >
-              {muted || currentVol === 0 ? (
+              {silent ? (
                 <svg
                   width="14"
                   height="14"
@@ -361,7 +382,7 @@ export default function StreamBox({
                 </svg>
               )}
             </button>
-            {volOpen && (
+            {scale && volOpen && (
               <div className="stream-vol-popover">
                 <div className="stream-vol-box">
                   <div
