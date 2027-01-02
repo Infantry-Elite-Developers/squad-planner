@@ -3031,6 +3031,11 @@ export default function App({ me }: { me: Me | null }) {
             onClose={() => setKeys(false)}
             onTour={() => {
               setKeys(false);
+              setNavigatorOpen(false);
+              setTool("pan");
+              closeProfile();
+              setDrawer(null);
+              setShut({ l: false, r: false });
               setTour(true);
             }}
             onReport={() => {

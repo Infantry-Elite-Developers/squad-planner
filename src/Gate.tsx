@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import App from "./App";
 import { getMe, onLoginAsk, restore, type Me } from "./auth";
 import LoginDialog from "./components/LoginDialog";
+import { GreetCtx } from "./greet";
 import { tr } from "./i18n";
 
 const why = () => {
@@ -30,7 +31,9 @@ export default function Gate() {
   const close = () => setBack({ r: null, code: "" });
   return (
     <>
-      <App me={me === "off" ? null : me} />
+      <GreetCtx value={!back.r}>
+        <App me={me === "off" ? null : me} />
+      </GreetCtx>
       {asking && <LoginDialog onClose={() => setAsking(false)} />}
       {back.r === "code" ? (
         <div className="backdrop" onClick={close}>
