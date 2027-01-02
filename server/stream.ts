@@ -38,6 +38,7 @@ async function getKickToken(): Promise<string> {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body,
+    signal: AbortSignal.timeout(4000),
   });
   if (!res.ok) return "";
   const data = (await res.json()) as {
@@ -50,7 +51,7 @@ async function getKickToken(): Promise<string> {
   return kickToken;
 }
 
-async function resolveKick(): Promise<PlatformStream | undefined> {
+async function resolveKick(again = true): Promise<PlatformStream | undefined> {
   const slug = process.env.KICK_CHANNEL?.trim().toLowerCase();
   if (!slug || !process.env.KICK_CLIENT_ID || !process.env.KICK_CLIENT_SECRET) {
     return undefined;
@@ -60,8 +61,12 @@ async function resolveKick(): Promise<PlatformStream | undefined> {
 
   const res = await fetch(
     `https://api.kick.com/public/v1/channels?slug=${encodeURIComponent(slug)}`,
-    { headers: { authorization: `Bearer ${token}` } },
+    { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(4000) },
   );
+  if (res.status === 401 && again) {
+    kickToken = "";
+    return resolveKick(false);
+  }
   if (!res.ok) return undefined;
 
   const json = (await res.json()) as {
@@ -130,7 +135,7 @@ async function resolveYouTube(): Promise<PlatformStream | undefined> {
   };
 }
 
-async function resolveTwitch(): Promise<PlatformStream | undefined> {
+async function resolveTwitch(again = true): Promise<PlatformStream | undefined> {
   const channel = process.env.TWITCH_CHANNEL?.trim().toLowerCase();
   const clientId = process.env.TWITCH_CLIENT_ID?.trim();
   const secret = process.env.TWITCH_CLIENT_SECRET?.trim();
@@ -153,6 +158,10 @@ async function resolveTwitch(): Promise<PlatformStream | undefined> {
     headers: { "client-id": clientId, authorization: `Bearer ${twitchToken}` },
     signal: AbortSignal.timeout(4000),
   });
+  if (res.status === 401 && again) {
+    twitchToken = "";
+    return resolveTwitch(false);
+  }
   if (!res.ok) return undefined;
   const json = (await res.json()) as {
     data?: Array<{ title?: string; user_name?: string; started_at?: string }>;

@@ -640,6 +640,8 @@
   "Уведомления": "Notifications",
   "Прочитать все": "Mark all read",
   "Площадка": "Platform",
+  "Включить звук": "Turn the sound on",
+  "Выключить звук": "Turn the sound off",
   "Громкость": "Volume",
   "Новое обращение #{id} · {level}": "New ticket #{id} · {level}",
   "Новых обращений: {n}": "New tickets: {n}",
