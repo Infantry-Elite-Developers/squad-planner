@@ -9,20 +9,26 @@ import {
   listInvites,
   type Invite,
 } from "../tactics";
+import type { Flash } from "../useToast";
 
 const EVERY = 60000;
 const LINK = /^#invite=([\w-]{24})$/;
 
 type Props = {
   live: string | null;
+  flash: Flash;
   onJoin: (n: Invite) => void;
 };
 
 type Card = Invite & { token?: string };
 
-export default function Invites({ live, onJoin }: Props) {
+const DEAD: Card = { id: "", name: "", map: "", layer: "", by: "", at: 0, token: "" };
+const gone = (e: Error) => e.message === "404";
+
+export default function Invites({ live, flash, onJoin }: Props) {
   const [list, setList] = useState<Card[]>([]);
   const [link, setLink] = useState<Card | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -50,16 +56,23 @@ export default function Invites({ live, onJoin }: Props) {
     const check = () => {
       const m = location.hash.match(LINK);
       if (!m) return;
-      history.replaceState(null, "", location.pathname + location.search);
+      const clear = () => history.replaceState(null, "", location.pathname + location.search);
       getLink(m[1]).then(
-        (l) => setLink({ ...l, at: Date.now(), token: m[1] }),
-        () => setLink({ id: "", name: "", map: "", layer: "", by: "", at: 0, token: "" }),
+        (l) => {
+          clear();
+          setLink({ ...l, at: Date.now(), token: m[1] });
+        },
+        (e: Error) => {
+          if (!gone(e)) return flash(tr("Не получилось, попробуй ещё раз"));
+          clear();
+          setLink(DEAD);
+        },
       );
     };
     check();
     window.addEventListener("hashchange", check);
     return () => window.removeEventListener("hashchange", check);
-  }, []);
+  }, [flash]);
 
   const shown = [...(link ? [link] : []), ...list.filter((n) => n.id !== live)];
   if (!shown.length) return null;
@@ -73,11 +86,21 @@ export default function Invites({ live, onJoin }: Props) {
     if (n.token === undefined) dismissInvite(n.id).catch(() => undefined);
   };
   const accept = (n: Card) => {
-    drop(n);
-    (n.token ? acceptLink(n.token) : acceptInvite(n.id)).then(
-      () => onJoin(n),
-      () => undefined,
-    );
+    setBusy(true);
+    (n.token ? acceptLink(n.token) : acceptInvite(n.id))
+      .then(
+        () => {
+          drop(n);
+          onJoin(n);
+        },
+        (e: Error) => {
+          if (!gone(e)) return flash(tr("Не получилось, попробуй ещё раз"));
+          drop(n);
+          if (n.token) setLink(DEAD);
+          else flash(tr("Приглашение больше не действует"));
+        },
+      )
+      .finally(() => setBusy(false));
   };
 
   return (
@@ -104,7 +127,7 @@ export default function Invites({ live, onJoin }: Props) {
               {n.layer && `, ${n.layer.split("_")[1] ?? n.layer}`}
             </span>
             <div className="invite-act">
-              <button className="primary" onClick={() => accept(n)}>
+              <button className="primary" disabled={busy} onClick={() => accept(n)}>
                 {tr("Принять")}
               </button>
               <button onClick={() => decline(n)}>{tr("Отклонить")}</button>

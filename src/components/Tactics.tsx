@@ -9,6 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { avatar, login, type Me } from "../auth";
+import { copyLater } from "../copy";
 import { locale, tr, when } from "../i18n";
 import { MAPS } from "../map/maps";
 import type { Shared } from "../save";
@@ -360,8 +361,7 @@ export default function Tactics({
     setBusy(true);
     setMenu(null);
     try {
-      await job();
-      flash(ok);
+      if ((await job()) !== false) flash(ok);
       if (refresh) setTick((t) => t + 1);
     } catch (e) {
       const c = (e as Error).message;
@@ -533,10 +533,7 @@ export default function Tactics({
     run(() => cancelInvite(t.id, user), tr("Приглашение отменено"), notYours);
   const share = (t: Tactic) =>
     run(
-      async () => {
-        const { token } = await makeLink(t.id);
-        await navigator.clipboard.writeText(`${location.origin}/#invite=${token}`);
-      },
+      () => copyLater(makeLink(t.id).then(({ token }) => `${location.origin}/#invite=${token}`)),
       tr("Ссылка скопирована, она работает 24 часа"),
       notYours,
       false,
