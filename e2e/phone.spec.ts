@@ -237,3 +237,139 @@ test("a finger draws the selection box instead of moving the map", async ({ brow
   await expect(p.locator(".sel-bar").first()).toContainText("2");
   expect(await pane()).toBe(before);
 });
+
+const SIDEWAYS = { ...PHONE, viewport: { width: 740, height: 340 } };
+const SIZES = {
+  "upright and wide": PHONE,
+  upright: { ...PHONE, viewport: { width: 360, height: 640 } },
+  sideways: SIDEWAYS,
+};
+
+const outside = (p: Page, selector: string) =>
+  p.locator(selector).evaluateAll((list) =>
+    list
+      .filter((e) => (e as HTMLElement).offsetParent !== null)
+      .filter((e) => {
+        e.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        const r = e.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return (
+          r.x < -0.5 ||
+          r.y < -0.5 ||
+          r.right > innerWidth + 0.5 ||
+          r.bottom > innerHeight + 0.5 ||
+          r.width < 24 ||
+          !top ||
+          !e.contains(top)
+        );
+      })
+      .map((e) => e.getAttribute("aria-label") || e.textContent?.trim()),
+  );
+
+for (const [way, size] of Object.entries(SIZES)) {
+  test(`on a phone held ${way} every button of the bottom bar can be reached`, async ({
+    browser,
+  }) => {
+    const p = await open(browser, null, empty, size);
+    await p.locator(".leaflet-container").waitFor();
+    expect(await outside(p, ".dock-bar button")).toEqual([]);
+    if (size === PHONE) {
+      const mid = (b: { y: number; height: number } | null) => b!.y + b!.height / 2;
+      const plus = mid(await p.locator(".ph-add").boundingBox());
+      expect(plus).toBeCloseTo(mid(await p.locator(".mode-sw").boundingBox()), -1);
+    }
+    await p.locator(".ph-add").tap();
+    await p.locator(".ph-add").tap();
+    await expect(p.locator(".ph")).toHaveCount(3);
+    expect(await outside(p, ".dock-bar button")).toEqual([]);
+  });
+
+  test(`on a phone held ${way} every faction of the list can be picked`, async ({ browser }) => {
+    const p = await open(browser, null, empty, size);
+    await p.getByRole("button", { name: "Слой и настройки" }).tap();
+    await p.locator(".sidebar .tab", { hasText: "Фракции" }).tap();
+    await p.waitForTimeout(400);
+    await p.locator(".sidebar .dropdown").first().tap();
+    await expect(p.locator(".menu button").nth(5)).toBeAttached();
+    expect(await outside(p, ".menu button")).toEqual([]);
+  });
+
+  test(`on a phone held ${way} the account menu and the report fit the screen`, async ({
+    browser,
+  }) => {
+    const p = await open(browser, "a", empty, size);
+    await p.locator(".acct-btn").tap();
+    expect(await outside(p, ".acct-pop button")).toEqual([]);
+    await p.locator(".acct-item", { hasText: "Сообщить о проблеме" }).tap();
+    await p.locator(".dialog textarea").fill("проверка");
+    expect(await outside(p, ".dialog button")).toEqual([]);
+  });
+}
+
+test("on a phone the side sheets open above the navigator and the mortar notebook", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, empty, PHONE);
+  const gear = p.getByRole("button", { name: "Слой и настройки" });
+  await p.locator(".mode-sw button", { hasText: "Навигатор" }).tap();
+  await expect(p.locator(".navigator-controls")).toBeVisible();
+  await gear.tap();
+  await p.waitForTimeout(400);
+  expect(await outside(p, ".sidebar .tab")).toEqual([]);
+  await p.locator(".shade").tap({ position: { x: 10, y: 40 } });
+  await expect(p.locator(".navigator-controls")).toBeVisible();
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).tap();
+  await p.locator(".calc-strip").tap();
+  await expect(p.locator(".calc-book.open")).toBeVisible();
+  await gear.tap();
+  await p.waitForTimeout(400);
+  const covered = await p.locator(".sidebar").evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return !e.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 90));
+  });
+  expect(covered).toBe(false);
+});
+
+test("on a phone text fields are large enough for an iphone not to zoom the page", async ({
+  browser,
+}) => {
+  const p = await open(browser, "a", empty, PHONE);
+  const small = () =>
+    p.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          "input:not([type=range], [type=checkbox], [type=color]), textarea, select",
+        ),
+      ]
+        .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16)
+        .map((e) => e.className || e.getAttribute("placeholder") || e.tagName),
+    );
+  await p.getByRole("button", { name: "Слой и настройки" }).tap();
+  await tactics(p);
+  await expect(p.locator(".tac-save input")).toBeVisible();
+  expect(await small()).toEqual([]);
+  await p.locator(".shade").tap({ position: { x: 10, y: 40 } });
+  await p.locator(".mode-sw button", { hasText: "Навигатор" }).tap();
+  await p.locator(".navigator-picker-trigger").first().tap();
+  await expect(p.getByPlaceholder("Поиск техники")).toBeVisible();
+  expect(await small()).toEqual([]);
+});
+
+test("on a phone the live badge leaves the layer button free", async ({ browser }) => {
+  const p = await open(browser, null, empty, PHONE);
+  await p.route("**/api/stream", (r) =>
+    r.fulfill({
+      json: {
+        live: true,
+        channel: "pe",
+        title: "PE live",
+        watchUrl: "http://localhost:5180/",
+        embedUrl: "http://localhost:5180/favicon.svg",
+        started: "2026-11-29T10:00:00Z",
+      },
+    }),
+  );
+  await p.reload();
+  await expect(p.locator(".stream-pill, .stream-back").first()).toBeVisible();
+  expect(await outside(p, ".layer-chip button")).toEqual([]);
+});

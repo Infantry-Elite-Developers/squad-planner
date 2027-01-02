@@ -38,9 +38,14 @@ export default function Dropdown({
     if (!open) return;
     const r = button.current!.getBoundingClientRect();
     const el = list.current!;
-    el.style.left = `${r.left}px`;
-    el.style.top = `${r.bottom + 4}px`;
+    const below = innerHeight - r.bottom - 12;
+    const above = r.top - 12;
+    const up = el.offsetHeight > below && above > below;
+    el.style.maxHeight = `min(60vh, ${up ? above : below}px)`;
     el.style.minWidth = `${r.width}px`;
+    el.style.left = `${Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8))}px`;
+    el.style.top = up ? "auto" : `${r.bottom + 4}px`;
+    el.style.bottom = up ? `${innerHeight - r.top + 4}px` : "auto";
   }, [open]);
 
   useEffect(() => {
