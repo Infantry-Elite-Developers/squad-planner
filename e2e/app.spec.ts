@@ -332,6 +332,40 @@ test("a published tactic can be watched online but not changed", async ({ browse
   expect(await count(a)).toBe(2);
 });
 
+test("an editor removed while offline is told so and keeps the drawing on the map", async ({
+  browser,
+}) => {
+  const name = uniq("E2E removed");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  await api(a, "PATCH", `/api/tactics/${t.id}`, { vis: "public" });
+  const b = await open(browser, "b");
+  let down = false;
+  const socks: WebSocketRoute[] = [];
+  await b.routeWebSocket(/\/api\/collab/, (ws) => {
+    if (down) return void ws.close();
+    ws.connectToServer();
+    socks.push(ws);
+  });
+  await b.reload();
+  await tactics(b);
+  await online(b, name, "Редактировать вместе онлайн");
+  await expect(b.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  down = true;
+  await Promise.all(socks.map((s) => s.close()));
+  await expect(b.locator(".live-bar .live-txt")).toHaveText("Нет связи, переподключаюсь...");
+  await place(b, 600, 480);
+  await api(a, "DELETE", `/api/tactics/${t.id}/editors/2`);
+  down = false;
+  await expect(b.locator(".toast .toast-body")).toHaveText(
+    "Тебя убрали из редакторов, онлайн закрыт",
+    { timeout: 15000 },
+  );
+  await expect(b.locator(".live-bar")).toHaveCount(0);
+  expect(await count(b)).toBe(2);
+});
+
 test("after a deploy an online editor keeps the drawing, gets the update bar and is back online after reload", async ({
   browser,
 }) => {
