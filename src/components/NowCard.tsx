@@ -3,6 +3,7 @@ import { aim } from "../ballistics";
 import {
   NAME_MAX,
   arcHint,
+  arcOf,
   arrival,
   otherArc,
   reachers,
@@ -92,7 +93,7 @@ function All({ calc, m, onProfile }: Part) {
             gun={seen.g}
             m={m}
             s={seen.s}
-            hi={seen.w.both ? (m.hi ?? seen.w.high) : seen.w.high}
+            hi={arcOf(seen.w, m)}
             id={`${m.id}-${seen.g.id}`}
             ink={seen.g.c}
             onOpen={() => onProfile(m.id, seen.g.id)}

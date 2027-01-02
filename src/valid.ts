@@ -111,6 +111,12 @@ export const okGun = (o: unknown): o is Gun => {
   );
 };
 
+const okArcs = (v: unknown) =>
+  !!v &&
+  typeof v === "object" &&
+  !Array.isArray(v) &&
+  Object.values(v).every((on) => typeof on === "boolean");
+
 export const okMark = (o: unknown): o is Mark => {
   const m = o as Mark;
   return (
@@ -121,7 +127,8 @@ export const okMark = (o: unknown): o is Mark => {
     num(m.x) &&
     num(m.y) &&
     typeof m.name === "string" &&
-    opt(m.hi, (v) => typeof v === "boolean")
+    opt(m.hi, (v) => typeof v === "boolean") &&
+    opt(m.arcs, okArcs)
   );
 };
 

@@ -23,7 +23,17 @@ import { readPref, usePref, writePref } from "./prefs";
 import type { Stand } from "./screen/follow";
 import { okKind, okMark, okOwn } from "./valid";
 
-export type Mark = { id: string; n: number; x: number; y: number; name: string; hi?: boolean };
+export type Mark = {
+  id: string;
+  n: number;
+  x: number;
+  y: number;
+  name: string;
+  hi?: boolean;
+  arcs?: Record<string, boolean>;
+};
+
+export const arcOf = (w: Weapon, m: Mark) => (w.both ? (m.arcs?.[w.id] ?? m.hi ?? w.high) : w.high);
 export type Gun = {
   id: string;
   n: number;
@@ -291,7 +301,7 @@ export function useCalc(
     [heights, width, height],
   );
 
-  const arc = useCallback((m: Mark) => (w.both ? (m.hi ?? w.high) : w.high), [w]);
+  const arc = useCallback((m: Mark) => arcOf(w, m), [w]);
 
   const fire = useCallback(
     (from: Point, to: Point, hi: boolean): Solution =>
@@ -323,7 +333,7 @@ export function useCalc(
     (m: Mark, place: (g: Gun) => Point = (g) => g): Shot[] =>
       guns.map((g) => {
         const gw = gunWeapon(g);
-        const hi = gw.both ? (m.hi ?? gw.high) : gw.high;
+        const hi = arcOf(gw, m);
         const at = place(g);
         const s = solve(gw, { x: at.x, y: at.y, z: z(at) }, { x: m.x, y: m.y, z: z(m) }, hi);
         return { g, w: gw, s, v: aim(gw, s.angle) };
@@ -414,7 +424,7 @@ export function useCalc(
     },
     moveGun: (id: string, p: Point) => editGun(id, (g) => ({ ...g, x: p.x, y: p.y })),
     dropGun,
-    flip: (id: string) => editMark(id, (t) => ({ ...t, hi: !arc(t) })),
+    flip: (id: string) => editMark(id, (t) => ({ ...t, arcs: { ...t.arcs, [w.id]: !arc(t) } })),
     add: (p: Point) => {
       const id = crypto.randomUUID();
       setMarks((l) => [...l, { id, n: nextN(l), x: p.x, y: p.y, name: "" }]);
