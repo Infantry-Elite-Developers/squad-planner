@@ -1,5 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
+import { GreetCtx } from "../greet";
 import { tr } from "../i18n";
 import "../tour.css";
 import { LinkIcon, MapIcon, UsersIcon } from "./Icons";
@@ -68,7 +77,7 @@ function steps(phone: boolean): Step[] {
       mortar,
       phases,
       {
-        at: q(".topbar button[aria-label='Слой и настройки']"),
+        at: q(`.topbar button[aria-label='${tr("Слой и настройки")}']`),
         title: tr("Деки и тактики"),
         text: tr(
           "Под шестерёнкой фракции с деками, значки на карте, тактики и вид карты. Тактики сохраняются в библиотеку, их можно править вместе онлайн.",
@@ -163,12 +172,19 @@ function Hero({ title, text, children }: { title: ReactNode; text: string; child
   );
 }
 
-export default function Tour({ phone, onClose }: { phone: boolean; onClose: () => void }) {
+type Props = { phone: boolean; onClose: () => void };
+
+export default function Tour(props: Props) {
+  return useContext(GreetCtx) ? <Steps {...props} /> : null;
+}
+
+function Steps({ phone, onClose }: Props) {
   const [list] = useState(() => steps(phone));
   const [i, setI] = useState(-1);
   const [hole, setHole] = useState<Box | null>(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const card = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const last = list.length;
 
   const measure = useCallback(() => {
@@ -190,7 +206,13 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      const buttons = [...(root.current?.querySelectorAll("button") ?? [])];
+      const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === "Enter" && at >= 0) return e.stopPropagation();
+      if (e.key === "Tab" && buttons.length) {
+        const to = at < 0 ? 0 : at + (e.shiftKey ? -1 : 1) + buttons.length;
+        buttons[to % buttons.length].focus();
+      } else if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight" || e.key === "Enter") next();
       else if (e.key === "ArrowLeft" && i >= 0) back();
       else return;
@@ -204,7 +226,7 @@ export default function Tour({ phone, onClose }: { phone: boolean; onClose: () =
   const step = i >= 0 && i < last ? list[i] : null;
 
   return createPortal(
-    <div className="tour">
+    <div className="tour" ref={root}>
       <div
         className={hole ? "tour-hole" : "tour-hole none"}
         style={
