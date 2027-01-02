@@ -30,6 +30,17 @@ export function storeDraft(owner: string, plan: Shared) {
   }
 }
 
+export function draftBook(owner: string, map: string): Pick<Shared, "mg" | "mt"> {
+  try {
+    const plan = JSON.parse(localStorage.getItem(key(owner, map)) ?? "null")?.plan;
+    const mg = only(plan?.mg, okGun),
+      mt = only(plan?.mt, okMark);
+    return { mg: mg.length ? mg : undefined, mt: mt.length ? mt : undefined };
+  } catch {
+    return {};
+  }
+}
+
 export function removeDraft(owner: string, map: string) {
   try {
     localStorage.removeItem(key(owner, map));
