@@ -3,10 +3,12 @@ import * as Y from "yjs";
 import { fromPlan, read, toPlan, write, type Plan } from "../shared/doc.ts";
 import { okPing } from "../shared/ping.ts";
 import { refreshSession } from "./auth.ts";
-import type { Db, User } from "./db.ts";
+import type { Db, Plan as Stored, User } from "./db.ts";
 
 type Ctx = { user: User; sid?: string };
 export type Rooms = Hocuspocus<Ctx>;
+
+const pending = new WeakMap<Y.Doc, string | undefined>();
 
 export function rooms(
   db: Db,
@@ -35,8 +37,13 @@ export function rooms(
       if (state) Y.applyUpdate(document, state);
       else {
         const t = db.get(documentName);
-        if (t) write(document, fromPlan(t.plan as unknown as Plan));
+        if (!t) return;
+        write(document, fromPlan(t.plan as unknown as Plan));
+        db.keepDoc(documentName, Y.encodeStateAsUpdate(document));
       }
+    },
+    async onChange({ document, context }) {
+      pending.set(document, context?.user?.id);
     },
     async onStoreDocument({ documentName, document, lastContext }) {
       if (stopping) return;
@@ -67,14 +74,30 @@ function store(
   const map = db.map(id);
   if (!map) return true;
   const plan = toPlan(map, read(doc));
-  return db.saveDoc(id, Y.encodeStateAsUpdate(doc), plan, user, (growth) => room(id, growth));
+  const by = user ?? pending.get(doc);
+  const ok = db.saveDoc(id, Y.encodeStateAsUpdate(doc), plan, by, (need) => room(id, need));
+  if (ok) pending.delete(doc);
+  return ok;
 }
 
-export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
-  if (!r.documents.has(id)) return db.dropDoc(id);
-  const c = await r.openDirectConnection(id);
-  await c.transact((doc) => write(doc, fromPlan(plan)));
+export async function replace(
+  r: Rooms,
+  db: Db,
+  id: string,
+  plan: Stored,
+  user: User,
+  name?: string,
+) {
+  if (!r.documents.has(id) && !r.loadingDocuments.has(id) && !db.doc(id))
+    return db.edit(id, name, plan, user.id);
+  const c = await r.openDirectConnection(id, { user });
+  const doc = c.document!;
+  if (pending.has(doc)) store(db, id, doc, () => true);
+  db.edit(id, name, plan, user.id);
+  await c.transact((d) => write(d, fromPlan(plan as unknown as Plan)));
+  db.keepDoc(id, Y.encodeStateAsUpdate(doc));
   await c.disconnect();
+  return db.get(id);
 }
 
 export async function sweep(r: Rooms, db: Db) {

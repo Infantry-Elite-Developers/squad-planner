@@ -9,7 +9,6 @@ import Fastify, {
 import { existsSync, statSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { LEADER, TEAM } from "../shared/credits.ts";
-import type { Plan as Full } from "../shared/doc.ts";
 import { auth, faces, refreshSession, type Seen } from "./auth.ts";
 import { kick, recheck, replace, rooms, sweep } from "./collab.ts";
 import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
@@ -328,8 +327,8 @@ export async function build(
         db.setVis(req.params.id, v);
         recheck(live, db, req.params.id);
       }
-      if (plan) await replace(live, db, req.params.id, plan as unknown as Full);
-      return db.edit(req.params.id, name?.trim(), plan, req.user!.id);
+      if (plan) return replace(live, db, req.params.id, plan, req.user!, name?.trim());
+      return db.edit(req.params.id, name?.trim());
     },
   );
 
@@ -572,8 +571,7 @@ export async function build(
       if (!plan) return reply.code(404).send({ error: "not found" });
       const room = space(id, req.user!.id, bytes(plan));
       if (room) return reply.code(room.code).send({ error: room.error });
-      await replace(live, db, id, plan as unknown as Full);
-      return db.edit(id, undefined, plan, req.user!.id);
+      return replace(live, db, id, plan, req.user!);
     },
   );
 

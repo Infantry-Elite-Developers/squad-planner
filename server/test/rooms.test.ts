@@ -292,3 +292,105 @@ test("live rooms", async (t) => {
 
   await s.close().catch(() => undefined);
 });
+
+test("overwriting a tactic that is open online keeps the online work in the history", async () => {
+  const s = await server({ debounce: 60000 });
+  await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const port = (s.app.server.address() as { port: number }).port;
+  const a = await s.user("1", "author");
+  const f = await s.user("2", "friend");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("first")]) })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  await s.call(a, "PUT", `${url}/editors/2`);
+  const r = await room(port, f, t.id);
+  const ids = (o: { id: string }[]) => o.map((i) => i.id).sort();
+  const history = async () => {
+    const list = (await s.call(a, "GET", `${url}/versions`)).json() as { id: number }[];
+    const db = new DatabaseSync(s.file, { readOnly: true });
+    const rows = list.map(
+      (v) =>
+        JSON.parse(
+          (db.prepare("select plan from versions where id = ?").get(v.id) as { plan: string }).plan,
+        ).o,
+    );
+    db.close();
+    return rows.map(ids);
+  };
+  try {
+    const next = read(r.doc);
+    next.objs["0"].push(icon("online"));
+    write(r.doc, next);
+    await wait(150);
+    const res = await s.call(a, "PATCH", url, { plan: plan([icon("mine")]) });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(ids(res.json().plan.o), ["mine"]);
+    await wait(150);
+    assert.deepEqual(ids(read(r.doc).objs["0"]), ["mine"]);
+    const before = await history();
+    assert.ok(before.some((v) => v.join() === "first,online"));
+
+    const again = read(r.doc);
+    again.objs["0"].push(icon("later"));
+    write(r.doc, again);
+    await wait(150);
+    const vid = (await s.call(a, "GET", `${url}/versions`))
+      .json()
+      .map((v: { id: number }) => v.id)
+      .sort((x: number, y: number) => x - y)[0];
+    assert.equal((await s.call(a, "POST", `${url}/versions/${vid}/restore`)).statusCode, 200);
+    assert.ok((await history()).some((v) => v.join() === "later,mine"));
+    const db = new DatabaseSync(s.file, { readOnly: true });
+    const by = db.prepare("select editor, plan from versions").all() as Record<string, string>[];
+    db.close();
+    assert.equal(by.find((v) => v.plan.includes('"online"'))?.editor, "2");
+  } finally {
+    r.prov.destroy();
+    r.ws.destroy();
+    await s.close();
+  }
+});
+
+test("a phone that slept through an overwrite does not bring the old objects back", async (t) => {
+  const s = await server({ debounce: 20 });
+  const phones: Awaited<ReturnType<typeof room>>[] = [];
+  t.after(async () => {
+    for (const r of phones) {
+      r.prov.destroy();
+      r.ws.destroy();
+    }
+    await s.close();
+  });
+  await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const port = (s.app.server.address() as { port: number }).port;
+  const a = await s.user("1", "author");
+  const ids = (o: { id: string }[]) => o.map((i) => i.id).sort();
+  for (const drew of [true, false]) {
+    const made = (
+      await s.call(a, "POST", "/api/tactics", {
+        name: "T",
+        plan: plan([icon("good"), icon("junk")]),
+      })
+    ).json();
+    const r = await room(port, a, made.id);
+    phones.push(r);
+    if (drew) {
+      const next = read(r.doc);
+      next.objs["0"].push(icon("drawn"));
+      write(r.doc, next);
+    }
+    await wait(120);
+    r.ws.disconnect();
+    await wait(200);
+    await s.call(a, "PATCH", `/api/tactics/${made.id}`, {
+      plan: plan([icon("good", 500, 500), icon("new")]),
+    });
+    await r.ws.connect();
+    await wait(400);
+    const saved = (await s.call(a, "GET", `/api/tactics/${made.id}`)).json().plan.o;
+    assert.deepEqual(ids(saved), ["good", "new"]);
+    assert.equal(saved.find((o: { id: string }) => o.id === "good").x, 500);
+    assert.deepEqual(ids(read(r.doc).objs["0"]), ["good", "new"]);
+  }
+});

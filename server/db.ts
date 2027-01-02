@@ -680,7 +680,7 @@ export function open(file: string) {
         throw err;
       }
     },
-    dropDoc: (id: string) => void q.dropDoc.run(id),
+    keepDoc: (id: string, state: Uint8Array) => void q.saveDoc.run(id, state),
     known: (plan: Plan) =>
       !!q.shared.get(shareId(JSON.stringify(plan)), Date.now() - SHARE_TTL, Date.now() - SHARE_MAX),
     share(plan: Plan, author: string) {
