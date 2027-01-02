@@ -337,7 +337,8 @@ export async function build(
     "/api/tactics/:id",
     { config: writes, schema: { params: byId } },
     async (req, reply) => {
-      const deny = mayEdit(db, req, reply, true);
+      const chief = db.orgs.owns(db.organizationOf(req.params.id), req.user!.id);
+      const deny = chief ? null : mayEdit(db, req, reply, true);
       if (deny) return deny;
       kick(live, req.params.id, "deleted");
       req.log.info(
