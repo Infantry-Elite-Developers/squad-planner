@@ -2978,7 +2978,7 @@ button:focus-visible {
   .dock .sim-bar input[type="range"] {
     order: 1;
     flex: 1;
-    min-width: 0;
+    min-width: 100px;
     width: auto;
   }
   .dock .sim-time {
@@ -5148,6 +5148,7 @@ a.discord[aria-disabled="true"] {
 }
 .tadmin-list ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -7101,6 +7102,9 @@ button.cl-g:hover {
   max-height: calc(100dvh - 80px);
   overflow-y: auto;
 }
+:is(.acct-pop, .tac-menu) > * {
+  flex-shrink: 0;
+}
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .acct-pop {
     position: fixed;
@@ -7165,6 +7169,23 @@ button.cl-g:hover {
   .dock .phases:has(.ph + .ph) {
     flex: 0 1 auto;
     min-width: 130px;
+  }
+  .main:not(.mortar, .navigating) .dock:has(.sim-bar) {
+    width: min(760px, calc(100vw - 16px));
+  }
+  .main:not(.mortar, .navigating) .dock-bar:has(.sim-bar) {
+    width: 100%;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .main:not(.mortar, .navigating) .dock-bar:has(.sim-bar) > section:has(.tools) {
+    flex: 1 1 120px;
+  }
+  .main:not(.mortar, .navigating) .dock-bar:has(.sim-bar) .phases {
+    order: 2;
+  }
+  .main:not(.mortar, .navigating) .dock .sim-bar :is(input[type="range"], .sim-time) {
+    order: 5;
   }
 }
 @media (pointer: coarse) {
