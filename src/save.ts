@@ -6,7 +6,14 @@ import { mapsInfo } from "./map/maps";
 import type { Placed } from "./objects";
 import type { Phase } from "./phases";
 import type { Teams } from "./units";
-import { okGun, okLine, okMark, okObj, okZone, only, teamsOf } from "./valid";
+import { nums, okGun, okLine, okMark, okObj, okZone, only, owners, teamsOf } from "./valid";
+
+export type Lay = {
+  layerId: string;
+  us: 0 | 1 | null;
+  picked: number[];
+  own: Record<string, number>;
+};
 
 export type Saved = {
   notebooksMigrated?: boolean;
@@ -16,6 +23,7 @@ export type Saved = {
   us: 0 | 1 | null;
   picked: number[];
   own?: Record<string, number>;
+  lays?: Record<string, Lay>;
   plans: Record<string, Placed[]>;
   lines: Record<string, Drawing[]>;
   teams?: Teams;
@@ -46,6 +54,17 @@ function onLayer(s: Saved): Saved {
   return { ...s, layerId: layers[0].id, picked: [], own: {} };
 }
 
+function laysOf(rec: unknown): Record<string, Lay> {
+  const out: Record<string, Lay> = {};
+  for (const [map, v] of Object.entries((rec ?? {}) as Record<string, Partial<Lay> | null>)) {
+    const layerId = v?.layerId;
+    if (!layerId || !mapsInfo[map]?.layers.some((l) => l.id === layerId)) continue;
+    const us = v.us === 0 || v.us === 1 ? v.us : null;
+    out[map] = { layerId, us, picked: nums(v.picked), own: owners(v.own) };
+  }
+  return out;
+}
+
 export function loadLocal(owner: string): Saved | null {
   try {
     const s = savedBy(owner);
@@ -54,6 +73,7 @@ export function loadLocal(owner: string): Saved | null {
       Object.fromEntries(Object.entries(rec ?? {}).map(([k, v]) => [k, only(v, ok)]));
     return {
       ...onLayer(s),
+      lays: laysOf(s.lays),
       plans: fix(s.plans, okObj),
       lines: fix(s.lines, okLine),
       zones: fix(s.zones, okZone),

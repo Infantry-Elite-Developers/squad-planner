@@ -69,6 +69,7 @@ import {
   mainCode,
   mainOf,
   saveLocal,
+  type Lay,
   type Shared,
 } from "./save";
 import { login, type Me } from "./auth";
@@ -917,7 +918,9 @@ export default function App({ me }: { me: Me | null }) {
     if (!(inRoom ? liveRedo() : hist.redo())) flash(tr("Нечего повторять"));
   }, [hist, flash, inRoom, liveRedo]);
 
+  const lays = useRef<Record<string, Lay>>(init?.lays ?? {});
   useEffect(() => {
+    lays.current = { ...lays.current, [mapId]: { layerId, us: main, picked, own: hexOwn } };
     try {
       if (me && !migrated.current) {
         migrateNotebooks(owner, init);
@@ -934,6 +937,7 @@ export default function App({ me }: { me: Me | null }) {
         us: main,
         picked,
         own: hexOwn,
+        lays: lays.current,
         plans,
         lines,
         teams,
@@ -1190,6 +1194,7 @@ export default function App({ me }: { me: Me | null }) {
     if (!pend) return;
     if (pend.to) {
       clear();
+      delete lays.current[mapId];
       chMap(pend.to);
     } else fresh();
     setPend(null);
@@ -1270,14 +1275,16 @@ export default function App({ me }: { me: Me | null }) {
     if (list) flash(tr("Деки сменились под слой: {list}", { list }));
   };
   const chMap = (id: string) => {
+    const was = lays.current[id];
+    const to = was?.layerId ?? firstLayer(id);
     setRoom(null);
     setMapId(id);
-    setLayerId(firstLayer(id));
-    takeDecks(teams, firstLayer(id), 0);
+    setLayerId(to);
+    takeDecks(teams, to, was?.us ?? 0);
     setLosses([]);
-    setPicked(opening(id, firstLayer(id)));
-    setHexOwn({});
-    setMain(null);
+    setPicked(was?.picked ?? opening(id, to));
+    setHexOwn(was?.own ?? {});
+    setMain(was?.us ?? null);
     setSel([]);
   };
   const chLayer = (id: string) => {
