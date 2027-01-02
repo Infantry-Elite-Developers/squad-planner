@@ -3120,6 +3120,34 @@ test("on a phone the mortar mode shows the chosen target in the bottom bar", asy
   await ctx.close();
 });
 
+test("guns and targets left in the draft survive drawing in a new tab", async ({ browser }) => {
+  const p = await open(browser, "b");
+  await place(p, 520, 420);
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.mouse.click(box.x + box.width / 2 - 150, box.y + box.height / 2);
+  await expect(p.locator(".calc-gun")).toHaveCount(1);
+  await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2 - 120);
+  await expect(p.locator(".calc-mark")).toHaveCount(1);
+  const draft = (q: Page) =>
+    q.evaluate(() => {
+      const k = Object.keys(localStorage).find((k) => /^sqp:draft:.*:albasrah$/.test(k))!;
+      const { o, mg, mt } = JSON.parse(localStorage.getItem(k)!).plan;
+      return [o.length, mg?.length ?? 0, mt?.length ?? 0];
+    });
+  await expect.poll(() => draft(p)).toEqual([1, 1, 1]);
+  const q = await p.context().newPage();
+  await p.close();
+  await q.goto("/");
+  await expect.poll(() => count(q)).toBe(1);
+  await place(q, 600, 480);
+  await expect.poll(() => draft(q)).toEqual([2, 1, 1]);
+  await q.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await q.mouse.click(box.x + box.width / 2 + 150, box.y + box.height / 2);
+  await expect(q.locator(".calc-gun")).toHaveCount(1);
+  await expect.poll(() => draft(q)).toEqual([2, 1, 0]);
+});
+
 test("with nothing chosen the mortar bar shows the smallest target number, also after the chosen one is removed and after a reload", async ({
   browser,
 }) => {

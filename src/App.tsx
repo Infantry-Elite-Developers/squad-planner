@@ -34,7 +34,7 @@ import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
 import Drafts from "./components/Drafts";
 import { copyLater } from "./copy";
-import { readNotebook, migrateNotebooks, storeDraft } from "./drafts";
+import { draftBook, readNotebook, migrateNotebooks, storeDraft } from "./drafts";
 import More from "./components/More";
 import OverlayOffer from "./components/OverlayOffer";
 import Sidebar, { type Tab } from "./components/Sidebar";
@@ -1129,9 +1129,12 @@ export default function App({ me }: { me: Me | null }) {
   );
 
   const previousDraft = useRef<{ map: string; value: string; drawn: string } | null>(null);
+  const books = useRef(new Map<string, Pick<Shared, "mg" | "mt">>());
   useEffect(() => {
     if (!me) return;
     const plan = snapshot();
+    if (plan.mg || plan.mt) books.current.set(mapId, {});
+    else if (!books.current.has(mapId)) books.current.set(mapId, draftBook(owner, mapId));
     const value = JSON.stringify(plan);
     const drawn = planSig({ ...plan, t: undefined });
     const prev = previousDraft.current;
@@ -1140,7 +1143,7 @@ export default function App({ me }: { me: Me | null }) {
     if (linked.current && prev.drawn === drawn) return;
     linked.current = false;
     if (blank && !picked.length && !Object.keys(hexOwn).length) return;
-    if (!storeDraft(owner, plan)) storageFailed();
+    if (!storeDraft(owner, { ...plan, ...books.current.get(mapId) })) storageFailed();
   }, [snapshot, mapId, room, blank, picked, hexOwn, owner, me]);
 
   useEffect(() => {
