@@ -444,6 +444,7 @@ export async function savePng(el: HTMLElement, name: string, w: number, h: numbe
           cacheBust: false,
           fontEmbedCSS: "",
           filter: keep,
+          onImageErrorHandler: () => undefined,
           style: { position: "relative", left: "0", top: "0" },
         });
       } catch (err) {

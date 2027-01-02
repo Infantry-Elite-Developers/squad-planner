@@ -40,6 +40,13 @@ const differ = (p: Page, a: string, b: string) =>
     [a, b],
   );
 
+const bare = async (p: Page) => {
+  await p.route(/\/(markers|tiles|maps|factions)\//, (r) =>
+    r.fulfill({ contentType: "text/html", body: "<p>" }),
+  );
+  await p.reload();
+};
+
 const route = async (p: Page) => {
   await p.click(".tool[aria-label='Маршрут']:visible");
   await p.mouse.click(520, 420);
@@ -49,7 +56,7 @@ const route = async (p: Page) => {
 };
 
 test("an open route card and its edit points stay out of the picture", async ({ browser }) => {
-  const p = await open(browser, null);
+  const p = await open(browser, null, undefined, { reducedMotion: "reduce" });
   await route(p);
   const clean = await picture(p);
   await p.mouse.click(545, 420);
@@ -117,8 +124,11 @@ test("the weapon and the number of a gun are drawn over its pin", async ({ brows
   ]);
 });
 
-test("a gun keeps its colour in the picture", async ({ browser }) => {
+test("a gun keeps its colour in the picture, even when an icon did not load", async ({
+  browser,
+}) => {
   const p = await open(browser, null);
+  await bare(p);
   await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   await p.mouse.click(640, 420);
   const pin = p.locator(".calc-gun .cg-pin path");
