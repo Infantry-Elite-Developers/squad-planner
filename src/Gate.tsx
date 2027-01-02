@@ -4,6 +4,8 @@ import { getMe, onLoginAsk, restore, type Me } from "./auth";
 import LoginDialog from "./components/LoginDialog";
 import { tr } from "./i18n";
 
+const BOOT = document.querySelector(".boot")?.outerHTML ?? "";
+
 const why = () => {
   const q = new URLSearchParams(location.search);
   const r = q.get("login");
@@ -26,7 +28,8 @@ export default function Gate() {
 
   useEffect(() => onLoginAsk(() => setAsking(true)), []);
 
-  if (me === undefined) return null;
+  if (me === undefined)
+    return <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: BOOT }} />;
   const close = () => setBack({ r: null, code: "" });
   return (
     <>
