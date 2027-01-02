@@ -205,9 +205,13 @@ export default function Organizations({ me, onClose }: Props) {
     }
   }
 
+  const unsent =
+    (applying && !!(name.trim() || description.trim())) ||
+    (Array.isArray(pending) && pending.some((row) => answers[row.id]?.trim()));
+
   return createPortal(
     <>
-      <div className="backdrop" onMouseDown={onClose}>
+      <div className="backdrop" onMouseDown={unsent ? undefined : onClose}>
         <section
           className="dialog tadmin org-dialog"
           role="dialog"
