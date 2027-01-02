@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { finger, open, PHONE, tactics, uniq } from "./util.ts";
+import { api, finger, open, PHONE, plan, tactics, uniq } from "./util.ts";
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((c) => c.close()));
@@ -372,4 +372,87 @@ test("on a phone the live badge leaves the layer button free", async ({ browser 
   await p.reload();
   await expect(p.locator(".stream-pill, .stream-back").first()).toBeVisible();
   expect(await outside(p, ".layer-chip button")).toEqual([]);
+});
+
+test("a guest who opens an invite is told about it and can log in, closing it clears the address", async ({
+  browser,
+}) => {
+  const p = await open(browser, null, empty, PHONE);
+  const card = p.locator(".invite");
+  for (const [hash, text] of [
+    ["#invite=" + "a".repeat(24), "редактировать тактику"],
+    ["#organization=" + "0".repeat(8) + "-0000-4000-8000-" + "0".repeat(12), "в организацию"],
+  ]) {
+    await p.evaluate((h) => (location.hash = h), hash);
+    await p.reload();
+    await expect(card).toContainText(text);
+    await expect(card.getByRole("button", { name: "Войти" })).toBeVisible();
+    expect(await outside(p, ".invite button")).toEqual([]);
+    await card.getByRole("button", { name: "Закрыть" }).tap();
+    await expect(card).toHaveCount(0);
+    expect(await p.evaluate(() => location.hash)).toBe("");
+  }
+});
+
+test("an invite that could not be accepted stays and says so, the second try opens the tactic", async ({
+  browser,
+}) => {
+  const name = uniq("E2E invite");
+  const a = await open(browser, "a");
+  const made = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  const link = (await api(a, "POST", `/api/tactics/${made.id}/link`)) as unknown as {
+    token: string;
+  };
+  const b = await open(browser, "b", empty, PHONE);
+  let broken = true;
+  await b.route("**/api/links/*/accept", (r) =>
+    broken ? r.fulfill({ status: 500, json: {} }) : r.continue(),
+  );
+  await b.evaluate((t) => (location.hash = "#invite=" + t), link.token);
+  const card = b.locator(".invite");
+  await expect(card).toContainText(name);
+  await card.getByRole("button", { name: "Принять" }).tap();
+  await expect(b.locator(".toast")).toContainText("Не получилось");
+  await expect(card).toContainText(name);
+  broken = false;
+  await card.getByRole("button", { name: "Принять" }).tap();
+  await expect(card).toHaveCount(0);
+  await expect(b.locator(".live-bar")).toBeVisible();
+});
+
+test("an editor link is copied within the tap as safari wants, or shown when copying is refused", async ({
+  browser,
+}) => {
+  const name = uniq("E2E copy");
+  const p = await open(browser, "a");
+  await api(p, "POST", "/api/tactics", { name, plan: plan() });
+  await p.addInitScript(() => {
+    const w = window as unknown as { copied?: string; refuse?: boolean };
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException("", "NotAllowedError"));
+    navigator.clipboard.write = async ([item]) => {
+      if (w.refuse) throw new DOMException("", "NotAllowedError");
+      w.copied = await (await item.getType("text/plain")).text();
+    };
+  });
+  await p.reload();
+  await tactics(p);
+  const row = p.locator(".tac-list > li", { hasText: name });
+  const copy = async () => {
+    const button = p.getByRole("button", { name: "Скопировать ссылку" });
+    if (!(await button.isVisible())) {
+      await row.locator(".tac-more > button").click();
+      await p.locator(".tac-menu button", { hasText: "Доступ" }).click();
+    }
+    await button.click();
+  };
+  await copy();
+  await expect
+    .poll(() => p.evaluate(() => (window as unknown as { copied?: string }).copied))
+    .toMatch(/#invite=[\w-]{24}$/);
+  await p.evaluate(() => ((window as unknown as { refuse: boolean }).refuse = true));
+  const shown = p.waitForEvent("dialog");
+  await copy();
+  const dialog = await shown;
+  expect(dialog.defaultValue()).toMatch(/#invite=[\w-]{24}$/);
+  await dialog.dismiss();
 });

@@ -21,6 +21,7 @@ import ConfirmDialog from "./components/ConfirmDialog";
 import SaveDialog from "./components/SaveDialog";
 import GroupEditor from "./components/GroupEditor";
 import Dropdown from "./components/Dropdown";
+import GuestInvite from "./components/GuestInvite";
 import Invites from "./components/Invites";
 import { pathLen, turnPts, type Drawing, type Stroke } from "./drawings";
 import { MOVES, type MoveClass } from "./speeds";
@@ -32,6 +33,7 @@ import { HintRows, Keys, plain } from "./components/Keys";
 import { MOUSE, MOUSE_ALL, TAPS, TAPS_ALL } from "./hints";
 import Layers, { LayersBody } from "./components/Layers";
 import Drafts from "./components/Drafts";
+import { copyLater } from "./copy";
 import { readNotebook, migrateNotebooks, storeDraft } from "./drafts";
 import More from "./components/More";
 import OverlayOffer from "./components/OverlayOffer";
@@ -1227,19 +1229,16 @@ export default function App({ me }: { me: Me | null }) {
   const share = async () => {
     const base = `${window.location.origin}${window.location.pathname}`;
     const plan = snapshot();
-    const short = me
-      ? await addShare(plan).then(
-          (r) => r.id,
-          () => null,
-        )
-      : null;
-    const url = short ? `${base}#s=${short}` : `${base}#p=${await encodeShare(plan)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      flash(tr("Ссылка скопирована"));
-    } catch {
-      window.prompt(tr("Скопируй ссылку:"), url);
-    }
+    const link = async () => {
+      const short = me
+        ? await addShare(plan).then(
+            (r) => r.id,
+            () => null,
+          )
+        : null;
+      return short ? `${base}#s=${short}` : `${base}#p=${await encodeShare(plan)}`;
+    };
+    if (await copyLater(link())) flash(tr("Ссылка скопирована"));
   };
 
   const chMap = (id: string) => {
@@ -2626,9 +2625,11 @@ export default function App({ me }: { me: Me | null }) {
           )}
           <UpdateBar />
           {toast && <Toast key={toast.key} t={toast} onClose={closeToast} />}
+          {!me && <GuestInvite />}
           {me && (
             <Invites
               live={room?.id ?? null}
+              flash={flash}
               onJoin={(n) => {
                 if (n.map !== mapId) chMap(n.map);
                 setRoom({ id: n.id, name: n.name, map: n.map });
