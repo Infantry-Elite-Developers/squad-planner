@@ -452,6 +452,17 @@ export async function build(
     },
   );
 
+  app.delete<Id>(
+    "/api/tactics/:id/link",
+    { config: writes, schema: { params: byId } },
+    async (req, reply) => {
+      const deny = mayEdit(db, req, reply, true);
+      if (deny) return deny;
+      db.dropLinks(req.params.id);
+      return reply.code(204).send();
+    },
+  );
+
   const token = {
     type: "object",
     required: ["token"],

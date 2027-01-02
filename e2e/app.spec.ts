@@ -889,6 +889,20 @@ test("a dead short link says it has expired", async ({ browser }) => {
   await expect(p.locator(".toast .toast-body")).toHaveText("Ссылка устарела");
 });
 
+test("the author turns off the editor link of a tactic", async ({ browser }) => {
+  const name = uniq("E2E link off");
+  const p = await open(browser, "a");
+  const t = (await api(p, "POST", "/api/tactics", { name, plan: plan() }))!;
+  const link = (await api(p, "POST", `/api/tactics/${t.id}/link`)) as unknown as { token: string };
+  const works = () => p.evaluate((u) => fetch(u).then((r) => r.status), `/api/links/${link.token}`);
+  expect(await works()).toBe(200);
+  await tactics(p);
+  await online(p, name, "Доступ и редакторы");
+  await p.locator(".tac-access button", { hasText: "Отключить ссылку" }).click();
+  await expect(p.locator(".toast .toast-body")).toContainText("Ссылка отключена");
+  expect(await works()).toBe(404);
+});
+
 test("a link from the clan site opens a layer and keeps the drawn plan", async ({ browser }) => {
   const p = await open(browser, null);
   await place(p, 520, 420);

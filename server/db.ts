@@ -322,6 +322,8 @@ export function open(file: string) {
     link: db.prepare(
       "select l.tactic as id, t.name, t.map, t.layer, u.name as by from links l join tactics t on t.id = l.tactic join users u on u.id = l.by where l.token = ? and l.expires > ? and t.deleted is null",
     ),
+    linkOf: db.prepare("select token from links where tactic = ? order by expires desc limit 1"),
+    extendLink: db.prepare("update links set expires = ? where token = ?"),
     staleLinks: db.prepare("delete from links where expires <= ?"),
     dropLinks: db.prepare("delete from links where tactic = ?"),
     dropInvites: db.prepare("delete from invites where tactic = ?"),
@@ -594,10 +596,16 @@ export function open(file: string) {
     makeLink(id: string, by: string) {
       const now = Date.now();
       q.staleLinks.run(now);
+      const old = q.linkOf.get(id) as { token: string } | undefined;
+      if (old) {
+        q.extendLink.run(now + LINK_TTL, old.token);
+        return { token: old.token, expires: now + LINK_TTL };
+      }
       const token = randomBytes(18).toString("base64url");
       q.addLink.run(token, id, by, now + LINK_TTL);
       return { token, expires: now + LINK_TTL };
     },
+    dropLinks: (id: string) => void q.dropLinks.run(id),
     link: (token: string) => q.link.get(token, Date.now()) as Omit<Invite, "at"> | undefined,
     dismiss: (id: string, user: string) => void q.dismiss.run(id, user),
     users: () => q.users.all() as Omit<User, "admin" | "clan" | "watch">[],
