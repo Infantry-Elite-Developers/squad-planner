@@ -367,7 +367,7 @@ export default function App({ me }: { me: Me | null }) {
     map.id,
     map.width,
     map.height,
-    tool === "calc",
+    tool === "calc" || (overlay && gunList.length > 0 && markList.length > 0),
     gunList,
     markList,
     (f) => setGuns((p) => ({ ...p, [mapId]: f(p[mapId] ?? NO_GUNS) })),
@@ -429,6 +429,7 @@ export default function App({ me }: { me: Me | null }) {
         return { ...gun, radius: reach(w), min: w.shell.min };
       }),
       marks: markList.map((mark) => {
+        if (calc.heights === undefined) return mark;
         const row = calc.grid.get(mark.id) ?? [];
         const shot = calc.gun
           ? row.find((s) => s.g.id === calc.gun?.id)
@@ -477,6 +478,7 @@ export default function App({ me }: { me: Me | null }) {
     gunList,
     markList,
     calc.grid,
+    calc.heights,
     calc.gun,
   ]);
   const cmdKeys = cmdChoices(teams);

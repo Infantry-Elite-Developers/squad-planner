@@ -430,6 +430,8 @@ export function useCalc(
 
 export type Calc = ReturnType<typeof useCalc>;
 
+export const sight = (calc: Calc, v: string) => (v && calc.heights === undefined ? `≈${v}` : v);
+
 export const heightsNote = (calc: Calc) =>
   calc.heights === undefined
     ? tr("Загружаю высоты карты…")

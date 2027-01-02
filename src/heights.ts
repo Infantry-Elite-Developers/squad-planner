@@ -70,39 +70,54 @@ export function decode(buf: Uint8Array, format = 2): Heights | null {
 }
 
 async function load(id: string) {
-  try {
-    for (const [url, format] of [
-      [`/heights/${HEIGHTS}/${id}.bin`, 2],
-      [`/heights/${id}.bin`, 1],
-    ] as const) {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      let buf = new Uint8Array(await res.arrayBuffer());
-      if (buf[0] === 0x1f && buf[1] === 0x8b) buf = await gunzip(buf);
-      const data = decode(buf, format);
-      if (data) return data;
-    }
-    return null;
-  } catch {
-    return null;
+  for (const [url, format] of [
+    [`/heights/${HEIGHTS}/${id}.bin`, 2],
+    [`/heights/${id}.bin`, 1],
+  ] as const) {
+    const res = await fetch(url);
+    if (res.status === 429 || res.status >= 500) throw new Error(String(res.status));
+    if (!res.ok) continue;
+    let buf = new Uint8Array(await res.arrayBuffer());
+    if (buf[0] === 0x1f && buf[1] === 0x8b) buf = await gunzip(buf);
+    const data = decode(buf, format);
+    if (data) return data;
   }
+  return null;
 }
 
-export const warmHeights = (id: string) => {
-  if (!loaded.has(id)) loaded.set(id, load(id));
-  return loaded.get(id)!;
+const AGAIN = 5000;
+
+const getHeights = (id: string) => {
+  let job = loaded.get(id);
+  if (!job) {
+    job = load(id);
+    loaded.set(id, job);
+    job.catch(() => loaded.delete(id));
+  }
+  return job;
 };
+
+export const warmHeights = (id: string) => getHeights(id).catch(() => null);
 
 export function useHeights(id: string, on: boolean) {
   const [got, setGot] = useState<{ id: string; h: Heights | null } | null>(null);
   useEffect(() => {
     if (!on) return;
     let live = true;
-    void warmHeights(id).then((h) => {
-      if (live) setGot({ id, h });
-    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const get = () =>
+      void getHeights(id).then(
+        (h) => {
+          if (live) setGot({ id, h });
+        },
+        () => {
+          if (live) timer = setTimeout(get, AGAIN);
+        },
+      );
+    get();
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [id, on]);
   return got?.id === id ? got.h : undefined;
