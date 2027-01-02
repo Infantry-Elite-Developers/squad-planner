@@ -2,7 +2,6 @@ import { line, settle, spearhead, type Spot } from "./formations";
 import { lang, setLang, tr } from "./i18n";
 import { BUILD_TAG, PATCH, PATCH_NOTE } from "./build";
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -92,22 +91,23 @@ import {
   teamsOf,
   texts,
 } from "./valid";
+import { decor, late } from "./late";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
 import Strokes from "./components/Strokes";
-const Credits = lazy(() => import("./components/Credits"));
-const Winter = lazy(() => import("./components/Winter"));
-const Guest = lazy(() => import("./components/Guest"));
-const Doodles = lazy(() => import("./components/Doodles"));
-const DoodleSign = lazy(() => import("./components/DoodleSign"));
+const Credits = late(() => import("./components/Credits"));
+const Winter = decor(() => import("./components/Winter"));
+const Guest = decor(() => import("./components/Guest"));
+const Doodles = decor(() => import("./components/Doodles"));
+const DoodleSign = decor(() => import("./components/DoodleSign"));
 themeFromLink();
-const LicenseDialog = lazy(() => import("./components/LicenseDialog"));
-const Report = lazy(() => import("./components/Report"));
-const MyReports = lazy(() => import("./components/MyReports"));
-const TicketAdmin = lazy(() => import("./components/TicketAdmin"));
-const Stats = lazy(() => import("./components/Stats"));
-const UkEditor = lazy(() => import("./components/UkEditor"));
-const Tour = lazy(() => import("./components/Tour"));
+const LicenseDialog = late(() => import("./components/LicenseDialog"));
+const Report = late(() => import("./components/Report"));
+const MyReports = late(() => import("./components/MyReports"));
+const TicketAdmin = late(() => import("./components/TicketAdmin"));
+const Stats = late(() => import("./components/Stats"));
+const UkEditor = late(() => import("./components/UkEditor"));
+const Tour = decor(() => import("./components/Tour"));
 import { readRoom, saveRoom, useLive, type Change, type Room } from "./live";
 import type { Snap } from "../shared/doc.ts";
 import {

@@ -372,6 +372,8 @@
   "Онлайн": "Online",
   "Офлайн": "Offline",
   "Нет связи, переподключаюсь...": "Connection lost, reconnecting...",
+  "Не удалось открыть": "Could not open this",
+  "Пропала связь или сайт обновился. Обнови страницу, план на карте останется.": "The connection dropped or the site was updated. Reload the page, the plan on the map will stay.",
   "Сайт обновился": "The site has been updated",
   "обнови страницу, ничего не пропадёт": "reload the page, nothing will be lost",
   "Обновить": "Reload",
