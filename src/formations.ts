@@ -78,13 +78,22 @@ export function spearhead(veh: Unit[], inf: Unit[], step: number, byClass: boole
 
   const inRow = [...veh].sort((a, b) => proj(a) - proj(b));
   const tanks: Unit[] = byClass ? [] : inRow;
-  if (byClass)
+  if (byClass) {
+    const rank = (o: Unit) => hull(o.type).rank;
+    const slots: number[] = [];
     inRow
-      .sort((a, b) => hull(a.type).rank - hull(b.type).rank)
-      .forEach((o, i) => {
-        if (i % 2 === 1) tanks.push(o);
-        else tanks.unshift(o);
-      });
+      .map(rank)
+      .sort((a, b) => a - b)
+      .forEach((r, i) => (i % 2 === 1 ? slots.push(r) : slots.unshift(r)));
+    const left = [...inRow];
+    for (const r of slots)
+      tanks.push(
+        ...left.splice(
+          left.findIndex((o) => rank(o) === r),
+          1,
+        ),
+      );
+  }
 
   let across = 0;
   const row = tanks.map((o, i) => {
