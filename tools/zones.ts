@@ -195,10 +195,13 @@ for (const [map, data] of Object.entries(maps)) {
       border ??= line;
       own.push([l.id, line]);
     }
-    const all = Object.values(L.objectives).flatMap((v) => ("points" in v ? v.points : [v]));
+    const all = Object.entries(L.objectives)
+      .filter(([key]) => !key.endsWith("Main"))
+      .flatMap(([, v]) => ("points" in v ? v.points : [v]));
     const used = new Set(l.lanes.flatMap((lane) => lane.clusters.flat()));
-    for (const o of all) {
-      if (!o.objects?.length || (o.objectName ?? "").includes("Main")) continue;
+    const done = new Set<Objective>();
+    const settle = (o: Objective, byName: boolean) => {
+      if (!o.objects?.length) return;
       const x = m(o.location_x - c0.location_x);
       const y = m(o.location_y - c0.location_y);
       const pick = (mine: boolean) => {
@@ -208,7 +211,7 @@ for (const [map, data] of Object.entries(maps)) {
           if (mine && !used.has(i)) return;
           const d = Math.hypot(p.x - x, p.y - y);
           const named = norm(p.name) === norm(o.name);
-          if ((named ? d < NEAR : d < NEAR / 3) && d < dist) {
+          if ((named ? d < NEAR : !byName && d < NEAR / 3) && d < dist) {
             best = i;
             dist = d;
           }
@@ -217,12 +220,15 @@ for (const [map, data] of Object.entries(maps)) {
       };
       const own = pick(true);
       const best = own < 0 ? pick(false) : own;
-      if (best < 0 || found[`${l.id}:${best}`]) continue;
+      if (best < 0 || found[`${l.id}:${best}`]) return;
       const shapes = o.objects.map((z) => shape(z, c0)).filter((s) => s !== null);
-      if (!shapes.length) continue;
+      if (!shapes.length) return;
+      done.add(o);
       found[`${l.id}:${best}`] = shapes;
       found[best] ??= shapes;
-    }
+    };
+    for (const o of all) settle(o, true);
+    for (const o of all) if (!done.has(o)) settle(o, false);
   }
   for (const l of data.layers) {
     const L = await layer(l.id);

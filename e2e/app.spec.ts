@@ -1513,7 +1513,7 @@ test("a RAAS point shows its chance and a picked point changes the chances of th
   await expect(next).toHaveText([
     "Antenna Compound33%",
     "Fermont17%",
-    "Patrol Base17%",
+    "Patrol Base33%",
     "Old Van Doo Garrison50%",
   ]);
   await p.locator(".flag.next", { hasText: "Old Van Doo Garrison" }).locator(".num").click();
@@ -1580,7 +1580,7 @@ test("pointing at a RAAS point draws its lanes and lists its steps with their ch
   const lanes = p.locator(".leaflet-lanePane-pane, .leaflet-lane-pane").locator("canvas, svg");
   const card = p.locator(".lane-card");
   await garrison.hover();
-  await expect(card).toContainText("1-я точка33%");
+  await expect(card).toContainText("1-я точка17%");
   await expect(card.locator("i").first()).toBeVisible();
   await expect(lanes).toHaveCount(1);
   await p.mouse.move(5, 400);

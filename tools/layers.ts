@@ -43,6 +43,8 @@ type Entry = {
 type MapData = { points: { name: string; x: number; y: number; r: number }[]; layers: Entry[] };
 
 const SAME = 5;
+const plain = (s: string) => s.toLowerCase().replace(/[^a-zа-я0-9]/g, "");
+const alike = (a: string, b: string) => plain(a) === plain(b);
 
 const root = new URL("../", import.meta.url);
 const file = new URL("src/data/layers.json", root);
@@ -104,7 +106,7 @@ for (const id of ids) {
     const [x, y] = at(o);
     const near = data.points
       .map((p, i) => ({ i, d: Math.hypot(p.x - x, p.y - y), used: used.has(i) }))
-      .filter((p) => p.d < SAME)
+      .filter((p) => p.d < SAME && alike(data.points[p.i].name, o.name))
       .sort((p, q) => Number(q.used) - Number(p.used) || p.d - q.d);
     if (near.length) return near[0].i;
     const r = Math.max(0, ...(o.objects ?? []).map((z) => Number(z.sphereRadius) / 100 || 0));
