@@ -371,12 +371,13 @@ const mainIcon = (cls: string, faction: string, ask: boolean) => {
   });
 };
 
-const partIcon = (cls: string) =>
-  divIcon({
-    className: "flag-icon",
-    html: `<div class="main-part ${cls}" title="${tr("Часть мейна")}">M</div>`,
-    iconSize: [22, 22],
-  });
+const partIcon = (cls: string) => {
+  const html = document.createElement("div");
+  html.className = `main-part ${cls}`;
+  html.title = tr("Часть мейна");
+  html.textContent = "M";
+  return divIcon({ className: "flag-icon", html, iconSize: [22, 22] });
+};
 
 export default function CurPoints({
   points,

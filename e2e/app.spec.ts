@@ -2141,6 +2141,22 @@ test("a far piece of a main is labelled as part of that main", async ({ browser 
   await expect(basrah.locator(".main-part")).toHaveCount(0);
 });
 
+test("a translation with quotes stays whole in the label of a main part", async ({ browser }) => {
+  const p = await open(browser, null, {
+    mapId: "kohat",
+    layerId: "Kohat_AAS_v1",
+    us: 0,
+    picked: [],
+    plans: {},
+    lines: {},
+  });
+  const label = 'Частина "мейна" <b>';
+  await p.route("**/api/uk", (r) => r.fulfill({ json: { "Часть мейна": label } }));
+  await p.evaluate(() => localStorage.setItem("sqp:lang", "uk"));
+  await p.reload();
+  await expect(p.locator(".main-part").first()).toHaveAttribute("title", label);
+});
+
 test("a repair station from the fob list goes on the map", async ({ browser }) => {
   const p = await open(browser, null, {
     ...invasion("albasrah", "AlBasrah_AAS_v2"),
