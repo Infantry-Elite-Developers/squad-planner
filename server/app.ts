@@ -539,6 +539,9 @@ export async function build(
     async (req, reply) => {
       if (!db.canRestore(req.params.id, req.user!))
         return reply.code(404).send({ error: "not found" });
+      const author = db.owner(req.params.id, true);
+      if (author === req.user!.id && db.count(author) >= own(req.user!))
+        return reply.code(403).send({ error: "too many tactics" });
       db.restore(req.params.id);
       return db.get(req.params.id);
     },
