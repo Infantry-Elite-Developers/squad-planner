@@ -117,6 +117,48 @@ test("a full room closes with a quota warning and keeps the saved tactic", async
   }
 });
 
+test("a long discord outage keeps the author online and closes clan viewers with its own reason", async (t) => {
+  const s = await server({ every: 100 });
+  const all: Awaited<ReturnType<typeof room>>[] = [];
+  t.after(async () => {
+    for (const r of all) {
+      r.prov.destroy();
+      r.ws.destroy();
+    }
+    await s.close();
+  });
+  await s.app.listen({ port: 0, host: "127.0.0.1" });
+  const port = (s.app.server.address() as { port: number }).port;
+  const a = await s.user("1", "author");
+  const m = await s.user("2", "mate");
+  const made = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("a")]), vis: "clan" })
+  ).json();
+  const ra = await room(port, a, made.id);
+  const rm = await room(port, m, made.id, true);
+  all.push(ra, rm);
+  assert.deepEqual([ra.result, rm.result], ["synced", "synced"]);
+  const closed: string[] = [];
+  rm.prov.configuration.onClose = ({ event }) => closed.push(`mate ${event.reason}`);
+  ra.prov.configuration.onClose = ({ event }) => closed.push(`author ${event.reason}`);
+  const real = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", (url: string | URL | Request, init?: RequestInit) =>
+    String(url).includes("/guilds/guild/member")
+      ? Promise.resolve(new Response(null, { status: 500 }))
+      : real(url, init),
+  );
+  const db = new DatabaseSync(s.file);
+  db.exec("update sessions set checked = 0");
+  db.close();
+  await wait(500);
+  assert.deepEqual([...new Set(closed)], ["mate unavailable"]);
+  const next = read(ra.doc);
+  next.objs["0"].push(icon("b"));
+  write(ra.doc, next);
+  await wait(200);
+  assert.equal(ra.prov.hasUnsyncedChanges, false);
+});
+
 test("live rooms", async (t) => {
   const s = await server({ debounce: 60000, every: 100 });
   await s.app.listen({ port: 0, host: "127.0.0.1" });
