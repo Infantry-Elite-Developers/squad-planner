@@ -361,6 +361,9 @@ export function open(file: string) {
       "select max(clan or admin) as n from sessions where user = ? and expires > ?",
     ),
     report: db.prepare("insert into reports (user, level, body, at, key) values (?, ?, ?, ?, ?)"),
+    unsent: db.prepare(
+      "select id from reports where msg is null and card is not null and at > ? order by id",
+    ),
     setCard: db.prepare("update reports set msg = ?, card = ? where id = ?"),
     addLog: db.prepare(
       "insert into report_log (report, status, by, reply, at, via) values (?, ?, ?, ?, ?, ?)",
@@ -711,7 +714,8 @@ export function open(file: string) {
       q.addLog.run(id, "open", user, null, now, "site");
       return { id, key };
     },
-    setCard: (id: number, msg: string, card: object) =>
+    unsent: (since: number) => (q.unsent.all(since) as { id: number }[]).map((r) => r.id),
+    setCard: (id: number, msg: string | null, card: object) =>
       void q.setCard.run(msg, JSON.stringify(card), id),
     ticket: (id: number) => q.ticket.get(id) as Ticket | undefined,
     fullTicket: (id: number) =>

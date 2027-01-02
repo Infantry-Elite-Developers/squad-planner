@@ -113,6 +113,10 @@ export const isStaff = (u: { id: string; admin: boolean }) =>
   u.admin || devs().includes(u.id) || admins().includes(u.id);
 
 const GUEST_HOUR = 20;
+const SLOW = 1500;
+const PATIENCE = 8000;
+const AGAIN = [2, 10, 60, 300, 1800].map((s) => s * 1000);
+const KEEP = 7 * 24 * 3600_000;
 
 export const hookKey = () => {
   const own = process.env.REPORT_HOOK_KEY;
@@ -173,7 +177,6 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       const level: Level = req.body.level ?? "mid";
       const lv = LEVELS[level];
       const { id, key } = db.report(u?.id ?? "", level, body);
-      const ping = devs().filter((d) => d !== u?.id);
       const role = !u ? "гость" : u.admin ? "админ" : u.clan ? "клан" : null;
       const site = process.env.PUBLIC_URL?.replace(/\/$/, "");
       const host = site ? new URL(site).host : "squad planner";
@@ -209,23 +212,9 @@ export function reportRoute(app: FastifyInstance, db: Db) {
         timestamp: new Date(now).toISOString(),
       };
 
-      const r = await fetch(`${API}/channels/${channel}/messages`, {
-        method: "POST",
-        headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          content: [...ping.map((d) => `<@${d}>`), `Проблема #${id} · ${lv.name}`].join(" "),
-          embeds: [card],
-          components: buttons(id, "open"),
-          allowed_mentions: { parse: [], users: ping },
-        }),
-      });
-      if (!r.ok) {
-        req.log.warn({ src: "srv", ev: "report", status: r.status, id }, "report not sent");
-        return reply.code(502).send({ error: "discord" });
-      }
-      const msg = (await r.json().catch(() => ({}))) as { id?: string };
-      if (msg.id) db.setCard(id, msg.id, card);
-      req.log.info({ src: "srv", ev: "report", user: u?.id ?? "guest", id }, "report sent");
+      db.setCard(id, null, card);
+      await sync(id, req.log);
+      req.log.info({ src: "srv", ev: "report", user: u?.id ?? "guest", id }, "report saved");
       return reply.code(201).send({ id, key });
     },
   );
@@ -257,12 +246,32 @@ export function reportRoute(app: FastifyInstance, db: Db) {
   );
 
   const queue = new Map<number, Promise<void>>();
-  const sync = (id: number, log: FastifyBaseLogger) => {
+  const timers = new Map<number, NodeJS.Timeout>();
+  let closed = false;
+  app.addHook("onClose", async () => {
+    closed = true;
+    for (const t of timers.values()) clearTimeout(t);
+  });
+  app.addHook("onReady", async () => {
+    for (const id of db.unsent(Date.now() - KEEP)) void sync(id, app.log);
+  });
+  const deliver = (id: number, log: FastifyBaseLogger, tries: number) => {
+    clearTimeout(timers.get(id));
+    timers.delete(id);
+    const again = (wait = 0) => {
+      if (closed || tries >= AGAIN.length) return;
+      const t = setTimeout(
+        () => void deliver(id, log, tries + 1),
+        Math.max(wait, AGAIN[tries]),
+      ).unref();
+      clearTimeout(timers.get(id));
+      timers.set(id, t);
+    };
     const run = async () => {
       const channel = process.env.REPORT_CHANNEL;
       const bot = process.env.DISCORD_BOT;
       const t = db.ticket(id);
-      if (!channel || !bot || !t?.msg || !t.card) return;
+      if (!channel || !bot || !t?.card) return;
       try {
         const status = (t.status in STATUS ? t.status : "open") as Status;
         const st = STATUS[status];
@@ -280,15 +289,36 @@ export function reportRoute(app: FastifyInstance, db: Db) {
           .map((f) => (f.name === "Статус" ? { ...f, value } : f));
         if (t.reply)
           card.fields.push({ name: "Ответ разработчика", value: t.reply, inline: false });
-        const r = await fetch(`${API}/channels/${channel}/messages/${t.msg}`, {
-          method: "PATCH",
+        const ping = devs().filter((d) => d !== t.user);
+        const level = LEVELS[(t.level as Level) in LEVELS ? (t.level as Level) : "mid"].name;
+        const body = { embeds: [card], components: buttons(id, status) };
+        const r = await fetch(`${API}/channels/${channel}/messages${t.msg ? `/${t.msg}` : ""}`, {
+          method: t.msg ? "PATCH" : "POST",
           headers: { authorization: `Bot ${bot}`, "content-type": "application/json" },
-          body: JSON.stringify({ embeds: [card], components: buttons(id, status) }),
+          body: JSON.stringify(
+            t.msg
+              ? body
+              : {
+                  ...body,
+                  content: [...ping.map((d) => `<@${d}>`), `Проблема #${id} · ${level}`].join(" "),
+                  allowed_mentions: { parse: [], users: ping },
+                  nonce: `report-${id}`,
+                  enforce_nonce: true,
+                },
+          ),
+          signal: AbortSignal.timeout(PATIENCE),
         });
-        if (r.ok) db.setCard(id, t.msg, card);
-        else log.warn({ src: "srv", ev: "report-edit", status: r.status, id }, "card not updated");
+        if (r.ok) {
+          const msg = t.msg ?? ((await r.json()) as { id?: string }).id;
+          if (msg) db.setCard(id, msg, card);
+          return;
+        }
+        log.warn({ src: "srv", ev: "report-card", status: r.status, id }, "card not updated");
+        if (r.status === 429 || r.status >= 500)
+          again((Number(r.headers.get("retry-after")) || 0) * 1000);
       } catch (e) {
-        log.warn({ src: "srv", ev: "report-edit", id, err: String(e) }, "card not updated");
+        log.warn({ src: "srv", ev: "report-card", id, err: String(e) }, "card not updated");
+        again();
       }
     };
     const next = (queue.get(id) ?? Promise.resolve()).then(run);
@@ -297,6 +327,13 @@ export function reportRoute(app: FastifyInstance, db: Db) {
       if (queue.get(id) === next) queue.delete(id);
     });
     return next;
+  };
+  const sync = (id: number, log: FastifyBaseLogger) => {
+    let timer: NodeJS.Timeout | undefined;
+    const slow = new Promise<void>((ok) => {
+      timer = setTimeout(ok, SLOW);
+    });
+    return Promise.race([deliver(id, log, 0), slow]).finally(() => clearTimeout(timer));
   };
 
   type Moved =
