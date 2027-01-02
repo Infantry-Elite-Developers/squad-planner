@@ -47,7 +47,8 @@ jobs:
               chown -Rh sqp-build: node_modules dist &&
               build npm ci &&
               build npm run build &&
-              rsync -rlt --delete --safe-links --chmod=D755,F644 --exclude='tiles/' dist/ /var/www/squad-planner/ &&
+              rsync -rlt --delete --safe-links --chmod=D755,F644 --exclude='tiles/' --filter='protect /assets/**' dist/ /var/www/squad-planner/ &&
+              find /var/www/squad-planner/assets -type f -mtime +14 -delete &&
               systemctl restart squad-planner &&
               healthy
             }
