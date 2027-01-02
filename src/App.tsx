@@ -230,7 +230,15 @@ export default function App({ me }: { me: Me | null }) {
     setNotFound(false);
   };
   const owner = me?.id ?? "guest";
-  const [init] = useState(() => loadLocal(owner));
+  const [joined] = useState(() => {
+    const r = me ? readRoom() : null;
+    return hasMap(r?.map) ? r : null;
+  });
+  const [init] = useState(() => {
+    const s = loadLocal(owner);
+    if (!s || !joined || joined.map === s.mapId) return s;
+    return { ...s, mapId: joined.map, layerId: firstLayer(joined.map), picked: [], own: {} };
+  });
   const [draftsOpen, setDraftsOpen] = useState(false);
   const ignoreNavigationClick = useCallback(() => {}, []);
   const [navigatorOpen, setNavigatorOpen] = useState(false);
@@ -238,7 +246,9 @@ export default function App({ me }: { me: Me | null }) {
   const migrated = useRef(false);
   const [storageError, setStorageError] = useState(false);
   const storageFailed = useEffectEvent(() => setStorageError(true));
-  const [mapId, setMapId] = useState(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id);
+  const [mapId, setMapId] = useState(
+    hasMap(init?.mapId) ? init!.mapId : (joined?.map ?? MAPS[0].id),
+  );
   const [tool, setTool] = useState<ToolId>("pan");
   const [pings, setPings] = useState<Ping[]>([]);
   const [side, setSide] = usePref<Side>("side", "blue", oneOf("blue", "green", "red", "orange"));
@@ -280,9 +290,7 @@ export default function App({ me }: { me: Me | null }) {
   const closeStats = useCallback(() => setStats(false), []);
   const [ukEditor, setUkEditor] = useState(false);
   const closeUk = useCallback(() => setUkEditor(false), []);
-  const [layerId, setLayerId] = useState(
-    init?.layerId ?? firstLayer(hasMap(init?.mapId) ? init!.mapId : MAPS[0].id),
-  );
+  const [layerId, setLayerId] = useState(init?.layerId ?? firstLayer(mapId));
   const [picked, setPicked] = useState<number[]>(init?.picked ?? []);
   const [hexOwn, setHexOwn] = useState<Record<string, number>>(() => owners(init?.own));
   const [main, setMain] = useState<0 | 1 | null>(init?.us ?? null);

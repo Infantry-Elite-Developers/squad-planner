@@ -277,6 +277,37 @@ test("two people edit online and see each other's cursor", async ({ browser }) =
   await expect(a.locator(".peer-cursor span")).toHaveText("Bravo");
 });
 
+test("an online tactic reopens on its own map even if another tab moved to a different one", async ({
+  browser,
+}) => {
+  const name = uniq("E2E own map");
+  const p = await open(browser, "a");
+  const t = (await api(p, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await tactics(p);
+  await online(p, name, "Редактировать вместе онлайн");
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("sqp:v1")!);
+    localStorage.setItem("sqp:v1", JSON.stringify({ ...s, mapId: "yehorivka" }));
+  });
+  await p.reload();
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await expect(p.locator("button.dropdown[title='Сменить карту']")).toContainText("Al Basrah");
+  await expect.poll(() => count(p)).toBe(1);
+  await place(p, 520, 420);
+  await expect
+    .poll(
+      async () =>
+        (
+          (await api(p, "GET", `/api/tactics/${t.id}`)) as unknown as {
+            plan: { o: unknown[] };
+          }
+        ).plan.o.length,
+      { timeout: 10000 },
+    )
+    .toBe(2);
+});
+
 test("a brush stroke shows to the others while it is being drawn", async ({ browser }) => {
   const name = uniq("E2E stroke");
   const a = await open(browser, "a");
