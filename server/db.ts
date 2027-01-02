@@ -78,6 +78,7 @@ const FROM = "tactics t left join users u on u.id = t.author";
 
 export function open(file: string) {
   const db = new DatabaseSync(file);
+  db.function("lower_all", { deterministic: true }, (s) => String(s ?? "").toLowerCase());
   db.exec(`
     pragma journal_mode = wal;
     create table if not exists tactics (
@@ -373,16 +374,16 @@ export function open(file: string) {
       "select r.*, u.name as author, u.avatar as pic, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where r.id = ?",
     ),
     allTickets: db.prepare(
-      "select r.id, r.status, r.level, substr(r.body, 1, 160) as body, r.at, r.changed, r.reply, r.user, u.name as author, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where (? = 'all' or r.status = ?) and (? = '' or r.body like ? escape '\\') order by r.id desc limit 200",
+      "select r.id, r.status, r.level, substr(r.body, 1, 160) as body, r.at, r.changed, r.reply, r.user, u.name as author, b.name as byName from reports r left join users u on u.id = r.user left join users b on b.id = r.by where (? = 'all' or r.status = ?) and (? = '' or lower_all(r.body) like ? escape '\\') order by r.id desc limit 200",
     ),
     setStatus: db.prepare(
       "update reports set status = ?, by = ?, reply = ?, changed = ? where id = ? and status = ?",
     ),
     ticketsOf: db.prepare(
-      "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where user = ? order by id desc limit 30",
+      "select id, status, reply, at, changed, body from reports where user = ? order by id desc limit 30",
     ),
     ticketBy: db.prepare(
-      "select id, status, reply, at, changed, substr(body, 1, 120) as body from reports where id = ? and key = ? and key <> ''",
+      "select id, status, reply, at, changed, body from reports where id = ? and key = ? and key <> ''",
     ),
     visOf: db.prepare("select vis from tactics where id = ? and deleted is null"),
     count: db.prepare("select count(*) as n from tactics where deleted is null"),
@@ -718,7 +719,7 @@ export function open(file: string) {
       q.fullTicket.get(id) as
         (Ticket & { author: string | null; pic: string | null; byName: string | null }) | undefined,
     allTickets(status: string, text: string) {
-      const like = `%${text.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
+      const like = `%${text.toLowerCase().replace(/[\\%_]/g, (c) => "\\" + c)}%`;
       return q.allTickets.all(status, status, text, like);
     },
     setStatus(
