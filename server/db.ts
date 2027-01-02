@@ -776,7 +776,8 @@ export function open(file: string) {
       if (r.vis === "clan" && (u.clan || u.admin)) return true;
       return canEdit(id, u);
     },
-    owner: (id: string) => (q.owner.get(id) as { author: string | null } | undefined)?.author,
+    owner: (id: string, gone = false) =>
+      ((gone ? q.ownerAny : q.owner).get(id) as { author: string | null } | undefined)?.author,
     count: (author?: string) => n(author ? q.mine.get(author) : q.count.get()),
     login(
       u: Omit<User, "admin" | "clan" | "watch">,
