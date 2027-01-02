@@ -14,6 +14,21 @@ const NAMES = {
   nobug: tr("Не баг"),
 };
 
+const LONG = 160;
+
+function Text({ text }: { text: string }) {
+  const [full, setFull] = useState(false);
+  if (text.length <= LONG) return <p>{text}</p>;
+  return (
+    <>
+      <p>{full ? text : `${text.slice(0, LONG).trimEnd()}…`}</p>
+      <button className="ticket-more" aria-expanded={full} onClick={() => setFull(!full)}>
+        {full ? tr("Свернуть") : tr("Показать полностью")}
+      </button>
+    </>
+  );
+}
+
 export default function MyReports({ onClose, onNew }: { onClose: () => void; onNew: () => void }) {
   const [list, setList] = useState<TicketInfo[] | null | "err">(null);
 
@@ -55,7 +70,7 @@ export default function MyReports({ onClose, onNew }: { onClose: () => void; onN
                   <span className={`ticket-st ${t.status}`}>{NAMES[t.status] ?? t.status}</span>
                   {!t.log?.length && <span className="muted">{when(t.changed ?? t.at)}</span>}
                 </div>
-                <p>{t.body}</p>
+                <Text text={t.body} />
                 {t.log?.length ? (
                   <TicketLog log={t.log} />
                 ) : (

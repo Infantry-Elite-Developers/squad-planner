@@ -5059,6 +5059,11 @@ a.discord[aria-disabled="true"] {
   color: var(--sp-text);
   overflow-wrap: anywhere;
 }
+.ticket-more {
+  margin-top: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
 .ticket-top {
   display: flex;
   align-items: center;
