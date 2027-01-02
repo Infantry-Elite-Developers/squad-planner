@@ -12,7 +12,7 @@ import { LEADER, TEAM } from "../shared/credits.ts";
 import type { Plan as Full } from "../shared/doc.ts";
 import { auth, faces, refreshSession, type Seen } from "./auth.ts";
 import { kick, recheck, replace, rooms, sweep } from "./collab.ts";
-import { open, type Db, type Plan, type User, type Vis } from "./db.ts";
+import { open as openDb, type Db, type Plan, type User, type Vis } from "./db.ts";
 import { organizationRoutes } from "./organizations.ts";
 import { reportRoute } from "./report.ts";
 import { statsRoute } from "./stats.ts";
@@ -111,7 +111,7 @@ export async function build(
   const ours = (u: User) => u.clan || u.admin;
   const part = (u: User) => (ours(u) ? 1 : 0.5);
   const own = (u: User) => (ours(u) ? mine : Math.min(mine, PLAIN_TACTICS));
-  const db = open(file);
+  const db = openDb(file);
   const disk = () =>
     [file, `${file}-wal`].reduce((a, f) => a + (existsSync(f) ? statSync(f).size : 0), 0);
   const full = (u?: User) => disk() > lim.db * (u ? part(u) : 1);
@@ -144,7 +144,15 @@ export async function build(
   const roomFits = (id: string, growth: number) =>
     disk() + Math.max(0, growth) <= lim.db && fits(db.authorOf(id), growth);
   const { live, stop } = rooms(db, debounce, roomFits);
-  const timer = setInterval(() => void sweep(live, db), every);
+  const open = new Map<() => void, string>();
+  const review = async () => {
+    await sweep(live, db);
+    for (const [close, sid] of open) if (!db.session(sid)) close();
+  };
+  const timer = setInterval(() => void review(), every);
+  app.addHook("onResponse", async (req) => {
+    if (req.routeOptions.url === "/api/auth/logout") await review();
+  });
   app.addHook("onClose", async () => {
     clearInterval(timer);
     stop();
@@ -380,7 +388,10 @@ export async function build(
     set.add(r);
     streams.set(id, set);
     const beat = setInterval(() => r.write(": ping\n\n"), 25000);
+    const end = () => r.end();
+    open.set(end, req.cookies.sid!);
     r.once("close", () => {
+      open.delete(end);
       streamCount--;
       clearInterval(beat);
       set.delete(r);
@@ -690,7 +701,10 @@ export async function build(
       budget.bytes -= d.byteLength;
       conn.handleMessage(new Uint8Array(d));
     });
+    const end = () => socket.close(4401, "unauthorized");
+    open.set(end, req.cookies.sid!);
     socket.once("close", (code: number, reason: Buffer) => {
+      open.delete(end);
       editorSockets--;
       if (--budget.sockets === 0) editors.delete(user);
       conn.handleClose({ code, reason: reason.toString() } as CloseEvent);
