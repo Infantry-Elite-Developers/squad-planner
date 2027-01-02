@@ -183,7 +183,8 @@ export default function Tactics({
   const [list, setList] = useState<Tactic[] | "err" | null>(null);
   const [tick, setTick] = useState(0);
   const [name, setName] = useState("");
-  const [edit, setEdit] = useState<{ id: string; name: string } | null>(null);
+  const [edit, setEdit] = useState<{ id: string; name: string; was: string } | null>(null);
+  const renaming = useRef<string | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [team, setTeam] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
@@ -512,11 +513,16 @@ export default function Tactics({
       run: () => run(() => delTactic(t.id), tr("Тактика удалена"), notYours),
     });
 
-  const rename = () => {
-    if (!edit) return;
-    const n = edit.name.trim();
+  const stopRename = () => {
+    renaming.current = null;
     setEdit(null);
-    if (n) run(() => editTactic(edit.id, { name: n }), tr("Переименовано"), notYours);
+  };
+  const rename = () => {
+    if (!edit || renaming.current !== edit.id) return;
+    const n = edit.name.trim();
+    stopRename();
+    if (n && n !== edit.was)
+      run(() => editTactic(edit.id, { name: n }), tr("Переименовано"), notYours);
   };
 
   const invite = (t: Tactic, user: string) =>
@@ -802,12 +808,12 @@ export default function Tactics({
                       autoFocus
                       value={edit.name}
                       maxLength={80}
-                      onChange={(e) => setEdit({ id: t.id, name: e.target.value })}
+                      onChange={(e) => setEdit({ ...edit, name: e.target.value })}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") rename();
-                        if (e.key === "Escape") setEdit(null);
+                        if (e.key === "Escape") stopRename();
                       }}
-                      onBlur={() => setEdit(null)}
+                      onBlur={rename}
                     />
                   ) : (
                     <button
@@ -931,7 +937,8 @@ export default function Tactics({
                                 label={tr("Переименовать")}
                                 onClick={() => {
                                   setMenu(null);
-                                  setEdit({ id: t.id, name: t.name });
+                                  renaming.current = t.id;
+                                  setEdit({ id: t.id, name: t.name, was: t.name });
                                 }}
                               />
                             )}

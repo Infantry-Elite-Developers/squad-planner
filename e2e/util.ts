@@ -1,6 +1,6 @@
 import { encode } from "../src/heights.ts";
 import { execFileSync } from "node:child_process";
-import type { Browser, BrowserContext, Page } from "@playwright/test";
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from "@playwright/test";
 
 const base = "http://localhost:5180";
 let sids: { a: string[]; b: string[] } | null = null;
@@ -43,11 +43,17 @@ let logins = 0;
 let guests = 0;
 const guestAddress = () => `10.77.${Math.floor(++guests / 250)}.${(guests % 250) + 1}`;
 
-export async function open(browser: Browser, user: "a" | "b" | null, state?: object) {
+export async function open(
+  browser: Browser,
+  user: "a" | "b" | null,
+  state?: object,
+  options?: BrowserContextOptions,
+) {
   const ctx = await browser.newContext({
     baseURL: base,
     viewport: { width: 1366, height: 768 },
     extraHTTPHeaders: user ? undefined : { "x-forwarded-for": guestAddress() },
+    ...options,
   });
   if (user) {
     const pool = seed()[user];
@@ -112,4 +118,30 @@ export async function tactics(p: Page, tile = "Мои") {
 export async function online(p: Page, name: string, how: string) {
   await p.locator(".tac-list > li", { hasText: name }).locator(".tac-more > button").click();
   await p.locator(".tac-menu button", { hasText: how }).click();
+}
+
+export const PHONE = { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true };
+
+export async function finger(p: Page) {
+  const cdp = await p.context().newCDPSession(p);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+    });
+  return {
+    async hold(x: number, y: number) {
+      await send("touchStart", x, y);
+      await p.waitForTimeout(700);
+      await send("touchEnd");
+    },
+    async swipe(x: number, y: number, dx: number, dy: number) {
+      await send("touchStart", x, y);
+      for (let i = 1; i <= 12; i++) {
+        await send("touchMove", x + (dx * i) / 12, y + (dy * i) / 12);
+        await p.waitForTimeout(16);
+      }
+      await send("touchEnd");
+    },
+  };
 }
