@@ -4,10 +4,12 @@ import { read, type Snap } from "../shared/doc.ts";
 import type { Me } from "./auth";
 import { share } from "./colors";
 import type { Change, Peer, Status } from "./live";
+import { dropUnsent, keepUnsent, readUnsent } from "./unsent";
 
 const LOCAL = Symbol("local");
 const CLAIM = Symbol("claim");
 const CLAIM_MS = 15000;
+const UNSENT_MS = 300;
 const NAMES = ["meta", "phases", "objs", "lines", "gn", "gc", "z", "hx", "mg", "mt"];
 
 type Flat = Map<string, unknown>;
@@ -100,6 +102,30 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     if (out.length) cb.current.patch(out);
   });
 
+  const start = () => {
+    const snap = read(doc);
+    mirror = flatten(snap);
+    ready = true;
+    cb.current.full(snap);
+  };
+  const unsent = view ? null : readUnsent(id, me.id);
+  if (unsent) {
+    try {
+      Y.applyUpdate(doc, unsent);
+      start();
+    } catch {
+      dropUnsent();
+    }
+  }
+  let online = false;
+  let timer = 0;
+  const keep = () => {
+    if (ready && !view) keepUnsent(id, me.id, Y.encodeStateAsUpdate(doc));
+  };
+  const onHide = () => {
+    if (p.hasUnsyncedChanges || !online) keep();
+  };
+
   const p = new HocuspocusProvider({
     url: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/collab`,
     name: id,
@@ -107,11 +133,13 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     onSynced: () => {
       cb.current.synced();
       if (ready) return;
-      const snap = read(doc);
-      mirror = flatten(snap);
-      ready = true;
-      cb.current.full(snap);
+      start();
       cb.current.status("on");
+    },
+    onUnsyncedChanges: ({ number }) => {
+      clearTimeout(timer);
+      if (number) timer = window.setTimeout(keep, UNSENT_MS);
+      else dropUnsent();
     },
     onAuthenticationFailed: () => cb.current.fail(),
     onClose: ({ event }) => {
@@ -119,9 +147,12 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
         cb.current.closed(event.reason);
       if (event.reason === "denied") cb.current.fail();
     },
-    onStatus: ({ status }) =>
-      cb.current.status(status === "connected" ? (ready ? "on" : "wait") : "off"),
+    onStatus: ({ status }) => {
+      online = status === "connected";
+      cb.current.status(online ? (ready ? "on" : "wait") : "off");
+    },
   });
+  addEventListener("pagehide", onHide);
   p.setAwarenessField("user", { id: me.id, name: me.name, avatar: me.avatar });
   const aw = p.awareness!;
   let seen = "";
@@ -170,6 +201,9 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     redo: () => !!um.redo(),
     destroy() {
       ready = false;
+      clearTimeout(timer);
+      removeEventListener("pagehide", onHide);
+      dropUnsent();
       aw.off("change", onAw);
       p.destroy();
       um.destroy();
