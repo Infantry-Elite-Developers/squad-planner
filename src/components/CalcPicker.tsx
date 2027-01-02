@@ -147,8 +147,8 @@ export function WeaponPick({ calc, onPicked }: PickProps) {
       )}
       <p className="muted calc-note">
         {w.shell.min > 0
-          ? tr("Дальность {a}–{b} м", { a: w.shell.min, b: top })
-          : tr("Дальность до {b} м", { b: top })}
+          ? tr("Дальность по ровной земле {a}–{b} м", { a: w.shell.min, b: top })
+          : tr("Дальность по ровной земле до {b} м", { b: top })}
         {". "}
         {heightsNote(calc)}
       </p>
