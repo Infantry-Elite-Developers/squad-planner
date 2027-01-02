@@ -902,17 +902,21 @@ export default function App({ me }: { me: Me | null }) {
     setSel([]);
   }, [pk]);
 
-  const hist = useHistory({ plans, lines, gnames, gcols, zones, phases, guns, marks }, (s) => {
-    setZones(s.zones);
-    setGuns(s.guns);
-    setMarks(s.marks);
-    setPhases(s.phases);
-    setGcols(s.gcols);
-    setPlans(s.plans);
-    setLines(s.lines);
-    setGnames(s.gnames);
-    setArmed((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
-  });
+  const hist = useHistory(
+    mapId,
+    { plans, lines, gnames, gcols, zones, phases, guns, marks },
+    (s) => {
+      setZones(s.zones);
+      setGuns(s.guns);
+      setMarks(s.marks);
+      setPhases(s.phases);
+      setGcols(s.gcols);
+      setPlans(s.plans);
+      setLines(s.lines);
+      setGnames(s.gnames);
+      setArmed((q) => (q && q in (s.gnames[mapId] ?? {}) ? q : null));
+    },
+  );
   const inRoom = !!room;
   const { undo: liveUndo, redo: liveRedo } = live;
   const undo = useCallback(() => {
