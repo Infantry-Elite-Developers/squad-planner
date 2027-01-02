@@ -4,6 +4,7 @@
   "Техника не найдена": "No vehicles found",
   "Удалить значки": "Delete icons",
   "Недостаточно места. Последние правки не сохранены на сервере": "Storage is full. Your latest changes were not saved on the server.",
+  "В этой фазе уже рисуют другие, отменить её нельзя": "Others are already drawing in this phase, it can not be undone",
   "Нечего отменять": "Nothing to undo",
   "Нечего повторять": "Nothing to redo",
   "Ссылка повреждена": "The link is broken",

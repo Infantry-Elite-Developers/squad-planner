@@ -690,6 +690,7 @@ export default function App({ me }: { me: Me | null }) {
       flash(tr("Нет доступа к онлайн-редактированию этой тактики"));
     },
     lost: (n, ids) => lostRef.current(n, ids),
+    shared: () => flash(tr("В этой фазе уже рисуют другие, отменить её нельзя")),
     closed: (why) => {
       setRoom(null);
       if (why === "quota") {
