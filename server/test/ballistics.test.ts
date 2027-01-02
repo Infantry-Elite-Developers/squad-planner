@@ -36,9 +36,9 @@ test("a target higher than the mortar shortens its reach", () => {
 });
 
 test("the range ring stops where the shell burns out", () => {
-  const mk = weapon("mk19");
+  const mk = weapon("m1151-mk19");
   const far = reach(mk);
-  assert.ok(far > 4200 && far < 4300);
+  assert.ok(far > 4100 && far < 4200);
   assert.notEqual(aim(mk, solve(mk, at(0, 0), at(far - 5, 0), false).angle), "");
   assert.equal(aim(mk, solve(mk, at(0, 0), at(far + 5, 0), false).angle), "");
 });
@@ -132,11 +132,51 @@ test("grad rockets hurt everyone inside their ten meter blast and kill closer in
   assert.equal(blast(own({ v: 110, gs: 1, moa: 50, unit: "deg" }).shell, 25), 0);
 });
 
-test("grad rockets burn out after twenty seconds, so a short high shot is out of reach", () => {
-  const g = weapon("grad");
-  assert.ok(isNaN(solve(g, at(0, 0), at(800, 0), true).angle));
-  assert.ok(!isNaN(solve(g, at(0, 0), at(900, 0), true).angle));
-  assert.ok(!isNaN(solve(g, at(0, 0), at(800, 0), false).angle));
+test("a gun never gets an aim its barrel cannot reach", () => {
+  const shot = (id: string, d: number, high: boolean) => {
+    const w = weapon(id);
+    return aim(w, solve(w, at(0, 0), at(d, 0), high).angle);
+  };
+  for (const id of ["m121", "tech-mortar"]) {
+    assert.equal(shot(id, 250, false), "", id);
+    assert.notEqual(shot(id, 800, true), "", id);
+    assert.equal(weapon(id).both, false, id);
+  }
+  for (const id of ["grad", "tech-ub32"]) {
+    assert.equal(shot(id, 1000, true), "", id);
+    assert.notEqual(shot(id, 1000, false), "", id);
+    assert.equal(weapon(id).both, false, id);
+  }
+  const far = reach(weapon("mk19"));
+  assert.ok(far > 3580 && far < 3680, String(far));
+});
+
+test("a target above the gun that is hit on the way up is within reach", () => {
+  const w = weapon("m1117");
+  const s = solve(w, at(1323, 1161), at(1444, 1042, 84), false);
+  assert.ok(Math.abs(Number(aim(w, s.angle)) - 26.7) < 0.3, aim(w, s.angle));
+  assert.ok(s.tof > 0.6 && s.tof < 1, String(s.tof));
+});
+
+test("the time of flight counts the tilt of the barrel", () => {
+  const w = weapon("tech-mortar");
+  const s = solve(w, at(0, 0), at(900, 0), true);
+  assert.ok(Math.abs(s.tof - 20.7) < 0.1, String(s.tof));
+});
+
+test("an aim below the horizon reads as minus degrees and minutes", () => {
+  const b = weapon("btr4-ags");
+  const r = Math.PI / 180;
+  assert.equal(aim(b, (-17 / 60) * r), "-0°17'");
+  assert.equal(aim(b, -1.5 * r), "-1°30'");
+  assert.equal(aim(b, (59.8 / 60) * r), "1°00'");
+  assert.equal(aim(b, -0.001 * r), "0°00'");
+  assert.equal(aim(weapon("mk19"), -0.01 * r), "0.0");
+  assert.equal(aim(weapon("mk19"), -1.26 * r), "-1.3");
+});
+
+test("a fast gun of your own shows the range of its flat shot", () => {
+  assert.ok(reach(own({ v: 900, gs: 1, moa: 0, unit: "deg" })) > 50000);
 });
 
 test("a ridge on the way blocks a low shot but not a high one", () => {
