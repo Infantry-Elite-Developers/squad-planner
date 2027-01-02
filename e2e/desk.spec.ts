@@ -48,11 +48,13 @@ async function desk(browser: Browser, slow: { status?: number; done?: number } =
 test("an answer written for one ticket never goes to the author of another", async ({
   browser,
 }) => {
-  const { pick, one, sent } = await desk(browser);
+  const { p, pick, one, sent } = await desk(browser);
   await pick(2);
   await expect(one).toContainText("Ticket text 2");
   await one.getByRole("button", { name: "Готово", exact: true }).click();
   await one.locator("textarea").fill("Fixed the routes");
+  await p.mouse.click(5, 400);
+  await expect(one.locator("textarea")).toHaveValue("Fixed the routes");
   await pick(1);
   await expect(one).toContainText("Ticket text 1");
   await expect(one.locator("textarea")).toHaveCount(0);

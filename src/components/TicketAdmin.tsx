@@ -162,7 +162,10 @@ export default function TicketAdmin({
   };
 
   return createPortal(
-    <div className="backdrop" onMouseDown={onClose}>
+    <div
+      className="backdrop"
+      onMouseDown={Object.values(drafts).some((d) => d?.trim()) ? undefined : onClose}
+    >
       <div
         className={open === null ? "dialog tadmin" : "dialog tadmin picked"}
         role="dialog"
