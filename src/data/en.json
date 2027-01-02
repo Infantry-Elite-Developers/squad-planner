@@ -11,6 +11,8 @@
   "Этой деки на слое нет": "This deck is not available on the layer",
   "Такого слоя нет": "There is no such layer",
   "План загружен из ссылки": "Plan loaded from link",
+  "Открыть план из ссылки?": "Open the plan from the link?",
+  "На карте {map} уже есть твой план. План из ссылки его заменит.": "You already have a plan on {map}. The plan from the link will replace it.",
   "Картинка сохранена": "Image saved",
   "Не удалось сохранить картинку": "Could not save image",
   "Ссылка скопирована": "Link copied",

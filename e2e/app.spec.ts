@@ -882,6 +882,46 @@ test("a short share link opens the same plan for someone else", async ({ browser
   expect(await count(b)).toBe(1);
 });
 
+test("a shared plan asks before it replaces your own and leaves your draft alone", async ({
+  browser,
+}) => {
+  const p = await open(browser, "b");
+  await place(p, 520, 420);
+  await place(p, 600, 480);
+  const { id } = (await api(p, "POST", "/api/share", { plan: plan() }))!;
+  const draft = () =>
+    p.evaluate(() => {
+      const k = Object.keys(localStorage).find((k) => /^sqp:draft:.*:albasrah$/.test(k));
+      return JSON.parse(localStorage.getItem(k!)!).plan.o.length as number;
+    });
+  const visit = async () => {
+    await p.goto(`/#s=${id}`);
+    await p.reload();
+  };
+  const ask = p.locator(".dialog");
+  await visit();
+  await expect(ask.locator("h2")).toHaveText("Открыть план из ссылки?");
+  await ask.locator("button", { hasText: "Отмена" }).click();
+  expect(await count(p)).toBe(2);
+  await p.reload();
+  await expect.poll(() => count(p)).toBe(2);
+  await expect(ask).toHaveCount(0);
+  await visit();
+  await ask.locator("button", { hasText: "Открыть" }).click();
+  await expect(p.locator(".toast .toast-body")).toHaveText("План загружен из ссылки");
+  await expect.poll(() => count(p)).toBe(1);
+  await p.waitForTimeout(300);
+  expect(await draft()).toBe(2);
+  await place(p, 700, 420);
+  await place(p, 760, 480);
+  await expect.poll(draft).toBe(3);
+  await visit();
+  await ask.locator("button", { hasText: "Открыть" }).click();
+  await visit();
+  await expect(p.locator(".toast .toast-body")).toHaveText("План загружен из ссылки");
+  await expect(ask).toHaveCount(0);
+});
+
 test("a dead short link says it has expired", async ({ browser }) => {
   const p = await open(browser, null);
   await p.goto("/#s=AAAAAAAAAA");
