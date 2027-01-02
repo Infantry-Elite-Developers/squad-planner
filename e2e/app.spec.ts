@@ -1009,6 +1009,33 @@ test("the plus starts a new tactic on a clean map, the open one stays as it was"
   expect(await objs(p, mine.find((x) => x.name === name)!.id)).toBe(1);
 });
 
+test("leaving the map asks about a changed layer of the open tactic", async ({ browser }) => {
+  const name = uniq("E2E layer");
+  const p = await open(browser, "b");
+  const t = (await api(p, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await tactics(p);
+  await p.locator(".tac-open", { hasText: name }).click();
+  await expect(p.locator(".tac-list > li.active")).toContainText(name);
+  const go = async (title: string, pick: string) => {
+    await p.locator(`button.dropdown[title='${title}']:visible`).first().click();
+    await p.locator(".menu button", { hasText: pick }).first().click();
+  };
+  const ask = p.locator(".dialog.save-ask");
+  await p.click(".tac-new");
+  await expect.poll(() => count(p)).toBe(0);
+  await expect(ask).toHaveCount(0);
+  await p.locator(".tac-open", { hasText: name }).click();
+  await expect.poll(() => count(p)).toBe(1);
+  await expect(p.locator(".tac-list > li.active")).toContainText(name);
+  await go("Сменить слой", "RAAS v1");
+  await go("Сменить карту", "Yehorivka");
+  await expect(ask.locator("p")).toContainText(name);
+  await ask.locator("button", { hasText: /^Сохранить$/ }).click();
+  await expect(ask).toHaveCount(0);
+  const saved = (await api(p, "GET", `/api/tactics/${t.id}`)) as unknown as { plan: { l: string } };
+  expect(saved.plan.l).toBe("AlBasrah_RAAS_v1");
+});
+
 test("after clearing the map a new plan is not saved over the tactic that was open", async ({
   browser,
 }) => {
