@@ -7,11 +7,16 @@ const SKIP = [
   "draw-bar",
   "leaflet-control-container",
   "sel-anchor",
+  "leaflet-popup",
+  "vx",
+  "fire-knob",
   "peer-cursor",
   "leaflet-tile",
   "map-base",
 ];
 const PAD = 24;
+const WEBKIT =
+  /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium/.test(navigator.userAgent);
 const TARGET = TOUCH ? 1200 : 2200;
 
 let current: LMap | null = null;
@@ -176,6 +181,27 @@ const drawBorderTriangle = (
   return true;
 };
 
+const SHAPES = "path, polygon, polyline, rect, circle, ellipse, line";
+
+const inlineInk = (el: HTMLElement) => {
+  const back: (() => void)[] = [];
+  const shapes = [...el.querySelectorAll<SVGElement>(".leaflet-marker-pane svg")].flatMap((svg) => [
+    ...svg.querySelectorAll<SVGElement>(SHAPES),
+  ]);
+  const inks = shapes.map((shape) => {
+    const { fill, stroke, strokeWidth } = getComputedStyle(shape);
+    return { fill, stroke, strokeWidth };
+  });
+  shapes.forEach((shape, i) => {
+    const was = shape.getAttribute("style");
+    Object.assign(shape.style, inks[i]);
+    back.push(() =>
+      was === null ? shape.removeAttribute("style") : shape.setAttribute("style", was),
+    );
+  });
+  return () => back.forEach((f) => f());
+};
+
 const renderDirectCanvas = async (
   el: HTMLElement,
   stitched: HTMLCanvasElement | null,
@@ -194,177 +220,182 @@ const renderDirectCanvas = async (
 
   if (stitched) ctx.drawImage(stitched, 0, 0);
 
-  for (const c of box.querySelectorAll("canvas")) {
-    if (c === stitched || !c.width || !c.height) continue;
-    const r = c.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) {
-      ctx.drawImage(c, r.left - base.left, r.top - base.top, r.width, r.height);
-    }
-  }
-
-  for (const pane of box.querySelectorAll(".leaflet-marker-pane, .leaflet-tooltip-pane")) {
-    for (const node of pane.querySelectorAll<HTMLElement>("*")) {
-      const cs = getComputedStyle(node);
-      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
-      const r = node.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      const cx = r.left - base.left + r.width / 2;
-      const cy = r.top - base.top + r.height / 2;
-      const rad = getAngle(node, pane);
-
-      if (node.clientWidth === 0 && node.clientHeight === 0) {
-        if (drawBorderTriangle(ctx, cs, cx, cy, rad)) continue;
-      }
-
-      const bg = isColor(cs.backgroundColor) ? cs.backgroundColor : "";
-      const bw = parseFloat(cs.borderTopWidth) || 0;
-      const bc =
-        bw > 0 && cs.borderTopStyle !== "none" && isColor(cs.borderTopColor)
-          ? cs.borderTopColor
-          : "";
-      if (!bg && !bc) continue;
-
-      const w = Math.abs(rad) > 0.001 ? node.offsetWidth || r.width : r.width;
-      const h = Math.abs(rad) > 0.001 ? node.offsetHeight || r.height : r.height;
-      const corner = parseFloat(cs.borderTopLeftRadius) || 0;
-      ctx.save();
-      ctx.globalAlpha = Number(cs.opacity) || 1;
-      if (Math.abs(rad) > 0.001) {
-        ctx.translate(cx, cy);
-        ctx.rotate(rad);
-        drawBox(ctx, -w / 2, -h / 2, w, h, corner, bg, bw, bc, cs.borderTopStyle);
-      } else {
-        drawBox(
-          ctx,
-          r.left - base.left,
-          r.top - base.top,
-          w,
-          h,
-          corner,
-          bg,
-          bw,
-          bc,
-          cs.borderTopStyle,
-        );
-      }
-      ctx.restore();
-    }
-  }
-
-  for (const pane of box.querySelectorAll(".leaflet-marker-pane, .leaflet-tooltip-pane")) {
-    for (const img of pane.querySelectorAll<HTMLImageElement>("img")) {
-      if (!img.complete || !img.naturalWidth) continue;
-      const cs = getComputedStyle(img);
-      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
-      const r = img.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      const rad = getAngle(img, pane);
-      const w = Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
-      const h = Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
-      ctx.save();
-      ctx.globalAlpha = Number(cs.opacity) || 1;
-      if (Math.abs(rad) > 0.001) {
-        ctx.translate(r.left - base.left + r.width / 2, r.top - base.top + r.height / 2);
-        ctx.rotate(rad);
-        ctx.drawImage(img, -w / 2, -h / 2, w, h);
-      } else {
-        ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
-      }
-      ctx.restore();
-    }
-  }
-
-  for (const pane of box.querySelectorAll(
-    ".leaflet-overlay-pane, .leaflet-marker-pane, .leaflet-tooltip-pane",
-  )) {
-    for (const svg of pane.querySelectorAll<SVGSVGElement>("svg")) {
-      const cs = getComputedStyle(svg);
-      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
-      const r = svg.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      const rad = getAngle(svg, pane);
-      const w = Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
-      const h = Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
-      const clone = svg.cloneNode(true) as SVGSVGElement;
-      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      clone.setAttribute("width", String(w));
-      clone.setAttribute("height", String(h));
-      if (cs.color) clone.style.color = cs.color;
-      const origShapes = svg.querySelectorAll(
-        "path, polygon, polyline, rect, circle, ellipse, line",
-      );
-      const cloneShapes = clone.querySelectorAll(
-        "path, polygon, polyline, rect, circle, ellipse, line",
-      );
-      origShapes.forEach((shape, idx) => {
-        const scs = getComputedStyle(shape);
-        const target = cloneShapes[idx] as SVGElement | undefined;
-        if (!target) return;
-        if (scs.fill && scs.fill !== "none") target.setAttribute("fill", scs.fill);
-        if (scs.stroke && scs.stroke !== "none") {
-          target.setAttribute("stroke", scs.stroke);
-          target.setAttribute("stroke-width", scs.strokeWidth);
-        }
-      });
-      const xml = new XMLSerializer().serializeToString(clone);
-      const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
-      const img = await new Promise<HTMLImageElement | null>((res) => {
-        const i = new Image();
-        i.onload = () => res(i);
-        i.onerror = () => res(null);
-        i.src = url;
-      });
-      if (!img) continue;
-      ctx.save();
-      ctx.globalAlpha = Number(cs.opacity) || 1;
-      if (Math.abs(rad) > 0.001) {
-        ctx.translate(r.left - base.left + r.width / 2, r.top - base.top + r.height / 2);
-        ctx.rotate(rad);
-        ctx.drawImage(img, -w / 2, -h / 2, w, h);
-      } else {
-        ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
-      }
-      ctx.restore();
-    }
-  }
-
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const range = document.createRange();
-  for (const pane of box.querySelectorAll(".leaflet-marker-pane, .leaflet-tooltip-pane")) {
-    const walker = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-      const text = node.nodeValue?.trim();
-      const parent = node.parentElement;
-      if (!text || !parent) continue;
-      const cs = getComputedStyle(parent);
-      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
-      range.selectNodeContents(node);
-      const r = range.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      const x = r.left - base.left + r.width / 2;
-      const y = r.top - base.top + r.height / 2;
-      const hasBg = (() => {
-        for (
-          let cur: HTMLElement | null = parent, i = 0;
-          cur && i < 3;
-          cur = cur.parentElement, i++
-        ) {
-          if (isColor(getComputedStyle(cur).backgroundColor)) return true;
-        }
-        return false;
-      })();
-      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      if (!hasBg) {
-        ctx.strokeStyle = "rgba(0,0,0,0.85)";
-        ctx.lineWidth = 2.5;
-        ctx.lineJoin = "round";
-        ctx.strokeText(text, x, y);
-      }
-      ctx.fillStyle = cs.color || "#ffffff";
-      ctx.fillText(text, x, y);
+
+  const paintCanvas = (c: HTMLCanvasElement) => {
+    if (c === stitched || !c.width || !c.height) return;
+    const r = c.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0)
+      ctx.drawImage(c, r.left - base.left, r.top - base.top, r.width, r.height);
+  };
+  const paintBox = (node: HTMLElement, pane: Element) => {
+    const cs = getComputedStyle(node);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
+    const r = node.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const cx = r.left - base.left + r.width / 2;
+    const cy = r.top - base.top + r.height / 2;
+    const rad = getAngle(node, pane);
+
+    if (node.clientWidth === 0 && node.clientHeight === 0) {
+      if (drawBorderTriangle(ctx, cs, cx, cy, rad)) return;
     }
+
+    const bg = isColor(cs.backgroundColor) ? cs.backgroundColor : "";
+    const bw = parseFloat(cs.borderTopWidth) || 0;
+    const bc =
+      bw > 0 && cs.borderTopStyle !== "none" && isColor(cs.borderTopColor) ? cs.borderTopColor : "";
+    if (!bg && !bc) return;
+
+    const w = Math.abs(rad) > 0.001 ? node.offsetWidth || r.width : r.width;
+    const h = Math.abs(rad) > 0.001 ? node.offsetHeight || r.height : r.height;
+    const corner = parseFloat(cs.borderTopLeftRadius) || 0;
+    ctx.save();
+    ctx.globalAlpha = Number(cs.opacity) || 1;
+    if (Math.abs(rad) > 0.001) {
+      ctx.translate(cx, cy);
+      ctx.rotate(rad);
+      drawBox(ctx, -w / 2, -h / 2, w, h, corner, bg, bw, bc, cs.borderTopStyle);
+    } else {
+      drawBox(
+        ctx,
+        r.left - base.left,
+        r.top - base.top,
+        w,
+        h,
+        corner,
+        bg,
+        bw,
+        bc,
+        cs.borderTopStyle,
+      );
+    }
+    ctx.restore();
+  };
+  const paintImg = (img: HTMLImageElement, pane: Element) => {
+    if (!img.complete || !img.naturalWidth) return;
+    const cs = getComputedStyle(img);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
+    const r = img.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const rad = getAngle(img, pane);
+    const w = Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
+    const h = Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
+    ctx.save();
+    ctx.globalAlpha = Number(cs.opacity) || 1;
+    if (Math.abs(rad) > 0.001) {
+      ctx.translate(r.left - base.left + r.width / 2, r.top - base.top + r.height / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    } else {
+      ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
+    }
+    ctx.restore();
+  };
+  const paintSvg = async (svg: SVGSVGElement, pane: Element) => {
+    const cs = getComputedStyle(svg);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
+    const r = svg.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const rad = getAngle(svg, pane);
+    const w = Math.abs(rad) > 0.001 ? parseFloat(cs.width) || r.width : r.width;
+    const h = Math.abs(rad) > 0.001 ? parseFloat(cs.height) || r.height : r.height;
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", String(w));
+    clone.setAttribute("height", String(h));
+    if (cs.color) clone.style.color = cs.color;
+    const origShapes = svg.querySelectorAll("path, polygon, polyline, rect, circle, ellipse, line");
+    const cloneShapes = clone.querySelectorAll(
+      "path, polygon, polyline, rect, circle, ellipse, line",
+    );
+    origShapes.forEach((shape, idx) => {
+      const scs = getComputedStyle(shape);
+      const target = cloneShapes[idx] as SVGElement | undefined;
+      if (!target) return;
+      if (scs.fill && scs.fill !== "none") target.setAttribute("fill", scs.fill);
+      if (scs.stroke && scs.stroke !== "none") {
+        target.setAttribute("stroke", scs.stroke);
+        target.setAttribute("stroke-width", scs.strokeWidth);
+      }
+    });
+    const xml = new XMLSerializer().serializeToString(clone);
+    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+    const img = await new Promise<HTMLImageElement | null>((res) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => res(null);
+      i.src = url;
+    });
+    if (!img) return;
+    ctx.save();
+    ctx.globalAlpha = Number(cs.opacity) || 1;
+    if (Math.abs(rad) > 0.001) {
+      ctx.translate(r.left - base.left + r.width / 2, r.top - base.top + r.height / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    } else {
+      ctx.drawImage(img, r.left - base.left, r.top - base.top, w, h);
+    }
+    ctx.restore();
+  };
+  const paintText = (node: Node) => {
+    const text = node.nodeValue?.trim();
+    const parent = node.parentElement;
+    if (!text || !parent) return;
+    const cs = getComputedStyle(parent);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
+    range.selectNodeContents(node);
+    const r = range.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const x = r.left - base.left + r.width / 2;
+    const y = r.top - base.top + r.height / 2;
+    const hasBg = (() => {
+      for (
+        let cur: HTMLElement | null = parent, i = 0;
+        cur && i < 3;
+        cur = cur.parentElement, i++
+      ) {
+        if (isColor(getComputedStyle(cur).backgroundColor)) return true;
+      }
+      return false;
+    })();
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    if (!hasBg) {
+      ctx.strokeStyle = "rgba(0,0,0,0.85)";
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.strokeText(text, x, y);
+    }
+    ctx.fillStyle = cs.color || "#ffffff";
+    ctx.fillText(text, x, y);
+  };
+  const paint = async (node: Node, pane: Element): Promise<void> => {
+    if (node.nodeType === Node.TEXT_NODE) return paintText(node);
+    if (!keep(node)) return;
+    if (node instanceof SVGSVGElement) return paintSvg(node, pane);
+    if (node instanceof HTMLCanvasElement) return paintCanvas(node);
+    if (!(node instanceof HTMLElement)) return;
+    const cs = getComputedStyle(node);
+    if (cs.display === "none" || Number(cs.opacity) === 0) return;
+    paintBox(node, pane);
+    if (node instanceof HTMLImageElement) return paintImg(node, pane);
+    for (const child of node.childNodes) await paint(child, pane);
+  };
+
+  const byLayer = (nodes: Iterable<Element>) =>
+    [...nodes]
+      .map((n) => ({ n, z: Number(getComputedStyle(n).zIndex) || 0 }))
+      .sort((a, b) => a.z - b.z)
+      .map(({ n }) => n);
+  const panes = byLayer(box.querySelectorAll(".leaflet-map-pane > .leaflet-pane"));
+  for (const c of box.querySelectorAll("canvas"))
+    if (!panes.some((p) => p.contains(c)) || c.closest(".leaflet-tile-pane")) paintCanvas(c);
+  for (const pane of panes) {
+    if (pane.matches(".leaflet-tile-pane, .leaflet-popup-pane")) continue;
+    for (const node of byLayer(pane.children)) await paint(node, pane);
   }
 
   return out;
@@ -398,9 +429,10 @@ export async function savePng(el: HTMLElement, name: string, w: number, h: numbe
     await frame();
     stitched = stitchTiles(map, el, W, H);
     let out: HTMLCanvasElement | null = null;
-    if (TOUCH) {
+    if (TOUCH || WEBKIT) {
       out = await renderDirectCanvas(el, stitched, W, H);
     } else {
+      const ink = inlineInk(el);
       try {
         const { toCanvas } = await import("html-to-image");
         out = await toCanvas(el, {
@@ -412,11 +444,14 @@ export async function savePng(el: HTMLElement, name: string, w: number, h: numbe
           cacheBust: false,
           fontEmbedCSS: "",
           filter: keep,
+          onImageErrorHandler: () => undefined,
           style: { position: "relative", left: "0", top: "0" },
         });
       } catch (err) {
         console.error("[savePng] toCanvas failed, using direct canvas:", err);
         out = await renderDirectCanvas(el, stitched, W, H);
+      } finally {
+        ink();
       }
     }
     if (out) {
@@ -436,9 +471,9 @@ export async function savePng(el: HTMLElement, name: string, w: number, h: numbe
   if (TOUCH && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: name });
-      return;
+      return true;
     } catch (e) {
-      if ((e as DOMException)?.name === "AbortError") return;
+      if ((e as DOMException)?.name === "AbortError") return false;
     }
   }
   const url = URL.createObjectURL(blob);
@@ -449,4 +484,5 @@ export async function savePng(el: HTMLElement, name: string, w: number, h: numbe
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return true;
 }
