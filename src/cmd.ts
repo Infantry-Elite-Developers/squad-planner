@@ -240,6 +240,17 @@ export const abilityRange = (id: string) => {
   const k = cmdInfo(a.kind);
   return { ...k, max: a.max ?? k.max, hint: a.hint ?? k.hint };
 };
+export const sizeSteps = (ability: string) => {
+  const { min, max } = abilityRange(ability);
+  if (min === max) return [min];
+  const mid1 = Math.round((min + (max - min) / 3) / 5) * 5;
+  const mid2 = Math.round((min + ((max - min) * 2) / 3) / 5) * 5;
+  return [...new Set([min, mid1, mid2, max])];
+};
+export const sizeOf = (ability: string, size: number) => {
+  const steps = sizeSteps(ability);
+  return steps.length < 2 ? steps[0] : steps.includes(size) ? size : 0;
+};
 export const isCircle = (k: CmdKind) => k === "arty" || k === "uav" || k === "mortar";
 
 const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
