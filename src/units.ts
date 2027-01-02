@@ -32,7 +32,19 @@ export type Team = {
 };
 export type Teams = { blue: Team; red: Team };
 
-export const UNITS = data as unknown as Unit[];
+const joined = <T extends Deck>(d: T): T => {
+  const rows = new Map<string, Vehicle>();
+  for (const v of d.vehicles) {
+    const k = `${v.name}|${v.delay ?? 0}`;
+    const had = rows.get(k);
+    rows.set(k, had ? { ...had, n: had.n + v.n } : v);
+  }
+  return { ...d, vehicles: [...rows.values()] };
+};
+
+export const UNITS = (data as unknown as Unit[]).map((u) =>
+  joined(u.def ? { ...u, def: joined(u.def) } : u),
+);
 export const UNIT_TYPES = [
   "Combined Arms",
   "Armored",
