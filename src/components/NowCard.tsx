@@ -4,8 +4,10 @@ import {
   NAME_MAX,
   arcHint,
   arrival,
+  heightsNote,
   otherArc,
   reachers,
+  sight,
   whoReaches,
   type Calc,
   type Mark,
@@ -117,7 +119,9 @@ function Own({ calc, m, onProfile }: Part) {
     <>
       <div className={!v ? "calc-aim off" : got.none ? "calc-aim dim" : "calc-aim"}>
         <div>
-          <b>{v || swap?.no || tr("Не достать")}</b>
+          <b title={calc.heights === undefined ? heightsNote(calc) : undefined}>
+            {sight(calc, v) || swap?.no || tr("Не достать")}
+          </b>
           {v && <small>{tr("прицел")}</small>}
         </div>
         {v && (

@@ -50,6 +50,7 @@ import {
   type Mark,
   type Shot,
   reachers,
+  sight,
   whoReaches,
 } from "../calc";
 import GunNums from "./GunNums";
@@ -389,7 +390,7 @@ function Label({ calc, m, s, from, to, off, list, full, tags, run }: LabelProps)
         offset={[PUSH, 0]}
         className="calc-label small"
       >
-        <b className="cl-aim">{value}</b>
+        <b className="cl-aim">{sight(calc, value)}</b>
         <Shown run={run} />
       </Tooltip>
     ) : null;
@@ -424,7 +425,7 @@ function Label({ calc, m, s, from, to, off, list, full, tags, run }: LabelProps)
                 <ArcIcon high={hi} />
               </button>
             )}
-            <b className="cl-aim">{value || swap?.no || tr("Не достать")}</b>
+            <b className="cl-aim">{sight(calc, value) || swap?.no || tr("Не достать")}</b>
           </span>
           <span className="cl-sub">
             {value

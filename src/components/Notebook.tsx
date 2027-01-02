@@ -9,6 +9,7 @@ import {
   reachers,
   whoReaches,
   type Calc,
+  sight,
   type Mark,
 } from "../calc";
 import type { Crews } from "../crews";
@@ -231,7 +232,7 @@ function Row({ calc, m, on, onSel, onHot }: RowProps) {
         {calc.gun
           ? s && (
               <span className={v ? "calc-nums" : "calc-nums off"}>
-                <b>{v || tr("Не достать")}</b>
+                <b>{sight(calc, v) || tr("Не достать")}</b>
                 {v && <span>{s.bearing.toFixed(1)}°</span>}
               </span>
             )
