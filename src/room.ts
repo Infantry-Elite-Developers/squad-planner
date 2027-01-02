@@ -69,6 +69,7 @@ export type Hooks = {
   peers: (p: Peer[]) => void;
   status: (s: Status) => void;
   synced: () => void;
+  shared: () => void;
 };
 
 export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks }) {
@@ -148,6 +149,20 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     }
   });
 
+  const crowded = (own: Parameters<typeof Y.isDeleted>[0]) => {
+    const made = [...doc.getMap("phases")._map].filter(
+      ([, it]) => !it.deleted && !it.left && Y.isDeleted(own, it.id),
+    );
+    return ["objs", "lines"].some((name) =>
+      [...doc.getMap(name)._map].some(
+        ([k, it]) =>
+          !it.deleted &&
+          !Y.isDeleted(own, it.id) &&
+          made.some(([phase]) => k.startsWith(`${phase}:`)),
+      ),
+    );
+  };
+
   return {
     id,
     aw,
@@ -166,7 +181,13 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
       doc.transact(() => sq.set(String(n), doc.clientID), CLAIM);
       claims.set(String(n), { ids, t: Date.now() });
     },
-    undo: () => !!um.undo(),
+    undo() {
+      const last = um.undoStack.at(-1);
+      if (!last || !crowded(last.insertions)) return !!um.undo();
+      um.undoStack.pop();
+      cb.current.shared();
+      return true;
+    },
     redo: () => !!um.redo(),
     destroy() {
       ready = false;

@@ -43,9 +43,10 @@ type Opts = {
   fail: () => void;
   closed: (why: string) => void;
   lost: (n: number, ids: string[]) => void;
+  shared: () => void;
 };
 
-export function useLive({ me, room, local, full, patch, fail, closed, lost }: Opts) {
+export function useLive({ me, room, local, full, patch, fail, closed, lost, shared }: Opts) {
   const [peers, setPeers] = useState<Peer[]>([]);
   const [status, setStatus] = useState<Status>("wait");
   const [aw, setAw] = useState<Awareness | null>(null);
@@ -56,12 +57,13 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
     fail,
     closed,
     lost,
+    shared,
     peers: setPeers,
     status: setStatus,
     synced: checkUpdate,
   });
   useLayoutEffect(() => {
-    Object.assign(cb.current, { full, patch, fail, closed, lost });
+    Object.assign(cb.current, { full, patch, fail, closed, lost, shared });
   });
   const id = room?.id;
   const view = !!room?.view;
