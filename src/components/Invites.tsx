@@ -20,15 +20,17 @@ type Props = {
   onJoin: (n: Invite) => void;
 };
 
-type Card = Invite & { token?: string };
+type Card = Invite & { token?: string; down?: boolean };
 
 const DEAD: Card = { id: "", name: "", map: "", layer: "", by: "", at: 0, token: "" };
+const clear = () => history.replaceState(null, "", location.pathname + location.search);
 const gone = (e: Error) => e.message === "404";
 
 export default function Invites({ live, flash, onJoin }: Props) {
   const [list, setList] = useState<Card[]>([]);
   const [link, setLink] = useState<Card | null>(null);
   const [busy, setBusy] = useState(false);
+  const [again, setAgain] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -53,17 +55,21 @@ export default function Invites({ live, flash, onJoin }: Props) {
   }, []);
 
   useEffect(() => {
+    let alive = true;
     const check = () => {
-      const m = location.hash.match(LINK);
+      const { hash } = location;
+      const m = hash.match(LINK);
       if (!m) return;
-      const clear = () => history.replaceState(null, "", location.pathname + location.search);
+      const stale = () => !alive || location.hash !== hash;
       getLink(m[1]).then(
         (l) => {
+          if (stale()) return;
           clear();
           setLink({ ...l, at: Date.now(), token: m[1] });
         },
         (e: Error) => {
-          if (!gone(e)) return flash(tr("Не получилось, попробуй ещё раз"));
+          if (stale()) return;
+          if (!gone(e)) return setLink({ ...DEAD, down: true });
           clear();
           setLink(DEAD);
         },
@@ -71,8 +77,11 @@ export default function Invites({ live, flash, onJoin }: Props) {
     };
     check();
     window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
-  }, [flash]);
+    return () => {
+      alive = false;
+      window.removeEventListener("hashchange", check);
+    };
+  }, [again]);
 
   const shown = [...(link ? [link] : []), ...list.filter((n) => n.id !== live)];
   if (!shown.length) return null;
@@ -103,10 +112,33 @@ export default function Invites({ live, flash, onJoin }: Props) {
       .finally(() => setBusy(false));
   };
 
+  const retry = () => {
+    setLink(null);
+    setAgain((v) => v + 1);
+  };
+
   return (
     <div className="invites">
       {shown.slice(0, 3).map((n) =>
-        n.token === "" ? (
+        n.down ? (
+          <div key="down" className="invite">
+            <span className="muted">{tr("Приглашение")}</span>
+            <b>{tr("Не удалось загрузить приглашение")}</b>
+            <div className="invite-act">
+              <button className="primary" disabled={busy} onClick={retry}>
+                {tr("Повторить")}
+              </button>
+              <button
+                onClick={() => {
+                  clear();
+                  setLink(null);
+                }}
+              >
+                {tr("Закрыть")}
+              </button>
+            </div>
+          </div>
+        ) : n.token === "" ? (
           <div key="dead" className="invite">
             <span className="muted">{tr("Приглашение")}</span>
             <b>{tr("Ссылка устарела")}</b>
