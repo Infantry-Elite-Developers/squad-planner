@@ -4568,6 +4568,49 @@ test("navigator plays a route from the new ground grid without a separate height
   await expect(p.locator(".navigator-moving").first()).toBeVisible();
 });
 
+test("a phone picks the vehicle in the navigator even when buttons take no focus", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    ...devices["Pixel 7"],
+    baseURL: "http://localhost:5180",
+  });
+  await ctx.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    window.addEventListener(
+      "mousedown",
+      (e) => {
+        if (!(e.target as Element).closest("button")) return;
+        e.preventDefault();
+        (document.activeElement as HTMLElement | null)?.blur();
+      },
+      true,
+    );
+  });
+  const p = await ctx.newPage();
+  await p.goto("/");
+  await p.locator(".leaflet-container").waitFor();
+  await p.getByRole("button", { name: "Навигатор" }).tap();
+  await p.waitForTimeout(300);
+  expect(await p.locator(".toast").count()).toBe(0);
+  const picker = p.locator(".navigator-picker-trigger").first();
+  const menu = p.locator(".navigator-picker-menu");
+  await picker.tap();
+  await expect(menu).toBeVisible();
+  await expect(p.getByPlaceholder("Поиск техники")).not.toBeFocused();
+  await expect(menu.locator(".navigator-picker-group button").nth(5)).toBeInViewport({ ratio: 1 });
+  await p.getByPlaceholder("Поиск техники").tap();
+  await p.getByPlaceholder("Поиск техники").fill("BTR-82A");
+  await menu.locator(".navigator-picker-group button").first().tap();
+  await expect(picker).toContainText("BTR-82A");
+  await expect(menu).toHaveCount(0);
+  await picker.tap();
+  await expect(menu).toBeVisible();
+  const box = (await p.locator(".leaflet-container").boundingBox())!;
+  await p.touchscreen.tap(box.x + 60, box.y + box.height - 120);
+  await expect(menu).toHaveCount(0);
+});
+
 type Game = { gameTracks: MediaStreamTrack[] };
 
 async function gameWindow(p: Page) {

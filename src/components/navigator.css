@@ -301,6 +301,11 @@
     padding: 6px 8px;
   }
 }
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .navigator-panel:has(.navigator-picker-trigger[aria-expanded="true"]) {
+    max-height: calc(100% - 76px);
+  }
+}
 .stage .navigator-vehicle-pin {
   cursor: grab;
   filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000);

@@ -34,6 +34,7 @@ import { locale, tr } from "../i18n";
 import { deckOf, factionName, UNITS, vehIcon, type Teams } from "../units";
 import { iconUrl } from "../objects";
 import { isUnitAllowedOnLayer } from "../layerFactions";
+import { TOUCH } from "../touch";
 import { FlagIcon, PlusIcon } from "./Icons";
 import RoutePlayer from "./RoutePlayer";
 import "./navigator.css";
@@ -297,10 +298,18 @@ function VehiclePicker({
       ),
     }))
     .filter((group) => group.options.length);
+  const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (open) list.current?.querySelector("input")?.focus({ preventScroll: true });
+    if (!open) return;
+    if (TOUCH) list.current?.scrollIntoView({ block: "nearest" });
+    else list.current?.querySelector("input")?.focus({ preventScroll: true });
+    const outside = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
   }, [open]);
   function close() {
     setOpen(false);
@@ -308,9 +317,11 @@ function VehiclePicker({
   }
   return (
     <div
+      ref={box}
       className="navigator-picker"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+          setOpen(false);
       }}
       onKeyDown={(event) => {
         if (open && event.key === "Escape") {
