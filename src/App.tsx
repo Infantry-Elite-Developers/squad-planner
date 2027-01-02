@@ -683,6 +683,7 @@ export default function App({ me }: { me: Me | null }) {
     me,
     room,
     local,
+    mark: () => hist.mark(),
     full,
     patch,
     fail: () => {
@@ -905,6 +906,7 @@ export default function App({ me }: { me: Me | null }) {
 
   const hist = useHistory(
     mapId,
+    ph,
     { plans, lines, gnames, gcols, zones, phases, guns, marks },
     (s) => {
       setZones(s.zones);
@@ -921,11 +923,15 @@ export default function App({ me }: { me: Me | null }) {
   const inRoom = !!room;
   const { undo: liveUndo, redo: liveRedo } = live;
   const undo = useCallback(() => {
-    if (!(inRoom ? liveUndo() : hist.undo())) flash(tr("Нечего отменять"));
-  }, [hist, flash, inRoom, liveUndo]);
+    const at = inRoom ? liveUndo() : hist.undo();
+    if (at === null) flash(tr("Нечего отменять"));
+    else if (at) setCurPh((p) => ({ ...p, [mapId]: at }));
+  }, [hist, flash, inRoom, liveUndo, mapId]);
   const redo = useCallback(() => {
-    if (!(inRoom ? liveRedo() : hist.redo())) flash(tr("Нечего повторять"));
-  }, [hist, flash, inRoom, liveRedo]);
+    const at = inRoom ? liveRedo() : hist.redo();
+    if (at === null) flash(tr("Нечего повторять"));
+    else if (at) setCurPh((p) => ({ ...p, [mapId]: at }));
+  }, [hist, flash, inRoom, liveRedo, mapId]);
 
   useEffect(() => {
     try {

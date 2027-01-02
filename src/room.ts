@@ -1,10 +1,13 @@
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
 import { read, type Snap } from "../shared/doc.ts";
+import type { Mark } from "./history";
 import type { Me } from "./auth";
 import { share } from "./colors";
 import type { Change, Peer, Status } from "./live";
 
+const PHASE = "phase";
+const SAME_MS = 20;
 const LOCAL = Symbol("local");
 const CLAIM = Symbol("claim");
 const CLAIM_MS = 15000;
@@ -77,7 +80,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
   const maps = new Map<unknown, string>([...NAMES, "ls"].map((n) => [doc.getMap(n), n]));
   const um = new Y.UndoManager(
     NAMES.map((n) => doc.getMap(n)),
-    { trackedOrigins: new Set([LOCAL]), captureTimeout: 600 },
+    { trackedOrigins: new Set([LOCAL]), captureTimeout: Infinity },
   );
   let mirror: Flat = new Map();
   let ready = false;
@@ -163,10 +166,19 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     );
   };
 
+  let pushed = 0;
+  const step = (item: ReturnType<typeof um.undo>, other: typeof um.undoStack, k: "from" | "to") => {
+    um.stopCapturing();
+    if (!item) return null;
+    const mark = item.meta.get(PHASE) as Mark | undefined;
+    if (mark) other.at(-1)?.meta.set(PHASE, mark);
+    return mark?.[k] ?? "";
+  };
+
   return {
     id,
     aw,
-    local(snap: Snap) {
+    local(snap: Snap, mark?: Mark) {
       if (!ready) return;
       const ops = diff(mirror, flatten(snap));
       if (view) {
@@ -174,7 +186,14 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
         const again = key === dropped;
         dropped = key;
         if (!again) cb.current.full(read(doc));
-      } else push(doc, mirror, ops);
+      } else if (ops.length) {
+        const now = Date.now();
+        if (!mark?.merge && now - pushed > SAME_MS) um.stopCapturing();
+        pushed = now;
+        const n = um.undoStack.length;
+        push(doc, mirror, ops);
+        if (mark && um.undoStack.length > n) um.undoStack.at(-1)!.meta.set(PHASE, mark);
+      }
     },
     claim(n: number, ids: string[]) {
       if (!ready || view) return;
@@ -183,12 +202,12 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     },
     undo() {
       const last = um.undoStack.at(-1);
-      if (!last || !crowded(last.insertions)) return !!um.undo();
+      if (!last || !crowded(last.insertions)) return step(um.undo(), um.redoStack, "from");
       um.undoStack.pop();
       cb.current.shared();
-      return true;
+      return "";
     },
-    redo: () => !!um.redo(),
+    redo: () => step(um.redo(), um.undoStack, "to"),
     destroy() {
       ready = false;
       aw.off("change", onAw);
