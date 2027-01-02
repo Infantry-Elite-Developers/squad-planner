@@ -1095,6 +1095,7 @@
   "Сядь за орудие и открой карту в игре": "Get on the gun and open the map in the game",
   "Открыть": "Open",
   "Не вижу название карты: сдвинь или приблизь карту в игре": "Can't read the map name: pan or zoom the game map",
+  "Здесь только просмотр: рисовать нельзя": "View only here: you can't draw",
   "Здесь только просмотр: орудие не поставить": "View only here: the gun can't be placed",
   "Не получилось следить за игрой": "Could not follow the game"
 }

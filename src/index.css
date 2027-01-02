@@ -2855,7 +2855,7 @@ button:focus-visible {
   .toast {
     top: 56px;
   }
-  .stage:has(.draw-bar) .toast {
+  .main:has(.draw-bar) .toast {
     top: 72px;
   }
 }
@@ -4036,12 +4036,49 @@ img.tac-ava {
     position: absolute;
     top: 60px;
     left: 50%;
-    transform: translateX(-50%);
     display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    border: 1px solid var(--sp-border-strong);
+    border-radius: var(--sp-radius-md);
+    background: var(--sp-bg-panel);
+    transform: translateX(-50%);
   }
-  .live-txt,
+  .live-txt {
+    min-width: 0;
+  }
+  .app:has(.shade, .navigator-panel) .live-bar {
+    display: none;
+  }
+  .live-dot,
+  .live-peers {
+    flex-shrink: 0;
+  }
+  .topbar .live-bar > button {
+    flex-shrink: 0;
+    width: auto;
+    padding: 0 10px;
+  }
+  .live-txt.calm,
   .live-name {
     display: none;
+  }
+  .app:has(.live-bar) .stage .draw-bar {
+    top: 68px;
+  }
+  .app:has(.live-bar) .toast {
+    top: 68px;
+  }
+  .app:has(.live-bar) .main:has(.draw-bar) .toast {
+    top: 132px;
+  }
+  .app:has(.live-bar) .update-bar {
+    top: 68px;
+  }
+  .app:has(.live-bar) .main:has(.update-bar) .toast {
+    top: 124px;
   }
 }
 
