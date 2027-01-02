@@ -492,7 +492,9 @@ export default function App({ me }: { me: Me | null }) {
     !markList.length;
 
   const [room, setRoom] = useState<Room | null>(() => (me ? readRoom() : null));
-  useEffect(() => saveRoom(room), [room]);
+  useEffect(() => {
+    if (me) saveRoom(room);
+  }, [me, room]);
   const [tac, setTac] = useState<{
     map: string;
     name: string;

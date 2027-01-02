@@ -60,8 +60,15 @@ export function loadLocal(owner: string): Saved | null {
   }
 }
 
+function keepOther(owner: string) {
+  const old = localStorage.getItem(KEY);
+  const who = old?.match(/"owner":"([^"]+)"/)?.[1];
+  if (old && who && who !== owner) localStorage.setItem(moved(who), old);
+}
+
 export function saveLocal(s: Saved, owner: string) {
   try {
+    keepOther(owner);
     const { guns, marks, ...plan } = s;
     sessionStorage.setItem("sqp:notebook:" + owner, JSON.stringify({ guns, marks }));
     localStorage.setItem(

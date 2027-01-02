@@ -225,6 +225,32 @@ test("save a tactic, change the map, load it back, undo the load", async ({ brow
   await expect.poll(() => count(p), { timeout: 15000 }).toBe(2);
 });
 
+test("a login check that fails once does not cost the plan or the online room", async ({
+  browser,
+}) => {
+  const name = uniq("E2E outage");
+  const p = await open(browser, "a");
+  await place(p, 520, 420);
+  await place(p, 600, 480);
+  const outage = async () => {
+    await p.route("**/api/me", (r) => r.fulfill({ status: 502 }));
+    await p.reload();
+    await place(p, 450, 560);
+    await expect.poll(() => count(p)).toBe(1);
+    await p.unroute("**/api/me");
+    await p.reload();
+  };
+  await outage();
+  await expect.poll(() => count(p)).toBe(2);
+  await api(p, "POST", "/api/tactics", { name, plan: plan() });
+  await tactics(p);
+  await online(p, name, "Редактировать вместе онлайн");
+  await p.locator(".dialog button", { hasText: "Открыть онлайн" }).click();
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await outage();
+  await expect(p.locator(".live-bar .live-name")).toHaveText(name);
+});
+
 test("one eraser swipe over several objects is undone with one ctrl+z, even a slow one", async ({
   browser,
 }) => {

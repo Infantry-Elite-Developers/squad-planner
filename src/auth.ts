@@ -1,3 +1,5 @@
+import { saveRoom } from "./live";
+
 export type Me = {
   id: string;
   name: string;
@@ -99,6 +101,7 @@ export function restore() {
 
 export async function logout() {
   await fetch("/api/auth/logout", { method: "POST" });
+  saveRoom(null);
   location.reload();
 }
 
