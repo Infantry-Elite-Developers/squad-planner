@@ -290,6 +290,10 @@ export default function App({ me }: { me: Me | null }) {
   const [teams, setTeams] = useState<Teams>(init?.teams ?? NO_TEAMS);
   const [losses, setLosses] = useState<Loss[]>(init?.losses ?? []);
   const [gnames, setGnames] = useState<Record<string, Record<number, string>>>(init?.gnames ?? {});
+  const swapTeams = useCallback(() => {
+    setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
+    setLosses((prev) => prev.map((l) => ({ ...l, s: l.s === "blue" ? "red" : "blue" })));
+  }, []);
   const prefs = useToolPrefs();
   const { cmdAbility, cmdSize, fireMode, fireColor, fireSize, fireAngle, brushColor, brushWidth } =
     prefs;
@@ -756,7 +760,22 @@ export default function App({ me }: { me: Me | null }) {
     z: {},
   });
   useEffect(() => {
-    loadZones(mapId).then((z) => setCaps({ map: mapId, z }));
+    let on = true;
+    let again = 0;
+    const load = () =>
+      loadZones(mapId).then(
+        (z) => {
+          if (on) setCaps({ map: mapId, z });
+        },
+        () => {
+          if (on) again = window.setTimeout(load, 5000);
+        },
+      );
+    void load();
+    return () => {
+      on = false;
+      clearTimeout(again);
+    };
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
@@ -783,7 +802,7 @@ export default function App({ me }: { me: Me | null }) {
     if (!data) return;
     if (data.mapId !== mapId || data.layerId !== layerId || !Array.isArray(data.picked)) return;
     if (data.side !== 0 && data.side !== 1) return;
-    if (data.side !== us) setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
+    if (data.side !== us) swapTeams();
     setMain(data.side);
     setPicked(nums(data.picked));
   });
@@ -1007,6 +1026,7 @@ export default function App({ me }: { me: Me | null }) {
     setCurPh((p) => ({ ...p, [s.m]: "0" }));
     const sides = teamsOf(s.t);
     if (sides) setTeams(sides);
+    setLosses([]);
     setGnames((p) => ({ ...p, [s.m]: texts(s.gn) }));
     setGcols((p) => ({ ...p, [s.m]: hexes(s.gc) }));
     setZones((p) => ({ ...p, [s.m]: only(s.z, okZone) }));
@@ -1051,10 +1071,11 @@ export default function App({ me }: { me: Me | null }) {
     }
     const turned = !moved && link.sided && link.us !== us;
     if (moved || turned) setMain(link.sided ? link.us : null);
-    setTeams((prev) => {
-      const now = turned ? { blue: prev.red, red: prev.blue } : prev;
-      return fitTeamsToLayer(link.layer, link.team ? { ...now, blue: link.team } : now, link.us);
-    });
+    if (link.map !== mapId) setLosses([]);
+    if (turned) swapTeams();
+    setTeams((prev) =>
+      fitTeamsToLayer(link.layer, link.team ? { ...prev, blue: link.team } : prev, link.us),
+    );
     if (!link.team) return;
     pickTab("teams");
     if (!link.team.faction) flash(tr("Этой деки на слое нет"));
@@ -1271,21 +1292,21 @@ export default function App({ me }: { me: Me | null }) {
     setMapId(id);
     setLayerId(firstLayer(id));
     setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev, 0));
+    setLosses([]);
     setPicked(opening(id, firstLayer(id)));
     setHexOwn({});
     setMain(null);
     setSel([]);
   };
   const chLayer = (id: string) => {
+    if (id === layerId) return;
     const side = layerOf(mapId, id)?.mode === "RAAS" ? null : main;
     setLayerId(id);
     setPicked(opening(mapId, id));
     setHexOwn({});
     setMain(side);
-    setTeams((prev) => {
-      const flip = side === null && us === 1;
-      return fitTeamsToLayer(id, flip ? { blue: prev.red, red: prev.blue } : prev, side ?? 0);
-    });
+    if (side === null && us === 1) swapTeams();
+    setTeams((prev) => fitTeamsToLayer(id, prev, side ?? 0));
   };
   const openWanted = useEffectEvent(() => {
     const w = wanted.current;
@@ -1297,7 +1318,6 @@ export default function App({ me }: { me: Me | null }) {
     setHexOwn({});
     if (layer?.mode === "RAAS") return setPicked(advance(layer, [], us));
     setPicked(opening(mapId, layerId));
-    setMain(0);
   };
   const toggle = useCallback(
     (i: number) => {
@@ -1313,15 +1333,16 @@ export default function App({ me }: { me: Me | null }) {
   );
   const pickMain = useCallback(
     (i: 0 | 1) => {
+      if (i === main) return;
       if (i !== us) {
-        setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
+        swapTeams();
       }
       setMain(i);
       if (!layer || !randomized(layer)) return;
-      if (layer.mode === "Invasion" && i !== us) return;
+      if (layer.mode === "Invasion") return;
       setPicked(advance(layer, [], countFrom(layer, i)));
     },
-    [layer, us],
+    [layer, main, us, swapTeams],
   );
   const flipHex = useCallback(
     (n: number) => {
@@ -1356,7 +1377,7 @@ export default function App({ me }: { me: Me | null }) {
           picked={picked}
           us={layer.mode === "RAAS" ? main : us}
           own={hexOwn}
-          onHex={tool === "pan" ? flipHex : undefined}
+          onHex={tool === "pan" && !navigatorOpen ? flipHex : undefined}
           onToggle={toggle}
           onDrop={dropPoint}
           onUs={pickMain}
@@ -1374,6 +1395,7 @@ export default function App({ me }: { me: Me | null }) {
       us,
       hexOwn,
       tool,
+      navigatorOpen,
       flipHex,
       toggle,
       dropPoint,

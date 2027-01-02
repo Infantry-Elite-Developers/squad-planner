@@ -353,6 +353,27 @@ body {
 .stage[data-tool="cmd"] .leaflet-interactive {
   pointer-events: none;
 }
+.stage:is(
+    [data-tool="select"],
+    [data-tool="strike"],
+    [data-tool="brush"],
+    [data-tool="mark"],
+    [data-tool="fire"],
+    [data-tool="eraser"]
+  )
+  :is(.flag-icon, .mainpt, .main-part),
+.stage:is(
+    [data-tool="select"],
+    [data-tool="strike"],
+    [data-tool="brush"],
+    [data-tool="mark"],
+    [data-tool="fire"],
+    [data-tool="eraser"]
+  )
+  :is(.flag-icon, .mainpt)
+  * {
+  pointer-events: none;
+}
 .stage .leaflet-bar a {
   background: var(--sp-bg-panel);
   color: var(--sp-text);
