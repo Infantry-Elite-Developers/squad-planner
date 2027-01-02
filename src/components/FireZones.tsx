@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, type DivIcon, type LeafletEventHandlerFnMap } from "leaflet";
-import { suppressNextClick } from "../dom";
+import { ctrlTap, suppressNextClick } from "../dom";
 import { isFire, type FireMode, type FireZone, type Zone } from "../cmd";
 import { tr } from "../i18n";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
-import type { ToolId } from "../tools";
+import { draws, type ToolId } from "../tools";
 import { TOUCH } from "../touch";
 
 const ORANGE = "#ff8a1f";
@@ -142,9 +142,10 @@ type ShapeProps = {
   preview?: boolean;
   onEdit?: (z: FireZone) => void;
   onRemove?: (id: string) => void;
+  busy?: RefObject<boolean>;
 };
 
-function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: ShapeProps) {
+function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove, busy }: ShapeProps) {
   const [drag, setDrag] = useState<FireZone | null>(null);
   const [hot, setHot] = useState(false);
   const away = useRef(0);
@@ -208,7 +209,10 @@ function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: Sha
               near();
             }
           },
-          contextmenu: () => onRemove(z.id),
+          contextmenu: (e) => {
+            if (ctrlTap(e.originalEvent) || busy?.current) return;
+            if (!draws(tool) || tool === "fire") onRemove(z.id);
+          },
           mouseover: near,
           mouseout: leave,
         };
@@ -347,6 +351,7 @@ function Maker({
   angle,
   width,
   height,
+  busy,
   onAdd,
 }: {
   mode: FireMode;
@@ -355,11 +360,19 @@ function Maker({
   angle: number;
   width: number;
   height: number;
+  busy: RefObject<boolean>;
   onAdd: (z: Zone) => void;
 }) {
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
   const [cur, setCur] = useState<Point | null>(null);
+
+  useEffect(() => {
+    busy.current = !!a;
+    return () => {
+      busy.current = false;
+    };
+  }, [a, busy]);
 
   useEffect(() => {
     map.doubleClickZoom.disable();
@@ -449,6 +462,7 @@ export default function FireZones({
   onEdit,
   onRemove,
 }: Props) {
+  const busy = useRef(false);
   return (
     <>
       {zones.filter(isFire).map((z) => (
@@ -460,6 +474,7 @@ export default function FireZones({
           height={height}
           onEdit={onEdit}
           onRemove={onRemove}
+          busy={busy}
         />
       ))}
       {tool === "fire" && (
@@ -471,6 +486,7 @@ export default function FireZones({
           angle={angle}
           width={width}
           height={height}
+          busy={busy}
           onAdd={onAdd}
         />
       )}

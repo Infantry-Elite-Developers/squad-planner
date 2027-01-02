@@ -341,6 +341,11 @@ body {
     left: 2px;
   }
 }
+.stage[data-tool="strike"] .obj-marker,
+.stage[data-tool="mark"] .obj-marker,
+.stage[data-tool="fire"] .obj-marker {
+  pointer-events: none;
+}
 .stage.drawing .leaflet-container {
   cursor: crosshair;
 }

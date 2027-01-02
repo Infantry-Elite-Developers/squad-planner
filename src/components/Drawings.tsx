@@ -3,12 +3,12 @@ import { useScale } from "../scale";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Marker, Polygon, Polyline, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, DomEvent, LineUtil, point, type LeafletMouseEvent } from "leaflet";
-import { suppressNextClick } from "../dom";
+import { ctrlTap, suppressNextClick } from "../dom";
 import { TrashIcon } from "./Icons";
 import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { sideInfo, type Side } from "../objects";
-import type { ToolId } from "../tools";
+import { draws, type ToolId } from "../tools";
 import {
   flipStops,
   fmtLen,
@@ -277,6 +277,7 @@ function Line({
   );
   const body = hit ? ll(strike(pts, scale)) : [];
   const Hit = hit ? Polygon : Polyline;
+  const live = !dim && !draws(tool) && tool !== "place" && tool !== "calc";
   const bend = (i: number, q: Point) => [...d.pts.slice(0, i), q, ...d.pts.slice(i)];
   return (
     <>
@@ -324,6 +325,7 @@ function Line({
         positions={hit ? body : pos}
         bubblingMouseEvents={false}
         pathOptions={{
+          interactive: live,
           color: "#000",
           weight: TOUCH ? Math.max(28, weight + 16) : Math.max(16, weight + 10),
           opacity: 0,
@@ -340,7 +342,7 @@ function Line({
               onSelect([d.id], ctrl || tool === "select");
             } else if (tool === "pan") onSelect([d.id], false);
           },
-          contextmenu: () => onRemove(d.id),
+          contextmenu: (e) => (ctrlTap(e.originalEvent) ? onSelect([d.id], true) : onRemove(d.id)),
         }}
       >
         {!hit && !free && (

@@ -8,13 +8,13 @@ import {
   type LeafletMouseEvent,
   type Marker as LeafletMarker,
 } from "leaflet";
-import { suppressNextClick } from "../dom";
+import { ctrlTap, suppressNextClick } from "../dom";
 import { useTint } from "../tint";
 import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { iconUrl, sideInfo, type Placed } from "../objects";
 import { Name } from "../labels";
-import type { ToolId } from "../tools";
+import { draws, type ToolId } from "../tools";
 
 const FOB_RADIUS = 150;
 const ICON_SIZE = 32;
@@ -163,7 +163,11 @@ function ObjectMarker({
             else if (tool === "pan" || tool === "select")
               onSelect([o.id], e.originalEvent.ctrlKey || tool === "select");
           },
-          contextmenu: () => onRemove(o.id),
+          contextmenu: (e) => {
+            if (draws(tool)) return;
+            if (ctrlTap(e.originalEvent)) onSelect([o.id], true);
+            else onRemove(o.id);
+          },
           mouseover: () => onHover(o.id),
           mouseout: () => onHover(null),
         }}

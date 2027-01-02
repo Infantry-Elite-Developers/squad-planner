@@ -55,7 +55,7 @@ import {
 import GunNums from "./GunNums";
 import type { Crews } from "../crews";
 import type { Peer } from "../live";
-import { suppressNextClick } from "../dom";
+import { ctrlTap, suppressNextClick } from "../dom";
 import { endPreview, onPreview, preview } from "../drag";
 import { ArcIcon } from "./Icons";
 import { tr } from "../i18n";
@@ -507,7 +507,9 @@ function GunMark({ g, at, mine, crew, toward, width, height, onMove, calc }: Gun
           calc.moveGun(g.id, fit(held(e), width, height));
           onMove(g.id, null);
         },
-        contextmenu: () => calc.dropGun(g.id),
+        contextmenu: (e) => {
+          if (!ctrlTap(e.originalEvent)) calc.dropGun(g.id);
+        },
       }}
     >
       <Tooltip direction="top" offset={[0, -4]}>
@@ -816,7 +818,9 @@ export default function CalcLayer({
                 onAim(m.id);
                 setDrag(null);
               },
-              contextmenu: () => calc.remove(m.id),
+              contextmenu: (e) => {
+                if (!ctrlTap(e.originalEvent)) calc.remove(m.id);
+              },
             }}
           >
             {(m.name || s || (!calc.gun && calc.guns.length > 0)) && (
