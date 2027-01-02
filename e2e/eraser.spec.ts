@@ -78,11 +78,15 @@ test("a squad icon that failed to load once gets its colour later", async ({ bro
   await p.route("**/*genericinfantry*.svg", (r) =>
     r.request().resourceType() === "fetch" && !failed++
       ? r.fulfill({ status: 502, contentType: "text/html", body: "<h1>Bad gateway</h1>" })
-      : r.continue(),
+      : r.fulfill({
+          status: 200,
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#00aaff"/></svg>',
+        }),
   );
   await p.reload();
   const img = p.locator(".obj-marker img");
   await expect.poll(() => failed).toBeGreaterThan(0);
   await expect(img).toHaveAttribute("src", /^data:image\/svg/, { timeout: 15000 });
-  expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
