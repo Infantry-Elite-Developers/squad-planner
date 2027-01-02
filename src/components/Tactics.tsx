@@ -305,7 +305,9 @@ export default function Tactics({
       const n = e.target as Node;
       if (!pop.current?.contains(n) && !anchor.current?.contains(n)) setMenu(null);
     };
-    const shut = () => setMenu(null);
+    const shut = (e: Event) => {
+      if (e.type === "resize" || !pop.current?.contains(e.target as Node)) setMenu(null);
+    };
     document.addEventListener("mousedown", out);
     document.addEventListener("scroll", shut, true);
     window.addEventListener("resize", shut);
