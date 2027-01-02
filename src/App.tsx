@@ -498,6 +498,10 @@ export default function App({ me }: { me: Me | null }) {
     name: string;
     id?: string;
   } | null>(null);
+  const enter = (r: Room) => {
+    setTac((t) => (t?.id === r.id ? t : null));
+    setRoom(r);
+  };
   const [pend, setPend] = useState<{ to: string | null } | null>(null);
   const [saving, setSaving] = useState(false);
   const saved = useRef<Record<string, string>>({});
@@ -2657,7 +2661,7 @@ export default function App({ me }: { me: Me | null }) {
               flash={flash}
               onJoin={(n) => {
                 if (n.map !== mapId) chMap(n.map);
-                setRoom({ id: n.id, name: n.name, map: n.map });
+                enter({ id: n.id, name: n.name, map: n.map });
               }}
             />
           )}
@@ -2819,7 +2823,7 @@ export default function App({ me }: { me: Me | null }) {
                 live={room?.id ?? null}
                 onLive={(t, view) => {
                   if (t.map !== mapId) chMap(t.map);
-                  setRoom({ id: t.id, name: t.name, map: t.map, view });
+                  enter({ id: t.id, name: t.name, map: t.map, view });
                 }}
               />
             }
