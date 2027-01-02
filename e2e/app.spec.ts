@@ -1043,6 +1043,42 @@ test("the plus in an online tactic leaves the room and keeps the tactic", async 
   await expect.poll(() => count(p)).toBe(1);
 });
 
+test("after someone else's online tactic the plan is not saved into the one opened before", async ({
+  browser,
+}) => {
+  const mine = uniq("E2E mine");
+  const other = uniq("E2E other");
+  const p = await open(browser, "a");
+  await api(p, "POST", "/api/tactics", { name: mine, plan: plan() });
+  const two = [...plan().o, { ...plan().o[0], id: "two", x: 1500 }];
+  await api(p, "POST", "/api/tactics", { name: other, plan: { ...plan(), o: two } });
+  await tactics(p);
+  await p.locator(".tac-open", { hasText: mine }).click();
+  await expect(p.locator(".tac-list > li.active")).toContainText(mine);
+  await online(p, other, "Редактировать вместе онлайн");
+  await p.locator(".dialog button", { hasText: "Открыть онлайн" }).click();
+  await expect.poll(() => count(p)).toBe(2);
+  await p.locator(".live-bar button", { hasText: "Выйти" }).click();
+  await expect(p.locator(".tac-list > li.active")).toHaveCount(0);
+  await p.click(".tac-new");
+  await expect(p.locator(".dialog.save-ask input")).toBeVisible();
+  await expect(p.locator(".dialog.save-ask p")).not.toContainText(mine);
+});
+
+test("an open tactic stays open after editing it online", async ({ browser }) => {
+  const name = uniq("E2E same");
+  const p = await open(browser, "a");
+  await api(p, "POST", "/api/tactics", { name, plan: plan() });
+  await tactics(p);
+  await p.locator(".tac-open", { hasText: name }).click();
+  await expect(p.locator(".tac-list > li.active")).toContainText(name);
+  await online(p, name, "Редактировать вместе онлайн");
+  await p.locator(".dialog button", { hasText: "Открыть онлайн" }).click();
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await p.locator(".live-bar button", { hasText: "Выйти" }).click();
+  await expect(p.locator(".tac-list > li.active")).toContainText(name);
+});
+
 test("the tactics guide opens from the tactic menu, the list header and for guests", async ({
   browser,
 }) => {
