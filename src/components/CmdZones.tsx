@@ -5,10 +5,10 @@ import {
   BUFFER,
   CARPET_WIDTH,
   clampEnd,
-  abilityRange,
   abilityIcon,
   abilityInfo,
   isCircle,
+  sizeOf,
   isFire,
   strikeOf,
   stripCorners,
@@ -199,9 +199,8 @@ function Maker({
   onAdd: (z: Zone) => void;
 }) {
   const { kind } = abilityInfo(ability);
-  const info = abilityRange(ability);
   const circle = isCircle(kind);
-  const fixedSize = info.min === info.max ? info.min : size;
+  const fixedSize = sizeOf(ability, size);
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
   const [cur, setCur] = useState<Point | null>(null);
@@ -217,20 +216,20 @@ function Maker({
     if (fixedSize > 0) {
       const r = fixedSize / (circle ? 2 : 1);
       const d = Math.hypot(to.x - start.x, to.y - start.y);
-      const raw = d
+      return d
         ? {
             x: start.x + ((to.x - start.x) * r) / d,
             y: start.y + ((to.y - start.y) * r) / d,
           }
         : { x: start.x + r, y: start.y };
-      return fit(raw, width, height);
     }
-    return fit(clampEnd(ability, start, to), width, height);
+    return clampEnd(ability, start, to);
   };
 
   useMapEvents({
     click(e) {
-      const p = fit(fromLatLng(e.latlng), width, height);
+      const to = fromLatLng(e.latlng);
+      const p = fit(to, width, height);
       if (circle && fixedSize > 0) {
         onAdd({
           id: crypto.randomUUID(),
@@ -251,13 +250,13 @@ function Maker({
         kind,
         v: ability,
         a,
-        b: endOf(a, p),
+        b: endOf(a, to),
       });
       setA(null);
       setCur(null);
     },
     mousemove(e) {
-      if (a) setCur(fit(fromLatLng(e.latlng), width, height));
+      if (a) setCur(fromLatLng(e.latlng));
     },
     contextmenu() {
       setA(null);
@@ -311,7 +310,7 @@ export default function CmdZones({
         ))}
       {tool === "cmd" && ability && (
         <Maker
-          key={ability}
+          key={`${ability}|${size}`}
           ability={ability}
           size={size}
           width={width}

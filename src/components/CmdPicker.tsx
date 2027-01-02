@@ -7,6 +7,8 @@ import {
   abilityRange,
   cmdSides,
   isCircle,
+  sizeOf,
+  sizeSteps,
   teamCmd,
 } from "../cmd";
 import { sideInfo } from "../objects";
@@ -26,14 +28,6 @@ const KINDS = [
   { name: "Разведка БПЛА", kinds: ["uav"] },
 ];
 
-const sizeSteps = (ability: string) => {
-  const { min, max } = abilityRange(ability);
-  if (min === max) return [min];
-  const mid1 = Math.round((min + (max - min) / 3) / 5) * 5;
-  const mid2 = Math.round((min + ((max - min) * 2) / 3) / 5) * 5;
-  return [...new Set([min, mid1, mid2, max])];
-};
-
 const grouped = (ids: string[], f: (id: string) => ReactNode) =>
   KINDS.map((g) => {
     const list = ids.filter((id) => g.kinds.includes(abilityInfo(id).kind));
@@ -51,16 +45,14 @@ export default function CmdPicker({ pick, teams, size, onChange, onSize }: Props
   const info = ability ? abilityRange(ability) : null;
   const steps = info ? sizeSteps(ability) : [];
   const fixed = info ? info.min === info.max : false;
-  const activeSize = fixed && info ? info.min : size;
+  const activeSize = info ? sizeOf(ability, size) : 0;
   const btn = (id: string, key = id) => (
     <button
       key={key}
       className={key === pick ? "mv cmd-btn active" : "mv cmd-btn"}
       onClick={() => {
         onChange(key);
-        const c = abilityRange(id);
-        if (c.min === c.max) onSize(c.min);
-        else if (size && (size < c.min || size > c.max)) onSize(0);
+        onSize(sizeOf(id, size));
       }}
     >
       <img src={abilityIcon(id)} alt="" />

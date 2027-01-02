@@ -219,30 +219,36 @@ function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: Sha
     move: (p: Point) => FireZone,
     icon = knob,
     drop?: () => FireZone | null,
-  ) => (
-    <Marker
-      key={key}
-      position={pos}
-      icon={icon}
-      draggable
-      zIndexOffset={1000}
-      bubblingMouseEvents={false}
-      eventHandlers={{
-        mouseover: near,
-        mouseout: leave,
-        drag: (e) => setDrag(move(fit(fromLatLng(e.target.getLatLng()), width, height))),
-        dragend: (e) => {
-          suppressNextClick();
-          onEdit!(move(fit(fromLatLng(e.target.getLatLng()), width, height)));
-          setDrag(null);
-        },
-        contextmenu: () => {
-          const next = drop?.();
-          if (next) onEdit!(next);
-        },
-      }}
-    />
-  );
+  ) => {
+    const spot = (ll: Parameters<typeof fromLatLng>[0]) => {
+      const p = fromLatLng(ll);
+      return key === "b" || key === "w" ? p : fit(p, width, height);
+    };
+    return (
+      <Marker
+        key={key}
+        position={pos}
+        icon={icon}
+        draggable
+        zIndexOffset={1000}
+        bubblingMouseEvents={false}
+        eventHandlers={{
+          mouseover: near,
+          mouseout: leave,
+          drag: (e) => setDrag(move(spot(e.target.getLatLng()))),
+          dragend: (e) => {
+            suppressNextClick();
+            onEdit!(move(spot(e.target.getLatLng())));
+            setDrag(null);
+          },
+          contextmenu: () => {
+            const next = drop?.();
+            if (next) onEdit!(next);
+          },
+        }}
+      />
+    );
+  };
 
   if (z.kind === "sector") {
     const r = dist(z.a, z.b);
@@ -253,12 +259,12 @@ function Shape({ z: saved, tool, width, height, preview, onEdit, onRemove }: Sha
       return {
         ...saved,
         a: fit(p, width, height),
-        b: fit({ x: saved.b.x + dx, y: saved.b.y + dy }, width, height),
+        b: { x: saved.b.x + dx, y: saved.b.y + dy },
       };
     };
     const reach = (p: Point) => ({
       ...saved,
-      b: fit(clamp(saved.a, p), width, height),
+      b: clamp(saved.a, p),
     });
     const widen = (p: Point) => {
       const w = Math.abs(((deg(saved.a, p) - deg(saved.a, saved.b) + 540) % 360) - 180);
@@ -372,9 +378,9 @@ function Maker({
     if (size > 0) {
       const r = mode === "sector" ? size : size / 2;
       const d = dist(start, to);
-      return fit(at(start, r, d ? deg(start, to) : 0), width, height);
+      return at(start, r, d ? deg(start, to) : 0);
     }
-    return fit(clamp(start, to), width, height);
+    return clamp(start, to);
   };
 
   const make = (a: Point, p: Point, id: string): FireZone => {
@@ -395,7 +401,8 @@ function Maker({
 
   useMapEvents({
     click(e) {
-      const p = fit(fromLatLng(e.latlng), width, height);
+      const to = fromLatLng(e.latlng);
+      const p = fit(to, width, height);
       if (mode !== "sector" && size > 0) {
         onAdd(make(p, p, crypto.randomUUID()));
         return;
@@ -405,12 +412,12 @@ function Maker({
         setCur(p);
         return;
       }
-      onAdd(make(a, p, crypto.randomUUID()));
+      onAdd(make(a, to, crypto.randomUUID()));
       setA(null);
       setCur(null);
     },
     mousemove(e) {
-      if (a) setCur(fit(fromLatLng(e.latlng), width, height));
+      if (a) setCur(fromLatLng(e.latlng));
     },
     contextmenu() {
       setA(null);
@@ -464,7 +471,7 @@ export default function FireZones({
       ))}
       {tool === "fire" && (
         <Maker
-          key={mode}
+          key={`${mode}|${size}`}
           mode={mode}
           color={color}
           size={size}
