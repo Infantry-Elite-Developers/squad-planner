@@ -1795,7 +1795,7 @@ export default function App({ me }: { me: Me | null }) {
     setSel(ids);
     setArmed(n && !ids.length ? n : null);
   };
-  const arrange = (units: Placed[], shape: Spot[], soft: boolean) => {
+  const arrange = (n: number, units: Placed[], shape: Spot[], soft: boolean) => {
     const pos = new Map(settle(units, shape, map.width, map.height).map((p) => [p.id, p]));
     if (soft) hist.soft();
     edit((list) =>
@@ -1804,7 +1804,7 @@ export default function App({ me }: { me: Me | null }) {
         return p ? { ...o, x: p.x, y: p.y } : o;
       }),
     );
-    setSel(shape.map((p) => p.id));
+    setSel([...objects, ...draws].filter((o) => o.g === n).map((o) => o.id));
   };
   const lineUpSquad = (n: number, step = 15, bendAfter = 0, bendDir: 1 | -1 = 1, soft = false) => {
     const inf = objects.filter((o) => o.g === n && objectInfo(o.type).group === "infantry");
@@ -1812,7 +1812,7 @@ export default function App({ me }: { me: Me | null }) {
       if (!soft) flash(tr("В отряде нужно минимум 2 пехотинца"));
       return;
     }
-    arrange(inf, line(inf, step, bendAfter, bendDir), soft);
+    arrange(n, inf, line(inf, step, bendAfter, bendDir), soft);
   };
   const spearheadSquad = (n: number, step = 20, byClass = true, soft = false) => {
     const veh = objects.filter((o) => o.g === n && isGroundVehicle(o.type));
@@ -1824,7 +1824,7 @@ export default function App({ me }: { me: Me | null }) {
       }
       return;
     }
-    arrange(all, spearhead(veh, inf, step, byClass), soft);
+    arrange(n, all, spearhead(veh, inf, step, byClass), soft);
   };
   const renumber = (to: number) => {
     if (!selGroup || to === selGroup) return;

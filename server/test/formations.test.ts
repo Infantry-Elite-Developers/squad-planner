@@ -30,6 +30,21 @@ test("infantry lines up by position with a gap and can bend the line", () => {
   ]);
 });
 
+test("building the spearhead again leaves every vehicle in its place", () => {
+  const veh = ["a", "b", "c", "d"].map((id, i) => unit(id, "map_tank", i * 30, 0));
+  veh.push(unit("logi", "map_truck_logistics", 200, 0), unit("ifv", "map_ifv", 240, 0));
+  let now = veh;
+  let was = "";
+  for (const step of [20, 21, 22, 23]) {
+    const spots = spearhead(now, [], step, true);
+    const order = spots.map((p) => p.id).join(" ");
+    if (was) assert.equal(order, was);
+    was = order;
+    now = spots.map((p) => ({ ...veh.find((v) => v.id === p.id)!, x: p.x, y: p.y }));
+  }
+  assert.ok(was.indexOf("a") < was.indexOf("b") && was.indexOf("b") < was.indexOf("c"));
+});
+
 test("the spearhead keeps armor in the middle and infantry behind it", () => {
   const veh = [
     unit("truck", "map_truck_logistics", 0, 0),
