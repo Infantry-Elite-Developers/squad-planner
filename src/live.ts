@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { Awareness } from "y-protocols/awareness";
 import type { Snap } from "../shared/doc.ts";
 import type { Me } from "./auth";
+import type { Mark } from "./history";
 import type { Conn, Hooks } from "./room";
 import { checkUpdate } from "./update";
 
@@ -38,14 +39,16 @@ type Opts = {
   me: Me | null;
   room: Room | null;
   local: { room: string; snap: Snap } | null;
+  mark: () => Mark;
   full: (s: Snap) => void;
   patch: (c: Change[]) => void;
   fail: () => void;
   closed: (why: string) => void;
   lost: (n: number, ids: string[]) => void;
+  shared: () => void;
 };
 
-export function useLive({ me, room, local, full, patch, fail, closed, lost }: Opts) {
+export function useLive({ me, room, local, mark, full, patch, fail, closed, lost, shared }: Opts) {
   const [peers, setPeers] = useState<Peer[]>([]);
   const [status, setStatus] = useState<Status>("wait");
   const [aw, setAw] = useState<Awareness | null>(null);
@@ -56,12 +59,13 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
     fail,
     closed,
     lost,
+    shared,
     peers: setPeers,
     status: setStatus,
     synced: checkUpdate,
   });
   useLayoutEffect(() => {
-    Object.assign(cb.current, { full, patch, fail, closed, lost });
+    Object.assign(cb.current, { full, patch, fail, closed, lost, shared });
   });
   const id = room?.id;
   const view = !!room?.view;
@@ -88,13 +92,15 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
     };
   }, [id, me, view]);
 
+  const how = useRef(mark);
+  how.current = mark;
   useLayoutEffect(() => {
     const c = conn.current;
-    if (c && local && local.room === c.id) c.local(local.snap);
+    if (c && local && local.room === c.id) c.local(local.snap, how.current());
   }, [local]);
 
   const claim = useCallback((n: number, ids: string[]) => conn.current?.claim(n, ids), []);
-  const undo = useCallback(() => !!conn.current?.undo(), []);
-  const redo = useCallback(() => !!conn.current?.redo(), []);
+  const undo = useCallback(() => conn.current?.undo() ?? null, []);
+  const redo = useCallback(() => conn.current?.redo() ?? null, []);
   return { peers, status, aw, undo, redo, claim };
 }

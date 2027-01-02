@@ -753,6 +753,32 @@ test("a squad renumbered in phase 2 gets the new number in phase 1 too", async (
   await expect.poll(first).toEqual({ g: [5, 5, 5], names: { 5: "Альфа" } });
 });
 
+test("undo on a new map does not touch the plan of the map before", async ({ browser }) => {
+  const p = await open(browser, null);
+  const go = async (name: string) => {
+    await p.locator("button.dropdown[title='Сменить карту']").click();
+    await p.locator(".menu button", { hasText: name }).click();
+    await expect(p.locator("button.dropdown[title='Сменить карту']")).toContainText(name);
+  };
+  await place(p, 520, 420);
+  await place(p, 600, 480);
+  await go("Yehorivka");
+  await p.mouse.move(500, 400);
+  await p.keyboard.press("Control+z");
+  await expect(p.locator(".toast .toast-body")).toHaveText("Нечего отменять");
+  await place(p, 520, 420);
+  await go("Al Basrah");
+  expect(await count(p)).toBe(2);
+  await p.keyboard.press("Control+z");
+  await expect.poll(() => count(p)).toBe(1);
+  await p.keyboard.press("Control+y");
+  await expect.poll(() => count(p)).toBe(2);
+  await go("Yehorivka");
+  expect(await count(p)).toBe(1);
+  await p.keyboard.press("Control+z");
+  await expect.poll(() => count(p)).toBe(0);
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
@@ -2171,6 +2197,47 @@ test("oskil river opens from the map list with its six layers", async ({ browser
   await expect(map).toContainText("Oskil River");
   await p.locator(".topbar button.dropdown[title='Сменить слой']").click();
   await expect(p.locator(".menu button")).toHaveCount(6);
+});
+
+test("undoing a new phase online does not wipe what the others drew in it", async ({ browser }) => {
+  const name = uniq("E2E phase");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  }
+  const phases = (p: Page) => p.locator(".ph").count();
+  await place(a, 520, 420);
+  await expect.poll(() => count(b)).toBe(2);
+  await a.waitForTimeout(700);
+  await a.locator(".ph-add").click();
+  await expect.poll(() => phases(b)).toBe(2);
+  await b.locator(".ph .ph-n").nth(1).click();
+  await place(b, 600, 480);
+  await expect.poll(() => count(a)).toBe(3);
+  await a.keyboard.press("Control+z");
+  await expect(a.locator(".toast .toast-body")).toHaveText(
+    "В этой фазе уже рисуют другие, отменить её нельзя",
+  );
+  await a.waitForTimeout(300);
+  for (const p of [a, b]) {
+    expect(await phases(p)).toBe(2);
+    expect(await count(p)).toBe(3);
+  }
+  await a.locator(".ph .ph-n").first().click();
+  await expect.poll(() => count(a)).toBe(2);
+  await a.keyboard.press("Control+z");
+  await expect.poll(() => count(a)).toBe(1);
+  await a.waitForTimeout(700);
+  await a.locator(".ph-add").click();
+  await expect.poll(() => phases(b)).toBe(3);
+  await a.keyboard.press("Control+z");
+  await expect.poll(() => phases(b)).toBe(2);
 });
 
 test("territory control shows hexes and destruction shows cache zones by phase", async ({
