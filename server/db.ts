@@ -225,6 +225,8 @@ export function open(file: string) {
       insert into report_log (report, status, by, reply, at)
         select id, status, coalesce(by, ''), reply, coalesce(changed, at) from reports where status <> 'open' order by id;
     `);
+  const kcols = db.prepare("pragma table_info(uk)").all() as { name: string }[];
+  if (!kcols.some((c) => c.name === "base")) db.exec("alter table uk add column base text");
   const scols = db.prepare("pragma table_info(sessions)").all() as {
     name: string;
   }[];
@@ -248,10 +250,11 @@ export function open(file: string) {
     ),
     orgOf: db.prepare("select organization from tactics where id = ?"),
     orgTactics: db.prepare("select id from tactics where organization = ? and deleted is null"),
-    ukEdits: db.prepare("select key, value, done from uk order by at"),
+    ukEdits: db.prepare("select key, value, done, base from uk order by at"),
     saveUk: db.prepare(
-      "insert into uk (key, value, done, by, at) values (?, ?, ?, ?, ?) on conflict (key) do update set value = excluded.value, done = excluded.done, by = excluded.by, at = excluded.at",
+      "insert into uk (key, value, done, by, at, base) values (?, ?, ?, ?, ?, ?) on conflict (key) do update set base = excluded.base, value = excluded.value, done = excluded.done, by = excluded.by, at = excluded.at",
     ),
+    baseUk: db.prepare("update uk set base = value where key = ? and value = ?"),
     dropUk: db.prepare("delete from uk where key = ?"),
     own: db.prepare(
       `select ${COLS} from ${FROM} where (? = '' or t.map = ?) and t.deleted is null and t.organization is null and (t.author = ? or exists (select 1 from editors e where e.tactic = t.id and e.user = ?)) order by t.updated desc`,
@@ -816,9 +819,11 @@ export function open(file: string) {
       return r && { ...r, admin: r.admin === 1, clan: r.clan === 1, watch: r.watch === 1 };
     },
     logout: (sid: string) => void q.logout.run(sid),
-    ukEdits: () => q.ukEdits.all() as { key: string; value: string; done: number }[],
-    saveUk: (key: string, value: string, done: boolean, by: string) =>
-      void q.saveUk.run(key, value, done ? 1 : 0, by, Date.now()),
+    ukEdits: () =>
+      q.ukEdits.all() as { key: string; value: string; done: number; base: string | null }[],
+    saveUk: (key: string, value: string, done: boolean, by: string, base: string | null) =>
+      void q.saveUk.run(key, value, done ? 1 : 0, by, Date.now(), base),
+    baseUk: (key: string, value: string) => void q.baseUk.run(key, value),
     dropUk: (key: string) => void q.dropUk.run(key),
     ping: () => !!db.prepare("select 1 as n").get(),
     close: () => db.close(),

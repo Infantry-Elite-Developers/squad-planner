@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { build } from "../app.ts";
 import { server } from "./util.ts";
 
 const KEY = "Орудие {n}";
@@ -64,4 +66,30 @@ test("a string marked as done stays marked even when the draft was fine", async 
   await save("Міномет {n}", false);
   assert.deepEqual(await work(), { [KEY]: { value: "Міномет {n}", done: false } });
   assert.deepEqual(await edits(), { [KEY]: "Міномет {n}" });
+});
+
+test("a text approved as it was gives way when the file gets a newer one", async (t) => {
+  const s = await server();
+  let next: Awaited<ReturnType<typeof build>> | undefined;
+  t.after(async () => {
+    await next?.close();
+    await s.close();
+  });
+  const sid = await s.user("555", "translator");
+  const mine = "Орудие";
+  const save = (key: string, value: string) =>
+    s.call(sid, "POST", "/api/uk", { key, value, done: true });
+  await save(KEY, "Гармата {n}");
+  await save(mine, "Моя гармата");
+  const was = new DatabaseSync(s.file);
+  const old = was.prepare("select * from uk where key = ?").get(KEY) as Record<string, unknown>;
+  assert.equal(old.base, old.value);
+  was.prepare("update uk set value = ?, base = ? where key = ?").run("Стара {n}", "Стара {n}", KEY);
+  was.close();
+
+  next = await build(s.file, false);
+  const shown = (await next.inject({ url: "/api/uk" })).json();
+  assert.deepEqual(shown, { [mine]: "Моя гармата" });
+  const work = (await next.inject({ url: "/api/uk/work", cookies: { sid } })).json();
+  assert.deepEqual(Object.keys(work), [mine]);
 });

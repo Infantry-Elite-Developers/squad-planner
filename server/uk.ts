@@ -20,7 +20,11 @@ export function ukRoute(app: FastifyInstance, db: Db) {
   const uk = read("uk");
   const known = new Set([...uk.keys(), ...read("en").keys()]);
 
-  const edits = () => db.ukEdits().filter((e) => known.has(e.key));
+  for (const e of db.ukEdits()) if (e.value === uk.get(e.key)) db.baseUk(e.key, e.value);
+
+  const stale = (e: { key: string; value: string; base: string | null }) =>
+    e.value === e.base && e.base !== uk.get(e.key);
+  const edits = () => db.ukEdits().filter((e) => known.has(e.key) && !stale(e));
 
   app.get("/api/uk", async (_req, reply) => {
     reply.header("cache-control", "no-cache");
@@ -63,7 +67,7 @@ export function ukRoute(app: FastifyInstance, db: Db) {
       else {
         const bad = ukError(key, value);
         if (bad) return reply.code(400).send({ error: bad });
-        db.saveUk(key, value, done, me.id);
+        db.saveUk(key, value, done, me.id, uk.get(key) ?? null);
       }
       req.log.info(
         { src: "srv", ev: "uk", user: me.id, key, value, done },
