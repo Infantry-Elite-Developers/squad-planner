@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { otherArc, profileFor, type Calc } from "../calc";
+import { arcOf, otherArc, profileFor, type Calc } from "../calc";
 import { tr } from "../i18n";
 import { setProbe, setSpan } from "../probe";
 import { heightAxis, profile, spread, squeeze, ticks } from "../profile";
@@ -93,7 +93,7 @@ export default function Profile({ calc, markId, gunId, phone, onClose }: Props) 
   }, [phone, markId, gunId, ax, ay, bx, by]);
   if (!pick || !p) return null;
 
-  const hi = pick.w.both ? (pick.m.hi ?? pick.w.high) : pick.w.high;
+  const hi = arcOf(pick.w, pick.m);
   const swap = otherArc(pick.w, pick.g, pick.m, hi, z);
   const W = size.w;
   const H = size.h;
