@@ -26,9 +26,13 @@ export function rooms(
       }
     },
     async onAuthenticate({ context, documentName, connectionConfig }) {
-      if (db.canEdit(documentName, context.user)) return;
-      if (!db.canView(documentName, context.user)) throw { reason: "forbidden" };
-      connectionConfig.readOnly = true;
+      const { user, blind } = await current(db, context);
+      if (!user) throw { reason: "forbidden" };
+      if (!db.canEdit(documentName, user)) {
+        if (!db.canView(documentName, user)) throw { reason: blind ? "unavailable" : "forbidden" };
+        connectionConfig.readOnly = true;
+      }
+      return { user };
     },
     async onLoadDocument({ documentName, document }) {
       const state = db.doc(documentName);
@@ -105,3 +109,11 @@ export const recheck = (r: Rooms, db: Db, id: string) =>
     if (!db.canView(id, conn.context?.user ?? null))
       conn.close({ code: 4403, reason: "hidden" } as CloseEvent);
   });
+
+async function current(db: Db, { user, sid }: Ctx) {
+  if (!sid) return { user, blind: false };
+  const now = db.session(sid);
+  const checked = now ? await refreshSession(db, sid, now) : null;
+  if (checked !== "unavailable") return { user: checked, blind: false };
+  return { user: { ...now!, admin: false, clan: false }, blind: true };
+}
