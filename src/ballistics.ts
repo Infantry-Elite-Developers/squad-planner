@@ -109,8 +109,6 @@ const gun = (
 
 const V = "vehicles/";
 const D = "deployables/";
-const WIDE: [number, number] = [-45, 135];
-const TRIPOD: [number, number] = [-20, 60];
 const AGS: [number, number] = [-13, 85];
 const QLZ: [number, number] = [-14, 55];
 
@@ -131,11 +129,10 @@ export const WEAPONS: Weapon[] = [
     "Technical Mortar",
     "MEI · WPMC",
     V + "map_jeep_artillery",
-    WIDE,
+    [40, 88.8],
     2.5,
     {
       high: true,
-      both: true,
       tilt: 5,
       min: 51,
     },
@@ -146,9 +143,9 @@ export const WEAPONS: Weapon[] = [
     "M1064A3 M121",
     "USA · TLF (M113A2T M121)",
     V + "T_map_trackedapc_artillery",
-    [-45, 85.3],
+    [50, 85],
     3,
-    { high: true, both: true, min: 340 },
+    { high: true, min: 340 },
   ),
   gun("hellcannon", "mortar", "Hell Cannon", "MEI", D + "deployable_hellcannon", [10, 90], 1.5, {
     high: true,
@@ -159,11 +156,19 @@ export const WEAPONS: Weapon[] = [
     salvo: 32,
     min: 12,
   }),
-  gun("tech-ub32", "rocket", "Technical UB32", "MEI · IMF", V + "map_jeep_artillery", WIDE, 2.5, {
-    both: true,
-    salvo: 32,
-    min: 12,
-  }),
+  gun(
+    "tech-ub32",
+    "rocket",
+    "Technical UB32",
+    "MEI · IMF",
+    V + "map_jeep_artillery",
+    [0, 50],
+    2.5,
+    {
+      salvo: 32,
+      min: 12,
+    },
+  ),
   gun("brdm-ub32", "rocket", "BRDM-2 UB-32", "GFI", V + "map_jeep_turret", [-5, 60], 2.15, {
     both: true,
     salvo: 32,
@@ -174,8 +179,7 @@ export const WEAPONS: Weapon[] = [
     salvo: 32,
     min: 12,
   }),
-  gun("grad", "rocket", "BM21 Grad", "AFU · IMF", V + "T_map_truck_artillery", WIDE, 3, {
-    both: true,
+  gun("grad", "rocket", "BM21 Grad", "AFU · IMF", V + "T_map_truck_artillery", [0, 40.8], 3, {
     salvo: 40,
     min: 100,
   }),
@@ -185,7 +189,7 @@ export const WEAPONS: Weapon[] = [
     "Mk19 / C16 / L134A1",
     "ADF · BAF · CAF · TLF · USA · USMC · WPMC",
     D + "deployable_GMG",
-    TRIPOD,
+    [-35, 20],
     1,
   ),
   gun("m1151-mk19", "agl", "M1151 Mk19", "USA · USMC", V + "map_jeep", [-20, 30], 2.22),
@@ -215,7 +219,7 @@ export const WEAPONS: Weapon[] = [
   gun("rhib-ags", "agl", "RHIB AGS-17", "VDV · AFU · RGF", V + "T_map_boat_openturret", AGS, 1.33, {
     both: true,
   }),
-  gun("qlz87", "agl", "QLZ-87", "PLA · PLAAGF · PLANMC", D + "deployable_GMG", TRIPOD, 1),
+  gun("qlz87", "agl", "QLZ-87", "PLA · PLAAGF · PLANMC", D + "deployable_GMG", [-22.5, 45], 1),
   gun("csk-qlz", "agl", "CSK131 QLZ87", "PLA", V + "map_jeep", QLZ, 2.28),
   gun("lynx-qlz", "agl", "Lynx8x8 QLZ87", "PLA · PLAAGF · PLANMC", V + "map_jeep", QLZ, 1.83),
   gun("zsl92-qlz", "agl", "ZSL92A QLZ87", "PLA · PLAAGF", V + "map_apc", QLZ, 2.39),
@@ -338,7 +342,10 @@ function far(w: Weapon) {
   return (s.v - end) * w.decT + end ** 2 / G / w.gs;
 }
 
-export function reach(w: Weapon, high = w.high) {
+export function reach(w: Weapon, high?: boolean): number {
+  if (high === undefined) {
+    return w.both ? Math.max(reach(w, true), reach(w, false)) : reach(w, w.high);
+  }
   const at = (d: number) =>
     !isNaN(solve(w, { x: 0, y: 0, z: 0 }, { x: d, y: 0, z: 0 }, high).angle);
   let d = w.dec ? 1.5 * far(w) : far(w);
@@ -455,20 +462,17 @@ export function solve(w: Weapon, from: Spot, to: Spot, high: boolean): Solution 
   if (bearing < 0) bearing += 360;
   const v = speed(w, dist);
   const dh = to.z - from.z;
-  let angle: number;
+  let th: number;
   let tof: number;
   if (w.dec) {
-    const th = lob(w, dist, dh, high);
-    angle = th - rad(w.tilt);
+    th = lob(w, dist, dh, high);
     tof = path(w, th, 0).time(dist);
   } else {
     const p = Math.sqrt(v ** 4 - g * (g * dist ** 2 + 2 * (dh - w.lift) * v ** 2));
-    angle = Math.atan((v ** 2 + (high ? p : -p)) / (g * dist)) - rad(w.tilt);
-    const sin = Math.sin(angle);
-    let t = v * sin + Math.sqrt(v ** 2 * sin ** 2 + 2 * g * -dh);
-    if (isNaN(t)) t = v * sin + Math.sqrt(v ** 2 * sin ** 2);
-    tof = t / g;
+    th = Math.atan((v ** 2 + (high ? p : -p)) / (g * dist));
+    tof = dist / (v * Math.cos(th));
   }
+  let angle = th - rad(w.tilt);
   if (!(deg(angle) >= w.limits[0] && deg(angle) <= w.limits[1])) angle = NaN;
   if (!(tof <= w.life)) angle = NaN;
   const moa = rad(w.shell.moa / 60);
@@ -483,12 +487,8 @@ export function aim(w: Weapon, angle: number) {
   if (isNaN(angle)) return "";
   const d = deg(angle);
   if (w.unit === "mil") return (d / (360 / 6400)).toFixed(0);
-  if (w.unit === "deg") return d.toFixed(1);
-  let a = Math.floor(d);
-  let m = Math.round((d - a) * 60);
-  if (m === 60) {
-    a += 1;
-    m = 0;
-  }
-  return `${a}°${String(m).padStart(2, "0")}'`;
+  if (w.unit === "deg") return d.toFixed(1).replace(/^-(0\.0)$/, "$1");
+  const m = Math.round(Math.abs(d) * 60);
+  const minus = d < 0 && m > 0 ? "-" : "";
+  return `${minus}${Math.floor(m / 60)}°${String(m % 60).padStart(2, "0")}'`;
 }
