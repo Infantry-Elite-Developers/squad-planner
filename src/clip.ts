@@ -20,6 +20,11 @@ const bounds = (clip: Clip) => {
 const fit = (d: number, lo: number, hi: number, size: number) =>
   Math.max(Math.min(d, size - 1 - hi), -lo);
 
+export function keepIn(pts: At[], by: At, width: number, height: number): At {
+  const b = bounds({ map: "", objs: pts.map((p) => ({ id: "", ...p })), lines: [] });
+  return { x: fit(by.x, b.x0, b.x1, width), y: fit(by.y, b.y0, b.y1, height) };
+}
+
 export function shiftTo(clip: Clip, at: At, width: number, height: number): At {
   const b = bounds(clip);
   return {
@@ -28,11 +33,11 @@ export function shiftTo(clip: Clip, at: At, width: number, height: number): At {
   };
 }
 
-export function shiftBeside(clip: Clip, gap: number, width: number): At {
+export function shiftBeside(clip: Clip, gap: number, width: number, height: number): At {
   const b = bounds(clip);
   const step = b.x1 - b.x0 + gap;
-  if (b.x1 + step < width) return { x: step, y: 0 };
-  return { x: b.x0 >= step ? -step : fit(step, b.x0, b.x1, width), y: 0 };
+  const x = b.x1 + step < width || b.x0 < step ? step : -step;
+  return { x: fit(x, b.x0, b.x1, width), y: fit(0, b.y0, b.y1, height) };
 }
 
 export function regroup(clip: Clip, here: Set<number>, used: Set<number>, same: boolean) {

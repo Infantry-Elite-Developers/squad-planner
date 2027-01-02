@@ -165,9 +165,9 @@ const isShut = (v: unknown): v is { l: boolean; r: boolean } =>
   isBool((v as { l: unknown }).l) &&
   isBool((v as { r: unknown }).r);
 import { stop, setMapK } from "./sim";
-import { savePng } from "./exportImage.ts";
+import { mapCenter, savePng } from "./exportImage.ts";
 import { Coord, cursorAt, setCursor } from "./cursor";
-import { copyOf, regroup, shiftBeside, shiftTo, type Clip } from "./clip";
+import { copyOf, keepIn, regroup, shiftBeside, shiftTo, type Clip } from "./clip";
 import { LabelsCtx } from "./labels";
 import { okLoss, type Loss } from "./losses";
 import { useHistory } from "./history";
@@ -261,7 +261,7 @@ export default function App({ me }: { me: Me | null }) {
   const [lines, setLines] = useState<Record<string, Drawing[]>>(() => {
     const out: Record<string, Drawing[]> = {};
     for (const [k, v] of Object.entries(init?.lines ?? {}))
-      out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) >= (d.kind === "brush" ? 3 : 10));
+      out[k] = v.filter((d) => d.pts.length > 1 && pathLen(d.pts) > 0);
     return out;
   });
   const [showGrid, setShowGrid] = usePref("grid", true, isBool);
@@ -1520,17 +1520,19 @@ export default function App({ me }: { me: Me | null }) {
   );
   const shift = useCallback(
     (ids: Set<string>, dx: number, dy: number) => {
-      const cx = (x: number) => Math.min(Math.max(x, 0), map.width - 1);
-      const cy = (y: number) => Math.min(Math.max(y, 0), map.height - 1);
-      edit((list) =>
-        list.map((o) => (ids.has(o.id) ? { ...o, x: cx(o.x + dx), y: cy(o.y + dy) } : o)),
-      );
+      const pts = [
+        ...objsRef.current.filter((o) => ids.has(o.id)),
+        ...drawsRef.current.filter((d) => ids.has(d.id)).flatMap((d) => d.pts),
+      ];
+      if (!pts.length) return;
+      const by = keepIn(pts, { x: dx, y: dy }, map.width, map.height);
+      edit((list) => list.map((o) => (ids.has(o.id) ? { ...o, x: o.x + by.x, y: o.y + by.y } : o)));
       editLines((list) =>
         list.map((d) =>
           ids.has(d.id)
             ? {
                 ...d,
-                pts: d.pts.map((p) => ({ x: cx(p.x + dx), y: cy(p.y + dy) })),
+                pts: d.pts.map((p) => ({ x: p.x + by.x, y: p.y + by.y })),
               }
             : d,
         ),
@@ -1728,9 +1730,10 @@ export default function App({ me }: { me: Me | null }) {
     const here = new Set([...objects, ...draws].flatMap((o) => (o.g ? [o.g] : [])));
     const used = new Set([...squadNums, ...mapNums]);
     const { to, full } = regroup(from, here, used, from.map === mapId);
-    const by = at
-      ? shiftTo(from, at, map.width, map.height)
-      : shiftBeside(from, COPY_GAP, map.width);
+    const spot = at ?? (from.map === mapId ? null : mapCenter());
+    const by = spot
+      ? shiftTo(from, spot, map.width, map.height)
+      : shiftBeside(from, COPY_GAP, map.width, map.height);
     const out = copyOf(from, by, to, () => crypto.randomUUID());
     const fresh = [...to.values()];
     editNames((m) => {
@@ -1866,41 +1869,25 @@ export default function App({ me }: { me: Me | null }) {
     [update],
   );
   const turnSel = (deg: number) => {
-    const rad = (deg * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max - 1);
-    edit((list) => {
-      const picked = list.filter((o) => selIds.has(o.id));
-      const cx = picked.reduce((s, o) => s + o.x, 0) / (picked.length || 1);
-      const cy = picked.reduce((s, o) => s + o.y, 0) / (picked.length || 1);
-      return list.map((o) => {
+    const all = [
+      ...objects.filter((o) => selIds.has(o.id)),
+      ...draws.filter((d) => selLn.has(d.id)).flatMap((d) => d.pts),
+    ];
+    const c = {
+      x: all.reduce((s, p) => s + p.x, 0) / all.length,
+      y: all.reduce((s, p) => s + p.y, 0) / all.length,
+    };
+    const by = keepIn(turnPts(all, deg, c), { x: 0, y: 0 }, map.width, map.height);
+    const turn = (pts: Point[]) =>
+      turnPts(pts, deg, c).map((p) => ({ x: p.x + by.x, y: p.y + by.y }));
+    edit((list) =>
+      list.map((o) => {
         if (!selIds.has(o.id)) return o;
         const angle = (((o.angle + deg) % 360) + 360) % 360;
-        if (picked.length < 2) return { ...o, angle };
-        const dx = o.x - cx;
-        const dy = o.y - cy;
-        return {
-          ...o,
-          x: clamp(cx + dx * cos - dy * sin, map.width),
-          y: clamp(cy + dx * sin + dy * cos, map.height),
-          angle,
-        };
-      });
-    });
-    editLines((list) =>
-      list.map((d) =>
-        selLn.has(d.id)
-          ? {
-              ...d,
-              pts: turnPts(d.pts, deg).map((p) => ({
-                x: clamp(p.x, map.width),
-                y: clamp(p.y, map.height),
-              })),
-            }
-          : d,
-      ),
+        return all.length < 2 ? { ...o, angle } : { ...o, ...turn([o])[0], angle };
+      }),
     );
+    editLines((list) => list.map((d) => (selLn.has(d.id) ? { ...d, pts: turn(d.pts) } : d)));
   };
   const drop = useCallback(
     (ids: string[]) =>

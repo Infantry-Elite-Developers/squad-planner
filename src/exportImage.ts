@@ -1,5 +1,6 @@
 import type { Map as LMap } from "leaflet";
 import { tr } from "./i18n";
+import { fromLatLng } from "./map/coords";
 import { TOUCH } from "./touch";
 
 const SKIP = [
@@ -369,6 +370,8 @@ const renderDirectCanvas = async (
 
   return out;
 };
+
+export const mapCenter = () => current && fromLatLng(current.getCenter());
 
 export async function savePng(el: HTMLElement, name: string, w: number, h: number) {
   const map = current;

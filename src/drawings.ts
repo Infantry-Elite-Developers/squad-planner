@@ -150,11 +150,7 @@ export const lagOf = (mvs: MoveClass[], i: number, mapK = 1) => {
 export const endAt = (d: Drawing, mount: boolean, mapK = 1) =>
   Math.max(...lineMoves(d).map((mv, i, all) => arriveAt(d, mount, mv, mapK) + lagOf(all, i, mapK)));
 
-export const turnPts = (pts: Point[], deg: number) => {
-  const xs = pts.map((p) => p.x);
-  const ys = pts.map((p) => p.y);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+export const turnPts = (pts: Point[], deg: number, { x: cx, y: cy }: Point) => {
   const r = (deg * Math.PI) / 180;
   const [cs, sn] = [Math.cos(r), Math.sin(r)];
   return pts.map((p) => ({

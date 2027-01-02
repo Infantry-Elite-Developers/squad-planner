@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { copyOf, regroup, shiftBeside, shiftTo } from "../../src/clip.ts";
+import { copyOf, keepIn, regroup, shiftBeside, shiftTo } from "../../src/clip.ts";
 
 const clip = {
   map: "harju",
@@ -43,7 +43,7 @@ test("a pasted group keeps its formation under the cursor", () => {
 
 test("near the edge the whole group moves back instead of being squashed", () => {
   assert.deepEqual(shiftTo(clip, { x: 3999, y: 0 }, 4000, 4000), { x: 3799, y: -100 });
-  assert.deepEqual(shiftBeside(clip, 30, 4000), { x: 130, y: 0 });
+  assert.deepEqual(shiftBeside(clip, 30, 4000, 4000), { x: 130, y: 0 });
   assert.deepEqual(
     shiftBeside(
       {
@@ -61,9 +61,26 @@ test("near the edge the whole group moves back instead of being squashed", () =>
       },
       30,
       400,
+      400,
     ),
     { x: -120, y: 0 },
   );
+});
+
+test("a group from a bigger map is moved inside a smaller one without changing its shape", () => {
+  const far = {
+    map: "albasrah",
+    objs: [
+      { id: "a", x: 3800, y: 3700 },
+      { id: "b", x: 3700, y: 3600 },
+    ],
+    lines: [],
+  };
+  const by = shiftBeside(far, 30, 1300, 1300);
+  const out = copyOf(far, by, new Map(), id).objs;
+  for (const o of out) assert.ok(o.x >= 0 && o.x < 1300 && o.y >= 0 && o.y < 1300);
+  assert.equal(out[0].x - out[1].x, 100);
+  assert.deepEqual(keepIn(far.objs, { x: 500, y: -50 }, 4000, 4000), { x: 199, y: -50 });
 });
 
 test("a copied squad gets a free number, and keeps its own in a phase without it", () => {
