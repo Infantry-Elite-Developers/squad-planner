@@ -241,7 +241,7 @@ test("the overlay keeps the planner sight and gun marker in sync", async ({ page
 test("the overlay offer downloads right away and stays accessible on mobile", async ({ page }) => {
   const github: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes("github.com")) github.push(r.url());
+    if (new URL(r.url()).hostname === "api.github.com") github.push(r.url());
   });
   await page.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
   const download =
