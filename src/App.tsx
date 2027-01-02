@@ -696,6 +696,10 @@ export default function App({ me }: { me: Me | null }) {
         flash(tr("Недостаточно места. Последние правки не сохранены на сервере"));
         return;
       }
+      if (why === "unavailable") {
+        flash(tr("Discord не отвечает, онлайн закрыт. Зайди чуть позже"));
+        return;
+      }
       flash(
         why === "deleted"
           ? tr("Тактику удалили, онлайн закрыт")

@@ -79,6 +79,7 @@ export async function replace(r: Rooms, db: Db, id: string, plan: Plan) {
 
 export async function sweep(r: Rooms, db: Db) {
   const fresh = new Map<string, User | null>();
+  const blind = new Set<string>();
   for (const [id, doc] of r.documents)
     for (const conn of doc.connections.keys()) {
       const sid = conn.context?.sid;
@@ -86,12 +87,16 @@ export async function sweep(r: Rooms, db: Db) {
       if (!fresh.has(sid)) {
         const u = db.session(sid);
         const checked = u ? await refreshSession(db, sid, u) : null;
-        fresh.set(sid, checked === "unavailable" ? null : checked);
+        if (checked === "unavailable") {
+          blind.add(sid);
+          fresh.set(sid, { ...u!, admin: false, clan: false });
+        } else fresh.set(sid, checked);
       }
       const u = fresh.get(sid);
-      if (u) conn.context.user = u;
+      const out = blind.has(sid);
+      if (u && !out) conn.context.user = u;
       if (!u || !db.canView(id, u) || (!conn.readOnly && !db.canEdit(id, u)))
-        conn.close({ code: 4403, reason: "denied" } as CloseEvent);
+        conn.close({ code: 4403, reason: out ? "unavailable" : "denied" } as CloseEvent);
     }
 }
 
