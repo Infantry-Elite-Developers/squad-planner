@@ -3249,6 +3249,65 @@ test("two crews online share the targets and each gets the numbers for their own
   await expect(a.locator(".calc-mark")).toHaveCount(2);
 });
 
+test("squads with one number made while one editor was offline do not merge", async ({
+  browser,
+}) => {
+  const name = uniq("E2E squads");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  let down = false;
+  const socks: WebSocketRoute[] = [];
+  await a.routeWebSocket(/\/api\/collab/, (ws) => {
+    if (down) return void ws.close();
+    ws.connectToServer();
+    socks.push(ws);
+  });
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  }
+  for (const x of [480, 540, 660, 720]) await place(a, x, 400);
+  await expect.poll(() => count(b)).toBe(5);
+  const group = async (p: Page, x: number, y: number) => {
+    await p.mouse.click(x, 400);
+    await p.keyboard.down("Control");
+    await p.mouse.click(y, 400);
+    await p.keyboard.up("Control");
+    await p.keyboard.press("g");
+    await p.keyboard.press("Escape");
+  };
+  const squads = (p: Page) =>
+    p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("sqp:v1") ?? "{}");
+      const g = (s.plans.albasrah as { x: number; g?: number }[])
+        .filter((o) => o.g)
+        .sort((m, n) => m.x - n.x)
+        .map((o) => o.g);
+      return [g.length, g[0] === g[1], g[2] === g[3], g[0] === g[2]];
+    });
+  down = true;
+  await Promise.all(socks.map((s) => s.close()));
+  await expect(a.locator(".live-bar .live-txt")).toHaveText("Нет связи, переподключаюсь...");
+  await group(a, 480, 540);
+  await group(b, 660, 720);
+  await a.evaluate(() => {
+    const real = Date.now;
+    Date.now = () => real() + 20000;
+  });
+  await b.evaluate(() => {
+    const real = Date.now;
+    Date.now = () => real() + 20000;
+  });
+  down = false;
+  await expect(a.locator(".live-bar .live-txt")).toHaveText("Онлайн", { timeout: 15000 });
+  for (const p of [a, b])
+    await expect.poll(() => squads(p), { timeout: 10000 }).toEqual([4, true, true, false]);
+});
+
 test("a target and a gun dragged online follow the mouse for the others, not jump at the end", async ({
   browser,
 }) => {
