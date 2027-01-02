@@ -586,13 +586,9 @@ function Drawer({
     const el = map.getContainer();
     if (on || brush) map.doubleClickZoom.disable();
     else map.doubleClickZoom.enable();
-    if (brush) {
-      map.dragging.disable();
-      el.style.touchAction = "none";
-    } else {
-      map.dragging.enable();
-      el.style.touchAction = "";
-    }
+    if (!brush) return;
+    map.dragging.disable();
+    el.style.touchAction = "none";
     return () => {
       map.dragging.enable();
       el.style.touchAction = "";

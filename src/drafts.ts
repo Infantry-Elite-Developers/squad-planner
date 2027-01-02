@@ -44,7 +44,7 @@ export function readNotebook(owner: string, init: Saved | null) {
     const raw = sessionStorage.getItem("sqp:notebook:" + owner);
     const navigation = performance.getEntriesByType("navigation")[0] as
       PerformanceNavigationTiming | undefined;
-    if (raw && navigation?.type === "reload") {
+    if (raw && (navigation?.type === "reload" || navigation?.type === "back_forward")) {
       const parsed = JSON.parse(raw);
       const guns = Object.fromEntries(MAPS.map(({ id }) => [id, only(parsed.guns?.[id], okGun)]));
       const marks = Object.fromEntries(

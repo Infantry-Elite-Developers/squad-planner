@@ -143,6 +143,7 @@ import {
 import { useCrews } from "./crews";
 import { localFault, type Fault } from "./localAccess";
 import { PHONE, TOUCH, undoText } from "./touch";
+import { isTyping } from "./typing";
 import { trail, useTrail } from "./trail";
 import { useDeskNotices } from "./deskNotices";
 import { useNotices } from "./notices";
@@ -191,6 +192,7 @@ const upsert = <T extends { id: string }>(list: T[] | undefined, id: string, v: 
 const NO_ZONES: Zone[] = [];
 const NO_GUNS: Gun[] = [];
 const NO_MARKS: Mark[] = [];
+const keep = () => {};
 const TIPS = TOUCH ? TAPS : MOUSE;
 const TIPS_ALL = TOUCH ? TAPS_ALL : MOUSE_ALL;
 const noKey = (s: string) => (TOUCH ? s.replace(/ \(G\)$/, "") : s);
@@ -2120,10 +2122,10 @@ export default function App({ me }: { me: Me | null }) {
         setTool((t) => (t === "calc" ? t : "pan"));
         setSel([]);
       }
-      if (e.key === "?" && !(e.target instanceof HTMLInputElement)) setKeys(true);
+      if (e.key === "?" && !isTyping(e.target)) setKeys(true);
     };
     const onContextMenu = (e: MouseEvent) => {
-      if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+      if (!isTyping(e.target)) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     document.addEventListener("contextmenu", onContextMenu);
@@ -2135,7 +2137,7 @@ export default function App({ me }: { me: Me | null }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (isTyping(e.target)) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && toolRef.current === "calc" && (e.code === "KeyZ" || e.code === "KeyY")) {
         e.preventDefault();
@@ -2595,7 +2597,7 @@ export default function App({ me }: { me: Me | null }) {
               onMoveGroup={moveGroup}
               dragIds={dragIds}
               onRotate={setAngle}
-              onRemove={removeObj}
+              onRemove={mortar || navigatorOpen ? keep : removeObj}
               onSelect={select}
               onHover={hover}
               onDraw={addLine}
@@ -2603,11 +2605,11 @@ export default function App({ me }: { me: Me | null }) {
               zones={zoneList}
               cmdAbility={ability}
               onAddZone={addZone}
-              onRemoveZone={removeZone}
+              onRemoveZone={mortar || navigatorOpen ? keep : removeZone}
               onEditZone={editZone}
               fireMode={fireMode}
               fireColor={fireColor}
-              onRemoveDrawing={remove}
+              onRemoveDrawing={mortar || navigatorOpen ? keep : remove}
               onEditDrawing={editLine}
               onMoveDrawing={moveLine}
               onErase={eraseAt}
