@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Circle, Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, type DivIcon, type LeafletEventHandlerFnMap } from "leaflet";
 import {
@@ -19,7 +19,8 @@ import {
 } from "../cmd";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import { capsule } from "../map/bombs";
-import type { ToolId } from "../tools";
+import { ctrlTap } from "../dom";
+import { draws, type ToolId } from "../tools";
 
 const RED = "#e3343b";
 const ll = (p: Point) => toLatLng(p.x, p.y);
@@ -61,9 +62,10 @@ type ShapeProps = {
   preview?: boolean;
   tool: ToolId;
   onRemove?: (id: string) => void;
+  busy?: RefObject<boolean>;
 };
 
-function Shape({ z, preview, tool, onRemove }: ShapeProps) {
+function Shape({ z, preview, tool, onRemove, busy }: ShapeProps) {
   const opts = {
     color: RED,
     weight: 2,
@@ -78,7 +80,10 @@ function Shape({ z, preview, tool, onRemove }: ShapeProps) {
           click: () => {
             if (tool === "eraser") onRemove(z.id);
           },
-          contextmenu: () => onRemove(z.id),
+          contextmenu: (e) => {
+            if (ctrlTap(e.originalEvent) || busy?.current) return;
+            if (!draws(tool) || tool === "cmd") onRemove(z.id);
+          },
         };
   const r = Math.hypot(z.b.x - z.a.x, z.b.y - z.a.y);
   const circle = isCircle(z.kind);
@@ -190,12 +195,14 @@ function Maker({
   size,
   width,
   height,
+  busy,
   onAdd,
 }: {
   ability: string;
   size: number;
   width: number;
   height: number;
+  busy: RefObject<boolean>;
   onAdd: (z: Zone) => void;
 }) {
   const { kind } = abilityInfo(ability);
@@ -205,6 +212,13 @@ function Maker({
   const map = useMap();
   const [a, setA] = useState<Point | null>(null);
   const [cur, setCur] = useState<Point | null>(null);
+
+  useEffect(() => {
+    busy.current = !!a;
+    return () => {
+      busy.current = false;
+    };
+  }, [a, busy]);
 
   useEffect(() => {
     map.doubleClickZoom.disable();
@@ -302,12 +316,13 @@ export default function CmdZones({
   onAdd,
   onRemove,
 }: Props) {
+  const busy = useRef(false);
   return (
     <>
       {zones
         .filter((z): z is CmdZone => !isFire(z))
         .map((z) => (
-          <Shape key={z.id} z={z} tool={tool} onRemove={onRemove} />
+          <Shape key={z.id} z={z} tool={tool} onRemove={onRemove} busy={busy} />
         ))}
       {tool === "cmd" && ability && (
         <Maker
@@ -316,6 +331,7 @@ export default function CmdZones({
           size={size}
           width={width}
           height={height}
+          busy={busy}
           onAdd={onAdd}
         />
       )}
