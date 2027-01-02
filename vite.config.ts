@@ -64,6 +64,16 @@ const thumbs = (): Plugin => {
   };
 };
 
+const rooted = (): Plugin => ({
+  name: "rooted",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler: (html, { path }) =>
+      path === "/index.html" ? html.replaceAll('="./assets/', '="/assets/') : html,
+  },
+});
+
 const packed = (): Plugin => ({
   name: "packed",
   apply: "build",
@@ -85,6 +95,7 @@ export default defineConfig(({ command }) => ({
     react(),
     version(),
     thumbs(),
+    rooted(),
     packed(),
     { name: "about", transformIndexHtml: { order: "pre", handler: fillMaps } },
   ],

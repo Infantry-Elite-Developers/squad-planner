@@ -34,6 +34,22 @@ const files = {
   en: async () => (await import("./data/en.json")).default as Dict,
   uk: async () => (await import("./data/uk.json")).default as Dict,
 };
+export let untranslated = "";
+
+const file = async (): Promise<Dict> => {
+  for (const wait of [700, 1500, 0]) {
+    try {
+      return await files[lang]();
+    } catch {
+      if (wait) await new Promise((ok) => setTimeout(ok, wait));
+    }
+  }
+  untranslated =
+    lang === "uk"
+      ? "Переклад не завантажився. Онови сторінку."
+      : "The translation did not load. Reload the page.";
+  return {};
+};
 
 const EDITS = "sqp:uk";
 
@@ -59,9 +75,9 @@ const ukEdits = async (): Promise<Dict> => {
 };
 
 const load = async (): Promise<Dict> => {
-  if (lang !== "uk") return files[lang]();
-  const [file, edits] = await Promise.all([files.uk(), ukEdits()]);
-  return { ...file, ...edits };
+  if (lang !== "uk") return file();
+  const [words, edits] = await Promise.all([file(), ukEdits()]);
+  return { ...words, ...edits };
 };
 
 const dict = await load();

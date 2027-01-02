@@ -1,3 +1,5 @@
+import { saveRoom } from "./live";
+
 export type Me = {
   id: string;
   name: string;
@@ -10,10 +12,11 @@ export type Me = {
 };
 
 const NEXT = "sqp:next";
+const ME_WAIT = 7000;
 
 export async function getMe(tries = 3): Promise<Me | null | "off"> {
   try {
-    const r = await fetch("/api/me");
+    const r = await fetch("/api/me", { signal: AbortSignal.timeout(ME_WAIT) });
     if (r.status === 401) return null;
     if (r.status === 429 && tries > 0) {
       await new Promise((ok) => setTimeout(ok, 1500));
@@ -99,6 +102,7 @@ export function restore() {
 
 export async function logout() {
   await fetch("/api/auth/logout", { method: "POST" });
+  saveRoom(null);
   location.reload();
 }
 

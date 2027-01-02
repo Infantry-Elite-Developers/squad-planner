@@ -30,6 +30,7 @@ export type Saved = {
 
 const KEY = "sqp:v1";
 const moved = (owner: string) => "sqp:moved:" + owner;
+let opened = "guest";
 
 function savedBy(owner: string) {
   for (const key of [moved(owner), KEY]) {
@@ -40,6 +41,7 @@ function savedBy(owner: string) {
 }
 
 export function loadLocal(owner: string): Saved | null {
+  opened = owner;
   try {
     const s = savedBy(owner);
     if (!s) return null;
@@ -60,8 +62,15 @@ export function loadLocal(owner: string): Saved | null {
   }
 }
 
+function keepOther(owner: string) {
+  const old = localStorage.getItem(KEY);
+  const who = old?.match(/"owner":"([^"]+)"/)?.[1];
+  if (old && who && who !== owner) localStorage.setItem(moved(who), old);
+}
+
 export function saveLocal(s: Saved, owner: string) {
   try {
+    keepOther(owner);
     const { guns, marks, ...plan } = s;
     sessionStorage.setItem("sqp:notebook:" + owner, JSON.stringify({ guns, marks }));
     localStorage.setItem(
@@ -73,6 +82,13 @@ export function saveLocal(s: Saved, owner: string) {
   } catch {
     return false;
   }
+}
+
+export function clearLocal() {
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(moved(opened));
+  for (const key of Object.keys(sessionStorage))
+    if (key.startsWith("sqp:notebook:")) sessionStorage.removeItem(key);
 }
 
 export type Shared = {

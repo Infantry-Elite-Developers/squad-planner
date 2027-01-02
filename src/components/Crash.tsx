@@ -1,6 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { tr } from "../i18n";
+import { saveRoom } from "../live";
 import { report } from "../log";
+import { clearLocal } from "../save";
 
 type State = { err: boolean };
 
@@ -19,10 +21,8 @@ export default class Crash extends Component<{ children: ReactNode }, State> {
     if (!confirm(tr("Очистить карту в этом браузере? Сохранённые на сервере тактики не пропадут.")))
       return;
     try {
-      localStorage.removeItem("sqp:v1");
-      for (const key of Object.keys(sessionStorage)) {
-        if (key.startsWith("sqp:notebook:")) sessionStorage.removeItem(key);
-      }
+      clearLocal();
+      saveRoom(null);
     } finally {
       location.reload();
     }

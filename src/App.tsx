@@ -1,5 +1,5 @@
 import { line, settle, spearhead, type Spot } from "./formations";
-import { lang, setLang, tr } from "./i18n";
+import { lang, setLang, tr, untranslated } from "./i18n";
 import { BUILD_TAG, PATCH, PATCH_NOTE } from "./build";
 import {
   lazy,
@@ -301,6 +301,9 @@ export default function App({ me }: { me: Me | null }) {
   const [phases, setPhases] = useState<Record<string, Phase[]>>(init?.phases ?? {});
   const [curPh, setCurPh] = useState<Record<string, string>>(init?.phase ?? {});
   const { toast, closeToast, flash } = useToast();
+  useEffect(() => {
+    if (untranslated) flash(untranslated, "err", 20000);
+  }, [flash]);
   const unread = useNotices().filter((n) => !n.read).length;
   const [showPts, setShowPts] = usePref("points", true, isBool);
   const [drawer, setDrawer] = useState<"l" | "r" | null>(null);
@@ -492,7 +495,9 @@ export default function App({ me }: { me: Me | null }) {
     !markList.length;
 
   const [room, setRoom] = useState<Room | null>(() => (me ? readRoom() : null));
-  useEffect(() => saveRoom(room), [room]);
+  useEffect(() => {
+    if (me) saveRoom(room);
+  }, [me, room]);
   const [tac, setTac] = useState<{
     map: string;
     name: string;
