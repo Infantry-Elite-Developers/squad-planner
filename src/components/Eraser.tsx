@@ -55,7 +55,12 @@ export default function Eraser({ tool, objects, drawings, zones, onErase }: Prop
       const scale = Math.pow(2, map.getZoom());
       const rObj = 18 / scale;
       const rLine = 12 / scale;
-      const pts = prev ? [prev, p] : [p];
+      const a = prev ?? p;
+      const n = Math.max(1, Math.ceil(Math.hypot(p.x - a.x, p.y - a.y) / rLine));
+      const pts = Array.from({ length: n + 1 }, (_, i) => ({
+        x: a.x + ((p.x - a.x) * i) / n,
+        y: a.y + ((p.y - a.y) * i) / n,
+      }));
       prev = p;
 
       const hitObjs = objs

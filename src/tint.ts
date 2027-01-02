@@ -14,10 +14,17 @@ export function tint(url: string, color: string) {
     cache.set(
       key,
       fetch(url)
-        .then((r) => r.text())
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.text();
+        })
         .then((t) => {
           const out = t.replace(/#[0-9a-fA-F]{6}\b/g, (h) => (bright(h) ? color : h));
           return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(out)}`;
+        })
+        .catch((e: unknown) => {
+          cache.delete(key);
+          throw e;
         }),
     );
   return cache.get(key)!;
@@ -28,11 +35,20 @@ export function useTint(url: string, color?: string) {
   useEffect(() => {
     if (!color) return;
     let on = true;
-    tint(url, color)
-      .then((s) => on && setSrc(s))
-      .catch(() => {});
+    let again = 0;
+    const load = () =>
+      tint(url, color).then(
+        (s) => {
+          if (on) setSrc(s);
+        },
+        () => {
+          if (on) again = window.setTimeout(load, 5000);
+        },
+      );
+    void load();
     return () => {
       on = false;
+      clearTimeout(again);
     };
   }, [url, color]);
   return color && src ? src : url;
