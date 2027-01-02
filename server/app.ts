@@ -57,6 +57,9 @@ const sameSite = (req: FastifyRequest) => {
   }
 };
 
+const hide = <T extends { author: string | null }>(t: T, u: User) =>
+  t.author === u.id || u.admin ? t : { ...t, invited: [] };
+
 type Member = { Params: { id: string; user: string } };
 
 function mayEdit(db: Db, req: FastifyRequest<Id>, reply: FastifyReply, own = false) {
@@ -258,14 +261,14 @@ export async function build(
       const org = req.query.organization;
       if (org && !db.orgs.isMember(org, req.user!.id))
         return reply.code(403).send({ error: "organization only" });
-      return db.list(map, req.user!.id, scope, org);
+      return db.list(map, req.user!.id, scope, org).map((t) => hide(t, req.user!));
     },
   );
 
   app.get<Id>("/api/tactics/:id", { schema: { params: byId } }, async (req, reply) => {
     const t = db.get(req.params.id);
     if (!t || !db.canView(t.id, req.user)) return reply.code(404).send({ error: "not found" });
-    return t;
+    return hide(t, req.user!);
   });
 
   app.post<{ Body: { name: string; plan: Plan; vis?: Vis; organization?: string } }>(
