@@ -136,6 +136,8 @@
   color: var(--sp-text-2);
 }
 .overlay-action {
+  display: grid;
+  gap: 8px;
   margin-top: 26px;
 }
 .overlay-action > * {
@@ -153,11 +155,12 @@
 .overlay-action a:hover {
   background: white;
 }
-.overlay-action span {
-  color: var(--sp-text-2);
-  background: var(--sp-bg-raised);
+.overlay-details .overlay-note {
+  margin: 12px 0 0;
   font-size: 13px;
-  text-align: center;
+}
+.overlay-note:empty {
+  display: none;
 }
 @media (max-width: 625px) {
   .overlay-layout {

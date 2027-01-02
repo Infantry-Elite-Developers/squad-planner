@@ -1,59 +1,39 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { tr } from "../i18n";
+import type { Fault } from "../localAccess";
+import { TOUCH } from "../touch";
 import { FlagIcon, OverlayIcon, SaveIcon } from "./Icons";
 import ToolIcon from "./ToolIcon";
 import "./OverlayOffer.css";
 
-const file = "Squad-Planner-Overlay-Setup.exe";
-const repo = "Infantry-Elite-Developers/squad-planner";
+const installer =
+  "https://github.com/Infantry-Elite-Developers/squad-planner/releases/latest/download/Squad-Planner-Overlay-Setup.exe";
 
-type Release = {
-  draft: boolean;
-  prerelease: boolean;
-  assets: { name: string; state: string; browser_download_url: string }[];
+const FAULTS: Record<Fault, string> = {
+  silent: "Оверлей не отвечает. Запусти его, сайт подключится сам.",
+  again:
+    "Оверлей не отвечает. Запусти его и подключи ещё раз. Если браузер спросит доступ, разреши.",
+  denied:
+    "Браузер не пускает сайт к оверлею. Разреши доступ к локальной сети: значок слева от адреса сайта.",
 };
-
-async function installer(signal: AbortSignal) {
-  if (import.meta.env.DEV) {
-    const response = await fetch("/" + file, { method: "HEAD", signal });
-    return response.ok && !response.headers.get("content-type")?.includes("text/html")
-      ? "/" + file
-      : "";
-  }
-  const response = await fetch(`https://api.github.com/repos/${repo}/releases`, { signal });
-  if (!response.ok) throw new Error(String(response.status));
-  const releases: Release[] = await response.json();
-  return (
-    releases
-      .filter((r) => !r.draft && !r.prerelease)
-      .flatMap((r) => r.assets)
-      .find((a) => a.name === file && a.state === "uploaded")?.browser_download_url ?? ""
-  );
-}
 
 export default function OverlayOffer({
   connected,
+  on,
+  fault,
+  onLink,
   onClose,
 }: {
   connected: boolean;
+  on: boolean;
+  fault: Fault | null;
+  onLink: (on: boolean) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [url, setUrl] = useState<string>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    installer(AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]))
-      .then(setUrl)
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [attempt]);
 
   return (
     <dialog
@@ -96,27 +76,32 @@ export default function OverlayOffer({
             <ToolIcon id="calc" />
             {tr("Азимут и дальность до целей")}
           </div>
-          <div className="overlay-action" aria-live="polite">
-            {url ? (
-              <a href={url} download>
+          <div className="overlay-action">
+            {!connected && (
+              <a href={installer} download>
                 <SaveIcon />
                 {tr("Скачать для Windows")}
               </a>
-            ) : failed ? (
-              <button
-                onClick={() => {
-                  setFailed(false);
-                  setAttempt((n) => n + 1);
-                }}
-              >
-                {tr("Проверить загрузку ещё раз")}
+            )}
+            {on ? (
+              <button onClick={() => onLink(false)}>
+                {connected ? tr("Отключить") : tr("Не искать")}
               </button>
-            ) : url === "" ? (
-              <span>{tr("Установщик ещё не опубликован")}</span>
             ) : (
-              <span>{tr("Проверяем доступность установщика…")}</span>
+              !TOUCH && (
+                <button onClick={() => onLink(true)}>
+                  {fault ? tr("Подключить ещё раз") : tr("Уже стоит, подключить")}
+                </button>
+              )
             )}
           </div>
+          <p className="overlay-note" role="status">
+            {fault
+              ? tr(FAULTS[fault])
+              : on &&
+                !connected &&
+                tr("Ищем оверлей. Если браузер спросит доступ к локальной сети, разреши.")}
+          </p>
         </div>
       </div>
     </dialog>

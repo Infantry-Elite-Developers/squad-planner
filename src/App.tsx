@@ -141,6 +141,7 @@ import {
   type Theme,
 } from "./themes";
 import { useCrews } from "./crews";
+import { localFault, type Fault } from "./localAccess";
 import { PHONE, TOUCH, undoText } from "./touch";
 import { trail, useTrail } from "./trail";
 import { useDeskNotices } from "./deskNotices";
@@ -306,6 +307,13 @@ export default function App({ me }: { me: Me | null }) {
   const [offer, setOffer] = useState(false);
   const [seenOverlay, setSeenOverlay] = usePref("seenOverlay", false, isBool);
   const [connected, setConnected] = useState(false);
+  const [overlay, setOverlay] = usePref("overlay", false, isBool);
+  const [fault, setFault] = useState<Fault | null>(null);
+  const linkOverlay = (on: boolean) => {
+    setFault(null);
+    setConnected(false);
+    setOverlay(on);
+  };
   const showOverlay = () => {
     setSeenOverlay(true);
     setOffer(true);
@@ -402,6 +410,7 @@ export default function App({ me }: { me: Me | null }) {
   const zoneList = zones[mapId] ?? NO_ZONES;
   const [overlayId] = useState(() => crypto.randomUUID());
   useEffect(() => {
+    if (!overlay) return;
     const body = JSON.stringify({
       type: "state",
       overlayId,
@@ -453,6 +462,7 @@ export default function App({ me }: { me: Me | null }) {
       window.removeEventListener("overlay-connected", send);
     };
   }, [
+    overlay,
     overlayId,
     picked,
     us,
@@ -774,8 +784,11 @@ export default function App({ me }: { me: Me | null }) {
     setPicked(nums(data.picked));
   });
   useEffect(() => {
+    if (!overlay) return;
     let stream: EventSource | undefined;
     let retry: number | undefined;
+    let reached = false;
+    let over = false;
     const resume = () => window.dispatchEvent(new Event("overlay-connected"));
     const close = () => {
       clearTimeout(retry);
@@ -789,9 +802,14 @@ export default function App({ me }: { me: Me | null }) {
         stream = new EventSource("http://127.0.0.1:17321/points/" + overlayId);
       } catch {
         setConnected(false);
+        setFault("silent");
         return;
       }
-      stream.onopen = resume;
+      stream.onopen = () => {
+        reached = true;
+        setFault(null);
+        resume();
+      };
       stream.addEventListener("resume", resume);
       stream.addEventListener("standby", () => setConnected(false));
       stream.onmessage = (event) => receivePoints(event);
@@ -799,6 +817,12 @@ export default function App({ me }: { me: Me | null }) {
         close();
         setConnected(false);
         retry = window.setTimeout(connect, 10000);
+        localFault().then((why) => {
+          if (over) return;
+          const quiet = why === "silent" || (reached && why === "again");
+          setFault(quiet ? "silent" : why);
+          if (!quiet) setOverlay(false);
+        });
       };
     };
     connect();
@@ -806,12 +830,13 @@ export default function App({ me }: { me: Me | null }) {
     window.addEventListener("pageshow", connect);
     window.addEventListener("focus", connect);
     return () => {
+      over = true;
       close();
       window.removeEventListener("pagehide", close);
       window.removeEventListener("pageshow", connect);
       window.removeEventListener("focus", connect);
     };
-  }, [overlayId]);
+  }, [overlay, overlayId, setOverlay]);
   const invasion = oneSided(layer?.mode);
   const deckTeams = useMemo(() => {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
@@ -2984,7 +3009,15 @@ export default function App({ me }: { me: Me | null }) {
             onCancel={closeDelete}
           />
         )}
-        {offer && <OverlayOffer connected={connected} onClose={() => setOffer(false)} />}
+        {offer && (
+          <OverlayOffer
+            connected={connected}
+            on={overlay}
+            fault={fault}
+            onLink={linkOverlay}
+            onClose={() => setOffer(false)}
+          />
+        )}
         {keys && (
           <KeysDialog
             sections={keySections}
