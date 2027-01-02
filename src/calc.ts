@@ -434,8 +434,8 @@ export const heightsNote = (calc: Calc) =>
   calc.heights === undefined
     ? tr("Загружаю высоты карты…")
     : calc.heights
-      ? tr("С учётом высот")
-      : tr("Без высот: для этой карты их нет");
+      ? tr("Прицел с учётом высот")
+      : tr("Прицел без высот: для этой карты их нет");
 
 export type Track = { m: Mark; g: Gun; w: Weapon; s: Solution; cloud?: Fall[]; ink: string };
 
