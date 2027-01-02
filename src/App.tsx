@@ -199,6 +199,8 @@ const TIPS = TOUCH ? TAPS : MOUSE;
 const TIPS_ALL = TOUCH ? TAPS_ALL : MOUSE_ALL;
 const noKey = (s: string) => (TOUCH ? s.replace(/ \(G\)$/, "") : s);
 const ROTATE_STEP = 15;
+const WHEEL_NOTCH = 50;
+const WHEEL_PAUSE = 300;
 const MAP_OPTIONS = MAPS.map((m) => ({ value: m.id, label: m.name }));
 const firstLayer = (id: string) => mapsInfo[id]?.layers[0]?.id ?? "";
 const layerOf = (map: string, id: string) => mapsInfo[map]?.layers.find((l) => l.id === id);
@@ -324,12 +326,20 @@ export default function App({ me }: { me: Me | null }) {
   };
   const [credits, setCredits] = useState(false);
   const [license, setLicense] = useState(false);
-  const [tour, setTour] = useState(
-    () => !me && !localStorage.getItem("sqp:tour") && !location.hash,
-  );
+  const [tour, setTour] = useState(() => {
+    try {
+      return !me && !localStorage.getItem("sqp:tour") && !location.hash;
+    } catch {
+      return false;
+    }
+  });
   const endTour = useCallback(() => {
-    localStorage.setItem("sqp:tour", "done");
     setTour(false);
+    try {
+      localStorage.setItem("sqp:tour", "done");
+    } catch {
+      return;
+    }
   }, []);
   const [ownTheme, setTheme] = usePref<Theme | null>("theme", null, isPicked);
   const [season] = useState(seasonTheme);
@@ -2106,11 +2116,26 @@ export default function App({ me }: { me: Me | null }) {
       ? setDrawer((p) => (p === d ? null : d))
       : setShut((s) => ({ ...s, [d]: !s[d] }));
 
+  const wheel = useRef({ id: "", at: 0, sum: 0, turned: false });
   const onWheel = (e: WheelEvent) => {
     const onMarker = (e.target as Element).closest(".obj-marker");
-    if (!e.shiftKey || !onMarker || !hovered.current) return;
+    const id = hovered.current;
+    if (!e.shiftKey || !onMarker || !id) return;
     e.stopPropagation();
-    rotate(hovered.current, Math.sign(e.deltaY || e.deltaX) * ROTATE_STEP);
+    const w = wheel.current;
+    const by = e.deltaY || e.deltaX;
+    if (w.id !== id || e.timeStamp - w.at > WHEEL_PAUSE)
+      wheel.current = { id, at: 0, sum: Math.sign(by) * WHEEL_NOTCH, turned: false };
+    const g = wheel.current;
+    g.at = e.timeStamp;
+    if (e.deltaMode || Math.abs(by) >= WHEEL_NOTCH) g.sum = Math.sign(by) * WHEEL_NOTCH;
+    else if (Math.abs(g.sum) < WHEEL_NOTCH) g.sum += by;
+    if (Math.abs(g.sum) < WHEEL_NOTCH) return;
+    const dir = Math.sign(g.sum);
+    g.sum = 0;
+    if (g.turned) hist.join();
+    g.turned = true;
+    rotate(id, dir * ROTATE_STEP);
   };
 
   useEffect(() => {

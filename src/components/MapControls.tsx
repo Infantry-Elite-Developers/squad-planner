@@ -165,6 +165,22 @@ export function MapControls() {
       if (e.button === 1) e.preventDefault();
     };
 
+    let pinch = 0;
+    const onPinch = (e: Event) => {
+      e.preventDefault();
+      if (navigator.maxTouchPoints > 1) return;
+      const g = e as Event & { scale: number; clientX: number; clientY: number };
+      if (e.type === "gesturestart") pinch = map.getZoom();
+      else if (e.type === "gesturechange" && g.scale > 0)
+        map.setZoomAround(
+          map.mouseEventToContainerPoint(g as unknown as MouseEvent),
+          Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), pinch + Math.log2(g.scale))),
+          { animate: false },
+        );
+    };
+    const PINCH = ["gesturestart", "gesturechange", "gestureend"];
+    for (const type of PINCH) el.addEventListener(type, onPinch, { passive: false });
+
     el.addEventListener("pointerdown", onPointerDown, true);
     el.addEventListener("auxclick", onAuxClick, true);
     window.addEventListener("pointermove", onPointerMove);
@@ -177,6 +193,7 @@ export function MapControls() {
     return () => {
       if (raf) cancelAnimationFrame(raf);
       el.style.cursor = "";
+      for (const type of PINCH) el.removeEventListener(type, onPinch);
       el.removeEventListener("pointerdown", onPointerDown, true);
       el.removeEventListener("auxclick", onAuxClick, true);
       window.removeEventListener("pointermove", onPointerMove);
