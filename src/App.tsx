@@ -220,6 +220,8 @@ const planSig = (s: Shared) =>
     s.mt ?? [],
   ]);
 
+const fullSig = (s: Shared) => JSON.stringify([planSig(s), s.l, s.u, s.p, s.hx ?? {}]);
+
 export default function App({ me }: { me: Me | null }) {
   const [notFound, setNotFound] = useState(() => {
     const p = window.location.pathname;
@@ -1145,10 +1147,10 @@ export default function App({ me }: { me: Me | null }) {
 
   useEffect(() => {
     if (mark.current !== mapId) return;
-    saved.current[mapId] = planSig(snapshot());
+    saved.current[mapId] = fullSig(snapshot());
     mark.current = null;
   });
-  const unsaved = () => !blank && saved.current[mapId] !== planSig(snapshot());
+  const unsaved = () => !blank && saved.current[mapId] !== fullSig(snapshot());
   const goMap = (id: string) => {
     if (id === mapId) return;
     if (!room && me && unsaved()) setPend({ to: id });
@@ -1178,7 +1180,7 @@ export default function App({ me }: { me: Me | null }) {
           name,
           id: (await addTactic(name, snapshot(), "private")).id,
         });
-      saved.current[mapId] = planSig(snapshot());
+      saved.current[mapId] = fullSig(snapshot());
       flash(tr("Тактика сохранена"));
       if (pend.to) chMap(pend.to);
       else clear();
