@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Circle, Marker, Tooltip, useMap } from "react-leaflet";
 import {
   divIcon,
@@ -99,7 +99,7 @@ function ObjectMarker({
   ring,
 }: Handlers & Layers & { o: Placed; group: Placed[] | null; ring?: string }) {
   const map = useMap();
-  const pos = toLatLng(o.x, o.y);
+  const pos = useMemo(() => toLatLng(o.x, o.y), [o.x, o.y]);
   const src = useTint(iconUrl(o.type, o.side), ring);
   const drag = (e: LeafletEvent) => {
     const p = fromLatLng(e.target.getLatLng());
@@ -137,6 +137,7 @@ function ObjectMarker({
           dragend: (e) => {
             endPreview(map);
             const p = fromLatLng(e.target.getLatLng());
+            e.target.setLatLng(pos);
             if (group)
               onMoveGroup(
                 group.map((g) => g.id),
