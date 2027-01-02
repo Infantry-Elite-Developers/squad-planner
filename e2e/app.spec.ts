@@ -1027,6 +1027,29 @@ test("after clearing the map a new plan is not saved over the tactic that was op
   await expect(p.locator(".dialog.save-ask input")).toBeVisible();
 });
 
+test("online opens on the second try when its file did not load, and closes honestly when it can not", async ({
+  browser,
+}) => {
+  test.setTimeout(60000);
+  const name = uniq("E2E retry");
+  const p = await open(browser, "a");
+  await api(p, "POST", "/api/tactics", { name, plan: plan() });
+  await tactics(p);
+  let fails = 1;
+  await p.route(/\/room-[^/]*\.js/, (r) => (fails-- > 0 ? r.abort() : r.continue()));
+  await online(p, name, "Редактировать вместе онлайн");
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн", { timeout: 10000 });
+  fails = 100;
+  await p.reload();
+  await place(p, 600, 480);
+  await expect(p.locator(".toast .toast-body")).toHaveText(
+    "Онлайн не загрузился. Обнови страницу и зайди снова",
+    { timeout: 20000 },
+  );
+  await expect(p.locator(".live-bar")).toHaveCount(0);
+  expect(await count(p)).toBe(2);
+});
+
 test("the plus in an online tactic leaves the room and keeps the tactic", async ({ browser }) => {
   const name = uniq("E2E live plus");
   const p = await open(browser, "b");

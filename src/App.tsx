@@ -692,6 +692,10 @@ export default function App({ me }: { me: Me | null }) {
     lost: (n, ids) => lostRef.current(n, ids),
     closed: (why) => {
       setRoom(null);
+      if (why === "load") {
+        flash(tr("Онлайн не загрузился. Обнови страницу и зайди снова"));
+        return;
+      }
       if (why === "quota") {
         flash(tr("Недостаточно места. Последние правки не сохранены на сервере"));
         return;

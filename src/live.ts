@@ -8,6 +8,15 @@ import { checkUpdate } from "./update";
 export type Room = { id: string; name: string; map: string; view?: boolean };
 
 const ROOM = "sqp:room";
+const TRIES = 3;
+const RETRY_MS = 2000;
+
+const loadRoom = (left = TRIES): Promise<typeof import("./room")> =>
+  import("./room").catch((e) => {
+    checkUpdate();
+    if (!left) throw e;
+    return new Promise((ok) => setTimeout(ok, RETRY_MS)).then(() => loadRoom(left - 1));
+  });
 
 export function readRoom(): Room | null {
   try {
@@ -70,14 +79,16 @@ export function useLive({ me, room, local, full, patch, fail, closed, lost }: Op
     if (!id || !me) return;
     let gone = false;
     let c: Conn | null = null;
-    import("./room")
+    loadRoom()
       .then(({ connect }) => {
         if (gone) return;
         c = connect(id, me, view, cb);
         conn.current = c;
         setAw(c.aw);
       })
-      .catch(checkUpdate);
+      .catch(() => {
+        if (!gone) cb.current.closed("load");
+      });
     return () => {
       gone = true;
       c?.destroy();
