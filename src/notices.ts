@@ -13,18 +13,19 @@ const KEY = "sqp:notices";
 const subs = new Set<() => void>();
 let cache: Notice[] | null = null;
 
-function load(): Notice[] {
-  if (cache) return cache;
+function read(): Notice[] {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    cache = Array.isArray(v)
+    return Array.isArray(v)
       ? v.filter((n) => typeof n?.id === "string" && typeof n?.text === "string")
       : [];
   } catch {
-    cache = [];
+    return cache ?? [];
   }
-  return cache;
 }
+
+const load = () => (cache ??= read());
+const fresh = () => (cache = read());
 
 function save(list: Notice[]) {
   cache = list.slice(0, 30);
@@ -38,14 +39,20 @@ function save(list: Notice[]) {
 }
 
 export function addNotice(n: { text: string; ticket?: number; desk?: boolean }) {
-  save([{ id: crypto.randomUUID(), at: Date.now(), read: false, ...n }, ...load()]);
+  save([{ id: crypto.randomUUID(), at: Date.now(), read: false, ...n }, ...fresh()]);
 }
 
 export function markRead(pick: (n: Notice) => boolean = () => true) {
-  const list = load();
+  const list = fresh();
   if (!list.some((n) => !n.read && pick(n))) return;
   save(list.map((n) => (!n.read && pick(n) ? { ...n, read: true } : n)));
 }
+
+window.addEventListener("storage", (e) => {
+  if (e.key !== KEY && e.key !== null) return;
+  fresh();
+  subs.forEach((f) => f());
+});
 
 const subscribe = (f: () => void) => {
   subs.add(f);
