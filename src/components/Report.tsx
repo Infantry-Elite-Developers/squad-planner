@@ -25,26 +25,58 @@ const FAIL: Record<string, string> = {
   "503": tr("Отправка пока не настроена"),
 };
 
+const DRAFT = "sqp:report-draft";
+
+const readDraft = () => {
+  try {
+    return sessionStorage.getItem(DRAFT) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+const saveDraft = (text: string) => {
+  try {
+    if (text) sessionStorage.setItem(DRAFT, text);
+    else sessionStorage.removeItem(DRAFT);
+  } catch {
+    return;
+  }
+};
+
 export default function Report({ canShare, info, plan, onClose, onDone }: Props) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(readDraft);
   const [attach, setAttach] = useState(true);
   const [level, setLevel] = useState<ReportLevel>("mid");
   const [busy, setBusy] = useState(false);
+  const [noPlan, setNoPlan] = useState(false);
+
+  const type = (v: string) => {
+    setText(v);
+    saveDraft(v);
+  };
 
   useEscape(onClose);
 
-  const send = async () => {
+  const send = async (withPlan: boolean) => {
     setBusy(true);
+    setNoPlan(false);
     try {
-      const share =
-        attach && canShare
-          ? await addShare(plan()).then(
-              (r) => r.id,
-              () => undefined,
-            )
-          : undefined;
+      let share: string | undefined;
+      if (withPlan) {
+        share = await addShare(plan()).then(
+          (r) => r.id,
+          () => undefined,
+        );
+        if (!share) {
+          setNoPlan(true);
+          setBusy(false);
+          return;
+        }
+      }
       const t = await sendReport({ ...info(), text: text.trim(), share, level });
       remember(t);
+      saveDraft("");
       onDone(tr("Обращение #{id} принято, спасибо! Статус: ⓘ → «Мои обращения»", { id: t.id }));
       onClose();
     } catch (e) {
@@ -86,7 +118,7 @@ export default function Report({ canShare, info, plan, onClose, onDone }: Props)
           value={text}
           maxLength={1500}
           placeholder={tr("Например: поставил точку на Al Basrah, а она пропала после обновления")}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => type(e.target.value)}
         />
         {canShare && (
           <label className="check">
@@ -94,10 +126,27 @@ export default function Report({ canShare, info, plan, onClose, onDone }: Props)
             {tr("Приложить план с карты")}
           </label>
         )}
+        {noPlan && (
+          <p className="report-noplan" role="alert">
+            {tr("План не приложился, обращение ещё не отправлено.")}{" "}
+            <button onClick={() => send(false)}>{tr("Отправить без плана")}</button>
+          </p>
+        )}
         <div className="dialog-actions">
-          <button onClick={onClose}>{tr("Отмена")}</button>
-          <button className="primary" disabled={busy || text.trim().length < 3} onClick={send}>
-            {tr("Отправить")}
+          <button
+            onClick={() => {
+              saveDraft("");
+              onClose();
+            }}
+          >
+            {tr("Отмена")}
+          </button>
+          <button
+            className="primary"
+            disabled={busy || text.trim().length < 3}
+            onClick={() => send(attach && canShare)}
+          >
+            {noPlan ? tr("Повторить") : tr("Отправить")}
           </button>
         </div>
       </div>
