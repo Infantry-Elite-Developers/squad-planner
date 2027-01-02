@@ -40,6 +40,8 @@ function Player({ person }: { person: Person }) {
   );
 }
 
+const tokenOf = () => location.hash.match(/^#organization=([a-f0-9-]{36})$/)?.[1];
+
 type Props = { me: Me; onClose: () => void };
 
 export default function Organizations({ me, onClose }: Props) {
@@ -51,10 +53,10 @@ export default function Organizations({ me, onClose }: Props) {
   const [revision, setRevision] = useState(0);
   const [search, setSearch] = useState("");
   const [shareLink, setShareLink] = useState("");
-  const [token, setToken] = useState(
-    () => location.hash.match(/^#organization=([a-f0-9-]{36})$/)?.[1],
-  );
+  const [token, setToken] = useState(tokenOf);
   const [linked, setLinked] = useState<string>();
+  const [linkDown, setLinkDown] = useState(false);
+  const [linkTry, setLinkTry] = useState(0);
   const reload = () => setRevision((value) => value + 1);
   const organizations = data?.organizations ?? [];
   const application = data?.application;
@@ -82,20 +84,34 @@ export default function Organizations({ me, onClose }: Props) {
     };
   }, [revision, view]);
   useEffect(() => {
+    const check = () => {
+      const next = tokenOf();
+      if (!next) return;
+      setLinked(undefined);
+      setLinkDown(false);
+      setToken(next);
+      setLinkTry((n) => n + 1);
+    };
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+  useEffect(() => {
     if (!token) return;
     let active = true;
     void organizationLink(token).then(
       (org) => {
         if (active) setLinked(org.name);
       },
-      () => {
-        if (active) setLinked("");
+      (e: Error) => {
+        if (!active) return;
+        if (e.message === "404" || e.message === "400") setLinked("");
+        else setLinkDown(true);
       },
     );
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, linkTry]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !deleting) onClose();
@@ -268,8 +284,22 @@ export default function Organizations({ me, onClose }: Props) {
               <article className="tac-org-card org-invite">
                 <b className="org-card-title">
                   <LinkIcon />
-                  {linked === "" ? tr("Ссылка устарела") : (linked ?? tr("Загрузка..."))}
+                  {linkDown
+                    ? tr("Не удалось загрузить приглашение")
+                    : linked === ""
+                      ? tr("Ссылка устарела")
+                      : (linked ?? tr("Загрузка..."))}
                 </b>
+                {linkDown && (
+                  <button
+                    onClick={() => {
+                      setLinkDown(false);
+                      setLinkTry((n) => n + 1);
+                    }}
+                  >
+                    {tr("Повторить")}
+                  </button>
+                )}
                 {linked && (
                   <button
                     className="primary"

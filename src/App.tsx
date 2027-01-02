@@ -175,6 +175,7 @@ import { FIRST, dropPhases, onMap, phaseName, planKey, type Phase } from "./phas
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
 import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
 import { getSideRoleOnLayer, oneSided } from "./layerRole";
+const ORG_LINK = /^#organization=[\da-f-]{36}$/;
 const EMPTY: Placed[] = [];
 const LINK = { on: "связь есть", off: "связи нет", wait: "подключается" };
 const LANGS = [
@@ -273,8 +274,20 @@ export default function App({ me }: { me: Me | null }) {
   const [reporting, setReporting] = useState(false);
   const [mine, setMine] = useState(false);
   const [organizationManager, setOrganizationManager] = useState(() =>
-    /^#organization=[\da-f-]{36}$/.test(location.hash),
+    ORG_LINK.test(location.hash),
   );
+  useEffect(() => {
+    const check = () => {
+      if (ORG_LINK.test(location.hash)) setOrganizationManager(true);
+    };
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+  const closeOrganizations = useCallback(() => {
+    setOrganizationManager(false);
+    if (ORG_LINK.test(location.hash))
+      history.replaceState(null, "", location.pathname + location.search);
+  }, []);
   const [desk, setDesk] = useState<{ id?: number } | null>(null);
   const [stats, setStats] = useState(false);
   const closeStats = useCallback(() => setStats(false), []);
@@ -1052,29 +1065,47 @@ export default function App({ me }: { me: Me | null }) {
     setIncoming(null);
     flash(apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
   };
+  const [linkDown, setLinkDown] = useState(false);
+  const [linkTry, setLinkTry] = useState(0);
+  const dropLink = useCallback(() => {
+    history.replaceState(null, "", location.pathname + location.search);
+    window.setTimeout(() => window.dispatchEvent(new Event("overlay-connected")), 100);
+  }, []);
   const openPlan = useEffectEvent((s: Shared) => {
     const own = hasMap(s.m) ? drawnOn(s.m) : null;
     if (!room && own && own !== planSig({ ...s, t: undefined })) setIncoming(s);
     else takePlan(s);
   });
   useEffect(() => {
-    const long = window.location.hash.match(/^#p=(.+)$/);
-    const short = window.location.hash.match(/^#s=([\w-]+)$/);
-    if (!long && !short) return;
-    const load: Promise<Shared | "gone" | null> = long
-      ? decodeShare(long[1])
-      : getShare(short![1]).then(
-          (r) => r.plan,
-          (e: Error) => (e.message === "404" ? "gone" : null),
-        );
-    load.then((s) => {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-      window.setTimeout(() => window.dispatchEvent(new Event("overlay-connected")), 100);
-      if (s === "gone") flash(tr("Ссылка устарела"));
-      else if (s) openPlan(s);
-      else flash(tr("Ссылка повреждена"));
-    });
-  }, [flash]);
+    let alive = true;
+    const open = () => {
+      const { hash } = location;
+      const long = hash.match(/^#p=(.+)$/);
+      const short = hash.match(/^#s=([\w-]+)$/);
+      if (!long && !short) return;
+      const load: Promise<Shared | "gone" | "down" | null> = long
+        ? decodeShare(long[1])
+        : getShare(short![1]).then(
+            (r) => r.plan,
+            (e: Error) => (e.message === "404" ? "gone" : e.message === "400" ? null : "down"),
+          );
+      load.then((s) => {
+        if (!alive || location.hash !== hash) return;
+        setLinkDown(s === "down");
+        if (s === "down") return;
+        dropLink();
+        if (s === "gone") flash(tr("Ссылка устарела"));
+        else if (s) openPlan(s);
+        else flash(tr("Ссылка повреждена"));
+      });
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => {
+      alive = false;
+      window.removeEventListener("hashchange", open);
+    };
+  }, [flash, dropLink, linkTry]);
 
   const openSiteLink = useEffectEvent(() => {
     if (!/^#layer=/.test(location.hash)) return;
@@ -2973,9 +3004,7 @@ export default function App({ me }: { me: Me | null }) {
             />
           </Suspense>
         )}
-        {organizationManager && me && (
-          <Organizations me={me} onClose={() => setOrganizationManager(false)} />
-        )}
+        {organizationManager && me && <Organizations me={me} onClose={closeOrganizations} />}
         {stats && (
           <Suspense fallback={null}>
             <Stats onClose={closeStats} />
@@ -3025,6 +3054,21 @@ export default function App({ me }: { me: Me | null }) {
             confirm={tr("Открыть")}
             onConfirm={() => takePlan(incoming)}
             onCancel={closeIncoming}
+          />
+        )}
+        {linkDown && (
+          <ConfirmDialog
+            title={tr("План по ссылке не загрузился")}
+            text={tr("Сайт не ответил. Сама ссылка цела, попробуй ещё раз.")}
+            confirm={tr("Повторить")}
+            onConfirm={() => {
+              setLinkDown(false);
+              setLinkTry((n) => n + 1);
+            }}
+            onCancel={() => {
+              setLinkDown(false);
+              dropLink();
+            }}
           />
         )}
         {confirming && (

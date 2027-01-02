@@ -17,12 +17,14 @@ export default function Gate() {
   const [back, setBack] = useState(why);
   const [asking, setAsking] = useState(false);
 
+  const [failed] = useState(() => !!back.r && back.r !== "code");
+
   useEffect(() => {
     getMe().then((m) => {
-      if (m && m !== "off") restore();
+      if ((m && m !== "off") || failed) restore();
       setMe(m);
     });
-  }, []);
+  }, [failed]);
 
   useEffect(() => onLoginAsk(() => setAsking(true)), []);
 
