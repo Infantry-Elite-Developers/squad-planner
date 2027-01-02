@@ -396,6 +396,12 @@ export function open(file: string) {
     visit: db.prepare(
       "insert into visits (day, who, dev, kind, hits, first, last) values (?, ?, ?, ?, 1, ?, ?) on conflict (day, who) do update set dev = excluded.dev, kind = excluded.kind, hits = hits + 1, last = excluded.last",
     ),
+    guestVisit: db.prepare(
+      "delete from visits where day = ? and who = ? and kind = 'guest' returning hits, first",
+    ),
+    addVisit: db.prepare(
+      "update visits set hits = hits + ?, first = min(first, ?) where day = ? and who = ?",
+    ),
     visitDays: db.prepare(
       `select day,
         sum(kind = 'guest' and dev not in (select o.dev from visits o where o.day = v.day and o.kind <> 'guest')) as guests,
@@ -610,8 +616,12 @@ export function open(file: string) {
       q.addSalt.run(day, randomBytes(16).toString("base64url"));
       return (q.salt.get(day) as { salt: string }).salt;
     },
-    visit: (day: string, who: string, dev: string, kind: Kind, at: number) =>
-      void q.visit.run(day, who, dev, kind, at, at),
+    visit(day: string, who: string, dev: string, kind: Kind, at: number) {
+      q.visit.run(day, who, dev, kind, at, at);
+      if (kind === "guest") return;
+      const was = q.guestVisit.get(day, `g:${dev}`) as { hits: number; first: number } | undefined;
+      if (was) q.addVisit.run(was.hits, was.first, day, who);
+    },
     visitDays: (from: string) =>
       q.visitDays.all(from) as {
         day: string;

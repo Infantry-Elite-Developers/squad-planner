@@ -51,6 +51,20 @@ test("each person counts once a day and no address is kept", async (t) => {
   assert.doesNotMatch(rows, /10\.\d|phone|laptop|desk|tablet/);
 });
 
+test("a guest who signs in and then comes from another device is one person", async (t) => {
+  const s = await server();
+  t.after(() => s.close());
+  const member = await s.user("1", "member");
+  const chief = await s.user("777", "chief");
+  await visit(s, null, "10.1.1.1", "phone");
+  await visit(s, member, "10.1.1.1", "phone");
+  await visit(s, member, "10.2.2.2", "laptop");
+  const today = (await s.call(chief, "GET", "/api/stats?days=7")).json().days.at(-1);
+  assert.deepEqual([today.guests, today.clan, today.hits], [0, 1, 3]);
+  const last = (await s.call(chief, "GET", "/api/stats?days=1")).json();
+  assert.equal(last.visitors.now, 1);
+});
+
 test("the last day comes by the hour", async (t) => {
   const s = await server();
   t.after(() => s.close());
