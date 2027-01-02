@@ -10,7 +10,7 @@ import icons from "../screen/icons.json" with { type: "json" };
 import { loadShapes, type Shapes } from "../../src/screen/shapes.ts";
 import { findOwn } from "../../src/screen/icon.ts";
 import { readFrame } from "../../src/screen/read.ts";
-import { follow, START, stand, type Memory } from "../../src/screen/follow.ts";
+import { follow, moved, START, stand, type Memory } from "../../src/screen/follow.ts";
 import type { Reading } from "../../src/screen/read.ts";
 import { gridRef, pointFromGrid } from "../../src/map/grid.ts";
 import { mapsInfo } from "../../src/map/maps.ts";
@@ -376,6 +376,34 @@ test("a gun put by hand nearby is moved to its real place, a far one is not", ()
 test("a gun moved by hand after the game showed it is picked again without a jump", () => {
   const guns = [gunAt("a", 1930, 1146, { at: [1917, 1146] })];
   assert.deepEqual(stand(guns, spot(1917.4, 1146.3), ctx), { id: "a" });
+});
+
+test("a gun dragged far from where the game shows it goes back to the real place", () => {
+  const guns = [gunAt("a", 2417, 1146, { at: [1917, 1146] })];
+  assert.deepEqual(stand(guns, spot(1917, 1146), ctx), {
+    id: "a",
+    set: { x: 1917, y: 1146, w: "mortar", at: [1917, 1146] },
+  });
+  const crews = { a: [{ id: "7" }] };
+  assert.equal(stand(guns, spot(1917, 1146), { ...ctx, crews }).id, null);
+});
+
+test("the sight says the gun was moved only after a move by hand", () => {
+  assert.equal(moved(gunAt("a", 1917, 1146, { at: [1917, 1146] })), false);
+  assert.equal(moved(gunAt("a", 1917, 1146)), false);
+  assert.equal(moved(gunAt("a", 1930, 1146, { at: [1917, 1146] })), true);
+});
+
+test("a grenade launcher on a tripod stays the one of its faction", () => {
+  const gmg = (guns: Gun[], more = {}) =>
+    stand(guns, spot(1000, 1000, false, "deployable_GMG"), { ...ctx, ...more }).set?.w;
+  assert.equal(gmg([gunAt("a", 1010, 1000, { w: "mk19" })]), "mk19");
+  assert.equal(gmg([], { kind: "mk19" }), "mk19");
+  assert.equal(gmg([], { faction: "USA" }), "mk19");
+  assert.equal(gmg([], { faction: "CAF", kind: "ags17" }), "mk19");
+  assert.equal(gmg([], { faction: "PLA" }), "qlz87");
+  assert.equal(gmg([], { faction: "RGF" }), "ags17");
+  assert.equal(gmg([]), "ags17");
 });
 
 test("a gun of a teammate is never moved", () => {

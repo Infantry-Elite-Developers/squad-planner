@@ -4696,6 +4696,27 @@ test("a double click on following starts one capture and the stop button ends it
   expect(await left()).toEqual(["ended"]);
 });
 
+test("a followed gun dragged away says so and goes back with one button", async ({ browser }) => {
+  const p = await open(browser, "a", { mapId: "mutaha", layerId: "Mutaha_AAS_v1" });
+  await p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  await gameWindow(p);
+  await p.getByRole("button", { name: "Следить за игрой" }).click();
+  const exact = p.getByText("Орудие стоит там же, где в игре");
+  await expect(exact).toBeVisible({ timeout: 15000 });
+  const b = (await p.locator(".calc-gun").boundingBox())!;
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x - 90, y + 40, { steps: 6 });
+  await p.mouse.up();
+  await expect(p.getByText("Орудие сдвинуто: в игре оно в другом месте")).toBeVisible();
+  await expect(exact).toHaveCount(0);
+  await p.locator(".watch").getByRole("button", { name: "Вернуть" }).click();
+  await expect(exact).toBeVisible();
+  const [gun] = await gunsOn(p, "mutaha");
+  expect(Math.hypot(gun.x - 1917, gun.y - 1146)).toBeLessThan(3);
+});
+
 test("while following, a gun that vanished from the plan comes back and another gun is not moved", async ({
   browser,
 }) => {

@@ -127,7 +127,7 @@ import ModeSwitch from "./components/ModeSwitch";
 import Notebook, { CalcStrip } from "./components/Notebook";
 import Profile from "./components/Profile";
 import { graphGun, gunWeapon, legacy, profileFor, useCalc, type Gun, type Mark } from "./calc";
-import { follow, stand, START } from "./screen/follow";
+import { follow, moved, stand, START } from "./screen/follow";
 import type { Reading } from "./screen/read";
 import type { Layer } from "./screen/types";
 import { useScreen } from "./screen/useScreen";
@@ -1202,7 +1202,8 @@ export default function App({ me }: { me: Me | null }) {
   const [other, setOther] = useState<Layer | null>(null);
   const [spot, setSpot] = useState<"wait" | "blind" | "rough" | "exact">("wait");
   const [seenGun, setSeenGun] = useState<string | null>(null);
-  const seenHere = gunList.some((g) => g.id === seenGun);
+  const followed = gunList.find((g) => g.id === seenGun);
+  const seenHere = !!followed;
   const wanted = useRef<Layer | null>(null);
   const onSeen = (r: Reading | null) => {
     if (room?.view) return;
@@ -1217,7 +1218,14 @@ export default function App({ me }: { me: Me | null }) {
     const to = stand(
       gunList,
       { at: act.at, rough: act.rough, icon: r!.icon, cell: r!.cell },
-      { claimed: calc.claim, followed: seenGun, crews, me: me?.id, kind: calc.kind },
+      {
+        claimed: calc.claim,
+        followed: seenGun,
+        crews,
+        me: me?.id,
+        kind: calc.kind,
+        faction: main === null ? undefined : (main ? teams.red : teams.blue).faction,
+      },
     );
     if (to.set) hist.join();
     setSeenGun(calc.settle(to));
@@ -1227,7 +1235,13 @@ export default function App({ me }: { me: Me | null }) {
   const placed = spot === "rough" || spot === "exact";
   const watch = {
     on: screen.on,
-    state: room?.view ? ("view" as const) : placed && !seenHere ? ("wait" as const) : spot,
+    state: room?.view
+      ? ("view" as const)
+      : placed && !followed
+        ? ("wait" as const)
+        : spot === "exact" && moved(followed!)
+          ? ("moved" as const)
+          : spot,
     other:
       other && other.map !== mapId
         ? {
@@ -1248,6 +1262,9 @@ export default function App({ me }: { me: Me | null }) {
       if (!other) return;
       wanted.current = other;
       goMap(other.map);
+    },
+    back: () => {
+      if (followed?.at) calc.moveGun(followed.id, { x: followed.at[0], y: followed.at[1] });
     },
   };
 

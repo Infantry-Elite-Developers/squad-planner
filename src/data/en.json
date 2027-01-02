@@ -1091,6 +1091,7 @@
   "Выбери окно Squad, и орудие само встанет на своё место": "Pick the Squad window and the gun will take its place by itself",
   "В игре {name}. Открыть?": "The game is on {name}. Open it?",
   "Орудие стоит там же, где в игре": "The gun stands where it is in the game",
+  "Орудие сдвинуто: в игре оно в другом месте": "The gun was moved: in the game it is somewhere else",
   "Место примерное: приблизь или отдали карту в игре": "The place is rough: zoom the game map in or out",
   "Сядь за орудие и открой карту в игре": "Get on the gun and open the map in the game",
   "Открыть": "Open",

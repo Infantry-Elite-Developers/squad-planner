@@ -1,3 +1,4 @@
+import { weapon } from "../ballistics.ts";
 import { gridRef } from "../map/grid.ts";
 import type { Reading } from "./read.ts";
 import type { Layer } from "./types.ts";
@@ -54,6 +55,7 @@ type Around = {
   crews: Record<string, { id: string }[]>;
   me: string | undefined;
   kind: string;
+  faction?: string;
 };
 export type Stand = {
   id: string | null;
@@ -64,12 +66,15 @@ const KINDS: Record<string, string[]> = {
   deployable_mortars: ["mortar"],
   deployable_hellcannon: ["hellcannon"],
   deployable_ub32rockets: ["ub32"],
-  deployable_GMG: ["ags17", "qlz87"],
+  deployable_GMG: ["ags17", "qlz87", "mk19"],
   map_jeep_artillery: ["tech-mortar", "tech-ub32"],
   T_map_trackedapc_artillery: ["m121"],
   T_map_truck_artillery: ["grad"],
 };
 const BY_HAND = 30;
+
+export const moved = (g: Pick<Gun, "x" | "y" | "at">) =>
+  !!g.at && Math.hypot(g.x - g.at[0], g.y - g.at[1]) >= SAME;
 
 export const isGun = (icon: string) => icon in KINDS;
 
@@ -78,8 +83,10 @@ const nearest = (guns: Gun[], far: (g: Gun) => number, limit: number) =>
 
 export function stand(guns: Gun[], spot: Spot, around: Around): Stand {
   const { at, rough, icon, cell } = spot;
-  const { claimed, followed, crews, me, kind } = around;
+  const { claimed, followed, crews, me, kind, faction } = around;
   const kinds = KINDS[icon] ?? [];
+  const theirs = kinds.filter((k) => faction && weapon(k).who.split(" \u00b7 ").includes(faction));
+  const likely = theirs.length ? theirs : kinds;
   const fits = (g: Gun) => g.w === "own" || kinds.includes(g.w);
   const away = (g: Gun) => Math.hypot(g.x - at.x, g.y - at.y);
   const seen = (g: Gun) =>
@@ -89,7 +96,7 @@ export function stand(guns: Gun[], spot: Spot, around: Around): Stand {
     id: g?.id ?? null,
     set: {
       ...at,
-      w: g && fits(g) ? g.w : kinds.includes(kind) ? kind : (kinds[0] ?? kind),
+      w: g && fits(g) ? g.w : likely.includes(kind) ? kind : (likely[0] ?? kind),
       ...(rough ? {} : { at: [at.x, at.y] as [number, number] }),
     },
   });
@@ -100,7 +107,10 @@ export function stand(guns: Gun[], spot: Spot, around: Around): Stand {
     if (same) return { id: same.id };
   } else {
     const known = nearest(right, seen, SAME);
-    if (known) return known.at || !free(known) ? { id: known.id } : put(known);
+    if (known && free(known)) {
+      return known.at && away(known) <= BY_HAND ? { id: known.id } : put(known);
+    }
+    if (known && away(known) <= BY_HAND) return { id: known.id };
     const byHand = (g: Gun) => !g.at && free(g);
     const guess =
       nearest(right.filter(byHand), away, BY_HAND) ??
