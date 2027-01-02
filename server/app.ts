@@ -28,6 +28,7 @@ declare module "fastify" {
 
 const name = { type: "string", minLength: 1, maxLength: 80, pattern: "\\S" };
 const vis = { type: "string", enum: ["private", "clan", "public"] };
+const items = { type: "array", items: { type: "object", required: ["id"] } };
 const plan = {
   type: "object",
   required: ["v", "m", "l", "o", "d"],
@@ -35,8 +36,12 @@ const plan = {
     v: { const: 1 },
     m: { type: "string", minLength: 1, maxLength: 64 },
     l: { type: "string", maxLength: 128 },
-    o: { type: "array" },
-    d: { type: "array" },
+    o: items,
+    d: items,
+    f: {
+      type: "array",
+      items: { type: "object", required: ["o", "d"], properties: { o: items, d: items } },
+    },
   },
 };
 const byId = {
