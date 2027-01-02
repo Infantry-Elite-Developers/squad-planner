@@ -264,7 +264,12 @@ export default function Stats({ onClose }: { onClose: () => void }) {
     const now = hourly ? data.days : data.days.slice(n);
     const prev = hourly ? [] : data.days.slice(0, n);
     const since = data.since;
-    const counted = (list: StatDay[]) => list.filter((d) => since !== null && d.day >= since);
+    const today = mskDay(Date.now());
+    const counted = (list: StatDay[]) => {
+      const all = list.filter((d) => since !== null && d.day >= since);
+      const whole = all.filter((d) => d.day < today);
+      return whole.length ? whole : all;
+    };
     const avg = (list: StatDay[]) => {
       const c = counted(list);
       return c.length ? c.reduce((a, d) => a + total(d), 0) / c.length : null;
