@@ -753,6 +753,32 @@ test("a squad renumbered in phase 2 gets the new number in phase 1 too", async (
   await expect.poll(first).toEqual({ g: [5, 5, 5], names: { 5: "Альфа" } });
 });
 
+test("undo on a new map does not touch the plan of the map before", async ({ browser }) => {
+  const p = await open(browser, null);
+  const go = async (name: string) => {
+    await p.locator("button.dropdown[title='Сменить карту']").click();
+    await p.locator(".menu button", { hasText: name }).click();
+    await expect(p.locator("button.dropdown[title='Сменить карту']")).toContainText(name);
+  };
+  await place(p, 520, 420);
+  await place(p, 600, 480);
+  await go("Yehorivka");
+  await p.mouse.move(500, 400);
+  await p.keyboard.press("Control+z");
+  await expect(p.locator(".toast .toast-body")).toHaveText("Нечего отменять");
+  await place(p, 520, 420);
+  await go("Al Basrah");
+  expect(await count(p)).toBe(2);
+  await p.keyboard.press("Control+z");
+  await expect.poll(() => count(p)).toBe(1);
+  await p.keyboard.press("Control+y");
+  await expect.poll(() => count(p)).toBe(2);
+  await go("Yehorivka");
+  expect(await count(p)).toBe(1);
+  await p.keyboard.press("Control+z");
+  await expect.poll(() => count(p)).toBe(0);
+});
+
 test("in mortar mode undo is hidden and ctrl+z leaves the plan alone", async ({ browser }) => {
   const p = await open(browser, null);
   const undo = p.locator(".topbar button[aria-label='Отменить (Ctrl+Z)']");
