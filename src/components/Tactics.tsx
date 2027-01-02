@@ -17,6 +17,7 @@ import { undoText } from "../touch";
 import {
   cancelInvite,
   inviteUser,
+  dropLink,
   makeLink,
   addTactic,
   delEditor,
@@ -535,6 +536,13 @@ export default function Tactics({
     run(
       () => copyLater(makeLink(t.id).then(({ token }) => `${location.origin}/#invite=${token}`)),
       tr("Ссылка скопирована, она работает 24 часа"),
+      notYours,
+      false,
+    );
+  const unshare = (t: Tactic) =>
+    run(
+      () => dropLink(t.id),
+      tr("Ссылка отключена, по ней больше никто не войдёт"),
       notYours,
       false,
     );
@@ -1127,6 +1135,10 @@ export default function Tactics({
                           <button className="tac-link" disabled={busy} onClick={() => share(t)}>
                             <LinkIcon />
                             {tr("Скопировать ссылку")}
+                          </button>
+                          <button className="tac-link" disabled={busy} onClick={() => unshare(t)}>
+                            <LockIcon />
+                            {tr("Отключить ссылку")}
                           </button>
                           <p className="muted">
                             {inClan

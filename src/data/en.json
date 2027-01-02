@@ -511,6 +511,8 @@
   "Редакторы могут менять тактику и работать над ней вместе онлайн. Удалить её может только автор.": "Editors can change the tactic and work on it together live. Only the author can delete it.",
   "Пригласить по нику": "Invite by name",
   "Зелёная точка значит, что человек сейчас на сайте и увидит приглашение сразу. Остальные увидят его, когда зайдут.": "A green dot means the person is on the site now and will see the invite right away. Others will see it when they come in.",
+  "Отключить ссылку": "Turn the link off",
+  "Ссылка отключена, по ней больше никто не войдёт": "The link is off, nobody else can join with it",
   "Скопировать ссылку": "Copy the link",
   "Ссылка-приглашение для тех, кого нет в списке. Работает сутки, её можно кинуть в Discord.": "An invite link for people who are not on the list. It works for a day, you can drop it in Discord.",
   "Ссылка-приглашение в редакторы. Отправь её тому, кого хочешь позвать, она работает сутки.": "An invite link to become an editor. Send it to whoever you want, it works for a day.",

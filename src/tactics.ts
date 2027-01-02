@@ -202,6 +202,7 @@ export const cancelInvite = (id: string, user: string) =>
   call<Tactic>(`/api/tactics/${id}/invites/${user}`, "DELETE");
 export const makeLink = (id: string) =>
   call<{ token: string; expires: number }>(`/api/tactics/${id}/link`, "POST");
+export const dropLink = (id: string) => call<null>(`/api/tactics/${id}/link`, "DELETE");
 export const getLink = (token: string) => call<Omit<Invite, "at">>(`/api/links/${token}`);
 export const acceptLink = (token: string) => call<Tactic>(`/api/links/${token}/accept`, "POST");
 
