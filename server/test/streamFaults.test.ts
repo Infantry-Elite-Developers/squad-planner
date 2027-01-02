@@ -12,6 +12,7 @@ const ENV = {
   TWITCH_PARENT: "site",
   YOUTUBE_API_KEY: undefined,
 };
+const KICK = ["id.kick.com", "api.kick.com"];
 let fresh = 0;
 
 async function site(t: TestContext, answer: (url: URL) => Response | null) {
@@ -42,7 +43,7 @@ const live = () => Response.json({ data: [{ title: "Эфир", started_at: "2027
 
 test("a hung Kick does not hide a live Twitch", { timeout: 9000 }, async (t) => {
   const ask = await site(t, (u) => {
-    if (u.hostname.endsWith("kick.com")) return null;
+    if (KICK.includes(u.hostname)) return null;
     if (u.hostname === "id.twitch.tv") return Response.json({ access_token: "a" });
     return live();
   });
@@ -54,7 +55,7 @@ test("a hung Kick does not hide a live Twitch", { timeout: 9000 }, async (t) => 
 test("a revoked Twitch token is replaced at once", async (t) => {
   let given = 0;
   const ask = await site(t, (u) => {
-    if (u.hostname.endsWith("kick.com")) return new Response(null, { status: 500 });
+    if (KICK.includes(u.hostname)) return new Response(null, { status: 500 });
     if (u.hostname === "id.twitch.tv") return Response.json({ access_token: `t${++given}` });
     return given < 2 ? new Response(null, { status: 401 }) : live();
   });
