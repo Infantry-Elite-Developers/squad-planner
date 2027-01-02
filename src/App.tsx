@@ -80,17 +80,16 @@ import { addShare, addTactic, editTactic, getShare } from "./tactics";
 import {
   hexes,
   nums,
-  okColor,
   okGun,
   okLine,
   okMark,
   okObj,
-  okTeam,
   okZone,
   only,
   owners,
   teamsOf,
   texts,
+  known,
 } from "./valid";
 import LiveBar from "./components/LiveBar";
 import Cursors from "./components/Cursors";
@@ -580,20 +579,7 @@ export default function App({ me }: { me: Me | null }) {
   };
   const patch = (all: Change[]) => {
     const m = room!.map;
-    const ok: Record<string, (o: unknown) => boolean> = {
-      objs: okObj,
-      lines: okLine,
-      z: okZone,
-      gn: (v) => typeof v === "string",
-      gc: okColor,
-      hx: okTeam,
-      mg: okGun,
-      mt: okMark,
-      ls: okLoss,
-    };
-    const cs = all.map((c) =>
-      c.v !== undefined && ok[c.name] && !ok[c.name](c.v) ? { ...c, v: undefined } : c,
-    );
+    const cs = all.map((c) => (known(c.name, c.v) ? c : { ...c, v: undefined }));
     const by = (n: string) => cs.filter((c) => c.name === n);
     const items = <T extends { id: string }>(
       n: string,

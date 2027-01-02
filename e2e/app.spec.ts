@@ -4171,6 +4171,26 @@ test("a plan with an unknown faction opens without it and keeps the real one", a
   await expect(b.locator(".mainpt .nm", { hasText: "Main Base" })).toHaveCount(1);
 });
 
+test("a tab that does not know a new kind of object leaves it in the online tactic", async ({
+  browser,
+}) => {
+  const name = uniq("E2E old tab");
+  const p = await open(browser, "a");
+  const o = [...plan().o, { ...plan().o[0], id: "future", type: "map_future_drone" }];
+  const t = (await api(p, "POST", "/api/tactics", { name, plan: { ...plan(), o } }))!;
+  await tactics(p);
+  await online(p, name, "Редактировать вместе онлайн");
+  await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  await expect.poll(() => count(p)).toBe(1);
+  await place(p, 600, 480);
+  const ids = async () =>
+    (
+      (await api(p, "GET", `/api/tactics/${t.id}`)) as unknown as { plan: { o: { id: string }[] } }
+    ).plan.o.map((x) => x.id);
+  await expect.poll(async () => (await ids()).length, { timeout: 10000 }).toBe(3);
+  expect(await ids()).toContain("future");
+});
+
 test("a viewer opens a published tactic even if one of its objects is broken", async ({
   browser,
 }) => {

@@ -1,5 +1,6 @@
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
+import { known } from "./valid";
 import { read, type Snap } from "../shared/doc.ts";
 import type { Me } from "./auth";
 import { share } from "./colors";
@@ -15,7 +16,7 @@ type Flat = Map<string, unknown>;
 function flatten(s: Snap): Flat {
   const f: Flat = new Map();
   const put = (name: string, rec: Record<string, unknown>) => {
-    for (const [k, v] of Object.entries(rec)) f.set(`${name}\n${k}`, v);
+    for (const [k, v] of Object.entries(rec)) if (known(name, v)) f.set(`${name}\n${k}`, v);
   };
   put("meta", { l: s.l, u: s.u, p: s.p, t: s.t ?? null });
   put("phases", Object.fromEntries(s.phases.map((p, i) => [p.id, { n: p.name, o: i }])));
@@ -24,11 +25,11 @@ function flatten(s: Snap): Flat {
     ["lines", s.lines],
   ] as const)
     for (const [ph, list] of Object.entries(rec))
-      for (const o of list) f.set(`${name}\n${ph}:${o.id}`, o);
+      for (const o of list) if (known(name, o)) f.set(`${name}\n${ph}:${o.id}`, o);
   put("gn", s.gn);
   put("gc", s.gc);
   for (const name of ["z", "mg", "mt", "ls"] as const)
-    for (const o of s[name] ?? []) f.set(`${name}\n${o.id}`, o);
+    for (const o of s[name] ?? []) if (known(name, o)) f.set(`${name}\n${o.id}`, o);
   put("hx", s.hx ?? {});
   return f;
 }
@@ -93,7 +94,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
         if (key === null) return;
         const v = (type as unknown as Y.Map<unknown>).get(key);
         out.push({ name, key, v });
-        if (v === undefined) mirror.delete(`${name}\n${key}`);
+        if (v === undefined || !known(name, v)) mirror.delete(`${name}\n${key}`);
         else mirror.set(`${name}\n${key}`, v);
       });
     });

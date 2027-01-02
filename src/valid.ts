@@ -1,3 +1,4 @@
+import { okLoss } from "./losses";
 import { hex } from "../shared/ping";
 import { WEAPONS, type Own } from "./ballistics";
 import type { Gun, Mark } from "./calc";
@@ -143,6 +144,20 @@ export const teamsOf = (v: unknown): Teams | undefined => {
     red: okSide(t.red) ? t.red : NO_TEAMS.red,
   };
 };
+
+export const KNOWN: Record<string, (o: unknown) => boolean> = {
+  objs: okObj,
+  lines: okLine,
+  z: okZone,
+  gn: (v) => typeof v === "string",
+  gc: hex,
+  hx: (v) => okTeam(v),
+  mg: okGun,
+  mt: okMark,
+  ls: okLoss,
+};
+
+export const known = (name: string, v: unknown) => !KNOWN[name] || KNOWN[name](v);
 
 export const only = <T>(list: unknown, ok: (o: unknown) => o is T): T[] =>
   Array.isArray(list) ? list.filter(ok) : [];
