@@ -19,7 +19,15 @@ import {
   type ImageOverlayProps,
   type TileLayerProps,
 } from "react-leaflet";
-import { CRS, DomEvent, Renderer, canvas, type Bounds, type LayerEvent } from "leaflet";
+import {
+  CRS,
+  DomEvent,
+  Renderer,
+  canvas,
+  type Bounds,
+  type LayerEvent,
+  type TileEvent,
+} from "leaflet";
 import { TOUCH } from "../touch";
 import { fromLatLng, mapBounds, toLatLng, type Point } from "../map/coords";
 import type { FireMode, Zone } from "../cmd";
@@ -134,8 +142,56 @@ function Shown() {
   return null;
 }
 
+const TILE_WAITS = [1500, 4000, 10000, 30000];
+
+function useTileRetry() {
+  const lost = useRef(new Map<HTMLImageElement, { src: string; n: number; timer: number }>());
+  useEffect(() => {
+    const tiles = lost.current;
+    const again = () => {
+      for (const [img, t] of tiles) {
+        clearTimeout(t.timer);
+        if (!img.isConnected) {
+          tiles.delete(img);
+          continue;
+        }
+        t.n = 0;
+        img.src = t.src;
+      }
+    };
+    window.addEventListener("online", again);
+    return () => {
+      window.removeEventListener("online", again);
+      for (const t of tiles.values()) clearTimeout(t.timer);
+      tiles.clear();
+    };
+  }, []);
+  return useMemo(
+    () => ({
+      tileload: (e: TileEvent) => lost.current.delete(e.tile),
+      tileunload: (e: TileEvent) => {
+        clearTimeout(lost.current.get(e.tile)?.timer);
+        lost.current.delete(e.tile);
+      },
+      tileerror: (e: TileEvent) => {
+        const img = e.tile;
+        const t = lost.current.get(img) ?? { src: img.src, n: 0, timer: 0 };
+        lost.current.set(img, t);
+        const wait = TILE_WAITS[t.n++];
+        if (!wait) return;
+        clearTimeout(t.timer);
+        t.timer = window.setTimeout(() => (img.src = t.src), wait);
+      },
+    }),
+    [],
+  );
+}
+
 function Tiles(props: TileLayerProps) {
-  return <TileLayer {...props} eventHandlers={useShown()} />;
+  const shown = useShown();
+  const retry = useTileRetry();
+  const handlers = useMemo(() => ({ ...shown, ...retry }), [shown, retry]);
+  return <TileLayer {...props} eventHandlers={handlers} />;
 }
 
 function Picture(props: ImageOverlayProps) {
