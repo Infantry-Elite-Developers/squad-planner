@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { tr, when } from "../i18n";
 import { markRead } from "../notices";
@@ -74,12 +74,28 @@ export default function TicketAdmin({
   const [list, setList] = useState<TicketRow[] | null | "err">(null);
   const [open, setOpen] = useState<number | null>(start ?? null);
   const [full, setFull] = useState<TicketFull | null>(null);
-  const [answer, setAnswer] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, string | null>>({});
   const [busy, setBusy] = useState(false);
 
+  const answer = open === null ? null : (drafts[open] ?? null);
+  const setAnswer = useCallback(
+    (id: number, text: string | null) => setDrafts((d) => ({ ...d, [id]: text })),
+    [],
+  );
+  const shown = useRef(open);
+  const asked = useRef(0);
+
   const load = useCallback(() => {
-    listTickets(filter, q.trim()).then(setList, () => setList("err"));
+    const n = ++asked.current;
+    const put = (l: TicketRow[] | "err") => {
+      if (asked.current === n) setList(l);
+    };
+    listTickets(filter, q.trim()).then(put, () => put("err"));
   }, [filter, q]);
+  const latest = useRef(load);
+  useEffect(() => {
+    latest.current = load;
+  }, [load]);
 
   useEffect(() => {
     markRead((n) => !!n.desk);
@@ -91,6 +107,7 @@ export default function TicketAdmin({
   }, [load, q]);
 
   useEffect(() => {
+    shown.current = open;
     if (open === null) return;
     let alive = true;
     getTicket(open).then(
@@ -105,35 +122,39 @@ export default function TicketAdmin({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (answer !== null) setAnswer(null);
+      if (open !== null && answer !== null) setAnswer(open, null);
       else if (open !== null) setOpen(null);
       else onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [answer, open, onClose]);
+  }, [answer, open, onClose, setAnswer]);
 
   const act = async (action: TicketStatus, reply?: string) => {
     if (!full) return;
+    const { id } = full;
+    const show = (t: TicketFull | null) => {
+      if (t && shown.current === id) setFull(t);
+    };
     setBusy(true);
     try {
-      await moveTicket(full.id, full.status, action, reply);
-      onDone(tr("Обращение #{id}: {status}", { id: full.id, status: STATUS[action] }));
-      setAnswer(null);
-      setFull(await getTicket(full.id));
-      load();
+      await moveTicket(id, full.status, action, reply);
+      onDone(tr("Обращение #{id}: {status}", { id, status: STATUS[action] }));
+      setAnswer(id, null);
+      latest.current();
+      show(await getTicket(id).catch(() => null));
     } catch (e) {
       if ((e as Error).message !== "409") onDone(tr("Не получилось, попробуй ещё раз"));
       else {
-        const now = await getTicket(full.id).catch(() => null);
+        const now = await getTicket(id).catch(() => null);
         onDone(
           tr("Пока ты смотрел, статус уже поменяли: {status}", {
             status: now ? `${STATUS[now.status]}${now.byName ? ` (${now.byName})` : ""}` : "?",
           }),
         );
-        setAnswer(null);
-        if (now) setFull(now);
-        load();
+        setAnswer(id, null);
+        show(now);
+        latest.current();
       }
     } finally {
       setBusy(false);
@@ -141,7 +162,10 @@ export default function TicketAdmin({
   };
 
   return createPortal(
-    <div className="backdrop" onMouseDown={onClose}>
+    <div
+      className="backdrop"
+      onMouseDown={Object.values(drafts).some((d) => d?.trim()) ? undefined : onClose}
+    >
       <div
         className={open === null ? "dialog tadmin" : "dialog tadmin picked"}
         role="dialog"
@@ -260,10 +284,10 @@ export default function TicketAdmin({
                       value={answer}
                       maxLength={300}
                       placeholder={tr("Что сделали? Это увидит автор, можно оставить пустым")}
-                      onChange={(e) => setAnswer(e.target.value)}
+                      onChange={(e) => setAnswer(full.id, e.target.value)}
                     />
                     <div className="dialog-actions">
-                      <button onClick={() => setAnswer(null)}>{tr("Отмена")}</button>
+                      <button onClick={() => setAnswer(full.id, null)}>{tr("Отмена")}</button>
                       <button
                         className="primary"
                         disabled={busy}
@@ -280,7 +304,7 @@ export default function TicketAdmin({
                         key={a}
                         className={`act-${a}`}
                         disabled={busy}
-                        onClick={() => (a === "done" ? setAnswer("") : act(a))}
+                        onClick={() => (a === "done" ? setAnswer(full.id, "") : act(a))}
                       >
                         {ACTION[a]}
                       </button>
