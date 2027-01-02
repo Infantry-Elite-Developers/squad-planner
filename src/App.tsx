@@ -976,6 +976,33 @@ export default function App({ me }: { me: Me | null }) {
     curPh,
   ]);
 
+  const drawnOn = (m: string) => {
+    const list = phases[m] ?? FIRST;
+    const f = list.map((p) => ({
+      n: p.name,
+      o: plans[planKey(m, p.id)] ?? EMPTY,
+      d: lines[planKey(m, p.id)] ?? NO_LINES,
+    }));
+    const some =
+      list.length > 1 ||
+      [f[0].o, f[0].d, zones[m], guns[m], marks[m]].some((items) => items?.length);
+    if (!some) return null;
+    return planSig({
+      v: 1,
+      m,
+      l: "",
+      u: 0,
+      p: [],
+      o: f[0].o,
+      d: f[0].d,
+      f: list.length > 1 ? f : undefined,
+      gn: gnames[m],
+      gc: gcols[m],
+      z: zones[m],
+      mg: guns[m],
+      mt: marks[m],
+    });
+  };
   const apply = useCallback((s: Shared) => {
     if (!s || !hasMap(s.m)) return false;
     setRoom(null);
@@ -1015,6 +1042,21 @@ export default function App({ me }: { me: Me | null }) {
     return true;
   }, []);
 
+  const linked = useRef(false);
+  const arrived = useRef<string | null>(null);
+  const [incoming, setIncoming] = useState<Shared | null>(null);
+  const closeIncoming = useCallback(() => setIncoming(null), []);
+  const takePlan = (s: Shared) => {
+    linked.current = true;
+    arrived.current = planSig({ ...s, t: undefined });
+    setIncoming(null);
+    flash(apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
+  };
+  const openPlan = useEffectEvent((s: Shared) => {
+    const own = hasMap(s.m) ? drawnOn(s.m) : null;
+    if (!room && own && own !== planSig({ ...s, t: undefined })) setIncoming(s);
+    else takePlan(s);
+  });
   useEffect(() => {
     const long = window.location.hash.match(/^#p=(.+)$/);
     const short = window.location.hash.match(/^#s=([\w-]+)$/);
@@ -1029,11 +1071,11 @@ export default function App({ me }: { me: Me | null }) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
       window.setTimeout(() => window.dispatchEvent(new Event("overlay-connected")), 100);
       if (s === "gone") flash(tr("Ссылка устарела"));
-      else flash(s && apply(s) ? tr("План загружен из ссылки") : tr("Ссылка повреждена"));
+      else if (s) openPlan(s);
+      else flash(tr("Ссылка повреждена"));
     });
-  }, [flash, apply]);
+  }, [flash]);
 
-  const linked = useRef(false);
   const openSiteLink = useEffectEvent(() => {
     if (!/^#layer=/.test(location.hash)) return;
     const link = readSiteLink(location.hash);
@@ -1137,7 +1179,7 @@ export default function App({ me }: { me: Me | null }) {
     const prev = previousDraft.current;
     previousDraft.current = { map: mapId, value, drawn };
     if (room || !prev || prev.map !== mapId || prev.value === value) return;
-    if (linked.current && prev.drawn === drawn) return;
+    if (linked.current && (prev.drawn === drawn || arrived.current === drawn)) return;
     linked.current = false;
     if (blank && !picked.length && !Object.keys(hexOwn).length) return;
     if (!storeDraft(owner, plan)) storageFailed();
@@ -2973,6 +3015,17 @@ export default function App({ me }: { me: Me | null }) {
               }}
             />
           </Suspense>
+        )}
+        {incoming && (
+          <ConfirmDialog
+            title={tr("Открыть план из ссылки?")}
+            text={tr("На карте {map} уже есть твой план. План из ссылки его заменит.", {
+              map: MAPS.find((m) => m.id === incoming.m)!.name,
+            })}
+            confirm={tr("Открыть")}
+            onConfirm={() => takePlan(incoming)}
+            onCancel={closeIncoming}
+          />
         )}
         {confirming && (
           <ConfirmDialog
