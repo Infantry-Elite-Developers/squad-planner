@@ -173,7 +173,7 @@ import { okLoss, type Loss } from "./losses";
 import { useHistory } from "./history";
 import { FIRST, dropPhases, onMap, phaseName, planKey, type Phase } from "./phases";
 import { NO_TEAMS, resolveLabels, type Team, type Teams } from "./units";
-import { isFactionAllowedOnLayer, isUnitAllowedOnLayer } from "./layerFactions";
+import { changedDecks, fitTeam, fitTeams } from "./fitTeams";
 import { getSideRoleOnLayer, oneSided } from "./layerRole";
 const EMPTY: Placed[] = [];
 const LINK = { on: "связь есть", off: "связи нет", wait: "подключается" };
@@ -865,38 +865,14 @@ export default function App({ me }: { me: Me | null }) {
     const t = (s: Team) => ({ ...s, def: invasion && s.def, layer: layerId });
     return { blue: t(teams.blue), red: t(teams.red) };
   }, [teams, invasion, layerId]);
-  const fitTeamsToLayer = useCallback((nextLayer: string, prevTeams: Teams, us: 0 | 1): Teams => {
-    const fixSide = (t: Team, side: Side): Team => {
-      if (!t.faction) return { ...t, faction: "", type: "", def: false };
-      if (!isFactionAllowedOnLayer(nextLayer, side, t.faction, us)) {
-        return { ...t, faction: "", type: "", def: false };
-      }
-      if (t.type && !isUnitAllowedOnLayer(nextLayer, side, t.faction, t.type, undefined, us)) {
-        return { ...t, faction: "", type: "", def: false };
-      }
-      return t;
-    };
-    return {
-      blue: fixSide(prevTeams.blue, "blue"),
-      red: fixSide(prevTeams.red, "red"),
-    };
-  }, []);
   const labels = useMemo(() => resolveLabels(objects, deckTeams, us), [objects, deckTeams, us]);
   useEffect(() => {
     if (!layerId) return;
     setTeams((prev) => {
       const sanitize = (t: Team, s: Side): Team => {
-        const nextDef = getSideRoleOnLayer(layerId, s, us) === "defense";
-        if (!t.faction) {
-          return t.type || t.def !== nextDef ? { faction: "", type: "", def: nextDef } : t;
-        }
-        if (!isFactionAllowedOnLayer(layerId, s, t.faction, us)) {
-          return { faction: "", type: "", def: nextDef };
-        }
-        if (t.type && !isUnitAllowedOnLayer(layerId, s, t.faction, t.type, undefined, us)) {
-          return { faction: "", type: "", def: nextDef };
-        }
-        return t.def === nextDef ? t : { ...t, def: nextDef };
+        const def = getSideRoleOnLayer(layerId, s, us) === "defense";
+        const next = fitTeam(t, layerId, s, us);
+        return next.def === def ? next : { ...next, def };
       };
       const nextBlue = sanitize(prev.blue, "blue");
       const nextRed = sanitize(prev.red, "red");
@@ -1074,7 +1050,7 @@ export default function App({ me }: { me: Me | null }) {
     if (link.map !== mapId) setLosses([]);
     if (turned) swapTeams();
     setTeams((prev) =>
-      fitTeamsToLayer(link.layer, link.team ? { ...prev, blue: link.team } : prev, link.us),
+      fitTeams(link.team ? { ...prev, blue: link.team } : prev, link.layer, link.us),
     );
     if (!link.team) return;
     pickTab("teams");
@@ -1287,11 +1263,17 @@ export default function App({ me }: { me: Me | null }) {
     if (await copyLater(link())) flash(tr("Ссылка скопирована"));
   };
 
+  const takeDecks = (from: Teams, id: string, us: 0 | 1) => {
+    const now = fitTeams(from, id, us);
+    setTeams(now);
+    const list = changedDecks(from, now, id);
+    if (list) flash(tr("Деки сменились под слой: {list}", { list }));
+  };
   const chMap = (id: string) => {
     setRoom(null);
     setMapId(id);
     setLayerId(firstLayer(id));
-    setTeams((prev) => fitTeamsToLayer(firstLayer(id), prev, 0));
+    takeDecks(teams, firstLayer(id), 0);
     setLosses([]);
     setPicked(opening(id, firstLayer(id)));
     setHexOwn({});
@@ -1305,8 +1287,9 @@ export default function App({ me }: { me: Me | null }) {
     setPicked(opening(mapId, id));
     setHexOwn({});
     setMain(side);
-    if (side === null && us === 1) swapTeams();
-    setTeams((prev) => fitTeamsToLayer(id, prev, side ?? 0));
+    const flip = side === null && us === 1;
+    if (flip) swapTeams();
+    takeDecks(flip ? { blue: teams.red, red: teams.blue } : teams, id, side ?? 0);
   };
   const openWanted = useEffectEvent(() => {
     const w = wanted.current;
