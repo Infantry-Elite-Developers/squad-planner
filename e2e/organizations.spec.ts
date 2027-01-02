@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { open, uniq } from "./util.ts";
+import { api, open, plan, tactics, uniq } from "./util.ts";
 
 test("a player can submit an organization application in the account menu", async ({ browser }) => {
   const page = await open(browser, "a");
@@ -15,4 +15,32 @@ test("a player can submit an organization application in the account menu", asyn
   await expect(dialog.getByText("На рассмотрении")).toBeVisible();
   await expect(dialog.getByText("Заявка отправлена")).toBeVisible();
   await page.context().close();
+});
+
+test("an organization owner can delete a tactic left by a member", async ({ browser }) => {
+  const name = uniq("E2E left");
+  const author = await open(browser, "b");
+  await api(author, "POST", "/api/tactics", { name, plan: plan(), vis: "public" });
+  const menu = async (owner: string) => {
+    const page = await open(browser, "a");
+    await page.route("**/api/organizations", (r) =>
+      r.fulfill({
+        json: {
+          organizations: [{ id: "org", name: "Org", owner }],
+          application: null,
+          invitations: [],
+        },
+      }),
+    );
+    await page.route("**/api/tactics?*", async (r) => {
+      const list = await (await r.fetch()).json();
+      await r.fulfill({ json: list.map((t: object) => ({ ...t, organization: "org" })) });
+    });
+    await page.reload();
+    await tactics(page, "Публичные");
+    await page.locator(".tac-list > li", { hasText: name }).locator(".tac-more > button").click();
+    return page.locator(".tac-menu button", { hasText: "Удалить" });
+  };
+  await expect(await menu("1")).toBeVisible();
+  await expect(await menu("7")).toHaveCount(0);
 });

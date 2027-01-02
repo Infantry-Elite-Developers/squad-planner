@@ -797,6 +797,10 @@ export default function Tactics({
             {visibleTactics.map((t) => {
               const own = !!me && (me.admin || t.author === me.id);
               const editor = !!me && t.editors.some((e) => e.id === me.id);
+              const chief =
+                !!me &&
+                !!t.organization &&
+                !!orgData?.organizations.some((o) => o.id === t.organization && o.owner === me.id);
               return (
                 <li
                   key={t.id}
@@ -968,7 +972,7 @@ export default function Tactics({
                                 }}
                               />
                             )}
-                            {(own || editor) && <hr />}
+                            {(own || editor || chief) && <hr />}
                             {editor && !own && (
                               <Item
                                 icon={<LogOutIcon />}
@@ -978,7 +982,7 @@ export default function Tactics({
                                 onClick={() => leave(t)}
                               />
                             )}
-                            {own && (
+                            {(own || chief) && (
                               <Item
                                 icon={<TrashIcon />}
                                 label={tr("Удалить")}

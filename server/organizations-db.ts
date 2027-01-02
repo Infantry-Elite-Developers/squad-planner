@@ -50,7 +50,7 @@ export function organizations(db: DatabaseSync) {
   `);
 
   const mine = db.prepare(
-    "select * from organization_applications where applicant = ? and status != 'deleted' order by id desc limit 1",
+    "select id, applicant, name, description, status, reply from organization_applications where applicant = ? and status != 'deleted' order by id desc limit 1",
   );
   const submit = db.prepare(
     "insert into organization_applications (applicant, name, description) values (?, ?, ?) on conflict do nothing",
@@ -81,6 +81,8 @@ export function organizations(db: DatabaseSync) {
     on conflict(organization) do update set token=excluded.token, expires=excluded.expires`);
   const findLink = db.prepare(`select o.id, o.name from organization_links l
     join organizations o on o.id=l.organization where l.token=? and l.expires>?`);
+  const dropLink = db.prepare("delete from organization_links where organization = ?");
+  const owned = db.prepare("select 1 from organizations where id = ? and owner = ?");
   const has = db.prepare("select 1 from organization_members where organization = ? and user = ?");
   const get = db.prepare("select id, name, owner from organizations where id = ?");
   const list = db.prepare(`select o.id, o.name, o.owner from organizations o
@@ -177,7 +179,11 @@ export function organizations(db: DatabaseSync) {
       return true;
     },
     decline: (id: string, user: string) => Number(acceptInvite.run(id, user).changes) > 0,
-    remove: (id: string, user: string) => void remove.run(id, user),
+    remove(id: string, user: string) {
+      remove.run(id, user);
+      dropLink.run(id);
+    },
+    owns: (id: string | null, user: string) => !!id && !!owned.get(id, user),
     delete(id: string, owner: string) {
       removeInvites.run(id);
       removeMembers.run(id);

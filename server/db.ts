@@ -265,7 +265,7 @@ export function open(file: string) {
     setVis: db.prepare("update tactics set vis = ? where id = ?"),
     get: db.prepare(`select ${COLS}, t.plan from ${FROM} where t.id = ? and t.deleted is null`),
     trash: db.prepare(
-      `select ${COLS}, t.deleted from ${FROM} where (? = '' or t.map = ?) and t.deleted is not null and (t.author = ? or ?) order by t.deleted desc`,
+      `select ${COLS}, t.deleted from ${FROM} where (? = '' or t.map = ?) and t.deleted is not null and (t.author = ? or ? or t.organization in (select id from organizations where owner = ?)) order by t.deleted desc`,
     ),
     bin: db.prepare("update tactics set deleted = ? where id = ?"),
     gone: db.prepare("select id from tactics where deleted <= ?"),
@@ -560,7 +560,7 @@ export function open(file: string) {
     },
     restore: (id: string) => void q.bin.run(null, id),
     trash: (map: string, u: User) =>
-      (q.trash.all(map, map, u.id, u.admin ? 1 : 0) as unknown as Omit<Tactic, "editors">[])
+      (q.trash.all(map, map, u.id, u.admin ? 1 : 0, u.id) as unknown as Omit<Tactic, "editors">[])
         .filter((t) => canAccessOrganization(t.id, u.id))
         .map((t) => ({ ...t, editors: [] })),
     canRestore(id: string, u: User) {
@@ -569,7 +569,7 @@ export function open(file: string) {
         !!r &&
         canAccessOrganization(id, u.id) &&
         r.deleted !== null &&
-        (r.author === u.id || u.admin)
+        (r.author === u.id || u.admin || orgs.owns(organizationOf(id), u.id))
       );
     },
     versions: (id: string) => q.versions.all(id) as unknown as Version[],
