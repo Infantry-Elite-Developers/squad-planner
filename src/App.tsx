@@ -1073,13 +1073,13 @@ export default function App({ me }: { me: Me | null }) {
     try {
       const title = room?.map === mapId ? room.name : tac?.map === mapId ? tac.name : null;
       const n = phs.length > 1 ? ` ${phaseName(phs, ph)}` : "";
-      await savePng(
+      const saved = await savePng(
         stage.current,
         title ? `${map.name} - ${title}${n && ` -${n}`}` : `${map.name} ${layerId}${n}`.trim(),
         map.width,
         map.height,
       );
-      flash(tr("Картинка сохранена"));
+      if (saved) flash(tr("Картинка сохранена"));
     } catch {
       flash(tr("Не удалось сохранить картинку"));
     }
