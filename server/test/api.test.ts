@@ -608,6 +608,43 @@ test("storage quota per person: old versions go first, then saving stops", async
   await s.close();
 });
 
+test("a plan that does not fit anyway leaves the history alone", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("v1")])));
+  const s = await server({ limits: { user: one * 6, clan: one * 6 } });
+  const a = await s.user("1", "a");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("v1")]) })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  for (const v of ["v2", "v3", "v4"]) await s.call(a, "PATCH", url, { plan: plan([icon(v)]) });
+  const count = async () => (await s.call(a, "GET", `${url}/versions`)).json().length;
+  assert.equal(await count(), 3);
+  const big = plan(Array.from({ length: 20 }, (_, i) => icon(`b${i}`)));
+  const r = await s.call(a, "POST", "/api/tactics", { name: "B", plan: big });
+  assert.equal(r.json().error, "quota");
+  assert.equal(await count(), 3);
+  await s.close();
+});
+
+test("a clan author keeps the clan quota after logging out", async () => {
+  const one = Buffer.byteLength(JSON.stringify(plan([icon("v1")])));
+  const s = await server({ limits: { user: one * 2, clan: one * 50 } });
+  const a = await s.user("1", "a");
+  const f = await s.user("2", "f");
+  const t = (
+    await s.call(a, "POST", "/api/tactics", { name: "T", plan: plan([icon("v1")]) })
+  ).json();
+  const url = `/api/tactics/${t.id}`;
+  await s.call(a, "PUT", `${url}/editors/2`);
+  for (const v of ["v2", "v3", "v4"]) await s.call(a, "PATCH", url, { plan: plan([icon(v)]) });
+  await s.call(a, "POST", "/api/auth/logout");
+  assert.equal((await s.call(f, "PATCH", url, { plan: plan([icon("v5")]) })).statusCode, 200);
+  assert.equal((await s.call(f, "GET", `${url}/versions`)).json().length, 4);
+  const back = await s.user("1", "a", []);
+  assert.equal((await s.call(back, "GET", "/api/usage")).json().quota, one * 2);
+  await s.close();
+});
+
 test("clan gets the bigger quota, a full database takes no new tactics", async () => {
   const one = Buffer.byteLength(JSON.stringify(plan([icon("x")])));
   const s = await server({ limits: { user: one, clan: one * 50 } });
