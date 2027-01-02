@@ -21,6 +21,7 @@ import {
 } from "../drawings";
 import { fmtTime, moveInfo, MOVES, type MoveClass } from "../speeds";
 import { TOUCH } from "../touch";
+import { keysBusy, withMod } from "../typing";
 import { toggleMove } from "./LineSpeed";
 import { useSim } from "../sim";
 import { bends, curve, strike } from "../strike";
@@ -217,7 +218,7 @@ function Line({
   const trail = dim && !hit && !free && n > 1 ? ll(cut(pts, (HEAD + weight / 2) / scale)) : pos;
   const grab = (e: LeafletMouseEvent) => {
     const ev0 = e.originalEvent;
-    if (tool !== "pan" || ev0.button !== 0 || ev0.ctrlKey || TOUCH) return;
+    if (tool !== "pan" || ev0.button !== 0 || withMod(ev0) || TOUCH) return;
     ev0.stopPropagation();
     map.dragging.disable();
     const rot = ev0.shiftKey;
@@ -334,7 +335,7 @@ function Line({
           mousedown: grab,
           click: (e) => {
             if (tool === "eraser") return onRemove(d.id);
-            const ctrl = e.originalEvent.ctrlKey;
+            const ctrl = withMod(e.originalEvent);
             if (tool === "select" || ctrl) {
               e.target.closePopup();
               onSelect([d.id], ctrl || tool === "select");
@@ -745,6 +746,7 @@ function Drawer({
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
+      if (keysBusy(e)) return;
       if (e.key === "Enter" && many) finish(pts);
       if (e.key === "Backspace") undo();
     };
