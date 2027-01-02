@@ -10,7 +10,7 @@ export default function LiveBar({ room, me, peers, status, onLeave }: Props) {
   return (
     <div className="isl live-bar">
       <span className={`live-dot ${status}`} />
-      <span className="live-txt">
+      <span className={`live-txt${status === "on" && !room.view ? " calm" : ""}`}>
         {status === "on"
           ? room.view
             ? tr("Онлайн, только просмотр")

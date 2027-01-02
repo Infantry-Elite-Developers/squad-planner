@@ -14,6 +14,9 @@ export type ToolId =
   | "calc"
   | "eraser";
 
+const DRAWS: ToolId[] = ["arrow", "route", "strike", "brush", "mark", "cmd", "fire"];
+export const draws = (t: ToolId) => DRAWS.includes(t);
+
 export type ToolInfo = { id: ToolId; name: string; hint: string };
 
 export const TOOLS: ToolInfo[] = [

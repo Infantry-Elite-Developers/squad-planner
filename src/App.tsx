@@ -120,7 +120,7 @@ import {
   type Placed,
   type Side,
 } from "./objects";
-import { TOOLS, type ToolId } from "./tools";
+import { draws as isDrawing, TOOLS, type ToolId } from "./tools";
 import { cmdChoices, type Zone } from "./cmd";
 import CalcLayer from "./components/CalcLayer";
 import ModeSwitch from "./components/ModeSwitch";
@@ -2063,7 +2063,15 @@ export default function App({ me }: { me: Me | null }) {
     if (id === ph) goPhase(rest[Math.max(0, i - 1)].id);
   };
 
+  const watching = () => {
+    if (!room?.view) return false;
+    setDrawer(null);
+    setTool("pan");
+    flash(tr("Здесь только просмотр: рисовать нельзя"));
+    return true;
+  };
   const pick = (type: string) => {
+    if (watching()) return;
     setNavigatorOpen(false);
     const same = tool === "place" && type === selected;
     setSelected(same ? null : type);
@@ -2072,6 +2080,7 @@ export default function App({ me }: { me: Me | null }) {
     setDrawer(null);
   };
   const placeUnit = (type: string, s: Side, name: string) => {
+    if (watching()) return;
     setNavigatorOpen(false);
     setSide(s);
     setSelected(type);
@@ -2080,6 +2089,7 @@ export default function App({ me }: { me: Me | null }) {
     setDrawer(null);
   };
   const chTool = (t: ToolId) => {
+    if ((isDrawing(t) || t === "eraser") && watching()) return;
     setNavigatorOpen(false);
     setTool(t);
     if (t !== "calc") closeProfile();
