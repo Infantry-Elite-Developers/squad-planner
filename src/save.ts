@@ -2,6 +2,7 @@ import type { Gun, Mark } from "./calc";
 import type { Zone } from "./cmd";
 import type { Drawing } from "./drawings";
 import { okLoss, type Loss } from "./losses";
+import { mapsInfo } from "./map/maps";
 import type { Placed } from "./objects";
 import type { Phase } from "./phases";
 import type { Teams } from "./units";
@@ -39,6 +40,12 @@ function savedBy(owner: string) {
   return null;
 }
 
+function onLayer(s: Saved): Saved {
+  const layers = mapsInfo[s.mapId]?.layers;
+  if (!layers?.length || layers.some((l) => l.id === s.layerId)) return s;
+  return { ...s, layerId: layers[0].id, picked: [], own: {} };
+}
+
 export function loadLocal(owner: string): Saved | null {
   try {
     const s = savedBy(owner);
@@ -46,7 +53,7 @@ export function loadLocal(owner: string): Saved | null {
     const fix = <T>(rec: unknown, ok: (o: unknown) => o is T) =>
       Object.fromEntries(Object.entries(rec ?? {}).map(([k, v]) => [k, only(v, ok)]));
     return {
-      ...s,
+      ...onLayer(s),
       plans: fix(s.plans, okObj),
       lines: fix(s.lines, okLine),
       zones: fix(s.zones, okZone),

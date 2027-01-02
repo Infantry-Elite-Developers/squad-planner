@@ -756,7 +756,22 @@ export default function App({ me }: { me: Me | null }) {
     z: {},
   });
   useEffect(() => {
-    loadZones(mapId).then((z) => setCaps({ map: mapId, z }));
+    let on = true;
+    let again = 0;
+    const load = () =>
+      loadZones(mapId).then(
+        (z) => {
+          if (on) setCaps({ map: mapId, z });
+        },
+        () => {
+          if (on) again = window.setTimeout(load, 5000);
+        },
+      );
+    void load();
+    return () => {
+      on = false;
+      clearTimeout(again);
+    };
   }, [mapId]);
   const layers = data?.layers ?? [];
   const layer = layers.find((l) => l.id === layerId);
@@ -1277,6 +1292,7 @@ export default function App({ me }: { me: Me | null }) {
     setSel([]);
   };
   const chLayer = (id: string) => {
+    if (id === layerId) return;
     const side = layerOf(mapId, id)?.mode === "RAAS" ? null : main;
     setLayerId(id);
     setPicked(opening(mapId, id));
@@ -1297,7 +1313,6 @@ export default function App({ me }: { me: Me | null }) {
     setHexOwn({});
     if (layer?.mode === "RAAS") return setPicked(advance(layer, [], us));
     setPicked(opening(mapId, layerId));
-    setMain(0);
   };
   const toggle = useCallback(
     (i: number) => {
@@ -1313,15 +1328,16 @@ export default function App({ me }: { me: Me | null }) {
   );
   const pickMain = useCallback(
     (i: 0 | 1) => {
+      if (i === main) return;
       if (i !== us) {
         setTeams((prev) => ({ blue: prev.red, red: prev.blue }));
       }
       setMain(i);
       if (!layer || !randomized(layer)) return;
-      if (layer.mode === "Invasion" && i !== us) return;
+      if (layer.mode === "Invasion") return;
       setPicked(advance(layer, [], countFrom(layer, i)));
     },
-    [layer, us],
+    [layer, main, us],
   );
   const flipHex = useCallback(
     (n: number) => {
@@ -1356,7 +1372,7 @@ export default function App({ me }: { me: Me | null }) {
           picked={picked}
           us={layer.mode === "RAAS" ? main : us}
           own={hexOwn}
-          onHex={tool === "pan" ? flipHex : undefined}
+          onHex={tool === "pan" && !navigatorOpen ? flipHex : undefined}
           onToggle={toggle}
           onDrop={dropPoint}
           onUs={pickMain}
@@ -1374,6 +1390,7 @@ export default function App({ me }: { me: Me | null }) {
       us,
       hexOwn,
       tool,
+      navigatorOpen,
       flipHex,
       toggle,
       dropPoint,
