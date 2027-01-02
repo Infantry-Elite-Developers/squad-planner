@@ -1,7 +1,143 @@
+import { createServer, type ServerResponse } from "node:http";
 import { open } from "./util.ts";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-type Plan = { marks: { aim?: string }[] };
+type Plan = { mapId: string; guns: unknown[]; marks: { aim?: string }[] };
+
+const fakes: { stop: () => Promise<void> }[] = [];
+
+async function fakeOverlay() {
+  const plans: Plan[] = [];
+  const streams = new Set<ServerResponse>();
+  const server = createServer((req, res) => {
+    res.setHeader("Access-Control-Allow-Origin", req.headers.origin ?? "*");
+    res.setHeader("Access-Control-Allow-Headers", "content-type");
+    if (req.method === "GET") {
+      res.writeHead(200, { "Content-Type": "text/event-stream" });
+      res.write("retry: 5000\n\n");
+      streams.add(res);
+      res.on("close", () => streams.delete(res));
+      return;
+    }
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      if (req.method === "POST") plans.push(JSON.parse(body));
+      res.writeHead(204).end();
+    });
+  });
+  await new Promise<void>((ready, fail) => {
+    server.once("error", fail);
+    server.listen(17321, "127.0.0.1", ready);
+  });
+  const stop = () =>
+    new Promise<void>((done) => {
+      server.close(() => done());
+      server.closeAllConnections();
+    });
+  const fake = { plans, streams, stop };
+  fakes.push(fake);
+  return fake;
+}
+
+const overlayOn = () => localStorage.setItem("sqp:ui", JSON.stringify({ overlay: true }));
+const asked = (page: Page) => {
+  const urls: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().startsWith("http://127.0.0.1:17321")) urls.push(r.url());
+  });
+  return urls;
+};
+
+test.afterEach(async () => {
+  await Promise.all(fakes.splice(0).map((f) => f.stop()));
+});
+
+test("the site looks for the overlay only after the player asks for it", async ({ page }) => {
+  const overlay = await fakeOverlay();
+  const urls = asked(page);
+  await page.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  await page.goto("/");
+  await page.locator(".mode-sw button", { hasText: "Миномёт" }).click();
+  const box = (await page.locator(".leaflet-container").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator(".calc-gun")).toHaveCount(1);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.locator(".overlay-entry").click();
+  const dialog = page.locator(".overlay-offer");
+  await expect(dialog.getByRole("button", { name: "Уже стоит, подключить" })).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(urls).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Уже стоит, подключить" }).click();
+  await expect(dialog).toContainText("Оверлей подключён");
+  await expect.poll(() => overlay.plans.at(-1)?.guns.length).toBe(1);
+  await expect(page.locator(".overlay-entry")).toHaveAttribute("data-connected", "true");
+
+  await page.reload();
+  await expect(page.locator(".overlay-entry")).toHaveAttribute("data-connected", "true");
+
+  await page.locator(".overlay-entry").click();
+  await dialog.getByRole("button", { name: "Отключить" }).click();
+  await expect(page.locator(".overlay-entry")).toHaveAttribute("data-connected", "false");
+  await expect.poll(() => overlay.streams.size).toBe(0);
+  urls.length = 0;
+  await page.reload();
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(urls).toEqual([]);
+});
+
+test("a player who forgot to start the overlay is told so and can try again", async ({ page }) => {
+  const urls = asked(page);
+  await page.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
+  await page.goto("/");
+  await page.locator(".overlay-entry").click();
+  const dialog = page.locator(".overlay-offer");
+  await dialog.getByRole("button", { name: "Уже стоит, подключить" }).click();
+  await expect(dialog).toContainText("Оверлей не отвечает");
+  await expect(dialog.getByRole("button", { name: "Подключить ещё раз" })).toBeVisible();
+  urls.length = 0;
+  await page.reload();
+  await page.locator(".overlay-entry").click();
+  await page.waitForTimeout(500);
+  expect(urls).toEqual([]);
+  await dialog.getByRole("button", { name: "Уже стоит, подключить" }).click();
+  await expect(dialog).toContainText("Оверлей не отвечает");
+  await fakeOverlay();
+  await dialog.getByRole("button", { name: "Подключить ещё раз" }).click();
+  await expect(dialog).toContainText("Оверлей подключён");
+});
+
+test("with access granted the site finds the overlay by itself once it starts", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    navigator.permissions.query = async () => ({ state: "granted" }) as PermissionStatus;
+  });
+  await page.addInitScript(overlayOn);
+  await page.goto("/");
+  await page.locator(".overlay-entry").click();
+  const dialog = page.locator(".overlay-offer");
+  await expect(dialog).toContainText("сайт подключится сам");
+  await expect(dialog.getByRole("button", { name: "Не искать" })).toBeVisible();
+  await fakeOverlay();
+  await expect(dialog).toContainText("Оверлей подключён", { timeout: 15000 });
+});
+
+test("a player who blocked local access is told where to allow it", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("sqp:tour", "done");
+    navigator.permissions.query = async () => ({ state: "denied" }) as PermissionStatus;
+  });
+  await page.goto("/");
+  await page.locator(".overlay-entry").click();
+  const dialog = page.locator(".overlay-offer");
+  await dialog.getByRole("button", { name: "Уже стоит, подключить" }).click();
+  await expect(dialog).toContainText("Браузер не пускает сайт к оверлею");
+  await expect(dialog.getByRole("button", { name: "Подключить ещё раз" })).toBeVisible();
+});
 
 test("the overlay keeps wheel input received during zoom out", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("sqp:overlay-guide-seen", "1"));
@@ -60,16 +196,12 @@ test("overlay zoom survives resizing and selecting an objective in compact mode"
 });
 
 test("the overlay keeps the planner sight and gun marker in sync", async ({ page }) => {
-  let plan: Plan | undefined;
+  const { plans } = await fakeOverlay();
   await page.addInitScript(() => {
     localStorage.setItem("sqp:tour", "done");
     localStorage.setItem("sqp:overlay-guide-seen", "1");
   });
-  await page.route("http://127.0.0.1:17321/**", async (route) => {
-    if (route.request().method() !== "POST") return route.abort();
-    plan = route.request().postDataJSON();
-    await route.fulfill({ status: 204 });
-  });
+  await page.addInitScript(overlayOn);
   await page.goto("/");
   await page.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   const box = (await page.locator(".leaflet-container").boundingBox())!;
@@ -79,8 +211,11 @@ test("the overlay keeps the planner sight and gun marker in sync", async ({ page
   await page.mouse.click(x + 100, y);
   const sight = page.locator(".calc-list li .calc-nums b").first();
   await expect(sight).toHaveText(/^\d+$/);
-  await expect.poll(async () => plan?.marks[0]?.aim === (await sight.innerText())).toBe(true);
-  const aim = plan!.marks[0].aim!;
+  await expect
+    .poll(async () => plans.at(-1)?.marks[0]?.aim === (await sight.innerText()))
+    .toBe(true);
+  const plan = plans.at(-1)!;
+  const aim = plan.marks[0].aim!;
   const overlay = await page.context().newPage();
   await overlay.addInitScript(
     (data) => {
@@ -92,7 +227,7 @@ test("the overlay keeps the planner sight and gun marker in sync", async ({ page
         },
       });
     },
-    { ...plan!, mapId: "black_coast", layerId: "BlackCoast_RAAS_v1", picked: [] },
+    { ...plan, mapId: "black_coast", layerId: "BlackCoast_RAAS_v1", picked: [] },
   );
   await overlay.goto("/overlay.html");
   await expect(overlay.locator(".calc-gun .cg-n")).toHaveText("1");
@@ -103,52 +238,36 @@ test("the overlay keeps the planner sight and gun marker in sync", async ({ page
   await expect(overlay.locator(".compact .shot strong")).toBeInViewport();
 });
 
-test("the overlay offer uses a published installer and stays accessible on mobile", async ({
-  page,
-}) => {
+test("the overlay offer downloads right away and stays accessible on mobile", async ({ page }) => {
+  const github: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).hostname === "api.github.com") github.push(r.url());
+  });
   await page.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
-  await page.route("http://127.0.0.1:17321/**", (route) => route.abort());
-  const file = "Squad-Planner-Overlay-Setup.exe";
   const download =
-    "https://github.com/Infantry-Elite-Developers/squad-planner/releases/download/v1/" + file;
-  let published = false;
-  await page.route(
-    "https://api.github.com/repos/Infantry-Elite-Developers/squad-planner/releases",
-    (route) =>
-      route.fulfill({
-        json: [
-          { assets: [] },
-          {
-            assets: published
-              ? [{ name: file, state: "uploaded", browser_download_url: download }]
-              : [],
-          },
-        ],
-      }),
-  );
+    "https://github.com/Infantry-Elite-Developers/squad-planner/releases/latest/download/Squad-Planner-Overlay-Setup.exe";
   await page.goto("/");
   const entry = page.locator(".overlay-entry");
   const dialog = page.locator(".overlay-offer");
+  const link = dialog.getByRole("link", { name: "Скачать для Windows" });
   await expect(entry).toHaveAttribute("data-new", "true");
   await entry.click();
-  await expect(dialog).toContainText("Установщик ещё не опубликован");
-  await expect(dialog.getByRole("link")).toHaveCount(0);
+  await expect(link).toHaveAttribute("href", download);
+  expect(github).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(entry).toHaveAttribute("data-new", "false");
-  published = true;
   await page.setViewportSize({ width: 360, height: 740 });
   await expect(entry).toBeHidden();
   await page.locator(".more-btn").click();
   await page.getByRole("button", { name: "Оверлей для Squad" }).click();
-  await expect(dialog.getByRole("link")).toHaveAttribute("href", download);
+  await expect(link).toHaveAttribute("href", download);
   await expect(dialog).toBeInViewport({ ratio: 1 });
 });
 
 test("guest mortar survives reload without creating a draft", async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem("sqp:tour", "done"));
-  await context.route("http://127.0.0.1:17321/**", (route) => route.abort());
   await page.goto("/");
   const mortar = (p: typeof page) => p.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   await mortar(page);
@@ -178,12 +297,8 @@ test("guest mortar survives reload without creating a draft", async ({ page, con
 
 test("Sanxian mortar from a previous session is available only as a draft", async ({ browser }) => {
   const page = await open(browser, "a");
-  const sent: { guns: unknown[] }[] = [];
-  await page.route("http://127.0.0.1:17321/**", async (route) => {
-    if (route.request().method() !== "POST") return route.abort();
-    sent.push(route.request().postDataJSON());
-    await route.fulfill({ status: 204 });
-  });
+  const { plans: sent } = await fakeOverlay();
+  await page.addInitScript(overlayOn);
   await page.addInitScript(() => {
     localStorage.setItem("sqp:tour", "done");
     sessionStorage.clear();
@@ -218,7 +333,6 @@ test("Sanxian mortar from a previous session is available only as a draft", asyn
 test("signed-in players can restore their own autosaved draft", async ({ browser }) => {
   const page = await open(browser, "a");
   const context = page.context();
-  await context.route("http://127.0.0.1:17321/**", (route) => route.abort());
   await page.goto("/");
   await page.locator(".mode-sw button", { hasText: "Миномёт" }).click();
   const box = (await page.locator(".leaflet-container").boundingBox())!;
@@ -248,6 +362,7 @@ test("the planner opens when safari refuses the connection to the overlay", asyn
       }
     };
   });
+  await page.addInitScript(overlayOn);
   await page.goto("/");
   await expect(page.locator(".leaflet-container")).toBeVisible();
   await page.waitForTimeout(500);

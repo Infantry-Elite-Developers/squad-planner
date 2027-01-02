@@ -87,26 +87,6 @@ export default defineConfig(({ command }) => ({
     thumbs(),
     packed(),
     { name: "about", transformIndexHtml: { order: "pre", handler: fillMaps } },
-    {
-      name: "overlay-download",
-      configureServer(server) {
-        server.middlewares.use((req, res, next) => {
-          if (req.url === "/Squad-Planner-Overlay-Setup.exe") {
-            if (req.method === "HEAD") {
-              res.statusCode = existsSync("release/Squad-Planner-Overlay-Setup.exe") ? 200 : 404;
-              res.end();
-              return;
-            }
-            req.url = "/release/Squad-Planner-Overlay-Setup.exe";
-            res.setHeader(
-              "Content-Disposition",
-              "attachment; filename=Squad-Planner-Overlay-Setup.exe",
-            );
-          }
-          next();
-        });
-      },
-    },
   ],
   define: {
     __BUILD__: JSON.stringify(
