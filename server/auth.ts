@@ -12,6 +12,8 @@ const PENDING_MAX = 1000;
 const ROLE_TTL = 60 * 1000;
 const ROLE_MAX = 10 * 60 * 1000;
 type RoleCheck = User | null | "unavailable";
+const SLOW_MAX = 10 * 60 * 1000;
+const slowUntil = new WeakMap<Db, number>();
 const roleChecks = new Map<string, Promise<RoleCheck>>();
 
 type DiscordUser = {
@@ -29,7 +31,7 @@ type Member = {
 };
 
 export type Face = { name: string | null; avatar: string | null };
-export type Seen = Map<string, { at: number; v: Face }>;
+export type Seen = Map<string, { at: number; v: Promise<Face> }>;
 
 const CDN = "https://cdn.discordapp.com";
 const FACE_TTL = 10 * 60 * 1000;
@@ -248,6 +250,7 @@ export async function refreshSession(db: Db, sid: string, user: User): Promise<R
   if (!meta?.token) return null;
   if (now - meta.checked < ROLE_TTL) return user;
   if (!env.DISCORD_GUILD?.trim()) return "unavailable";
+  if (now < (slowUntil.get(db) ?? 0)) return now - meta.checked < ROLE_MAX ? user : "unavailable";
   let check = roleChecks.get(sid);
   if (!check) {
     check = checkRoles(db, sid, user, meta.token)
@@ -280,6 +283,8 @@ async function checkRoles(db: Db, sid: string, user: User, token: string): Promi
       clan = inClan(roles);
       watch = canWatch(roles);
     } else if (res.status !== 404) {
+      const wait = Number(res.headers.get("retry-after")) * 1000;
+      if (res.status === 429 && wait > 0) slowUntil.set(db, Date.now() + Math.min(SLOW_MAX, wait));
       return "unavailable";
     }
   } catch {
@@ -346,6 +351,7 @@ async function discordFace(id: string): Promise<Face | null> {
   if (env.DISCORD_GUILD) {
     const r = await fetch(`${API}/guilds/${env.DISCORD_GUILD}/members/${id}`, {
       headers,
+      signal: AbortSignal.timeout(5000),
     });
     if (r.ok) {
       const m = (await r.json()) as Member;
@@ -355,7 +361,7 @@ async function discordFace(id: string): Promise<Face | null> {
       return { name: shown(m), avatar: pic || null };
     }
   }
-  const r = await fetch(`${API}/users/${id}`, { headers });
+  const r = await fetch(`${API}/users/${id}`, { headers, signal: AbortSignal.timeout(5000) });
   if (!r.ok) return null;
   const u = (await r.json()) as DiscordUser;
   return {
@@ -375,11 +381,15 @@ export async function faces(db: Db, ids: string[], seen: Seen) {
     if (!env.DISCORD_BOT) continue;
     const c = seen.get(id);
     if (c && Date.now() - c.at < FACE_TTL) {
-      out[id] = c.v;
+      out[id] = await c.v;
       continue;
     }
-    out[id] = (await discordFace(id).catch(() => null)) ?? out[id];
-    seen.set(id, { at: Date.now(), v: out[id] });
+    const known = out[id];
+    const v = discordFace(id)
+      .catch(() => null)
+      .then((face) => face ?? known);
+    seen.set(id, { at: Date.now(), v });
+    out[id] = await v;
   }
   return out;
 }
