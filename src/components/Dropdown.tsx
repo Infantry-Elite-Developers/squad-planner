@@ -60,12 +60,14 @@ export default function Dropdown({
     };
     document.addEventListener("mousedown", outside, true);
     document.addEventListener("wheel", outside, true);
+    document.addEventListener("scroll", outside, true);
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", close);
     window.addEventListener("blur", close);
     return () => {
       document.removeEventListener("mousedown", outside, true);
       document.removeEventListener("wheel", outside, true);
+      document.removeEventListener("scroll", outside, true);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", close);
       window.removeEventListener("blur", close);
