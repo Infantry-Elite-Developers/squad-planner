@@ -370,6 +370,42 @@ test("after a deploy an online editor keeps the drawing, gets the update bar and
   await expect(a.locator(".update-bar")).toHaveCount(0);
 });
 
+test("what was drawn online without a connection survives a reload", async ({ browser }) => {
+  const name = uniq("E2E offline");
+  const a = await open(browser, "a");
+  const t = (await api(a, "POST", "/api/tactics", { name, plan: plan() }))!;
+  await api(a, "PUT", `/api/tactics/${t.id}/editors/2`);
+  let down = false;
+  const socks: WebSocketRoute[] = [];
+  await a.routeWebSocket(/\/api\/collab/, (ws) => {
+    if (down) return void ws.close();
+    ws.connectToServer();
+    socks.push(ws);
+  });
+  const b = await open(browser, "b");
+  for (const p of [a, b]) {
+    await p.reload();
+    await tactics(p);
+    await online(p, name, "Редактировать вместе онлайн");
+    await expect(p.locator(".live-bar .live-txt")).toHaveText("Онлайн");
+  }
+  down = true;
+  await Promise.all(socks.map((s) => s.close()));
+  await expect(a.locator(".live-bar .live-txt")).toHaveText("Нет связи, переподключаюсь...");
+  await place(a, 600, 480);
+  await place(b, 450, 560);
+  await a.reload();
+  await expect.poll(() => count(a)).toBe(2);
+  await place(a, 700, 480);
+  await expect.poll(() => count(a)).toBe(3);
+  down = false;
+  await expect.poll(() => count(b), { timeout: 15000 }).toBe(4);
+  await expect.poll(() => count(a)).toBe(4);
+  await expect
+    .poll(() => a.evaluate(() => sessionStorage.getItem("sqp:unsent")), { timeout: 10000 })
+    .toBeNull();
+});
+
 test("route vehicle buttons change the vehicle, flip carries stops", async ({ browser }) => {
   type Line = {
     pts: { x: number; y: number }[];
