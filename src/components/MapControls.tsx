@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import { PHONE } from "../touch";
+import { keysBusy } from "../typing";
 
 const DRAG_TOLERANCE = 6;
 const DOUBLE_TOLERANCE = 14;
@@ -49,8 +50,6 @@ export function DragTolerance() {
   }, [map]);
   return null;
 }
-
-const TYPING = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 export function Limits({ width, height }: { width: number; height: number }) {
   const map = useMap();
@@ -113,8 +112,8 @@ export function MapControls() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (TYPING.has(t.tagName) || t.isContentEditable)) return;
+      if (e.key === "Meta") return clearKeys();
+      if (keysBusy(e)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       shift = e.shiftKey;
       if (e.code !== "KeyW" && e.code !== "KeyA" && e.code !== "KeyS" && e.code !== "KeyD") return;
@@ -123,6 +122,7 @@ export function MapControls() {
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === "Meta") return clearKeys();
       shift = e.shiftKey;
       keys.delete(e.code);
     };

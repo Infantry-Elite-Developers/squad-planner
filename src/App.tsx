@@ -145,7 +145,7 @@ import {
 import { useCrews } from "./crews";
 import { localFault, type Fault } from "./localAccess";
 import { PHONE, TOUCH, undoText } from "./touch";
-import { isTyping } from "./typing";
+import { covered, isTyping, keysBusy, withMod } from "./typing";
 import { trail, useTrail } from "./trail";
 import { useDeskNotices } from "./deskNotices";
 import { useNotices } from "./notices";
@@ -1749,8 +1749,8 @@ export default function App({ me }: { me: Me | null }) {
     if (full) flash(tr("Максимум 9 отрядов"));
   };
   const copyKeys = (e: KeyboardEvent) => {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || toolRef.current === "calc") return;
-    if ((e.target as Element).closest?.("input, textarea")) return;
+    if (!withMod(e) || e.shiftKey || e.altKey || keysBusy(e)) return;
+    if (toolRef.current === "calc" || navigatorOpen) return;
     if (e.code === "KeyC" && selAll.size && !getSelection()?.toString()) {
       e.preventDefault();
       clip.current = copySel();
@@ -2114,8 +2114,12 @@ export default function App({ me }: { me: Me | null }) {
   };
 
   useEffect(() => {
+    let under = false;
+    const before = () => {
+      under = covered();
+    };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !under) {
         setNavigatorOpen(false);
         setArmed(null);
         setTool((t) => (t === "calc" ? t : "pan"));
@@ -2126,9 +2130,11 @@ export default function App({ me }: { me: Me | null }) {
     const onContextMenu = (e: MouseEvent) => {
       if (!isTyping(e.target)) e.preventDefault();
     };
+    window.addEventListener("keydown", before, true);
     window.addEventListener("keydown", onKey);
     document.addEventListener("contextmenu", onContextMenu);
     return () => {
+      window.removeEventListener("keydown", before, true);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("contextmenu", onContextMenu);
     };
@@ -2136,8 +2142,8 @@ export default function App({ me }: { me: Me | null }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target)) return;
-      const mod = e.ctrlKey || e.metaKey;
+      if (keysBusy(e)) return;
+      const mod = withMod(e);
       if (mod && toolRef.current === "calc" && (e.code === "KeyZ" || e.code === "KeyY")) {
         e.preventDefault();
         return;
@@ -2153,6 +2159,7 @@ export default function App({ me }: { me: Me | null }) {
         redo();
         return;
       }
+      if (toolRef.current === "calc" || navigatorOpen) return;
       if (mod && e.code === "KeyA") {
         e.preventDefault();
         setArmed(null);
@@ -2160,12 +2167,16 @@ export default function App({ me }: { me: Me | null }) {
         return;
       }
       if (!selAll.size) return;
-      if (e.key === "Delete") askRemove([...selAll]);
+      const points = ["arrow", "route", "strike"].includes(toolRef.current);
+      if (e.key === "Delete" || (e.key === "Backspace" && !mod && !points)) {
+        e.preventDefault();
+        askRemove([...selAll]);
+      }
       if (e.code === "KeyG" && !mod && !e.altKey) toggleGroup();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selAll, askRemove, toggleGroup, undo, redo]);
+  }, [selAll, askRemove, toggleGroup, undo, redo, navigatorOpen]);
 
   const status =
     tool === "place" && selected

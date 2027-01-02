@@ -12,6 +12,7 @@ import { suppressNextClick } from "../dom";
 import { useTint } from "../tint";
 import { endPreview, onPreview, preview } from "../drag";
 import { fromLatLng, toLatLng, type Point } from "../map/coords";
+import { withMod } from "../typing";
 import { iconUrl, sideInfo, type Placed } from "../objects";
 import { Name } from "../labels";
 import type { ToolId } from "../tools";
@@ -161,7 +162,7 @@ function ObjectMarker({
           click: (e) => {
             if (tool === "eraser") onRemove(o.id);
             else if (tool === "pan" || tool === "select")
-              onSelect([o.id], e.originalEvent.ctrlKey || tool === "select");
+              onSelect([o.id], withMod(e.originalEvent) || tool === "select");
           },
           contextmenu: () => onRemove(o.id),
           mouseover: () => onHover(o.id),

@@ -6,6 +6,7 @@ import { fromLatLng, toLatLng, type Point } from "../map/coords";
 import type { Drawing } from "../drawings";
 import type { Placed } from "../objects";
 import type { ToolId } from "../tools";
+import { withMod } from "../typing";
 
 type Props = {
   tool: ToolId;
@@ -23,7 +24,7 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
     const el = map.getContainer();
     if (tool === "select") map.dragging.disable();
     const down = (e: PointerEvent) => {
-      if (!e.isPrimary || e.button !== 0 || (tool === "pan" && !e.ctrlKey)) return;
+      if (!e.isPrimary || e.button !== 0 || (tool === "pan" && !withMod(e))) return;
       if (
         (e.target as Element).closest(
           ".leaflet-marker-icon, .leaflet-control, .leaflet-interactive, button, input",
@@ -32,7 +33,7 @@ export default function BoxSelect({ tool, objects, lines, onSelect }: Props) {
         return;
       e.stopPropagation();
       e.preventDefault();
-      const add = tool === "select" && e.ctrlKey;
+      const add = tool === "select" && withMod(e);
       const a = fromLatLng(map.mouseEventToLatLng(e));
       let b = a;
       const move = (ev: PointerEvent) => {

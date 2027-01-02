@@ -3,7 +3,7 @@ import { tr } from "../i18n";
 import type { Hint, Key } from "../hints";
 
 const CAP: Partial<Record<Key, string>> = {
-  ctrl: "Ctrl",
+  ctrl: /Mac/.test(navigator.platform) ? "⌘" : "Ctrl",
   shift: "Shift",
   esc: "Esc",
   enter: "Enter",
