@@ -3,11 +3,12 @@ import { canWatch } from "../screen/useScreen";
 
 export type Watching = {
   on: boolean;
-  state: "wait" | "blind" | "view" | "rough" | "exact";
+  state: "wait" | "blind" | "view" | "rough" | "exact" | "moved";
   other: { map: string; layer: string | null; name: string } | null;
   start: () => void;
   stop: () => void;
   open: () => void;
+  back: () => void;
 };
 
 const says: Record<Watching["state"], () => string> = {
@@ -16,9 +17,10 @@ const says: Record<Watching["state"], () => string> = {
   view: () => tr("Здесь только просмотр: орудие не поставить"),
   rough: () => tr("Место примерное: приблизь или отдали карту в игре"),
   exact: () => tr("Орудие стоит там же, где в игре"),
+  moved: () => tr("Орудие сдвинуто: в игре оно в другом месте"),
 };
 
-export default function ScreenWatch({ on, state, other, start, stop, open }: Watching) {
+export default function ScreenWatch({ on, state, other, start, stop, open, back }: Watching) {
   if (!canWatch) return null;
   if (!on)
     return (
@@ -37,6 +39,7 @@ export default function ScreenWatch({ on, state, other, start, stop, open }: Wat
         {other ? tr("В игре {name}. Открыть?", { name: other.name }) : says[state]()}
       </span>
       {other && <button onClick={open}>{tr("Открыть")}</button>}
+      {!other && state === "moved" && <button onClick={back}>{tr("Вернуть")}</button>}
       <button onClick={stop}>{tr("Закончить")}</button>
     </div>
   );
