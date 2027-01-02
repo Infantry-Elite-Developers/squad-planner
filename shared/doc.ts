@@ -51,9 +51,14 @@ const flat = (rec: Record<string, Item[]>) =>
     Object.entries(rec).flatMap(([ph, list]) => list.map((o) => [`${ph}:${o.id}`, o])),
   );
 
+const isItem = (v: unknown): v is Item =>
+  !!v && typeof v === "object" && typeof (v as Item).id === "string";
+
+const items = (m: Y.Map<unknown>) => [...m.values()].filter(isItem);
+
 function group(m: Y.Map<unknown>) {
   const out: Record<string, Item[]> = {};
-  for (const [k, v] of m.entries()) (out[k.slice(0, k.indexOf(":"))] ??= []).push(v as Item);
+  for (const [k, v] of m.entries()) if (isItem(v)) (out[k.slice(0, k.indexOf(":"))] ??= []).push(v);
   return out;
 }
 
@@ -80,24 +85,26 @@ export function write(doc: Y.Doc, s: Snap, origin?: unknown) {
 
 export function read(doc: Y.Doc): Snap {
   const meta = doc.getMap<unknown>("meta");
+  const [l, u, p] = [meta.get("l"), meta.get("u"), meta.get("p")];
   const phases = [...doc.getMap<{ n: string; o: number }>("phases").entries()]
+    .filter(([, v]) => typeof v?.n === "string" && typeof v.o === "number")
     .sort(([a, x], [b, y]) => x.o - y.o || (a < b ? -1 : 1))
     .map(([id, v]) => ({ id, name: v.n }));
   return {
-    l: (meta.get("l") as string) ?? "",
-    u: (meta.get("u") as 0 | 1 | 2) ?? 0,
-    p: (meta.get("p") as number[]) ?? [],
+    l: typeof l === "string" ? l : "",
+    u: u === 1 || u === 2 ? u : 0,
+    p: Array.isArray(p) ? p.filter((n) => typeof n === "number") : [],
     t: meta.get("t") ?? null,
     phases: phases.length ? phases : [{ id: "0", name: "" }],
     objs: group(doc.getMap("objs")),
     lines: group(doc.getMap("lines")),
     gn: Object.fromEntries(doc.getMap<string>("gn").entries()),
     gc: Object.fromEntries(doc.getMap<string>("gc").entries()),
-    z: [...doc.getMap<Item>("z").values()],
+    z: items(doc.getMap("z")),
     hx: Object.fromEntries(doc.getMap<number>("hx").entries()),
-    mg: [...doc.getMap<Item>("mg").values()],
-    mt: [...doc.getMap<Item>("mt").values()],
-    ls: [...doc.getMap<Item>("ls").values()],
+    mg: items(doc.getMap("mg")),
+    mt: items(doc.getMap("mt")),
+    ls: items(doc.getMap("ls")),
   };
 }
 

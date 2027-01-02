@@ -6,6 +6,10 @@ import { refreshSession } from "./auth.ts";
 import type { Db, User } from "./db.ts";
 
 type Ctx = { user: User; sid?: string };
+const WATCHER = new Set(["user", "cursor", "ping"]);
+const EDITOR = new Set([...WATCHER, "drag", "stroke", "gun"]);
+const STATE_MAX = 200_000;
+
 export type Rooms = Hocuspocus<Ctx>;
 
 export function rooms(
@@ -18,11 +22,14 @@ export function rooms(
     quiet: true,
     debounce,
     maxDebounce: debounce * 5,
-    async beforeHandleAwareness({ context, states }) {
+    async beforeHandleAwareness({ context, states, connection }) {
       const u = context?.user;
       for (const st of states.values()) {
         if (u) st.user = { id: u.id, name: u.name, avatar: u.avatar };
         if (st.ping && !okPing(st.ping)) st.ping = null;
+        const allowed = connection?.readOnly ? WATCHER : EDITOR;
+        for (const [k, v] of Object.entries(st))
+          if (!allowed.has(k) || JSON.stringify(v ?? null).length > STATE_MAX) delete st[k];
       }
     },
     async onAuthenticate({ context, documentName, connectionConfig }) {
