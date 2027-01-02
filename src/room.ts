@@ -137,10 +137,29 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
   aw.on("change", onAw);
 
   const sq = doc.getMap<number>("sq");
+  const settle = () => {
+    for (const [k, c] of claims) {
+      if (c.t) continue;
+      const mine = new Set(c.ids);
+      const taken = ["objs", "lines"].some((name) =>
+        [...doc.getMap<{ id: string; g?: number }>(name).values()].some(
+          (o) => o.g === Number(k) && !mine.has(o.id),
+        ),
+      );
+      if (!taken) continue;
+      claims.delete(k);
+      cb.current.lost(Number(k), c.ids);
+    }
+  };
+  p.on("synced", () => void setTimeout(settle));
+  p.on("unsyncedChanges", ({ number }: { number: number }) => {
+    if (number) return;
+    for (const c of claims.values()) c.t ||= Date.now();
+  });
   sq.observe((_, tr) => {
     if (!ready || tr.origin === CLAIM) return;
     for (const [k, c] of claims) {
-      if (Date.now() - c.t > CLAIM_MS) claims.delete(k);
+      if (c.t && Date.now() - c.t > CLAIM_MS) claims.delete(k);
       else if (sq.get(k) !== doc.clientID) {
         claims.delete(k);
         cb.current.lost(Number(k), c.ids);
@@ -164,7 +183,7 @@ export function connect(id: string, me: Me, view: boolean, cb: { current: Hooks 
     claim(n: number, ids: string[]) {
       if (!ready || view) return;
       doc.transact(() => sq.set(String(n), doc.clientID), CLAIM);
-      claims.set(String(n), { ids, t: Date.now() });
+      claims.set(String(n), { ids, t: 0 });
     },
     undo: () => !!um.undo(),
     redo: () => !!um.redo(),
